@@ -106,6 +106,44 @@
             "label": "I caught a claim that treated a sign as proof",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "cr-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "cr-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "cr-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "cr-outline",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "cr-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "cr-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "cr-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "cr-faq",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "cr-challenge",
+            "instruction": 9
+          }
         ]
       },
       "meta": "8th Grade • 4 goals • catch a sign treated as proof"
@@ -140,7 +178,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: A red pair and a blue pair become two red-blue pairs, with an arrow between the before and after groups.",
               "caption": "Hypothetical particle reaction: two red atoms and two blue atoms remain, but their bonding partners change. Colors represent different elements. This is a counting model, not a named reaction or a laboratory procedure.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-7zr-55ec8a76",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "count-before",
+                  "label": "Count before",
+                  "description": "Use color to track each kind of atom. The original red pair and blue pair represent reactants.",
+                  "x": 27,
+                  "y": 36,
+                  "check": {
+                    "resourceRef": "cr-quiz",
+                    "itemKey": "question-f800b6e6a3"
+                  },
+                  "reading": {
+                    "resourceRef": "cr-reading",
+                    "cue": "Reactants are used in the change",
+                    "glossaryRef": "cr-glossary",
+                    "term": "Reactant"
+                  },
+                  "practice": {
+                    "question": "How many atoms go into this model reaction?",
+                    "first": "Four atoms in two pairs",
+                    "second": "Two atoms, one of each color",
+                    "correctIndex": 0,
+                    "hint": "Count individual circles as atoms, even when two are joined."
+                  }
+                },
+                {
+                  "id": "check-the-partners",
+                  "label": "Check the partners",
+                  "description": "Each new pair has one red and one blue atom. The partners have changed even though the total number of atoms stayed the same.",
+                  "x": 74,
+                  "y": 65,
+                  "check": {
+                    "resourceRef": "cr-quiz",
+                    "itemKey": "question-f800b6e6a3"
+                  },
+                  "reading": {
+                    "resourceRef": "cr-reading",
+                    "cue": "Atoms rearrange and bonds change",
+                    "glossaryRef": "cr-glossary",
+                    "term": "Atom"
+                  },
+                  "practice": {
+                    "question": "What identifies a change in chemical makeup in this model?",
+                    "first": "The drawing has moved to the right.",
+                    "second": "Different atoms are joined together.",
+                    "correctIndex": 1,
+                    "hint": "Compare the colors inside each pair on the two sides of the arrow."
+                  }
+                }
+              ]
             },
             {
               "id": "crx-lesson-2",
@@ -153,7 +245,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Four water molecule models close together at left become four widely separated models at right, keeping each molecule intact.",
               "caption": "A physical phase change alters particle spacing while the water molecules remain water. Red is oxygen and blue hydrogen. Spacing and motion are schematic; the model does not show a reaction.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-9uv-96b0fbcb",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "close-together",
+                  "label": "Close together",
+                  "description": "In the liquid, the water molecules are crowded together. Focus on one molecule before you compare the groups.",
+                  "x": 22,
+                  "y": 63,
+                  "check": {
+                    "resourceRef": "cr-quiz",
+                    "itemKey": "question-06dd6f8f6f"
+                  },
+                  "reading": {
+                    "resourceRef": "cr-reading",
+                    "cue": "the chemical identity stays the same",
+                    "glossaryRef": "cr-glossary",
+                    "term": "Physical"
+                  },
+                  "practice": {
+                    "question": "Which detail must you track to tell if a water molecule has changed identity?",
+                    "first": "The atoms joined in each group",
+                    "second": "The distance to the next group",
+                    "correctIndex": 0,
+                    "hint": "A molecule can move closer to its neighbors without changing the bonds within it."
+                  }
+                },
+                {
+                  "id": "spread-apart",
+                  "label": "Spread apart",
+                  "description": "The same water molecules are now farther apart. Like sugar molecules spreading in water, they keep their chemical identity.",
+                  "x": 82,
+                  "y": 45,
+                  "check": {
+                    "resourceRef": "cr-quiz",
+                    "itemKey": "question-06dd6f8f6f"
+                  },
+                  "reading": {
+                    "resourceRef": "cr-reading",
+                    "cue": "Boiling water is still water",
+                    "glossaryRef": "cr-glossary",
+                    "term": "Substance"
+                  },
+                  "practice": {
+                    "question": "How many new substances does this picture of boiling show?",
+                    "first": "None",
+                    "second": "One",
+                    "correctIndex": 0,
+                    "hint": "Compare one molecule on each side. A change of state can leave each group intact."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -289,7 +435,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Pale bubbles rise through a blue liquid in an open beaker.",
               "caption": "Bubbles indicate a gas phase is present, but do not alone identify a reaction. A gas may form chemically, boil from a liquid, or escape after being dissolved. Identify the gas and compare controlled evidence.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-6bz-769c9d36",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "an-observation",
+                  "label": "An observation",
+                  "description": "A bubble is evidence that gas is present. It could be gas that was already dissolved in the liquid.",
+                  "x": 47,
+                  "y": 32,
+                  "check": {
+                    "resourceRef": "cr-quiz",
+                    "itemKey": "question-b4f5d3f2b8"
+                  },
+                  "reading": {
+                    "resourceRef": "cr-reading",
+                    "cue": "Bubbles can also come from boiling",
+                    "glossaryRef": "cr-glossary",
+                    "term": "Indicator"
+                  },
+                  "practice": {
+                    "question": "What could explain bubbles without a new substance forming?",
+                    "first": "New gas made as two substances react",
+                    "second": "Dissolved gas coming out of a drink",
+                    "correctIndex": 1,
+                    "hint": "Decide whether the gas had to be made at the moment it became visible."
+                  }
+                },
+                {
+                  "id": "a-claim-to-investigate",
+                  "label": "A claim to investigate",
+                  "description": "Imagine writing “a reaction happened” beside the beaker. The picture alone cannot establish where the gas came from.",
+                  "x": 53,
+                  "y": 61,
+                  "check": {
+                    "resourceRef": "cr-quiz",
+                    "itemKey": "question-6379ae92a6"
+                  },
+                  "reading": {
+                    "resourceRef": "cr-reading",
+                    "cue": "Does the evidence identify a new substance",
+                    "glossaryRef": "cr-glossary",
+                    "term": "Reaction"
+                  },
+                  "practice": {
+                    "question": "What would strengthen the reaction claim most?",
+                    "first": "Measuring the size of the largest bubble",
+                    "second": "Identifying a new substance produced in the liquid",
+                    "correctIndex": 1,
+                    "hint": "Many processes produce large bubbles. Look for evidence about chemical identity."
+                  }
+                }
+              ]
             },
             {
               "id": "crx-lesson-4",
@@ -614,7 +814,62 @@
               "altSource": "vision",
               "altHash": "img-2ov-8a0c4cf7",
               "decorative": false,
-              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response."
+              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response.",
+              "type": "image",
+              "explore": {
+                "imageHash": "img-2ov-8a0c4cf7",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "choose-the-boundary",
+                  "label": "Choose the boundary",
+                  "description": "The box stands for a closed system. Count everything inside it, including particles that might represent a gas.",
+                  "x": 20,
+                  "y": 21,
+                  "check": {
+                    "resourceRef": "cr-quiz",
+                    "itemKey": "question-3d01fb4ec8"
+                  },
+                  "reading": {
+                    "resourceRef": "cr-reading",
+                    "cue": "In a closed system",
+                    "glossaryRef": "cr-glossary",
+                    "term": "Conserved"
+                  },
+                  "practice": {
+                    "question": "Why could weighing only the solid left after a change give a misleading result?",
+                    "first": "Some of the matter might now be gas.",
+                    "second": "Gas particles have no mass.",
+                    "correctIndex": 0,
+                    "hint": "Trace the boundary and include every particle inside, even ones far from the others."
+                  }
+                },
+                {
+                  "id": "audit-the-model",
+                  "label": "Audit the model",
+                  "description": "Check each color separately after the change. The same total count alone could hide a drawing error.",
+                  "x": 73,
+                  "y": 65,
+                  "check": {
+                    "resourceRef": "cr-quiz",
+                    "itemKey": "question-f800b6e6a3"
+                  },
+                  "reading": {
+                    "resourceRef": "cr-reading",
+                    "cue": "atoms of each element are conserved",
+                    "glossaryRef": "cr-glossary",
+                    "term": "Product"
+                  },
+                  "practice": {
+                    "question": "A red atom disappears and an extra blue one appears. Is the model still valid?",
+                    "first": "Yes, the total number is unchanged.",
+                    "second": "No, each element must balance.",
+                    "correctIndex": 1,
+                    "hint": "Make a tally for each color before and after. Which tally would change?"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -761,7 +1016,8 @@
               "Gas is present; its source still needs investigation"
             ],
             "correctAnswer": "Gas is present; its source still needs investigation",
-            "conceptLabel": "an indicator is not proof"
+            "conceptLabel": "an indicator is not proof",
+            "studyKey": "question-b4f5d3f2b8"
           },
           {
             "type": "mcq",
@@ -773,7 +1029,8 @@
               "Bubbles rose from the bottom as the liquid was heated"
             ],
             "correctAnswer": "Tests identify a new substance and rule out physical causes",
-            "conceptLabel": "properties are the real test"
+            "conceptLabel": "properties are the real test",
+            "studyKey": "question-6379ae92a6"
           },
           {
             "type": "mcq",
@@ -785,7 +1042,8 @@
               "Because the mixture does not get hot enough to react"
             ],
             "correctAnswer": "Sugar molecules remain sugar while spreading through water",
-            "conceptLabel": "physical change keeps the substance"
+            "conceptLabel": "physical change keeps the substance",
+            "studyKey": "question-06dd6f8f6f"
           },
           {
             "type": "mcq",
@@ -797,7 +1055,8 @@
               "The ash is denser, so the balance reading misleads you"
             ],
             "correctAnswer": "The comparison omits incoming oxygen and outgoing gases",
-            "conceptLabel": "mass is conserved"
+            "conceptLabel": "mass is conserved",
+            "studyKey": "question-3d01fb4ec8"
           },
           {
             "type": "mcq",
@@ -809,7 +1068,8 @@
               "New atoms form from the energy released by the change"
             ],
             "correctAnswer": "They are rearranged into different groupings, none lost",
-            "conceptLabel": "mass is conserved"
+            "conceptLabel": "mass is conserved",
+            "studyKey": "question-f800b6e6a3"
           },
           {
             "type": "shortAnswer",

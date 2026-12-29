@@ -40,7 +40,7 @@
       "timestamp": "2026-12-06T19:05:00.000Z",
       "meta": "Grades 6-8 • World history & trade guide • 4 auto-checking goals",
       "data": {
-        "body": "*Goal:* Explain how geography shaped land and sea Silk Road trade, trace why relay middlemen raised prices, and evaluate the lasting effects of cultural diffusion across Afro-Eurasia.\n\n1. Read **The Silk Road & Indian Ocean Networks: How Trade Connected the Ancient & Medieval World**.\n2. Study **Silk Road & Trade Networks Glossary** and practice with the **Crossword** and **Word Scramble**.\n3. Explore **Overland & Maritime Trade Routes and Oasis Caravanserais** and **Goods vs. Cultural Diffusion & The Relay Price Chain**, and toggle labels to review.\n4. Keep **Historian’s Silk Road Exchange Map** handy when analyzing world history sources.\n5. Complete **Sort It: Overland Survival, Ocean Voyages, Trade Economics, or Ideas & Goods?**\n6. Take **Check Your Silk Road History Skills**.\n7. Practice historical writing with **Historical Trade & Cultural Diffusion Analysis Frames** and lock in key ideas with **Remember Silk Road Networks, Cultural Diffusion & Relay Economics**.\n8. Plan an expedition in **Decide Challenge: Plan a 13th-Century Trade Expedition (Land vs. Sea)!**\n9. Have a question along the way? Open **Common Middle-School Questions About the Silk Road**.\n\nYou may write, draw an annotated route map, build a risk-and-profit ledger, or record an oral briefing.",
+        "body": "*Goal:* Explain how geography shaped land and sea Silk Road trade, trace why relay middlemen raised prices, and evaluate the lasting effects of cultural diffusion across Afro-Eurasia.\n\n1. Read **The Silk Road & Indian Ocean Networks: How Trade Connected the Ancient & Medieval World**.\n2. Study **Silk Road & Trade Networks Glossary** and practice with the **Crossword** and **Word Scramble**.\n3. Explore **Overland & Maritime Trade Routes and Oasis Caravanserais** and **Goods vs. Cultural Diffusion & The Relay Price Chain**, and toggle labels to review.\n4. Keep **Historian’s Silk Road Exchange Map** handy when analyzing world history sources.\n5. Complete **Sort It: Overland Survival, Ocean Voyages, Trade Economics, or Ideas & Goods?**\n6. Take **Check Your Silk Road History Skills**.\n7. Practice historical writing with **Historical Trade & Cultural Diffusion Analysis Frames** and lock in key ideas with **Remember Silk Road Networks, Cultural Diffusion & Relay Economics**.\n8. Have a question along the way? Open **Common Middle-School Questions About the Silk Road**.\n9. Plan an expedition in **Decide Challenge: Plan a 13th-Century Trade Expedition (Land vs. Sea)!**\n\nYou may write, draw an annotated route map, build a risk-and-profit ledger, or record an oral briefing.",
         "objectives": [
           {
             "id": "srn-goal-crossword",
@@ -73,6 +73,52 @@
             "label": "Complete my Silk Road Expedition Decision",
             "kind": "manual",
             "resourceRef": "srn-challenge"
+          }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "srn-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "srn-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "srn-visual-routes-stops",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "srn-visual-exchange-impact",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "srn-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "srn-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "srn-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "srn-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "srn-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "srn-faq",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "srn-challenge",
+            "instruction": 9
           }
         ]
       }
@@ -221,6 +267,90 @@
                   "anchorX": 54,
                   "anchorY": 69
                 }
+              ],
+              "explore": {
+                "imageHash": "img-ukr-9fd3a32b",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "west-med",
+                  "x": 22,
+                  "y": 42,
+                  "label": "Mediterranean endpoints",
+                  "description": "Western ports linked overland trails and Red Sea ships into European and North African markets.",
+                  "check": {
+                    "resourceRef": "srn-quiz",
+                    "itemKey": "network-web"
+                  },
+                  "explain": {
+                    "resourceRef": "srn-frames",
+                    "itemKey": "network-web"
+                  },
+                  "practice": {
+                    "question": "What did ports add to the trade network?",
+                    "first": "Transfers between sea and land routes",
+                    "second": "A single road with no changes of transport",
+                    "correctIndex": 0,
+                    "hint": "Find the places where different lines meet."
+                  }
+                },
+                {
+                  "id": "overland-trails",
+                  "x": 58,
+                  "y": 36,
+                  "label": "Overland caravan web",
+                  "description": "Branching camel trails skirted deserts and mountain passes—proving the Silk Road was a network, not one paved road.",
+                  "check": {
+                    "resourceRef": "srn-quiz",
+                    "itemKey": "network-web"
+                  },
+                  "explain": {
+                    "resourceRef": "srn-frames",
+                    "itemKey": "network-web"
+                  },
+                  "practice": {
+                    "question": "Why do several trails bend around the same region?",
+                    "first": "All caravans followed a single straight road.",
+                    "second": "Travelers chose different ways past obstacles.",
+                    "correctIndex": 1,
+                    "hint": "Look for the deserts and high passes."
+                  },
+                  "reading": {
+                    "resourceRef": "srn-reading",
+                    "cue": "not one paved highway",
+                    "glossaryRef": "srn-glossary",
+                    "term": "Caravan"
+                  }
+                },
+                {
+                  "id": "indian-ocean-lanes",
+                  "x": 56,
+                  "y": 70,
+                  "label": "Indian Ocean sea lanes",
+                  "description": "Sailing ships rode seasonal monsoon winds to carry heavy bulk cargo like rice, timber, and ceramics at lower cost.",
+                  "check": {
+                    "resourceRef": "srn-quiz",
+                    "itemKey": "maritime-monsoon"
+                  },
+                  "explain": {
+                    "resourceRef": "srn-frames",
+                    "itemKey": "maritime-monsoon"
+                  },
+                  "practice": {
+                    "question": "What would help a merchant plan an ocean departure?",
+                    "first": "The direction of seasonal winds",
+                    "second": "The number of camels at an inland market",
+                    "correctIndex": 0,
+                    "hint": "Think about what moved a sailing ship."
+                  },
+                  "reading": {
+                    "resourceRef": "srn-reading",
+                    "cue": "Ships also sailed across the Indian Ocean",
+                    "glossaryRef": "srn-glossary",
+                    "term": "Maritime Trade"
+                  }
+                }
               ]
             },
             {
@@ -252,6 +382,90 @@
                   "position": "bottom-center",
                   "anchorX": 52,
                   "anchorY": 56
+                }
+              ],
+              "explore": {
+                "imageHash": "img-upz-f8b8e55f",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "oasis-water",
+                  "x": 18,
+                  "y": 32,
+                  "label": "Desert oasis spring",
+                  "description": "Natural desert springs made life possible along arid trails, dictating exactly where towns and inns rose.",
+                  "check": {
+                    "resourceRef": "srn-quiz",
+                    "itemKey": "caravanserai-hubs"
+                  },
+                  "explain": {
+                    "resourceRef": "srn-frames",
+                    "itemKey": "network-web"
+                  },
+                  "practice": {
+                    "question": "Why did a caravan’s next water supply affect its route?",
+                    "first": "People and animals needed places to refill.",
+                    "second": "Water stopped goods from changing owners.",
+                    "correctIndex": 0,
+                    "hint": "Trace how far a caravan could go before its next rest."
+                  },
+                  "reading": {
+                    "resourceRef": "srn-reading",
+                    "cue": "carried goods between two nearby",
+                    "glossaryRef": "srn-glossary",
+                    "term": "Oasis"
+                  }
+                },
+                {
+                  "id": "walled-courtyard",
+                  "x": 48,
+                  "y": 62,
+                  "label": "Walled courtyard & camels",
+                  "description": "High brick walls and a single guarded gate protected sleeping merchants, pack camels, and costly cargo overnight.",
+                  "check": {
+                    "resourceRef": "srn-quiz",
+                    "itemKey": "caravanserai-hubs"
+                  },
+                  "explain": {
+                    "resourceRef": "srn-frames",
+                    "itemKey": "caravanserai-hubs"
+                  },
+                  "practice": {
+                    "question": "What did a guarded gate offer travelers overnight?",
+                    "first": "A way to cross the desert without supplies",
+                    "second": "A protected place for people and goods",
+                    "correctIndex": 1,
+                    "hint": "Look at what the walls surround."
+                  },
+                  "reading": {
+                    "resourceRef": "srn-reading",
+                    "cue": "inside walled roadside inns",
+                    "glossaryRef": "srn-glossary",
+                    "term": "Caravanserai"
+                  }
+                },
+                {
+                  "id": "merchant-stalls",
+                  "x": 62,
+                  "y": 36,
+                  "label": "Nightly trade & news stalls",
+                  "description": "Travelers from China, Persia, and Central Asia traded porcelain, textiles, maps, and ideas in the arcades.",
+                  "check": {
+                    "resourceRef": "srn-quiz",
+                    "itemKey": "caravanserai-hubs"
+                  },
+                  "explain": {
+                    "resourceRef": "srn-frames",
+                    "itemKey": "caravanserai-hubs"
+                  },
+                  "practice": {
+                    "question": "What could travelers exchange at a busy stop besides goods?",
+                    "first": "A guarantee that prices never changed",
+                    "second": "News about routes and local customs",
+                    "correctIndex": 1,
+                    "hint": "Consider what people from different regions could tell one another."
+                  }
                 }
               ]
             }
@@ -362,6 +576,90 @@
                   "anchorX": 50,
                   "anchorY": 74
                 }
+              ],
+              "explore": {
+                "imageHash": "img-y2z-a3bab404",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "luxury-goods",
+                  "x": 24,
+                  "y": 48,
+                  "label": "High-value luxury goods",
+                  "description": "Lightweight, prized items—silk bolts, blue-and-white porcelain, spices, glass, and horses—paid for risky overland miles.",
+                  "check": {
+                    "resourceRef": "srn-quiz",
+                    "itemKey": "relay-prices"
+                  },
+                  "explain": {
+                    "resourceRef": "srn-frames",
+                    "itemKey": "maritime-monsoon"
+                  },
+                  "practice": {
+                    "question": "Why might traders choose spices for a long trip by camel?",
+                    "first": "Large loads were always easier to carry.",
+                    "second": "A small load could have high value.",
+                    "correctIndex": 1,
+                    "hint": "Compare what a camel and a ship can carry."
+                  },
+                  "reading": {
+                    "resourceRef": "srn-reading",
+                    "cue": "China sent out silk",
+                    "glossaryRef": "srn-glossary",
+                    "term": "Commodity"
+                  }
+                },
+                {
+                  "id": "paper-compass",
+                  "x": 74,
+                  "y": 30,
+                  "label": "Papermaking & compass",
+                  "description": "Technologies like Chinese papermaking and the magnetic compass spread west and reshaped learning and navigation.",
+                  "check": {
+                    "resourceRef": "srn-quiz",
+                    "itemKey": "cultural-diffusion"
+                  },
+                  "explain": {
+                    "resourceRef": "srn-frames",
+                    "itemKey": "cultural-diffusion"
+                  },
+                  "practice": {
+                    "question": "Which event shows the spread of a technology?",
+                    "first": "Craft workers in another region learn how to make paper.",
+                    "second": "A buyer stores a sheet of paper in a chest.",
+                    "correctIndex": 0,
+                    "hint": "Look for a skill that people can use again."
+                  },
+                  "reading": {
+                    "resourceRef": "srn-reading",
+                    "cue": "Papermaking, woodblock printing",
+                    "glossaryRef": "srn-glossary",
+                    "term": "Cultural Diffusion"
+                  }
+                },
+                {
+                  "id": "art-music-dome",
+                  "x": 74,
+                  "y": 72,
+                  "label": "Architecture, printing & music",
+                  "description": "Cultural diffusion carried architectural domes, woodblock motifs, and instruments like the oud/pipa across regions.",
+                  "check": {
+                    "resourceRef": "srn-quiz",
+                    "itemKey": "cultural-diffusion"
+                  },
+                  "explain": {
+                    "resourceRef": "srn-frames",
+                    "itemKey": "cultural-diffusion"
+                  },
+                  "practice": {
+                    "question": "Which change suggests cultural diffusion?",
+                    "first": "A local builder adapts a design seen abroad.",
+                    "second": "A caravan pauses for water.",
+                    "correctIndex": 0,
+                    "hint": "Think about an idea that could outlast a journey."
+                  }
+                }
               ]
             },
             {
@@ -399,6 +697,100 @@
                   "position": "top-right",
                   "anchorX": 81,
                   "anchorY": 42
+                }
+              ],
+              "explore": {
+                "imageHash": "img-lrr-e95e951b",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "changan-producer",
+                  "x": 12,
+                  "y": 48,
+                  "label": "Producer in Chang’an (1 coin)",
+                  "description": "Near its Chinese source, a bolt of silk began at its lowest local price before long-distance travel.",
+                  "check": {
+                    "resourceRef": "srn-quiz",
+                    "itemKey": "relay-prices"
+                  },
+                  "explain": {
+                    "resourceRef": "srn-frames",
+                    "itemKey": "relay-prices"
+                  },
+                  "practice": {
+                    "question": "Why might silk cost less near the place it was made?",
+                    "first": "Its journey has already crossed many borders.",
+                    "second": "Fewer transport costs have been added.",
+                    "correctIndex": 1,
+                    "hint": "Start at the first point on the price path."
+                  }
+                },
+                {
+                  "id": "camel-relay",
+                  "x": 39,
+                  "y": 58,
+                  "label": "Central Asian relay (2 coins)",
+                  "description": "Desert guides and caravan traders bought silk to carry one leg west, adding travel costs and profit.",
+                  "check": {
+                    "resourceRef": "srn-quiz",
+                    "itemKey": "relay-prices"
+                  },
+                  "explain": {
+                    "resourceRef": "srn-frames",
+                    "itemKey": "relay-prices"
+                  },
+                  "practice": {
+                    "question": "Did one merchant have to take the silk all the way west?",
+                    "first": "Yes, a relay required one carrier.",
+                    "second": "No, traders could sell it along the way.",
+                    "correctIndex": 1,
+                    "hint": "Follow the cloth when it changes hands."
+                  }
+                },
+                {
+                  "id": "persian-middleman",
+                  "x": 64,
+                  "y": 46,
+                  "label": "Western hub trader (5 coins)",
+                  "description": "Each border toll, oasis tax, and middleman handoff multiplied the price along the relay chain.",
+                  "check": {
+                    "resourceRef": "srn-quiz",
+                    "itemKey": "relay-prices"
+                  },
+                  "explain": {
+                    "resourceRef": "srn-frames",
+                    "itemKey": "relay-prices"
+                  },
+                  "practice": {
+                    "question": "What can raise the resale price at a new stop?",
+                    "first": "A shorter distance already traveled",
+                    "second": "Tolls and the next trader’s costs",
+                    "correctIndex": 1,
+                    "hint": "Each stage adds expenses that a trader may try to recover."
+                  }
+                },
+                {
+                  "id": "roman-buyer",
+                  "x": 89,
+                  "y": 66,
+                  "label": "Mediterranean buyer (tall stack)",
+                  "description": "By the time silk reached Rome or Damascus, layers of relay markups made it a rare luxury.",
+                  "check": {
+                    "resourceRef": "srn-quiz",
+                    "itemKey": "relay-prices"
+                  },
+                  "explain": {
+                    "resourceRef": "srn-frames",
+                    "itemKey": "relay-prices"
+                  },
+                  "practice": {
+                    "question": "Why could the same cloth become a luxury at a distant market?",
+                    "first": "Costs and profits accumulated along the route.",
+                    "second": "The buyer received a larger bolt at every stop.",
+                    "correctIndex": 0,
+                    "hint": "Trace one unchanged bolt through several exchanges."
+                  }
                 }
               ]
             }
@@ -660,7 +1052,15 @@
               "Only one emperor was allowed to travel down the route once every hundred years"
             ],
             "correctAnswer": "It was a wide web of land trails and sea lanes carrying many goods, ideas, and tools",
-            "conceptLabel": "silk road as multi-route network"
+            "conceptLabel": "silk road as multi-route network",
+            "studyKey": "network-web",
+            "optionFeedback": [
+              "Exactly! The Silk Road was an interlocking web of desert trails, mountain passes, and ocean routes carrying goods and ideas.",
+              "Chinese silk really was prized across Persia and the Roman Mediterranean—it just was not the only item traded.",
+              "Caravans regularly crossed the Taklamakan margins and Pamir passes between China, Central Asia, and Persia.",
+              "Thousands of ordinary merchants, guides, artisans, and sailors traveled segments of the network every year."
+            ],
+            "transferPrompt": "How is a modern global shipping and internet network similar to—and different from—the ancient Silk Road web?"
           },
           {
             "type": "mcq",
@@ -672,7 +1072,15 @@
               "Because Mediterranean port cities banned all foreign cloth from entering markets"
             ],
             "correctAnswer": "Because goods passed through middlemen, road tolls, and risky miles that added cost",
-            "conceptLabel": "relay trade and middlemen price markup"
+            "conceptLabel": "relay trade and middlemen price markup",
+            "studyKey": "relay-prices",
+            "optionFeedback": [
+              "Silkworms spin cocoons every year; scarcity came from distance and trade handoffs, not 50-year delays.",
+              "Spot on! Few merchants walked the whole route—each relay handoff added middleman profit, tolls, and travel risk.",
+              "Gold and silver coins were widely accepted along Silk Road hubs from Samarkand to Damascus.",
+              "Roman elites eagerly bought silk rather than banning it—high demand plus relay costs drove prices up."
+            ],
+            "transferPrompt": "Trace why fresh winter berries or imported electronics cost more at a neighborhood store than at the farm or factory where they started."
           },
           {
             "type": "mcq",
@@ -684,7 +1092,15 @@
               "Overland desert routes were completely underwater during ancient times"
             ],
             "correctAnswer": "Ocean ships held far more weight and rode steady monsoon winds at lower cost",
-            "conceptLabel": "maritime monsoon trade vs overland caravans"
+            "conceptLabel": "maritime monsoon trade vs overland caravans",
+            "studyKey": "maritime-monsoon",
+            "optionFeedback": [
+              "Bactrian camels were prized specifically for crossing rugged deserts and unpaved Asian trails.",
+              "The Indian Ocean had real storms and pirates—sailors timed voyages around predictable monsoon winds.",
+              "Yes! Cargo ships carried tons of timber, grain, and ceramics cheaply using predictable seasonal monsoon winds.",
+              "Central Asian deserts were dry basins, not underwater—geography favored ships for heavy bulk cargo."
+            ],
+            "transferPrompt": "A 13th-century merchant needs to move 20 tons of heavy stoneware bowls and rice from China to East Africa. Would you choose camel caravans or monsoon dhows, and why?"
           },
           {
             "type": "mcq",
@@ -696,7 +1112,15 @@
               "They gave crews safe shelter, water, and storage—making nightly stops trade hubs"
             ],
             "correctAnswer": "They gave crews safe shelter, water, and storage—making nightly stops trade hubs",
-            "conceptLabel": "role of caravanserais in trade safety and exchange"
+            "conceptLabel": "role of caravanserais in trade safety and exchange",
+            "studyKey": "caravanserai-hubs",
+            "optionFeedback": [
+              "Caravanserais did the exact opposite: travelers from many regions shared meals, news, languages, and goods inside.",
+              "Caravanserais sat inland along overland desert and mountain trails, not on the Atlantic coast.",
+              "Caravanserais were usually built right beside oasis springs or wells because caravans still needed water!",
+              "Yes! Walled courtyards gave merchants safe lodging, fresh water for camels, storage, and lively nightly markets."
+            ],
+            "transferPrompt": "Why would a ruler pay to build free or low-cost caravanserais spaced one day’s camel ride apart across their empire?"
           },
           {
             "type": "mcq",
@@ -708,7 +1132,15 @@
               "Local farmers eating only grain grown within one mile of their own village"
             ],
             "correctAnswer": "Chinese papermaking spreading west to Samarkand, Baghdad, and later Europe",
-            "conceptLabel": "cultural diffusion"
+            "conceptLabel": "cultural diffusion",
+            "studyKey": "cultural-diffusion",
+            "optionFeedback": [
+              "A sandstorm is a natural weather hazard, not the spread of human ideas or technology between cultures.",
+              "Tectonic mountain building is geology, not cultural diffusion.",
+              "Right! Cultural diffusion happens when technologies, beliefs, art, or food spread and take root in new societies.",
+              "Eating only local grain shows isolation rather than cross-cultural exchange."
+            ],
+            "transferPrompt": "Give one modern example of cultural diffusion (food, music, language, or technology) that traveled from one part of the world and blended into another."
           },
           {
             "type": "mcq",
@@ -720,7 +1152,15 @@
               "The fast spread of the Black Death (bubonic plague) along trails and ships"
             ],
             "correctAnswer": "The fast spread of the Black Death (bubonic plague) along trails and ships",
-            "conceptLabel": "disease diffusion as unintended consequence"
+            "conceptLabel": "disease diffusion as unintended consequence",
+            "studyKey": "plague-interconnection",
+            "optionFeedback": [
+              "Seasonal monsoon winds are driven by climate and continued blowing across the Indian Ocean.",
+              "Trade hubs continued exchanging textiles, spices, and grains; ice blocks were not the global disruption.",
+              "Navigation tools like the magnetic compass spread more widely rather than being forgotten.",
+              "Yes! The same crowded caravanserais and merchant ships that moved silk and ideas also carried plague-bearing fleas across Eurasia."
+            ],
+            "transferPrompt": "How did 21st-century air travel create a similar trade-off between fast global connection and fast disease spread?"
           },
           {
             "type": "shortAnswer",
@@ -755,22 +1195,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "Geography shaped Silk Road trade because ____ forced merchants to rely on ____."
+            "text": "Geography shaped Silk Road trade because ____ forced merchants to rely on ____.",
+            "studyKey": "network-web"
           },
           {
-            "text": "Because goods moved in relays through ____, each handoff increased prices due to ____."
+            "text": "Because goods moved in relays through ____, each handoff increased prices due to ____.",
+            "studyKey": "relay-prices"
           },
           {
-            "text": "Unlike overland caravans carrying lightweight ____, Indian Ocean ships used ____ to transport ____."
+            "text": "Unlike overland caravans carrying lightweight ____, Indian Ocean ships used ____ to transport ____.",
+            "studyKey": "maritime-monsoon"
           },
           {
-            "text": "Caravanserais near desert oases mattered not only for physical safety, but also because ____."
+            "text": "Caravanserais near desert oases mattered not only for physical safety, but also because ____.",
+            "studyKey": "caravanserai-hubs"
           },
           {
-            "text": "The spread of ____ from ____ to ____ illustrates cultural diffusion because ____."
+            "text": "The spread of ____ from ____ to ____ illustrates cultural diffusion because ____.",
+            "studyKey": "cultural-diffusion"
           },
           {
-            "text": "While Afro-Eurasian trade networks brought ____, they also created unintended risks such as ____."
+            "text": "While Afro-Eurasian trade networks brought ____, they also created unintended risks such as ____.",
+            "studyKey": "plague-interconnection"
           }
         ],
         "rubric": "| Criteria | 1 — Surface Fact | 3 — Partial Trade Link | 5 — Analytical World Historian |\n|---|---|---|---|\n| Geography & Routes | Treats Silk Road as one simple road | Names overland or sea barriers | Compares desert/oasis caravans and monsoon sea lanes with concrete evidence |\n| Economics & Relays | Ignores middlemen or transport cost | Mentions high prices briefly | Explains relay handoffs, risk, cargo bulk, and price markup clearly |\n| Cultural Diffusion & Impact | Lists only luxury goods | Names one idea or religion spread | Analyzes multi-directional diffusion of ideas/tech alongside unintended consequences |"

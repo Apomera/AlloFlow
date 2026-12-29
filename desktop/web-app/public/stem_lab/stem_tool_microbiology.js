@@ -6087,6 +6087,13 @@
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       var React = ctx.React;
       var h = React.createElement;
+      var _mbReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
+      var _mbDispCur = _mbReactInt && ((_mbReactInt.ReactCurrentDispatcher && _mbReactInt.ReactCurrentDispatcher.current) || _mbReactInt.H);
+      var _mbHasDisp = !!(_mbDispCur && typeof _mbDispCur.useState === 'function' && _mbDispCur.useState !== _mbDispCur.useEffect);
+      var _mbCvdState = _mbHasDisp ? React.useState(false) : [false, null];
+      var microCvdSafe = !!(_mbCvdState[0] || (ctx.toolData && ctx.toolData.microbiology && ctx.toolData.microbiology._cvdPalette));
+      var setMicroCvdSafe = _mbCvdState[1];
+      var announceToSR = ctx.announceToSR;
       var labToolData = ctx.toolData;
       var setLabToolData = ctx.setToolData;
       var addToast = ctx.addToast;
@@ -6976,16 +6983,25 @@
               'OpenStax Microbiology: https://openstax.org/books/microbiology/pages/2-4-staining-microscopic-specimens');
             return lines.join('\n');
           }
-          function modelColor(model, at) { return at === 0 || (model === 'B' && at === 3) ? 'none' : (model === 'B' && at === 4 ? '#f472b6' : '#a78bfa'); }
+          function modelColor(model, at) {
+            if (at === 0 || (model === 'B' && at === 3)) return 'none';
+            if (microCvdSafe) return (model === 'B' && at === 4) ? '#D55E00' : '#0072B2';
+            return (model === 'B' && at === 4) ? '#f472b6' : '#a78bfa';
+          }
           function modelText(model, at) { return model === 'A' && at > 0 ? glt('purple', 'Purple') : colorNames[at]; }
           function modelFigure(model) {
             var name = model === 'A' ? glt('model_a', 'Model A: thick peptidoglycan') : glt('model_b', 'Model B: thin peptidoglycan + outer membrane');
             var color = modelColor(model, step), result = modelText(model, step);
+            var isGramNegCvd = microCvdSafe && model === 'B' && step === 4;
+            var isGramPosCvd = microCvdSafe && color !== 'none' && !isGramNegCvd;
+            var cellStroke = isGramNegCvd ? '#F0E442' : (isGramPosCvd ? '#56B4E9' : '#cbd5e1');
+            var cellDash = isGramNegCvd ? '4 2' : undefined;
             return h('figure', { key: model, className: 'micro-gram-model' },
               h('figcaption', null, h('strong', null, name)),
               h('svg', { className: 'micro-gram-slide' + (color !== 'none' ? ' micro-gram-stained' : ''), viewBox: '0 0 240 100', role: 'img', 'aria-label': name + '. ' + labels[step] + ': ' + result + '. ' + glt('both_shapes', 'Both round and rod-shaped cells are shown.'), 'data-model': model },
-                [45, 80, 115].map(function(x) { return h('circle', { key: x, cx: x, cy: 35, r: 10, fill: color, stroke: '#cbd5e1', strokeWidth: 1.5 }); }),
-                [40, 96, 152].map(function(x) { return h('rect', { key: x, x: x, y: 65, width: 35, height: 14, rx: 7, fill: color, stroke: '#cbd5e1', strokeWidth: 1.5 }); })
+                [45, 80, 115].map(function(x) { return h('circle', { key: x, cx: x, cy: 35, r: 10, fill: color, stroke: cellStroke, strokeWidth: microCvdSafe ? 2.2 : 1.5, strokeDasharray: cellDash }); }),
+                [40, 96, 152].map(function(x) { return h('rect', { key: x, x: x, y: 65, width: 35, height: 14, rx: 7, fill: color, stroke: cellStroke, strokeWidth: microCvdSafe ? 2.2 : 1.5, strokeDasharray: cellDash }); }),
+                microCvdSafe && color !== 'none' ? h('text', { x: 228, y: 20, textAnchor: 'end', fill: isGramNegCvd ? '#F0E442' : '#56B4E9', fontSize: 12, fontWeight: 900 }, isGramNegCvd ? '\u25B2 G\u2212 (Safranin)' : '\u25CF G+ (Violet)') : null
               ),
               h('p', null, glt('appearance', 'Appearance') + ': ', h('strong', null, result)),
               step === 4 ? h('p', null, model === 'A' ? glt('positive', 'Gram-positive pattern') : glt('negative', 'Gram-negative pattern')) : null);
@@ -11145,7 +11161,7 @@
         default:           body = renderHome();
       }
 
-      return h('div', { className: 'selh-microbiology', 'data-microbiology-tool': 'true', onClickCapture: cancelHomeFocus, onPointerDownCapture: cancelHomeFocus, onKeyDownCapture: cancelHomeFocus, onFocusCapture: cancelHomeFocus, onInputCapture: cancelHomeFocus, onChangeCapture: cancelHomeFocus, style: { display: 'flex', flexDirection: 'column', height: '100%', overflowY: 'auto', background: BG, color: 'var(--allo-stem-text, #e2e8f0)' } },
+      return h('div', { className: 'selh-microbiology', 'data-microbiology-tool': 'true', 'data-cvd-palette': microCvdSafe ? 'okabe-ito' : 'standard', onClickCapture: cancelHomeFocus, onPointerDownCapture: cancelHomeFocus, onKeyDownCapture: cancelHomeFocus, onFocusCapture: cancelHomeFocus, onInputCapture: cancelHomeFocus, onChangeCapture: cancelHomeFocus, style: { display: 'flex', flexDirection: 'column', height: '100%', overflowY: 'auto', background: BG, color: 'var(--allo-stem-text, #e2e8f0)' } },
         h('style', null,
           '.micro-focus-panel { position: relative; overflow: hidden; margin: 12px 16px 10px; padding: 14px; border-radius: 8px; border: 1px solid rgba(16,185,129,0.30); background: linear-gradient(135deg, rgba(6,78,59,0.84), rgba(8,47,73,0.90) 55%, rgba(15,23,42,0.96)); box-shadow: 0 18px 42px rgba(2,8,23,0.28); }\n' +
           '.micro-focus-panel::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, #10b981, #38bdf8, #f59e0b, #a78bfa); }\n' +
@@ -11232,7 +11248,25 @@
             h('div', { style: { minWidth: 0 } },
               h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 } },
                 h('h2', { style: { margin: 0, color: microAccentText('#6ee7b7'), fontSize: 20, fontWeight: 900 } }, __alloT('stem.microbiology.microbiology_lab', 'Microbiology Lab')),
-                h('span', { className: 'micro-subject-badge' }, 'Biology · Microscopy')
+                h('span', { className: 'micro-subject-badge' }, 'Biology · Microscopy'),
+                h('button', {
+                  type: 'button',
+                  'data-cvd-toggle': '1',
+                  'aria-pressed': microCvdSafe ? 'true' : 'false',
+                  onClick: function() {
+                    var nextCvd = !microCvdSafe;
+                    if (typeof setMicroCvdSafe === 'function') setMicroCvdSafe(nextCvd);
+                    upd({ _cvdPalette: nextCvd });
+                    if (typeof announceToSR === 'function') {
+                      announceToSR(nextCvd
+                        ? 'Okabe-Ito colorblind-safe Gram stain and colony shape palette with non-color cues enabled.'
+                        : 'Standard microbiology palette restored.');
+                    }
+                  },
+                  style: microCvdSafe
+                    ? { background: '#0072B2', color: '#ffffff', border: '1.5px solid #56B4E9', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 800, cursor: 'pointer' }
+                    : { background: '#0f172a', color: '#e2e8f0', border: '1.5px solid #64748b', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 800, cursor: 'pointer' }
+                }, (microCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette')
               ),
               h('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #cbd5e1)', marginTop: 2 } }, __alloT('stem.microbiology.ngss_ms_ls1_hs_ls1_hs_ls3_hs_ls4_2', 'NGSS MS-LS1 · HS-LS1 · HS-LS3 · HS-LS4')),
               h('div', { className: 'micro-header-telemetry' },
@@ -11246,7 +11280,9 @@
           // title), every dot carries its own value and unit, and the text is 13 px.
           (function() {
             var marks = MicroVisuals.logScale([0.1, 2, 8, 100], 28, 224), ticks = MicroVisuals.logScale([0.1, 1, 10, 100], 28, 224);
-            var dots = [{ r: 3.5, fill: '#a78bfa', text: '#ddd6fe' }, { r: 5, fill: '#10b981', text: '#a7f3d0' }, { r: 6.2, fill: '#fbbf24', text: '#fde68a' }, { r: 7.5, fill: '#38bdf8', text: '#bae6fd' }];
+            var dots = microCvdSafe
+              ? [{ r: 3.5, fill: '#CC79A7', text: '#f5d0fe' }, { r: 5, fill: '#009E73', text: '#a7f3d0' }, { r: 6.2, fill: '#E69F00', text: '#fde68a' }, { r: 7.5, fill: '#56B4E9', text: '#bae6fd' }]
+              : [{ r: 3.5, fill: '#a78bfa', text: '#ddd6fe' }, { r: 5, fill: '#10b981', text: '#a7f3d0' }, { r: 6.2, fill: '#fbbf24', text: '#fde68a' }, { r: 7.5, fill: '#38bdf8', text: '#bae6fd' }];
             var alt = __alloT('stem.microbiology.vis_logscale_alt', 'Microbial log scale in micrometers (µm). Each tick mark is 10 times the one before. Dots mark') + ' ' + marks.map(function(m) { return m.value + ' µm'; }).join(', ') + '.';
             return h('svg', { className: 'micro-scale-svg', viewBox: '0 0 256 66', fill: 'none', role: 'img', 'aria-label': alt, 'data-micro-log-scale': 'true' },
               h('text', { x: 12, y: 17, fill: '#cbd5e1', fontSize: 13.5, fontWeight: 800 }, 'MICROBIAL LOG SCALE (µm)'),
@@ -11258,6 +11294,24 @@
                   h('text', { x: m.x, y: 58, textAnchor: i === 0 ? 'start' : i === marks.length - 1 ? 'end' : 'middle', dx: i === 0 ? -14 : i === marks.length - 1 ? 18 : 0, fill: dots[i].text, fontSize: 13.5, fontWeight: 700 }, m.value + ' µm'));
               }));
           })()
+        ),
+        microCvdSafe && h('div', {
+          'data-microbiology-cvd-legend': '1',
+          role: 'note',
+          'aria-label': 'Okabe-Ito Gram stain and bacterial colony key with shape and label cues',
+          style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '8px 16px 0', padding: '6px 10px', borderRadius: 10, background: '#020617', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+        },
+          [
+            { k: 'gpos', txt: '\u25CF Gram+ [G+] Thick Wall (Solid)', bg: '#0072B2', fg: '#ffffff' },
+            { k: 'gneg', txt: '\u25B2 Gram\u2212 [G\u2212] Thin Wall (Dashed)', bg: '#D55E00', fg: '#ffffff' },
+            { k: 'sens', txt: '\u25C6 Sensitive Colony (Smooth Dome)', bg: '#56B4E9', fg: '#0f172a' },
+            { k: 'res', txt: '\u25A0 Resistant Colony (Crystal/Octahedron)', bg: '#E69F00', fg: '#0f172a' }
+          ].map(function(item) {
+            return h('span', {
+              key: item.k,
+              style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.45)' }
+            }, item.txt);
+          })
         ),
         h('button', { type: 'button', className: 'micro-library-toggle', style: { alignSelf: 'flex-end', width: 'auto', margin: '8px 16px' }, 'aria-expanded': showFullMicroNav, onClick: function() { upd({ showMicroLibrary: !showFullMicroNav, microNavGroup: !showFullMicroNav ? 'all' : 'core', tab: showFullMicroNav && MICRO_CORE_TABS.indexOf(d.tab) === -1 ? 'home' : d.tab }); } }, showFullMicroNav ? __alloT('stem.microbiology.hide_topic_library', 'Hide topic library') : __alloT('stem.microbiology.show_topic_library', 'Show topic library')),
         tabGroupsBar,

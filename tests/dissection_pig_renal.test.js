@@ -201,7 +201,7 @@ function fixture(overrides = {}, matrix) {
   return { ctx, options, contact, finish, draw: () => draw(ctx, options), rawDraw: draw };
 }
 function actualTorso(W, H) {
-  const ctx = new Context(), torsoSource = sliceBetween(source, 'var tracePigBody = function tracePigBody()', 'function drawPigLimb', { file: 'stem_lab/stem_tool_dissection.js', label: 'pig torso' });
+  const ctx = new Context(), torsoSource = sliceBetween(source, 'var tracePigBody = function tracePigBody()', '// The near-side limbs start under the shoulder and hip', { file: 'stem_lab/stem_tool_dissection.js', label: 'pig torso' });
   new Function('ctx', 'W', 'H', 'cx', 'cy', torsoSource + ';tracePigBody();')(ctx, W, H, W * .5, H * .45);
   return ctx.path;
 }

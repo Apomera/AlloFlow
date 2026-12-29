@@ -46,6 +46,45 @@
   var LEAF_ROLES = ['H1','H2','H3','H4','H5','H6','Title','P','Figure','Formula','Caption','BlockQuote','Lbl','LBody','TH','TD','Span','Link','Note','FENote','Code','Sub','Em','Strong','Form'];
   var CONTAINER_ROLES = ['Document','DocumentFragment','Part','Article','Sect','Section','Aside','Div','NonStruct','Private','Artifact','Table','TR','TBody','THead','TFoot','L','LI'];
 
+  function _ensurePdfValidatorA11yCss() {
+    var doc = (win && win.document) || (typeof document !== 'undefined' ? document : null);
+    if (!doc || !doc.head || typeof doc.getElementById !== 'function' || typeof doc.createElement !== 'function') return;
+    if (doc.getElementById('allo-pdf-validator-a11y-css')) return;
+    try {
+      var st = doc.createElement('style');
+      st.id = 'allo-pdf-validator-a11y-css';
+      st.textContent =
+        '[data-pdf-validator-ui="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible, .allo-pdf-validator :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }\n' +
+        '@media (prefers-reduced-motion: reduce) { [data-pdf-validator-ui="true"], [data-pdf-validator-ui="true"] *, .allo-pdf-validator, .allo-pdf-validator * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }\n' +
+        '@media (forced-colors: active) { [data-pdf-validator-ui="true"], .allo-pdf-validator { background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; } [data-pdf-validator-ui="true"] :where(button, summary, input, select), .allo-pdf-validator :where(button, summary, input, select) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } [data-pdf-validator-ui="true"] :focus-visible, .allo-pdf-validator :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }';
+      doc.head.appendChild(st);
+    } catch (_) {}
+  }
+
+  function _announcePdfValidatorStatus(message) {
+    var text = typeof message === 'string' ? message.trim() : '';
+    if (!text) return;
+    try {
+      var doc = (win && win.document) || (typeof document !== 'undefined' ? document : null);
+      if (doc && doc.body) {
+        var region = doc.getElementById('allo-pdf-validator-status');
+        if (!region) {
+          region = doc.createElement('div');
+          region.id = 'allo-pdf-validator-status';
+          region.setAttribute('role', 'status');
+          region.setAttribute('aria-live', 'polite');
+          region.setAttribute('aria-atomic', 'true');
+          region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+          doc.body.appendChild(region);
+        }
+        region.textContent = '';
+        region.textContent = text;
+      }
+      if (win && typeof win.announceToSR === 'function') win.announceToSR(text);
+    } catch (_) {}
+  }
+  _ensurePdfValidatorA11yCss();
+
   // ── Walk the StructTreeRoot once, collecting per-element facts ──
   function walkStructTree(stRoot, ctx, PDFLib, pageIndex) {
     if (!stRoot || !ctx || !PDFLib) return [];
@@ -346,9 +385,11 @@
     else if (typeof ArrayBuffer === 'function' && bytes instanceof ArrayBuffer) pdfBytes = new Uint8Array(bytes);
     else if (bytes && typeof bytes.byteLength === 'number' && typeof ArrayBuffer === 'function' && ArrayBuffer.isView && ArrayBuffer.isView(bytes)) pdfBytes = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     if (!pdfBytes || pdfBytes.byteLength === 0) {
+      _announcePdfValidatorStatus('PDF accessibility validation error: Invalid or empty PDF bytes.');
       return { error: 'Invalid or empty PDF bytes', checks: [], summary: { overall: 'ERROR', pass: 0, fail: 0 } };
     }
     if (pdfBytes.byteLength > MAX_PDF_BYTES) {
+      _announcePdfValidatorStatus('PDF accessibility validation error: PDF exceeds maximum validator size limit.');
       return { error: 'PDF exceeds maximum validator size limit', checks: [], summary: { overall: 'ERROR', pass: 0, fail: 0 } };
     }
     var PDFDocument = PDFLib.PDFDocument;
@@ -854,6 +895,8 @@
 
     var passCount = checks.filter(function (c) { return c.status === 'pass'; }).length;
     var failCount = checks.filter(function (c) { return c.status === 'fail'; }).length;
+    var overallVerdict = failCount === 0 ? 'PASS' : 'FAIL';
+    _announcePdfValidatorStatus('PDF accessibility validation complete: ' + overallVerdict + ' (' + passCount + ' passed, ' + failCount + ' failed).');
 
     return {
       byteLength: pdfBytes.byteLength,
@@ -937,6 +980,7 @@
       },
     };
     } catch (err) {
+      _announcePdfValidatorStatus('PDF accessibility validation error: ' + (err && err.message ? err.message : 'unknown error'));
       return { error: 'PDF validation error: ' + (err && err.message), checks: [], summary: { overall: 'ERROR', pass: 0, fail: 0 } };
     }
   }

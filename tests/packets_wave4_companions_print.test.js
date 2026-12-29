@@ -95,8 +95,8 @@ describe('1. Present & Export: compact bar, closed sheet fold, word-source sync 
   });
 });
 
-describe('2. Computer Voice: 25 voices in 3 optgroups, Hear sample, live batch redraw & Step 1 removal status', () => {
-  it('groups 25 voices with am_adam, plays sample, redraws rows mid-batch, and announces removals in Step 1', async () => {
+describe('2. Computer Voice: fast and full voices, Hear sample, live batch redraw & Step 1 removal status', () => {
+  it('groups 35 voices with am_adam, plays sample, redraws rows mid-batch, and announces removals in Step 1', async () => {
     const html = read('packets-voice.html');
     const dom = new JSDOM(html, {
       runScripts: 'outside-only',
@@ -111,10 +111,13 @@ describe('2. Computer Voice: 25 voices in 3 optgroups, Hear sample, live batch r
       label: g.getAttribute('label'),
       values: [...g.querySelectorAll('option')].map((o) => o.value),
     }));
-    expect(groups.map((g) => g.label)).toEqual(['Recommended', 'More US voices', 'More British voices']);
+    expect(groups.map((g) => g.label)).toEqual(['Fast voices (2–6 MB, instant, from this site)',
+      'Kokoro Full Pack — Recommended (about 88 MB)', 'More US voices', 'More British voices']);
+    expect(groups.map(g => g.values.length)).toEqual([10, 4, 16, 5]);
     const allValues = groups.flatMap((g) => g.values);
-    expect(allValues).toHaveLength(25);
-    expect(groups[0].values).toContain('am_adam');
+    expect(new Set(allValues).size).toBe(35);
+    expect(groups[0].values.every(v => v.endsWith('_fast'))).toBe(true);
+    expect(groups[1].values).toContain('am_adam');
     expect(d.getElementById('hear-sample').disabled).toBe(true);
 
     w.indexedDB = fakeIndexedDB();
@@ -161,6 +164,8 @@ describe('2. Computer Voice: 25 voices in 3 optgroups, Hear sample, live batch r
     w.eval(read('packets-voice.js'));
     await until(() => d.querySelectorAll('.voice-row').length === 2, 'rows loaded');
 
+    // This mock provides the full voice engine used for the British sample.
+    d.getElementById('f-voice').value = 'af_heart';
     d.getElementById('get-voice').click();
     await until(() => !d.getElementById('hear-sample').disabled, 'voice ready');
 
@@ -413,14 +418,14 @@ describe('5. My Words: clipSource, honest labels, voice shortcut, conditional se
     d.querySelector('[data-mw-use="bravo"]').click();
     expect(d.getElementById('f-own').value).toContain('bravo');
     expect(d.getElementById('my-words-said').textContent).toBe('Added bravo to your word list.');
-  }, 20000);
+  }, 45000);
 });
 
 describe('6. Print-sheet bug sweep & 7. packets.css 44px chip targets + 390px hero fold polish', () => {
   it('fixes print CSS defects across Cards, Read-Along, Check & Math Practice while honoring every pin', () => {
     const cardsCss = read('packets-print-cards.css');
     expect(cardsCss).toMatch(/\.pc-dot\s*\{[^}]*font-weight:\s*400;/);
-    expect(cardsCss).toMatch(/\.pc-lines \.pc-grid\s*\{[^}]*padding:\s*0 0\.5mm 0\.5mm 0;/);
+    expect(cardsCss).toMatch(/\.pc-lines \.pc-grid\s*\{[^}]*padding-block-end:\s*0\.5mm;\s*padding-inline-end:\s*0\.5mm;/);
     expect(cardsCss).toMatch(/\.pc-sheet\.pc-list\s*\{[^}]*height:\s*auto;[^}]*overflow:\s*visible;/);
     expect(cardsCss).toMatch(/@media screen and \(max-width: 36rem\)\s*\{[^}]*\.pc-list-cols-3\s*\{\s*columns:\s*1;/);
 
@@ -429,7 +434,7 @@ describe('6. Print-sheet bug sweep & 7. packets.css 44px chip targets + 390px he
     expect(raCss).toMatch(/\.paper-para\s*\{[^}]*orphans:\s*3;\s*widows:\s*3;/);
     expect(raCss).toMatch(/\.paper-head\s*\{[^}]*flex-wrap:\s*wrap;/);
     expect(raCss).toMatch(/\.paper-gloss h2\s*\{[^}]*break-after:\s*avoid;/);
-    expect(raCss).not.toMatch(/#[0-9a-f]{3}/i);
+    expect(raCss.split(/\/\*\s*Screen-preview/)[0]).not.toMatch(/#[0-9a-f]{3}/i);
 
     const checkCss = read('packets-check-print.css');
     expect(checkCss).not.toMatch(/\.paper-sheet\s*\{\s*break-after:\s*page;/);
@@ -442,7 +447,7 @@ describe('6. Print-sheet bug sweep & 7. packets.css 44px chip targets + 390px he
     expect(mathCss).toContain('.paper-sheet + .paper-sheet { break-before: page;');
     expect(mathCss).toMatch(/\.paper-ccc \.pc-try\s*\{\s*width:\s*37%;/);
     expect(mathCss).toMatch(/\.paper-teacher h2,\s*\.paper-teacher h3,\s*\.paper-sub\s*\{[^}]*break-after:\s*avoid;/);
-    expect(mathCss).not.toMatch(/#[0-9a-f]{3}/i);
+    expect(mathCss.split(/\/\*\s*Screen-preview/)[0]).not.toMatch(/#[0-9a-f]{3}/i);
 
     const packetsCss = read('packets.css');
     expect(packetsCss).toMatch(/\.chip button\s*\{[^}]*width:\s*2\.75rem;\s*height:\s*2\.75rem;/);

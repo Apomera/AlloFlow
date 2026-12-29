@@ -117,7 +117,80 @@
   var count = function (n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); };
   var own = function (object, key) { return Object.prototype.hasOwnProperty.call(object, key); };
   var productName = function () { var node = $('product-name'); return node ? String(node.textContent || '').trim() : ''; };
-  var say = function (text) { setText('said', text); };
+  function ensureSrStatus() {
+    var node = $('said');
+    if (!node && doc && doc.body) {
+      node = doc.createElement('p');
+      node.id = 'said';
+      node.className = 'sr-only';
+      ($('main') || doc.body).appendChild(node);
+    }
+    if (node) {
+      if (!node.classList.contains('sr-only')) node.classList.add('sr-only');
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+  var say = function (text) {
+    var node = ensureSrStatus();
+    if (node) node.textContent = String(text == null ? '' : text);
+  };
+  function prefersReducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; }
+  }
+  function safeScrollIntoView(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var merged = Object.assign({ block: 'start' }, opts || {});
+    if (prefersReducedMotion()) merged.behavior = 'auto';
+    try { node.scrollIntoView(merged); } catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+  }
+  var cvdOn = !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  function bandCueOf(bandKey) {
+    return bandKey === 'green' ? 'mastery' : bandKey === 'yellow' ? 'approaching' : bandKey === 'red' ? 'reteach' : 'unobserved';
+  }
+  function applyCvdPalette(on) {
+    cvdOn = !!on;
+    if (doc && doc.documentElement) {
+      if (cvdOn) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else doc.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('results-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+      btn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+  function toggleCvdPalette() {
+    applyCvdPalette(!cvdOn);
+    say(cvdOn ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+  function wireRovingBar(container, selector) {
+    if (!container || container.getAttribute('data-results-roving') === '1') return;
+    container.setAttribute('data-results-roving', '1');
+    container.addEventListener('keydown', function (ev) {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      var k = ev.key;
+      if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+      var list = Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (n) {
+        return !n.hidden && !n.disabled && !(n.closest && n.closest('[hidden]'));
+      });
+      if (list.length < 2) return;
+      var idx = list.indexOf(doc.activeElement);
+      if (idx < 0 && ev.target) idx = list.indexOf(ev.target);
+      if (idx < 0) return;
+      ev.preventDefault();
+      var next = k === 'Home' ? 0 : k === 'End' ? list.length - 1 : (idx + (k === 'ArrowRight' ? 1 : -1) + list.length) % list.length;
+      if (list[next] && typeof list[next].focus === 'function') list[next].focus();
+    });
+  }
+  function printableCvdAttrs(useCvd) { return useCvd ? ' data-cvd-palette="okabe-ito"' : ''; }
+  function printableA11yCss(useCvd) {
+    return (useCvd ? ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-amber:#E69F00;--cvd-purple:#CC79A7}h1,.box h2{color:var(--cvd-blue)}.box{border-color:var(--cvd-blue)}' : '')
+      + ':focus-visible{outline:3px solid #0072B2;outline-offset:2px}'
+      + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}';
+  }
   // The SVG namespace, read from the mark in the header: a chart is built with DOM calls only.
   var SVG_NS = (doc.querySelector('.brand svg') || doc.documentElement).namespaceURI;
   var svg = function (tag, attrs, text) {
@@ -133,12 +206,14 @@
   var chartCount = 0;
   var redraws = [];
   var unsavedEdits = false;
+  var lastBrowserCopy = null, unreadableCopy = false, browserSaveFailed = false;
+  var downloadPending = null, resultsEpoch = 0;
   var lastRemoved = null;
   var modFoldOpenKey = '';
   // 2026-11-17: "To pick up here next week, save all of this as one file." Shown once in a visit, after a goal, a goal date or a
   // paper score is typed or more files are added, and never again in that visit: 'none', then 'shown', then 'done'.
   var nudge = 'none';
-  function markEdited() { if (!state.sample) unsavedEdits = true; }
+  function markEdited() { if (!state.sample) { unsavedEdits = true; invalidateVerification(); } }
   function offerSave() {
     if (nudge !== 'none' || state.sample) return;
     nudge = 'shown';
@@ -182,7 +257,8 @@
       languageGoals: [], languageChecks: [],
       // Each table of the group sorts on its own (2026-11-13: checks and practice are two tables).
       sort: { checks: { by: 'learner', down: false }, practice: { by: 'learner', down: false } }, keep: false,
-      groupQuery: '', sessionNewest: false, sessionKind: 'all', sessionQuery: '' };
+      groupQuery: '', sessionNewest: false, sessionKind: 'all', sessionQuery: '',
+      heatmapMode: 'auto', heatmapReteachOnly: false, triageView: 'heatmap' };
   }
 
   // ---------------------------------------------------------------------------
@@ -266,8 +342,18 @@
     });
     if (!tickets.length) return false;
     var fold = el('details', 'ticket-review no-print');
+    var summaryEl = el('summary', '', 'Review exit tickets (' + tickets.length + ')');
     var panel = el('div', 'ticket-review-panel');
-    add(host, add(fold, el('summary', '', 'Review exit tickets (' + tickets.length + ')'), panel));
+    add(host, add(fold, summaryEl, panel));
+    fold.addEventListener('keydown', function (ev) {
+      if (!fold.open || !ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        fold.open = false;
+        panel.textContent = '';
+        if (typeof summaryEl.focus === 'function') summaryEl.focus();
+      }
+    });
     fold.addEventListener('toggle', function () {
       panel.textContent = '';
       if (!fold.open) return;
@@ -313,6 +399,32 @@
     return true;
   }
 
+  function buildReteachActionLinks(stdCode) {
+    if (!stdCode || !reader || typeof reader.buildReteachTargetForStandard !== 'function') return null;
+    var target = reader.buildReteachTargetForStandard(stdCode);
+    if (!target || !target.href) return null;
+    var wrap = el('span', 'reteach-action-row no-print');
+    wrap.setAttribute('data-reteach-links', stdCode);
+
+    var launchLink = el('a', 'btn btn-small reteach-action-link reteach-launch-link');
+    launchLink.href = target.href;
+    launchLink.setAttribute('data-reteach-action', 'launch');
+    launchLink.setAttribute('data-reteach-standard', stdCode);
+    launchLink.setAttribute('data-reteach-label', target.label);
+    launchLink.title = target.label + ' (' + stdCode + ')';
+    add(launchLink, doc.createTextNode('Launch Reteach'), el('span', 'sr-only', ' (' + target.label + ' for ' + stdCode + ')'));
+
+    var quizLink = el('a', 'btn btn-small reteach-action-link reteach-quiz-link');
+    quizLink.href = target.quizHref || target.href;
+    quizLink.setAttribute('data-reteach-action', 'quiz');
+    quizLink.setAttribute('data-reteach-standard', stdCode);
+    quizLink.title = 'Build Reteach Quiz (' + stdCode + ')';
+    add(quizLink, doc.createTextNode('Build Reteach Quiz'), el('span', 'sr-only', ' for ' + stdCode));
+
+    add(wrap, launchLink, quizLink);
+    return wrap;
+  }
+
   function addQuizItemAnalysis(host, rows) {
     if (!reader || typeof reader.quizItemAnalysisReport !== 'function') return false;
     var report = reader.quizItemAnalysisReport(rows);
@@ -329,24 +441,42 @@
       var sTbl = el('table', 'data');
       add(sTbl, el('caption', 'sr-only', 'Standards mastery rollup for returned quizzes.'));
       var sHead = el('tr');
-      ['Standard', 'Items', 'Correct / Attempted', 'Mastery %', 'Students >=80%', 'Band'].forEach(function (lbl) {
+      ['Standard', 'Items', 'Correct / Attempted', 'Mastery %', 'Students >=80%', 'Band', 'Reteach'].forEach(function (lbl) {
         var th = el('th', '', lbl); th.scope = 'col'; add(sHead, th);
       });
       var sBody = el('tbody');
       report.byStandard.forEach(function (st) {
         var tr = el('tr');
+        var bandKey = st.masteryBand === 'Reteach' ? 'red' : st.masteryBand === 'Approaching' ? 'yellow' : st.masteryBand === 'Mastery' ? 'green' : 'gray';
+        var bandCue = bandCueOf(bandKey);
+        tr.setAttribute('data-mastery-band', bandKey);
+        tr.setAttribute('data-cvd-cue', bandCue);
+        tr.setAttribute('data-standard-code', st.standard);
+        var reteachTd = el('td');
+        if (bandKey === 'red' || bandKey === 'yellow') {
+          var links = buildReteachActionLinks(st.standard);
+          if (links) add(reteachTd, links);
+          else reteachTd.textContent = '—';
+        } else {
+          reteachTd.textContent = '—';
+        }
+        var bandTd = el('td', '', st.masteryBand);
+        bandTd.setAttribute('data-cvd-cue', bandCue);
         add(tr,
           el('th', '', st.standard),
           el('td', 'num', String(st.itemCount)),
           el('td', 'num', st.correct + ' / ' + st.attempted),
           el('td', 'num', st.masteryPct != null ? (st.masteryPct + '%') : '—'),
           el('td', 'num', st.studentsMastered + ' of ' + st.studentsTotal),
-          el('td', '', st.masteryBand)
+          bandTd,
+          reteachTd
         );
         tr.firstChild.scope = 'row';
         add(sBody, tr);
       });
-      add(panel, add(scrollBox(), add(sTbl, add(el('thead'), sHead), sBody)));
+      var sScroll = scrollBox();
+      sScroll.setAttribute('aria-label', 'Standards mastery rollup table');
+      add(panel, add(sScroll, add(sTbl, add(el('thead'), sHead), sBody)));
     }
 
     add(panel, el('h4', 'group-sub', 'Item difficulty (p-value) & distractor breakdown'));
@@ -374,7 +504,9 @@
       );
       add(iBody, tr);
     });
-    add(panel, add(scrollBox(), add(iTbl, add(el('thead'), iHead), iBody)));
+    var iScroll = scrollBox();
+    iScroll.setAttribute('aria-label', 'Item difficulty and distractor breakdown table');
+    add(panel, add(iScroll, add(iTbl, add(el('thead'), iHead), iBody)));
 
     if (report.focusAlerts && report.focusAlerts.length) {
       var focusNote = el('p', 'hint', 'Check-mode focus notes (informational only): ' + report.focusAlerts.map(function (a) {
@@ -677,13 +809,44 @@
     var type = String((file && file.type) || '');
     return /\.zip$/i.test(name) || type === 'application/zip' || type === 'application/x-zip-compressed';
   }
+  function writingOf(s) {
+    return (s.items || []).filter(function (it) {
+      return it.activity === 'comp_reflect' || it.activity === 'pathway_cer_write';
+    }).map(function (it) { return { activity: it.activity, answer: (it.responses || [])[0] || '' }; });
+  }
+  function compareWriting(first, next) {
+    var a = writingOf(first), b = writingOf(next);
+    if (!a.length && !b.length) return '';
+    if (first.packetId !== next.packetId || first.packetVersion !== next.packetVersion || first.learner !== next.learner || a.length !== b.length) return 'conflict';
+    var decision = '';
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].activity !== b[i].activity) return 'conflict';
+      var oldText = a[i].answer, newText = b[i].answer;
+      if (oldText === newText) continue;
+      var longer = newText.length > oldText.length;
+      var brief = longer ? first : next, full = longer ? next : first;
+      var prefix = longer ? oldText : newText, answer = longer ? newText : oldText;
+      // Old class files may lack the QR marker. Require a complete, verified continuation.
+      if ((!brief.qrShort && prefix.length !== 260) || full.qrShort || full.integrity !== 'ok' ||
+          answer.indexOf(prefix) !== 0 || (decision && decision !== (longer ? 'replace' : 'keep'))) return 'conflict';
+      decision = longer ? 'replace' : 'keep';
+    }
+    return decision;
+  }
   function addSession(s, drop, fromFile) {
     var have = state.byId[s.sessionId];
     if (have) {
       // Of two copies of one result, the one that was not changed is the one kept, and the list says which (2026-11-13).
       // 2026-11-23: the student's own results file also replaces a copy collected by QR code that left details out.
-      var fuller = !!have.qrShort && !s.qrShort && s.integrity === 'ok';
-      var swap = (have.integrity !== 'ok' && s.integrity === 'ok') || fuller;
+      var writing = compareWriting(have, s);
+      if (writing === 'conflict') {
+        state.duplicates.push({ file: s.sourceFile, first: have.sourceFile, sessionId: s.sessionId, competing: s,
+          note: ' The responses differ. Check the two originals before choosing the response to use.' });
+        drop.look++;
+        return;
+      }
+      var fuller = writing === 'replace' || (!!have.qrShort && !s.qrShort && s.integrity === 'ok');
+      var swap = writing !== 'keep' && ((have.integrity !== 'ok' && s.integrity === 'ok') || fuller);
       var note = fuller && have.integrity === 'ok' ? ' The copy collected by QR code left some details out, so this one is used.'
         : swap && have.integrity === 'changed' ? ' That copy was changed after it was saved, so this one is counted.'
         : !swap && s.integrity === 'changed' && have.integrity === 'ok' ? ' This copy was changed after it was saved; the one that was not is counted.' : '';
@@ -762,7 +925,8 @@
     result.sessions.forEach(function (s) { addSession(s, drop, true); });
   }
   function startDrop() {
-    if (state.sample) { var keep = state.keep; resetReturns(); state = fresh(); state.keep = keep; }
+    invalidateVerification();
+    if (state.sample) { var keep = state.keep; endPrivateSession(); resetReturns(); state = fresh(); state.keep = keep; }
     return { read: 0, look: 0, changed: Object.create(null), had: state.sessions.length };
   }
   function finishDrop(drop) {
@@ -772,7 +936,7 @@
     var pairs = model.suggestions.filter(function (row) { return !state.asked[row.pair]; });
     pairs.forEach(function (row) { state.asked[row.pair] = true; });
     var look = drop.look + pairs.length;
-    go(look || !state.sessions.length ? 'check' : 'results', true);
+    go(look || (!state.sessions.length && !drop.classReviewOpened) ? 'check' : 'results', true);
     say(count(drop.read, 'file') + ' read' + (look ? ', ' + look + (look === 1 ? ' needs' : ' need') + ' a look.' : '.'));
   }
   var activeReadPromise = null;
@@ -784,6 +948,7 @@
     var finishActive = null;
     activeReadPromise = new Promise(function (resolve) { finishActive = resolve; });
     var drop = startDrop();
+    var dropEpoch = resultsEpoch;
     try {
       // Recognize our own teacher downloads, including browser-numbered copies.
       // Keep them out of the result reader, the ZIP budget and saved bundles.
@@ -805,7 +970,7 @@
             else placeReturns();
             var ready = !!expectedCodes.length && $('returns-error').hidden;
             if (ready && state.screen === 'empty') $('choose').focus();
-            else if (!ready && $('returns-error').scrollIntoView) $('returns-error').scrollIntoView({ block: 'center' });
+            else if (!ready) safeScrollIntoView($('returns-error'), { block: 'center' });
             else $('class-returns').querySelector('summary').focus();
             say(ready ? 'Class list read. ' + $('returns-total').textContent + '.' : 'No new list was read.');
             return { ok: ready, read: 0, look: 0 };
@@ -838,6 +1003,7 @@
             unpacked = await reader.unpackZip(zipBuf, { maxFiles: budget });
           }
           catch (_) { unpacked = { ok: false, why: reader.REASONS.unreadable, entries: [], skipped: [], leftOut: 0 }; }
+          if (dropEpoch !== resultsEpoch) return { ok: false, cancelled: true };
           if (!unpacked.ok) {
             absorb({ ok: false, name: String(file.name || 'archive.zip'), why: unpacked.why }, drop);
             continue;
@@ -871,26 +1037,45 @@
             }
             try { result = await reader.read(entry.text, { name: entry.name, lastModified: file.lastModified }); }
             catch (_) { result = reader.refuse('unreadable', entry.name); }
+            if (dropEpoch !== resultsEpoch) return { ok: false, cancelled: true };
             absorb(result, drop);
           }
           continue;
         }
         if (budget <= 0) { state.leftOut++; continue; }
         budget--;
-        if (Number(file.size) > reader.MAX_BYTES) result = reader.refuse('too_big', file.name);
+        var jsonFile = /\.json$/i.test(String(file.name || ''));
+        if (Number(file.size) > (jsonFile ? reader.MAX_TEACHER_BYTES : reader.MAX_BYTES)) result = reader.refuse(jsonFile ? 'teacher_too_big' : 'too_big', file.name);
         else {
           try {
             var rawText = await readText(file);
+            if (dropEpoch !== resultsEpoch) return { ok: false, cancelled: true };
             var jsonTextForSett = rawText;
             if (/\.json$/i.test(String(file.name || '')) && /^\s*\{/.test(rawText) && rawText.indexOf('"packets-rti-locked/1"') >= 0) {
+              if (state.sessions.length || all.length !== 1 || expectedCodes.length) {
+                absorb({ ok: false, name: file.name, why: 'Open a locked teacher file by itself on a clear page. Save your current work first, then choose Start over.' }, drop);
+                continue;
+              }
               var unlockedText = await unlockResultsBundleText(rawText, file.name);
               if (unlockedText === null) {
                 result = reader.refuse('unreadable', file.name);
                 jsonTextForSett = '';
+              } else if (unlockedText.indexOf('"alloflow-packets-class-review/1"') >= 0) {
+                suspendBrowserSave();
+                var openedLockedCr = await openDroppedClassReview(unlockedText, file.name, true, drop);
+                if (openedLockedCr) continue;
+                result = reader.refuse('unreadable', file.name);
               } else {
                 jsonTextForSett = unlockedText;
                 result = await reader.read(unlockedText, { name: file.name, lastModified: file.lastModified });
+                if (dropEpoch !== resultsEpoch) return { ok: false, cancelled: true };
+                if (result.ok && result.bundle) suspendBrowserSave();
+                else result = reader.refuse('not_results', file.name);
               }
+            } else if (/\.json$/i.test(String(file.name || '')) && /^\s*\{/.test(rawText) && rawText.indexOf('"alloflow-packets-class-review/1"') >= 0) {
+              var openedPlainCr = await openDroppedClassReview(rawText, file.name, false, drop);
+              if (openedPlainCr) continue;
+              result = reader.refuse('unreadable', file.name);
             } else {
               result = await reader.read(rawText, { name: file.name, lastModified: file.lastModified });
             }
@@ -902,6 +1087,7 @@
             }
           } catch (_) { result = reader.refuse('unreadable', file.name); }
         }
+        if (dropEpoch !== resultsEpoch) return { ok: false, cancelled: true };
         absorb(result, drop);
       }
     } finally {
@@ -917,6 +1103,7 @@
   }
   async function loadSamples() {
     if (busy) return;
+    endPrivateSession();
     busy = true;
     var finishActive = null;
     activeReadPromise = new Promise(function (resolve) { finishActive = resolve; });
@@ -938,6 +1125,126 @@
       activeReadPromise = null;
     }
     finishDrop(drop);
+  }
+
+  // Built-in 15-student synthetic PPS standards mastery cohort (STU-01..STU-15, zero PII)
+  // across 6 CCSS/IM Grade 6 standards (3 items per standard = 18 items) so educators can
+  // explore the Red/Yellow/Green Class Mastery Heatmap, Item Analysis, and Infinite Campus CSV in 1 click.
+  var SAMPLE_CLASS_STANDARDS = [
+    { std: 'CCSS.MATH.6.RP.A.1', dok: 1, q: 'Write the ratio of 3 apples to 5 oranges', target: '3:5', wrong: '5:3' },
+    { std: 'CCSS.MATH.6.RP.A.1', dok: 2, q: 'Find a ratio equivalent to 2:3', target: '6:9', wrong: '4:5' },
+    { std: 'CCSS.MATH.6.RP.A.1', dok: 2, q: 'Mix 4 cups blue to 6 cups yellow in simplest form', target: '2:3', wrong: '3:2' },
+    { std: 'CCSS.MATH.6.RP.A.3', dok: 2, q: 'A bike travels 45 miles in 3 hours. Find the unit rate', target: '15 mph', wrong: '12 mph' },
+    { std: 'CCSS.MATH.6.RP.A.3', dok: 2, q: 'Find 60 percent of 25 students', target: '15 students', wrong: '12 students' },
+    { std: 'CCSS.MATH.6.RP.A.3', dok: 2, q: 'If 4 notebooks cost 10 dollars, find the cost of 6', target: '15 dollars', wrong: '12 dollars' },
+    { std: 'CCSS.MATH.6.NS.A.1', dok: 2, q: 'Compute 3/2 divided by 1/4', target: '6', wrong: '3/8' },
+    { std: 'CCSS.MATH.6.NS.A.1', dok: 2, q: 'How many 3/8-cup scoops fit in 3/4 cup', target: '2', wrong: '1/2' },
+    { std: 'CCSS.MATH.6.NS.A.1', dok: 2, q: 'Compute 2/3 divided by 1/6', target: '4', wrong: '1/9' },
+    { std: 'CCSS.MATH.6.EE.B.7', dok: 1, q: 'Solve for x: x + 9 = 24', target: '15', wrong: '33' },
+    { std: 'CCSS.MATH.6.EE.B.7', dok: 2, q: 'Solve for x: 4x = 36', target: '9', wrong: '32' },
+    { std: 'CCSS.MATH.6.EE.B.7', dok: 2, q: 'Solve for y: y - 7 = 18', target: '25', wrong: '11' },
+    { std: 'CCSS.MATH.6.G.A.1', dok: 1, q: 'Area of a 9 cm by 6 cm rectangle', target: '54 sq cm', wrong: '30 sq cm' },
+    { std: 'CCSS.MATH.6.G.A.1', dok: 2, q: 'Area of a triangle with base 8 m and height 5 m', target: '20 sq m', wrong: '40 sq m' },
+    { std: 'CCSS.MATH.6.G.A.1', dok: 2, q: 'Area of a parallelogram with base 7 in and height 4 in', target: '28 sq in', wrong: '22 sq in' },
+    { std: 'CCSS.MATH.6.SP.B.5', dok: 1, q: 'Find the mean of 6, 8, 10, 12, 14', target: '10', wrong: '12' },
+    { std: 'CCSS.MATH.6.SP.B.5', dok: 2, q: 'Find the median of 5, 9, 13, 18', target: '11', wrong: '9' },
+    { std: 'CCSS.MATH.6.SP.B.5', dok: 2, q: 'Find the range of 8, 11, 14, 18', target: '10', wrong: '12' }
+  ];
+  // 15 students x 6 standards (counts right out of 3 per standard: 3=Green 100%, 2=Yellow 67%, 1=Red 33%, 0=Red 0%)
+  var SAMPLE_CLASS_COHORT_15 = [
+    { code: 'STU-01', scores: [3, 3, 3, 3, 3, 3], focus: '' },
+    { code: 'STU-02', scores: [3, 3, 2, 3, 3, 3], focus: '' },
+    { code: 'STU-03', scores: [3, 2, 2, 3, 3, 2], focus: '' },
+    { code: 'STU-04', scores: [3, 3, 1, 2, 3, 3], focus: '' },
+    { code: 'STU-05', scores: [2, 2, 1, 2, 3, 2], focus: '' },
+    { code: 'STU-06', scores: [3, 2, 1, 1, 2, 3], focus: ';tab_leaves:1;hidden_s:11' },
+    { code: 'STU-07', scores: [3, 3, 2, 2, 3, 2], focus: '' },
+    { code: 'STU-08', scores: [2, 1, 1, 1, 2, 2], focus: '' },
+    { code: 'STU-09', scores: [3, 2, 0, 1, 2, 2], focus: ';tab_leaves:2;hidden_s:18' },
+    { code: 'STU-10', scores: [3, 3, 3, 2, 3, 3], focus: '' },
+    { code: 'STU-11', scores: [2, 2, 1, 2, 2, 2], focus: '' },
+    { code: 'STU-12', scores: [1, 1, 0, 1, 2, 1], focus: '' },
+    { code: 'STU-13', scores: [3, 3, 2, 3, 3, 3], focus: '' },
+    { code: 'STU-14', scores: [2, 1, 1, 2, 3, 2], focus: '' },
+    { code: 'STU-15', scores: [3, 2, 2, 1, 2, 3], focus: '' }
+  ];
+  function buildSampleClassCsvForStudent(entry, idx) {
+    var sid = 'sample-cohort-g6-' + two(idx + 1);
+    var title = 'IM Grade 6 Mid-Year Check';
+    var header = reader.COLUMNS.map(function (c) { return reader.csvCell(c); }).join(',');
+    var rows = [];
+    var rightTotal = 0;
+    for (var i = 0; i < SAMPLE_CLASS_STANDARDS.length; i++) {
+      var item = SAMPLE_CLASS_STANDARDS[i];
+      var stdIdx = Math.floor(i / 3);
+      var subIdx = i % 3;
+      var isRight = subIdx < entry.scores[stdIdx];
+      if (isRight) rightTotal += 1;
+      var supports = 'offline_quiz;std:' + item.std + ';dok:' + item.dok + (i === 0 && entry.focus ? entry.focus : '');
+      var rowObj = {
+        format: reader.FORMAT,
+        session_id: sid,
+        packet_id: 'im-g6-midyear-check',
+        packet_version: 'r1',
+        form: 'A',
+        mode: 'check',
+        learner: entry.code,
+        started_local: '2026-12-18T09:00:00-05:00',
+        finished_local: '2026-12-18T09:12:00-05:00',
+        duration_s: '720',
+        item_n: String(i + 1),
+        item_id: 'exit_ticket-' + two(i + 1),
+        activity: 'exit_ticket',
+        activity_title: title,
+        scored: '1',
+        word: item.q,
+        target: item.target,
+        responses: isRight ? item.target : item.wrong,
+        correct: isRight ? '1' : '0',
+        first_try: isRight ? '1' : '0',
+        tries: '1',
+        time_ms: '35000',
+        supports: supports,
+        flag: isRight ? '' : 'review'
+      };
+      rows.push(reader.COLUMNS.map(function (c) { return reader.csvCell(rowObj[c]); }).join(','));
+    }
+    var given = SAMPLE_CLASS_STANDARDS.length;
+    var acc = Math.round((rightTotal / given) * 100);
+    var summaryRow = ['#summary', sid, 'items_given=' + given, 'items_attempted=' + given, 'correct=' + rightTotal, 'first_try=' + rightTotal, 'accuracy_pct=' + acc, 'title=' + title]
+      .map(function (c) { return reader.csvCell(c); }).join(',');
+    var scoreRow = ['#score', sid, 'measure=compiled_quiz', 'score=' + rightTotal, 'score_unit=items_correct', 'completion=complete', 'elapsed_s=720']
+      .map(function (c) { return reader.csvCell(c); }).join(',');
+    return String.fromCharCode(0xFEFF) + [header].concat(rows, [summaryRow, scoreRow]).join('\r\n') + '\r\n';
+  }
+  async function loadSampleClassHeatmap() {
+    if (busy) return;
+    endPrivateSession();
+    busy = true;
+    var finishActive = null;
+    activeReadPromise = new Promise(function (resolve) { finishActive = resolve; });
+    lastRemoved = null;
+    unsavedEdits = false;
+    resetReturns();
+    state = fresh();
+    state.sample = true;
+    state.heatmapMode = 'standard';
+    state.triageView = 'heatmap';
+    say('Loading synthetic 15-student class standards mastery cohort.');
+    var drop = { read: 0, look: 0 };
+    try {
+      for (var i = 0; i < SAMPLE_CLASS_COHORT_15.length; i++) {
+        var entry = SAMPLE_CLASS_COHORT_15[i];
+        var csvText = buildSampleClassCsvForStudent(entry, i);
+        absorb(await reader.read(csvText, { name: 'IM-Grade-6-Check__' + entry.code + '__2026-12-18.csv' }), drop);
+      }
+    } finally {
+      busy = false;
+      if (finishActive) finishActive();
+      activeReadPromise = null;
+    }
+    finishDrop(drop);
+    syncTriageTab('heatmap');
   }
 
   // ---------------------------------------------------------------------------
@@ -1014,28 +1321,106 @@
     });
     $('class-returns').open = true;
   }
-  function forgetStored() { try { storage().removeItem(STORE_KEY); } catch (_) { /* nothing was kept */ } }
-  function persist() {
-    if (!state.keep || state.sample) return;
+  // Keep the list out of localStorage, automatic saves and ordinary results files.
+  // A teacher can explicitly include it in one private download.
+  function downloadBundle() {
+    var bundle = bundleNow();
+    if (expectedCodes.length && !state.sample && $('include-return-list') && $('include-return-list').checked) {
+      bundle.returnChecklist = {
+        codes: expectedCodes.slice(), activity: returnScope, fromDate: returnFrom,
+        repeats: state.duplicates.map(function (d) { return d.sessionId; }).filter(function (id) {
+          return !!state.byId[id];
+        }).slice(0, reader.MAX_SESSIONS)
+      };
+    }
+    return bundle;
+  }
+  function restoreReturnChecklist(data, drop) {
+    var kit = window.AlloPacketHandoff;
+    if (!data || !kit || !kit.classList || !$('class-returns') || expectedCodes.length || !state.sessions.length) return;
+    var parsed = kit.classList(data.codes.join('\n'), 500);
+    if (parsed.error || parsed.names.length !== data.codes.length) return;
+    resetReturns();
+    expectedCodes = parsed.names;
+    returnScope = data.activity;
+    returnFrom = data.fromDate;
+    data.repeats.forEach(function (id) {
+      var first = state.byId[id];
+      if (!first) return;
+      state.duplicates.push({ file: 'Duplicate recorded in backup', first: first.sourceFile, sessionId: id,
+        note: ' The saved checklist counted this result once.' });
+      drop.look++;
+    });
+    $('class-returns').open = true;
+  }
+  function browserNotice(message, retry, previous) {
+    setText('results-storage-message', message);
+    show('results-storage-warning', !!message);
+    show('keep-retry', !!retry);
+    show('keep-original', !!previous);
+    show('keep-remove', !!previous);
+  }
+  function forgetStored(explicit) {
     try {
-      if (state.sessions.length) storage().setItem(STORE_KEY, JSON.stringify(bundleNow())); else forgetStored();
+      var store = storage();
+      if (!store) throw new Error();
+      if (!explicit && (unreadableCopy || browserCopy(store) !== lastBrowserCopy)) return false;
+      store.removeItem(STORE_KEY);
+      lastBrowserCopy = null;
+      unreadableCopy = browserSaveFailed = false;
+      browserNotice('');
+      return true;
+    } catch (_) {
+      browserNotice('Could not remove the browser copy. Keep this device private until you can remove it.', false, true);
+      return false;
+    }
+  }
+  function suspendBrowserSave() {
+    state.keep = false;
+    browserSaveFailed = false;
+    drawKeep();
+    var prior = !!lastBrowserCopy || unreadableCopy;
+    browserNotice('Protected results stay in this tab. The browser save switch is off.' +
+      (prior ? ' A separate, unprotected copy remains on this device. Remove it before sharing.' : ''), false, prior);
+  }
+  function persist() {
+    if (!state.keep || state.sample || !state.sessions.length) return;
+    try {
+      var store = storage();
+      if (!store) throw new Error();
+      var prior = browserCopy(store);
+      if (unreadableCopy || prior !== lastBrowserCopy) {
+        state.keep = false;
+        browserSaveFailed = unsavedEdits = true;
+        browserNotice('Browser save paused. A previous copy is unreadable or changed in another tab. Save this page as a separate file before continuing.', false, !!prior);
+        drawKeep();
+        return;
+      }
+      var next = JSON.stringify(bundleNow());
+      store.setItem(STORE_KEY, next);
+      lastBrowserCopy = next;
+      browserSaveFailed = false;
+      browserNotice('');
       unsavedEdits = false;
     } catch (_) {
       state.keep = false;
-      forgetStored();
-      drawKeep('This browser could not keep the results. Use "Save all of this as one file" instead.');
+      browserSaveFailed = unsavedEdits = true;
+      browserNotice('Changes are unsaved. Keep this page open and retry or save all results as a file.' +
+        (lastBrowserCopy ? ' Your previous browser copy was not replaced.' : ''), true, !!lastBrowserCopy);
+      drawKeep();
     }
   }
   function drawKeep(said) {
     var box = $('keep');
     box.checked = state.keep && !state.sample;
     box.disabled = state.sample;
-    show('forget', state.keep && !state.sample);
-    setText('keep-said', said != null ? said : state.sample ? 'Sample results are not kept.' : state.keep ? 'On. The results on this page are kept in this browser on this device.' : '');
+    show('forget', (state.keep || !!lastBrowserCopy) && !state.sample);
+    setText('keep-said', said != null ? said : state.sample ? 'Sample results are not kept.' : browserSaveFailed ? 'Unsaved changes. Retry or save a file.' : state.keep ? 'On. The results on this page are kept in this browser on this device.' : '');
   }
+  function browserCopy(store) { return store.getItem(STORE_KEY); }
   function openStored() {
     var raw = null;
-    try { raw = storage().getItem(STORE_KEY); } catch (_) { raw = null; }
+    try { raw = browserCopy(storage()); } catch (_) { raw = null; }
     if (!raw) return false;
     var bundle = null;
     var parsedRaw = null;
@@ -1046,7 +1431,12 @@
         bundle.settContextByLearner = parsedRaw.settContextByLearner;
       }
     } catch (_) { bundle = null; }
-    if (!bundle || !bundle.ok || !bundle.sessions.length) { forgetStored(); return false; }
+    if (!bundle || !bundle.ok || !bundle.sessions.length) {
+      unreadableCopy = true;
+      browserNotice('This browser has a results copy this version cannot open. It has been left untouched. Download it before trying another version.', false, true);
+      return false;
+    }
+    lastBrowserCopy = raw;
     takeBundle(bundle, { read: 0, look: 0 });
     state.keep = true;
     return true;
@@ -1055,9 +1445,9 @@
   // ---------------------------------------------------------------------------
   // The three states of the page
   // ---------------------------------------------------------------------------
-  function changed() {
+  function changed(restoring) {
     model = reader.addUp(state.sessions, { merges: state.merges, apart: state.apart });
-    persist();
+    if (!restoring) { invalidateVerification(); persist(); }
     if (expectedCodes.length) drawReturns();
   }
 
@@ -1436,6 +1826,11 @@
         var msg = el('p', 'hint');
         msg.setAttribute('role', 'status');
         var launch = button('btn btn-primary btn-small', 'Open ' + titles[kind].toLowerCase());
+        var lbLaunch = el('a', 'btn btn-small', 'Launch Small-Group Lesson Block');
+        lbLaunch.setAttribute('data-return-lesson-block', '1');
+        lbLaunch.target = '_blank';
+        lbLaunch.rel = 'noopener noreferrer';
+        lbLaunch.hidden = true;
         var draft;
         function items(label, values) {
           if (!values.length) return;
@@ -1506,6 +1901,7 @@
         function update() {
           draft = null;
           launch.disabled = true;
+          lbLaunch.hidden = true;
           preview.textContent = '';
           var chosen = candidates.filter(function (_, i) { return checks[i].checked; });
           sets[saved.current].members = new Set(chosen);
@@ -1538,6 +1934,14 @@
           }
           msg.textContent = count(chosen.length, 'student') + (chosen.length === 1 ? ' selected.' : ' will practice the same set.');
           launch.disabled = false;
+          var lbPreset = kind === 'math_practice' ? 'math_intervention_15' : (kind === 'vocab' ? 'literacy_upper_20' : 'literacy_k3_20');
+          var lbCodes = students.map(function (l) { return l.label; }).slice(0, 6).join(', ');
+          var lbWords = (spec.missedItems || []).slice(0, 12).join(', ');
+          lbLaunch.href = 'packets-lesson-block.html#preset=' + encodeURIComponent(lbPreset)
+            + '&title=' + encodeURIComponent(draft.title + ' — Small-Group Block')
+            + (lbCodes ? '&learners=' + encodeURIComponent(lbCodes) : '')
+            + (lbWords && kind !== 'math_practice' ? '&words=' + encodeURIComponent(lbWords) : '');
+          lbLaunch.hidden = false;
         }
         grid.addEventListener('change', function (event) {
           if (saved.current) {
@@ -1560,7 +1964,7 @@
             msg.textContent = 'Draft opened. Review the activity in the new tab before saving.';
           } catch (error) { msg.textContent = error.message || 'Could not open practice. Please try again.'; }
         });
-        add(review, preview, msg, add(el('div', 'return-actions'), launch, next),
+        add(review, preview, msg, add(el('div', 'return-actions'), launch, lbLaunch, next),
           el('p', 'hint', 'Opens a new tab with these items and the selected code names. Nothing is sent to students.'));
         pickSet(saved.current);
       }
@@ -1712,7 +2116,7 @@
     if (screen === 'check') drawCheck();
     if (screen === 'results') drawResults();
     var heading = screen === 'check' ? $('check-title') : screen === 'results' ? $('results-title') : null;
-    if (focus && heading) { heading.focus(); if (typeof heading.scrollIntoView === 'function') heading.scrollIntoView({ block: 'start' }); }
+    if (focus && heading) { heading.focus(); safeScrollIntoView(heading, { block: 'start' }); }
   }
 
   // State b: what needs a look.
@@ -1733,7 +2137,36 @@
     if (state.notResults.length) add(body, checkGroup('Not results files', 'These files were not counted.',
       state.notResults.map(function (row) { return fileRow(row.file, row.why); })));
     if (state.duplicates.length) add(body, checkGroup('The same result more than once', 'Each result is counted once.',
-      state.duplicates.map(function (row) { return fileRow(row.file, 'The same result as ' + row.first + '.' + (row.note || '')); })));
+      state.duplicates.map(function (row) {
+        var item = fileRow(row.file, 'The same result as ' + row.first + '.' + (row.note || ''));
+        var current = state.byId[row.sessionId];
+        if (!row.competing || !current) return item;
+        var fold = el('details', 'no-print');
+        add(fold, el('summary', '', 'Compare written responses privately'));
+        [current, row.competing].forEach(function (candidate, index) {
+          add(fold, el('strong', '', candidate.sourceFile));
+          writingOf(candidate).forEach(function (w) {
+            var text = el('p', 'ticket-response', w.answer || 'No response');
+            text.dir = 'auto';
+            add(fold, text);
+          });
+          var choose = button('btn btn-small', index ? 'Use incoming response' : 'Keep current response');
+          choose.addEventListener('click', function () {
+            if (state.byId[row.sessionId] !== current) return;
+            if (index) {
+              state.sessions[state.sessions.indexOf(current)] = candidate;
+              state.byId[row.sessionId] = candidate;
+            }
+            row.note = ' You chose ' + candidate.sourceFile + '. Keep both original files.';
+            delete row.competing;
+            markEdited();
+            changed();
+            go('check', true);
+          });
+          add(fold, choose);
+        });
+        return add(item, fold);
+      })));
     if (model.changed.length) add(body, checkGroup('Changed after saving', 'These files were changed after they were saved. They are still counted, and each one carries a note.',
       model.changed.map(function (s) { return fileRow(s.sourceFile, (s.learner || reader.NO_NAME) + ', ' + showDate(s.date) + '.'); })));
     var codeDups = duplicateCodeNames();
@@ -1841,8 +2274,87 @@
     });
     pick.value = state.learner;
     drawView();
+    syncTriageTab(state.triageView || 'heatmap');
     syncLearnerControls();
     drawKeep();
+  }
+  var classReviewCtrl = null;
+  function ensureClassReview() {
+    return loadLocalScript('packets_learning_review.js', 'data-cr-core', function () {
+      return !!window.AlloPacketLearningReview;
+    }).then(function (ok) {
+      if (!ok) return false;
+      return loadLocalScript('packets_learning_review_ui.js', 'data-cr-ui', function () {
+        return !!(window.AlloPacketLearningReviewUi && typeof window.AlloPacketLearningReviewUi.mount === 'function');
+      });
+    });
+  }
+  function drawClassReview() {
+    var fold = $('class-review-fold');
+    var host = $('class-review-body');
+    if (!fold || !host || !fold.open) return;
+    if (classReviewCtrl && typeof classReviewCtrl.refresh === 'function') {
+      classReviewCtrl.refresh();
+      return;
+    }
+    var mountNow = function () {
+      var ui = window.AlloPacketLearningReviewUi;
+      if (!ui || typeof ui.mount !== 'function') return;
+      classReviewCtrl = ui.mount(host, {
+        review: window.AlloPacketLearningReview,
+        handoff: window.AlloPacketHandoff,
+        getSessions: function () { return state.sessions || []; },
+        saveFile: saveFile,
+        ensureVault: ensureResultsVault,
+        ensureVerifier: function () {
+          return loadLocalScript('packets_verify_core.js', 'data-cr-verify', function () {
+            return !!(window.AlloPacketVerify && typeof window.AlloPacketVerify.readParts === 'function');
+          }).then(function (ok) { return ok ? window.AlloPacketVerify : null; });
+        },
+        say: say
+      });
+    };
+    if (window.AlloPacketLearningReview && window.AlloPacketLearningReviewUi) { mountNow(); return; }
+    setText(host, 'Loading private class review…');
+    ensureClassReview().then(function (ok) {
+      if (!fold.open) return;
+      if (ok) mountNow();
+      else setText(host, 'Private class review could not load in this browser.');
+    });
+  }
+  async function openDroppedClassReview(rawText, fileName, locked, drop) {
+    var ok = await ensureClassReview();
+    if (!ok || !window.AlloPacketLearningReview || !window.AlloPacketLearningReviewUi) return false;
+    var book;
+    try {
+      book = window.AlloPacketLearningReview.parse(rawText);
+    } catch (_) {
+      return false;
+    }
+    if (book.results && Array.isArray(book.results.sessions) && book.results.sessions.length) {
+      try {
+        var r = await reader.read(JSON.stringify(book.results), { name: fileName });
+        if (r && r.ok) absorb(r, drop);
+      } catch (_) {}
+    } else if (drop) {
+      drop.read++;
+    }
+    if (drop) drop.classReviewOpened = true;
+    if ($('state-empty')) $('state-empty').hidden = true;
+    if ($('state-results')) $('state-results').hidden = false;
+    if ($('triage-tab-exports') && typeof $('triage-tab-exports').click === 'function') {
+      try { $('triage-tab-exports').click(); } catch (_) {}
+    } else if ($('state-results')) {
+      $('state-results').setAttribute('data-triage-view', 'exports');
+    }
+    var fold = $('class-review-fold');
+    if (fold) fold.open = true;
+    drawClassReview();
+    if (classReviewCtrl && typeof classReviewCtrl.openFileText === 'function') {
+      var forMerge = !!(typeof classReviewCtrl.hasUnsavedChanges === 'function' && classReviewCtrl.hasUnsavedChanges());
+      classReviewCtrl.openFileText(rawText, forMerge, locked ? { locked: true, vaultSession: resultsVaultSession } : null);
+    }
+    return true;
   }
   function ensureLanguageGoals() {
     return loadLocalScript('packets_language_goals.js', 'data-lg-lib', function () {
@@ -1998,6 +2510,7 @@
     if ($('group-filter')) $('group-filter').remove();
     if ($('group-pathway-checkins')) $('group-pathway-checkins').remove();
     $('group-table').textContent = '';
+    if ($('group-heatmap')) { $('group-heatmap').textContent = ''; $('group-heatmap').hidden = true; }
     if ($('group-udl')) { $('group-udl').textContent = ''; $('group-udl').hidden = true; }
     if ($('group-missed')) { $('group-missed').textContent = ''; $('group-missed').hidden = true; }
     if ($('group-mtss-host')) { $('group-mtss-host').textContent = ''; $('group-mtss-host').hidden = true; }
@@ -2314,7 +2827,6 @@
       role: 'img',
       'aria-label': (bucket.label || 'Skill') + ' trend: ' + label,
       'data-bucket-sparkline': '1',
-      style: 'vertical-align:middle;margin-right:6px;',
     });
     add(chart, svg('polyline', {
       points: coords.join(' '),
@@ -2452,6 +2964,159 @@
     return btn;
   }
 
+  var ALL_22_PROFILE_LANGS = [
+    ['es', 'Espa\u00f1ol (EN/ES)'],
+    ['pt', 'Portugu\u00eas (EN/PT)'],
+    ['fr', 'Fran\u00e7ais (EN/FR)'],
+    ['ar', '\u0627\u0644\u0639\u0631\u0628\u064a\u0629 (EN/AR)'],
+    ['vi', 'Ti\u1ebfng Vi\u1ec7t (EN/VI)'],
+    ['zh', '\u4e2d\u6587 (EN/ZH)'],
+    ['so', 'Soomaali (EN/SO)'],
+    ['ht', 'Krey\u00f2l ayisyen (EN/HT)'],
+    ['sw', 'Kiswahili (EN/SW)'],
+    ['fa', '\u062f\u0631\u06cc / \u0641\u0627\u0631\u0633\u06cc (EN/FA)'],
+    ['ln', 'Ling\u00e1la (EN/LN)'],
+    ['rw', 'Ikinyarwanda (EN/RW)'],
+    ['rn', 'Kirundi (EN/RN)'],
+    ['ps', '\u067e\u069a\u062a\u0648 (EN/PS)'],
+    ['uk', '\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430 (EN/UK)'],
+    ['ru', '\u0420\u0443\u0441\u0441\u043a\u0438\u0439 (EN/RU)'],
+    ['hi', '\u0939\u093f\u0928\u094d\u0926\u0940 (EN/HI)'],
+    ['bn', '\u09ac\u09be\u0982\u09b2\u09be (EN/BN)'],
+    ['ur', '\u0627\u0631\u062f\u0648 (EN/UR)'],
+    ['ne', '\u0928\u0947\u092a\u093e\u0932\u0940 (EN/NE)'],
+    ['ko', '\ud55c\uad6d\uc5b4 (EN/KO)'],
+    ['tl', 'Tagalog (EN/TL)'],
+  ];
+  function secondaryProfileLangPairs(includeEnglish) {
+    var bi = typeof window !== 'undefined' && window.AlloPacketStationBilingual;
+    var list = [];
+    if (includeEnglish) list.push(['en', 'English only']);
+    if (bi && typeof bi.listAllLanguages === 'function') {
+      var all = bi.listAllLanguages();
+      if (Array.isArray(all) && all.length) {
+        all.forEach(function (item) {
+          if (!item || !item.code) return;
+          var code = String(item.code).toLowerCase();
+          var label = (item.nativeName || item.name || code.toUpperCase()) + ' (EN/' + code.toUpperCase() + ')';
+          list.push([code, label]);
+        });
+        return list;
+      }
+    }
+    return list.concat(ALL_22_PROFILE_LANGS);
+  }
+  function buildParaSubClusterScriptHtml(cl) {
+    var esc = function (v) {
+      return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var isMath = cl && cl.domain === 'math';
+    var title = (isMath ? 'Math' : 'Reading') + ' Step ' + (cl ? cl.step : 1) + ' — ' + ((cl && cl.skillLabel) || 'Small-Group Reteach');
+    var codes = (cl && Array.isArray(cl.learners) && cl.learners.length) ? cl.learners : ['SmallGroup'];
+    var targets = (cl && Array.isArray(cl.words) && cl.words.length) ? cl.words.join(', ') : ('Step ' + (cl ? cl.step : 1) + ' target items');
+    var cues = isMath
+      ? [
+        '1. Model (My turn · 2 min): Show 1 example with a concrete visual model (blocks, number line, fraction bar, or balance scale) and narrate each step clearly.',
+        '2. Guided (Our turn · 2 min): Solve 1 matching example together. Ask students to point to the step that changes before computing.',
+        '3. Check (Your turn · 1 min): Give 1 fresh example without hints. Mark Got it or Not yet for each student below.'
+      ]
+      : [
+        '1. Model (My turn · 2 min): Point to the target sound or word part, blend slowly, then read smoothly.',
+        '2. Guided (Our turn · 2 min): Tap and blend 2 to 3 target words together, contrasting look-alike spellings side by side.',
+        '3. Check (Your turn · 1 min): Have each student read or spell 1 fresh target word independently. Mark Got it or Not yet below.'
+      ];
+    var rowsHtml = codes.map(function (c) {
+      return '<tr><td><strong>' + esc(c) + '</strong></td><td>&#9744; Got it</td><td>&#9744; Not yet</td><td></td></tr>';
+    }).join('');
+    return '<!doctype html><html lang="en"' + printableCvdAttrs(cvdOn) + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">'
+      + '<meta name="referrer" content="no-referrer">'
+      + '<title>Para &amp; Sub 5-Min Group Script — ' + esc(title) + '</title>'
+      + '<style>:root{color-scheme:light}@page{margin:12mm}body{font:1rem/1.42 system-ui,sans-serif;color:#142422;background:#fff;max-width:48rem;margin:1rem auto;padding:0 1rem}'
+      + 'h1{font-size:1.35rem;margin:0 0 .2rem;color:#10534a}.meta{font-size:.9rem;color:#3b4f4c;margin:0 0 .8rem}'
+      + '.box{border:1.5px solid #14645d;border-radius:6px;padding:.7rem .9rem;margin:.7rem 0;break-inside:avoid}'
+      + '.box h2{font-size:1.02rem;margin:0 0 .35rem;color:#10534a}ol{margin:.2rem 0 0 1.2rem;padding:0}li{margin:.3rem 0}'
+      + 'table{width:100%;border-collapse:collapse;margin-top:.8rem}th,td{border:1.5px solid #333;padding:.45rem .55rem;text-align:left}th{background:#eef4f2}'
+      + printableA11yCss(cvdOn)
+      + '@media (forced-colors:active){.box,th,td{border-color:CanvasText}}@media print{body{margin:0;padding:0;color:#000}h1,.box h2,.meta{color:#000}.box{border-color:#000}th{background:#fff}}</style></head>'
+      + '<body><h1>5-Minute Para / Sub Small-Group Script</h1>'
+      + '<p class="meta"><strong>Focus:</strong> ' + esc(title) + ' &middot; <strong>Prepared:</strong> ' + esc(today()) + ' &middot; Code names only</p>'
+      + '<div class="box"><h2>Target Words / Focus Items</h2><p>' + esc(targets) + '</p></div>'
+      + '<div class="box"><h2>3-Step Direct Instruction Cue</h2><ol>' + cues.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ol></div>'
+      + '<table><thead><tr><th>Student (code)</th><th>Got it</th><th>Not yet</th><th>Quick note for teacher</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>'
+      + '<p class="meta">Packets classroom intervention clipboard sheet. Return to the classroom teacher after the 5-minute check-in.</p>'
+      + '</body></html>';
+  }
+  function openInRtiStudies(payloadOverride) {
+    var kit = window.AlloPacketHandoff;
+    if (!kit || typeof kit.put !== 'function') {
+      say('RTI Studies handoff is unavailable on this browser. Use Export MTSS triage JSON instead.');
+      return Promise.resolve(false);
+    }
+    var basePayload = payloadOverride || buildMtssPayload();
+    if (!basePayload) {
+      say('Load results first before opening RTI Studies.');
+      return Promise.resolve(false);
+    }
+    var scoped = filterMtssPayloadForActiveGroup(basePayload);
+    var payload = (scoped && scoped.payload) ? scoped.payload : basePayload;
+    var activeLearners = hasActiveSubgroupFilter() ? filteredLearners() : (model && Array.isArray(model.learners) ? model.learners : []);
+    var sessionsOut = [];
+    activeLearners.forEach(function (lrn) {
+      if (!lrn || !Array.isArray(lrn.sessions)) return;
+      lrn.sessions.forEach(function (s) {
+        if (!s || sessionsOut.length >= 600) return;
+        sessionsOut.push({
+          sessionId: String(s.sessionId || ''),
+          learner: String(lrn.label || s.learner || ''),
+          date: String(s.date || ''),
+          measure: String(s.measure || ''),
+          form: String(s.form || ''),
+          mode: String(s.mode || 'practice'),
+          value: s.value != null ? s.value : null,
+          unit: String(s.unit || ''),
+          score: s.score || null,
+          packetId: String(s.packetId || ''),
+          title: String(s.title || ''),
+        });
+      });
+    });
+    var handoffId = 'rti-' + Date.now().toString(36);
+    var envelope = {
+      kind: 'rti-triage-handoff',
+      schemaVersion: 1,
+      id: handoffId,
+      exportedAt: today() + 'T00:00:00',
+      window: String(payload.window || ''),
+      sample: !!state.sample,
+      triage: payload,
+      sessions: sessionsOut,
+    };
+    var jsonText = JSON.stringify(envelope);
+    var Enc = (typeof window !== 'undefined' && typeof window.TextEncoder === 'function') ? window.TextEncoder : (typeof TextEncoder === 'function' ? TextEncoder : null);
+    var bytes = Enc ? new Enc().encode(jsonText).buffer : null;
+    if (!bytes) {
+      var arr = new Uint8Array(jsonText.length);
+      for (var i = 0; i < jsonText.length; i++) arr[i] = jsonText.charCodeAt(i) & 255;
+      bytes = arr.buffer;
+    }
+    var fileName = 'rti-triage-handoff' + '.json';
+    return Promise.resolve(kit.put({ name: fileName, bytes: bytes })).then(function () {
+      var targetUrl = 'packets-rti.html#handoff=' + encodeURIComponent(handoffId);
+      var a = doc.createElement('a');
+      a.href = targetUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.hidden = true;
+      doc.body.appendChild(a);
+      try { a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); }
+      say('Opened RTI Studies in a new tab with ' + count(payload.summary ? payload.summary.totalStudents : activeLearners.length, 'student') + '.');
+      return true;
+    }, function () {
+      say('Could not hand off to RTI Studies on this browser. Use Export MTSS triage JSON instead.');
+      return false;
+    });
+  }
   function buildFamilyNoteLangSelect(attrName) {
     var bi = typeof window !== 'undefined' && window.AlloPacketStationBilingual;
     if (!bi || typeof bi.listAllLanguages !== 'function') return null;
@@ -2481,6 +3146,20 @@
     if (!link || link.getAttribute('data-plain-link') === '1') return;
     link.setAttribute('data-plain-link', '1');
     try { link.click(); } catch (_) {}
+  }
+  function secondaryPracticeLink(label, href, draft) {
+    var link = navButton(label, href);
+    link.setAttribute('data-sec-launch', draft.kind);
+    link.addEventListener('click', function (ev) {
+      if (link.getAttribute('data-plain-link') === '1') return;
+      var handoff = window.AlloPacketHandoff;
+      if (!handoff || typeof handoff.redirectDraft !== 'function') return;
+      ev.preventDefault();
+      try {
+        Promise.resolve(handoff.redirectDraft(draft, href.split('#')[0], true)).catch(function () { openAsPlainLink(link); });
+      } catch (_) { openAsPlainLink(link); }
+    });
+    return link;
   }
   function newTabHint() { return el('p', 'hint new-tab-hint no-print', 'These buttons open the maker in a new tab. This page stays open as it is.'); }
   function nextPracticeCard(links) {
@@ -3019,7 +3698,7 @@
           var rowsH = stItems.map(function (it, idx) {
             return '<li><strong>' + (idx + 1) + '. ' + escH(it.primary) + '</strong><br><span>' + escH(it.secondary) + '</span> <code>[ + ] [ \u2212 ]</code></li>';
           }).join('\n');
-          var htmlH = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'"><title>Small-Group DI Huddle Script</title><style>body{font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;padding:14px;font-size:13px}li{margin:8px 0}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid}</style></head><body><h1>Small-Group DI Huddle Script</h1><ol>' + rowsH + '</ol><div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div></body></html>';
+          var htmlH = '<!doctype html><html lang="en"' + printableCvdAttrs(cvdOn) + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Small-Group DI Huddle Script</title><style>:root{color-scheme:light}body{font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;padding:14px;font-size:13px}li{margin:8px 0}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid}' + printableA11yCss(cvdOn) + '@media (forced-colors:active){body,.di-paper-log{background:Canvas;color:CanvasText;border-color:CanvasText}}@media print{body{padding:0;color:#000;background:#fff}.di-paper-log{border-color:#000}}</style></head><body><h1>Small-Group DI Huddle Script</h1><ol>' + rowsH + '</ol><div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div></body></html>';
           saveFile('small-group-di-huddle__' + today() + '.html', htmlH, 'text/html;charset=utf-8');
         };
         if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openCustomDiScript === 'function') {
@@ -3308,6 +3987,384 @@
     }
     measureCues();
   }
+
+  function heatmapThemeKind() {
+    var rootEl = doc && doc.documentElement;
+    if (!rootEl) return 'light';
+    var dt = String(rootEl.getAttribute('data-theme') || '').toLowerCase();
+    var rt = String(rootEl.getAttribute('data-reading-theme') || '').toLowerCase();
+    var cls = String(rootEl.className || '');
+    if (dt === 'contrast' || rt === 'highcontrast' || /\btheme-contrast\b/.test(cls)) return 'contrast';
+    if (dt === 'dark' || rt === 'dark' || /\b(?:dark|theme-dark)\b/.test(cls)) return 'dark';
+    if (dt === 'light' || dt === 'warm' || dt === 'sepia' || dt === 'dim' || rt === 'default' || rt === 'warm' || rt === 'sepia' || rt === 'dim') return 'light';
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+    } catch (_) {}
+    return 'light';
+  }
+
+  function styleHeatmapPill(node, bandKey) {
+    if (!node) return;
+    var classByBand = {
+      green: 'dynamic-outcome dynamic-outcome-held heatmap-pill-green',
+      yellow: 'dynamic-outcome dynamic-outcome-partly heatmap-pill-yellow',
+      red: 'dynamic-outcome dynamic-outcome-not_yet heatmap-pill-red',
+      gray: 'dynamic-outcome dynamic-outcome-no_followup heatmap-pill-gray',
+    };
+    var safeBand = own(classByBand, bandKey) ? bandKey : 'gray';
+    node.className = classByBand[safeBand];
+    node.setAttribute('data-heatmap-band', safeBand);
+    node.setAttribute('data-cvd-cue', bandCueOf(safeBand));
+    var theme = heatmapThemeKind();
+    if (theme === 'contrast') {
+      node.removeAttribute('data-heatmap-theme');
+      return;
+    }
+    node.setAttribute('data-heatmap-theme', theme === 'dark' ? 'dark' : 'light');
+  }
+
+  function drawGroupHeatmap() {
+    var host = $('group-heatmap');
+    if (!host || !reader || typeof reader.buildClassResultsHeatmap !== 'function') return;
+    host.textContent = '';
+    var shown = filteredLearners();
+    if (!shown.length) { host.hidden = true; return; }
+    var stdLabels = (window.AlloPacketPlaafp && window.AlloPacketPlaafp.standards) || null;
+    var heatmap = reader.buildClassResultsHeatmap(shown, {
+      mode: state.heatmapMode || 'auto',
+      reteachOnly: !!state.heatmapReteachOnly,
+      standardLabels: stdLabels,
+    });
+    if (!heatmap.hasStandards && !heatmap.hasActivities) {
+      host.hidden = true;
+      return;
+    }
+    host.hidden = false;
+    host.setAttribute('data-heatmap-mode', heatmap.mode);
+    host.setAttribute('data-heatmap-reteach-only', String(!!heatmap.reteachOnly));
+
+    var head = el('div', 'udl-group-head');
+    var heading = el('h4', 'udl-group-title', 'Class Mastery Heatmap');
+    heading.id = 'group-heatmap-title';
+    add(head, heading);
+
+    var controls = el('div', 'session-controls no-print');
+    controls.setAttribute('role', 'group');
+    controls.setAttribute('aria-label', 'Class mastery heatmap view controls');
+
+    var modeGroup = el('div', 'session-controls-group');
+    var addModeBtn = function (modeKey, label) {
+      var btn = button('btn btn-small' + (heatmap.mode === modeKey ? ' is-on' : ''), label);
+      btn.id = 'heatmap-mode-' + modeKey;
+      btn.setAttribute('data-heatmap-mode-btn', modeKey);
+      btn.setAttribute('aria-pressed', String(heatmap.mode === modeKey));
+      btn.addEventListener('click', function () {
+        state.heatmapMode = modeKey;
+        drawGroupHeatmap();
+        var nextBtn = $('heatmap-mode-' + modeKey);
+        if (nextBtn) nextBtn.focus();
+        say('Class mastery heatmap switched to ' + label + '.');
+      });
+      modeGroup.appendChild(btn);
+    };
+    addModeBtn('standard', 'By Standard');
+    addModeBtn('activity', 'By Activity / Check');
+    if (heatmap.hasQuestions) addModeBtn('question', 'By Question');
+    wireRovingBar(modeGroup, 'button');
+
+    var filterLabel = el('label', 'session-controls-group');
+    var filterBox = el('input');
+    filterBox.type = 'checkbox';
+    filterBox.id = 'heatmap-reteach-only';
+    filterBox.checked = !!state.heatmapReteachOnly;
+    filterBox.addEventListener('change', function () {
+      state.heatmapReteachOnly = !!filterBox.checked;
+      drawGroupHeatmap();
+      var again = $('heatmap-reteach-only');
+      if (again) again.focus();
+      say(state.heatmapReteachOnly ? 'Showing students and targets needing reteach or support only.' : 'Showing all students and targets in the heatmap.');
+    });
+    add(filterLabel, filterBox, el('span', '', 'Show Reteach Needs Only'));
+
+    var copyBtn = button('btn btn-small', 'Copy Reteach Groups');
+    copyBtn.id = 'heatmap-copy-reteach';
+    copyBtn.setAttribute('data-heatmap-copy', '1');
+    var csvBtn = button('btn btn-small', 'Download Reteach CSV');
+    csvBtn.id = 'heatmap-download-reteach-csv';
+    csvBtn.setAttribute('data-heatmap-csv', '1');
+
+    add(controls, modeGroup, filterLabel, copyBtn, csvBtn);
+    add(head, controls);
+    add(host, head);
+
+    var legend = el('ul', 'dynamic-parts-strip');
+    legend.setAttribute('aria-label', 'Mastery band key');
+    [
+      ['green', '\u2713 Mastery (80%+)'],
+      ['yellow', '\u25D0 Approaching (60\u201379%)'],
+      ['red', '\u2715 Reteach (<60%)'],
+      ['gray', '\u2014 Not yet observed'],
+    ].forEach(function (pair) {
+      var li = el('li');
+      var pill = el('span', '', pair[1]);
+      styleHeatmapPill(pill, pair[0]);
+      add(li, pill);
+      legend.appendChild(li);
+    });
+    add(host, legend);
+
+    var copySaid = el('p', 'udl-group-copy-said', '');
+    copySaid.id = 'heatmap-copy-said';
+    copySaid.setAttribute('role', 'status');
+    copySaid.hidden = true;
+    var copyBox = el('div', 'copy-summary-wrap udl-group-copy-box');
+    copyBox.id = 'heatmap-copy-box';
+    copyBox.hidden = true;
+
+    copyBtn.addEventListener('click', function () {
+      var text = reader.classResultsHeatmapReteachText(heatmap);
+      if (!text) return;
+      var manual = function () {
+        copyBox.textContent = '';
+        var area = el('textarea', 'copy-summary-box');
+        area.readOnly = true;
+        area.rows = 6;
+        area.setAttribute('aria-label', 'Reteach groups text');
+        area.value = text;
+        copyBox.appendChild(area);
+        copyBox.hidden = false;
+        copySaid.textContent = 'This browser did not let the page copy. Select all of the text below and copy it.';
+        copySaid.hidden = false;
+        area.focus();
+        area.select();
+        say(copySaid.textContent);
+      };
+      var onCopied = function () {
+        copyBox.hidden = true;
+        copySaid.textContent = heatmap.reteachRoster.length
+          ? ('Copied reteach groups for ' + count(heatmap.reteachRoster.length, 'target') + ' (pseudonym codes only).')
+          : 'Copied mastery note (no reteach groups needed).';
+        copySaid.hidden = false;
+        say(copySaid.textContent);
+      };
+      var execFallback = function () {
+        var prevFocus = doc && doc.activeElement;
+        var ta = null;
+        var ok = false;
+        try {
+          if (doc && doc.body && typeof doc.execCommand === 'function') {
+            ta = doc.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+            doc.body.appendChild(ta); ta.focus(); ta.select();
+            ok = doc.execCommand('copy');
+          }
+        } catch (_) {
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+          try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+        }
+        if (ok) { onCopied(); return; }
+        manual();
+      };
+      try {
+        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+          window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+        } else {
+          execFallback();
+        }
+      } catch (_) { execFallback(); }
+    });
+
+    csvBtn.addEventListener('click', function () {
+      var csv = reader.classResultsHeatmapReteachCsv(heatmap);
+      saveFile('reteach-groups__' + today() + '.csv', csv, 'text/csv;charset=utf-8');
+      copySaid.textContent = 'Saved reteach groups CSV (pseudonym codes only).';
+      copySaid.hidden = false;
+      say(copySaid.textContent);
+    });
+
+    if (heatmap.mode === 'standard' && !heatmap.hasStandards) {
+      var emptyStd = el('p', 'hint udl-group-note', 'No standard tags (std:*) were found in these files. Standard tags are included automatically in Offline Quizzes, NGSS Exploration Sheets, and STEM Investigation Cases.');
+      var switchBtn = button('btn btn-small no-print', 'Switch to By Activity / Check');
+      switchBtn.addEventListener('click', function () {
+        state.heatmapMode = 'activity';
+        drawGroupHeatmap();
+      });
+      add(host, emptyStd, switchBtn, copySaid, copyBox);
+      return;
+    }
+
+    if (heatmap.summaryLine) {
+      var summaryNote = heatmap.reteachOnly
+        ? (heatmap.summaryLine + ' Showing ' + heatmap.rows.length + ' of ' + heatmap.totalStudents + ' students and ' + heatmap.columns.length + ' of ' + heatmap.totalColumns + ' columns needing reteach or support.')
+        : heatmap.summaryLine;
+      add(host, el('p', 'hint udl-group-note', summaryNote));
+    }
+
+    var detailLine = el('p', 'hint udl-group-note', 'Focus or select any cell to inspect exact counts and standard details.');
+    detailLine.id = 'heatmap-cell-detail';
+    detailLine.setAttribute('role', 'status');
+    detailLine.setAttribute('aria-live', 'polite');
+    add(host, detailLine);
+
+    if (!heatmap.rows.length || !heatmap.columns.length) {
+      add(host, el('p', 'note', 'All observed students are at 80% or higher on every observed target. Uncheck Show Reteach Needs Only to view the full class grid.'));
+    } else {
+      var table = el('table', 'data data-small');
+      table.setAttribute('data-heatmap-table', '1');
+      var capMode = heatmap.mode === 'standard' ? 'standards' : (heatmap.mode === 'question' ? 'questions' : 'activities and checks');
+      add(table, el('caption', 'sr-only', 'Class mastery heatmap by ' + capMode + '. ' + heatmap.rows.length + ' students across ' + heatmap.columns.length + ' columns. Use arrow keys or Tab to inspect cells.'));
+
+      var thead = el('thead');
+      var headRow = el('tr');
+      var stTh = el('th', '', 'Student');
+      stTh.scope = 'col';
+      var ovTh = el('th', '', 'Overall');
+      ovTh.scope = 'col';
+      add(headRow, stTh, ovTh);
+      heatmap.columns.forEach(function (col) {
+        var th = el('th');
+        th.scope = 'col';
+        if (col.description) th.title = col.label + ' — ' + col.description;
+        add(th, el('span', '', col.label), col.description ? el('span', 'cell-sub', col.description.slice(0, 44)) : null);
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+
+      var masteryRow = el('tr');
+      masteryRow.setAttribute('data-heatmap-summary-row', '1');
+      var mTh = el('th', '', 'Class Mastery %');
+      mTh.scope = 'row';
+      var mCount = el('td', 'num', heatmap.rows.length + ' ' + (heatmap.rows.length === 1 ? 'student' : 'students'));
+      add(masteryRow, mTh, mCount);
+      heatmap.columns.forEach(function (col) {
+        var td = el('td', 'num');
+        var badge = el('span', '', col.classMasteryPct !== null ? (col.symbol + ' ' + col.classMasteryPct + '%') : col.symbol);
+        styleHeatmapPill(badge, col.band);
+        var subText = col.observedStudents > 0 ? (col.masteryCount + '/' + col.observedStudents + ' at 80%+') : 'Not observed';
+        add(td, badge, el('span', 'cell-sub', subText));
+        masteryRow.appendChild(td);
+      });
+
+      var tbody = el('tbody');
+      tbody.appendChild(masteryRow);
+      var cellGrid = [];
+      heatmap.rows.forEach(function (row, rIdx) {
+        var tr = el('tr');
+        var th = el('th');
+        th.scope = 'row';
+        var nameBtn = button('btn btn-text name-link', row.studentCode);
+        nameBtn.setAttribute('aria-label', row.studentCode + ': show this student');
+        nameBtn.addEventListener('click', function () {
+          state.learner = row.studentKey;
+          state.sessionQuery = '';
+          if ($('pick-learner')) $('pick-learner').value = row.studentKey;
+          state.view = 'learner';
+          drawView();
+          if ($('learner-title')) $('learner-title').focus();
+        });
+        add(th, nameBtn);
+        tr.appendChild(th);
+
+        var ovTd = el('td', 'num');
+        var ovBadge = el('span', '', row.overallPct !== null ? (row.overallSymbol + ' ' + row.overallPct + '%') : row.overallSymbol);
+        styleHeatmapPill(ovBadge, row.overallBand);
+        ovTd.appendChild(ovBadge);
+        tr.appendChild(ovTd);
+
+        var rowBtns = [];
+        row.cells.forEach(function (cell, cIdx) {
+          var td = el('td', 'num');
+          var cellBtn = el('button');
+          cellBtn.type = 'button';
+          cellBtn.textContent = cell.pct !== null ? (cell.symbol + ' ' + cell.pct + '%') : cell.symbol;
+          styleHeatmapPill(cellBtn, cell.band);
+          cellBtn.setAttribute('data-heatmap-cell', '1');
+          cellBtn.setAttribute('data-student', row.studentCode);
+          cellBtn.setAttribute('data-column', cell.columnId);
+          cellBtn.setAttribute('aria-label', cell.ariaLabel);
+          cellBtn.title = cell.ariaLabel;
+          var colMeta = heatmap.columns[cIdx];
+          var fullDetail = cell.ariaLabel + (colMeta && colMeta.description ? (' (' + colMeta.description + ')') : '') + '.';
+          var announceCell = function () { detailLine.textContent = fullDetail; };
+          cellBtn.addEventListener('focus', announceCell);
+          cellBtn.addEventListener('click', function () { announceCell(); say(fullDetail); });
+          cellBtn.addEventListener('keydown', function (ev) {
+            var nr = rIdx, nc = cIdx;
+            if (ev.key === 'ArrowRight') nc++;
+            else if (ev.key === 'ArrowLeft') nc--;
+            else if (ev.key === 'ArrowDown') nr++;
+            else if (ev.key === 'ArrowUp') nr--;
+            else return;
+            if (nr >= 0 && nr < cellGrid.length && nc >= 0 && nc < cellGrid[nr].length) {
+              ev.preventDefault();
+              cellGrid[nr][nc].focus();
+            }
+          });
+          rowBtns.push(cellBtn);
+          td.appendChild(cellBtn);
+          tr.appendChild(td);
+        });
+        cellGrid.push(rowBtns);
+        tbody.appendChild(tr);
+      });
+
+      var scroll = scrollBox();
+      scroll.setAttribute('aria-labelledby', heading.id);
+      add(host, add(scroll, add(table, thead, tbody)));
+    }
+
+    var grid = el('div', 'udl-group-grid');
+
+    var targetsBlock = el('div', 'udl-group-block');
+    targetsBlock.id = 'heatmap-top-targets';
+    add(targetsBlock, el('p', 'udl-group-sub', 'Top Reteach Targets'));
+    if (!heatmap.topReteachTargets.length) {
+      add(targetsBlock, el('p', 'hint', 'All observed targets are at 80% or higher in these loaded files.'));
+    } else {
+      var tList = el('ul', 'udl-group-list');
+      heatmap.topReteachTargets.slice(0, 8).forEach(function (tgt) {
+        var li = el('li');
+        li.setAttribute('data-reteach-target-band', tgt.band);
+        li.setAttribute('data-cvd-cue', bandCueOf(tgt.band));
+        var pctTxt = tgt.classMasteryPct !== null ? (tgt.classMasteryPct + '% class mastery') : 'Not observed';
+        var parts = [];
+        if (tgt.reteachCount) parts.push(tgt.reteachCount + ' Reteach (<60%)');
+        if (tgt.approachingCount) parts.push(tgt.approachingCount + ' Approaching (60\u201379%)');
+        add(li, el('strong', '', tgt.symbol + ' ' + tgt.label), el('span', '', (tgt.description ? (' — ' + tgt.description) : '') + ' · ' + pctTxt + ' (' + parts.join(', ') + ')'));
+        if (heatmap.mode === 'standard' && (tgt.band === 'red' || tgt.band === 'yellow')) {
+          var stdCode = tgt.id || tgt.label;
+          li.setAttribute('data-reteach-standard', stdCode);
+          var links = buildReteachActionLinks(stdCode);
+          if (links) add(li, links);
+        }
+        tList.appendChild(li);
+      });
+      add(targetsBlock, tList);
+    }
+
+    var rosterBlock = el('div', 'udl-group-block');
+    rosterBlock.id = 'heatmap-reteach-roster';
+    add(rosterBlock, el('p', 'udl-group-sub', 'Small-Group Reteach Roster (pseudonym codes)'));
+    if (!heatmap.reteachRoster.length) {
+      add(rosterBlock, el('p', 'hint', 'No small-group reteach roster is needed for these loaded files.'));
+    } else {
+      var rList = el('ul', 'udl-group-list');
+      heatmap.reteachRoster.slice(0, 8).forEach(function (grp) {
+        var li = el('li');
+        var detailParts = [];
+        if (grp.reteachStudents.length) detailParts.push('Reteach (<60%): ' + grp.reteachStudents.join(', '));
+        if (grp.approachingStudents.length) detailParts.push('Approaching (60\u201379%): ' + grp.approachingStudents.join(', '));
+        add(li, el('strong', '', grp.targetLabel + ': '), el('span', '', detailParts.join(' · ')));
+        rList.appendChild(li);
+      });
+      add(rosterBlock, rList);
+    }
+
+    add(grid, targetsBlock, rosterBlock);
+    add(host, grid, copySaid, copyBox, el('p', 'hint udl-group-foot', heatmap.disclaimer));
+    measureCues();
+  }
   function launchFollowupSpec(spec) {
     if (!followupKit || typeof followupKit.launchFollowupDraft !== 'function') {
       return Promise.reject(new Error('Follow-up handoff is not available right now.'));
@@ -3360,6 +4417,98 @@
     6: { name: 'Level 6: Consonant blends', acts: ['mapping', 'missing_letter', 'segmentation'] },
     7: { name: 'Level 7: Sound swaps and vowel changes', acts: ['isolation', 'segmentation', 'blending'] },
   };
+
+  function drawGroupReadingActionPlan() {
+    var host = $('group-reading-action-plan');
+    if (!host || !reader || typeof reader.buildReadingActionPlan !== 'function') return;
+    host.textContent = '';
+    var shown = filteredLearners();
+    if (!shown.length) { host.hidden = true; return; }
+    var visibleSessions = [];
+    shown.forEach(function (l) {
+      if (Array.isArray(l.sessions)) visibleSessions = visibleSessions.concat(l.sessions);
+    });
+    var plan = reader.buildReadingActionPlan(visibleSessions);
+    if (!plan || !plan.hasReadingPathway || !plan.rows.length) {
+      host.hidden = true;
+      return;
+    }
+    host.hidden = false;
+
+    var heading = el('h4', 'udl-group-title', 'Reading Pathway Weekly Usage & Action Plan');
+    heading.id = 'reading-action-plan-title';
+    add(host, heading, el('p', 'hint', 'Monday-morning triage across Reading Pathway backpacks: weekly active minutes vs. goal, 3-strand snapshot (Word Study · Grammar · Comprehension), and 1-click 5-minute Mini-Lessons for stalled skills.'));
+
+    var kpiRow = el('div', 'rap-kpi-row');
+    kpiRow.appendChild(el('span', 'rap-kpi' + (plan.needsInstructionCount ? ' is-alert' : ''), 'Needs Instruction: ' + plan.needsInstructionCount));
+    kpiRow.appendChild(el('span', 'rap-kpi' + (plan.lowUsageCount ? ' is-warn' : ''), 'Below Weekly Goal: ' + plan.lowUsageCount));
+    kpiRow.appendChild(el('span', 'rap-kpi is-good', 'On Track: ' + plan.onTrackCount + ' / ' + plan.totalLearners));
+    host.appendChild(kpiRow);
+
+    var table = el('table', 'data rap-table');
+    var thead = el('thead');
+    var hRow = el('tr');
+    ['Student', 'Step', 'Weekly Usage', 'Word Study · Grammar · Comp', 'Action Plan'].forEach(function (lbl) {
+      var th = el('th', '', lbl);
+      th.scope = 'col';
+      hRow.appendChild(th);
+    });
+    thead.appendChild(hRow);
+
+    var tbody = el('tbody');
+    var fmtPct = function (st, shortLabel) {
+      return shortLabel + ': ' + (st && st.pct !== null ? (st.pct + '%') : '\u2014');
+    };
+    plan.rows.forEach(function (row) {
+      var tr = el('tr');
+      tr.setAttribute('data-rap-priority', row.priority);
+      var stuTh = el('th', '', row.learner);
+      stuTh.scope = 'row';
+      tr.appendChild(stuTh);
+
+      tr.appendChild(el('td', 'num', 'Step ' + row.currentStep));
+
+      var usageTd = el('td');
+      var uCls = row.usageBand === 'on_track' ? 'is-good' : (row.usageBand === 'zero_usage' ? 'is-alert' : 'is-warn');
+      var uText = row.weeklyMinutes + ' / ' + row.weeklyGoalMin + ' min (' + row.usagePct + '%)';
+      usageTd.appendChild(el('span', 'rap-pill ' + uCls, uText));
+      tr.appendChild(usageTd);
+
+      var strandTd = el('td');
+      strandTd.appendChild(el('span', 'rap-strand-line', [
+        fmtPct(row.strands.wordStudy, 'WS'),
+        fmtPct(row.strands.grammar, 'GR'),
+        fmtPct(row.strands.comprehension, 'CP')
+      ].join(' \u00b7 ')));
+      tr.appendChild(strandTd);
+
+      var actTd = el('td');
+      if (row.needsInstruction.length) {
+        var flagText = row.needsInstruction.slice(0, 2).map(function (n) { return n.label; }).join('; ');
+        actTd.appendChild(el('span', 'rap-pill is-alert', 'Needs Instruction: ' + flagText));
+        actTd.appendChild(doc.createTextNode(' '));
+      } else if (row.usageBand === 'zero_usage') {
+        actTd.appendChild(el('span', 'rap-pill is-warn', '0 min logged \u2014 check in'));
+        actTd.appendChild(doc.createTextNode(' '));
+      } else if (row.usageBand === 'low_usage') {
+        actTd.appendChild(el('span', 'rap-pill is-warn', 'Boost weekly minutes'));
+        actTd.appendChild(doc.createTextNode(' '));
+      } else {
+        actTd.appendChild(el('span', 'rap-pill is-good', 'On track'));
+        actTd.appendChild(doc.createTextNode(' '));
+      }
+      var mlLink = el('a', 'btn btn-small reteach-action-link reteach-launch-link', 'Open 5-Min Mini-Lesson \u2192');
+      mlLink.href = row.miniLessonHref;
+      actTd.appendChild(mlLink);
+      tr.appendChild(actTd);
+
+      tbody.appendChild(tr);
+    });
+
+    var scroll = scrollBox();
+    scroll.setAttribute('aria-labelledby', heading.id);
+    add(host, add(scroll, add(table, thead, tbody)));
+  }
 
   function drawGroupAdaptiveSkillGroups() {
     var viewGroup = $('view-group');
@@ -3606,7 +4755,17 @@
     var hasGroupMathPlace = !!(groupMathPlace && groupMathPlace.hasData);
     var hasGroupSecMath = !!(groupSecMath && groupSecMath.hasData);
     var hasCohortMathGrowth = !!(cohortMathGrowth && cohortMathGrowth.hasData);
-    if (!hasGroupHelp && !hasGroupScaf && !hasGroupVocab && !hasGroupQn && !hasGroupComp && !hasGroupCompDi && !hasGroupMathDi && !hasGroupMathFam && !hasGroupLitSkill && !hasGroupSecLit && !hasGroupMathPlace && !hasGroupSecMath && !hasCohortMathGrowth) { host.hidden = true; return; }
+    var hasPathwayClusters = shown.some(function (lrn) {
+      return lrn && Array.isArray(lrn.sessions) && lrn.sessions.some(function (s) {
+        return s && Array.isArray(s.items) && s.items.some(function (it) {
+          if (!it) return false;
+          var act = String(it.activity || '').toLowerCase();
+          var tk = String(it.teachKind || it.teach_kind || '').toLowerCase();
+          return act === 'pathway_needs_teacher' || tk === 'needs_teacher';
+        });
+      });
+    });
+    if (!hasGroupHelp && !hasGroupScaf && !hasGroupVocab && !hasGroupQn && !hasGroupComp && !hasGroupCompDi && !hasGroupMathDi && !hasGroupMathFam && !hasGroupLitSkill && !hasGroupSecLit && !hasGroupMathPlace && !hasGroupSecMath && !hasCohortMathGrowth && !hasPathwayClusters) { host.hidden = true; return; }
     host.hidden = false;
     if (hasCohortMathGrowth && window.AlloPacketResultsMathUi && typeof window.AlloPacketResultsMathUi.renderClassMathHeatmapPanel === 'function') {
       var hmPanel = window.AlloPacketResultsMathUi.renderClassMathHeatmapPanel(doc, cohortMathGrowth, {
@@ -3806,15 +4965,7 @@
         var gSecZipLang = el('select', 'btn btn-small');
         gSecZipLang.setAttribute('aria-label', 'Class conference profiles language');
         gSecZipLang.setAttribute('data-group-sec-profile-lang', '1');
-        [
-          ['en', 'English only'],
-          ['es', 'Bilingual EN/ES'],
-          ['fr', 'Bilingual EN/FR'],
-          ['zh', 'Bilingual EN/ZH'],
-          ['ar', 'Bilingual EN/AR'],
-          ['vi', 'Bilingual EN/VI'],
-          ['pt', 'Bilingual EN/PT'],
-        ].forEach(function (pair) {
+        secondaryProfileLangPairs(true).forEach(function (pair) {
           var opt = doc.createElement('option');
           opt.value = pair[0];
           opt.textContent = pair[1];
@@ -4726,7 +5877,8 @@
       if (groupFlex.solidLearners && groupFlex.solidLearners.length) {
         var solidP = el('p', 'hint');
         solidP.setAttribute('data-group-flexible-solid', '1');
-        solidP.appendChild(el('strong', '', 'Independent / Maintenance Ready (\u226585%): '));
+        solidP.appendChild(el('strong', '', groupFlex.solidHasLit ?
+          'Check fresh work after practice (\u226585%) · ' : 'Independent / Maintenance Ready (\u226585%): '));
         solidP.appendChild(doc.createTextNode(groupFlex.solidLearners.join(', ') + ' '));
         if (groupFlex.maintenanceHref) {
           var mBtn = navButton('Mixed maintenance review', groupFlex.maintenanceHref);
@@ -4816,6 +5968,140 @@
       if (gflActions.childNodes.length) add(gflSec, gflActions, gflStatus);
       host.appendChild(gflSec);
     }
+    (function renderPathwayStruggleClusters() {
+      var byCluster = Object.create(null);
+      var clusterKeys = [];
+      function isMathPathwaySession(s, it) {
+        if (!s) return false;
+        if (String(s.domain || '').toLowerCase() === 'math') return true;
+        var hay = [s.activity, s.packetId, s.title, it && it.activity].join(' ');
+        return /math[-_ ]?pathway|guided[-_ ]?math|hs[-_ ]?math[-_ ]?rti|hs_rti/i.test(hay);
+      }
+      function weekDaysForCluster(domain, step) {
+        if (domain === 'math') {
+          if (step === 1) return ['math', 'number_line', 'math', 'manipulatives', 'math_check'];
+          if (step === 2 || step === 4) return ['place_value', 'manipulatives', 'place_value', 'number_line', 'math_check'];
+          if (step === 3 || step === 11) return ['number_line', 'manipulatives', 'number_line', 'word_problem', 'math_check'];
+          if (step === 5 || step === 6 || step === 12) return ['area_model', 'manipulatives', 'area_model', 'word_problem', 'math_check'];
+          if (step === 7 || step === 8) return ['fractions', 'manipulatives', 'fractions', 'number_line', 'block:fractions_mastery_20'];
+          if (step === 9) return ['time', 'manipulatives', 'time', 'word_problem', 'math_check'];
+          if (step === 10 || (step >= 13 && step <= 15)) return ['balance', 'number_line', 'balance', 'word_problem', 'block:algebra_balance_20'];
+          return ['visual_math', 'balance', 'word_problem', 'visual_math', 'math_check'];
+        }
+        if (step <= 2) return ['phonics', 'chain', 'spelling', 'phonics', 'sound_check'];
+        if (step <= 6) return ['chain', 'spelling', 'chain', 'fluency', 'block:literacy_k3_20'];
+        if (step <= 8) return ['spelling', 'chain', 'spelling', 'fluency', 'block:rapid_firmup_10'];
+        return ['morphology', 'vocab', 'morphology', 'fluency', 'block:morphology_upper_20'];
+      }
+      function formatWeekClusterRow(cl, slotTime) {
+        var cleanField = function (v, max) { return String(v == null ? '' : v).replace(/\|/g, '-').replace(/[\r\n]+/g, ' ').trim().slice(0, max || 80); };
+        var grpLabel = cleanField((cl.domain === 'math' ? 'Math' : 'Reading') + ' · Step ' + cl.step + ' (' + cl.skillLabel + ')', 80);
+        var codes = cleanField(cl.learners.slice(0, 6).join(', '), 160);
+        var words = cl.domain === 'math' ? '' : cleanField(cl.words.slice(0, 8).join(', '), 160);
+        return [grpLabel, cleanField(slotTime || '', 40), codes, words].concat(weekDaysForCluster(cl.domain, cl.step)).join(' | ');
+      }
+      shown.forEach(function (lrn) {
+        if (!lrn || !Array.isArray(lrn.sessions)) return;
+        var code = String(lrn.label || reader.NO_NAME || '').trim();
+        lrn.sessions.forEach(function (s) {
+          (s.items || []).forEach(function (it) {
+            var act = String(it.activity || '').toLowerCase();
+            var tk = String(it.teachKind || it.teach_kind || '').toLowerCase();
+            if (act !== 'pathway_needs_teacher' && tk !== 'needs_teacher') return;
+            var rawCode = String(it.missedSound || it.missed_sound || it.target || it.itemId || it.sound || '');
+            var m = /step[_\s-]?(\d+)/i.exec(rawCode);
+            var isMath = isMathPathwaySession(s, it);
+            var maxStep = isMath ? 20 : 16;
+            var stepNum = m ? Math.max(1, Math.min(maxStep, Number(m[1]) || 1)) : Math.max(1, Math.min(maxStep, Number(s.pathwayStep) || 1));
+            var skillRaw = rawCode.replace(/^step[_\s-]?\d+[:_]?/i, '') || String(it.word || 'skill');
+            var skillCode = /^[a-z0-9_.-]{1,80}$/i.test(skillRaw) ? skillRaw : '';
+            var key = (isMath ? 'math' : 'reading') + ':s' + stepNum + ':' + skillRaw.toLowerCase();
+            if (!byCluster[key]) {
+              byCluster[key] = {
+                domain: isMath ? 'math' : 'reading',
+                step: stepNum,
+                skillLabel: skillRaw.replace(/_/g, ' '),
+                skillCode: skillCode,
+                learners: [],
+                words: []
+              };
+              clusterKeys.push(key);
+            }
+            var cl = byCluster[key];
+            if (code && cl.learners.indexOf(code) < 0) cl.learners.push(code);
+            var w = String(it.word || '').trim();
+            if (w && cl.words.indexOf(w) < 0 && cl.words.length < 10) cl.words.push(w);
+          });
+        });
+      });
+      if (!clusterKeys.length) return;
+      var clSec = el('section', 'help-needed-section');
+      clSec.setAttribute('data-pathway-struggle-groups', '1');
+      add(clSec, el('h4', 'learner-sub', 'Pathway small-group reteaching clusters (' + clusterKeys.length + ')'));
+      add(clSec, el('p', 'hint', 'Students flagged on the same Pathway step are grouped automatically for a 5- to 15-minute live intervention block, Weekly Rotation schedule, and printable Skill Builder.'));
+      var weekSlots = ['9:00–9:15', '9:20–9:35', '9:40–9:55', '10:00–10:15', '10:20–10:35', '10:40–10:55'];
+      var allWeekRows = [];
+      var clRows = clusterKeys.map(function (k, idx) {
+        var cl = byCluster[k];
+        var preset = cl.domain === 'math' ? 'math_intervention_15' : (cl.step >= 9 ? 'morphology_upper_20' : 'literacy_k3_20');
+        var clusterTitle = (cl.domain === 'math' ? 'Math ' : 'Reading ') + 'Step ' + cl.step + ' — ' + cl.skillLabel;
+        var lbHref = 'packets-lesson-block.html#preset=' + encodeURIComponent(preset)
+          + '&title=' + encodeURIComponent(clusterTitle)
+          + (cl.learners.length ? '&learners=' + encodeURIComponent(cl.learners.slice(0, 6).join(', ')) : '')
+          + (cl.domain !== 'math' && cl.words.length ? '&words=' + encodeURIComponent(cl.words.join(', ')) : '');
+        var wpRow = formatWeekClusterRow(cl, weekSlots[idx] || '');
+        if (allWeekRows.length < 6) allWeekRows.push(wpRow);
+        var wpHref = 'packets-week-planner.html#title=' + encodeURIComponent(clusterTitle)
+          + '&rows=' + encodeURIComponent(wpRow)
+          + (cl.learners.length ? '&learners=' + encodeURIComponent(cl.learners.slice(0, 6).join(',')) : '')
+          + '&domain=' + encodeURIComponent(cl.domain)
+          + '&step=' + encodeURIComponent(String(cl.step));
+        var sbHref = cl.domain === 'math'
+          ? ('packets-math-pathway.html#step=' + cl.step + '&builder=1')
+          : ('packets-pathway.html#from=results&builder=1&step=' + cl.step + (cl.skillCode ? '&skill=' + encodeURIComponent(cl.skillCode) : ''));
+        var acts = el('div', 'next-practice-links no-print');
+        var lbBtn = navButton('Launch Small-Group Lesson Block', lbHref);
+        lbBtn.setAttribute('data-cluster-lesson-block', k);
+        var wpBtn = navButton('Schedule in Weekly Rotation', wpHref);
+        wpBtn.setAttribute('data-cluster-week-planner', k);
+        var sbBtn = navButton(cl.domain === 'math' ? ('Print Math Step ' + cl.step + ' Skill Builder') : 'Print 1-Page Skill Builder', sbHref);
+        sbBtn.setAttribute('data-cluster-skill-builder', k);
+        acts.appendChild(lbBtn);
+        acts.appendChild(wpBtn);
+        acts.appendChild(sbBtn);
+        if (cl.domain === 'math') {
+          var openStepBtn = navButton('Open Math Step ' + cl.step, 'packets-math-pathway.html#step=' + cl.step);
+          openStepBtn.setAttribute('data-cluster-open-step', k);
+          acts.appendChild(openStepBtn);
+        }
+        var paraBtn = button('btn btn-small no-print', 'Print 1-Page Para/Sub Group Script');
+        paraBtn.setAttribute('data-cluster-para-script', k);
+        paraBtn.addEventListener('click', function () {
+          var html = buildParaSubClusterScriptHtml(cl);
+          var fname = 'para-sub-group-script__' + cl.domain + '-step-' + cl.step + '__' + today() + '.html';
+          saveFile(fname, html, 'text/html;charset=utf-8');
+          say('Downloaded 1-page Para/Sub small-group script for ' + clusterTitle + '.');
+        });
+        acts.appendChild(paraBtn);
+        return [
+          (cl.domain === 'math' ? 'Math' : 'Reading') + ' · Step ' + cl.step + ' (' + cl.skillLabel + ')',
+          cl.learners.join(', '),
+          cl.words.length ? cl.words.join(', ') : 'Step ' + cl.step + ' targets',
+          acts
+        ];
+      });
+      add(clSec, plainTable('Pathway small-group reteaching clusters', ['Skill & step', 'Flagged code names', 'Target words / focus', 'Teach next'], clRows, 'wide'));
+      if (allWeekRows.length > 1) {
+        var allWpBar = el('div', 'next-practice-links no-print');
+        var allWpHref = 'packets-week-planner.html#title=' + encodeURIComponent('Pathway Reteaching Small-Group Rotation')
+          + '&rows=' + encodeURIComponent(allWeekRows.join('\n'));
+        var allWpBtn = navButton('Schedule all ' + allWeekRows.length + ' clusters in Weekly Rotation', allWpHref);
+        allWpBtn.setAttribute('data-pathway-clusters-week-planner', '1');
+        allWpBar.appendChild(allWpBtn);
+        add(clSec, allWpBar);
+      }
+      host.appendChild(clSec);
+    }());
     var groupGrowth = typeof reader.groupGrowthCelebrationReport === 'function'
       ? reader.groupGrowthCelebrationReport(shown)
       : null;
@@ -4940,7 +6226,7 @@
       var rowsH = cItems.map(function (it, idx) {
         return '<li><strong>' + (idx + 1) + '. ' + escH(it.primary) + '</strong><br><span>' + escH(it.secondary) + '</span> <code>[ + ] [ \u2212 ]</code></li>';
       }).join('\n');
-      var htmlH = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'"><title>' + escH(spec.packetTitle) + '</title><style>body{font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;padding:14px;font-size:13px}li{margin:8px 0}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid}</style></head><body><h1>' + escH(spec.packetTitle) + '</h1><ol>' + rowsH + '</ol><div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div></body></html>';
+      var htmlH = '<!doctype html><html lang="en"' + printableCvdAttrs(cvdOn) + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + escH(spec.packetTitle) + '</title><style>:root{color-scheme:light}body{font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;padding:14px;font-size:13px}li{margin:8px 0}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid}' + printableA11yCss(cvdOn) + '@media (forced-colors:active){body,.di-paper-log{background:Canvas;color:CanvasText;border-color:CanvasText}}@media print{body{padding:0;color:#000;background:#fff}.di-paper-log{border-color:#000}}</style></head><body><h1>' + escH(spec.packetTitle) + '</h1><ol>' + rowsH + '</ol><div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div></body></html>';
       saveFile('comprehension-di-script__' + today() + '.html', htmlH, 'text/html;charset=utf-8');
     };
     if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openCustomDiScript === 'function') {
@@ -5319,7 +6605,7 @@
     var seen = Object.create(null);
     function pushAlert(domain, stepVal, skillCode, skillLabel, strand, wordsList, studioHref, studioLabel, skillText, meta) {
       var dom = domain === 'math' ? 'math' : 'reading';
-      var maxSt = dom === 'math' ? 17 : 16;
+      var maxSt = dom === 'math' ? 20 : 16;
       var stepNum = Math.max(1, Math.min(maxSt, Math.round(Number(stepVal) || 1)));
       var normSkill = String(skillCode || strand || skillLabel || 'pattern').toLowerCase().replace(/^step[_\s-]?\d+[:_]?/i, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'pattern';
       var key = dom + ':step' + stepNum + ':' + normSkill;
@@ -6012,7 +7298,7 @@
       syncGroupTab('supports');
       var target = doc.querySelector('[data-group-secondary-literacy="1"]');
       if (target) {
-        if (typeof target.scrollIntoView === 'function') target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        safeScrollIntoView(target, { behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
         var h4 = target.querySelector('h4');
         if (h4) { h4.tabIndex = -1; try { h4.focus(); } catch (_) {} }
       }
@@ -6046,6 +7332,8 @@
       bar.setAttribute('role', 'status');
       viewGroup.insertBefore(bar, groupTable);
     }
+    bar.setAttribute('data-cvd-cue', 'tier-' + tier);
+    wireRovingBar(bar, 'button');
     bar.textContent = '';
     var shown = filteredLearners();
     var tierName = own(TIER_FILTER_LABELS, tier) ? TIER_FILTER_LABELS[tier] : tier;
@@ -6180,6 +7468,13 @@
     if (!node) {
       host.hidden = true;
       return;
+    }
+    var mtssActs = node.querySelector && node.querySelector('.mtss-huddle-actions');
+    if (mtssActs && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.put === 'function') {
+      var rtiBtn = button('btn btn-small', 'Open in RTI Studies');
+      rtiBtn.setAttribute('data-open-rti-studies', '1');
+      rtiBtn.addEventListener('click', function () { openInRtiStudies(basePayload); });
+      mtssActs.appendChild(rtiBtn);
     }
     host.hidden = false;
     host.appendChild(node);
@@ -6575,6 +7870,57 @@
     if ($('copy-class-said')) { $('copy-class-said').textContent = ''; $('copy-class-said').hidden = true; }
     if ($('copy-class-box')) { $('copy-class-box').hidden = true; }
   }
+  function syncTriageTab(tabId, focusTab) {
+    var nextTab = /^(heatmap|reteach|exports)$/.test(tabId) ? tabId : 'heatmap';
+    state.triageView = nextTab;
+    var rootRes = $('state-results');
+    if (rootRes) rootRes.setAttribute('data-triage-view', nextTab);
+    var bar = $('results-triage-tabs');
+    if (bar) {
+      var btns = Array.prototype.slice.call(bar.querySelectorAll('[data-triage-tab]'));
+      btns.forEach(function (b) {
+        var isOn = b.getAttribute('data-triage-tab') === nextTab;
+        b.setAttribute('aria-selected', String(isOn));
+        b.tabIndex = isOn ? 0 : -1;
+        if (isOn && focusTab && typeof b.focus === 'function') b.focus();
+      });
+    }
+    if (nextTab === 'reteach') {
+      syncGroupTab('all');
+      var analysisFold = $('group-table') && $('group-table').querySelector('details[data-quiz-item-analysis="1"]');
+      if (analysisFold) analysisFold.open = true;
+    } else if (nextTab === 'heatmap') {
+      if (state.groupTab !== 'overview' && state.groupTab !== 'all') syncGroupTab('overview');
+    }
+  }
+  function wireTriageTabs() {
+    var bar = $('results-triage-tabs');
+    if (!bar || bar.getAttribute('data-wired')) return;
+    bar.setAttribute('data-wired', '1');
+    var btns = Array.prototype.slice.call(bar.querySelectorAll('[data-triage-tab]'));
+    btns.forEach(function (b) {
+      var id = b.getAttribute('data-triage-tab');
+      if (id) b.setAttribute('data-cvd-cue', 'triage-' + id);
+      b.addEventListener('click', function () {
+        syncTriageTab(id, false);
+        say('Switched results view to ' + b.textContent + '.');
+      });
+    });
+    bar.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight' && ev.key !== 'Home' && ev.key !== 'End') return;
+      var idx = btns.indexOf(doc.activeElement);
+      if (idx < 0 && ev.target) idx = btns.indexOf(ev.target);
+      if (idx < 0) return;
+      ev.preventDefault();
+      var ni = ev.key === 'Home' ? 0
+        : (ev.key === 'End' ? btns.length - 1
+          : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length);
+      var targetBtn = btns[ni];
+      syncTriageTab(targetBtn.getAttribute('data-triage-tab'), true);
+      say('Switched results view to ' + targetBtn.textContent + '.');
+    });
+    syncTriageTab(state.triageView || 'heatmap', false);
+  }
   function syncGroupTab(tabId) {
     var nextTab = /^(overview|skills|supports|all)$/.test(tabId) ? tabId : 'overview';
     state.groupTab = nextTab;
@@ -6630,6 +7976,8 @@
       drawGroupSecondaryBanner();
       drawGroupTierBar();
       drawGroupTables();
+      drawGroupHeatmap();
+      drawGroupReadingActionPlan();
       drawGroupMissed();
       drawGroupLiteracyWaves();
       drawGroupAdaptiveSkillGroups();
@@ -6743,7 +8091,12 @@
       groupTabBar.setAttribute('data-wired', '1');
       var tabBtns = Array.prototype.slice.call(groupTabBar.querySelectorAll('[data-group-tab-btn]'));
       tabBtns.forEach(function (b) {
-        b.addEventListener('click', function () { syncGroupTab(b.getAttribute('data-group-tab-btn')); });
+        var gid = b.getAttribute('data-group-tab-btn');
+        if (gid) b.setAttribute('data-cvd-cue', 'group-' + gid);
+        b.addEventListener('click', function () {
+          syncGroupTab(gid);
+          say('Showing group section: ' + b.textContent + '.');
+        });
       });
       groupTabBar.addEventListener('keydown', function (ev) {
         if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight' && ev.key !== 'Home' && ev.key !== 'End') return;
@@ -6756,6 +8109,7 @@
             : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + tabBtns.length) % tabBtns.length);
         syncGroupTab(tabBtns[ni].getAttribute('data-group-tab-btn'));
         tabBtns[ni].focus();
+        say('Showing group section: ' + tabBtns[ni].textContent + '.');
       });
     }
     syncGroupTab(state.groupTab || 'overview');
@@ -6765,6 +8119,8 @@
     drawGroupSecondaryBanner();
     drawGroupTierBar();
     drawGroupTables();
+    drawGroupHeatmap();
+    drawGroupReadingActionPlan();
     drawGroupMissed();
     drawGroupLiteracyWaves();
     drawGroupAdaptiveSkillGroups();
@@ -8414,6 +9770,10 @@
     });
     seriesList.forEach(function (series, i) { measures.appendChild(drawMeasure(learner, series, i + 1)); });
     drawLearnerCopyBar(body, learner, seriesList);
+    if (window.AlloPlaafp) window.AlloPlaafp.mount(body, {
+      reader: reader, sessions: learner.sessions, openMarks: state.openMarks,
+      ordinal: model.learners.indexOf(learner) + 1, sample: !!state.sample
+    });
     // Section 3 + Dynamic Practice Responsiveness Summary (Ranks 2 & 6):
     // Placed right at the top of dynamic results so the non-overselling disclaimer and plain
     // qualitative response summary appear before any charts or tables.
@@ -8896,6 +10256,18 @@
         add(body, compSec);
       }
     }
+    if (typeof reader.readingNotices === 'function') {
+      var readingNotes = reader.readingNotices(learner.sessions);
+      if (readingNotes.length) {
+        var evidenceBox = el('section', 'help-needed-section');
+        evidenceBox.setAttribute('data-reading-review', '1');
+        add(evidenceBox, el('h4', 'learner-sub', 'Reading evidence to review'));
+        add(evidenceBox, plainTable('Reading evidence', ['Date', 'Assignment', 'Version', 'How to use the result'],
+          readingNotes.map(function (entry) { return [entry.date || 'Undated', entry.id || 'Reading', entry.version || 'Unknown', entry.note]; }), 'wide'));
+        add(evidenceBox, navButton('Choose work and record a fresh check', 'packets-reading-plan.html'));
+        add(body, evidenceBox);
+      }
+    }
     // Section 4.7: Grades 6–12 Secondary Literacy Progress, CER Samples, Copy-Ready IEP/RTI Note & 1-Click Handoffs.
     if (typeof reader.secondaryLiteracyReport === 'function') {
       var secLit = reader.secondaryLiteracyReport(learner.sessions, learner.label);
@@ -8922,7 +10294,7 @@
         }
         if (secLit.placement && secLit.placement.hasData && secLit.placement.tracks) {
           add(secBox, el('p', 'hint',
-            '3-Strand Informal Placement: Word Study (' + secLit.placement.tracks.wordStudy + '), Grammar (' + secLit.placement.tracks.grammar + '), Comprehension (' + secLit.placement.tracks.comprehension + ').' +
+            'Provisional starts. Confirm each strand on new work with a teacher. Word Study (' + secLit.placement.tracks.wordStudy + '), Grammar (' + secLit.placement.tracks.grammar + '), Comprehension (' + secLit.placement.tracks.comprehension + ').' +
             (secLit.placement.catNudge ? ' Foundational Word Study < 60%: consider the 4-minute Word Reading Check.' : '')
           ));
         }
@@ -8935,7 +10307,10 @@
           secLit.writtenSamples.forEach(function (ws) {
             var li = el('li', '');
             li.appendChild(el('strong', '', (ws.date ? (ws.date + ' \u00b7 ') : '') + ws.title + ': '));
-            li.appendChild(doc.createTextNode('"' + ws.text + '"'));
+            if (ws.summary) li.appendChild(el('span', 'hint', 'QR summary. Open the complete file to check the full response. '));
+            var written = el('span', 'ticket-response', ws.text);
+            written.dir = 'auto';
+            li.appendChild(written);
             wsList.appendChild(li);
           });
           add(secBox, el('h5', 'learner-sub', 'Written Synthesis (CER) samples'), wsList);
@@ -8983,14 +10358,7 @@
           var profLangSel = el('select', 'btn btn-small');
           profLangSel.setAttribute('aria-label', 'Bilingual family profile language');
           profLangSel.setAttribute('data-secondary-profile-lang', '1');
-          [
-            ['es', 'Espa\u00f1ol (EN/ES)'],
-            ['fr', 'Fran\u00e7ais (EN/FR)'],
-            ['zh', '\u4e2d\u6587 (EN/ZH)'],
-            ['ar', '\u0627\u0644\u0639\u0631\u0628\u064a\u0629 (EN/AR)'],
-            ['vi', 'Ti\u1ebfng Vi\u1ec7t (EN/VI)'],
-            ['pt', 'Portugu\u00eas (EN/PT)'],
-          ].forEach(function (pair) {
+          secondaryProfileLangPairs(false).forEach(function (pair) {
             var opt = doc.createElement('option');
             opt.value = pair[0];
             opt.textContent = pair[1];
@@ -9011,27 +10379,15 @@
           secActions.appendChild(profEsBtn);
         }
         var byStrand = {};
-        secLit.strands.forEach(function (st) { byStrand[st.strand] = st; });
-        var launchSecondary = function (href, draftObj) {
-          var openFallback = function () {
-            try { window.open(href, '_blank', 'noopener'); } catch (_) {}
-          };
-          if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.redirectDraft === 'function' && draftObj) {
-            var res = window.AlloPacketHandoff.redirectDraft(draftObj, href.split('#')[0], true);
-            if (res && typeof res.catch === 'function') res.catch(openFallback);
-            return;
-          }
-          openFallback();
-        };
+        secLit.strands.forEach(function (st) {
+          if (st.pctFirstTry != null && st.recommendedZone) byStrand[st.strand] = st;
+        });
         if (byStrand.word_study_morphology) {
           var wsSt = byStrand.word_study_morphology;
           var wsHref = 'packets-morphology.html#zone=' + encodeURIComponent(wsSt.recommendedZone) + (wsSt.missed.length ? ('&words=' + encodeURIComponent(wsSt.missed.slice(0, 12).join(','))) : '');
-          var wsBtn = button('btn btn-small', 'Build Morphology practice');
-          wsBtn.setAttribute('data-sec-launch', 'morphology');
-          wsBtn.addEventListener('click', function () {
-            launchSecondary(wsHref, { kind: 'morphology', source: 'results', zone: wsSt.recommendedZone, recommendationBand: wsSt.band, words: wsSt.missed.slice(0, 12) });
-          });
-          secActions.appendChild(wsBtn);
+          secActions.appendChild(secondaryPracticeLink('Build Morphology practice', wsHref, {
+            kind: 'morphology', source: 'results', zone: wsSt.recommendedZone, recommendationBand: wsSt.band, words: wsSt.missed.slice(0, 12)
+          }));
           if (wsSt.missed.length) {
             var wsTeachParams = [];
             if (learner.label) wsTeachParams.push('learners=' + encodeURIComponent(learner.label));
@@ -9042,12 +10398,9 @@
         if (byStrand.grammar_syntax) {
           var grSt = byStrand.grammar_syntax;
           var grHref = 'packets-grammar.html#zone=' + encodeURIComponent(grSt.recommendedZone);
-          var grBtn = button('btn btn-small', 'Build Grammar practice');
-          grBtn.setAttribute('data-sec-launch', 'grammar');
-          grBtn.addEventListener('click', function () {
-            launchSecondary(grHref, { kind: 'grammar', source: 'results', zone: grSt.recommendedZone, recommendationBand: grSt.band });
-          });
-          secActions.appendChild(grBtn);
+          secActions.appendChild(secondaryPracticeLink('Build Grammar practice', grHref, {
+            kind: 'grammar', source: 'results', zone: grSt.recommendedZone, recommendationBand: grSt.band
+          }));
           var grTeachParams = [];
           if (learner.label) grTeachParams.push('learners=' + encodeURIComponent(learner.label));
           if (grSt.missed.length) grTeachParams.push('focus=' + encodeURIComponent(grSt.missed.slice(0, 6).join(',')));
@@ -9057,12 +10410,9 @@
           var cpSt = byStrand.comprehension_strategy;
           var cpZone = cpSt.band === 'reteach' ? 'hilo' : (cpSt.band === 'advance' ? 'hs' : 'ms');
           var cpHref = 'packets-comprehension.html#zone=' + encodeURIComponent(cpZone);
-          var cpBtn = button('btn btn-small', 'Build Comprehension practice');
-          cpBtn.setAttribute('data-sec-launch', 'comprehension');
-          cpBtn.addEventListener('click', function () {
-            launchSecondary(cpHref, { kind: 'comprehension', source: 'results', zone: cpZone, recommendationBand: cpSt.band });
-          });
-          secActions.appendChild(cpBtn);
+          secActions.appendChild(secondaryPracticeLink('Build Comprehension practice', cpHref, {
+            kind: 'comprehension', source: 'results', zone: cpZone, recommendationBand: cpSt.band
+          }));
         }
         if (secLit.placement && secLit.placement.catNudge) {
           secActions.appendChild(navButton('Open 4-min Word Reading Check', 'packets-cat.html'));
@@ -9415,7 +10765,7 @@
         var openLabel = isMathAl ? ('Open Guided Math Pathway at Step ' + al.step) : ('Open Guided Pathway at Step ' + al.step);
         var builderHref = isMathAl
           ? ('packets-math-pathway.html#step=' + al.step + learnerParam + '&zen=0&builder=1')
-          : ('packets-pathway.html#step=' + al.step + learnerParam + '&zen=0&builder=1');
+          : ('packets-pathway.html#from=results&builder=1&step=' + al.step + learnerParam + '&zen=0' + (al.skillCode ? '&skill=' + encodeURIComponent(al.skillCode) : ''));
         var openHref = isMathAl
           ? ('packets-math-pathway.html#step=' + al.step + learnerParam + '&zen=0')
           : ('packets-pathway.html#step=' + al.step + learnerParam + '&zen=0');
@@ -10586,7 +11936,7 @@
           var rowsH = lItems.map(function (it, idx) {
             return '<li><strong>' + (idx + 1) + '. ' + escH(it.primary) + '</strong><br><span>' + escH(it.secondary) + '</span> <code>[ + ] [ \u2212 ]</code></li>';
           }).join('\n');
-          var htmlH = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'"><title>1-on-1 DI Reteach Script: ' + escH(learner.label) + '</title><style>body{font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;padding:14px;font-size:13px}li{margin:8px 0}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid}</style></head><body><h1>1-on-1 DI Reteach Script: ' + escH(learner.label) + '</h1><ol>' + rowsH + '</ol><div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Student code: ' + escH(learner.label) + ' &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div></body></html>';
+          var htmlH = '<!doctype html><html lang="en"' + printableCvdAttrs(cvdOn) + '><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>1-on-1 DI Reteach Script: ' + escH(learner.label) + '</title><style>:root{color-scheme:light}body{font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;padding:14px;font-size:13px}li{margin:8px 0}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid}' + printableA11yCss(cvdOn) + '@media (forced-colors:active){body,.di-paper-log{background:Canvas;color:CanvasText;border-color:CanvasText}}@media print{body{padding:0;color:#000;background:#fff}.di-paper-log{border-color:#000}}</style></head><body><h1>1-on-1 DI Reteach Script: ' + escH(learner.label) + '</h1><ol>' + rowsH + '</ol><div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Student code: ' + escH(learner.label) + ' &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div></body></html>';
           var slug = String(learner.label || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'student';
           saveFile('1on1-di-reteach-' + slug + '__' + today() + '.html', htmlH, 'text/html;charset=utf-8');
         };
@@ -11252,6 +12602,65 @@
     return '';
   }
   var resultsVaultSession = null;
+  var copyRequest = null;
+  function invalidateVerification() {
+    if (downloadPending) setText('take-said', '');
+    downloadPending = null;
+    show('results-verify', false);
+    setText('results-verify-said', '');
+    if ($('results-verify-file')) $('results-verify-file').value = '';
+  }
+  function endPrivateSession() {
+    resultsEpoch++;
+    resultsVaultSession = null;
+    classReviewCtrl = null;
+    if ($('class-review-fold')) $('class-review-fold').open = false;
+    if ($('class-review-body')) $('class-review-body').textContent = '';
+    copyRequest = null;
+    show('results-copy-ask', false);
+    showResultsRecoveryCode('');
+    if ($('results-vault-input')) $('results-vault-input').value = '';
+    if ($('results-vault-dialog') && !$('results-vault-dialog').hidden && $('results-vault-cancel')) $('results-vault-cancel').click();
+    if ($('lock-bundle')) $('lock-bundle').checked = false;
+    setText('results-vault-message', '');
+    invalidateVerification();
+  }
+  function offerResultsFile(name, contents) {
+    var raw = JSON.stringify(contents);
+    if (reader.byteLength(raw) > reader.MAX_TEACHER_BYTES) {
+      setText('take-said', 'The file is over 16 MiB and cannot be reopened here. Keep this page and your previous copy. Save smaller groups of results separately.');
+      return false;
+    }
+    try {
+      if (!saveFile(name, raw, 'application/json')) return false;
+    } catch (_) {
+      setText('take-said', 'The download could not start. Keep this page open and try again.');
+      return false;
+    }
+    invalidateVerification();
+    downloadPending = { raw: raw, name: name };
+    show('results-verify', true);
+    if ($('include-return-list')) $('include-return-list').checked = false;
+    setText('take-said', 'Download requested for ' + name + '. Check the file before clearing this page.');
+    return true;
+  }
+  async function verifyResultsFile() {
+    var pending = downloadPending, input = $('results-verify-file');
+    var file = input && input.files && input.files[0];
+    if (!file || !pending) return;
+    input.value = '';
+    var matches = false;
+    try { matches = file.size <= reader.MAX_TEACHER_BYTES && (await readText(file)) === pending.raw; } catch (_) {}
+    if (pending !== downloadPending) return;
+    if (matches) {
+      unsavedEdits = false;
+      downloadPending = null;
+      show('results-verify', false);
+      setText('take-said', 'Verified the downloaded copy of these results. Keep the file private.');
+    } else {
+      setText('results-verify-said', 'That copy does not match this download. Your open work has not changed. Choose the latest file or save again.');
+    }
+  }
   function ensureResultsVault() {
     var hasQr = function () { return !!window.AlloPacketQrCrypto; };
     var hasVault = function () { return !!window.AlloRTIVault; };
@@ -11363,13 +12772,14 @@
     });
   }
   function unlockResultsBundleText(rawText, fileName) {
+    var epoch = resultsEpoch;
     var parsed;
     try {
       parsed = _safeJsonParse(rawText.trimStart());
     } catch (_) { return Promise.resolve(null); }
-    if (!parsed || parsed.kind !== 'packets-rti-locked/1') return Promise.resolve(rawText);
+    if (!parsed || parsed.kind !== 'packets-rti-locked/1') return Promise.resolve(null);
     return ensureResultsVault().then(function (vault) {
-      if (!vault) return null;
+      if (!vault || epoch !== resultsEpoch) return null;
       if (resultsVaultSession) {
         try {
           var same = vault.openWithSession(parsed, resultsVaultSession);
@@ -11385,7 +12795,9 @@
       }).then(function (secret) {
         if (!secret || !String(secret).trim()) return null;
         return vault.unlock(parsed, secret).then(function (opened) {
+          if (epoch !== resultsEpoch || !opened.file || opened.file.kind !== reader.BUNDLE_KIND || !reader.readBundle(opened.file).ok) return null;
           resultsVaultSession = opened.session;
+          showResultsRecoveryCode('');
           if ($('lock-bundle')) $('lock-bundle').checked = true;
           return JSON.stringify(opened.file);
         }, function () { return null; });
@@ -11445,8 +12857,10 @@
     }
   }
   function saveLockedBundle() {
+    var epoch = resultsEpoch;
     wireResultsRecoveryCard();
     return ensureResultsVault().then(function (vault) {
+      if (epoch !== resultsEpoch) return '';
       if (!vault) {
         setText('take-said', 'Passphrase lock helper could not load.');
         return '';
@@ -11470,17 +12884,13 @@
           return vault.create(pass);
         });
       return ensureSession.then(function (created) {
-        if (!created || !created.session) return '';
-        resultsVaultSession = created.session;
-        var locked = vault.lock(downloadBundle(), resultsVaultSession);
+        if (!created || !created.session || epoch !== resultsEpoch) return '';
+        var locked = vault.lock(downloadBundle(), created.session);
         var name = (state.sample ? 'sample-' : '') + 'results-all__' + today() + '.locked' + '.json';
-        if (saveFile(name, JSON.stringify(locked), 'application/json')) {
-          unsavedEdits = false;
-          if ($('include-return-list')) $('include-return-list').checked = false;
+        if (offerResultsFile(name, locked)) {
+          resultsVaultSession = created.session;
           if (created.recoveryCode) showResultsRecoveryCode(created.recoveryCode);
-          setText('take-said', created.recoveryCode
-            ? ('Saved locked ' + name + '. Copy or write down the one-time recovery code shown above: ' + created.recoveryCode)
-            : ('Saved locked ' + name + '. Drop it on this page later and enter your passphrase to reopen.'));
+          suspendBrowserSave();
           return name;
         }
         return '';
@@ -11489,13 +12899,7 @@
   }
   function saveBundle() {
     var name = (state.sample ? 'sample-' : '') + 'results-all__' + today() + '.json';
-    if (saveFile(name, JSON.stringify(downloadBundle()), 'application/json')) {
-      unsavedEdits = false;
-      if ($('include-return-list')) $('include-return-list').checked = false;
-      setText('take-said', 'Saved ' + name + '. Drop it on this page later to open where you left off.');
-      return name;
-    }
-    return '';
+    return offerResultsFile(name, downloadBundle()) ? name : '';
   }
   function mtssCsvGuard(value) {
     var raw = value == null ? '' : String(value);
@@ -13077,6 +14481,41 @@
         }
       }
 
+      // Surface Guided Math Pathway (Steps 1–20) milestone & next-step practice in individual/class .docx handouts
+      var mpSessions = 0, mpMaxStep = 0, mpRight = 0, mpTotal = 0;
+      (learner.sessions || []).forEach(function (s) {
+        if (!s || typeof s !== 'object') return;
+        var items = Array.isArray(s.items) ? s.items : [];
+        var isMathPw = (s.domain === 'math' && s.mode !== 'check')
+          || /math-pathway/i.test(String(s.packetId || ''))
+          || items.some(function (it) {
+            var a = String((it && it.activity) || '').toLowerCase();
+            return a === 'guided_math_pathway' || a === 'math_pathway' || a === 'hs_rti_problem';
+          });
+        if (!isMathPw) return;
+        mpSessions++;
+        var stNum = Math.round(Number(s.pathwayStep || 0));
+        if (!(stNum >= 1 && stNum <= 20)) {
+          var smMatch = /step-(\d{1,2})\b/i.exec(String(s.packetId || '') + ' ' + String(s.title || ''));
+          if (smMatch) stNum = Math.round(Number(smMatch[1]));
+        }
+        if (stNum >= 1 && stNum <= 20 && stNum > mpMaxStep) mpMaxStep = stNum;
+        items.forEach(function (it) {
+          if (!it || it.practice || it.scored === false || it.attempted === false) return;
+          mpTotal++;
+          if (it.correct && it.firstTry) mpRight++;
+        });
+      });
+      if (mpSessions > 0) {
+        var stepPhrase = mpMaxStep > 0 ? ('Step ' + mpMaxStep + ' of 20') : 'active pathway steps';
+        var mpLine = 'Guided Math Pathway: ' + stepPhrase
+          + (mpTotal > 0 ? (' (' + mpRight + ' of ' + mpTotal + ' first-try across ' + count(mpSessions, 'session') + ')') : (' (' + count(mpSessions, 'session') + ')')) + '.';
+        if (learnerStrengths.indexOf(mpLine) < 0) learnerStrengths.push(mpLine);
+        var mpNextStep = mpMaxStep > 0 ? ((mpTotal > 0 && mpRight < mpTotal) ? mpMaxStep : Math.min(20, mpMaxStep + 1)) : 1;
+        var mpFocus = 'Guided Math Pathway next practice: Step ' + mpNextStep + ' of 20 with visual models and worked examples (informal classroom practice, not a diagnosis).';
+        if (focusNotes.indexOf(mpFocus) < 0) focusNotes.push(mpFocus);
+      }
+
       var mtssStudent = own(mtssByKey, learner.key)
         ? mtssByKey[learner.key]
         : (mtssByCode[String(learner.label || '').toLowerCase()] || null);
@@ -13470,7 +14909,7 @@
         return '';
       }
       var FAMILY_LANG_NAMES = {
-        es: 'Spanish (es)', fr: 'French (fr)', zh: 'Chinese (zh)', ar: 'Arabic (ar)',
+        en: 'English (en)', es: 'Spanish (es)', fr: 'French (fr)', zh: 'Chinese (zh)', ar: 'Arabic (ar)',
         vi: 'Vietnamese (vi)', pt: 'Portuguese (pt)', so: 'Somali (so)',
         ht: 'Haitian Creole (ht)', sw: 'Swahili (sw)', fa: 'Farsi / Dari (fa)',
         ln: 'Lingala (ln)', rw: 'Kinyarwanda (rw)', rn: 'Kirundi (rn)', ps: 'Pashto (ps)',
@@ -13859,14 +15298,15 @@
         Array.prototype.forEach.call(clone.querySelectorAll('[hidden], .no-print, .modifiability-fold, button'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
         bodyText = String(clone.innerText || clone.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
       }
-      var html = '<!doctype html><html lang="' + esc((doc.documentElement && doc.documentElement.lang) || 'en') + '"><head><meta charset="utf-8">'
-        + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\';">'
+      var html = '<!doctype html><html lang="' + esc((doc.documentElement && doc.documentElement.lang) || 'en') + '"' + printableCvdAttrs(cvdOn) + '><head><meta charset="utf-8">'
+        + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">'
+        + '<meta name="referrer" content="no-referrer">'
         + '<title>' + esc(titleText || 'Results Report') + '</title>'
-        + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5}pre{white-space:pre-wrap;font:inherit}</style>'
+        + '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#0f172a;background:#fff;line-height:1.5}pre{white-space:pre-wrap;font:inherit}' + printableA11yCss(cvdOn) + '@media (forced-colors:active){body{background:Canvas;color:CanvasText}}@media print{body{margin:0;padding:0;color:#000;background:#fff}h1{color:#000}}</style>'
         + '</head><body><h1>' + esc(titleText || 'Results Report') + '</h1><pre>' + esc(bodyText) + '</pre></body></html>';
       var sh = _studioHelpers();
       if (sh && typeof sh.downloadBlob === 'function') {
-        return sh.downloadBlob(doc, window, (filenameBase || 'packets-report') + '.html', html, 'text/html;charset=utf-8', { revokeMs: 2000 });
+        return sh.downloadBlob(doc, window, (filenameBase || 'packets-report') + '.html', html, 'text/html;charset=utf-8', { revokeMs: 15000 });
       }
       var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       var url = URL.createObjectURL(blob);
@@ -13880,7 +15320,7 @@
         okDl = true;
       } finally {
         if (a.parentNode) a.parentNode.removeChild(a);
-        window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okDl ? 2000 : 0);
+        window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okDl ? 15000 : 0);
       }
       return true;
     } catch (_) { return false; }
@@ -13974,18 +15414,25 @@
     triggerSafePrint('packets-mtss-huddle', 'MTSS Huddle Summary', restore);
   }
   var clearFolderWatchRef = null;
-  function startOver() {
+  function startOver(onExit) {
+    if (busy && onExit !== true) { say('Finish reading or cancel the current file before clearing the page.'); return; }
+    endPrivateSession();
     clearOnePagePrint();
     if (typeof clearFolderWatchRef === 'function') clearFolderWatchRef();
     resetReturns();
     if ($('class-returns')) $('class-returns').open = false;
-    forgetStored();
+    if (onExit !== true && lastBrowserCopy && !forgetStored(false)) {
+      browserNotice('The original copy could not be removed or was changed in another tab. Check it before sharing this device.', false, true);
+    } else if (!lastBrowserCopy && !unreadableCopy) browserNotice('');
     state = fresh();
     model = null;
     modFoldOpenKey = '';
     l1LensPicks = Object.create(null);
     unsavedEdits = false;
     lastRemoved = null;
+    redraws = [];
+    nudge = 'none';
+    browserSaveFailed = false;
     endNudge();
     drawUndo();
     hideSummaryBox();
@@ -14007,10 +15454,13 @@
     if ($('results-handoff-console')) $('results-handoff-console').hidden = true;
     go('empty', false);
     syncLearnerControls();
+    ['pick-learner', 'results-line', 'check-line', 'copy-summary-box', 'results-verify-said', 'results-vault-message'].forEach(function (id) {
+      if ($(id)) $(id).textContent = '';
+    });
     drawKeep('');
     setText('take-said', '');
     say('The page is clear.');
-    $('choose').focus();
+    if (onExit !== true) $('choose').focus();
   }
 
   // ---------------------------------------------------------------------------
@@ -14033,6 +15483,38 @@
     $('choose').addEventListener('click', pickFiles);
     $('add-more').addEventListener('click', pickFiles);
     $('check-more').addEventListener('click', pickFiles);
+    var dropGoInit = $('choose') && $('choose').parentElement;
+    if (dropGoInit && !$('load-sample-class-btn')) {
+      var sampleClassBtn = el('button', 'btn btn-sample-heatmap', 'Try 1-Click Sample Class Heatmap');
+      sampleClassBtn.type = 'button';
+      sampleClassBtn.id = 'load-sample-class-btn';
+      sampleClassBtn.addEventListener('click', loadSampleClassHeatmap);
+      dropGoInit.appendChild(doc.createTextNode(' '));
+      dropGoInit.appendChild(sampleClassBtn);
+    }
+    ensureSrStatus();
+    var resultsTools = doc.querySelector('.results-tools');
+    if (!$('results-cvd-toggle')) {
+      var cvdBtn = button('btn btn-small', cvdOn ? 'Colorblind palette: On' : 'Colorblind palette');
+      cvdBtn.id = 'results-cvd-toggle';
+      cvdBtn.setAttribute('data-cvd-toggle', '1');
+      cvdBtn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+      cvdBtn.addEventListener('click', toggleCvdPalette);
+      var leadEl = doc.querySelector('#main .results-lead');
+      if (leadEl && leadEl.parentNode) {
+        var cvdBar = $('results-cvd-bar');
+        if (!cvdBar) {
+          cvdBar = el('p', 'results-tools no-print');
+          cvdBar.id = 'results-cvd-bar';
+          leadEl.parentNode.insertBefore(cvdBar, leadEl.nextSibling);
+        }
+        cvdBar.appendChild(cvdBtn);
+      } else if (resultsTools) {
+        resultsTools.appendChild(cvdBtn);
+      }
+    }
+    if (resultsTools) wireRovingBar(resultsTools, 'button, a');
+    wireTriageTabs();
     var watchedClassDir = null;
     var watchedFileKeys = Object.create(null);
     var watchedTimerId = 0;
@@ -14225,17 +15707,67 @@
       say(model.learners[next].label + ', student ' + (next + 1) + ' of ' + model.learners.length + '.');
     }
     doc.addEventListener('keydown', function (ev) {
-      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (!ev || ev.defaultPrevented || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       var t = ev.target;
       var tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
-      if (t && t.closest && t.closest('[role="dialog"]')) return;
-      if (state.screen !== 'results') return;
-      var targetSearch = state.view === 'learner' ? $('session-search') : ($('group-search') || $('results-learner-filter'));
-      if (!targetSearch || targetSearch.disabled || targetSearch.hidden || (targetSearch.closest && targetSearch.closest('[hidden]'))) return;
-      ev.preventDefault();
-      if (typeof targetSearch.focus === 'function') targetSearch.focus();
-      if (typeof targetSearch.select === 'function') targetSearch.select();
+      var inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!(t && t.isContentEditable);
+      if (t && t.closest && t.closest('[role="dialog"], dialog[open]')) return;
+      var k = String(ev.key || '');
+      if (k === '/' && !inField) {
+        if (state.screen !== 'results') return;
+        var targetSearch = state.view === 'learner' ? $('session-search') : ($('group-search') || $('results-learner-filter'));
+        if (!targetSearch || targetSearch.disabled || targetSearch.hidden || (targetSearch.closest && targetSearch.closest('[hidden]'))) return;
+        ev.preventDefault();
+        if (typeof targetSearch.focus === 'function') targetSearch.focus();
+        if (typeof targetSearch.select === 'function') targetSearch.select();
+        return;
+      }
+      if ((k === 'c' || k === 'C') && !inField) {
+        ev.preventDefault();
+        toggleCvdPalette();
+        return;
+      }
+      if (k === 'Escape' && !inField) {
+        if ($('start-over-ask') && !$('start-over-ask').hidden) {
+          ev.preventDefault();
+          show('start-over-ask', false);
+          if ($('start-over') && typeof $('start-over').focus === 'function') $('start-over').focus();
+          say('Cancelled start over.');
+          return;
+        }
+        if ($('results-copy-ask') && !$('results-copy-ask').hidden) {
+          ev.preventDefault();
+          if ($('results-copy-cancel')) $('results-copy-cancel').click();
+          say('Cancelled copy confirmation.');
+          return;
+        }
+        if ($('save-nudge') && !$('save-nudge').hidden) {
+          ev.preventDefault();
+          endNudge();
+          say('Dismissed save reminder.');
+          return;
+        }
+        if ($('copy-summary-box') && !$('copy-summary-box').hidden) {
+          ev.preventDefault();
+          hideSummaryBox();
+          say('Closed copied summary box.');
+          return;
+        }
+        if ($('heatmap-copy-box') && !$('heatmap-copy-box').hidden) {
+          ev.preventDefault();
+          $('heatmap-copy-box').hidden = true;
+          say('Closed copied reteach text box.');
+          return;
+        }
+        var openPanel = doc.querySelector('#state-results details[open], #state-check details[open]');
+        if (openPanel) {
+          ev.preventDefault();
+          openPanel.open = false;
+          var sum = openPanel.querySelector('summary');
+          if (sum && typeof sum.focus === 'function') sum.focus();
+          say('Closed expanded panel.');
+        }
+      }
     });
     if ($('prev-learner')) $('prev-learner').addEventListener('click', function () { stepLearner(-1); });
     if ($('next-learner')) $('next-learner').addEventListener('click', function () { stepLearner(1); });
@@ -14274,13 +15806,17 @@
     };
     syncWorkspaceHandoffBtn();
     if ($('save-udl-csv')) $('save-udl-csv').addEventListener('click', saveUdlCsv);
-    $('save-bundle').addEventListener('click', function () {
+    function requestResultsDownload() {
       if ($('lock-bundle') && $('lock-bundle').checked) {
-        saveLockedBundle().then(function (name) { if (name) endNudge(); });
+        saveLockedBundle().then(function (name) {
+          if (name) { endNudge(); say($('take-said').textContent); }
+        }).catch(function () { setText('take-said', 'Could not lock the file. Keep the page open and retry. No unprotected copy was downloaded.'); });
         return;
       }
-      if (saveBundle()) endNudge();
-    });
+      if (saveBundle()) { endNudge(); say($('take-said').textContent); }
+    }
+    $('save-bundle').addEventListener('click', requestResultsDownload);
+    if ($('results-verify-file')) $('results-verify-file').addEventListener('change', verifyResultsFile);
     if ($('export-mtss')) $('export-mtss').addEventListener('click', exportMtssTriage);
     if ($('export-docx')) $('export-docx').addEventListener('click', function () { exportProgressDocx(); });
     if ($('export-student-docx')) $('export-student-docx').addEventListener('click', function () { exportStudentConferenceDocx(); });
@@ -14290,30 +15826,75 @@
     if ($('language-goals-fold')) $('language-goals-fold').addEventListener('toggle', function () {
       if ($('language-goals-fold').open) drawLanguageGoals();
     });
+    if ($('class-review-fold')) $('class-review-fold').addEventListener('toggle', function () {
+      if ($('class-review-fold') && $('class-review-fold').open) drawClassReview();
+    });
     seedReportExportDefaultsFromUdl();
     if ($('f-report-lang')) $('f-report-lang').addEventListener('change', function () {
       syncReportLangPreview();
       syncLearnerFamilyButtonLabel();
       refreshProgressSummary();
     });
-    // The same action from the quiet line near the top. The line goes once the file is saved, and the page says so there.
     $('save-nudge-go').addEventListener('click', function () {
-      var name = saveBundle();
-      if (!name) return;
-      endNudge();
-      say('Saved ' + name + '. Drop it on this page later to open where you left off.');
-      $('results-title').focus();
+      requestResultsDownload();
+      if (!$('lock-bundle') || !$('lock-bundle').checked) $('results-title').focus();
     });
+    function askForCopyChoice(action, opener) {
+      copyRequest = { action: action, opener: opener, epoch: resultsEpoch };
+      setText('results-copy-question', action === 'keep'
+        ? 'Keep a separate, unprotected browser copy? Anyone using this browser profile could open it.'
+        : 'Remove the previous browser copy? This cannot be undone. Check that you have a private file first.');
+      setText('results-copy-yes', action === 'keep' ? 'Keep unprotected copy' : 'Remove previous copy');
+      show('results-copy-ask', true);
+      $('results-copy-cancel').focus();
+    }
+    function finishCopyChoice(confirmed) {
+      var request = copyRequest;
+      copyRequest = null;
+      show('results-copy-ask', false);
+      if (!request || request.epoch !== resultsEpoch) return;
+      if (confirmed && request.action === 'keep') saveInBrowser(true);
+      if (confirmed && request.action === 'remove') removeBrowserCopy('The previous copy was removed. Current work is only in this tab.');
+      (request.opener && !request.opener.hidden ? request.opener : state.sessions.length ? $('keep') : $('choose')).focus();
+    }
+    if ($('results-copy-yes')) $('results-copy-yes').addEventListener('click', function () { finishCopyChoice(true); });
+    if ($('results-copy-cancel')) $('results-copy-cancel').addEventListener('click', function () { finishCopyChoice(false); });
+    function saveInBrowser(confirmed) {
+      if (state.sample) return;
+      if (resultsVaultSession && confirmed !== true) { drawKeep(); askForCopyChoice('keep', $('keep')); return; }
+      state.keep = true;
+      persist();
+      drawKeep();
+    }
+    function removeBrowserCopy(message) {
+      state.keep = false;
+      drawKeep(forgetStored(true) ? message : 'Could not remove the browser copy.');
+    }
     $('keep').addEventListener('change', function () {
-      state.keep = $('keep').checked;
-      if (state.keep) persist(); else forgetStored();
-      drawKeep(state.keep ? null : 'Off. Nothing is kept on this device.');
+      if ($('keep').checked) saveInBrowser();
+      else removeBrowserCopy('Off. Nothing is kept on this device.');
     });
     $('forget').addEventListener('click', function () {
-      state.keep = false;
-      forgetStored();
-      drawKeep('Removed from this device. The results stay on this page until you close it.');
+      removeBrowserCopy('Removed from this device. The results stay on this page until you close it.');
       $('keep').focus();
+    });
+    if ($('keep-retry')) $('keep-retry').addEventListener('click', saveInBrowser);
+    if ($('keep-original')) $('keep-original').addEventListener('click', function () {
+      try {
+        var raw = browserCopy(storage());
+        if (raw && saveFile('results-previous__' + today() + '.json', raw, 'application/json')) {
+          setText('results-storage-message', 'Previous browser copy requested. Check your downloads and keep it private. New edits are separate.');
+          return;
+        }
+      } catch (_) {}
+      setText('results-storage-message', 'Cannot download the previous copy here. Keep this page open and try again.');
+    });
+    if ($('keep-remove')) $('keep-remove').addEventListener('click', function () {
+      askForCopyChoice('remove', $('keep-remove'));
+    });
+    window.addEventListener('pagehide', function () {
+      if (resultsVaultSession || ($('lock-bundle') && $('lock-bundle').checked) || ($('results-vault-dialog') && !$('results-vault-dialog').hidden)) startOver(true);
+      else endPrivateSession();
     });
     var openedMissed = [];
     function preparePrint() {
@@ -14330,7 +15911,8 @@
     window.addEventListener('beforeprint', preparePrint);
     window.addEventListener('afterprint', finishPrint);
     window.addEventListener('beforeunload', function (event) {
-      if (!unsavedEdits || state.keep || state.sample || !state.sessions.length) return;
+      var crDirty = !!(classReviewCtrl && typeof classReviewCtrl.hasUnsavedChanges === 'function' && classReviewCtrl.hasUnsavedChanges());
+      if (!crDirty && (!unsavedEdits || state.keep || state.sample || !state.sessions.length)) return;
       event.preventDefault();
       event.returnValue = '';
     });
@@ -14346,7 +15928,7 @@
       }, 150);
     });
     if (openStored()) {
-      changed();
+      changed(true);
       go('results', false);
       say('Opened the results kept on this device.');
     }
@@ -14475,6 +16057,13 @@
         return task;
       });
     }
+    try {
+      var demoSearch = String(window.location && window.location.search || '');
+      var demoHash = String(window.location && window.location.hash || '');
+      if (state.screen === 'empty' && !state.sessions.length && (/(?:^|[?&])demo=1(?:&|$)/i.test(demoSearch) || /(?:^|[#&])demo=1(?:&|$)/i.test(demoHash))) {
+        loadSampleClassHeatmap();
+      }
+    } catch (_) {}
   }
 
   // BEGIN SAMPLE FILES

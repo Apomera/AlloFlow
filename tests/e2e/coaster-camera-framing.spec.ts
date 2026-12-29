@@ -15,13 +15,14 @@ test('phone layout keeps the track, meters, build guidance and quick views reach
   await harness.mount(page, {}, "document.querySelector('[aria-label=\"Coaster Lab 3-D designer\"]')._lab");
   const analysis = () => page.evaluate(() => JSON.stringify((document.querySelector('[aria-label="Coaster Lab 3-D designer"]') as any)._lab.analysis()));
   const baseline = await analysis();
-  const guide = page.locator('.clab-physics-guide summary');
+  const guide = page.locator('.clab-physics-guide > summary');
   const quick = page.locator('.clab-physics-guide .clab-starter-chip');
   await expect(guide).toBeVisible();
   await expect(quick.first()).toBeHidden();
   await guide.focus();
   await page.keyboard.press('Enter');
   await expect(quick).toHaveCount(5);
+  await page.locator('.clab-physics-guide .clab-starter-label').click();   // the five views fold inside the guide
   for(const chip of await quick.all()) await expect(chip).toBeVisible();
   await quick.last().click();
   await guide.click();

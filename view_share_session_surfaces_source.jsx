@@ -953,8 +953,12 @@ function ClassMailboxSetupView(props) {
                         // panel used to render them identically.
                         const _obs = ev.objectives.filter(o => o.done && o.confirmed).length;
                         const _self = ev.objectives.filter(o => o.done && !o.confirmed).length;
+                        const board = ev.boardEvidence;
+                        const evidenceKey = ev.uid + '|' + ev.directionsId;
+                        const methods = { written: tx('directions.written', 'Written explanation'), spoken: tx('directions.spoken', 'Spoken explanation'), visual: tx('directions.visual', 'Drawing or model'), paper: tx('directions.paper', 'On paper') };
                         return (
-                          <p key={ev.uid + '|' + ev.directionsId} className="break-words text-xs text-slate-600" title={ev.objectives.map(o => (o.done ? '✓ ' : '· ') + o.label + (o.done ? (o.confirmed ? tx('mailbox.recorded_device', ' (recorded on device)') : tx('mailbox.self_checked', ' (self-checked)')) : '')).join('\n')}>
+                          <div key={evidenceKey} className="break-words text-xs text-slate-600">
+                          <p className="break-words" title={ev.objectives.map(o => (o.done ? '✓ ' : '· ') + o.label + (o.done ? (o.confirmed ? tx('mailbox.recorded_device', ' (recorded on device)') : tx('mailbox.self_checked', ' (self-checked)')) : '')).join('\n')}>
                             <span className={'font-bold ' + (ev.doneCount >= ev.total && ev.total > 0 ? 'text-emerald-700' : 'text-slate-700')}>{ev.name}</span>
                             {' — ' + ev.doneCount + '/' + ev.total + ' ' + (t('takehome.evidence_goals') || 'goals')}
                             {(_obs > 0 || _self > 0) && (
@@ -969,6 +973,28 @@ function ClassMailboxSetupView(props) {
                             {ev.xpEarned > 0 ? ' · +' + ev.xpEarned + tx('mailbox.xp_suffix', ' XP') : ''}
                             {' · ' + ev.title}
                           </p>
+                          {board && <details data-board-teacher-check className="my-1 rounded-lg border border-slate-200 bg-white px-2 text-slate-800">
+                            <summary className="min-h-11 cursor-pointer py-3 font-bold">{tx('mailbox.choice_review', 'Activity and explanation')} · {board.response
+                              ? (ev.teacherReviewed ? tx('directions.reviewed', 'Reviewed') : tx('directions.to_review', 'Ready for review'))
+                              : tx('directions.waiting', 'Explanation pending')}</summary>
+                            <p>{tx('directions.needed', 'Activities needed')} · {board.required}</p>
+                            {board.unavailable && <p className="font-bold text-rose-800">{tx('directions.fix_pack', 'Check the pack for missing activity links.')}</p>}
+                            {!!board.observed.length && <p>{tx('directions.opened_device', 'Opened on device')} · {board.observed.join(', ')}</p>}
+                            {!!board.paper.length && <p>{tx('directions.paper_check', 'Paper self-check')} · {board.paper.join(', ')}</p>}
+                            {!!board.reported.length && <p>{tx('directions.file_check', 'Reported in a file')} · {board.reported.join(', ')}</p>}
+                            {board.response && <>
+                              <p className="mt-1 font-bold">{tx('directions.self_checked', 'Learner self-check')} · {methods[board.response.mode]}</p>
+                              {board.response.answer && <blockquote className="my-1 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-2" dir="auto">{board.response.answer}</blockquote>}
+                              {typeof props.setMbHwEvidence === 'function' && <label className="flex min-h-11 items-center gap-2">
+                                <input type="checkbox" checked={ev.teacherReviewed === true} onChange={event => {
+                                  const teacherReviewed = event.target.checked;
+                                  props.setMbHwEvidence(prev => prev[evidenceKey] === ev ? { ...prev, [evidenceKey]: { ...ev, teacherReviewed } } : prev);
+                                }} />
+                                {tx('directions.teacher_review', 'I reviewed this check-in with the learner.')}
+                              </label>}
+                            </>}
+                          </details>}
+                          </div>
                         );
                       })}
                     </div>

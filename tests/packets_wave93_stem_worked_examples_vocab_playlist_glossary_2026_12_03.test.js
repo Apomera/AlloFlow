@@ -154,7 +154,8 @@ describe('Wave 93 Task 1: 100% Worked Examples Across All 8 STEM Lab Starters & 
     const verify = ctx.AlloPacketVerify;
 
     const allStarters = ST.starters();
-    expect(allStarters).toHaveLength(8);
+    // 2026-12-28 (Wave 25): 14 starters (8 original + 6 Bio/Earth/AI starters, each with 3 main + 1 stretch item).
+    expect(allStarters).toHaveLength(14);
     let mainCount = 0;
     let stretchCount = 0;
     for (const st of allStarters) {
@@ -167,8 +168,8 @@ describe('Wave 93 Task 1: 100% Worked Examples Across All 8 STEM Lab Starters & 
         expect(typeof si.workedExample === 'string' && si.workedExample.trim().length > 0, `${st.id}:stretch:${si.id}`).toBe(true);
       }
     }
-    expect(mainCount).toBe(26);
-    expect(stretchCount).toBe(8);
+    expect(mainCount).toBe(44);
+    expect(stretchCount).toBe(14);
 
     // Practice vs Check adapter rendering across all 4 STEM Lab activities
     const dom = new JSDOM('<!doctype html><html><body></body></html>');

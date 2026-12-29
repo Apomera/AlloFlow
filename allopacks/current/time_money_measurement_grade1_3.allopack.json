@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "tmm-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "tmm-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "tmm-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "tmm-visual-clock-ruler",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "tmm-visual-coins-units",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "tmm-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "tmm-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "tmm-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "tmm-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "tmm-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "tmm-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "tmm-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,68 @@
                   "anchorX": 60,
                   "anchorY": 68
                 }
+              ],
+              "explore": {
+                "imageHash": "img-94n-d905a107",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "quarter-past",
+                  "x": 56,
+                  "y": 34,
+                  "label": "Short hour hand & 15 min",
+                  "description": "The short blue hand points past the hour while the yellow wedge shows 15 minutes (quarter past).",
+                  "check": {
+                    "resourceRef": "tmm-quiz",
+                    "itemKey": "analog-half-past"
+                  },
+                  "explain": {
+                    "resourceRef": "tmm-frames",
+                    "itemKey": "analog-half-past"
+                  },
+                  "practice": {
+                    "question": "The minute hand moves from 12 to 3. How many minutes pass?",
+                    "first": "15",
+                    "second": "3",
+                    "correctIndex": 0,
+                    "hint": "Count five minutes for each number the hand reaches."
+                  },
+                  "reading": {
+                    "resourceRef": "tmm-reading",
+                    "cue": "one quarter hour past",
+                    "glossaryRef": "tmm-glossary",
+                    "term": "Quarter Hour"
+                  }
+                },
+                {
+                  "id": "half-hour-turn",
+                  "x": 58,
+                  "y": 66,
+                  "label": "Half-hour (30 minutes)",
+                  "description": "Sweeping through both yellow and green wedges to the 6 marks 30 minutes—halfway around the clock.",
+                  "check": {
+                    "resourceRef": "tmm-quiz",
+                    "itemKey": "elapsed-30-min"
+                  },
+                  "explain": {
+                    "resourceRef": "tmm-frames",
+                    "itemKey": "elapsed-30-min"
+                  },
+                  "practice": {
+                    "question": "How much of a clock face does the minute hand travel in 30 minutes?",
+                    "first": "A whole circle",
+                    "second": "Half a circle",
+                    "correctIndex": 1,
+                    "hint": "Trace the two colored wedges from 12 to 6."
+                  },
+                  "reading": {
+                    "resourceRef": "tmm-reading",
+                    "cue": "or half past",
+                    "glossaryRef": "tmm-glossary",
+                    "term": "Minute"
+                  }
+                }
               ]
             },
             {
@@ -246,6 +354,62 @@
                   "position": "bottom-left",
                   "anchorX": 24,
                   "anchorY": 58
+                }
+              ],
+              "explore": {
+                "imageHash": "img-5hv-c36951b3",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "zero-aligned",
+                  "x": 24,
+                  "y": 52,
+                  "label": "Start cleanly at 0",
+                  "description": "Lining the eraser up right on the glowing 0 line lets you read the true length directly at the tip.",
+                  "check": {
+                    "resourceRef": "tmm-quiz",
+                    "itemKey": "ruler-start-trap"
+                  },
+                  "explain": {
+                    "resourceRef": "tmm-frames",
+                    "itemKey": "ruler-start-trap"
+                  },
+                  "practice": {
+                    "question": "Where do you place the end of an eraser to read its length directly?",
+                    "first": "At the 0 mark",
+                    "second": "At the edge of the ruler",
+                    "correctIndex": 0,
+                    "hint": "Check the gap before the first marked line."
+                  },
+                  "reading": {
+                    "resourceRef": "tmm-reading",
+                    "cue": "right on the zero line",
+                    "glossaryRef": "tmm-glossary",
+                    "term": "Zero"
+                  }
+                },
+                {
+                  "id": "start-at-one-trap",
+                  "x": 74,
+                  "y": 52,
+                  "label": "Starting-at-1 trap",
+                  "description": "Starting at 1 skips the red first inch—you must subtract 1 from the ending number to get the real length.",
+                  "check": {
+                    "resourceRef": "tmm-quiz",
+                    "itemKey": "ruler-start-trap"
+                  },
+                  "explain": {
+                    "resourceRef": "tmm-frames",
+                    "itemKey": "ruler-start-trap"
+                  },
+                  "practice": {
+                    "question": "A strip runs from the 1 mark to the 6 mark. How long is it?",
+                    "first": "6 units",
+                    "second": "5 units",
+                    "correctIndex": 1,
+                    "hint": "Count the spaces between marks, starting at 1."
+                  }
                 }
               ]
             }
@@ -348,6 +512,120 @@
                   "anchorX": 82,
                   "anchorY": 82
                 }
+              ],
+              "explore": {
+                "imageHash": "img-g5z-e1c6deb4",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "penny-1",
+                  "x": 13,
+                  "y": 30,
+                  "label": "Copper Penny = 1¢",
+                  "description": "One penny equals 1 cent—shown by 1 single golden unit square below.",
+                  "check": {
+                    "resourceRef": "tmm-quiz",
+                    "itemKey": "count-coins-50"
+                  },
+                  "explain": {
+                    "resourceRef": "tmm-frames",
+                    "itemKey": "count-coins-50"
+                  },
+                  "practice": {
+                    "question": "How much does one penny add to your total?",
+                    "first": "1 cent",
+                    "second": "5 cents",
+                    "correctIndex": 0,
+                    "hint": "Each little square stands for one cent."
+                  },
+                  "reading": {
+                    "resourceRef": "tmm-reading",
+                    "cue": "A brown penny",
+                    "glossaryRef": "tmm-glossary",
+                    "term": "Penny and Nickel"
+                  }
+                },
+                {
+                  "id": "nickel-5",
+                  "x": 36,
+                  "y": 62,
+                  "label": "Nickel = 5¢",
+                  "description": "One smooth silver nickel equals 5 cents—five unit squares stacked below.",
+                  "check": {
+                    "resourceRef": "tmm-quiz",
+                    "itemKey": "dime-smaller-ten"
+                  },
+                  "explain": {
+                    "resourceRef": "tmm-frames",
+                    "itemKey": "dime-smaller-ten"
+                  },
+                  "practice": {
+                    "question": "How many pennies have the same value as one nickel?",
+                    "first": "5",
+                    "second": "10",
+                    "correctIndex": 0,
+                    "hint": "Count the squares under the nickel."
+                  },
+                  "reading": {
+                    "resourceRef": "tmm-reading",
+                    "cue": "A thick silver nickel"
+                  }
+                },
+                {
+                  "id": "dime-10",
+                  "x": 57,
+                  "y": 30,
+                  "label": "Small Dime = 10¢",
+                  "description": "Even though a dime is physically smaller than a nickel, it is worth 10¢—twice a nickel!",
+                  "check": {
+                    "resourceRef": "tmm-quiz",
+                    "itemKey": "dime-smaller-ten"
+                  },
+                  "explain": {
+                    "resourceRef": "tmm-frames",
+                    "itemKey": "dime-smaller-ten"
+                  },
+                  "practice": {
+                    "question": "Which coin is worth two nickels?",
+                    "first": "A dime",
+                    "second": "A quarter",
+                    "correctIndex": 0,
+                    "hint": "Join two groups of five squares."
+                  },
+                  "reading": {
+                    "resourceRef": "tmm-reading",
+                    "cue": "A tiny silver dime",
+                    "glossaryRef": "tmm-glossary",
+                    "term": "Dime and Quarter"
+                  }
+                },
+                {
+                  "id": "quarter-25",
+                  "x": 83,
+                  "y": 62,
+                  "label": "Quarter = 25¢",
+                  "description": "One large quarter equals 25 cents—always start counting coins with the highest value first.",
+                  "check": {
+                    "resourceRef": "tmm-quiz",
+                    "itemKey": "count-coins-50"
+                  },
+                  "explain": {
+                    "resourceRef": "tmm-frames",
+                    "itemKey": "count-coins-50"
+                  },
+                  "practice": {
+                    "question": "A quarter and a nickel together are worth how much?",
+                    "first": "26 cents",
+                    "second": "30 cents",
+                    "correctIndex": 1,
+                    "hint": "Start at 25 and add a group of five."
+                  },
+                  "reading": {
+                    "resourceRef": "tmm-reading",
+                    "cue": "A big silver quarter"
+                  }
+                }
               ]
             },
             {
@@ -379,6 +657,68 @@
                   "position": "bottom-center",
                   "anchorX": 50,
                   "anchorY": 74
+                }
+              ],
+              "explore": {
+                "imageHash": "img-6rj-52d262c2",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "four-inches",
+                  "x": 50,
+                  "y": 25,
+                  "label": "4 larger inches",
+                  "description": "Because each blue inch block is wide, only 4 inches fit along the green crayon.",
+                  "check": {
+                    "resourceRef": "tmm-quiz",
+                    "itemKey": "cm-vs-inches"
+                  },
+                  "explain": {
+                    "resourceRef": "tmm-frames",
+                    "itemKey": "cm-vs-inches"
+                  },
+                  "practice": {
+                    "question": "Why do fewer inch blocks fit along the strip?",
+                    "first": "The strip gets shorter.",
+                    "second": "An inch is a larger unit.",
+                    "correctIndex": 1,
+                    "hint": "Compare one blue block with one gold block."
+                  },
+                  "reading": {
+                    "resourceRef": "tmm-reading",
+                    "cue": "An inch (in)",
+                    "glossaryRef": "tmm-glossary",
+                    "term": "Inch"
+                  }
+                },
+                {
+                  "id": "ten-centimeters",
+                  "x": 50,
+                  "y": 74,
+                  "label": "10 smaller centimeters",
+                  "description": "Because gold centimeter blocks are much smaller, it takes 10 of them to match the exact same crayon.",
+                  "check": {
+                    "resourceRef": "tmm-quiz",
+                    "itemKey": "cm-vs-inches"
+                  },
+                  "explain": {
+                    "resourceRef": "tmm-frames",
+                    "itemKey": "cm-vs-inches"
+                  },
+                  "practice": {
+                    "question": "Measure the same strip in smaller units. What happens to the count?",
+                    "first": "It goes down.",
+                    "second": "It goes up.",
+                    "correctIndex": 1,
+                    "hint": "See how many small blocks fit in the space of one big block."
+                  },
+                  "reading": {
+                    "resourceRef": "tmm-reading",
+                    "cue": "A centimeter (cm)",
+                    "glossaryRef": "tmm-glossary",
+                    "term": "Centimeter"
+                  }
                 }
               ]
             }
@@ -632,7 +972,15 @@
               "7:06 (six past 7)"
             ],
             "correctAnswer": "7:30 (half past 7)",
-            "conceptLabel": "reading half past on analog clock"
+            "conceptLabel": "reading half past on analog clock",
+            "studyKey": "analog-half-past",
+            "optionFeedback": [
+              "The short hand is HALFWAY between 7 and 8—it has not reached 8 yet, so the hour is still 7!",
+              "Spot on! Past 7 (not yet 8) with the long minute hand on 6 (30 minutes) is 7:30.",
+              "Remember: the short hand tells the hour (7), and the long hand at 6 counts 30 minutes (by 5s).",
+              "At 6 on the clock face, count by 5s from 12: 5, 10, 15, 20, 25, 30—so it is 7:30, not 7:06."
+            ],
+            "transferPrompt": "If the short hand sits halfway between 4 and 5 and the long hand points straight down at 6, what time is it?"
           },
           {
             "type": "mcq",
@@ -644,7 +992,15 @@
               "60 cents total"
             ],
             "correctAnswer": "50 cents total",
-            "conceptLabel": "counting mixed coins greatest to least"
+            "conceptLabel": "counting mixed coins greatest to least",
+            "studyKey": "count-coins-50",
+            "optionFeedback": [
+              "Count from greatest value to least: 25¢ + 10¢ = 35¢, then add the SECOND dime (+10¢) and the nickel (+5¢)!",
+              "You counted 25¢ + 10¢ + 5¢ = 40¢—check carefully: Maya has TWO dimes, not one!",
+              "Yes! 25¢ + 10¢ + 10¢ + 5¢ = 50¢ total.",
+              "60¢ would need an extra dime—add 25 + 10 = 35, + 10 = 45, + 5 = 50 cents."
+            ],
+            "transferPrompt": "How much money is 2 quarters, 1 dime, and 3 pennies? Show your greatest-to-least addition."
           },
           {
             "type": "mcq",
@@ -656,7 +1012,15 @@
               "A small silver dime (10¢)"
             ],
             "correctAnswer": "A small silver dime (10¢)",
-            "conceptLabel": "coin size vs coin value"
+            "conceptLabel": "coin size vs coin value",
+            "studyKey": "dime-smaller-ten",
+            "optionFeedback": [
+              "A penny is worth only 1¢—less than a 5¢ nickel, not twice as much.",
+              "A quarter (25¢) is larger than a nickel and worth five times as much.",
+              "Two pennies total 2¢, which is less than a 5¢ nickel.",
+              "Exactly! A dime is tiny (smaller than a nickel), yet worth 10¢—twice a 5¢ nickel!"
+            ],
+            "transferPrompt": "Why can you NOT tell which U.S. coin is worth more just by looking at which coin is physically bigger?"
           },
           {
             "type": "mcq",
@@ -668,7 +1032,15 @@
               "1 inch long (where it began)"
             ],
             "correctAnswer": "5 inches long (6 minus 1)",
-            "conceptLabel": "measuring from zero vs broken ruler"
+            "conceptLabel": "measuring from zero vs broken ruler",
+            "studyKey": "ruler-start-trap",
+            "optionFeedback": [
+              "Spot on! Starting at 1 instead of 0 skips the first inch, so count the spaces from 1 to 6: 6 − 1 = 5 inches.",
+              "Reading the ending mark (6) only works when the left edge starts cleanly at 0!",
+              "Adding 6 + 1 gives 7, which is longer than the ruler span—subtract the skipped 1 inch instead.",
+              "1 inch is only where Leo started, not the full length spanning from 1 to 6."
+            ],
+            "transferPrompt": "A broken ruler starts at the 2-inch mark, and a marker stretches from 2 inches to 9 inches. How long is the marker?"
           },
           {
             "type": "mcq",
@@ -680,7 +1052,15 @@
               "Neither one, because rulers cannot measure glue sticks"
             ],
             "correctAnswer": "Centimeters, because centimeters are smaller units",
-            "conceptLabel": "inverse relationship between unit size and count"
+            "conceptLabel": "inverse relationship between unit size and count",
+            "studyKey": "cm-vs-inches",
+            "optionFeedback": [
+              "Larger units take FEWER copies to span the same object—check the crayon diagram!",
+              "Because inches and centimeters are different sizes, the two numbers cannot be equal.",
+              "Yes! Smaller units (centimeters) take MORE copies end-to-end to cover the same glue stick.",
+              "Rulers measure everyday objects easily in both inches and centimeters!"
+            ],
+            "transferPrompt": "If a pencil measures 6 inches long, would its length in centimeters be MORE than 6 or LESS than 6, and why?"
           },
           {
             "type": "mcq",
@@ -692,7 +1072,15 @@
               "2:20 (twenty past 2)"
             ],
             "correctAnswer": "2:45 (quarter to 3)",
-            "conceptLabel": "simple elapsed time interval"
+            "conceptLabel": "simple elapsed time interval",
+            "studyKey": "elapsed-30-min",
+            "optionFeedback": [
+              "2:15 to 2:30 is only 15 minutes (a quarter hour)—add another 15 minutes for a full 30 minutes!",
+              "Exactly! 2:15 + 30 minutes = 2:45 (quarter to 3).",
+              "3:15 is a full 60 minutes (one whole hour) after 2:15—reading only lasted 30 minutes.",
+              "2:20 is only 5 minutes after 2:15—add 30 minutes to the 15 minutes (15 + 30 = 45)."
+            ],
+            "transferPrompt": "Recess starts at 11:30 and lasts 30 minutes. What time does recess end?"
           },
           {
             "type": "shortAnswer",
@@ -727,22 +1115,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "The clock shows ____:____ because the short hour hand is past ____ and the long minute hand points to ____."
+            "text": "The clock shows ____:____ because the short hour hand is past ____ and the long minute hand points to ____.",
+            "studyKey": "analog-half-past"
           },
           {
-            "text": "I counted the coins from greatest value to least: ____¢ + ____¢ + ____¢ = ____¢."
+            "text": "I counted the coins from greatest value to least: ____¢ + ____¢ + ____¢ = ____¢.",
+            "studyKey": "count-coins-50"
           },
           {
-            "text": "Even though a dime is smaller than a nickel, a dime is worth ____¢ while a nickel is worth ____¢."
+            "text": "Even though a dime is smaller than a nickel, a dime is worth ____¢ while a nickel is worth ____¢.",
+            "studyKey": "dime-smaller-ten"
           },
           {
-            "text": "To measure accurately, I lined up the left end right at the ____ mark with no ____ and no ____."
+            "text": "To measure accurately, I lined up the left end right at the ____ mark with no ____ and no ____.",
+            "studyKey": "ruler-start-trap"
           },
           {
-            "text": "Because ____ are smaller units than ____, the same object measures ____ centimeters and only ____ inches."
+            "text": "Because ____ are smaller units than ____, the same object measures ____ centimeters and only ____ inches.",
+            "studyKey": "cm-vs-inches"
           },
           {
-            "text": "If our activity starts at ____ and lasts ____ minutes, it will finish at ____."
+            "text": "If our activity starts at ____ and lasts ____ minutes, it will finish at ____.",
+            "studyKey": "elapsed-30-min"
           }
         ],
         "rubric": "| Criteria | 1 — Guessing | 3 — Mostly Accurate | 5 — Precise Measurement Thinker |\n|---|---|---|---|\n| Telling Time | Mixes up short hour hand and long minute hand | Reads o’clock and half-hour with minor slips | Reads hour hand first and counts 5-minute/quarter intervals accurately |\n| Counting Coins | Counts coins by size instead of value | Identifies each coin but loses track when adding | Sorts greatest-to-least and computes mixed totals and trades accurately |\n| Ruler & Units | Starts at 1 or ignores unit size differences | Aligns at 0 cleanly for one unit | Aligns at 0 and explains why smaller units yield a larger count |"

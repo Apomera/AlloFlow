@@ -97,6 +97,45 @@
             "label": "I practiced choosing or requesting support for a task, using a private or fictional example",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "cz-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "cz-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "cz-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "cz-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "cz-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "cz-frames",
+            "instruction": 7,
+            "revisitBefore": "cz-directions"
+          },
+          {
+            "resourceRef": "cz-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "cz-challenge",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "cz-faq",
+            "instruction": 10
+          }
         ]
       },
       "meta": "6th-8th Grade • Crew slot • 3 goals"
@@ -142,6 +181,68 @@
                   "position": "top-right",
                   "anchorX": 49,
                   "anchorY": 25
+                }
+              ],
+              "explore": {
+                "imageHash": "img-186n-defb20c4",
+                "aspectRatio": 2
+              },
+              "explorePoints": [
+                {
+                  "id": "a-private-choice",
+                  "label": "A private choice",
+                  "description": "Someone in the circle might think silently, write, or pass. The group cannot tell a person's feelings by looking at them.",
+                  "x": 21,
+                  "y": 42,
+                  "check": {
+                    "resourceRef": "cz-quiz",
+                    "itemKey": "question-77365d6841"
+                  },
+                  "explain": {
+                    "resourceRef": "cz-frames",
+                    "itemKey": "frame-0de593ccdb"
+                  },
+                  "reading": {
+                    "resourceRef": "cz-reading",
+                    "cue": "You may check in privately",
+                    "glossaryRef": "cz-glossary",
+                    "term": "State"
+                  },
+                  "practice": {
+                    "question": "What could a leader offer before the round begins?",
+                    "first": "A rule that everyone must say a feeling aloud",
+                    "second": "A choice to pass or check in privately",
+                    "correctIndex": 1,
+                    "hint": "Find an option that does not require sharing personal information."
+                  }
+                },
+                {
+                  "id": "a-way-to-ask",
+                  "label": "A way to ask",
+                  "description": "A learner could use a signal agreed on with the adult to ask for support, even without choosing a feeling word.",
+                  "x": 46,
+                  "y": 33,
+                  "check": {
+                    "resourceRef": "cz-quiz",
+                    "itemKey": "question-bdd694f973"
+                  },
+                  "explain": {
+                    "resourceRef": "cz-frames",
+                    "itemKey": "frame-09f66fbc73"
+                  },
+                  "reading": {
+                    "resourceRef": "cz-reading",
+                    "cue": "even if you cannot name a feeling",
+                    "glossaryRef": "cz-glossary",
+                    "term": "Crew"
+                  },
+                  "practice": {
+                    "question": "A learner cannot name their state. What could they still do?",
+                    "first": "Wait until they can name a color.",
+                    "second": "Signal that a different space would help.",
+                    "correctIndex": 1,
+                    "hint": "Asking for a change in the room does not require knowing the name of a feeling."
+                  }
                 }
               ]
             }
@@ -369,7 +470,97 @@
               "imagenPrompt": "Use case: illustration-story. Educational artwork for a middle-school Crew SEL pack. Warm, simple, flat illustration, muted earth palette, clean uncluttered shapes. Fictional diverse students ages 12 to 14 with respectful expressions; no real-person likenesses. No raster text, letters, numbers, labels, captions, logos, or watermarks. Any cards, pages, screens or bubbles are blank or use plain abstract bars, never readable text. Wide landscape lesson panel. A large window frame; inside it a student reading calmly; above the frame the same student with jagged lines around them; below the frame the same student slumped in fog. All labels and captions will be editable native fields outside the artwork.",
               "caption": "People choose whether and how to name their own state. Every zone is valid; color does not show behavior, safety or learning readiness. Tools are options, not a guaranteed route to green.",
               "labels": [],
-              "prompt": "Abstract cut-paper conceptual reference: Equally sized blue, green, yellow and red patterned circles form a two-by-two grid with equal visual weight."
+              "prompt": "Abstract cut-paper conceptual reference: Equally sized blue, green, yellow and red patterned circles form a two-by-two grid with equal visual weight.",
+              "explore": {
+                "imageHash": "img-m53-9eeefb6e",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "different-energy-levels",
+                  "label": "Different energy levels",
+                  "description": "A learner might choose blue for lower energy. The learner decides which word, if any, fits them.",
+                  "x": 26,
+                  "y": 26,
+                  "check": {
+                    "resourceRef": "cz-quiz",
+                    "itemKey": "question-77365d6841"
+                  },
+                  "explain": {
+                    "resourceRef": "cz-frames",
+                    "itemKey": "frame-51918c018c"
+                  },
+                  "reading": {
+                    "resourceRef": "cz-reading",
+                    "cue": "we do not assign a zone",
+                    "glossaryRef": "cz-glossary",
+                    "term": "Zone"
+                  },
+                  "practice": {
+                    "question": "A fictional student is quiet. Who can choose the word that fits?",
+                    "first": "The student, if they wish",
+                    "second": "A classmate looking across the room",
+                    "correctIndex": 0,
+                    "hint": "A single behavior can have several explanations. Whose experience is this?"
+                  }
+                },
+                {
+                  "id": "check-the-task",
+                  "label": "Check the task",
+                  "description": "Green is one option for describing a state. Success can mean joining a task in a way that works for the learner.",
+                  "x": 73,
+                  "y": 27,
+                  "check": {
+                    "resourceRef": "cz-quiz",
+                    "itemKey": "question-77365d6841"
+                  },
+                  "explain": {
+                    "resourceRef": "cz-frames",
+                    "itemKey": "frame-12d2547998"
+                  },
+                  "reading": {
+                    "resourceRef": "cz-reading",
+                    "cue": "she does not need to report green first",
+                    "glossaryRef": "cz-glossary",
+                    "term": "Participate"
+                  },
+                  "practice": {
+                    "question": "What could show that support helped?",
+                    "first": "The learner could share an idea in their chosen way.",
+                    "second": "The learner had to say green before joining.",
+                    "correctIndex": 0,
+                    "hint": "Check what the person wanted to do and whether it became possible."
+                  }
+                },
+                {
+                  "id": "energy-and-participation",
+                  "label": "Energy and participation",
+                  "description": "Someone could choose yellow for excitement and still find the activity manageable. The colors and the window describe different things.",
+                  "x": 26,
+                  "y": 75,
+                  "check": {
+                    "resourceRef": "cz-quiz",
+                    "itemKey": "question-56df82ccaa"
+                  },
+                  "explain": {
+                    "resourceRef": "cz-frames",
+                    "itemKey": "frame-ea95ec0273"
+                  },
+                  "reading": {
+                    "resourceRef": "cz-reading",
+                    "cue": "Being excited does not automatically",
+                    "glossaryRef": "cz-glossary",
+                    "term": "Window"
+                  },
+                  "practice": {
+                    "question": "Can an excited learner still take part comfortably?",
+                    "first": "No, yellow always means outside the window.",
+                    "second": "Yes, depending on the task and support.",
+                    "correctIndex": 1,
+                    "hint": "Try to picture being excited about a favorite project while able to work on it."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -526,7 +717,8 @@
               "A teacher can identify a learner's zone from behavior alone"
             ],
             "correctAnswer": "All zones are okay, and a learner can keep details private",
-            "conceptLabel": "all zones and agency"
+            "conceptLabel": "all zones and agency",
+            "studyKey": "question-77365d6841"
           },
           {
             "type": "mcq",
@@ -538,7 +730,8 @@
               "Quiet behavior proves that a task feels manageable"
             ],
             "correctAnswer": "They are different models, with no fixed one-to-one match",
-            "conceptLabel": "models and context"
+            "conceptLabel": "models and context",
+            "studyKey": "question-56df82ccaa"
           },
           {
             "type": "mcq",
@@ -550,7 +743,8 @@
               "Notice what she wanted and request a useful support"
             ],
             "correctAnswer": "Notice what she wanted and request a useful support",
-            "conceptLabel": "optional check-in and support"
+            "conceptLabel": "optional check-in and support",
+            "studyKey": "question-4cc32f25bc"
           },
           {
             "type": "mcq",
@@ -562,7 +756,8 @@
               "Choose a different color so the adult will let them take part"
             ],
             "correctAnswer": "Use their agreed plan or ask a trusted adult for a break or support",
-            "conceptLabel": "support and safety"
+            "conceptLabel": "support and safety",
+            "studyKey": "question-4b0495e60e"
           },
           {
             "type": "mcq",
@@ -574,7 +769,8 @@
               "The learner must complete a public check-in first"
             ],
             "correctAnswer": "The learner can still receive adult help and accessible options",
-            "conceptLabel": "support without disclosure"
+            "conceptLabel": "support without disclosure",
+            "studyKey": "question-bdd694f973"
           },
           {
             "type": "shortAnswer",
@@ -600,22 +796,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "A fictional learner notices ____. They might want support for ____."
+            "text": "A fictional learner notices ____. They might want support for ____.",
+            "studyKey": "frame-51918c018c"
           },
           {
-            "text": "One support they could choose is ____, because the task needs ____."
+            "text": "One support they could choose is ____, because the task needs ____.",
+            "studyKey": "frame-ea95ec0273"
           },
           {
-            "text": "They could ask through words, writing, AAC or a signal: ____."
+            "text": "They could ask through words, writing, AAC or a signal: ____.",
+            "studyKey": "frame-09f66fbc73"
           },
           {
-            "text": "If that support does not help, they could ____."
+            "text": "If that support does not help, they could ____.",
+            "studyKey": "frame-809e94dd8d"
           },
           {
-            "text": "They can keep a check-in private or pass by ____."
+            "text": "They can keep a check-in private or pass by ____.",
+            "studyKey": "frame-0de593ccdb"
           },
           {
-            "text": "To see whether support helped with the task, they could notice ____."
+            "text": "To see whether support helped with the task, they could notice ____.",
+            "studyKey": "frame-12d2547998"
           }
         ],
         "rubric": "| Criteria | Beginning | Developing | Clear reasoning |\n|---|---|---|---|\n| Describes the example | Names a task | Describes a task and a possible need | Connects the need to the task without labeling a real person |\n| Chooses support | Names an option | Explains how it could help | Explains a useful option and another choice if it does not help |\n| Communicates and reflects | Needs a prompt | Gives an accessible request | Gives an accessible request and a way to notice whether support helped |\n\nUse fictional examples or voluntary private experience. Do not score feelings, colors, disclosure or success at becoming calm."
@@ -706,7 +908,97 @@
                   "anchorY": 74
                 }
               ],
-              "prompt": "Abstract cut-paper conceptual reference: Four equal cards show water, a textured sensory object, an empty chair and a communication notebook as possible support choices."
+              "prompt": "Abstract cut-paper conceptual reference: Four equal cards show water, a textured sensory object, an empty chair and a communication notebook as possible support choices.",
+              "explore": {
+                "imageHash": "img-qg7-53beecc0",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "try-and-check",
+                  "label": "Try and check",
+                  "description": "Water is one of several options in Priya's story. A support that helps once might work differently another time.",
+                  "x": 28,
+                  "y": 29,
+                  "check": {
+                    "resourceRef": "cz-quiz",
+                    "itemKey": "question-4cc32f25bc"
+                  },
+                  "explain": {
+                    "resourceRef": "cz-frames",
+                    "itemKey": "frame-809e94dd8d"
+                  },
+                  "reading": {
+                    "resourceRef": "cz-reading",
+                    "cue": "No strategy works for everyone",
+                    "glossaryRef": "cz-glossary",
+                    "term": "Regulate"
+                  },
+                  "practice": {
+                    "question": "If Priya tries a strategy and still wants help, what could she do?",
+                    "first": "Ask what other choices she could try.",
+                    "second": "Repeat the same step indefinitely.",
+                    "correctIndex": 0,
+                    "hint": "The picture offers several choices. Start with what the learner says is helping."
+                  }
+                },
+                {
+                  "id": "ask-about-a-space",
+                  "label": "Ask about a space",
+                  "description": "Imagine the chair stands for a quieter spot. Priya can use the signal she has agreed on with her Crew leader.",
+                  "x": 29,
+                  "y": 70,
+                  "check": {
+                    "resourceRef": "cz-quiz",
+                    "itemKey": "question-4b0495e60e"
+                  },
+                  "explain": {
+                    "resourceRef": "cz-frames",
+                    "itemKey": "frame-09f66fbc73"
+                  },
+                  "reading": {
+                    "resourceRef": "cz-reading",
+                    "cue": "ask the Crew leader for a quieter place",
+                    "glossaryRef": "cz-glossary",
+                    "term": "Reset"
+                  },
+                  "practice": {
+                    "question": "Which request names a possible change to the environment?",
+                    "first": "“Could we use our quieter space?”",
+                    "second": "“Can you guess my color?”",
+                    "correctIndex": 0,
+                    "hint": "Focus on the room or the seat. What change could the adult help arrange?"
+                  }
+                },
+                {
+                  "id": "another-way-to-join",
+                  "label": "Another way to join",
+                  "description": "The notebook represents writing or drawing a response. Priya could use it to communicate an idea when she is ready.",
+                  "x": 72,
+                  "y": 70,
+                  "check": {
+                    "resourceRef": "cz-quiz",
+                    "itemKey": "question-4cc32f25bc"
+                  },
+                  "explain": {
+                    "resourceRef": "cz-frames",
+                    "itemKey": "frame-ea95ec0273"
+                  },
+                  "reading": {
+                    "resourceRef": "cz-reading",
+                    "cue": "a different way to join the task",
+                    "glossaryRef": "cz-glossary",
+                    "term": "Participate"
+                  },
+                  "practice": {
+                    "question": "Which choice still lets Priya take part in the discussion?",
+                    "first": "Have someone else decide her answer.",
+                    "second": "Share a drawing about the topic.",
+                    "correctIndex": 1,
+                    "hint": "Find the choice that keeps Priya's own idea in the group."
+                  }
+                }
+              ]
             }
           ]
         }

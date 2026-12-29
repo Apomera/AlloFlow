@@ -9,46 +9,16 @@ var React = window.React;
 // exact-name reading-theme list below never cleared them: Cornell/notes cards, teacher
 // comments and concept-sort rows stayed light while dark themes forced light text.
 // Word-start matches only, so a hover:-only variant cannot clear a solid chip at rest.
-const READING_THEME_TINT_VARIANTS = ['slate', 'gray', 'stone', 'zinc', 'neutral', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose'].flatMap(family => ['50', '100'].flatMap(shade => ['[class^="bg-', '[class*=" bg-'].map(start => '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) ' + start + family + '-' + shade + '/"]'))).join(',\n        ');
-// Several screens repaint every coloured card slate in dark mode, so one long list of cards lost all
+const READING_THEME_TINT_VARIANTS=['slate','gray','stone','zinc','neutral','red','orange','amber','yellow','lime','green','emerald','teal','cyan','sky','blue','indigo','violet','purple','fuchsia','pink','rose'].flatMap(family=>['50','100'].flatMap(shade=>['[class^="bg-','[class*=" bg-'].map(start=>'[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) '+start+family+'-'+shade+'/"]'))).join(',\n        ');// Several screens repaint every coloured card slate in dark mode, so one long list of cards lost all
 // its colour. Inside those screens a card keeps the hue its class names, as a deep tint. No tint is
 // lighter than that slate (#1e293b), so light text reads at least as well as it did there.
 // The unused id in each selector outranks those screens' long :not() chains.
-const DARK_TINTS = {
-  red: ['#450a0a', '#dc2626', '#fca5a5'],
-  orange: ['#3b1a0b', '#c2560c', '#fdba74'],
-  amber: ['#451a03', '#b45309', '#fcd34d'],
-  yellow: ['#422006', '#a16207', '#fde047'],
-  lime: ['#1a2e05', '#4d7c0f', '#bef264'],
-  green: ['#052e16', '#15803d', '#86efac'],
-  emerald: ['#022c22', '#059669', '#6ee7b7'],
-  teal: ['#042c2b', '#0d9488', '#5eead4'],
-  cyan: ['#072c3b', '#0891b2', '#67e8f9'],
-  sky: ['#082943', '#0284c7', '#7dd3fc'],
-  blue: ['#172554', '#3b82f6', '#93c5fd'],
-  indigo: ['#1e1b4b', '#6366f1', '#a5b4fc'],
-  violet: ['#2e1065', '#8b5cf6', '#c4b5fd'],
-  purple: ['#3b0764', '#a855f7', '#d8b4fe'],
-  fuchsia: ['#4a044e', '#c026d3', '#f0abfc'],
-  pink: ['#500724', '#db2777', '#f9a8d4'],
-  rose: ['#400a1f', '#e8557a', '#fda4af']
-};
-const DARK_TINT_SCOPES = ['admin-hub', 'classroom-image-picker', 'alt-text-field', 'behavior-lens-learning', 'image-asset-editor', 'image-asset-picker', 'onboarding-coach', 'persona-ui', 'quickstart-wizard', 'analysis-view', 'assignment-center', 'canvas-recovery-dialog', 'cold-path-surface', 'dbq-view', 'directions-composer', 'directions-result', 'educator-hub-modal', 'end-session-preview', 'faq-view', 'full-pack-run', 'hints-modal', 'image-view', 'learning-hub-modal', 'lesson-plan', 'teaching-script-plan', 'spoken-directions', 'live-session-dock', 'math-view', 'outline-view', 'persona-chat-dialog', 'persona-role-swap', 'persona-workspace', 'project-settings', 'session-modal', 'socratic-chat', 'study-timer-modal', 'timeline-view', 'video-library', 'video-ref-player', 'visual-supports-modal'].map(name => '[data-' + name + ']').concat('[data-sentence-frames-view]', '[data-help-key="concept_sort_panel"]', '[data-help-key="brainstorm_panel"]', '.curriculum-audit-report', '#ui-roster-strip', '[data-note-taking-dialog="true"],[data-help-key="cornell_notes_panel"],[data-help-key="lab_report_panel"],[data-help-key="reading_response_panel"],[data-help-key="double_entry_panel"],[data-help-key="guided_notes_panel"],[data-help-key="qanda_panel"]').join(',');
-const DARK_TINT_CLASSES = hue => ['50', '100', '200'].flatMap(shade => ['bg', 'from'].flatMap(kind => {
-  const name = kind + '-' + hue + '-' + shade;
-  return ['[class~="' + name + '"]', '[class^="' + name + '/"]', '[class*=" ' + name + '/"]'];
-})).join(',');
-const DARK_TINT_TEXT = hue => ['600', '700', '800', '900', '950'].map(shade => '[class~="text-' + hue + '-' + shade + '"]').join(',');
-// Dots, bars and connecting lines: no text inside, so they can keep a bright colour.
-const DARK_TINT_MARKS = hue => ['300', '400', '500', '600', '700'].map(shade => '[class~="bg-' + hue + '-' + shade + '"]').join(',');
-const DARK_TINT_HUES = Object.keys(DARK_TINTS);
-const DARK_TINT_CSS = '@media screen {\n' + DARK_TINT_HUES.map(hue => ':where(' + DARK_TINT_CLASSES(hue) + ',' + DARK_TINT_MARKS(hue) + '){--allo-dark-tint:' + DARK_TINTS[hue][0] + ';--allo-dark-edge:' + DARK_TINTS[hue][1] + ';}\n' + ':where(h1,h2,h3,h4,h5,h6):where(' + DARK_TINT_TEXT(hue) + '){--allo-dark-ink:' + DARK_TINTS[hue][2] + ';}\n').join('') +
-// Dark app theme or dark reading theme, but not inside a light reading theme or high contrast.
-[[DARK_TINT_HUES.map(DARK_TINT_CLASSES).join(','), ':not(:where(button:not([data-hub-launch]),:disabled,input,select,textarea,a,[role="button"],[aria-disabled="true"]))', 'background-color:var(--allo-dark-tint) !important;background-image:none !important;border-color:var(--allo-dark-edge) !important;'], [DARK_TINT_HUES.map(DARK_TINT_MARKS).join(','), ':empty:where(div,span)', 'background-color:var(--allo-dark-edge) !important;'], [DARK_TINT_HUES.map(DARK_TINT_TEXT).join(','), ':is(h1,h2,h3,h4,h5,h6)', 'color:var(--allo-dark-ink) !important;']].map(([match, only, body]) => ':is(.theme-dark,[data-reading-theme="dark"],#allo-dark-tint) :is(' + DARK_TINT_SCOPES + ') :is(' + match + ')' + only + ':not(:where(.theme-contrast *,.allo-rt-light *,[data-reading-theme]:not([data-reading-theme=""],[data-reading-theme="default"],[data-reading-theme="dark"]) *))' + '{' + body + '}').join('\n') + '\n}';
-// Static application styles are hoisted into a zero-prop memoized component so
+const DARK_TINTS={red:['#450a0a','#dc2626','#fca5a5'],orange:['#3b1a0b','#c2560c','#fdba74'],amber:['#451a03','#b45309','#fcd34d'],yellow:['#422006','#a16207','#fde047'],lime:['#1a2e05','#4d7c0f','#bef264'],green:['#052e16','#15803d','#86efac'],emerald:['#022c22','#059669','#6ee7b7'],teal:['#042c2b','#0d9488','#5eead4'],cyan:['#072c3b','#0891b2','#67e8f9'],sky:['#082943','#0284c7','#7dd3fc'],blue:['#172554','#3b82f6','#93c5fd'],indigo:['#1e1b4b','#6366f1','#a5b4fc'],violet:['#2e1065','#8b5cf6','#c4b5fd'],purple:['#3b0764','#a855f7','#d8b4fe'],fuchsia:['#4a044e','#c026d3','#f0abfc'],pink:['#500724','#db2777','#f9a8d4'],rose:['#400a1f','#e8557a','#fda4af']};const DARK_TINT_SCOPES=['admin-hub','classroom-image-picker','alt-text-field','behavior-lens-learning','image-asset-editor','image-asset-picker','onboarding-coach','persona-ui','quickstart-wizard','analysis-view','assignment-center','canvas-recovery-dialog','cold-path-surface','dbq-view','directions-composer','directions-result','educator-hub-modal','end-session-preview','faq-view','full-pack-run','hints-modal','image-view','learning-hub-modal','lesson-plan','teaching-script-plan','spoken-directions','live-session-dock','math-view','outline-view','persona-chat-dialog','persona-role-swap','persona-workspace','project-settings','session-modal','socratic-chat','study-timer-modal','timeline-view','video-library','video-ref-player','visual-supports-modal'].map(name=>'[data-'+name+']').concat('[data-sentence-frames-view]','[data-help-key="concept_sort_panel"]','[data-help-key="brainstorm_panel"]','.curriculum-audit-report','#ui-roster-strip','[data-note-taking-dialog="true"],[data-help-key="cornell_notes_panel"],[data-help-key="lab_report_panel"],[data-help-key="reading_response_panel"],[data-help-key="double_entry_panel"],[data-help-key="guided_notes_panel"],[data-help-key="qanda_panel"]').join(',');const DARK_TINT_CLASSES=hue=>['50','100','200'].flatMap(shade=>['bg','from'].flatMap(kind=>{const name=kind+'-'+hue+'-'+shade;return['[class~="'+name+'"]','[class^="'+name+'/"]','[class*=" '+name+'/"]'];})).join(',');const DARK_TINT_TEXT=hue=>['600','700','800','900','950'].map(shade=>'[class~="text-'+hue+'-'+shade+'"]').join(',');// Dots, bars and connecting lines: no text inside, so they can keep a bright colour.
+const DARK_TINT_MARKS=hue=>['300','400','500','600','700'].map(shade=>'[class~="bg-'+hue+'-'+shade+'"]').join(',');const DARK_TINT_HUES=Object.keys(DARK_TINTS);const DARK_TINT_CSS='@media screen {\n'+DARK_TINT_HUES.map(hue=>':where('+DARK_TINT_CLASSES(hue)+','+DARK_TINT_MARKS(hue)+'){--allo-dark-tint:'+DARK_TINTS[hue][0]+';--allo-dark-edge:'+DARK_TINTS[hue][1]+';}\n'+':where(h1,h2,h3,h4,h5,h6):where('+DARK_TINT_TEXT(hue)+'){--allo-dark-ink:'+DARK_TINTS[hue][2]+';}\n').join('')+// Dark app theme or dark reading theme, but not inside a light reading theme or high contrast.
+[[DARK_TINT_HUES.map(DARK_TINT_CLASSES).join(','),':not(:where(button:not([data-hub-launch]),:disabled,input,select,textarea,a,[role="button"],[aria-disabled="true"]))','background-color:var(--allo-dark-tint) !important;background-image:none !important;border-color:var(--allo-dark-edge) !important;'],[DARK_TINT_HUES.map(DARK_TINT_MARKS).join(','),':empty:where(div,span)','background-color:var(--allo-dark-edge) !important;'],[DARK_TINT_HUES.map(DARK_TINT_TEXT).join(','),':is(h1,h2,h3,h4,h5,h6)','color:var(--allo-dark-ink) !important;']].map(([match,only,body])=>':is(.theme-dark,[data-reading-theme="dark"],#allo-dark-tint) :is('+DARK_TINT_SCOPES+') :is('+match+')'+only+':not(:where(.theme-contrast *,.allo-rt-light *,[data-reading-theme]:not([data-reading-theme=""],[data-reading-theme="default"],[data-reading-theme="dark"]) *))'+'{'+body+'}').join('\n')+'\n}';// Static application styles are hoisted into a zero-prop memoized component so
 // changing typography sliders (baseFontSize, lineHeight, letterSpacing) or
 // disableAnimations never re-allocates or re-parses the ~320 KB static sheets.
-const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("style", null, `
+const AppStylesStatic=React.memo(()=>/*#__PURE__*/React.createElement(React.Fragment,null,/*#__PURE__*/React.createElement("style",null,`
         @media (prefers-reduced-motion: reduce) {
           .animate-pulse, .animate-bounce, .animate-spin, .animate-ping {
             animation: none !important;
@@ -59,7 +29,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             transition-duration: 0.01ms !important;
           }
         }
-      `), /*#__PURE__*/React.createElement("style", null, `
+      `),/*#__PURE__*/React.createElement("style",null,`
         @media screen { .theme-contrast .bg-yellow-200,
         .theme-contrast .bg-yellow-300,
         .theme-contrast .bg-yellow-400 {
@@ -67,12 +37,10 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             color: #000000 !important;
             border: 2px solid #FFFFFF !important;
         } }
-      `), /*#__PURE__*/React.createElement("style", null, `
+      `),/*#__PURE__*/React.createElement("style",null,`
         header.min-w-max { min-width: 0 !important; }
         .prose.max-w-none { max-width: none !important; width: 100%; }
-      `), /*#__PURE__*/React.createElement("style", {
-  "data-docsuite-theme": "v1"
-}, `
+      `),/*#__PURE__*/React.createElement("style",{"data-docsuite-theme":"v1"},`
 /* ── Scoped theme remaps (GENERATED — do not hand-edit) ──
  * Source of truth: dev-tools/gen_docsuite_theme.cjs (re-apply via
  * dev-tools/_apply_docsuite_theme.cjs when any scanned file gains new
@@ -342,7 +310,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
 .theme-contrast .allo-docsuite [class~="disabled:border-slate-200"]:disabled, .theme-contrast .allo-docsuite [class~="disabled:border-slate-300"]:disabled, .theme-contrast .allo-docsuite [class~="disabled:hover:border-fuchsia-100"]:disabled:hover, .theme-contrast .allo-docsuite [class~="enabled:hover:border-indigo-300"]:enabled:hover, .theme-contrast .allo-docsuite [class~="enabled:hover:border-indigo-400"]:enabled:hover, .theme-contrast .allo-docsuite [class~="enabled:hover:border-indigo-600"]:enabled:hover, .theme-contrast .allo-docsuite [class~="focus-visible:border-amber-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-blue-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-cyan-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-emerald-600"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-indigo-400"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-indigo-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-indigo-600"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-orange-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-rose-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-sky-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-teal-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-violet-500"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus-visible:border-yellow-400"]:focus-visible, .theme-contrast .allo-docsuite [class~="focus:border-amber-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-amber-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-amber-600"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-blue-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-blue-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-cyan-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-cyan-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-cyan-600"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-emerald-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-emerald-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-emerald-600"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-fuchsia-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-fuchsia-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-green-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-indigo-200"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-indigo-300"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-indigo-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-indigo-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-indigo-600"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-orange-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-purple-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-purple-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-red-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-rose-300"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-rose-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-rose-600"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-sky-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-sky-600"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-slate-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-slate-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-slate-600"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-teal-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-teal-500"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-violet-300"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-violet-400"]:focus, .theme-contrast .allo-docsuite [class~="focus:border-violet-500"]:focus, .theme-contrast .allo-docsuite .group:hover [class~="group-hover:border-indigo-400"], .theme-contrast .allo-docsuite [class~="hover:border-amber-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-amber-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-amber-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-amber-400/50"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-amber-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-amber-500/50"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-blue-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-blue-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-blue-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-blue-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-cyan-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-cyan-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-cyan-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-cyan-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-cyan-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-emerald-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-emerald-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-emerald-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-emerald-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-emerald-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-fuchsia-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-fuchsia-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-fuchsia-500/50"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-green-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-indigo-100"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-indigo-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-indigo-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-indigo-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-indigo-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-indigo-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-indigo-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-lime-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-orange-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-orange-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-orange-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-pink-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-pink-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-pink-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-purple-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-purple-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-purple-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-purple-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-purple-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-red-100"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-red-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-red-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-red-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-red-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-rose-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-rose-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-rose-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-rose-500/40"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-rose-500/50"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-rose-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-sky-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-sky-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-sky-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-sky-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-slate-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-slate-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-slate-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-slate-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-slate-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-teal-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-teal-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-teal-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-teal-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-teal-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-violet-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-violet-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-violet-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-violet-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-violet-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-violet-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-white/30"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-yellow-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-yellow-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-yellow-300/70"]:hover, .theme-contrast .allo-docsuite [class~="hover:border-yellow-400"]:hover { border-color:#ffff00 !important; }
 .theme-contrast .allo-docsuite [class~="disabled:hover:text-slate-600"]:disabled:hover, .theme-contrast .allo-docsuite [class~="disabled:text-amber-700"]:disabled, .theme-contrast .allo-docsuite [class~="disabled:text-purple-900"]:disabled, .theme-contrast .allo-docsuite [class~="disabled:text-slate-400"]:disabled, .theme-contrast .allo-docsuite [class~="disabled:text-slate-500"]:disabled, .theme-contrast .allo-docsuite [class~="disabled:text-slate-600"]:disabled, .theme-contrast .allo-docsuite [class~="disabled:text-slate-900"]:disabled, .theme-contrast .allo-docsuite [class~="enabled:hover:text-indigo-900"]:enabled:hover, .theme-contrast .allo-docsuite [class~="file:text-fuchsia-900"]::file-selector-button, .theme-contrast .allo-docsuite [class~="focus:text-red-700"]:focus, .theme-contrast .allo-docsuite [class~="focus:text-white"]:focus, .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-amber-600"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-amber-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-black/30"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-cyan-600"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-cyan-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-emerald-800"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-emerald-900"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-indigo-300"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-indigo-600"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-indigo-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-indigo-800"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-indigo-900"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-purple-600"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-purple-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-rose-600"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-rose-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-sky-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-sky-800"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-slate-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-teal-600"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-teal-700"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-teal-800"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-violet-600"], .theme-contrast .allo-docsuite .group:hover [class~="group-hover:text-violet-700"], .theme-contrast .allo-docsuite [class~="hover:text-amber-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-amber-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-amber-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-amber-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-amber-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-amber-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-black"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-blue-50"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-blue-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-blue-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-blue-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-blue-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-blue-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-blue-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-cyan-100"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-cyan-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-cyan-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-cyan-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-cyan-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-emerald-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-emerald-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-emerald-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-emerald-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-emerald-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-fuchsia-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-fuchsia-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-green-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-green-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-green-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-green-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-indigo-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-indigo-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-indigo-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-indigo-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-indigo-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-indigo-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-indigo-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-orange-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-orange-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-orange-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-pink-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-pink-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-purple-100"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-purple-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-purple-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-purple-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-purple-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-purple-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-red-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-red-400"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-red-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-red-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-red-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-red-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-red-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-rose-300"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-rose-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-rose-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-rose-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-rose-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-rose-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-sky-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-sky-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-sky-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-slate-200"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-slate-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-slate-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-slate-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-slate-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-slate-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-teal-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-teal-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-teal-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-teal-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-violet-500"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-violet-600"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-violet-700"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-violet-800"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-violet-900"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-violet-950"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-white"]:hover, .theme-contrast .allo-docsuite [class~="hover:text-yellow-950"]:hover { color:#ffff00 !important; }
 }
-      `), /*#__PURE__*/React.createElement("style", null, `
+      `),/*#__PURE__*/React.createElement("style",null,`
         /* ── Polish pass May 2026: global a11y baselines ── */
         /* Respect prefers-reduced-motion across all CDN tools that animate. */
         @media (prefers-reduced-motion: reduce) {
@@ -1129,14 +1097,14 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
         @media (max-width: 639px) { [data-toast-region] { top: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem) !important; } }
         [data-allo-notices] { display: contents; }
         [data-lesson-resource-bar] { gap: .5rem; }
-        [data-lesson-resource-bar] > :first-child { min-width: 0; }
+        [data-lesson-resource-bar] > :first-child:not([data-lesson-map-rail]) { min-width: 0; }
         [data-lesson-resource-bar] > :last-child { flex-shrink: 0; gap: .25rem; }
         [data-lesson-resource-bar] [data-output-documents-toggle] { min-height: 44px; min-width: 44px; justify-content: center; }
         /* The host omits this slot when voice controls are hidden. Reserve it during
            the deferred load so a wrapped resource title never moves the active field. */
         [data-lesson-voice-slot] { display: block; width: 64px; height: 48px; flex: none; }
         [data-lesson-full-page] { padding-block: .5rem; }
-        [data-lesson-full-page] > :first-child > :not(#alloflow-resource-heading),
+        [data-lesson-full-page] > :is([data-lesson-map-title], :first-child:not([data-lesson-map-rail])) > :not(#alloflow-resource-heading),
         [data-lesson-full-page] > :last-child > :not([data-lesson-voice-slot]) { display: none; }
         [data-lesson-full-page]:not(:has([data-lesson-voice-slot])),
         body:not(:has([data-allobot-control-surface])) [data-lesson-full-page] { display: none; }
@@ -1163,7 +1131,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
         }
         @media (max-width: 767px) {
             [data-lesson-resource-bar] { padding: .5rem; gap: .25rem; }
-            [data-lesson-resource-bar] > :first-child { flex: 1; gap: .25rem; }
+            [data-lesson-resource-bar] > :first-child:not([data-lesson-map-rail]) { flex: 1; gap: .25rem; }
             [data-lesson-resource-bar] #alloflow-resource-heading {
                 overflow: visible; white-space: normal; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.25; gap: .375rem;
             }
@@ -1188,7 +1156,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             #workspace-preview-pane { border-radius: 12px; }
             #workspace-preview-pane #allo-resource { padding: 6px .5rem; min-height: 0; }
             #workspace-preview-pane > [data-lesson-resource-bar]:not([data-lesson-full-page]) { flex-wrap: wrap; padding: 6px 8px; gap: 4px; }
-            #workspace-preview-pane > [data-lesson-resource-bar]:not([data-lesson-full-page]) > :first-child { flex: 1 1 6.25rem; }
+            #workspace-preview-pane > [data-lesson-resource-bar]:not([data-lesson-full-page]) > :first-child:not([data-lesson-map-rail]) { flex: 1 1 6.25rem; }
             #workspace-preview-pane > [data-lesson-resource-bar]:not([data-lesson-full-page]) > :last-child { margin-inline-start: auto; gap: 4px; }
             #workspace-preview-pane > [data-lesson-resource-bar]:not([data-lesson-full-page]) #alloflow-resource-heading { line-height: 1.24 !important; }
             #workspace-preview-pane > [data-lesson-resource-bar]:not([data-lesson-full-page]) #alloflow-resource-heading > svg { display: none; }
@@ -1242,7 +1210,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             [data-allo-notices] > [data-toast-region] > div { flex-shrink: 0; flex-wrap: wrap; row-gap: .25rem; }
             [data-allo-notices] > [data-toast-region] > div > span { min-width: min(7rem, 100%); overflow-wrap: anywhere; }
             [data-allo-notices] [data-toast-action] { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-            [data-allo-notices] > [data-save-chip] { position: static; align-self: flex-start; max-width: 100%; overflow-wrap: anywhere; }
+            [data-allo-notices] > :is([data-save-chip],[data-allo-module-loading-pill]) { position: static; align-self: flex-start; max-width: 100%; overflow-wrap: anywhere; }
             [data-toast-region]:not(:empty) + [data-save-chip="confirmed"] { display: none; }
         }
         /* Readings and quizzes use the bottom row for resource navigation.
@@ -1269,11 +1237,551 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
                 border: 0; border-radius: 0; box-shadow: none; gap: .5rem;
             }
         }
+        /* Student tasks use the same escape route as the quiz. Keep tools beside
+           that button so neither can sit over a sentence or the keyboard. */
+        [data-student-task-bar] {
+            display: flex; flex: none; align-items: center; justify-content: space-between;
+            gap: .375rem; padding: .375rem .5rem; border-bottom: 1px solid var(--allo-rt-border, #e2e8f0);
+            container: task-actions / inline-size;
+        }
+        [data-student-task-bar] [data-activity-exit-focus] {
+            min-inline-size: 0; flex: 0 1 auto; margin: 0; align-self: stretch; padding-inline: .625rem;
+            line-height: 1.25; white-space: normal; overflow-wrap: anywhere; justify-content: center; border-radius: .75rem;
+        }
+        [data-student-task-bar] [data-lesson-tools-slot] { flex: none; }
+        [data-student-task-bar] button > svg { flex: none; }
+        [data-student-task-bar] [data-exit-compact], [data-study-back] [data-back-compact] { display: none; }
+        @container task-actions (max-width: 17rem) {
+            [data-student-task-bar] [data-activity-exit-focus] { padding: 6px 10px; gap: 6px; border-radius: 12px; }
+            [data-student-task-bar] [data-exit-compact] { display: inline; }
+            [data-student-task-bar] [data-exit-full] { display: none; }
+        }
+        /* Full-page questions have a single exit action. At large type
+           keep the label intact without letting the padding and pill
+           consume the feedback area. */
+        [data-student-activity-shell] :not([data-student-task-bar]) > [data-activity-exit-focus] {
+            max-inline-size: calc(100% - 16px); margin: 8px; padding: 6px 12px;
+            gap: 6px; line-height: 1.25; overflow-wrap: anywhere;
+            border-radius: 12px; justify-content: center;
+        }
+        [data-student-activity-shell] [data-activity-exit-focus] > svg { flex: none; }
+        @container task-actions (min-width: 21rem) {
+            [data-student-task-bar] [data-lesson-tools-slot] { max-inline-size: 46%; }
+            [data-student-task-bar] [data-lesson-tools-slot] > div { min-inline-size: 0; }
+            [data-student-task-bar] [data-lesson-tools-slot] .alloflow-student-tools-launcher {
+                width: auto; max-inline-size: 100%; padding-inline: .625rem;
+            }
+            [data-student-task-bar] [data-lesson-tools-slot] button > span.text-sm { display: block; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+        }
+        body:has(#alloflow-student-tools-panel, [data-help-key="concept_sort_game"], [data-organizer-game="timeline"])
+        [data-allobot-control-surface="true"][data-allobot-control-live="false"] {
+            visibility: hidden; pointer-events: none;
+        }
+        [data-game-help-slot] { display: inline-flex; flex: none; }
+        [data-game-help-slot]:empty { display: none; }
+        /* Help highlights normally use relative positioning. Keep the whole
+           workspace fixed and let the banner take a row inside its dialog. */
+        body.help-mode-active [role="dialog"][data-help-key="concept_sort_game"] {
+            position: fixed; transform: none; transition: none; z-index: 200;
+        }
+        body.help-mode-active [role="dialog"][data-help-key="concept_sort_game"]:hover {
+            background-color: var(--allo-rt-surface, #f8fafc) !important; box-shadow: none !important;
+        }
+        /* These are full screens inside a spaced lesson stack. Keep the
+           device safe area, without inheriting the gap between resources. */
+        #allo-resource [role="dialog"]:is([data-help-key="concept_sort_game"], [data-organizer-game="timeline"]) {
+            margin: 0;
+        }
+        /* General mobile dialog sizing must leave room for the playing area. */
+        [role="dialog"]:is([data-help-key="concept_sort_game"], [data-organizer-game="timeline"]) > [data-game-header] {
+            max-height: 29vh; max-height: 29dvh; overflow: auto;
+        }
+        [role="dialog"][data-organizer-game="timeline"] > [data-org-bank] {
+            max-height: 32vh; max-height: 32dvh;
+        }
+        [role="dialog"] > [data-game-header]:has(> [data-help-mode-banner]) {
+            max-height: 48vh; max-height: 48dvh;
+        }
+        [data-help-key="concept_sort_game"]:has([data-help-mode-banner]) [data-help-key="concept_sort_deck"] {
+            /* Reserve the bucket area while the banner is in the header.
+               This replaces the normal inline tray height during Help. */
+            max-height: 34vh !important; max-height: 34dvh !important;
+        }
+        [data-organizer-game="timeline"] label[data-org-score] {
+            max-inline-size: 100%; flex-wrap: wrap; justify-content: center; border-radius: 1rem;
+        }
+        [data-organizer-game="timeline"] label[data-org-score] input { min-inline-size: 4rem; flex: 1 1 4rem; }
+        [data-organizer-game="timeline"] label[data-org-score] span:last-child { inline-size: auto; white-space: nowrap; }
+        /* A draggable step contains a handle, movement buttons and a separate
+           text button. It is not itself a single drag handle. */
+        [data-organizer-game="timeline"] [data-org-card] { display: block; min-inline-size: 0; }
+        [data-organizer-game="timeline"] [data-sequence-tools] { flex-wrap: wrap; }
+        [data-organizer-game="timeline"] [data-sequence-tools] [data-org-badge] { min-inline-size: 1.5rem; }
+        [data-organizer-game="timeline"] [data-sequence-tools] [data-sequence-handle] { flex: 1 1 auto; }
+        [data-organizer-game="timeline"] [data-org-move-pill] { margin-inline-start: auto; }
+        [data-organizer-game="timeline"] div:has(> [data-org-card-btn]) { flex-wrap: wrap; }
+        [data-organizer-game="timeline"] [data-org-card-btn] {
+            flex-basis: min(100%, 12rem); padding-inline: 6px; unicode-bidi: plaintext;
+        }
+        [data-organizer-game="timeline"] [data-org-card-btn] + [data-speak-btn] {
+            inline-size: max(44px, 1.5rem); block-size: max(44px, 1.5rem);
+        }
+        @media (max-width: 639px) {
+            [data-organizer-game="timeline"] div:has(> [data-org-track]) { padding-inline-start: 16px; }
+            [data-organizer-game="timeline"] [data-org-canvas] [data-org-track] {
+                inset-inline: 4px auto; width: 4px; transform: none;
+            }
+        }
+        [data-game-header] > [data-help-mode-banner] {
+            position: static; transform: none; order: -1; flex: 1 0 100%; max-width: 100%;
+        }
+        [data-game-header] > [data-help-mode-banner] > div { padding: .25rem .5rem; box-shadow: none; }
+        [data-game-header] > [data-help-mode-banner] > div > div { flex-wrap: wrap; }
+        [data-game-header] [data-game-help-slot] > button {
+            position: static; transform: none; animation: none; margin: 0; box-shadow: none;
+            min-inline-size: 44px; min-block-size: 44px;
+        }
+        [data-game-header] [data-game-help-slot] > button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+        [data-game-header] > :has(> [data-game-help-slot]) { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+        @media screen and (max-width: 38rem) {
+            [data-game-header]:has([data-game-help-slot]) { padding: 8px 10px; }
+            [data-game-header] > :has(> [data-game-help-slot]) { gap: .375rem; justify-content: flex-end; width: 100%; }
+            [data-game-header] > :has(> [data-game-help-slot]) :is([data-cs-score-pill], [data-org-score]) {
+                padding-inline: .5rem; max-width: 100%; overflow-wrap: anywhere;
+            }
+            [data-help-key="concept_sort_game"] [data-game-header] > :has(> [data-game-help-slot]) { gap: .25rem; }
+            [data-help-key="concept_sort_game"] [data-game-header] [data-cs-score-pill] { gap: .25rem; padding-inline: .375rem; }
+        }
+        /* At enlarged text sizes, keep Help and Close in a separate column
+           while the game title, score and preferences scroll beside them. */
+        @container student-window (max-width: 19rem) {
+            [role="dialog"] > [data-game-header]:has([data-game-help-slot]) {
+                display: grid; grid-template-columns: minmax(0, 1fr) 48px; min-block-size: 116px;
+                grid-template-rows: repeat(6, max-content); gap: 6px;
+                align-items: start; overflow-anchor: none;
+            }
+            [role="dialog"] > [data-game-header] > div:has(> [data-game-help-slot]) { display: contents; }
+            [role="dialog"] > [data-game-header]:has([data-game-help-slot]) > *, [data-game-header] > div:has(> [data-game-help-slot]) > * { grid-column: 1; }
+            [role="dialog"] [data-game-header] :is([data-game-help-slot], [data-game-help-slot] + button) {
+                grid-column: 2; grid-row: 1 / -1; position: sticky; top: 0; justify-self: center;
+                min-height: 44px; min-width: 44px; height: 44px; width: 44px;
+            }
+            [role="dialog"] [data-game-header] [data-game-help-slot] {
+                transform: translateY(52px);
+            }
+            [role="dialog"] [data-game-header] [data-game-help-slot] > button {
+                height: 44px; width: 44px;
+            }
+            [role="dialog"] [data-game-header] > [data-help-mode-banner] { inline-size: 100%; }
+            [data-game-header] [data-help-mode-banner] > div > span > [aria-hidden="true"] { display: none; }
+            [data-game-header] [data-help-mode-banner] > div > div { justify-content: center; }
+            [data-game-header] :is([data-org-score],[data-cs-score-pill]) { justify-content: center; }
+            [data-organizer-game="timeline"] [data-sequence-guide] > div {
+                border-radius: 14px; max-inline-size: 100%; padding-inline: 10px;
+                overflow-wrap: anywhere; text-align: center;
+            }
+            [data-sequence-guide] [data-org-accent-pill] > div { flex-wrap: wrap; justify-content: center; }
+        }
+        @media screen and (max-height: 32rem) {
+            [data-student-activity-shell]:has([data-allobot-default-rest]) [data-student-task-bar] {
+                padding-inline-end: max(116px, var(--student-voice-space, 88px)); min-height: 78px;
+            }
+        }
+        /* Compact only the launch card. Keep category names, speech and the
+           reasoning option available before a learner starts sorting. */
+        @media screen and (max-width: 52rem), screen and (max-height: 48rem) {
+            [data-student-lesson-activity="concept-sort"] [data-help-key="concept_sort_panel"]:has([data-concept-sort-launch]) { height: auto; }
+            [data-student-lesson-activity] [data-help-key="concept_sort_panel"] > [data-concept-sort-launch] {
+                padding: .7rem .8rem; margin-block: 0 !important; gap: .625rem;
+                justify-content: flex-start; border-style: solid; overflow-wrap: anywhere;
+            }
+            [data-student-lesson-activity] [data-concept-sort-launch] > * { margin-block: 0 !important; max-inline-size: 100%; }
+            [data-student-lesson-activity] [data-concept-sort-launch] > div:first-child:has(> svg) { display: none; }
+            [data-student-lesson-activity] [data-concept-sort-launch] > h3 { font-size: 1.2rem; }
+            [data-student-lesson-activity] [data-concept-sort-launch] > p { line-height: 1.45; }
+            [data-student-lesson-activity] [data-concept-sort-snapshot] { gap: .375rem; }
+            [data-student-lesson-activity] [data-concept-sort-snapshot] > div > span { padding-inline: .45rem; }
+            [data-student-lesson-activity] [data-concept-sort-launch] > div:has(> [data-help-key="concept_sort_start_button"]) {
+                width: 100%; gap: .375rem; align-items: stretch;
+            }
+            [data-student-lesson-activity] [data-concept-sort-launch] > div > button {
+                min-height: 46px; max-width: 100%; padding: .375rem .625rem;
+                box-shadow: none; font-size: 1rem; white-space: normal;
+            }
+            [data-student-lesson-activity] [data-concept-sort-launch] [data-help-key="concept_sort_start_button"] {
+                flex: 1 1 auto; justify-content: center;
+            }
+            [data-student-lesson-activity] [data-help-key="concept_sort_start_button"] > svg { width: 1.25rem; height: 1.25rem; }
+        }
+        /* The normal corner buttons extend outside the avatar. Keep them
+           inside the reserved space even when hidden or keyboard-focused. */
+        [data-student-activity-shell] [data-allobot-default-rest] .allobot-satellite-control {
+            margin: 18px 13px 14px;
+        }
+        /* Instruments around the avatar can extend 24px in either direction.
+           Keep that artwork clear of both the page edge and the collapse key. */
+        [data-student-activity-shell] {
+            --student-voice-edge: 26px; --student-voice-space: 118px;
+        }
+        [data-student-activity-shell] [data-allobot-default-rest] svg[data-allobot-detail] {
+            pointer-events:none;
+        }
+        [data-student-activity-shell] [data-allobot-default-rest][data-allobot-control-visibility="reveal"] .allobot-satellite-control {
+            margin-inline: 0; min-width: 32px !important; min-height: 32px !important;
+        }
+        [data-student-activity-shell] [data-resource-clarity-footer] { align-content: center; }
+        /* Keep both arrows in the interface direction. Only the resource name
+           should truncate, at the end of its own reading direction. */
+        [data-resource-clarity-footer]:has([data-resource-nav-row] > button) { container: resource-nav / inline-size; }
+        [data-resource-nav-row] button.truncate { display: flex; align-items: center; gap: 4px; min-width: 44px; }
+        [data-resource-nav-row] button.text-end { justify-content: flex-end; }
+        [data-resource-nav-title] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        [data-resource-nav-arrow] { flex: none; font-size: 22px; line-height: 1; }
+        @media screen and (max-width: 639px) {
+            /* The second column also contains the 44px collapse button. */
+            [data-resource-nav-row]:has(> button) {
+                grid-template-columns: minmax(0, 1fr) minmax(0, calc(50% + 22px)); gap: 2px 4px;
+            }
+            [data-resource-nav-row] button.truncate { padding-inline: 4px; }
+            [data-resource-nav-row] [data-resource-nav-hide] { width: 44px; min-width: 44px; }
+            [data-resource-nav-row] > div > span { white-space: normal; text-align: center; }
+        }
+        /* At large text sizes a single letter of the activity name can fill
+           the button. Keep the arrows visible and the full accessible names. */
+        @container resource-nav (max-width: 12rem) {
+            [data-resource-nav-title] { display: none; }
+            [data-study-back] [data-back-full] { display: none; }
+            [data-study-back] [data-back-compact] { display: inline; }
+            [data-resource-nav-row] [data-study-back] { padding-inline: 8px; }
+            [data-resource-nav-row] button.truncate { justify-content: center; width: 100%; }
+            [data-resource-nav-row] button { min-height: 44px; padding-block: 4px; }
+        }
+        /* Learner lesson controls share the existing footer and voice slot.
+           Allow the middle labels to wrap when translated or enlarged. */
+        [data-lesson-navigator] {
+            --lesson-link: var(--allo-rt-link, #3730a3);
+            --lesson-paper: var(--allo-rt-surface, #fff);
+            --lesson-ink: var(--allo-rt-fg, #172554);
+            --lesson-line: var(--allo-rt-border, #cbd5e1);
+            font-size: .9375rem; line-height: 1.35;
+        }
+        :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-lesson-navigator] {
+            --lesson-link:#c7d2fe; --lesson-paper:#0f172a; --lesson-ink:#f8fafc; --lesson-line:#64748b;
+        }
+        :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-lesson-navigator] {
+            --lesson-link:#ff0; --lesson-paper:#000; --lesson-ink:#fff; --lesson-line:#fff;
+        }
+        [data-lesson-navigator] :where(button,input) {
+            min-inline-size: 44px; min-block-size: 44px; border-radius: .75rem; padding: 6px 8px;
+            overflow-wrap: anywhere; white-space: normal; color: var(--lesson-link);
+        }
+        [data-lesson-navigator] button {
+            display:flex; gap:6px; align-items:center; justify-content:center;
+            text-align:start; font-weight:700; line-height:1.3;
+        }
+        [data-lesson-navigator] svg { flex:none; }
+        [data-lesson-navigator] svg:is([data-lesson-icon="back"],[data-lesson-icon="next"],[data-lesson-icon="return"]):dir(rtl) { transform:scaleX(-1); }
+        [data-lesson-navigator] :is(button,input):focus-visible { outline:3px solid var(--lesson-link); outline-offset:1px; }
+        [data-lesson-navigator] button:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:.2em; }
+        [data-lesson-navigator] [data-lesson-actions] {
+            display:flex; align-items:stretch; justify-content:center; gap:6px; padding-block:2px;
+            font-size:.875rem; max-inline-size:60rem; margin-inline:auto;
+        }
+        [data-lesson-actions] [data-lesson-menu] { flex:1 1 auto; max-inline-size:16rem; }
+        [data-lesson-actions] small { display:block; font-size:.75rem; font-weight:550; }
+        [data-lesson-actions] :is([data-lesson-continue],[data-lesson-back]) { flex:0 1 auto; }
+        [data-lesson-navigator] button[data-lesson-continue] { justify-content:center; text-align:center; }
+        [data-lesson-actions] [data-lesson-back] .lesson-bar-label {
+            overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-inline-size:14rem;
+        }
+        [data-lesson-navigator] :is([data-lesson-continue],[data-lesson-picker] [data-lesson-next]) {
+            background:var(--lesson-link); color:var(--lesson-paper); border:1px solid var(--lesson-link);
+            padding-inline: .875rem;
+        }
+        [data-lesson-actions] [data-resource-nav-hide] { flex:0 0 44px; }
+        [data-lesson-actions] .lesson-bar-short { display:none; }
+        /* Lesson images are part of the reading flow. Keep UI text separate
+           from the passages used for narration and word highlighting. */
+        [data-reading-picture] {
+            --rp-ink:var(--allo-rt-fg, #172f45);
+            --rp-paper:var(--allo-rt-surface, #fff);
+            --rp-link:var(--allo-rt-link, #11635f);
+            --rp-edge:var(--allo-rt-border, #c4dcd9);
+            min-width:0; max-width:100%; margin-block:-.15em 1.25em;
+            border:1px solid var(--rp-edge); border-radius:1rem;
+            color:var(--rp-ink); background:var(--rp-paper);
+            font-size:max(.91em, 1rem); line-height:1.5; text-align:start;
+            overflow-wrap:anywhere; word-break:normal; white-space:normal;
+        }
+        [data-reading-picture][data-rp-speaking] { outline:3px solid var(--rp-link); outline-offset:1px; }
+        [data-reading-picture] button {
+            min-inline-size:44px; min-block-size:44px; max-inline-size:100%;
+            padding:.45em .75em; border:1px solid var(--rp-edge); border-radius:.75em;
+            background:var(--rp-paper); color:var(--rp-link); font:inherit; font-weight:650;
+            white-space:normal; overflow-wrap:anywhere; text-align:start;
+        }
+        [data-reading-picture] button:hover { text-decoration:underline; text-underline-offset:.2em; }
+        [data-reading-picture] button:focus-visible { outline:3px solid var(--allo-rt-focus, #4338ca); outline-offset:2px; }
+        [data-reading-picture] button[aria-pressed=true], [data-reading-picture] button[aria-expanded=true]:not([data-rp-toggle]) {
+            border-color:currentColor; box-shadow:inset 0 0 0 1px currentColor; text-decoration:underline;
+        }
+        [data-reading-picture] [data-rp-toggle] {
+            display:flex; width:100%; align-items:center; gap:.65em; padding:.46em .75em;
+            border:0; border-radius:1rem; line-height:1.3;
+            background:color-mix(in srgb, var(--rp-link) 6%, var(--rp-paper));
+        }
+        [data-reading-picture] [data-rp-toggle][aria-expanded=true] { border-end-start-radius:0; border-end-end-radius:0; }
+        [data-rp-caption] { flex:1; min-inline-size:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:.08em .6em; }
+        [data-rp-caption] > span { font-size:.86em; }
+        [data-rp-caption] bdi { color:var(--rp-ink); min-width:0; font-weight:750; text-wrap:pretty; }
+        [data-rp-toggle] svg { flex:none; }
+        [data-rp-body] { padding:clamp(.55em, 2vw, 1em); display:grid; gap:.7em; min-width:0; grid-template-columns:minmax(0,1fr); }
+        [data-rp-layout], [data-rp-options] { display:flex; align-items:center; gap:.55em; flex-wrap:wrap; }
+        [data-rp-layout] { align-items:flex-start; gap:1em; }
+        [data-rp-text] { min-width:0; flex:1 1 15em; }
+        [data-reading-picture] p { color:var(--rp-ink); margin:0 0 .6em; font:inherit; }
+        [data-rp-scene] { position:relative; display:block; border-radius:.65em; margin-inline:auto; }
+        [data-rp-scene="small"] { flex:none; inline-size:clamp(38px, 2.85em, 58px); }
+        [data-rp-scene="large"] { flex:1 1 13em; max-width:min(100%, 22em); min-width:0; }
+        [data-rp-scene] img { display:block; width:100%; height:auto; border-radius:inherit; }
+        [data-rp-scene] [data-rp-point] {
+            position:absolute; transform:translate(-50%,-50%); pointer-events:none;
+            width:clamp(17px, 12%, 46px); aspect-ratio:1; border-radius:50%;
+            border:3px solid #064e48; box-shadow:0 0 0 2px white, inset 0 0 0 2px white;
+        }
+        [data-rp-scene="small"] [data-rp-point] { width:12px; border-width:2px; box-shadow:0 0 0 1.5px white; }
+        [data-rp-speaking] [data-rp-point] { border-color:#5a3900; background:rgba(255,206,0,.42); box-shadow:0 0 0 3px #ffe368, 0 0 0 5px #422006; }
+        [data-rp-word] { border-block-start:1px solid var(--rp-edge); padding-block-start:.6em; }
+        [data-rp-word] img { flex:none; width:4em; max-width:45%; border-radius:.5em; }
+        [data-rp-word] [data-rp-options] { margin-block:.6em; }
+        [data-rp-word] blockquote { margin:.5em 0; padding-inline-start:.8em; border-inline-start:3px solid var(--rp-link); }
+        [data-reading-picture] [data-rp-guide] { justify-self:start; border:0; font-size:.92em; text-decoration:underline; }
+        [data-rp-guide]::before { content:'+'; margin-inline-end:.45em; }
+        [data-rp-guide][aria-pressed=true]::before { content:'✓'; }
+        @media (forced-colors:active) {
+            [data-rp-point] { forced-color-adjust:none; }
+            [data-reading-picture] button:is([aria-expanded=true], [aria-pressed=true]) { outline:2px dashed Highlight; outline-offset:-4px; }
+        }
+        @media print { [data-reading-picture] { display:none !important; } }
+        /* The learner's evidence stays in normal flow in each activity. */
+        :is([data-evidence],[data-evidence-toggle]) {
+            --ev-fg:var(--allo-rt-fg,#17374a); --ev-bg:var(--allo-rt-surface,#fff);
+            --ev-link:var(--allo-rt-link,#0f635e); --ev-edge:var(--allo-rt-border,#b4cecd);
+            min-inline-size:0; max-inline-size:100%; color:var(--ev-fg); text-align:start;
+            font-size:1rem; line-height:1.5; font-weight:400; overflow-wrap:anywhere; white-space:normal;
+        }
+        [data-evidence] { margin-block:.55rem; }
+        :is([data-evidence-reader],[data-evidence] [data-evidence-shelf] li,[data-evidence-picture][open]) {
+            padding:.75em; border:1px solid var(--ev-edge); border-radius:.8em; background:var(--ev-bg);
+        }
+        [data-evidence-reader] { margin-block-end:1rem; }
+        [data-evidence] :is(p,h3,ol) { padding:0; margin:0; font:inherit; }
+        [data-evidence] h3 { font-weight:750; font-size:1.05em; }
+        [data-evidence] [data-evidence-shelf] { display:grid; grid-template-columns:minmax(0,1fr); gap:.65em; margin-block:.4em; }
+        [data-evidence] [data-evidence-shelf] ol { list-style:none; display:grid; gap:.75em; grid-template-columns:minmax(0,1fr); }
+        [data-evidence] [data-evidence-shelf] li { border-inline-start:4px solid var(--ev-link); }
+        [data-evidence] [data-evidence-shelf] li p + p { margin-block-start:.35em; white-space:pre-wrap; }
+        [data-evidence-actions] { display:flex; flex-wrap:wrap; gap:.45em; align-items:center; margin-block-start:.55em; }
+        [data-evidence-toggle], [data-evidence] :is(button,summary) {
+            cursor:pointer; min-block-size:44px; min-inline-size:min(44px,100%); max-inline-size:100%;
+            border-radius:.7em; padding:.5em .75em; color:var(--ev-link); background:var(--ev-bg);
+            border:1px solid var(--ev-edge); line-height:1.4; font-size:.9375rem; font-weight:650;
+            white-space:normal; overflow-wrap:anywhere; text-align:start;
+        }
+        [data-reader-passage-actions] [data-evidence-toggle] {
+            display:inline-flex; justify-content:center; align-items:center; text-align:center;
+            border-radius:.5rem; font-size:inherit; font-weight:600; line-height:1.4;
+        }
+        @media (max-width:540px) {
+            [data-adapted-reader="student"] [data-reader-passage-actions]:has(> [data-evidence-toggle]) > button {
+                flex:1 1 max(45%,6rem); padding:.25rem .375rem; text-wrap:balance;
+            }
+            [data-adapted-reader="student"]:has([data-evidence-toggle]) [data-reader-toolbar-layout] [data-reading-mode-status="read"]:not(.sr-only) {
+                min-height:0; height:auto; margin-block:0;
+            }
+        }
+        [data-evidence] summary { width:fit-content; list-style-position:inside; }
+        [data-evidence][open] > summary { margin-block-end:.75em; }
+        [data-evidence-toggle]:hover, [data-evidence] :is(button,summary):hover { text-decoration:underline; text-underline-offset:.21em; }
+        [data-evidence-toggle]:focus-visible, [data-evidence] :is(button,summary,textarea):focus-visible {
+            outline:3px solid var(--allo-rt-focus,#4338ca); outline-offset:2px;
+        }
+        [data-evidence-picture][open] > summary .ev-stored { display:none; }
+        [data-evidence] textarea {
+            display:block; margin-block:.4em; width:100%; min-height:5em; text-align:start;
+            color:var(--ev-fg); background:var(--ev-bg); border:1px solid var(--ev-link);
+            font:inherit; border-radius:.6em; padding:.55em; resize:vertical; scroll-margin-block:1em;
+        }
+        [data-evidence] [data-evidence-save] { display:block; width:100%; margin-block:.4em; }
+        [data-evidence] [data-evidence-save] bdi { display:block; text-align:start; color:var(--ev-fg); font-weight:400; margin-block-start:.3em; }
+        [data-evidence] [data-evidence-save][aria-pressed=true] { box-shadow:inset 0 0 0 2px currentColor; }
+        [data-evidence] [data-evidence-save][aria-pressed=true] span::before { content:'✓'; margin-inline-end:.4em; }
+        [data-evidence-save]:hover bdi { text-decoration:none; }
+        [data-evidence] [data-evidence-save]:hover { text-decoration:none; }
+        [data-evidence] [data-evidence-save]:hover > span { text-decoration:underline; }
+        [data-evidence-toggle][aria-expanded=true], [data-evidence] :is([aria-expanded=true],[data-evidence-store],[data-evidence-insert],[data-evidence-writing]) {
+            color:var(--ev-bg); background:var(--ev-link); border-color:var(--ev-link);
+        }
+        [data-evidence] button[aria-disabled=true] { color:var(--ev-fg); background:var(--ev-bg); border-style:dashed; cursor:default; }
+        [data-evidence-actions] [data-evidence-remove] { border-color:transparent; text-decoration:underline; }
+        [data-evidence-sentences] { margin-block:-.4em 1.25em; }
+        @media (max-width:480px) {
+            [data-evidence] [data-evidence-shelf] li, :is([data-evidence-reader],[data-evidence-picture][open]) { padding:.55em; }
+        }
+        @media print { [data-evidence], [data-evidence-toggle] { display:none !important; } }
+        [data-directions-body] a[href] {
+            font-weight:650; color:var(--allo-rt-link, #3730a3); overflow-wrap:anywhere;
+            text-decoration:underline; text-decoration-thickness:.09em; text-underline-offset:.15em;
+        }
+        :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-directions-body] a[href] { color:#c7d2fe; }
+        :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-directions-body] a[href] { color:#ff0; }
+        [data-directions-body] a[href]:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+        @media (forced-colors:active) {
+          [data-directions-body] a[href] { color:LinkText; }
+          [data-directions-body] li[data-lesson-resumed]:focus { outline-color:Highlight; }
+        }
+        [data-directions-body] li[data-lesson-resumed] { scroll-margin-block-start:.6rem; }
+        [data-directions-body] li[data-lesson-resumed]:focus,
+        :is([data-reading-sentence], [data-exact-sentence])[data-lesson-resumed]:focus {
+            background-color:color-mix(in srgb, var(--allo-rt-focus, #4338ca) 12%, transparent);
+            outline:2px solid var(--allo-rt-focus, #4338ca); outline-offset:1px;
+            border-radius:.2em; box-decoration-break:clone; -webkit-box-decoration-break:clone;
+        }
+        @container resource-nav (max-width: 34rem) {
+            [data-lesson-actions] .lesson-bar-label { display:none; }
+            [data-lesson-actions] .lesson-bar-short { display:block; }
+            [data-lesson-navigator] [data-lesson-actions] { gap:2px; }
+            [data-lesson-navigator] [data-lesson-actions] button,
+            [data-lesson-navigator] [data-lesson-actions] button[data-lesson-continue] { padding-inline:6px; gap:4px; }
+        }
+        @container resource-nav (max-width: 21rem) {
+            [data-lesson-actions] [data-lesson-continue] { flex:1 1 auto; }
+            [data-lesson-actions] [data-lesson-continue] svg, [data-lesson-menu] > svg { display:none; }
+        }
+        @container resource-nav (max-width: 16rem) {
+            [data-lesson-actions] [data-lesson-menu] small { display:none; }
+            [data-lesson-navigator] [data-lesson-actions] button,
+            [data-lesson-navigator] [data-lesson-actions] button[data-lesson-continue] { padding-inline:2px; }
+            [data-lesson-actions] [data-lesson-continue=""] .lesson-bar-short { display:none; }
+            [data-lesson-actions] [data-lesson-continue=""] svg { display:block; }
+        }
+        @container resource-nav (max-width: 11.75rem) {
+            [data-lesson-navigator] [data-lesson-actions] {
+                display:grid; grid-template-columns:44px minmax(0,1fr) 44px; gap:4px;
+            }
+            [data-lesson-actions] [data-lesson-menu] { grid-column:2/-1; }
+            [data-lesson-actions] [data-lesson-menu]:first-child { grid-column:1/-1; }
+            [data-lesson-actions] [data-lesson-continue] { grid-column:1/3; }
+            [data-lesson-actions] [data-resource-nav-hide] { grid-column:-2/-1; }
+            [data-lesson-actions] [data-lesson-continue] .lesson-bar-short { display:block; }
+            [data-lesson-actions] [data-lesson-continue] svg { display:none; }
+        }
+        /* Preserve the shell's 16px touch floor without capping large type
+           for the learner's draft, reasoning and teacher's family topic. */
+        @media (pointer:coarse) {
+            [data-scaffolds-learner] [data-writing-key],
+            [data-quiz-view] :is([data-assessment-thinking],[data-assessment-transfer]) textarea,
+            [data-td-learning-review] input[data-td-family-topic] { font-size:max(16px,1rem) !important; }
+        }
+        [data-lesson-picker] {
+            position:fixed; inset:0; margin:auto; inline-size:min(36rem,calc(100% - 20px));
+            max-inline-size:none; max-block-size:calc(100vh - 24px); max-block-size:calc(100dvh - 24px);
+            padding:0; border-radius:1.125rem; background:var(--lesson-paper); color:var(--lesson-ink);
+            border:1px solid var(--lesson-line); box-shadow:0 16px 72px #0f172a33; text-align:start;
+            font-size:1rem; line-height:1.45; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere;
+            scroll-padding-block: .5rem;
+        }
+        [data-lesson-picker]::backdrop { background:rgba(15,23,42,.54); }
+        [data-lesson-picker] header {
+            display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+            padding:8px 12px; border-bottom:1px solid var(--lesson-line);
+        }
+        @media screen and (min-height:32rem) {
+            [data-lesson-picker] header { position:sticky; inset-block-start:0; z-index:1; background:var(--lesson-paper); }
+            [data-lesson-picker] { scroll-padding-block-start: max(72px,4.5rem); }
+        }
+        [data-lesson-picker] h2 { margin:0; color:inherit; font-size:1.15rem; font-weight:750; }
+        [data-lesson-picker] .lesson-picker-body { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding:min(1rem,14px); }
+        [data-lesson-picker] .lesson-current { font-weight:650; }
+        [data-lesson-picker] .lesson-picker-body :is(button,input) {
+            inline-size:100%; border:1px solid var(--lesson-line); padding:10px 12px;
+            display:flex; justify-content:flex-start; align-items:center; gap:10px;
+        }
+        [data-lesson-picker] .lesson-picker-body input {
+            background:var(--lesson-paper); color:var(--lesson-ink); font-size:1rem; margin-block:8px;
+        }
+        [data-lesson-picker] .lesson-picker-body button > span { min-inline-size:0; flex:1; }
+        [data-lesson-picker] :is(small,bdi,strong) { display:block; color:inherit; }
+        [data-lesson-picker] [data-lesson-next] bdi { font-size:.9375rem; font-weight:500; margin-block-start:.2rem; }
+        [data-lesson-picker] small { font-size:.875rem; font-weight:500; }
+        [data-lesson-picker] [aria-expanded=true] [data-lesson-icon="down"] { transform:rotate(180deg); }
+        [data-lesson-picker] :is([data-lesson-goal],[data-lesson-resource]) {
+            border:none; border-bottom:1px solid var(--lesson-line); border-radius:0;
+        }
+        [data-lesson-picker] [aria-current=step] { border-inline-start:4px solid var(--lesson-link); color:var(--lesson-ink); }
+        /* The footer can scroll away or wrap while the keyboard is open.
+           Let recovery actions take up space alongside save status. */
+        [data-allo-notices] > [data-allo-module-loading-pill] {
+            pointer-events: auto; max-inline-size: 100%; min-inline-size: 0;
+        }
+        [data-activity-notices-inline] [data-allo-notices] > [data-allo-module-loading-pill] {
+            position: static; padding: 2px; align-self: center; box-shadow: none;
+            border-radius: .875rem; font-size: .875rem; line-height: 1.25;
+        }
+        [data-allo-notices] [data-allo-module-loading-pill] button {
+            min-block-size: 44px; min-inline-size: 0; padding-inline: .875rem; border-radius: inherit;
+            white-space: normal; overflow-wrap: anywhere; background: #9f1239; color: white;
+        }
+        [data-allo-notices] [data-allo-module-loading-pill] button:focus-visible {
+            outline: 3px solid currentColor; outline-offset: -4px;
+        }
+        [data-student-lesson-activity]:has([data-writing-key]:focus) [data-save-chip="confirmed"] {
+            position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
+            clip-path: inset(50%); padding: 0;
+        }
+        [data-student-lesson-activity]:has([data-writing-key]:focus) [data-allobot-default-rest][data-allobot-control-live="false"]:not(:focus-within):not(:hover):not([data-allobot-touch-controls="open"]) svg[data-allobot-detail] {
+            visibility: hidden;
+        }
+        [data-student-lesson-activity]:has([data-writing-key]:focus) [data-student-task-bar] [data-exit-full] { display: none; }
+        [data-student-lesson-activity]:has([data-writing-key]:focus) [data-student-task-bar] [data-exit-compact] {
+            display: inline;
+        }
+        @media (forced-colors: active) {
+            [data-allo-module-loading-pill] button { border: 1px solid ButtonText; }
+        }
+        @media (forced-colors: active) {
+            [data-lesson-navigator] button { border:1px solid ButtonText; }
+            [data-lesson-navigator] :is(button,input):focus-visible { outline-color:Highlight; }
+        }
         /* With little height, let Exit, the reading controls and resource
            navigation scroll together. Keep notices and AlloBot in the flow. */
+        /* Container queries also respond to AlloFlow's text size setting.
+           Fixed media breakpoints alone cannot detect enlarged root text. */
+        @media screen and (max-width: 860px) {
+            #root:has(> [data-student-activity-shell]) { container: student-window / inline-size; }
+            @container student-window (max-width: 14rem) {
+                [data-student-activity-shell] { position: relative; overflow: auto; scroll-padding-block: 8px; }
+                [data-student-activity-shell] > [data-allo-notices]:has([data-allo-module-loading-pill]) { order: -1; }
+                [data-student-activity-shell] > #main-content,
+                [data-student-activity-shell] #workspace-preview-pane,
+                [data-student-activity-shell] #allo-resource { flex: 1 0 auto; height: auto; overflow: visible; }
+                [data-student-activity-shell] #screenshot-target { height: auto; }
+                [data-student-activity-shell] [data-reader-toolbar-layout] { position: static; }
+                [data-student-activity-shell] [data-quiz-question-stem] { padding-inline: 4px; }
+                [data-student-activity-shell] [data-assessment-learner-flow] [id^="assessment-question-"] > div > div:has(> div > [data-quiz-question-stem]) {
+                    flex-direction: column; gap: 4px; inline-size: 100%;
+                }
+            }
+        }
         @media screen and (max-height: 32rem) {
             [data-student-activity-shell] {
                 position: relative; overflow: auto; scroll-padding-block: .5rem;
+            }
+            [data-student-activity-shell] > [data-allo-notices]:has([data-allo-module-loading-pill]) {
+                order: -1; padding-block: 4px;
+            }
+            [data-student-activity-shell]:has([data-allobot-default-rest]) > [data-allo-notices]:has([data-allo-module-loading-pill]) {
+                padding-inline-end: var(--student-voice-space, 118px);
             }
             [data-student-activity-shell] > #main-content,
             [data-student-activity-shell] #workspace-preview-pane,
@@ -1282,39 +1790,58 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             }
             [data-student-activity-shell] #screenshot-target { height: auto; }
             [data-student-activity-shell] [data-reader-toolbar-layout] { position: static; }
-            [data-student-activity-shell]:has([data-allobot-default-rest]) [data-activity-exit-focus] {
-                align-self: flex-start; margin-block: .875rem; max-inline-size: calc(100% - 6rem);
+            [data-student-activity-shell]:has([data-allobot-default-rest]) :not([data-student-task-bar]) > [data-activity-exit-focus] {
+                align-self: flex-start; margin-block: .875rem; max-inline-size: calc(100% - max(6rem, var(--student-voice-space, 88px)));
             }
             [data-student-activity-shell]:has([data-allobot-default-rest]) #workspace-preview-pane:not(:has([data-activity-exit-focus])) {
                 padding-top: 4.5rem;
             }
             [data-student-activity-shell] > aside [data-allobot-default-rest] {
                 position: absolute !important; inset: .25rem auto auto !important;
-                inset-inline-end: .875rem !important;
+                inset-inline-end: var(--student-voice-edge, 14px) !important;
                 transition-property: transform, opacity !important;
             }
         }
         @media screen and (min-height: 32.01rem) {
+            /* In portrait, keep the open controls next to AlloBot in the footer.
+               On short screens the row stays by the top of the activity. */
+            [data-student-activity-shell] [data-lesson-voice-row="activity"] { order: 1; }
+            [data-student-activity-shell] [data-resource-clarity-footer] { order: 2; }
             [data-student-activity-shell]:has([data-allobot-default-rest]) [data-resource-clarity-footer] {
-                min-height: 4.5rem; padding-inline-end: max(82px, 5rem);
+                min-height: 72px; padding-inline-end: var(--student-voice-space, 84px);
             }
             [data-student-activity-shell]:has([data-allobot-default-rest]):not(:has([data-resource-clarity-footer])) > [data-allo-notices] {
-                min-height: 4.5rem; padding-inline-end: max(82px, 5rem);
+                min-height: 72px; padding-inline-end: var(--student-voice-space, 84px);
             }
             [data-student-activity-shell]:not(:has([data-resource-clarity-footer])) > aside [data-allobot-default-rest] {
                 position: absolute !important; inset: .25rem auto auto !important;
-                inset-inline-end: .625rem !important;
+                inset-inline-end: var(--student-voice-edge, 10px) !important;
                 transition-property: transform, opacity !important;
             }
             [data-student-activity-shell] > aside:has([data-allobot-default-rest]) { position: relative; }
             [data-student-activity-shell]:has([data-resource-clarity-footer]) > aside [data-allobot-default-rest] {
                 position: absolute !important; inset: auto auto .25rem !important;
-                inset-inline-end: .625rem !important;
+                inset-inline-end: var(--student-voice-edge, 10px) !important;
                 transition-property: transform, opacity !important;
             }
         }
         @media screen and (max-height: 44rem), screen and (max-width: 25rem) {
-            [data-student-activity-shell] #allo-resource { padding: .5rem; }
+            [data-student-activity-shell] #allo-resource { padding: min(.5rem, 8px); }
+            [data-student-activity-shell] #allo-resource [data-reader-student-focus] > [data-reading-card] {
+                margin-block-start: 8px; padding: min(.75rem, 12px);
+            }
+            /* Let a short choice and its return button share a line. Long
+               labels and enlarged type still wrap onto their own lines. */
+            [data-student-activity-shell] [data-directions-return] > span { flex: 1 1 6rem; }
+            [data-student-activity-shell] [data-reader-quick-tools] [data-reading-versions] { margin-block: 4px; }
+            [data-student-activity-shell] [data-reader-quick-tools] [data-rp-original] { margin-block: 4px 8px; }
+            [data-student-activity-shell] [data-reader-quick-tools] [data-rp-original] [data-rp-toggle] {
+                padding: .4em .5em; gap: .5em; line-height: 1.3 !important;
+            }
+            [data-student-activity-shell] [data-reader-quick-tools] [data-rp-original] + [data-original-source] > :is(h1,h2):first-child {
+                /* Keep the reader's text scale and chosen line spacing. */
+                font-size: 1.2em !important; text-wrap: balance;
+            }
             [data-student-activity-shell] [data-original-reading-controls] > div:first-child {
                 gap: .25rem; align-items: stretch;
             }
@@ -1332,6 +1859,35 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             [aria-labelledby="assessment-review-title"] > .sticky { position: static; }
         }
         body:has([role="dialog"][aria-modal="true"]:not([data-stem-tool-surface])) [data-allobot-control-surface="true"] { pointer-events: none !important; }
+        /* Keep compact educator dialogs clear. Live voice controls and save
+           warnings stay available. Confirmations still use their live region. */
+        @media screen and (max-width: 63.99rem), screen and (max-height: 32rem) {
+            body:has([data-teacher-surface="dashboard"][aria-modal="true"], [data-communications-studio="true"][aria-modal="true"],
+                     [data-directions-composer="true"][aria-modal="true"], [data-da-host-entry], [aria-labelledby="sa-ac-title"][aria-modal="true"])
+            [data-allobot-control-surface="true"][data-allobot-control-live="false"] { display: none !important; }
+            body:has([data-teacher-surface="dashboard"][aria-modal="true"], [data-communications-studio="true"][aria-modal="true"],
+                     [data-directions-composer="true"][aria-modal="true"], [data-da-host-entry], [aria-labelledby="sa-ac-title"][aria-modal="true"])
+            [data-save-chip="confirmed"] { clip-path: inset(50%); }
+        }
+        /* System palettes can flatten selected and unselected tab backgrounds.
+           Underline the current choice and keep its inset edge separate from
+           the larger keyboard focus ring. Do not change hit areas or wrapping. */
+        @media screen and (forced-colors: active) {
+            :where([data-communications-studio="true"], [aria-labelledby="sa-ac-title"], .da-root,
+                   [data-teacher-surface="dashboard"], [data-directions-composer="true"], [data-directions-result="true"])
+            :is([role="tab"][aria-selected="true"], button[aria-pressed="true"], [role="button"][aria-pressed="true"]),
+            .da-root [aria-current="step"] > span:first-child {
+                text-decoration-line: underline !important;
+                text-decoration-thickness: 0.14em !important;
+                text-underline-offset: 0.17em !important;
+            }
+            :where([data-communications-studio="true"], [aria-labelledby="sa-ac-title"], .da-root,
+                   [data-teacher-surface="dashboard"], [data-directions-composer="true"], [data-directions-result="true"])
+            :is([role="tab"][aria-selected="true"], button[aria-pressed="true"], [role="button"][aria-pressed="true"]):not(:focus-visible) {
+                outline: 1px solid ButtonText !important;
+                outline-offset: -3px !important;
+            }
+        }
         /* Keep the entire Document Builder ribbon legible. Closing the modal restores the same avatar and its position. */
         body:has([data-export-preview="true"] .builder-dialog[aria-modal="true"]) [data-allobot-control-surface="true"] { display: none !important; }
         /* The font library also sets these touch dimensions after loading.
@@ -1432,6 +1988,19 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
            tinted chip was cleared with every other bg-indigo-50 and the dark
            theme recoloured it as body text, so the explanation read as part of
            the original. It becomes a surface chip in the theme's own tokens. */
+        /* Reset only added explanations, even inside an emphasized source
+           word. Keep learner typography and read-aloud highlighting intact. */
+        span[data-reading-gloss] {
+            font-weight: 400;
+            font-style: normal;
+            background-color: #eef2ff;
+            color: #312e81;
+            -webkit-box-decoration-break: clone;
+            box-decoration-break: clone;
+        }
+        @media (forced-colors: active) {
+            span[data-reading-gloss] { border: 1px solid currentColor; }
+        }
         [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) span[data-reading-gloss] {
             background-color: var(--allo-rt-surface) !important;
             color: var(--allo-rt-fg) !important;
@@ -2546,6 +3115,72 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
                 #allo-resource [data-original-lesson-actions] [data-reader-listen] > svg { display:none; }
             }
         }
+        /* When the header, lesson tools and footer would squeeze out the text,
+           let them scroll with the passage. Use the actual shell height in rem
+           so enlarged text and short landscape screens get the same treatment. */
+        @media screen {
+            [data-activity-notices-inline]:has(#workspace-preview-pane[role="tabpanel"] > [data-lesson-resource-bar]):has(#allo-resource [data-adapted-reader="student"]),
+            [data-activity-notices-inline]:has([data-lesson-resource-bar]:not([data-lesson-full-page])):has([data-lesson-map-rail]):has([data-adapted-reader="teacher"]) {
+                container: allo-lesson / size;
+            }
+        }
+        /* Top padding on the scrolling pane leaves a strip of moving text
+           above the sticky lesson menu. Keep that edge flush with the header. */
+        @container allo-lesson (min-width: 640px) {
+            #workspace-preview-pane > #allo-resource:where(:has([data-adapted-reader="teacher"])) { padding-block-start: 0; }
+        }
+        /* At 640px the full header replaces the phone header. With enlarged
+           text the resource rail can then fill the remaining reading pane. */
+        @container allo-lesson (max-height: 24rem)
+            or ((max-width: 17rem) and (max-height: 32rem))
+            or ((max-height: 31rem) and (orientation: landscape))
+            or ((min-width: 640px) and (max-width: 48rem) and (max-height: 44rem)) {
+            header.allo-premium-header[data-header-expanded="false"] { flex: none; padding-inline: 8px; }
+            header.allo-premium-header[data-header-expanded="false"] .allo-premium-appbar { padding-block: 4px; gap: 4px; }
+            header.allo-premium-header .allo-premium-appbar .allo-premium-compact-cluster { gap: 4px; }
+            header.allo-premium-header .allo-premium-appbar .allo-premium-compact-cluster button { padding: 4px 8px; min-height: 44px; }
+            header.allo-premium-header .allo-premium-appbar :is(.allo-premium-pii-row, .allo-premium-pii-row *, .allo-premium-compact-cluster button, .allo-premium-compact-cluster span) { line-height: 1.25 !important; }
+
+            [data-activity-notices-inline] > #main-content { flex: none; height: auto !important; overflow: visible; padding: 4px 8px; }
+            #main-content #workspace-preview-pane { flex: 1 0 auto; height: auto; min-height: 0; max-width: 100%; min-width: 0; overflow: visible; border-radius: 12px; }
+            #workspace-preview-pane > [data-lesson-resource-bar] { flex-wrap: wrap; padding: 6px 8px; gap: 4px; }
+            #workspace-preview-pane > [data-lesson-resource-bar] > :first-child:not([data-lesson-map-rail]) { flex: 1 1 8rem; flex-wrap: wrap; gap: 6px; }
+            #workspace-preview-pane > [data-lesson-resource-bar] :has(> [data-annotate-toggle]) { margin-inline-start: 0; padding: 2px; gap: 2px; max-width: 100%; }
+            #workspace-preview-pane > [data-lesson-resource-bar] :has(> [data-annotate-toggle]) > button { flex: none; white-space: nowrap; padding: 6px; min-height: 44px; line-height: 1.25 !important; }
+            #workspace-preview-pane > [data-lesson-resource-bar] > :last-child { margin-inline-start: auto; gap: 4px; }
+            #workspace-preview-pane > [data-lesson-resource-bar] #alloflow-resource-heading { white-space: normal; overflow-wrap: anywhere; line-height: 1.24 !important; }
+            #workspace-preview-pane > [data-lesson-resource-bar] :is([data-output-documents-toggle], [data-lesson-tools-slot] button) { min-height: 44px; padding: 5px; }
+            #workspace-preview-pane > [data-resource-clarity-footer] { padding: 3px 6px; }
+            #workspace-preview-pane > #allo-resource { flex: none; min-height: 0; overflow: visible; padding: 6px; }
+            #workspace-preview-pane > #allo-resource > [data-lesson-map-rail] { position: relative; top: auto; gap: 6px; padding: 6px; margin-block-end: 8px; }
+            #workspace-preview-pane #allo-resource [data-lesson-map-rail] :is(button, button span) { line-height: 1.25 !important; }
+            #workspace-preview-pane #allo-resource [data-lesson-map-rail] :is([data-lesson-map-rail-prev], [data-lesson-map-rail-next], [data-lesson-map-rail-collapse], [data-lesson-map-rail-more], [data-lesson-map-rail-picker], [data-lesson-map-back]) {
+                padding: 6px 8px; min-height: 44px; min-width: 44px; height: auto;
+            }
+            #workspace-preview-pane #allo-resource [data-reading-card] { margin-block-start: 0; }
+
+            /* The student preview has its own workspace tabs above the reader. */
+            #main-content > nav:has(#workspace-tab-preview) { padding: 4px; margin-block-end: 6px; }
+            #main-content > nav:has(#workspace-tab-preview) [role="tablist"] { width: 100%; display: flex; flex-wrap: wrap; }
+            #main-content > nav:has(#workspace-tab-preview) [role="tab"] { flex: 1 1 auto; min-height: 44px; padding: 4px 8px; line-height: 1.25 !important; overflow-wrap: anywhere; }
+            #workspace-preview-pane #allo-resource [data-adapted-reader="student"] > [data-reading-card] { padding: 8px; }
+            #workspace-preview-pane [data-adapted-reader="student"] [data-reader-metadata] h4 { font-size: clamp(1rem, 10.4cqi, 1.25rem); line-height: 1.25 !important; text-wrap: balance; overflow-wrap: anywhere; }
+
+            /* The measured avatar now travels with the header, including after rotation. */
+            [data-lesson-voice-slot] { --allo-voice-on-page: 1; }
+            [data-allobot-lesson-rest]:not([data-allobot-stem-rest]) { position: absolute; }
+
+            @container allo-lesson (max-width: 29rem) {
+                #workspace-preview-pane > #allo-resource:has([data-original-lesson]) { display: block; }
+                #workspace-preview-pane > #allo-resource [data-lesson-map-rail] :is([data-lesson-map-back], [data-lesson-map-rail-expand]) { flex: 1 1 auto; }
+                #workspace-preview-pane #allo-resource [data-lesson-map-rail] :is(.lm-rail-picker-wrap, .lm-rail-actions > div) { position: static; }
+                #workspace-preview-pane #allo-resource [data-lesson-map-rail] [role="menu"] {
+                    position: absolute !important; inset-inline: 0 !important; inset-block-start: 100% !important;
+                    width: 100% !important; max-width: 100%; max-height: 68dvh; overscroll-behavior: contain;
+                }
+                #workspace-preview-pane #allo-resource [data-lesson-map-rail] [role="menuitem"] .truncate { white-space: normal; overflow-wrap: anywhere; }
+            }
+        }
         [data-reader-lesson-preview] [data-reader-metadata] { margin-block-end: .5rem; }
         [data-reader-lesson-preview] [data-reader-metadata] > div { row-gap: .125rem; }
         [data-reader-lesson-preview] [data-teacher-setup-toggle] { padding: .375rem .625rem; gap: .5rem; }
@@ -2658,11 +3293,94 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
         @container reader-toolbar (max-width: 360px) {
             [data-reader-student-focus] [data-reader-mode-buttons] button > svg:first-child { display: none; }
         }
+        /* When enlarged labels no longer fit between both icons, keep the
+           two icon buttons together and give Exit a full column. */
+        @container reader-toolbar (max-width: 15rem) {
+            [data-reader-student-focus] [data-reader-mode-buttons] {
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr));
+            }
+            [data-reader-student-focus] [data-reader-mode-buttons] button {
+                min-height: 44px; padding: 6px 4px; line-height: 1.35; text-wrap: balance;
+            }
+            [data-reader-student-focus] [data-reader-view-buttons] {
+                display: grid; grid-template-columns: max(44px, 2rem) minmax(0, 1fr); gap: 4px;
+            }
+            [data-reader-student-focus] [data-reader-view-buttons] button {
+                padding: 6px 4px; min-height: 44px; align-self: stretch; line-height: 1.3; text-wrap: balance;
+            }
+            [data-reader-student-focus] [data-reader-focus-view] { grid-column: 2; grid-row: 1 / span 2; }
+            [data-reader-student-focus] :is([data-reader-focus-view], [data-reader-display]) > svg { display: none; }
+        }
         @container reader-toolbar (max-width: 18rem) {
             [data-adapted-reader]:not([data-reader-student-focus]) [data-reader-primary-tools] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
         @container reader-toolbar (max-width: 13.5rem) {
             [data-adapted-reader]:not([data-reader-student-focus]) [data-reader-primary-tools] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        /* The single-version reader opens on the text. Word modes and
+           practice expand inline. Keep Listen, Exit and display controls
+           available, even when the on-screen keyboard shortens the pane. */
+        @container reader-toolbar (max-width: 54rem) {
+            [data-reader-quick-tools] [data-reader-mode-toggle] {
+                display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+                min-height: 44px;
+            }
+            [data-reader-quick-tools] [data-reader-mode-buttons] {
+                display: grid; gap: 4px; width: 100%; align-items: stretch;
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.75rem), 1fr));
+            }
+            [data-reader-quick-tools] [data-reader-primary-tools] {
+                gap: 4px; padding: 4px; flex-direction: column;
+            }
+            [data-reader-quick-tools] [data-reader-primary-tools] button {
+                min-height: 44px; padding: 6px 4px; text-wrap: balance;
+            }
+            [data-reader-quick-tools] [data-reader-toolbar-layout] [data-reading-mode-status] {
+                min-height: 0; padding: 4px; margin-block: 0; line-height: 1.45;
+            }
+            [data-reader-quick-tools] [data-reader-modes-folded] :is([data-reader-mode-buttons], [data-reader-idle-hint]) { display: none; }
+            [data-reader-quick-tools] [data-reader-modes-folded] [data-reader-primary-tools] {
+                display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: stretch;
+            }
+            [data-reader-quick-tools] [data-reader-modes-folded] [data-reader-view-buttons] { display: contents; }
+            [data-reader-quick-tools] [data-reader-view-buttons] button { min-width: 44px; }
+        }
+        /* When text is enlarged, label width determines the icon layout
+           even on a phone held sideways. Keep accessible names intact. */
+        @container reader-toolbar (max-width: 44rem) {
+            [data-reader-quick-tools] [data-reader-view-buttons] :is([data-reader-display], [data-help-key="simplified_immersive_reader"]) [data-reader-tool-label] {
+                position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+            }
+            [data-reader-quick-tools] [data-reader-view-buttons] button { gap: 4px; }
+            [data-reader-quick-tools] [data-reader-modes-folded] [data-reader-primary-tools] {
+                grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+            }
+            [data-reader-quick-tools] [data-reader-display] > svg { display: none; }
+        }
+        @container reader-toolbar (max-width: 22rem) {
+            [data-reader-quick-tools] [data-reader-modes-folded] [data-reader-primary-tools] {
+                grid-template-columns: minmax(0, 1fr) max(44px, 1.5rem);
+            }
+            [data-reader-quick-tools] [data-reader-modes-folded] [data-reader-focus-view] { grid-area: auto; }
+        }
+        @media (max-width: 880px), (max-height: 480px) {
+            [data-reader-quick-tools] [data-reader-passage-actions] > button,
+            [data-reader-quick-tools] [data-reader-primary-tools] button,
+            [data-reader-quick-tools] [data-reader-primary-tools] button [data-reader-tool-label] { line-height: 1.3 !important; }
+            [data-reader-quick-tools] [data-reader-tools-row] { margin-block-end: 6px; }
+            [data-reader-quick-tools] [data-reader-passage-actions] {
+                margin-block: 6px; gap: 4px; align-items: stretch;
+            }
+            [data-reader-quick-tools][data-adapted-reader] [data-reader-passage-actions] > button {
+                flex: 1 1 max(6rem, 25% - 4px); min-width: 44px; min-height: 44px;
+                gap: 4px; padding: 6px 4px; justify-content: center;
+                text-wrap: balance; overflow-wrap: anywhere;
+            }
+            [data-reader-quick-tools] [data-reader-passage-actions] > button > svg { flex-shrink: 0; }
+            [data-reader-quick-tools] [data-student-role-note] { margin-block: 4px; }
+        }
+        @media (max-width: 540px) {
+            [data-reader-quick-tools][data-adapted-reader] [data-reader-passage-actions] > button { flex-basis: max(6rem, 50% - 4px); }
         }
         /* In a teacher's Lesson Map preview, leave the view controls directly
            available. The mode list expands in place and keeps its tab order. */
@@ -2914,7 +3632,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
                 box-shadow: none !important;
             }
         }
-      `), /*#__PURE__*/React.createElement("style", null, `
+      `),/*#__PURE__*/React.createElement("style",null,`
         @media screen {
           .theme-dark .ac-root { --allo-ac-paper: #0f172a; --allo-ac-surface: #1e293b; --allo-ac-fg: #e2e8f0; --allo-ac-border: #94a3b8; }
           .theme-contrast .ac-root { --allo-ac-paper: #000000; --allo-ac-surface: #000000; --allo-ac-fg: #ffff00; --allo-ac-border: #ffff00; }
@@ -2962,9 +3680,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             fill: #000000 !important;
           }
         }
-      `), /*#__PURE__*/React.createElement("style", {
-  "data-allo-rtl": "v1"
-}, `
+      `),/*#__PURE__*/React.createElement("style",{"data-allo-rtl":"v1"},`
         [dir="rtl"] .text-left {
           text-align: right;
         }
@@ -3016,30 +3732,22 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
           direction: ltr;
           unicode-bidi: isolate;
         }
-      `)));
-const AppStyles = ({
-  disableAnimations = false,
-  baseFontSize = 16,
-  lineHeight = 1.5,
-  letterSpacing = 0
-}) => /*#__PURE__*/React.createElement(React.Fragment, null, disableAnimations && /*#__PURE__*/React.createElement("style", null, `
+      `)));const AppStyles=({disableAnimations=false,baseFontSize=16,lineHeight=1.5,letterSpacing=0})=>/*#__PURE__*/React.createElement(React.Fragment,null,disableAnimations&&/*#__PURE__*/React.createElement("style",null,`
           *, *::before, *::after {
             animation: none !important;
             transition: none !important;
             scroll-behavior: auto !important;
           }
-        `), /*#__PURE__*/React.createElement(AppStylesStatic, null), /*#__PURE__*/React.createElement("style", {
-  "data-allo-dynamic-typography": "true"
-}, `
+        `),/*#__PURE__*/React.createElement(AppStylesStatic,null),/*#__PURE__*/React.createElement("style",{"data-allo-dynamic-typography":"true"},`
         html {
             font-size: ${baseFontSize}px;
             transition: font-size 0.2s ease-out;
         }
-        ${lineHeight !== 1.5 || letterSpacing !== 0 ? `:is(body, p, h1, h2, h3, h4, h5, h6, li, a, span, button, input, textarea, select, label, legend, summary, td, th, caption, blockquote, dt, dd, figcaption, strong, em, mark, small):not(svg, svg *, math, math *, .katex, .katex *, .temml, .temml *, math-field, math-field *) {
+        ${lineHeight!==1.5||letterSpacing!==0?`:is(body, p, h1, h2, h3, h4, h5, h6, li, a, span, button, input, textarea, select, label, legend, summary, td, th, caption, blockquote, dt, dd, figcaption, strong, em, mark, small):not(svg, svg *, math, math *, .katex, .katex *, .temml, .temml *, math-field, math-field *) {
             line-height: ${lineHeight} !important;
             letter-spacing: ${letterSpacing}em !important;
             transition: line-height 0.2s ease-out, letter-spacing 0.2s ease-out;
-        }` : `body {
+        }`:`body {
             line-height: 1.5;
             letter-spacing: 0em;
         }`}
@@ -3054,12 +3762,8 @@ const AppStyles = ({
             line-height: ${lineHeight} !important;
             letter-spacing: ${letterSpacing}em !important;
         }
-      `));
-window.AlloModules = window.AlloModules || {};
-// Only typography and motion preferences affect this stylesheet tree.
+      `));window.AlloModules=window.AlloModules||{};// Only typography and motion preferences affect this stylesheet tree.
 // Skip rebuilding its large dynamic CSS string on unrelated workspace updates.
-window.AlloModules.AppStyles = {
-  AppStyles: React.memo(AppStyles)
-};
+window.AlloModules.AppStyles={AppStyles:React.memo(AppStyles)};
 console.log('[CDN] AppStyles loaded');
 })();

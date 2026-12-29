@@ -11,6 +11,10 @@
 // fits on the grass without covering another station. Every check runs at both
 // levels: core, and stretch (a box with no lid, a crate's missing depth, an L-shape
 // whose parts differ in height).
+//
+// 2026-12-27: a fifth, review station takes turns by round number: a mirror image, a tower
+// of slices, or stacks seen from three sides. It draws from its own stream of numbers, so
+// the four older stations of every round a class has shared are the same as before.
 
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -43,6 +47,7 @@ const LEVELS = ['core', 'stretch'];
 const ROUNDS = LEVELS.flatMap((level) => SEEDS.map((seed) => [seed, level]));
 const sequence = (q) => { const out = []; (function visit(x) { if (!x) return; out.push(x); (x.followUp || []).forEach(visit); })(q); return out; };
 const num = (text) => Number(String(text).match(/^\d+/)[0]);
+const patterns = {}, unitPattern = (unit) => patterns[unit] || (patterns[unit] = new RegExp('^\\d+ ' + unit.replace(/s$/, '') + 's?$'));
 
 // ── World model: loadLesson + fillBlocks (inclusive fills, first fill owns a cell) ──
 const key = (x, y, z) => x + ',' + y + ',' + z;
@@ -51,6 +56,7 @@ function world(lesson) {
   const cells = new Map();
   for (const s of lesson.structures) {
     expect(s.type).toBe('fill');
+    if (s.y2 === 0) continue; // a line or plate drawn on the grass
     for (let x = Math.min(s.x1, s.x2); x <= Math.max(s.x1, s.x2); x++)
       for (let y = Math.min(s.y1, s.y2); y <= Math.max(s.y1, s.y2); y++)
         for (let z = Math.min(s.z1, s.z2); z <= Math.max(s.z1, s.z2); z++)
@@ -73,14 +79,32 @@ function flood(cells, seed) {
   let faces = 0; out.forEach((c) => DIRS.forEach((d) => { if (!set.has(key(c.x + d[0], c.y + d[1], c.z + d[2]))) faces++; }));
   return { cells: out, count: out.length, mats, faces, L: hi('x') - lo('x') + 1, W: hi('z') - lo('z') + 1, H: hi('y') - lo('y') + 1, minX: lo('x'), minZ: lo('z'), minY: lo('y') };
 }
+// The review station of a round, and what a student finds by counting its blocks.
+const reviewName = (seed) => P.stations[4 + seed % 3];
+const plates = (lesson) => lesson.structures.filter((s) => s.y2 === 0);
+function reviewTruths(lesson, own) {
+  const name = lesson.npcs[4].name, stretch = lesson.practice.level === 'stretch', shown = (...axes) => new Set(own.cells.map((c) => axes.map((a) => c[a]).join())).size;
+  if (name === 'Mirror Maker') {
+    const line = plates(lesson)[0].x1, image = own.cells.map((c) => 2 * line - c.x), hi = own.minX + own.L - 1;
+    const near = Math.min(...image), far = Math.max(...image);
+    return stretch ? [[near - hi - 1, 'squares'], [far - own.minX + 1, 'squares'], [2 * own.count, 'cubes']] : [[line - hi - 1, 'squares'], [near - hi - 1, 'squares'], [image.length, 'cubes']];
+  }
+  if (name === 'Slice Keeper') {
+    const layer = (y) => own.cells.filter((c) => c.y === y).length;
+    return stretch ? [[layer(2), 'squares'], [own.count, 'cubic units'], [own.H * layer(1) - own.count, 'cubes']] : [[layer(1), 'squares'], [layer(2), 'squares'], [own.count, 'cubic units']];
+  }
+  return stretch ? [[shown('x', 'y'), 'squares'], [shown('z', 'y'), 'squares'], [own.faces, 'square units']] : [[shown('x', 'z'), 'squares'], [shown('x', 'y'), 'squares'], [own.count, 'cubes']];
+}
 // Each station, measured, and the value each question step should key.
 function measured(lesson) {
   const cells = world(lesson), stretch = lesson.practice.level === 'stretch';
   const a = flood(cells, [2, 1, 2]), b = flood(cells, [12, 1, 2]), c = flood(cells, [2, 1, 12]), d = flood(cells, [12, 1, 12]);
+  const s5 = lesson.structures[5], e = flood(cells, [s5.x1, 1, s5.z1]);
   const crateVolume = Number((lesson.npcs[2].dialogue.match(/holds exactly (\d+) cubes/) || [])[1]);
   // Stretch: the Net Maker's box has no lid (the top face, L by W, comes off), and
   // the crate's built part is its front wall, so the answer is a number of walls.
-  return { cells, a, b, c, d, crateVolume, stretch, truths: {
+  return { cells, a, b, c, d, e, crateVolume, stretch, truths: {
+    [lesson.npcs[4].name]: reviewTruths(lesson, e),
     'Counting Coach': [[a.L * a.W, 'cubes'], [a.H, 'layers'], [a.count, 'cubic units']],
     'Net Maker': stretch
       ? [[b.L * b.W, 'square units'], [b.faces, 'square units'], [b.faces - b.L * b.W, 'square units']]
@@ -91,11 +115,12 @@ function measured(lesson) {
 }
 
 describe('every practice round keys what the student measures', () => {
-  it('rounds 1 to 9999 at both levels: each keyed choice is the measured value, in its unit, and no other choice is', () => {
+  it.each(LEVELS)('rounds 1 to 9999, %s level: each keyed choice is the measured value, in its unit, and no other choice is', (only) => {
     const failures = [];
-    for (const [seed, level] of ROUNDS) {
+    for (const [seed, level] of ROUNDS.filter((r) => r[1] === only)) {
       const lesson = P.lesson(seed, level), m = measured(lesson);
-      expect(lesson.npcs.map((n) => n.name)).toEqual(P.stations);
+      const names = lesson.npcs.map((n) => n.name).join(', '), want = P.stations.slice(0, 4).concat([reviewName(seed)]).join(', ');
+      if (names !== want) failures.push(level + ' ' + seed + ' stations are ' + names + ', not ' + want);
       for (const npc of lesson.npcs) {
         const steps = sequence(npc.question), truths = m.truths[npc.name];
         if (steps.length !== truths.length) { failures.push(seed + ' ' + npc.name + ' has ' + steps.length + ' steps'); continue; }
@@ -104,18 +129,18 @@ describe('every practice round keys what the student measures', () => {
           const keyed = q.choices[q.correct];
           if (!(Number.isInteger(truth) && truth > 0)) failures.push(id + ' world value ' + truth);
           if (num(keyed) !== truth) failures.push(id + ' keyed ' + keyed + ' but the world gives ' + truth);
-          q.choices.forEach((ch) => { if (!new RegExp('^\\d+ ' + unit.replace(/s$/, '') + 's?$').test(ch)) failures.push(id + ' unit of ' + ch); });
+          q.choices.forEach((ch) => { if (!unitPattern(unit).test(ch)) failures.push(id + ' unit of ' + ch); });
           if (new Set(q.choices.map(num)).size !== 3) failures.push(id + ' repeats a number: ' + q.choices);
         });
       }
     }
     expect(failures.slice(0, 12)).toEqual([]);
-  }, 240000);
+  }, 480000);
 
-  it('the stations are what the dialogue says: a solid prism, a gold prism, a crate part, an L-shape', () => {
+  it.each(LEVELS)('%s level: the stations are what the dialogue says: a solid prism, a gold prism, a crate part, an L-shape', (only) => {
     const failures = [];
-    for (const [seed, level] of ROUNDS) {
-      const { cells, a, b, c, d, crateVolume, stretch } = measured(P.lesson(seed, level));
+    for (const [seed, level] of ROUNDS.filter((r) => r[1] === only)) {
+      const lesson = P.lesson(seed, level), { cells, a, b, c, d, e, crateVolume, stretch } = measured(lesson);
       const partHeight = (mat) => Math.max(...d.cells.filter((x) => x.type === mat).map((x) => x.y));
       const checks = {
         'blue prism is solid': a.count === a.L * a.W * a.H && Object.keys(a.mats).join() === 'diamond',
@@ -127,22 +152,42 @@ describe('every practice round keys what the student measures', () => {
         'L parts share a height (core) or differ (stretch)': (partHeight('gold') !== partHeight('diamond')) === stretch,
         'L has a gold and a blue part': d.mats.gold > 0 && d.mats.diamond > 0,
         'an L leaves part of its box empty': d.count < d.L * d.W * d.H,
-        'the four stations do not touch': a.count + b.count + c.count + d.count === cells.size
+        'the five stations do not touch': a.count + b.count + c.count + d.count + e.count === cells.size
       };
+      const name = reviewName(seed), has = new Set(e.cells.map((x) => key(x.x, x.y, x.z))), heights = [1, 2, 3, 4].map((y) => e.cells.filter((x) => x.y === y));
+      if (name === 'Mirror Maker') Object.assign(checks, {
+        'one straight white line beside the shape': plates(lesson).length === 1 && plates(lesson)[0].block === 'snow' && plates(lesson)[0].x1 === plates(lesson)[0].x2 && plates(lesson)[0].x1 > e.minX + e.L,
+        'the image is turned around, not just moved along': e.cells.some((x) => !has.has(key(2 * e.minX + e.L - 1 - x.x, x.y, x.z))),
+        'the shape is one cube thick (core) or two (stretch)': e.W === (stretch ? 2 : 1)
+      });
+      else if (name === 'Slice Keeper') Object.assign(checks, {
+        'three slices (core) or four (stretch)': e.H === (stretch ? 4 : 3),
+        'every slice is a full rectangle, smaller than the one below': heights.slice(0, e.H).every((h, i) => { const w = new Set(h.map((x) => x.x)).size, t = new Set(h.map((x) => x.z)).size; return h.length === w * t && (!i || h.length < heights[i - 1].length); }),
+        'every slice rests on the one below': e.cells.every((x) => x.y === 1 || has.has(key(x.x, x.y - 1, x.z)))
+      });
+      else Object.assign(checks, {
+        'the gold plate runs along the front': plates(lesson).length === 1 && plates(lesson)[0].block === 'gold' && plates(lesson)[0].x1 === e.minX && plates(lesson)[0].x2 === e.minX + e.L - 1 && plates(lesson)[0].z2 < e.minZ,
+        'the stacks are not all the same height': new Set(e.cells.filter((x) => !has.has(key(x.x, x.y + 1, x.z))).map((x) => x.y)).size > 1,
+        'no cube floats': e.cells.every((x) => x.y === 1 || has.has(key(x.x, x.y - 1, x.z)))
+      });
       Object.keys(checks).forEach((k) => { if (!checks[k]) failures.push(level + ' ' + seed + ' ' + k); });
     }
     expect(failures.slice(0, 12)).toEqual([]);
-  }, 240000);
+  }, 480000);
 
-  it('characters stand on open grass, and the gold prism’s net lies on the grass without covering a station', () => {
+  it.each(LEVELS)('%s level: characters stand on open grass, and the gold prism’s net lies on the grass without covering a station', (only) => {
     const failures = [];
-    for (const [seed, level] of ROUNDS) {
+    for (const [seed, level] of ROUNDS.filter((r) => r[1] === only)) {
       const lesson = P.lesson(seed, level), { cells, b } = measured(lesson), g = lesson.ground;
       const inside = (x, z) => x >= g.xMin && x <= g.xMax && z >= g.zMin && z <= g.zMax;
       lesson.npcs.concat([{ name: 'spawn', position: lesson.spawnPoint }]).forEach((n) => {
         const [x, , z] = n.position.map(Math.floor);
         if (!inside(x, z) || cells.has(key(x, 1, z)) || cells.has(key(x, 2, z))) failures.push(seed + ' ' + n.name + ' is not on open grass');
       });
+      if (reviewName(seed) === 'Mirror Maker') {
+        const line = plates(lesson)[0].x1, { e } = measured(lesson);
+        for (const c of e.cells) if (!inside(2 * line - c.x, c.z) || cells.has(key(2 * line - c.x, c.y, c.z))) failures.push(level + ' ' + seed + ' the image is off the grass or on a block');
+      }
       lesson.structures.forEach((s, i) => { if (!inside(s.x1, s.z1) || !inside(s.x2, s.z2)) failures.push(seed + ' structure ' + i + ' off the grass'); });
       // engine.useNetTool: baseX = minX + L + 3, baseZ = minZ; a cross of six quads.
       const bx = b.minX + b.L + 3, bz = b.minZ, L = b.L, W = b.W, H = b.H;
@@ -150,11 +195,13 @@ describe('every practice round keys what the student measures', () => {
       for (const [qx, qz, qw, qd] of quads) {
         if (!inside(qx, qz) || !inside(qx + qw - 1, qz + qd - 1)) failures.push(seed + ' net off the grass');
         for (const c of cells.values()) if (c.x >= qx && c.x < qx + qw && c.z >= qz && c.z < qz + qd) failures.push(seed + ' net covers a block at ' + c.x + ',' + c.z);
+        for (const p of plates(lesson)) if (p.x2 >= qx && p.x1 < qx + qw && p.z2 >= qz && p.z1 < qz + qd) failures.push(seed + ' net covers the line or plate');
+        for (const n of lesson.npcs.slice(4)) if (n.position[0] >= qx && n.position[0] < qx + qw && n.position[2] >= qz && n.position[2] < qz + qd) failures.push(seed + ' net covers ' + n.name);
       }
       if (JSON.stringify(lesson.objectiveEvidence[1]) !== JSON.stringify({ net: 1, netDims: [L, W, H] })) failures.push(level + ' ' + seed + ' net objective dims');
     }
     expect(failures.slice(0, 12)).toEqual([]);
-  }, 240000);
+  }, 480000);
 });
 
 describe('each wrong choice is a named mistake', () => {
@@ -202,10 +249,13 @@ describe('each wrong choice is a named mistake', () => {
       if (!(n[0] < n[1] && n[1] < n[2])) unsorted.push(seed + ' ' + id + ': ' + q.choices);
     });
     expect(unsorted.slice(0, 5), 'choices are listed smallest first').toEqual([]);
-    expect(Object.keys(tally)).toHaveLength(22);
+    // 11 steps at each level in the first four stations, and 3 for each review station.
+    expect(Object.keys(tally)).toHaveLength(40);
     for (const [id, counts] of Object.entries(tally)) counts.forEach((n, pos) => {
-      expect(n / SEEDS.length, id + ' keyed at position ' + pos).toBeGreaterThanOrEqual(0.10);
-      expect(n / SEEDS.length, id + ' keyed at position ' + pos).toBeLessThanOrEqual(0.50);
+      const rounds = counts[0] + counts[1] + counts[2];
+      expect(rounds, id).toBeGreaterThanOrEqual(3333);
+      expect(n / rounds, id + ' keyed at position ' + pos).toBeGreaterThanOrEqual(0.10);
+      expect(n / rounds, id + ' keyed at position ' + pos).toBeLessThanOrEqual(0.50);
     });
   }, 240000);
 
@@ -224,9 +274,25 @@ describe('each wrong choice is a named mistake', () => {
     expect(early.slice(0, 5)).toEqual([]);
   }, 120000);
 
+  it('the Mirror tool reaches the white line of every mirror round, from either side, and lands on the image', () => {
+    const failures = [];
+    for (const level of LEVELS) for (let seed = 3; seed <= 9999; seed += 12) {
+      const lesson = P.lesson(seed, level);
+      if (lesson.npcs[4].name !== 'Mirror Maker') { failures.push(seed + ' is ' + lesson.npcs[4].name); continue; }
+      const { e } = measured(lesson), line = plates(lesson)[0].x1, want = e.cells.map((c) => key(2 * line - c.x, c.y, c.z)).sort().join(' ');
+      // Looking north (0) or south (2); south is seen turned around, so x and z change sign.
+      for (const [facing, sign, at] of [[0, 1, 2 * (line - e.minX)], [2, -1, 2 * (e.minX + e.L - 1 - line)]]) {
+        const sheet = coach.mirrorSheet(e.cells, facing, 'left', { at });
+        if (sheet.at !== at) failures.push(level + ' ' + seed + ' mirror stops at ' + sheet.at + ', line at ' + at);
+        if (sheet.pairs.map((p) => key(sign * p.to.x + 0, p.to.y, sign * p.to.z + 0)).sort().join(' ') !== want) failures.push(level + ' ' + seed + ' image');
+      }
+    }
+    expect(failures.slice(0, 6)).toEqual([]);
+  }, 120000);
+
   it('shared round numbers keep their worlds: a class playing round 42 or 4821 sees these blocks', () => {
     // Changing the generator must not move a round a class has already shared.
-    const blocks = (seed, level) => P.lesson(seed, level).structures.map((x) => [x.x1, x.y1, x.z1, x.x2, x.y2, x.z2, x.block]);
+    const blocks = (seed, level) => P.lesson(seed, level).structures.slice(0, 5).map((x) => [x.x1, x.y1, x.z1, x.x2, x.y2, x.z2, x.block]);
     expect(blocks(42, 'core')).toEqual([[2,1,2,6,2,3,'diamond'],[12,1,2,16,2,4,'gold'],[2,1,12,3,1,15,'wood'],[12,1,12,16,3,14,'gold'],[12,1,15,13,3,16,'diamond']]);
     expect(blocks(42, 'stretch')).toEqual([[2,1,2,6,3,4,'diamond'],[12,1,2,17,3,4,'gold'],[2,1,12,4,2,12,'wood'],[12,1,12,14,4,14,'gold'],[12,1,15,13,3,17,'diamond']]);
     expect(blocks(4821, 'core')).toEqual([[2,1,2,4,3,5,'diamond'],[12,1,2,15,4,3,'gold'],[2,1,12,3,1,15,'wood'],[12,1,12,16,3,14,'gold'],[12,1,15,15,3,16,'diamond']]);
@@ -259,7 +325,7 @@ describe('round numbers, storage and first-try counts', () => {
   });
   it('starting a round drops the unfinished one it replaces; finishing counts a round once', () => {
     const store = memoryStorage();
-    const noSkills = { 'Counting Coach': [], 'Net Maker': [], 'Crate Builder': [], 'L-Shape Scout': [] };
+    const noSkills = { 'Counting Coach': [], 'Net Maker': [], 'Crate Builder': [], 'L-Shape Scout': [], 'Mirror Maker': [], 'Slice Keeper': [], 'View Finder': [] };
     store.setItem('gw_progress_practice_round_12', JSON.stringify({ score: 2 }));
     P.begin(store, 'practice_12');
     expect(P.record(store).current).toBe('practice_12');
@@ -287,7 +353,7 @@ describe('round numbers, storage and first-try counts', () => {
   });
   it('tracks each station as a skill: its last six results, and the one to focus on next', () => {
     const store = memoryStorage();
-    expect(P.skills).toEqual({ 'Counting Coach': 'Volume in layers', 'Net Maker': 'Surface area from nets', 'Crate Builder': 'Missing dimensions', 'L-Shape Scout': 'Composite shapes' });
+    expect(P.skills).toEqual({ 'Counting Coach': 'Volume in layers', 'Net Maker': 'Surface area from nets', 'Crate Builder': 'Missing dimensions', 'L-Shape Scout': 'Composite shapes', 'Mirror Maker': 'Mirror images', 'Slice Keeper': 'Volume from slices', 'View Finder': 'Top, front and side views' });
     [true, true, false, true, true, true, false].forEach((ok) => P.skill(store, 'Counting Coach', ok));
     P.skill(store, 'Net Maker', false); P.skill(store, 'Net Maker', true);
     P.skill(store, 'Nobody', false);
@@ -306,7 +372,7 @@ describe('round numbers, storage and first-try counts', () => {
       { type: 'answer_wrong', data: { npc: 'Crate Builder', step: 1 } },
       { type: 'answer_correct', data: { npc: 'Net Maker', step: 0 } }
     ];
-    expect(P.stations.map((n) => P.stationMissed(log, n))).toEqual([false, false, true, false]);
+    expect(P.stations.map((n) => P.stationMissed(log, n))).toEqual([false, false, true, false, false, false, false]);
     expect(P.stationMissed(null, 'Net Maker')).toBe(false);
   });
   it('counts the steps answered with no wrong answer first, since the lesson loaded', () => {
@@ -319,8 +385,20 @@ describe('round numbers, storage and first-try counts', () => {
       { type: 'answer_wrong', data: { npc: 'Crate Builder', step: 0 } },
       { type: 'answer_correct', data: { npc: 'Net Maker', step: 1 } }
     ];
-    expect(P.firstTry(log, lesson)).toEqual({ total: 11, firstTry: 9 });
-    expect(P.firstTry([], lesson)).toEqual({ total: 11, firstTry: 11 });
+    expect(P.firstTry(log, lesson)).toEqual({ total: 14, firstTry: 12 });
+    expect(P.firstTry([], lesson)).toEqual({ total: 14, firstTry: 14 });
+  });
+  it('a round finished with four stations, before the review station, is not offered again as unfinished', () => {
+    const saved = (score) => localStorage.setItem('gw_progress_practice_round_42', JSON.stringify({ score }));
+    localStorage.clear();
+    P.begin(localStorage, 'practice_42'); saved(4);
+    expect(P.summary()).toMatchObject({ current: 'practice_42', answered: 4, total: 5 });
+    P.finish(localStorage, 'practice_42');
+    expect(P.summary()).toMatchObject({ current: '', rounds: 1 });
+    // Replayed and stopped half way, it can be continued.
+    saved(2);
+    expect(P.summary()).toMatchObject({ current: 'practice_42', answered: 2, total: 5 });
+    localStorage.clear();
   });
   it('the net objective ticks only for a net of that prism, in any orientation', () => {
     const rule = { net: 1, netDims: [4, 2, 3] };
@@ -416,12 +494,13 @@ describe('practice rounds, mounted', () => {
     const log = [{ type: 'lesson_load', data: {} }, { type: 'answer_wrong', data: { npc: 'Crate Builder', step: 1 } }];
     window[ENGINE_KEY] = fakeEngine(lesson.npcs.map(live), log);
     P.finish(localStorage, 'practice_42');
-    const m = mount(Object.assign({}, base, { totalQ: 4, score: 4, answeredNpcs: { 0: true, 1: true, 2: true, 3: true } }));
+    const m = mount(Object.assign({}, base, { totalQ: 5, score: 5, answeredNpcs: { 0: true, 1: true, 2: true, 3: true, 4: true } }));
     const stats = m.container.querySelector('.gw-completion-practice-stats');
-    expect(stats.textContent).toBe('10 of 11 steps right first time. 1 practice round finished.');
+    expect(stats.textContent).toBe('13 of 14 steps right first time. 1 practice round finished.');
     // The skills this round, and what to practise next (from the saved record).
     const chips = [...m.container.querySelectorAll('.gw-completion-skills li')];
-    expect(chips.map((c) => c.getAttribute('data-first-try'))).toEqual(['true', 'true', 'false', 'true']);
+    expect(chips.map((c) => c.getAttribute('data-first-try'))).toEqual(['true', 'true', 'false', 'true', 'true']);
+    expect(chips[4].textContent, 'only the review station this round had').toContain('Mirror images: right first time');
     expect(chips[2].textContent).toContain('Missing dimensions: took another try');
     expect(m.container.querySelector('.gw-completion-skills ul').getAttribute('aria-label')).toBe('Skills this round');
     expect(m.container.querySelector('.gw-completion-focus')).toBeNull();
@@ -441,7 +520,7 @@ describe('practice rounds, mounted', () => {
     const lesson = P.lesson(42, 'stretch');
     localStorage.setItem('gw_practice', JSON.stringify({ rounds: 3, done: [], current: 'practice_s42', skills: { 'Net Maker': [true, false], 'Crate Builder': [true, true] } }));
     window[ENGINE_KEY] = fakeEngine(lesson.npcs.map(live), [{ type: 'lesson_load', data: {} }]);
-    const m = mount(Object.assign({}, base, { activeLesson: 'practice_s42', totalQ: 4, score: 4, answeredNpcs: { 0: true, 1: true, 2: true, 3: true } }));
+    const m = mount(Object.assign({}, base, { activeLesson: 'practice_s42', totalQ: 5, score: 5, answeredNpcs: { 0: true, 1: true, 2: true, 3: true, 4: true } }));
     expect(m.container.textContent).toContain('Stretch Round 42');
     expect(m.container.querySelector('.gw-completion-focus').textContent).toBe('Focus next: Surface area from nets.');
     React.act(() => m.container.querySelector('.gw-completion-practice').click());
@@ -455,7 +534,7 @@ describe('practice rounds, mounted', () => {
     const lesson = P.lesson(42), coachNpc = lesson.npcs[0], last = sequence(coachNpc.question).at(-1);
     const run = (log) => {
       window[ENGINE_KEY] = fakeEngine(lesson.npcs.map(live), log);
-      const m = mount(Object.assign({}, base, { totalQ: 4, score: 0, showNpcDialog: true, dialogNpcIdx: 0, npcFollowUpStep: { 0: 2 } }));
+      const m = mount(Object.assign({}, base, { totalQ: 5, score: 0, showNpcDialog: true, dialogNpcIdx: 0, npcFollowUpStep: { 0: 2 } }));
       const right = [...m.container.querySelectorAll('.gw-dialog--npc button')].find((b) => b.textContent === last.choices[last.correct]);
       React.act(() => right.click());
       m.unmount();
@@ -487,14 +566,14 @@ describe('practice rounds, mounted', () => {
     const lesson = P.lesson(42), [L, W, H] = lesson.objectiveEvidence[1].netDims;
     const log = [{ type: 'lesson_load', data: {} }, { type: 'net_unfold', data: { L: 9, W: 9, H: 9, surfaceArea: 486 } }];
     window[ENGINE_KEY] = fakeEngine(lesson.npcs.map(live), log);
-    let m = mount(Object.assign({}, base, { objectivesOpen: true, totalQ: 4, score: 1, answeredNpcs: { 0: true } }));
+    let m = mount(Object.assign({}, base, { objectivesOpen: true, totalQ: 5, score: 1, answeredNpcs: { 0: true } }));
     let items = [...m.container.querySelectorAll('.gw-objective-item')];
-    expect(items.map((i) => i.getAttribute('data-complete'))).toEqual(['true', 'false', 'false', 'false', 'false']);
+    expect(items.map((i) => i.getAttribute('data-complete'))).toEqual(['true', 'false', 'false', 'false', 'false', 'false']);
     expect(items[1].textContent).toContain('Face the prism and use the Net tool (N)');
     m.unmount(); // unmounting destroys the engine
     log.push({ type: 'net_unfold', data: { L: H, W: L, H: W, surfaceArea: 0 } });
     window[ENGINE_KEY] = fakeEngine(lesson.npcs.map(live), log);
-    m = mount(Object.assign({}, base, { objectivesOpen: true, totalQ: 4, score: 1, answeredNpcs: { 0: true } }));
+    m = mount(Object.assign({}, base, { objectivesOpen: true, totalQ: 5, score: 1, answeredNpcs: { 0: true } }));
     items = [...m.container.querySelectorAll('.gw-objective-item')];
     expect(items[1].getAttribute('data-complete')).toBe('true');
     expect(items[1].textContent).toContain('Net unfolded');

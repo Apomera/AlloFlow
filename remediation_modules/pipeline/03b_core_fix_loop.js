@@ -4307,6 +4307,39 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
         warnLog('[PDF Fix] Discarding stale remediation before it can publish progress.');
         throw staleError;
       }
+      // Inject scoped reduced-motion/focus-visible CSS and Escape dismissal for remediation overlays
+      try {
+        if (typeof document !== 'undefined' && document.head && typeof document.getElementById === 'function' && !document.getElementById('allo-pdf-remediation-a11y-css')) {
+          const _remA11yStyle = document.createElement('style');
+          _remA11yStyle.id = 'allo-pdf-remediation-a11y-css';
+          _remA11yStyle.textContent = [
+            '[data-pdf-remediation-root] :focus-visible, #alloflow-pdf-crop-notice :focus-visible { outline: 3px solid #1d4ed8 !important; outline-offset: 2px !important; }',
+            '@media (forced-colors: active) { [data-pdf-remediation-root] :focus-visible, #alloflow-pdf-crop-notice :focus-visible { outline: 3px solid Highlight !important; } }',
+            '@media (prefers-reduced-motion: reduce) { [data-pdf-remediation-root], [data-pdf-remediation-root] *, #alloflow-pdf-crop-notice, #alloflow-pdf-crop-notice * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+          ].join('\n');
+          document.head.appendChild(_remA11yStyle);
+        }
+        if (typeof document !== 'undefined' && !window.__alloPdfRemediationEscapeInstalled) {
+          window.__alloPdfRemediationEscapeInstalled = true;
+          document.addEventListener('keydown', (e) => {
+            if (!e || e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.key !== 'Escape') return;
+            const notice = document.getElementById('alloflow-pdf-crop-notice');
+            if (notice) {
+              e.preventDefault();
+              try { notice.remove(); } catch (_) {}
+              return;
+            }
+            const remRoot = e.target && typeof e.target.closest === 'function' ? e.target.closest('[data-pdf-remediation-root]') : null;
+            if (remRoot) {
+              const closeBtn = remRoot.querySelector('[data-pdf-remediation-close], [data-pdf-remediation-cancel]');
+              if (closeBtn && !closeBtn.disabled && typeof closeBtn.click === 'function') {
+                e.preventDefault();
+                closeBtn.click();
+              }
+            }
+          });
+        }
+      } catch (_) {}
     }
     const _runFileSize = batchOverrides?.fileSize || (_run.file && _run.file.size) || null;
     const _polishPasses = (batchOverrides && batchOverrides.polishPasses != null) ? batchOverrides.polishPasses : _run.polishPasses;
@@ -7188,7 +7221,10 @@ hr { border: none; border-top: 1px solid #e2e8f0; margin: 2rem 0; }
 .sr-only:focus { position: static; width: auto; height: auto; padding: 0.5rem 1rem; margin: 0; overflow: visible; clip: auto; background: #2563eb; color: white; border-radius: 0.25rem; z-index: 1000; }
 .extraction-note { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 0.5rem; padding: 1rem; margin: 1rem 0; }
 figure[data-img-idx] { break-inside: avoid; }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
 [data-alloflow-image-replace]:has(input:focus-visible) { outline: 2px solid #ffffff; outline-offset: 2px; box-shadow: 0 0 0 4px #000000; }
+@media (forced-colors: active) { :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid Highlight; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { html, body, body *, body *::before, body *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 @media print { body { padding: 0.5in; } .sr-only { display: none; } label input[type="file"] { display: none !important; } label:has(input[type="file"]) { display: none !important; } button[onclick*="pdfCropImage"] { display: none !important; } }
 </style>${_slide16x9PrintStyleTag}
 <script>
@@ -7204,8 +7240,19 @@ window.__pdfCropNotify = function(message) {
     notice.setAttribute('aria-atomic', 'true');
     notice.textContent = String(message || 'The crop could not be updated.');
     notice.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(36rem,calc(100vw - 32px));padding:12px 18px;border-radius:10px;background:#991b1b;color:#fff;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 8px 24px rgba(15,23,42,.35);z-index:10001;';
+    var dismissNotice = function() {
+      document.removeEventListener('keydown', onNoticeEsc, true);
+      try { notice.remove(); } catch (e) {}
+    };
+    var onNoticeEsc = function(e) {
+      if (e && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'Escape') {
+        e.preventDefault();
+        dismissNotice();
+      }
+    };
     document.body.appendChild(notice);
-    setTimeout(function() { try { notice.remove(); } catch (e) {} }, 6000);
+    document.addEventListener('keydown', onNoticeEsc, true);
+    setTimeout(dismissNotice, 6000);
   } catch (e) {}
 };
 window.__pdfCropImage = function(imgId) {

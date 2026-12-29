@@ -253,7 +253,7 @@ test('Migration contextual Restore marked view separates camera changes from win
   const source = page.locator('[data-marked-view-settings="true"]'); const baseline = await source.textContent();
   expect(baseline).toContain('75'); expect(baseline).toContain('30'); expect(baseline).toContain('120');
   await expect(restoreButton(page)).toHaveAttribute('data-marked-pose-action', 'restore-view');
-  await expect(restoreButton(page)).toHaveAttribute('aria-controls', 'migration-flight-stage');
+  await expect(restoreButton(page)).toHaveAttribute('aria-controls', /^migration-flight-stage(-|$)/);
   await recordCameraWrites(page); const first = await restore(page, original);
   expect(await page.evaluate(() => (window as any).__restore16CameraWrites)).toEqual([view(original)]);
   await expect(positionButton(page, 6)).toHaveAttribute('aria-pressed', 'true'); await check(page, 'wing-only'); await expect(restoreButton(page)).toHaveCount(0);

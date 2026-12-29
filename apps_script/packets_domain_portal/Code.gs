@@ -263,9 +263,13 @@ function putPortalSubmission(packId, secret, submissionPayload, opts) {
   var envelope = parsed.kind === 'alloflow-take-home-submission' ? parsed : {
     kind: 'alloflow-take-home-submission',
     assignmentId: packId,
-    studentName: String(parsed.learner || parsed.learnerName || '').slice(0, 40),
+    studentName: '',
     takeHomeResult: parsed
   };
+  envelope.assignmentId = packId;
+  var rawStudentName = envelope.studentName || parsed.learner || parsed.learnerName ||
+    (envelope.takeHomeResult && (envelope.takeHomeResult.learner || envelope.takeHomeResult.learnerName)) || '';
+  envelope.studentName = String(rawStudentName).replace(/[\r\n\t]+/g, ' ').trim().slice(0, 40);
   // Never store student email addresses inside the submission JSON; keep code-name privacy.
   envelope.mailboxReceipt = {
     sourceKind: 'homework',
@@ -341,7 +345,7 @@ function listPortalPacks() {
   var owner = portalVerifyOwner_();
   if (!owner.ok) return { ok: false, e: owner.e };
   var folder = portalFolder_();
-  var subCounts = {};
+  var subCounts = Object.create(null);
   var files = folder.getFiles();
   var packFiles = [];
   while (files.hasNext()) {
@@ -349,7 +353,10 @@ function listPortalPacks() {
     var name = String(f.getName() || '');
     if (SUBMISSION_FILE_RE.test(name)) {
       var m = /^submission-(PK-[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})-[A-Za-z0-9_-]+\.(?:json|csv)$/i.exec(name);
-      if (m) subCounts[m[1]] = (subCounts[m[1]] || 0) + 1;
+      if (m) {
+        var pidKey = m[1].toLowerCase();
+        subCounts[pidKey] = (subCounts[pidKey] || 0) + 1;
+      }
     } else if (/^pack-PK-[a-f0-9-]+\.json$/i.test(name)) {
       packFiles.push(f);
     }
@@ -374,7 +381,7 @@ function listPortalPacks() {
         expiresAt: rec.expiresAt || '',
         closed: closed,
         revoked: rec.revoked === true,
-        submissions: subCounts[pid] || 0,
+        submissions: subCounts[pid.toLowerCase()] || 0,
         studentUrl: url
       });
     } catch (e) {}
@@ -463,13 +470,13 @@ function listPortalSubmissions(packId) {
   if (!owner.ok) return { ok: false, e: owner.e };
   if (packId && !portalValidPackId_(packId)) return { ok: false, e: 'bad-request' };
   var folder = portalFolder_();
-  var prefix = packId ? ('submission-' + packId + '-') : 'submission-';
+  var prefix = (packId ? ('submission-' + packId + '-') : 'submission-').toLowerCase();
   var files = folder.getFiles();
   var out = [];
   while (files.hasNext() && out.length < 300) {
     var f = files.next();
     var name = String(f.getName() || '');
-    if (!SUBMISSION_FILE_RE.test(name) || name.indexOf(prefix) !== 0) continue;
+    if (!SUBMISSION_FILE_RE.test(name) || name.toLowerCase().indexOf(prefix) !== 0) continue;
     var ext = name.slice(-4) === '.csv' ? 'csv' : 'json';
     var created = '';
     try { created = f.getDateCreated ? f.getDateCreated().toISOString() : ''; } catch (e) {}
@@ -479,7 +486,7 @@ function listPortalSubmissions(packId) {
     try {
       var preview = f.getBlob ? f.getBlob().getDataAsString('UTF-8') : '';
       if (preview && preview.length <= MAX_PORTAL_SUBMISSION_CHARS) {
-        codeName = portalExtractCodeName_(preview.slice(0, 4096), ext);
+        codeName = portalExtractCodeName_(ext === 'json' ? preview : preview.slice(0, 4096), ext);
       }
     } catch (e) {}
     out.push({
@@ -511,27 +518,48 @@ function downloadPortalReturnsZip(packId) {
   if (!owner.ok) return { ok: false, e: owner.e };
   if (packId && !portalValidPackId_(packId)) return { ok: false, e: 'bad-request' };
   var folder = portalFolder_();
-  var prefix = packId ? ('submission-' + packId + '-') : 'submission-';
+  var prefix = (packId ? ('submission-' + packId + '-') : 'submission-').toLowerCase();
   var files = folder.getFiles();
   var blobs = [];
   var totalBytes = 0;
-  while (files.hasNext() && blobs.length < 300) {
+  var skippedCount = 0;
+  var scanned = 0;
+  while (files.hasNext() && scanned < 5000) {
+    scanned++;
     var f = files.next();
     var name = String(f.getName() || '');
-    if (!SUBMISSION_FILE_RE.test(name) || name.indexOf(prefix) !== 0) continue;
+    if (!SUBMISSION_FILE_RE.test(name) || name.toLowerCase().indexOf(prefix) !== 0) continue;
+    if (blobs.length >= 300) {
+      skippedCount++;
+      continue;
+    }
     var sz = 0;
     try { sz = Number(f.getSize ? f.getSize() : 0) || 0; } catch (e) { sz = 0; }
-    if (sz > MAX_PORTAL_SUBMISSION_CHARS || (totalBytes + sz) > MAX_ZIP_RETURN_BYTES) continue;
+    if (sz > MAX_PORTAL_SUBMISSION_CHARS || (totalBytes + sz) > MAX_ZIP_RETURN_BYTES) {
+      skippedCount++;
+      continue;
+    }
     var blob = f.getBlob();
     if (blob && typeof blob.setName === 'function') blob = blob.setName(name);
     blobs.push(blob);
     totalBytes += sz;
   }
-  if (!blobs.length) return { ok: false, e: 'no-submissions' };
+  if (!blobs.length) {
+    return skippedCount > 0
+      ? { ok: false, e: 'too-big', skippedCount: skippedCount }
+      : { ok: false, e: 'no-submissions' };
+  }
   var zipName = (packId ? ('Packets-returns-' + packId) : 'Packets-portal-returns') + '.zip';
   var zipBlob = Utilities.zip(blobs, zipName);
   var b64 = Utilities.base64Encode(zipBlob.getBytes());
-  return { ok: true, fileName: zipName, count: blobs.length, dataB64: b64 };
+  return {
+    ok: true,
+    fileName: zipName,
+    count: blobs.length,
+    skippedCount: skippedCount,
+    truncated: skippedCount > 0,
+    dataB64: b64
+  };
 }
 
 function purgeClosedPortalPacks() {

@@ -12,7 +12,10 @@ describe('hub personalization and workflow controls', () => {
   it('searches rendered tool purpose text and remembers collapsed sections', () => {
     const educator = read('view_educator_hub_modal_source.jsx');
     const learning = read('view_learning_hub_modal_source.jsx');
-    expect(educator).toContain("const text = (shell.textContent || '').toLowerCase();");
+    // Ignore transient destination hints when indexing the visible card and its aliases.
+    expect(educator).toContain("shell.textContent.replace(destination.textContent, '') : shell.textContent");
+    expect(educator).toContain('_educatorSearchText([text, shell.dataset.hubLabel, _educatorKeywords[id]]');
+    expect(educator).toContain('_educatorMatches(text, tokens)');
     expect(learning).toContain("const text = (shell.textContent || '').toLowerCase();");
     expect((educator.match(/data-hub-section-toggle=/g) || []).length).toBe(5);
     expect((learning.match(/data-hub-section-toggle=/g) || []).length).toBe(4);

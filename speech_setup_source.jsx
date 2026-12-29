@@ -442,6 +442,16 @@ function SpeechSetupPanel(props) {
       if (!d) return;
       if (event.key === 'Escape') {
         if (event.altKey || event.ctrlKey || event.metaKey) return;
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
+        var openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && d.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          var sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();

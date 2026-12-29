@@ -517,6 +517,20 @@ function StudentSaveAdventurePanel({
       if (speakingPanelRef.current || spokePanelSynthRef.current) stopPanelSpeech();
     };
   }, []);
+  const handleSaveRovingKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const isRtl = typeof document !== "undefined" && (document.documentElement && document.documentElement.dir === "rtl" || event.currentTarget && typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(event.currentTarget).direction === "rtl");
+    const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+    if (event.key !== nextKey && event.key !== prevKey && event.key !== "Home" && event.key !== "End") return;
+    const items = Array.from(event.currentTarget.querySelectorAll("button:not([disabled])"));
+    const idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === "Home") items[0].focus();
+    else if (event.key === "End") items[items.length - 1].focus();
+    else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+  };
   return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("style", { id: "allo-student-save-adventure-a11y-css" }, STUDENT_SAVE_ANIMATION_CSS), /* @__PURE__ */ React.createElement(
     "section",
     {
@@ -524,11 +538,18 @@ function StudentSaveAdventurePanel({
       "data-student-save-adventure": "true",
       "data-help-key": "student_save_panel",
       "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0,
-      className: cx(styles.savePanel, "rounded-3xl p-4 mb-4 flex flex-col sm:flex-row items-center justify-between gap-4 animate-in slide-in-from-left-4 motion-reduce:animate-none shadow-lg"),
+      onKeyDown: (e) => {
+        if (e.key === "Escape" && speakingPanelRef.current && !e.altKey && !e.ctrlKey && !e.metaKey) {
+          e.preventDefault();
+          e.stopPropagation();
+          stopPanelSpeech();
+        }
+      },
+      className: cx(styles.savePanel, "rounded-3xl p-4 mb-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-start animate-in slide-in-from-left-4 motion-reduce:animate-none shadow-lg"),
       "aria-labelledby": saveTitleId
     },
     /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: cx(styles.saveIcon, "p-2 rounded-full"), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Save, { size: 20 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: saveTitleId, "aria-level": 2, className: cx("font-bold text-sm", styles.saveTitle) }, tr("student.save_banner_title", "Save your work")), /* @__PURE__ */ React.createElement("p", { className: cx("text-xs", styles.saveText) }, bt(tr("student.save_banner_desc", "Save a copy to your device or submit when ready."))), hasSaveableWork === false && /* @__PURE__ */ React.createElement("p", { "data-student-save-empty-hint": "true", className: cx("text-xs mt-1 font-medium", styles.muted) }, bt(tr("student.save_empty_hint", "Start or finish an activity first so you can save."))))),
-    /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, rsReady && /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { "data-student-save-actions": "true", onKeyDown: handleSaveRovingKeyDown, className: "flex flex-wrap items-center gap-2" }, rsReady && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -629,7 +650,7 @@ function StudentSaveAdventurePanel({
     /* @__PURE__ */ React.createElement(MapIcon, { size: 18, "aria-hidden": "true" }),
     " ",
     tr("adventure.start", "Start Adventure")
-  ) : soloAdventureAiOff ? /* @__PURE__ */ React.createElement("p", { "data-adventure-solo-ai-off": true, className: cx("text-xs leading-relaxed", styles.muted) }, bt(soloAiNeededText)) : !activeSessionCode ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2" }, hasSavedAdventure ? /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement(
+  ) : soloAdventureAiOff ? /* @__PURE__ */ React.createElement("p", { "data-adventure-solo-ai-off": true, className: cx("text-xs leading-relaxed", styles.muted) }, bt(soloAiNeededText)) : !activeSessionCode ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2" }, hasSavedAdventure ? /* @__PURE__ */ React.createElement("div", { "data-student-adventure-actions": "true", onKeyDown: handleSaveRovingKeyDown, className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",

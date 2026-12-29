@@ -157,6 +157,26 @@ describe('project JSON saves', () => {
     expect((await lastSavedJson()).builderDraft).toBeUndefined();
   });
 
+  it('saves only the projected resource identity for the learner resuming a lesson', async () => {
+    const deps = makeSaveDeps({ isTeacherMode: false });
+    deps.generatedContent = { ...deps.history[1], privateDraft: 'not a bookmark' };
+    await PhaseKHelpers.executeSaveFile(deps);
+    const saved = await lastSavedJson();
+    expect(saved.learnerResume).toEqual({ resourceRef: 'quiz-1', type: 'quiz' });
+    expect(JSON.stringify(saved)).not.toContain('not a bookmark');
+  });
+
+  it.each([
+    ['teacher preparing a handout', true, 'quiz-1', 'quiz'],
+    ['missing view context', undefined, 'quiz-1', 'quiz'],
+    ['staff resource omitted from the handout', false, 'hidden-1', 'udl-advice'],
+    ['stale resource type', false, 'quiz-1', 'simplified'],
+    ['no active page', false, null, null],
+  ])('omits a learner bookmark with %s', async (_, isTeacherMode, id, type) => {
+    await PhaseKHelpers.executeSaveFile(makeSaveDeps({ isTeacherMode, generatedContent: id ? { id, type } : null }));
+    expect((await lastSavedJson()).learnerResume).toBeUndefined();
+  });
+
   it('saves a student project without the removed researchMode free variable', async () => {
     await PhaseKHelpers.executeSaveFile(makeSaveDeps());
 

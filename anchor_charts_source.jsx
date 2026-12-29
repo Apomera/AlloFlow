@@ -490,6 +490,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
   const speakingSecRef = React.useRef(false);
   speakingSecRef.current = speakingSec;
   const secSpeechListenerRef = React.useRef(null);
+  const sectionCardRef = React.useRef(null);
   const clearSecSpeechListener = () => {
     if (secSpeechListenerRef.current && typeof window !== 'undefined') {
       window.removeEventListener('allo-speech-state', secSpeechListenerRef.current);
@@ -622,8 +623,32 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
     next[idx] = text;
     onChange({ ...section, bullets: next });
   };
-  const addBullet = () => onChange({ ...section, bullets: bullets.concat(['']), bulletIds: (section.bulletIds || bullets.map((_,i)=>section.id+'-bullet-'+i)).concat([_ac_genId('bullet')]) });
-  const removeBullet = (idx) => onChange({ ...section, bullets: bullets.filter((_, i) => i !== idx), bulletIds: (section.bulletIds || bullets.map((_,i)=>section.id+'-bullet-'+i)).filter((_,i)=>i!==idx) });
+  const addBullet = () => {
+    const nextIdx = bullets.length;
+    onChange({ ...section, bullets: bullets.concat(['']), bulletIds: (section.bulletIds || bullets.map((_,i)=>section.id+'-bullet-'+i)).concat([_ac_genId('bullet')]) });
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(() => {
+        const inputs = sectionCardRef.current?.querySelectorAll('[data-ac-bullet-input]');
+        (inputs?.[nextIdx] || inputs?.[inputs.length - 1])?.focus();
+      });
+    }
+  };
+  const removeBullet = (idx) => {
+    const remaining = bullets.length - 1;
+    onChange({ ...section, bullets: bullets.filter((_, i) => i !== idx), bulletIds: (section.bulletIds || bullets.map((_,i)=>section.id+'-bullet-'+i)).filter((_,i)=>i!==idx) });
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(() => {
+        const root = sectionCardRef.current;
+        if (!root) return;
+        if (remaining > 0) {
+          const inputs = root.querySelectorAll('[data-ac-bullet-input]');
+          inputs[Math.min(idx, inputs.length - 1)]?.focus();
+        } else {
+          root.querySelector('[data-ac-add-bullet]')?.focus();
+        }
+      });
+    }
+  };
 
   const labelEntries = Array.isArray(props.labelEntries) ? props.labelEntries : [];
   const bulletEntriesByIdx = Array.isArray(props.bulletEntriesByIdx) ? props.bulletEntriesByIdx : [];
@@ -680,12 +705,18 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
       }
     } catch (_) { done(); }
   };
-  const renderClickableText = (text, entry) => {
+  // Split only the visible line so word emphasis keeps the same accessible
+  // sentence, bionic reading behavior and read-aloud timing.
+  const markedPoint = (str, term) => {
+    const at = typeof term === 'string' && term ? str.indexOf(term) : -1;
+    return at < 0 ? bt(str) : <>{bt(str.slice(0, at))}<mark className="rounded bg-amber-200 font-bold text-slate-950">{bt(term)}</mark>{bt(str.slice(at + term.length))}</>;
+  };
+  const renderClickableText = (text, entry, term) => {
     const str = String(text || '');
     if (!str.trim()) return null;
     const isActive = !!(props.isKaraokePlaying && entry && props.activeSentenceIdx === entry.globalIdx);
     const canClick = !isEditing && !isInteractiveStudent && entry && typeof props.onSpeakEntry === 'function';
-    if (!canClick) return bt(str);
+    if (!canClick) return markedPoint(str, term);
     return (
       <span
         role="button"
@@ -703,13 +734,14 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
         title={tx('anchor_chart.click_to_read', 'Click to read aloud from here')}
         className={`cursor-pointer rounded px-0.5 transition-colors motion-reduce:transition-none hover:bg-amber-100/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 ${isActive ? 'bg-amber-200/90 ring-2 ring-amber-500 text-slate-950' : ''}`}
       >
-        {bt(str)}
+        {markedPoint(str, term)}
       </span>
     );
   };
 
   return (
     <div
+      ref={sectionCardRef}
       className="ac-section relative"
       style={{
         borderLeft: `6px solid ${marker.hex}`,
@@ -757,6 +789,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
           {isEditing ? (
             <input
               type="text"
+              data-ac-section-label="true"
               value={label}
               onChange={updateLabel}
               className="ac-section-label w-full bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border-b border-dashed border-slate-300 focus:border-slate-600 py-0.5"
@@ -816,8 +849,19 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                     <span style={{ color: marker.hex, fontWeight: 'bold', marginTop: 4 }}>•</span>
                     <input
                       type="text"
+                      data-ac-student-answer={idx}
                       value={studentAnswers[idx] || ''}
                       onChange={(e) => onStudentAnswerChange(idx, e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+                        const scope = sectionCardRef.current?.closest('.ac-paper') || sectionCardRef.current;
+                        const allAnswers = scope ? Array.from(scope.querySelectorAll('input[data-ac-student-answer]:not([disabled])')) : [];
+                        const cur = allAnswers.indexOf(e.currentTarget);
+                        if (cur >= 0 && cur < allAnswers.length - 1) {
+                          e.preventDefault();
+                          allAnswers[cur + 1]?.focus();
+                        }
+                      }}
                       placeholder={t("placeholders.type_answer_here")}
                       className="flex-1 min-w-0 text-slate-800 bg-white/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border-b-2 border-dotted py-0.5 px-1"
                       style={{
@@ -832,8 +876,27 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                         t={t}
                         label={_alloW2T("anchor_chart.ui.dictate_answer", "Dictate answer {v1}", { v1: idx + 1 })}
                         onTranscript={(spoken) => {
-                          const prev = String(studentAnswers[idx] || '').trimEnd();
-                          onStudentAnswerChange(idx, (prev ? prev + ' ' : '') + spoken);
+                          const clean = String(spoken || '').trim();
+                          if (!clean) return;
+                          const prev = String(studentAnswers[idx] || '');
+                          const el = sectionCardRef.current?.querySelector(`input[data-ac-student-answer="${idx}"]`);
+                          const pos = (el && Number.isInteger(el.selectionEnd)) ? Math.max(0, Math.min(prev.length, el.selectionEnd)) : prev.length;
+                          const before = prev.slice(0, pos);
+                          const after = prev.slice(pos);
+                          const lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
+                          const trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : '';
+                          const nextVal = before + lead + clean + trail + after;
+                          onStudentAnswerChange(idx, nextVal);
+                          if (el && el.isConnected && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+                            const caretPos = before.length + lead.length + clean.length;
+                            window.requestAnimationFrame(() => {
+                              if (!el.isConnected) return;
+                              try {
+                                el.focus();
+                                if (typeof el.setSelectionRange === 'function') el.setSelectionRange(caretPos, caretPos);
+                              } catch (_) {}
+                            });
+                          }
                         }}
                         className="shrink-0 mt-0.5"
                       />
@@ -862,6 +925,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                     <>
                       <input
                         type="text"
+                        data-ac-bullet-input={idx}
                         value={b}
                         onChange={(e) => updateBullet(idx, e.target.value)}
                         className="flex-1 min-w-0 text-slate-800 bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 focus:ring-2 focus:ring-amber-600 focus:ring-offset-1 border-b border-dotted border-slate-200 focus:border-slate-400 py-0.5"
@@ -881,10 +945,10 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                         ? bulletEntriesByIdx[idx].map((entry, eIdx) => (
                             <React.Fragment key={entry.segmentId || eIdx}>
                               {eIdx > 0 ? ' ' : null}
-                              {renderClickableText(entry.text, entry)}
+                              {renderClickableText(entry.text, entry, section.keyTerms?.[idx])}
                             </React.Fragment>
                           ))
-                        : bt(b)}
+                        : markedPoint(b, section.keyTerms?.[idx])}
                     </span>
                   )}
                 </li>
@@ -895,6 +959,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
           {isEditing ? (
             <button
               type="button"
+              data-ac-add-bullet="true"
               onClick={addBullet}
               className="mt-2 min-h-6 ac-marker-btn text-xs font-bold px-2 py-0.5 rounded-full border"
               style={{ color: marker.ink, borderColor: marker.hex, background: 'white' }}
@@ -1507,7 +1572,7 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
   // Each section's `iconPrompt` is biased toward the hand-drawn marker look.
   const triedRef = React.useRef({});
   React.useEffect(() => {
-    if (!callImagen || !generatedContent) return;
+    if (!callImagen || !generatedContent || generatedContent.config?.retainChartArtwork) return;
     sections.forEach((s, idx) => {
       if (!s) return;
       const key = `${generatedContent.id}::${s.id || idx}`;
@@ -1586,11 +1651,31 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
   };
   const handleTitleChange = (e) => handleNoteUpdate('title', e.target.value);
   const handleAddSection = () => {
+    const nextIdx = sections.length;
     const next = sections.concat([{ id: _ac_genId('sec'), label: _alloW2T("anchor_chart.ui.new_section", "NEW SECTION"), bullets: [''], iconPrompt: '', iconUrl: '' }]);
     handleNoteUpdate('sections', next);
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(() => {
+        const labels = paperRef.current?.querySelectorAll('[data-ac-section-label="true"]');
+        (labels?.[nextIdx] || labels?.[labels.length - 1])?.focus();
+      });
+    }
   };
   const handleRemoveSection = (idx) => {
+    const remaining = sections.length - 1;
     handleNoteUpdate('sections', sections.filter((_, i) => i !== idx));
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(() => {
+        const root = paperRef.current;
+        if (!root) return;
+        if (remaining > 0) {
+          const labels = root.querySelectorAll('[data-ac-section-label="true"]');
+          labels[Math.min(idx, labels.length - 1)]?.focus();
+        } else {
+          root.querySelector('[data-help-key="anchor_chart_add_section"]')?.focus();
+        }
+      });
+    }
   };
   // PNG export: lazy-loads html2canvas, waits for fonts to be ready (so the
   // Patrick Hand / Permanent Marker display fonts render correctly instead of
@@ -1707,6 +1792,14 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
     const stack = typeof window !== 'undefined' ? window.__alloFocusTrapStack : null;
     if (Array.isArray(stack) && stack.length > 0 && interactiveTrapRef.current && stack[stack.length - 1] !== interactiveTrapRef.current) return;
     if (e.key === 'Escape') {
+      const openDetails = e.target?.closest?.('details[open]');
+      if (openDetails && interactiveDialogRef.current?.contains(openDetails)) {
+        e.preventDefault();
+        e.stopPropagation();
+        openDetails.open = false;
+        openDetails.querySelector('summary')?.focus();
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       setShowInteractiveDialog(false);
@@ -1939,6 +2032,24 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
             outline: 3px solid Highlight;
           }
         }
+        :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .ac-root .ac-toolbar .text-amber-800:not(button),
+        :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .ac-root > .text-amber-800 {
+          color: #fde68a !important;
+        }
+        :is(.theme-dark, html.dark, [data-reading-theme="dark"]) .ac-root .ac-toolbar button.bg-white {
+          background-color: #1e293b !important;
+          border-color: #64748b !important;
+          color: #fde68a !important;
+        }
+        :is(.theme-contrast, [data-reading-theme="highContrast"]) .ac-root .ac-toolbar .text-amber-800:not(button),
+        :is(.theme-contrast, [data-reading-theme="highContrast"]) .ac-root > .text-amber-800 {
+          color: #ffff00 !important;
+        }
+        :is(.theme-contrast, [data-reading-theme="highContrast"]) .ac-root .ac-toolbar button.bg-white {
+          background-color: #000000 !important;
+          border: 2px solid #ffff00 !important;
+          color: #ffff00 !important;
+        }
         @media print {
           .ac-no-print { display: none !important; }
           .ac-section { box-shadow: none !important; }
@@ -2110,6 +2221,7 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
           >🖨️ {tx('common.print', 'Print')}</button>
         </div>
       </div>
+      {isTeacherMode && !isEditing && !showInteractiveDialog && !studySelfTest && props.adjustmentPanel}
       <div ref={paperRef} className="ac-paper p-6 sm:p-8" data-help-key="anchor_chart_paper">
 
         <div className="text-center mb-4">
@@ -2417,7 +2529,7 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
             <div className="text-xs text-slate-600 italic mt-1">
               {tx('anchor_chart.response_rubric_tip', 'List the ideas students should explain. AI feedback is a suggestion for review.')}
             </div>
-            <details data-anchor-student-preview className="mt-3 rounded-lg border border-slate-300 bg-slate-50 p-3"><summary className="cursor-pointer text-sm font-bold text-slate-900">{tx('anchor_chart.student_preview', 'Student preview')}</summary><p className="mt-2 text-xs text-slate-700">{tx('anchor_chart.preview_note', 'Preview only. Your reference answers stay hidden and no student work is changed.')}</p>{sections.map((section,index)=><div key={section.id||index} className="mt-2 rounded border border-slate-300 bg-white p-2"><p className="font-semibold text-slate-900">{section.label}</p><p className="mt-1 rounded border border-dashed border-slate-400 p-2 text-sm text-slate-600">{tx('anchor_chart.preview_answer', 'Blank answer field for the student')}</p></div>)}</details>
+            <details data-anchor-student-preview className="mt-3 rounded-lg border border-slate-300 bg-slate-50 p-3"><summary className="min-h-11 inline-flex items-center cursor-pointer text-sm font-bold text-slate-900">{tx('anchor_chart.student_preview', 'Student preview')}</summary><p className="mt-2 text-xs text-slate-700">{tx('anchor_chart.preview_note', 'Preview only. Your reference answers stay hidden and no student work is changed.')}</p>{sections.map((section,index)=><div key={section.id||index} className="mt-2 rounded border border-slate-300 bg-white p-2"><p className="font-semibold text-slate-900">{section.label}</p><p className="mt-1 rounded border border-dashed border-slate-400 p-2 text-sm text-slate-600">{tx('anchor_chart.preview_answer', 'Blank answer field for the student')}</p></div>)}</details>
             {(() => {
               const textDoorway = typeof window !== 'undefined' && typeof window.__alloAiSetupDoorway === 'function' ? window.__alloAiSetupDoorway('text', t) : null;
               const aiDisabled = !currentChart.current.rubricAllowed || !!textDoorway?.disabled;

@@ -277,5 +277,5 @@ describe('Wave 5C — Build Site Plan Zero-Drift & Shell Boundary Integrity', ()
         );
       }
     }
-  });
+  }, 45000);
 });

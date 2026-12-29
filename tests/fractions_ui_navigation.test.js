@@ -277,6 +277,33 @@ describe('Fraction Lab checked progress', () => {
     expect(state().wpHistory || {}).toEqual({});
   });
 
+  it('keeps a retry visible when strips appear above the focused comparison choice', async () => {
+    await mount({ navMode: 'practice', tab: 'compare', comparisonLesson: { open: true } });
+    const answer = choice('b');
+    answer.scrollIntoView = vi.fn();
+    answer.focus();
+    await click(answer);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(find('[data-frv-benchmark]')).toBeTruthy();
+    expect(document.activeElement).toBe(answer);
+    expect(answer.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
+    expect(answer.disabled).toBe(false);
+  });
+
+  it('does not pull the learner back to a choice after they leave it', async () => {
+    await mount({ navMode: 'practice', tab: 'compare', comparisonLesson: { open: true } });
+    const answer = choice('b');
+    answer.scrollIntoView = vi.fn();
+    answer.focus();
+    await React.act(() => {
+      answer.click();
+      button('leave-pairs').focus();
+    });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(answer.scrollIntoView).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(button('leave-pairs'));
+  });
+
   it('offers another pair at the same level and distinguishes first, hinted, revised and worked responses', async () => {
     const state = await mount({ navMode: 'practice', tab: 'compare' }, { isTeacherMode: true });
     await click(button('practice-pairs'));

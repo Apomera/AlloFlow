@@ -82,10 +82,11 @@ input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:var(--te
     select { background:#0f172a; color:#f1f5f9; border-color:#475569 }
     :focus-visible { outline-color:#38bdf8 }
 }
-@media(forced-colors:active) {
-    header, .card, .pane, .story, .note, .frame { background:Canvas !important; color:CanvasText !important; border:1px solid CanvasText !important; box-shadow:none !important }
-    button, .action { background:ButtonFace !important; color:ButtonText !important; border:2px solid ButtonText !important }
+@media (forced-colors: active) {
+    header,.card,.pane,.story,.note,.frame { background:Canvas !important; color:CanvasText !important; border:1px solid CanvasText !important; box-shadow:none !important }
+    button,.action,.secondary,select { background:ButtonFace !important; color:ButtonText !important; border:2px solid ButtonText !important }
     :focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important }
+    [aria-current],[aria-pressed="true"],[aria-selected="true"] { forced-color-adjust:none; background:Highlight !important; color:HighlightText !important; border:2px solid Highlight !important }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

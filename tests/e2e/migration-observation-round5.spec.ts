@@ -27,6 +27,8 @@ async function mount(page: Page, seed: Record<string, unknown> = {}) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await harness.mount(page, { migration: { tab: 'flight3d', flightCamera: 'study', flightPaused: true, ...seed } },
     'document.querySelector(".migration-flight-stage")?.getAttribute("data-flight-ready")==="true"');
+  // The notebook and the challenges sit in one closed fold under the scene.
+  await page.locator('[data-flight-lab]').evaluateAll(folds => folds.forEach(fold => { (fold as HTMLDetailsElement).open = true; }));
   expect(await harness.glScene(page)).toMatchObject({ hasScene: true });
   await page.evaluate(() => {
     const record = (window as any).__glCanvas()?.rec;

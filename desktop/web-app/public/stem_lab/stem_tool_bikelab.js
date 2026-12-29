@@ -35,6 +35,37 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
     document.head.appendChild(st);
   })();
 
+  // ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-bikelab-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-bikelab-forced-colors-css';
+    var scopes = ['[data-stem-tool-shell="bikeLab"]', '.bikelab-root'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.bikelab-canvas-shell,.bikelab-control-card)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
   // Detect prefers-reduced-motion at module load — used to gate canvas-level
   // cosmetic motion (rotating pedal crank, particle emitters) for vestibular-
   // sensitive users. The simulation itself still runs; only purely decorative
@@ -2648,6 +2679,34 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
     );
   }
 
+  function BikeLabSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#1e293b', color: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#fffbeb', color: '#92400e', border: '1px solid #d97706', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-bikelab-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 12px', marginTop: 8, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-bikelab-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
   window.StemLab.registerTool('bikeLab', {
     name: 'BikeLab: Physics & Repair',
     label: 'BikeLab: Physics & Repair',
@@ -3358,7 +3417,71 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
         }, 40);
         return function() { clearTimeout(timer); };
       }, [view]);
-      var bikeRoot = function(el) { return h('div', { className: 'bikelab-root h-full', 'data-bikelab-root': view }, el); };
+      var exportBikeLabSheetHtml = function() {
+        var esc = function(s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        };
+        var badgesObj = (d.badges && typeof d.badges === 'object') ? d.badges : {};
+        var exploredCount = Object.keys(badgesObj).filter(function(k) { return !!badgesObj[k]; }).length;
+        var frontTeeth = (typeof d.frontTeeth === 'number' && isFinite(d.frontTeeth)) ? d.frontTeeth : 42;
+        var rearTeeth = (typeof d.rearTeeth === 'number' && isFinite(d.rearTeeth) && d.rearTeeth > 0) ? d.rearTeeth : 16;
+        var gearRatio = (frontTeeth / rearTeeth).toFixed(2);
+        var metaRows = [
+          ['Active Module', String(view || 'menu')],
+          ['Modules Explored', String(exploredCount) + ' / 11'],
+          ['Sample Drivetrain Ratio', String(frontTeeth) + 'T front / ' + String(rearTeeth) + 'T rear = ' + gearRatio + 'x'],
+          ['Safety Quiz Best', d.safetyBest != null ? String(d.safetyBest) : 'Not recorded yet'],
+          ['Repairs Completed', d.repairsDone != null ? String(d.repairsDone) : '0']
+        ].map(function(r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>BikeLab Physics &amp; Repair Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#92400e;margin:0 0 6px;}h2{color:#b45309;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fffbeb;}.box{border:1.5px solid #d97706;border-radius:8px;padding:12px;background:#fffbeb;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+          '<h1>AlloFlow BikeLab: Physics &amp; Repair Lab Sheet</h1>' +
+          '<p>Zero-PII printable offline physics and mechanics lab sheet \u00B7 Gear ratios, stopping distance, energy transfer, and bicycle maintenance.</p>' +
+          '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Key Mechanics &amp; Safety Equations</h2><table><thead><tr><th>Concept</th><th>Relationship</th></tr></thead><tbody>' +
+          '<tr><td><strong>Gear Ratio</strong></td><td>Chainring Teeth \u00F7 Rear Cog Teeth (higher ratio = more distance per crank turn, more pedal force needed)</td></tr>' +
+          '<tr><td><strong>Stopping Distance</strong></td><td>Total Distance = Reaction Distance (v \u00D7 t_r) + Braking Distance (v\u00B2 \u00F7 2\u03BCg)</td></tr>' +
+          '<tr><td><strong>Kinetic Energy</strong></td><td>KE = \u00BDmv\u00B2 (doubling speed quadruples braking energy)</td></tr>' +
+          '</tbody></table>' +
+          '<div class="box"><strong>Student Mechanics &amp; Safety Reflection</strong>' +
+          '<p>1. When climbing a steep hill in BikeLab, how should you adjust front and rear gears and why?<br>________________________________________________________________________</p>' +
+          '<p>2. Explain how wet pavement changes the friction coefficient (\u03BC) and your safe following distance:<br>________________________________________________________________________</p></div>' +
+          '</main></body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-bikelab-lab-sheet.html';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+          var srMsg = t('stem.bikelab.sr_sheet_exported', 'Exported printable zero-PII BikeLab Lab Sheet (.html).');
+          if (typeof ctx.announceToSR === 'function') ctx.announceToSR(srMsg);
+          if (typeof addToast === 'function') addToast(t('stem.bikelab.toast_sheet_exported', 'BikeLab Lab Sheet (.html) downloaded'), 'success');
+        } catch (_) {}
+      };
+      var bikeRoot = function(el) {
+        return h('div', { className: 'bikelab-root h-full', 'data-bikelab-root': view },
+          el,
+          h(BikeLabSheetExportBar, {
+            React: React,
+            isDark: isDark,
+            isContrast: isContrast,
+            onExport: exportBikeLabSheetHtml,
+            ariaLabel: t('stem.bikelab.export_lab_sheet_aria', 'Export printable zero-PII BikeLab Lab Sheet HTML'),
+            label: '\uD83D\uDDA8\uFE0F ' + t('stem.bikelab.export_lab_sheet', 'Lab Sheet (.html)')
+          })
+        );
+      };
       // ── Stable view identities ──
       // Components defined inside render() get a new function identity every
       // host re-render, so React unmounts/remounts the open view on ANY

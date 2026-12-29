@@ -291,20 +291,25 @@
     });
     var pages = [];
     for (var i = 0; i < list.length; i += 4) pages.push(list.slice(i, i + 4));
+    var cvdOn = options.cvdPalette === true;
     var css = [
       '@page { size: ' + pageRule + '; margin: 12mm; }',
       '* { box-sizing: border-box; }',
       'html, body { margin: 0; padding: 0; background: #ffffff; color: #000000; font-family: ' + fontCss + '; }',
       'body { padding: 12mm; }',
+      cvdOn ? ':root { --cvd-blue: #0072B2; --cvd-vermillion: #D55E00; --cvd-green: #009E73; --cvd-orange: #E69F00; --cvd-sky: #56B4E9; --cvd-purple: #CC79A7; }' : '',
       '.ww-noprint { margin: 0 0 8mm; padding: 3mm 4mm; border: 1px solid #808080; color: #000000; background: #ffffff; font-size: 11pt; }',
       '.ww-page { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 8mm; min-height: 240mm; page-break-after: always; break-after: page; }',
       '.ww-page:last-of-type { page-break-after: auto; break-after: auto; }',
-      '.ww-card { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6mm; border: 2px solid #000000; background: #ffffff; color: #000000; break-inside: avoid; text-align: center; }',
-      '.ww-pic { width: 58mm; height: 58mm; max-width: 100%; object-fit: contain; background: #ffffff; border: 1px solid #808080; }',
+      '.ww-card { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6mm; border: 2px solid ' + (cvdOn ? 'var(--cvd-blue, #0072B2)' : '#000000') + '; background: #ffffff; color: #000000; break-inside: avoid; text-align: center; }',
+      '.ww-pic { width: 58mm; height: 58mm; max-width: 100%; object-fit: contain; background: #ffffff; border: 1px solid ' + (cvdOn ? 'var(--cvd-green, #009E73)' : '#808080') + '; }',
       '.ww-word { margin: 4mm 0 2mm; font-size: 32pt; font-weight: 700; line-height: 1.15; letter-spacing: 0.02em; color: #000000; word-break: break-word; }',
       '.ww-credit { margin: 0; font-size: 8.5pt; line-height: 1.3; color: #000000; }',
-      '@media print { body { padding: 0; } .ww-noprint { display: none; } }',
-    ].join('\n');
+      ':focus-visible { outline: 3px solid #000000; outline-offset: 2px; }',
+      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }',
+      '@media (forced-colors: active) { html, body, .ww-noprint, .ww-card, .ww-pic { background: Canvas; color: CanvasText; border-color: CanvasText; } }',
+      '@media print { body { padding: 0; } .ww-noprint { display: none; } .ww-card { border-color: #000000; } .ww-pic { border-color: #808080; } }',
+    ].filter(Boolean).join('\n');
     var pagesHtml = pages.length
       ? pages.map(function (group, idx) {
           var cardsHtml = group.map(function (entry) {
@@ -320,7 +325,7 @@
       : '<section class="ww-page" data-page="1"><article class="ww-card"><div class="ww-word">No saved pictures</div></article></section>';
     return [
       '<!doctype html>',
-      '<html lang="en" data-wall-font="' + escHtml(fontId) + '" data-page-size="' + escHtml(pageSize) + '">',
+      '<html lang="en" data-wall-font="' + escHtml(fontId) + '" data-page-size="' + escHtml(pageSize) + '"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>',
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
@@ -365,10 +370,100 @@
   var show = function (id, on) { var node = $(id); if (node) node.hidden = !on; };
   var empty = function (node) { while (node && node.firstChild) node.removeChild(node.firstChild); };
   var count = function (n, one, many) { return n + ' ' + (n === 1 ? one : many); };
-  var say = function (words) { setText('said', ''); setText('said', words); };
+  function ensureSrStatus() {
+    var node = $('said');
+    if (!node && doc && doc.body) {
+      node = doc.createElement('p');
+      node.id = 'said';
+      node.className = 'sr-only';
+      doc.body.appendChild(node);
+    }
+    if (node) {
+      if (!node.classList.contains('sr-only')) node.classList.add('sr-only');
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+  var say = function (words) {
+    var node = ensureSrStatus();
+    if (!node) return;
+    node.textContent = '';
+    node.textContent = words == null ? '' : String(words);
+  };
+  function prefersReducedMotion() {
+    try {
+      return !!(root && typeof root.matchMedia === 'function'
+        && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+  }
+  var PIC_CATEGORY_CUES = {
+    globalsymbols: { cue: 'symbol', label: '[Symbol]' },
+    openverse: { cue: 'photo', label: '[Photo]' },
+    commons: { cue: 'commons', label: '[Commons]' },
+    diagram: { cue: 'diagram', label: '[Diagram]' },
+    teacher: { cue: 'teacher', label: '[My File]' },
+    open: { cue: 'open-license', label: '[Open License]' },
+  };
+  function makeCategoryCue(kind) {
+    var meta = PIC_CATEGORY_CUES[kind] || { cue: 'picture', label: '[Picture]' };
+    var tag = el('span', 'pic-category-cue', meta.label);
+    tag.setAttribute('data-cvd-cue', meta.cue);
+    tag.setAttribute('data-pic-category-cue', meta.cue);
+    return tag;
+  }
+  function applyCvdPalette(on) {
+    var active = !!on;
+    if (doc && doc.documentElement) {
+      if (active) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else doc.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('pictures-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+  function toggleCvdPalette() {
+    state.cvdPalette = !state.cvdPalette;
+    applyCvdPalette(state.cvdPalette);
+    say(state.cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+  function mountCvdPaletteToggle() {
+    if ($('pictures-cvd-toggle') || !doc) return $('pictures-cvd-toggle');
+    var host = $('word-wall-controls') || ($('device') && $('device').querySelector('.source-go')) || doc.querySelector('main .wrap');
+    if (!host) return null;
+    var btn = el('button', 'btn btn-small', state && state.cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette');
+    btn.type = 'button';
+    btn.id = 'pictures-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', state && state.cvdPalette ? 'true' : 'false');
+    btn.addEventListener('click', toggleCvdPalette);
+    host.appendChild(btn);
+    applyCvdPalette(!!(state && state.cvdPalette));
+    return btn;
+  }
   var nameOf = function (service) { return SERVICES.filter(function (one) { return one.id === service; })[0].name; };
 
-  var state = { word: '', searched: '', online: false, run: 0, busy: false, offlineRun: 0, queue: [], hadQueue: false, savedCount: 0, customWords: Object.create(null) };
+  var state = { word: '', searched: '', online: false, run: 0, busy: false, offlineRun: 0, queue: [], hadQueue: false, savedCount: 0, customWords: Object.create(null), cvdPalette: false };
   var offlineTimer = 0;
 
   function makeHomographBadge() {
@@ -555,7 +650,8 @@
     syncWordHomographWarn();
     var title = $('saved-title');
     title.focus();
-    if (typeof title.scrollIntoView === 'function') title.scrollIntoView({ block: 'center' });
+    scrollIntoViewRespectingMotion(title, { behavior: 'smooth', block: 'center' });
+    say(line);
     drawMine();
   }
   function problemText(error, fallback) {
@@ -668,7 +764,9 @@
     if (!warnBadge && picture.service === 'globalsymbols' && activeWord && String(picture.title || '').trim().toLowerCase() !== String(activeWord).trim().toLowerCase()) {
       warnBadge = makePhraseBadge();
     }
-    return add(item, image, el('p', 'pic-title', picture.title || 'No title'), el('p', 'pic-by', by), el('p', 'pic-license', picture.license), warnBadge, button);
+    var catMeta = PIC_CATEGORY_CUES[picture.service] || { cue: 'picture', label: '[Picture]' };
+    item.setAttribute('data-cvd-cue', catMeta.cue);
+    return add(item, image, makeCategoryCue(picture.service), el('p', 'pic-title', picture.title || 'No title'), el('p', 'pic-by', by), el('p', 'pic-license', picture.license), warnBadge, button);
   }
   function searchOne(service, word, run) {
     var said = 'said-' + service, list = $('pics-' + service);
@@ -772,9 +870,14 @@
         button.setAttribute('data-word', entry.word);
         button.addEventListener('click', function () { removeOne(entry.word); });
         var wordEl = el('p', 'mine-word', entry.word);
+        var catCue = makeCategoryCue(isOwn ? 'teacher' : 'open');
+        wordEl.appendChild(doc.createTextNode(' '));
+        wordEl.appendChild(catCue);
         var warn = (!isOwn && isHomographWord(entry.word)) ? makeHomographBadge() : null;
         if (warn) { wordEl.appendChild(doc.createTextNode(' ')); wordEl.appendChild(warn); }
-        list.appendChild(add(el('li'), image, wordEl, el('p', 'mine-credit', store.creditLine(entry.picture.credit)), button));
+        var mineLi = el('li');
+        mineLi.setAttribute('data-cvd-cue', isOwn ? 'teacher' : 'open-license');
+        list.appendChild(add(mineLi, image, wordEl, el('p', 'mine-credit', store.creditLine(entry.picture.credit)), button));
       });
       syncWordHomographWarn();
       drawPicturesDiActions(entries);
@@ -988,7 +1091,8 @@
           });
         });
         var warnBadge = (!hasCustomPicture(word) && isHomographWord(word, hit)) ? makeHomographBadge() : null;
-        list.appendChild(add(li, img, el('p', 'pic-title', title), el('p', 'pic-by', 'Built-in curriculum diagram'), el('p', 'pic-license', 'AGPL-3.0'), warnBadge, useBtn));
+        li.setAttribute('data-cvd-cue', 'diagram');
+        list.appendChild(add(li, img, makeCategoryCue('diagram'), el('p', 'pic-title', title), el('p', 'pic-by', 'Built-in curriculum diagram'), el('p', 'pic-license', 'AGPL-3.0'), warnBadge, useBtn));
       });
       var doneMsg = count(hits.length, 'built-in diagram', 'built-in diagrams') + ' for "' + word + '".';
       setText('offline-said', doneMsg);
@@ -1000,10 +1104,10 @@
   // Offline Draw / Crop Studio modal (strict-CSP DOM-built, JSDOM-safe getContext('2d') guard)
   // ---------------------------------------------------------------------------------------------------
   var STUDIO_COLORS = [
-    { hex: '#111111', name: 'Black' },
-    { hex: '#1d4ed8', name: 'Blue' },
-    { hex: '#b91c1c', name: 'Red' },
-    { hex: '#15803d', name: 'Green' },
+    { hex: '#111111', cvdHex: '#000000', name: 'Black', cue: 'black' },
+    { hex: '#1d4ed8', cvdHex: '#0072B2', name: 'Blue', cue: 'blue' },
+    { hex: '#b91c1c', cvdHex: '#D55E00', name: 'Red', cue: 'vermillion' },
+    { hex: '#15803d', cvdHex: '#009E73', name: 'Green', cue: 'green' },
   ];
   var STUDIO_SIZES = [
     { px: 4, label: 'Small' },
@@ -1223,18 +1327,29 @@
     swatchRow.setAttribute('role', 'group');
     swatchRow.setAttribute('aria-label', 'Ink colors');
     var swatchBtns = STUDIO_COLORS.map(function (sw, idx) {
+      var activeHex = state.cvdPalette && sw.cvdHex ? sw.cvdHex : sw.hex;
       var b = el('button', 'btn btn-small', sw.name);
       b.type = 'button';
-      b.setAttribute('data-studio-color', sw.hex);
+      b.setAttribute('data-studio-color', activeHex);
+      b.setAttribute('data-cvd-cue', sw.cue || sw.name.toLowerCase());
       b.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
       b.addEventListener('click', function () {
-        ink = sw.hex;
+        ink = state.cvdPalette && sw.cvdHex ? sw.cvdHex : sw.hex;
         erasing = false;
         eraserBtn.setAttribute('aria-pressed', 'false');
         swatchBtns.forEach(function (other) { other.setAttribute('aria-pressed', other === b ? 'true' : 'false'); });
       });
       swatchRow.appendChild(b);
       return b;
+    });
+    swatchRow.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
+        var cur = swatchBtns.indexOf(doc.activeElement);
+        if (cur < 0) return;
+        ev.preventDefault();
+        var nextIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? swatchBtns.length - 1 : (cur + (ev.key === 'ArrowRight' ? 1 : -1) + swatchBtns.length) % swatchBtns.length;
+        if (swatchBtns[nextIdx]) swatchBtns[nextIdx].focus();
+      }
     });
 
     var sizeRow = el('div', 'studio-row');
@@ -1355,7 +1470,12 @@
 
     cropFileInput.addEventListener('change', function () {
       var file = cropFileInput.files && cropFileInput.files[0];
+      cropFileInput.value = '';
       if (!file) return;
+      if (typeof file.size === 'number' && file.size > 12 * 1024 * 1024) {
+        studioStatus.textContent = 'That image file is over 12 MB. Choose a smaller picture.';
+        return;
+      }
       studioStatus.textContent = 'Loading image.';
       var loadUrl = function (dataUrl) {
         if (typeof root.Image !== 'function') { studioStatus.textContent = 'Image preview is ready.'; return; }
@@ -1511,8 +1631,9 @@
       }
     };
     studioModal = { el: modal, onKey: onKey, cleanup: cleanupStudio, opener: $('open-studio') };
-    if (typeof modal.scrollIntoView === 'function') { try { modal.scrollIntoView({ block: 'nearest' }); } catch (_) {} }
+    scrollIntoViewRespectingMotion(modal, { behavior: 'smooth', block: 'nearest' });
     title.focus();
+    say('Opened Draw or crop studio for ' + targetWord + '.');
   }
 
   // ---------------------------------------------------------------------------------------------------
@@ -1571,7 +1692,7 @@
         }
         var fontVal = $('f-pic-font') ? $('f-pic-font').value : 'arial';
         var pageVal = $('f-pic-page-size') ? $('f-pic-page-size').value : 'letter';
-        var html = buildWordWallHtml(list, { fontFamily: fontVal, pageSize: pageVal, creditLine: store.creditLine });
+        var html = buildWordWallHtml(list, { fontFamily: fontVal, pageSize: pageVal, creditLine: store.creditLine, cvdPalette: state.cvdPalette });
         downloadWallHtml(html, 'classroom-word-wall.html');
         say('Downloaded Classroom Word Wall (classroom-word-wall.html).');
         return html;
@@ -1725,7 +1846,10 @@
     htmlBtn.parentNode.insertBefore(btn, htmlBtn.nextSibling);
   }
 
+  var started = false;
   function start() {
+    if (started) return;
+    started = true;
     if (doc && doc.documentElement && typeof doc.documentElement.setAttribute === 'function') doc.documentElement.setAttribute('data-packets-pictures-root', 'true');
     mountOfflineSection();
     mountQueueControls();
@@ -1782,6 +1906,48 @@
     if ($('open-studio')) $('open-studio').addEventListener('click', openStudio);
     if ($('download-word-wall')) $('download-word-wall').addEventListener('click', downloadWordWall);
     mountWordWallDocxButton();
+    ensureSrStatus();
+    mountCvdPaletteToggle();
+    if ($('word-wall-controls')) {
+      $('word-wall-controls').addEventListener('keydown', function (ev) {
+        var btns = $('word-wall-controls').querySelectorAll('button');
+        if (!btns.length) return;
+        var cur = Array.prototype.indexOf.call(btns, doc.activeElement);
+        if (cur < 0) return;
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
+          ev.preventDefault();
+          var targetIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? btns.length - 1 : (cur + (ev.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+          if (btns[targetIdx] && typeof btns[targetIdx].focus === 'function') btns[targetIdx].focus();
+        }
+      });
+    }
+    doc.addEventListener('keydown', function (ev) {
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      if (ev.key === 'Escape') {
+        if (studioModal) return;
+        var ask = $('remove-all-ask');
+        if (ask && !ask.hidden) {
+          ev.preventDefault();
+          show('remove-all-ask', false);
+          if ($('remove-all') && typeof $('remove-all').focus === 'function') $('remove-all').focus();
+          say('Kept all saved pictures.');
+          return;
+        }
+        var savedBox = $('saved');
+        if (savedBox && !savedBox.hidden) {
+          ev.preventDefault();
+          show('saved', false);
+          if ($('word') && typeof $('word').focus === 'function') $('word').focus();
+          say('Closed saved picture notice.');
+          return;
+        }
+        return;
+      }
+      if ((ev.key === 'c' || ev.key === 'C') && !isEditableTarget(ev.target)) {
+        ev.preventDefault();
+        toggleCvdPalette();
+      }
+    });
 
     // The switch is off unless the teacher asked this device to keep it on. Turning it on sends nothing.
     state.online = kept();

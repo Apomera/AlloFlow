@@ -1,0 +1,721 @@
+{
+  "version": "1.0.0",
+  "title": "HiSET Math Formula Reference & Timed Maine Credential Practice Checks",
+  "disclaimer": "Independent practice tools only — not official HiSET, Maine DHHS CNA Registry, Maine BMV, or FMCSA exams. Practice scores support study readiness and do not guarantee official exam results or licensure.",
+  "hisetFormulaSheet": {
+    "title": "HiSET Mathematics Formula Reference Sheet",
+    "note": "Practice reference modeled on standard high-school equivalency math formulas. Official HiSET test centers supply an official reference sheet during testing.",
+    "sections": [
+      {
+        "id": "geometry-area-volume",
+        "title": "Geometry & Area/Volume",
+        "formulas": [
+          {
+            "name": "Rectangle",
+            "formula": "A = l × w  |  P = 2l + 2w",
+            "note": "Area multiplies length by width; Perimeter adds all four sides."
+          },
+          {
+            "name": "Triangle",
+            "formula": "A = (1/2) × b × h",
+            "note": "Use the perpendicular height (h), not a slanted side."
+          },
+          {
+            "name": "Parallelogram & Trapezoid",
+            "formula": "Parallelogram: A = b × h  |  Trapezoid: A = (1/2)(b₁ + b₂)h",
+            "note": "For a trapezoid, average the two parallel bases, then multiply by height."
+          },
+          {
+            "name": "Circle (π ≈ 3.14)",
+            "formula": "A = πr²  |  C = 2πr = πd",
+            "note": "Radius (r) is half of diameter (d). Square the radius before multiplying by π."
+          },
+          {
+            "name": "Rectangular Prism (Box)",
+            "formula": "V = l × w × h  |  SA = 2lw + 2lh + 2wh",
+            "note": "Volume measures space inside (cubic units); Surface Area covers the outside (square units)."
+          },
+          {
+            "name": "Cylinder, Cone & Sphere",
+            "formula": "Cylinder: V = πr²h  |  Cone: V = (1/3)πr²h  |  Sphere: V = (4/3)πr³",
+            "note": "A cone holds exactly one-third the volume of a cylinder with the same base and height."
+          }
+        ]
+      },
+      {
+        "id": "pythagorean-coordinate",
+        "title": "Pythagorean & Coordinate Plane",
+        "formulas": [
+          {
+            "name": "Pythagorean Theorem",
+            "formula": "a² + b² = c²",
+            "note": "Right triangles only: a and b are the two legs; c is the longest side (hypotenuse) opposite the 90° angle."
+          },
+          {
+            "name": "Slope of a Line",
+            "formula": "m = (y₂ − y₁) / (x₂ − x₁)",
+            "note": "Rise over run: keep the same point order in numerator and denominator."
+          },
+          {
+            "name": "Slope-Intercept Form",
+            "formula": "y = mx + b",
+            "note": "m is the slope (rate of change) and b is the y-intercept (starting value when x = 0)."
+          },
+          {
+            "name": "Point-Slope Form",
+            "formula": "y − y₁ = m(x − x₁)",
+            "note": "Useful when you know the slope m and one coordinate point (x₁, y₁)."
+          },
+          {
+            "name": "Distance Formula",
+            "formula": "d = √((x₂ − x₁)² + (y₂ − y₁)²)",
+            "note": "Direct application of the Pythagorean Theorem on a coordinate grid."
+          },
+          {
+            "name": "Midpoint Formula",
+            "formula": "M = ((x₁ + x₂)/2, (y₁ + y₂)/2)",
+            "note": "Average the x-coordinates and average the y-coordinates to find the exact center."
+          }
+        ]
+      },
+      {
+        "id": "algebra-linear-quadratic",
+        "title": "Algebra & Linear/Quadratic",
+        "formulas": [
+          {
+            "name": "Quadratic Formula",
+            "formula": "x = (−b ± √(b² − 4ac)) / (2a)",
+            "note": "Solves ax² + bx + c = 0. Watch negative signs when substituting b."
+          },
+          {
+            "name": "Difference of Squares",
+            "formula": "a² − b² = (a + b)(a − b)",
+            "note": "Quickly factors expressions like x² − 25 into (x + 5)(x − 5)."
+          },
+          {
+            "name": "Exponent Laws",
+            "formula": "aᵐ · aⁿ = aᵐ⁺ⁿ  |  aᵐ / aⁿ = aᵐ⁻ⁿ  |  (aᵐ)ⁿ = aᵐⁿ",
+            "note": "Multiply same bases → add exponents; raise a power to a power → multiply exponents."
+          },
+          {
+            "name": "Percent Change",
+            "formula": "% Change = ((New − Original) / Original) × 100%",
+            "note": "Always divide by the ORIGINAL starting amount, not the new amount."
+          },
+          {
+            "name": "Simple Interest",
+            "formula": "I = P × r × t",
+            "note": "P = principal ($), r = annual rate as a decimal (5% = 0.05), t = time in years."
+          },
+          {
+            "name": "Distance, Rate & Time",
+            "formula": "d = r × t  |  r = d / t  |  t = d / r",
+            "note": "Match time units (for example, convert 30 minutes to 0.5 hours when rate is mph)."
+          }
+        ]
+      },
+      {
+        "id": "statistics-probability",
+        "title": "Statistics & Probability",
+        "formulas": [
+          {
+            "name": "Mean (Average)",
+            "formula": "Mean = (Sum of all values) / (Number of values)",
+            "note": "Add every data value together, then divide by how many numbers are in the set."
+          },
+          {
+            "name": "Median",
+            "formula": "Middle value of an ordered list",
+            "note": "Sort numbers smallest to largest first. For an even count, average the two middle numbers."
+          },
+          {
+            "name": "Mode & Range",
+            "formula": "Mode = most frequent value  |  Range = Max − Min",
+            "note": "Range measures spread from the highest value down to the lowest value."
+          },
+          {
+            "name": "Simple Probability",
+            "formula": "P(event) = (Favorable outcomes) / (Total possible outcomes)",
+            "note": "Probability always falls between 0 (impossible) and 1 (certain), or 0% to 100%."
+          },
+          {
+            "name": "Independent Compound Events",
+            "formula": "P(A and B) = P(A) × P(B)",
+            "note": "Multiply probabilities when one outcome does not change the next (such as flipping two coins)."
+          }
+        ]
+      },
+      {
+        "id": "measurement-conversions",
+        "title": "Measurement Conversions",
+        "formulas": [
+          {
+            "name": "Length (Customary & Metric)",
+            "formula": "1 ft = 12 in | 1 yd = 3 ft | 1 mi = 5,280 ft | 1 m = 100 cm | 1 km = 1,000 m",
+            "note": "Bigger unit to smaller unit → multiply; smaller unit to bigger unit → divide."
+          },
+          {
+            "name": "Liquid Volume / Clinical Capacity",
+            "formula": "1 cup = 8 fl oz | 1 pt = 2 cups | 1 qt = 4 cups | 1 gal = 4 qt | 1 L = 1,000 mL",
+            "note": "Clinical standard: 1 fl oz ≈ 30 mL; 1 cup (8 oz) ≈ 240 mL."
+          },
+          {
+            "name": "Weight & Mass",
+            "formula": "1 lb = 16 oz | 1 ton = 2,000 lb | 1 kg = 1,000 g ≈ 2.2 lb",
+            "note": "To convert pounds to kilograms, divide pounds by 2.2."
+          },
+          {
+            "name": "Temperature (°F ↔ °C)",
+            "formula": "°F = (9/5)°C + 32  |  °C = (5/9)(°F − 32)",
+            "note": "Water freezes at 32°F (0°C) and normal human body temperature is about 98.6°F (37°C)."
+          },
+          {
+            "name": "Time",
+            "formula": "1 min = 60 sec | 1 hr = 60 min | 1 day = 24 hr | 1 yr = 52 wk = 365 days",
+            "note": "Convert minutes to decimal hours by dividing minutes by 60 (15 min = 0.25 hr)."
+          }
+        ]
+      }
+    ]
+  },
+  "timedCredentialExams": {
+    "maineCna": {
+      "id": "cna-timed-exam",
+      "title": "Maine CNA Clinical Math & Patient Safety — Timed Practice Check",
+      "timeLimitMin": 20,
+      "passingPct": 80,
+      "disclaimer": "Practice check only — not an official Maine DHHS CNA Registry or Prometric/Credentia exam. Use with instructor supervision for clinical readiness.",
+      "items": [
+        {
+          "id": "cna-timed-01",
+          "domain": "Clinical Math & I&O",
+          "prompt": "Using the clinical conversion 1 oz = 30 mL, a resident drinks 6 oz of orange juice, 4 oz of coffee, and 8 oz of water at breakfast. What total fluid intake should you record?",
+          "choices": [
+            "540 mL",
+            "480 mL",
+            "600 mL",
+            "720 mL"
+          ],
+          "answerIndex": 0,
+          "rationale": "Total ounces = 6 + 4 + 8 = 18 oz. Multiply 18 oz × 30 mL/oz = 540 mL."
+        },
+        {
+          "id": "cna-timed-02",
+          "domain": "Clinical Math & I&O",
+          "prompt": "At lunch, a resident drinks half of an 8 oz milk carton, a 6 oz bowl of broth, and a 4 oz cup of gelatin (counted as fluid). Using 1 oz = 30 mL, what is the total intake?",
+          "choices": [
+            "360 mL",
+            "480 mL",
+            "420 mL",
+            "540 mL"
+          ],
+          "answerIndex": 2,
+          "rationale": "Half of 8 oz is 4 oz (120 mL), broth is 6 oz (180 mL), and gelatin is 4 oz (120 mL). Total = 120 + 180 + 120 = 420 mL."
+        },
+        {
+          "id": "cna-timed-03",
+          "domain": "Clinical Math & I&O",
+          "prompt": "During an 8-hour shift, a resident's measured urine output is 350 mL at 0900, 275 mL at 1300, and 425 mL at 1630. What is the shift total output?",
+          "choices": [
+            "950 mL",
+            "1,025 mL",
+            "1,150 mL",
+            "1,050 mL"
+          ],
+          "answerIndex": 3,
+          "rationale": "Add all three voided amounts: 350 + 275 + 425 = 1,050 mL."
+        },
+        {
+          "id": "cna-timed-04",
+          "domain": "Clinical Math & I&O",
+          "prompt": "A resident weighs 154 pounds. Using 2.2 lb = 1 kg, what is the resident's weight in kilograms?",
+          "choices": [
+            "65 kg",
+            "70 kg",
+            "75 kg",
+            "77 kg"
+          ],
+          "answerIndex": 1,
+          "rationale": "Divide pounds by 2.2: 154 ÷ 2.2 = 70 kg."
+        },
+        {
+          "id": "cna-timed-05",
+          "domain": "Clinical Math & I&O",
+          "prompt": "Because ice chips melt to half their starting volume, how many mL of intake should a CNA record when a resident eats 180 mL of ice chips?",
+          "choices": [
+            "60 mL",
+            "180 mL",
+            "120 mL",
+            "90 mL"
+          ],
+          "answerIndex": 3,
+          "rationale": "Ice chips are charted at half their measured volume: 180 mL ÷ 2 = 90 mL."
+        },
+        {
+          "id": "cna-timed-06",
+          "domain": "Military Time & Vitals",
+          "prompt": "How is 3:45 p.m. documented in 24-hour military clinical time?",
+          "choices": [
+            "1545",
+            "1345",
+            "0345",
+            "1745"
+          ],
+          "answerIndex": 0,
+          "rationale": "For afternoon/evening hours from 1:00 p.m. to 11:59 p.m., add 12 to the hour: 3 + 12 = 15, giving 1545."
+        },
+        {
+          "id": "cna-timed-07",
+          "domain": "Military Time & Vitals",
+          "prompt": "A night-shift repositioning check is charted at 0015. What standard 12-hour clock time is 0015?",
+          "choices": [
+            "1:15 a.m.",
+            "12:15 p.m.",
+            "12:15 a.m.",
+            "10:15 p.m."
+          ],
+          "answerIndex": 2,
+          "rationale": "0000 is midnight, so 0015 is 15 minutes past midnight (12:15 a.m.)."
+        },
+        {
+          "id": "cna-timed-08",
+          "domain": "Military Time & Vitals",
+          "prompt": "A CNA works a shift from 0700 to 1530 with a 30-minute unpaid meal break. How many paid hours did the CNA work?",
+          "choices": [
+            "7.5 hours",
+            "8.0 hours",
+            "8.5 hours",
+            "9.0 hours"
+          ],
+          "answerIndex": 1,
+          "rationale": "0700 to 1530 is 8 hours 30 minutes (8.5 hours). Subtracting the 0.5-hour unpaid meal break leaves 8.0 paid hours."
+        },
+        {
+          "id": "cna-timed-09",
+          "domain": "Military Time & Vitals",
+          "prompt": "What is the standard normal resting radial pulse range for an adult?",
+          "choices": [
+            "40 to 60 beats per minute",
+            "120 to 160 beats per minute",
+            "100 to 130 beats per minute",
+            "60 to 100 beats per minute"
+          ],
+          "answerIndex": 3,
+          "rationale": "Normal adult resting heart rate is 60–100 beats per minute; readings below 60 or above 100 should be reported to the nurse."
+        },
+        {
+          "id": "cna-timed-10",
+          "domain": "Military Time & Vitals",
+          "prompt": "What is the normal adult resting respiratory rate range?",
+          "choices": [
+            "12 to 20 breaths per minute",
+            "6 to 10 breaths per minute",
+            "24 to 34 breaths per minute",
+            "35 to 45 breaths per minute"
+          ],
+          "answerIndex": 0,
+          "rationale": "A healthy adult normally breathes 12 to 20 times per minute at rest."
+        },
+        {
+          "id": "cna-timed-11",
+          "domain": "Military Time & Vitals",
+          "prompt": "Which oral temperature reading clearly indicates a fever that the CNA should report promptly to the licensed nurse?",
+          "choices": [
+            "97.8°F (36.6°C)",
+            "101.2°F (38.4°C)",
+            "99.0°F (37.2°C)",
+            "98.4°F (36.9°C)"
+          ],
+          "answerIndex": 1,
+          "rationale": "Normal oral temperature is around 97.6°F–99.6°F; 101.2°F (38.4°C) is elevated and requires prompt reporting to the nurse."
+        },
+        {
+          "id": "cna-timed-12",
+          "domain": "Military Time & Vitals",
+          "prompt": "You measure a resident's blood pressure as 156/96 mmHg when their baseline is usually 118/76 mmHg. What is the correct CNA action?",
+          "choices": [
+            "Give the resident an extra blood pressure pill from their drawer",
+            "Change the number on the chart to match yesterday's reading",
+            "Record the exact reading accurately and report it promptly to the licensed nurse",
+            "Tell the resident they are having a stroke and leave the room"
+          ],
+          "answerIndex": 2,
+          "rationale": "CNAs never diagnose or administer medication; they document exact readings honestly and report significant changes to the nurse right away."
+        },
+        {
+          "id": "cna-timed-13",
+          "domain": "Infection Control & Safety",
+          "prompt": "A resident is on Contact Precautions for Clostridioides difficile (C. diff). Which hand-hygiene method is required after removing gloves?",
+          "choices": [
+            "Wash hands thoroughly with soap and water for at least 20 seconds",
+            "Use alcohol-based hand rub for 5 seconds only",
+            "Wipe hands with a dry paper towel",
+            "No hand hygiene is needed if gloves did not tear"
+          ],
+          "answerIndex": 0,
+          "rationale": "Alcohol sanitizer does not reliably kill C. diff spores; thorough washing with soap and water is mandatory."
+        },
+        {
+          "id": "cna-timed-14",
+          "domain": "Infection Control & Safety",
+          "prompt": "When removing (doffing) full personal protective equipment (PPE), which item is typically removed FIRST because it is most contaminated?",
+          "choices": [
+            "Mask or respirator",
+            "Uniform scrub top",
+            "Hair cover",
+            "Gloves"
+          ],
+          "answerIndex": 3,
+          "rationale": "Gloves are removed first using glove-to-glove / skin-to-skin technique to prevent spreading contamination to the face or clothing, and hand hygiene follows doffing."
+        },
+        {
+          "id": "cna-timed-15",
+          "domain": "Infection Control & Safety",
+          "prompt": "When should a CNA follow Standard Precautions?",
+          "choices": [
+            "Only when a red isolation sign is posted on the resident's door",
+            "With every resident at all times whenever contact with blood, body fluids, or non-intact skin is possible",
+            "Only during flu season between November and March",
+            "Only when working in an emergency room"
+          ],
+          "answerIndex": 1,
+          "rationale": "Standard Precautions treat all blood and body fluids as potentially infectious for every resident at all times."
+        },
+        {
+          "id": "cna-timed-16",
+          "domain": "Infection Control & Safety",
+          "prompt": "You are transferring a resident with right-sided weakness from bed to a wheelchair using a gait belt. Where should you position the wheelchair before standing?",
+          "choices": [
+            "Five feet away so the resident gets extra walking exercise",
+            "On the resident's weaker (right) side with brakes unlocked for rolling",
+            "On the resident's stronger (left) side with both wheelchair brakes locked",
+            "Facing backward at the foot of the bed"
+          ],
+          "answerIndex": 2,
+          "rationale": "Positioning the locked wheelchair on the resident's stronger (left) side allows them to lead safely with their stronger leg and arm."
+        },
+        {
+          "id": "cna-timed-17",
+          "domain": "Infection Control & Safety",
+          "prompt": "Which practice best helps prevent pressure injuries (bedsores) in a bedbound resident?",
+          "choices": [
+            "Dragging the resident straight up the mattress without a draw sheet",
+            "Keeping the head of the bed raised at 90 degrees all day and night",
+            "Massaging directly over reddened bony heels vigorously",
+            "Repositioning at least every 2 hours, using a lift/draw sheet to prevent shear, and reporting redness promptly"
+          ],
+          "answerIndex": 3,
+          "rationale": "Frequent repositioning (at least every 2 hours), lifting with a draw sheet rather than dragging, and early reporting of skin redness protect fragile skin."
+        },
+        {
+          "id": "cna-timed-18",
+          "domain": "Resident Rights & Maine Registry",
+          "prompt": "An alert resident calmly says, \"I don't want my shower right now; please come back after lunch.\" How should the CNA respond?",
+          "choices": [
+            "Respect the resident's right to refuse care, ensure comfort/safety, offer a later time, and inform the nurse",
+            "Insist that facility schedules cannot be changed and start the shower anyway",
+            "Tell the resident they will miss dinner if they do not shower immediately",
+            "Document that the shower was completed to avoid paperwork"
+          ],
+          "answerIndex": 0,
+          "rationale": "Residents have the legal right to refuse treatment or care. Respect the refusal, offer an alternative time, and report accurately to the nurse."
+        },
+        {
+          "id": "cna-timed-19",
+          "domain": "Resident Rights & Maine Registry",
+          "prompt": "While assisting a resident, you notice unexplained bruises and the resident whispers that a caregiver yelled at them and grabbed their arm. What must a Maine CNA do?",
+          "choices": [
+            "Promise to keep it a secret so nobody gets upset",
+            "Wait a week to see if more bruises appear",
+            "Report the suspected abuse immediately to the charge nurse/supervisor in accordance with Maine mandated-reporter law",
+            "Confront the other caregiver loudly in the hallway"
+          ],
+          "answerIndex": 2,
+          "rationale": "Maine CNAs are mandated reporters and must report suspected abuse, neglect, or exploitation immediately through facility leadership and Maine DHHS / Adult Protective Services channels."
+        },
+        {
+          "id": "cna-timed-20",
+          "domain": "Resident Rights & Maine Registry",
+          "prompt": "Which statement accurately describes scope of practice and listing on the Maine DHHS CNA Registry?",
+          "choices": [
+            "Once listed on the Maine CNA Registry, a CNA never needs to renew or verify paid CNA work hours.",
+            "CNAs must maintain active Maine Registry listing (renewed every 24 months with qualifying CNA work hours) and work strictly within CNA scope under licensed nursing supervision.",
+            "A CNA may adjust IV drip rates whenever a nurse is busy.",
+            "CNAs are permitted to take telephone prescription orders from doctors."
+          ],
+          "answerIndex": 1,
+          "rationale": "Active Maine DHHS CNA Registry listing requires periodic renewal with qualifying work hours, and CNAs never perform sterile/licensed nursing tasks like IV adjustments or doctor orders."
+        }
+      ]
+    },
+    "maineCdl": {
+      "id": "cdl-timed-exam",
+      "title": "Maine BMV & CDL-B Permit / Air Brakes — Timed Practice Check",
+      "timeLimitMin": 20,
+      "passingPct": 80,
+      "disclaimer": "Practice check only — not an official Maine BMV or FMCSA CDL knowledge exam. Always verify current rules in the official Maine Motorist & Commercial Driver Manuals.",
+      "items": [
+        {
+          "id": "cdl-timed-01",
+          "domain": "Maine Road Rules & Winter Safety",
+          "prompt": "Two vehicles arrive at an uncontrolled or four-way stop intersection in Maine at the exact same time. Who has the right-of-way?",
+          "choices": [
+            "The driver on the right",
+            "The driver on the left",
+            "The larger commercial truck always goes first",
+            "Whoever honks their horn first"
+          ],
+          "answerIndex": 0,
+          "rationale": "Under Maine right-of-way law, when two vehicles reach an intersection simultaneously, the driver on the left must yield to the driver on the right."
+        },
+        {
+          "id": "cdl-timed-02",
+          "domain": "Maine Road Rules & Winter Safety",
+          "prompt": "Under Maine's \"Move Over\" law, what must you do when approaching a stationary police cruiser, ambulance, fire truck, or tow truck with flashing lights?",
+          "choices": [
+            "Maintain highway speed and stay close to the shoulder",
+            "Come to a dead stop in the middle of the travel lane",
+            "Move into a non-adjacent lane if safe to do so, or slow down to a safe, prudent speed well below the limit",
+            "Flash your high beams to signal you are passing"
+          ],
+          "answerIndex": 2,
+          "rationale": "Maine's Move Over law requires drivers to vacate the adjacent lane when safe or significantly reduce speed when passing stationary emergency or public-service vehicles with flashing lights."
+        },
+        {
+          "id": "cdl-timed-03",
+          "domain": "Maine Road Rules & Winter Safety",
+          "prompt": "Why are Maine bridge decks and overpasses especially hazardous during near-freezing winter mornings?",
+          "choices": [
+            "Bridges are always steeper than hills",
+            "Bridges are exempt from speed limits",
+            "Road salt does not stick to concrete",
+            "Cold air flows both above and underneath bridges, causing them to freeze before surrounding roadways"
+          ],
+          "answerIndex": 3,
+          "rationale": "Without insulating ground beneath them, bridges and overpasses freeze first—often creating invisible black ice."
+        },
+        {
+          "id": "cdl-timed-04",
+          "domain": "Maine Road Rules & Winter Safety",
+          "prompt": "When driving a commercial vehicle behind an active Maine DOT snowplow during a storm, what is the safest practice?",
+          "choices": [
+            "Pass quickly on the right side near the wing plow",
+            "Maintain a wide following distance, stay clear of the plow's blind spots and wing blade, and only pass when visibility and lanes are clear",
+            "Follow closely inside the snow cloud so your windshield stays clear",
+            "Turn off headlights to reduce glare"
+          ],
+          "answerIndex": 1,
+          "rationale": "Snowplows operate wide wing blades and create zero-visibility snow clouds; never pass on the right or follow closely."
+        },
+        {
+          "id": "cdl-timed-05",
+          "domain": "Maine Road Rules & Winter Safety",
+          "prompt": "When entering a marked Maine highway work zone with orange signs and workers present, what rule applies?",
+          "choices": [
+            "Posted work-zone speed limits are optional for Class B buses",
+            "Hazard lights allow you to exceed the work-zone limit by 10 mph",
+            "Commercial drivers may bypass flaggers on the shoulder",
+            "Drivers must obey reduced work-zone speed limits and flagger directions, and speeding fines are significantly increased/doubled"
+          ],
+          "answerIndex": 3,
+          "rationale": "Work-zone speed limits and flagger signals are strictly enforced in Maine, with enhanced/doubled fines when workers are present."
+        },
+        {
+          "id": "cdl-timed-06",
+          "domain": "Class B Pre-Trip Inspection",
+          "prompt": "Which vehicle requires a Class B Commercial Driver's License (CDL-B)?",
+          "choices": [
+            "A single vehicle with a GVWR of 26,001 pounds or more (or towing a trailer of 10,000 pounds GVWR or less)",
+            "Any passenger sedan weighing 3,800 pounds",
+            "A tractor-trailer combination where the towed trailer weighs 28,000 pounds GVWR",
+            "A moped under 50cc"
+          ],
+          "answerIndex": 0,
+          "rationale": "Class B covers single vehicles with GVWR ≥ 26,001 lbs (such as transit buses, school buses, and heavy straight trucks) towing a trailer ≤ 10,000 lbs GVWR."
+        },
+        {
+          "id": "cdl-timed-07",
+          "domain": "Class B Pre-Trip Inspection",
+          "prompt": "During a Class B pre-trip inspection, what is the minimum legal tire tread depth for front steering-axle tires and for all other tires?",
+          "choices": [
+            "2/32 inch on front tires and 1/32 inch on rear tires",
+            "6/32 inch on all tires",
+            "4/32 inch on front steering tires and 2/32 inch on all other tires",
+            "1/32 inch on all tires if roads are dry"
+          ],
+          "answerIndex": 2,
+          "rationale": "FMCSA/CDL standards require at least 4/32 inch tread depth on every major groove of front steering tires and at least 2/32 inch on all other tires."
+        },
+        {
+          "id": "cdl-timed-08",
+          "domain": "Class B Pre-Trip Inspection",
+          "prompt": "During the engine-compartment pre-trip check, what is the maximum safe deflection (play) allowed when pressing the center of an alternator or water-pump belt?",
+          "choices": [
+            "Up to 3 inches of play",
+            "Up to 3/4 inch of play, with no cracks, frays, or loose fibers",
+            "No check is needed if the dashboard battery light is off",
+            "Up to 2 inches of play on wet days"
+          ],
+          "answerIndex": 1,
+          "rationale": "Properly tensioned engine belts should have no more than 3/4 inch of play at the midpoint and show no cracks or fraying."
+        },
+        {
+          "id": "cdl-timed-09",
+          "domain": "Class B Pre-Trip Inspection",
+          "prompt": "Which three emergency items must be verified inside the cab during a Class B pre-trip inspection?",
+          "choices": [
+            "A CB radio, snow shovel, and extra wiper blades",
+            "A printed road atlas, flashlight, and wheel chocks only",
+            "Jumper cables, two flares, and a tow chain only",
+            "A properly rated charged fire extinguisher, spare electrical fuses (if equipped with fuses), and three red reflective warning triangles"
+          ],
+          "answerIndex": 3,
+          "rationale": "Federal and Maine CDL pre-trip standards require a rated, charged, secure fire extinguisher, spare fuses (if vehicle uses fuses), and three reflective triangles."
+        },
+        {
+          "id": "cdl-timed-10",
+          "domain": "Air Brakes & PSI Thresholds",
+          "prompt": "On a properly working air-brake system, at approximately what air pressure does the air compressor governor cut OUT (stop pumping air into tanks)?",
+          "choices": [
+            "120 to 125 PSI (typically cutting back in around 100 PSI)",
+            "85 to 95 PSI",
+            "60 to 70 PSI",
+            "160 to 180 PSI"
+          ],
+          "answerIndex": 0,
+          "rationale": "The air compressor governor normally cuts in near 100 PSI and cuts out around 120–125 PSI."
+        },
+        {
+          "id": "cdl-timed-11",
+          "domain": "Air Brakes & PSI Thresholds",
+          "prompt": "During the in-cab air-brake check, the low-air pressure warning light and buzzer MUST activate before air pressure drops below what threshold?",
+          "choices": [
+            "100 PSI",
+            "60 PSI (typically around 55–60 PSI)",
+            "85 PSI",
+            "20 PSI"
+          ],
+          "answerIndex": 1,
+          "rationale": "The low-air warning signal must come on before tank pressure falls below 60 PSI (commonly verified at ~55–60 PSI)."
+        },
+        {
+          "id": "cdl-timed-12",
+          "domain": "Air Brakes & PSI Thresholds",
+          "prompt": "If you continue fanning the service brake pedal during the air-brake test, within what pressure range should the spring (parking/emergency) brake valve automatically pop out?",
+          "choices": [
+            "90 to 105 PSI",
+            "65 to 80 PSI",
+            "20 to 45 PSI",
+            "0 to 5 PSI"
+          ],
+          "answerIndex": 2,
+          "rationale": "Spring brakes automatically engage (parking brake knob pops out) when system pressure drops to approximately 20–45 PSI."
+        },
+        {
+          "id": "cdl-timed-13",
+          "domain": "Air Brakes & PSI Thresholds",
+          "prompt": "During the 1-minute applied-brake static air leakage test on a single Class B vehicle (engine off, key on, parking brake released, service brake firmly held), what is the MAXIMUM allowable pressure drop?",
+          "choices": [
+            "No more than 3 PSI in 1 minute",
+            "No more than 1 PSI in 1 minute",
+            "No more than 8 PSI in 1 minute",
+            "No more than 12 PSI in 1 minute"
+          ],
+          "answerIndex": 0,
+          "rationale": "A single vehicle may lose no more than 3 PSI in 1 minute with the service brake applied (and no more than 2 PSI/min unapplied)."
+        },
+        {
+          "id": "cdl-timed-14",
+          "domain": "Air Brakes & PSI Thresholds",
+          "prompt": "During the air-pressure build-up test on a dual air-brake system, how fast should air pressure build from 85 PSI to 100 PSI at operating RPM?",
+          "choices": [
+            "Within 10 minutes",
+            "Within 3 minutes",
+            "Within 5 minutes",
+            "Within 45 seconds"
+          ],
+          "answerIndex": 3,
+          "rationale": "Dual air-brake systems must build pressure from 85 PSI to 100 PSI within 45 seconds; slower build-up indicates compressor or leak trouble."
+        },
+        {
+          "id": "cdl-timed-15",
+          "domain": "Air Brakes & PSI Thresholds",
+          "prompt": "Why must commercial drivers drain air tanks at the end of every workday, especially during Maine winters?",
+          "choices": [
+            "To reduce the weight of the truck by 100 pounds",
+            "To remove water and compressor oil that can freeze in air lines and cause brake failure",
+            "To keep the air horn louder",
+            "Because air becomes stale after 8 hours"
+          ],
+          "answerIndex": 1,
+          "rationale": "Compressed air contains moisture and oil; if left in tanks, water can freeze in valves and brake lines during cold weather and disable the brakes."
+        },
+        {
+          "id": "cdl-timed-16",
+          "domain": "Air Brakes & PSI Thresholds",
+          "prompt": "When making an emergency stop on a slippery road in a vehicle WITHOUT antilock brakes (ABS), what is the goal of controlled or stab braking?",
+          "choices": [
+            "Lock all wheels immediately and slide straight ahead",
+            "Pull the yellow parking brake valve at 55 mph",
+            "Stop as quickly as possible while avoiding prolonged wheel lockup so you keep steering control",
+            "Shift directly into reverse gear"
+          ],
+          "answerIndex": 2,
+          "rationale": "Controlled braking applies maximum steady pressure without locking wheels; if wheels lock, releasing and reapplying restores steering control."
+        },
+        {
+          "id": "cdl-timed-17",
+          "domain": "Railroad, School Bus & Work Zones",
+          "prompt": "When driving a school bus or passenger bus approaching a railroad grade crossing, where must you stop before crossing?",
+          "choices": [
+            "Right on the first rail to see farther down the track",
+            "Only stop if the red crossing lights are flashing",
+            "100 feet back with the engine turned off",
+            "Between 15 and 50 feet before the nearest rail, open the door/window to look and listen, and cross without shifting gears"
+          ],
+          "answerIndex": 3,
+          "rationale": "Buses must stop 15–50 feet from the nearest rail, silence noise/open door and window to look and listen both ways, and never shift gears on the tracks."
+        },
+        {
+          "id": "cdl-timed-18",
+          "domain": "Railroad, School Bus & Work Zones",
+          "prompt": "Heavy traffic is backed up just past a railroad crossing. What must a Class B bus or truck driver do before driving onto the tracks?",
+          "choices": [
+            "Wait before the tracks until there is enough clear space on the far side for the entire vehicle plus safety clearance",
+            "Pull partway across the tracks so cars behind can move up",
+            "Flash hazard lights and stop midway across the rails",
+            "Honk continuously to make traffic move faster"
+          ],
+          "answerIndex": 0,
+          "rationale": "Never enter a railroad crossing unless you are certain your entire vehicle can clear the tracks without stopping."
+        },
+        {
+          "id": "cdl-timed-19",
+          "domain": "Railroad, School Bus & Work Zones",
+          "prompt": "On a two-lane undivided Maine road, a school bus stops and activates its flashing red lights and stop arm. Which drivers must stop?",
+          "choices": [
+            "Only vehicles traveling directly behind the school bus",
+            "Only passenger cars; commercial trucks may creep past at 5 mph",
+            "Drivers traveling in BOTH directions must stop and remain stopped until the red lights turn off",
+            "Only vehicles within 10 feet of the bus"
+          ],
+          "answerIndex": 2,
+          "rationale": "On any undivided roadway in Maine, traffic in both directions must come to a full stop for a school bus displaying flashing red lights."
+        },
+        {
+          "id": "cdl-timed-20",
+          "domain": "Railroad, School Bus & Work Zones",
+          "prompt": "Before pulling away from a school bus stop, why must the driver check all flat, convex, and front crossover mirrors?",
+          "choices": [
+            "To check the condition of the paint on the hood",
+            "To verify the 10-foot danger zone around the front, sides, and rear of the bus is completely clear of children",
+            "Mirrors only need to be checked on highways over 50 mph",
+            "Crossover mirrors are only used for backing into a garage"
+          ],
+          "answerIndex": 1,
+          "rationale": "The 10-foot perimeter around a school bus is the highest-risk danger zone for young riders; checking all mirrors (especially crossover mirrors) before moving prevents tragedies."
+        }
+      ]
+    }
+  }
+}

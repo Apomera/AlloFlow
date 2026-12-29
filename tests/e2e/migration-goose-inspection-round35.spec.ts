@@ -75,8 +75,8 @@ async function journey(page: Page, phone: boolean) {
   await note.evaluate((element: HTMLTextAreaElement) => { (window as any).__round35Draft = element; element.focus(); element.setSelectionRange(3, 14); });
   const strip = page.locator('[data-scene-study-actions]'), turn = strip.locator('[data-scene-study-action="half-turn"]');
   await expect(turn).toBeEnabled(); await expect(turn).toHaveText('Turn view 180°');
-  expect(await turn.getAttribute('aria-controls')).toBe('migration-flight-stage');
-  expect(await turn.getAttribute('aria-describedby')).toBe('migration-study-turn-help');
+  expect(await turn.getAttribute('aria-controls')).toMatch(/^migration-flight-stage(-|$)/);
+  expect(await turn.getAttribute('aria-describedby')).toMatch(/^migration-study-turn-help(-|$)/);
   const beforeData = await data(page), before = await scene(page), beforePortrait = await portrait(page), writesBefore = (await writes(page)).length;
   billIdentity(beforePortrait);
   await observeNextTurnFrames(page, -90); await activate(page, turn, phone);
@@ -103,7 +103,7 @@ async function journey(page: Page, phone: boolean) {
   expect(stripBounds!.width).toBeLessThanOrEqual(page.viewportSize()!.width); expect(stripBounds!.height).toBeLessThan(page.viewportSize()!.height);
   await strip.screenshot({ path: join(report, name + '-controls.png') });
   await activate(page, page.getByRole('button', { name: 'Observe Head & bill', exact: true }), phone);
-  await expect(page.getByText(phone ? 'broad bill' : 'dark side patch', { exact: false })).toBeVisible();
+  await expect(page.getByText(phone ? 'white cheek and chinstrap' : 'dark side patch', { exact: false })).toBeVisible();
   expect((await data(page)).flightStudyObservations).toEqual(beforeData.flightStudyObservations);
   writeFileSync(join(report, name + '.json'), JSON.stringify({ sourceProof, motion: phone ? 'reduced' : 'ordinary', before, opposite, returned, fittedOpposite,
     beforePortrait, oppositePortrait, outwardFrames, returnFrames, turnBounds, stageCapture, stripBounds, accessibility: await accessibility(page) }, null, 2));

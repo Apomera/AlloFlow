@@ -269,6 +269,60 @@ function createDistrictHubServer(options = {}) {
     return false;
   }
 
+  function resolveScopedClass(actor, requestedClassId) {
+    const target = String(requestedClassId || (Array.isArray(actor.classIds) ? actor.classIds[0] : '') || '').trim();
+    if (!target) {
+      return { ok: false, status: 403, error: 'Class scope required for teacher or specialist access.' };
+    }
+    const cls = store.getClassById(target);
+    const allowed = cls
+      ? canAccessClass(actor, cls)
+      : (Array.isArray(actor.classIds) && actor.classIds.includes(target));
+    if (!allowed) {
+      return { ok: false, status: 403, error: 'Not authorized for this class.' };
+    }
+    return { ok: true, classId: target };
+  }
+
+  function resolveAnalyticsScope(actor, url) {
+    if (!actor || actor.role === 'student' || actor.role === 'student_ingest') {
+      return { ok: false, status: 403, error: 'Educator role required.' };
+    }
+    const reqSchool = String(url.searchParams.get('schoolId') || '').trim();
+    const reqClass = String(url.searchParams.get('classId') || '').trim();
+    if (actor.role === 'district_admin') {
+      const scope = {};
+      if (reqSchool) scope.schoolId = reqSchool;
+      if (reqClass) scope.classId = reqClass;
+      return { ok: true, scope };
+    }
+    if (actor.role === 'principal') {
+      if (!actor.schoolId) {
+        return { ok: false, status: 403, error: 'School scope required for principal access.' };
+      }
+      if (reqSchool && reqSchool !== actor.schoolId) {
+        return { ok: false, status: 403, error: 'Not authorized for this school.' };
+      }
+      if (reqClass) {
+        const cls = store.getClassById(reqClass);
+        if (!cls || !canAccessClass(actor, cls)) {
+          return { ok: false, status: 403, error: 'Not authorized for this class.' };
+        }
+        return { ok: true, scope: { classId: reqClass } };
+      }
+      return { ok: true, scope: { schoolId: actor.schoolId } };
+    }
+    if (actor.role === 'teacher' || actor.role === 'specialist') {
+      if (reqSchool && (!actor.schoolId || reqSchool !== actor.schoolId)) {
+        return { ok: false, status: 403, error: 'Not authorized for this school.' };
+      }
+      const scoped = resolveScopedClass(actor, reqClass);
+      if (!scoped.ok) return scoped;
+      return { ok: true, scope: { classId: scoped.classId } };
+    }
+    return { ok: false, status: 403, error: 'Educator role required.' };
+  }
+
   const server = http.createServer(async (req, res) => {
     const reqOrigin = String(req.headers.origin || '');
     const corsOrigin = resolveAllowedOrigin(reqOrigin, allowedOrigins);
@@ -277,13 +331,14 @@ function createDistrictHubServer(options = {}) {
       if (reqOrigin && !corsOrigin) {
         return sendJson(res, 403, { error: 'Origin not allowed by district policy.' }, '');
       }
-      res.writeHead(204, {
-        'Access-Control-Allow-Origin': corsOrigin || '*',
+      const preflightHeaders = {
         'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
         'Access-Control-Allow-Headers': 'Authorization, Content-Type',
         'Access-Control-Max-Age': '600',
         'Vary': 'Origin',
-      });
+      };
+      if (corsOrigin) preflightHeaders['Access-Control-Allow-Origin'] = corsOrigin;
+      res.writeHead(204, preflightHeaders);
       res.end();
       return;
     }
@@ -397,6 +452,9 @@ function createDistrictHubServer(options = {}) {
         const body = await readJsonBody(req);
         const sessionObj = body.session || body;
         const code = cleanCodeParam(sessionObj.learner || sessionObj.learnerName || body.studentCode || '');
+        if (!code) {
+          return sendJson(res, 400, { error: 'Student code required.' }, corsOrigin);
+        }
         if ((actor.role === 'student' || actor.role === 'student_ingest') && (!actor.studentCode || cleanCodeParam(actor.studentCode) !== code)) {
           return sendJson(res, 403, { error: 'Students may only submit their own reading sessions.' }, corsOrigin);
         }

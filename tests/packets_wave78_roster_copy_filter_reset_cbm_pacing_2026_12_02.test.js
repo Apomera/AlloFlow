@@ -113,7 +113,7 @@ describe('Wave 78 Task 1: Batch Roster Copy Code Names Control', () => {
 });
 
 describe('Wave 78 Task 2: 1-Click Filter Reset Chips on Unit Playlists & Starter Packs', () => {
-  it('shows Clear filter beside the 34-stage Unit Playlists filter and clears via button click or Escape', () => {
+  it('restores every Unit Playlist stage via the Clear filter button or Escape', () => {
     const { w, d } = mountPage('packets-playlist.html');
     d.getElementById('next-1').click();
     const filterInp = d.getElementById('pl-stage-filter');
@@ -122,7 +122,9 @@ describe('Wave 78 Task 2: 1-Click Filter Reset Chips on Unit Playlists & Starter
     expect(filterInp && clearBtn && sel).toBeTruthy();
 
     expect(clearBtn.hidden).toBe(true);
-    expect(sel.querySelectorAll('option').length).toBe(34);
+    const allStages = [...sel.options].map(option => option.value);
+    expect(allStages).toHaveLength(43);
+    expect(new Set(allStages).size).toBe(43);
 
     // Filter down -> Clear filter chip appears and resets cleanly on click
     filterInp.value = 'civics';
@@ -133,7 +135,7 @@ describe('Wave 78 Task 2: 1-Click Filter Reset Chips on Unit Playlists & Starter
     clearBtn.click();
     expect(filterInp.value).toBe('');
     expect(clearBtn.hidden).toBe(true);
-    expect(sel.querySelectorAll('option').length).toBe(34);
+    expect([...sel.options].map(option => option.value)).toEqual(allStages);
     expect(d.activeElement).toBe(filterInp);
 
     // Escape key inside filter input also clears cleanly
@@ -143,7 +145,7 @@ describe('Wave 78 Task 2: 1-Click Filter Reset Chips on Unit Playlists & Starter
     filterInp.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(filterInp.value).toBe('');
     expect(clearBtn.hidden).toBe(true);
-    expect(sel.querySelectorAll('option').length).toBe(34);
+    expect([...sel.options].map(option => option.value)).toEqual(allStages);
   });
 
   it('provides 1-click Reset filters in Starter Packs quick-goals, empty-state Reset all filters, and Escape-to-clear search', () => {

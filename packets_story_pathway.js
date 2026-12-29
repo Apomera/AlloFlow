@@ -15,7 +15,7 @@
     8: ['Complex Patterns & Soft C/G', 'cloud, coin, light, bridge, knot, city, hawk, cautious'],
     9: ['Two-Syllable Words', 'rabbit, tiger, candle, cabin, sunrise, garden, magnet, shelter, maple'],
     10: ['Multisyllabic Words & Affixes', 'replay, disagree, careless, invention, unhelpful, important, transport, conserve, reusable, sidewalks'],
-    11: ['PowerUp Bridge I', [
+    11: ['Reading Bridge I', [
       'reconstruct | build again from pieces | Mina used the torn pieces to ___ the map.',
       'disrupt | interrupt the usual order of things | A storm could ___ the ferry schedule.',
       'collects | gathers things together | At the gate, a deckhand ___ the tickets.',
@@ -23,7 +23,7 @@
       'insulation | material that slows the transfer of heat | The ___ inside the cabin walls helped keep the heat in.',
       'conserve | use something carefully so it lasts | Mina turned off the flashlight to ___ its battery.'
     ]],
-    12: ['PowerUp Bridge II', [
+    12: ['Reading Bridge II', [
       'extract | take something out | Mina used tweezers to ___ a splinter from the rope.',
       'export | send goods to another country for sale | The island farms ___ fruit to markets overseas.',
       'shows | makes something visible or clear | The dotted line ___ the route across the bay.',
@@ -31,7 +31,7 @@
       'evidence | details that support a claim | Fresh wet footprints were ___ that someone had crossed the deck.',
       'feasible | possible with the time and tools available | With an hour to spare, a ten-minute walk was ___.'
     ]],
-    13: ['PowerUp Builder I', [
+    13: ['Reading Builder I', [
       'chronological | arranged in the order events happened | Mina sorted the log entries by time to put them in ___ order.',
       'biodegradable | able to break down naturally with the help of living things | Tiny organisms break down ___ scraps like apple peels.',
       'because | a word that introduces a reason | We took the ferry ___ the bridge was closed.',
@@ -39,7 +39,7 @@
       'inference | a conclusion drawn from clues | From the dripping umbrellas, Mina made an ___ that it had rained.',
       'resilient | able to recover after trouble | The ___ harbor town rebuilt quickly after the storm.'
     ]],
-    14: ['PowerUp Builder II', [
+    14: ['Reading Builder II', [
       'clarification | an explanation that makes something clearer | Two docks had the same name, so Mina asked for ___.',
       'significant | important enough to make a difference | The broken gate caused a ___ delay of three hours.',
       'nevertheless | in spite of what was just mentioned | The bag was heavy. Mina carried it the whole way ___.',
@@ -47,14 +47,14 @@
       'objective | based on facts without personal opinions | For an ___ report, Mina recorded the times without judging the crew.',
       'interpret | explain what something means | Use the map key to ___ the symbols along the coast.'
     ]],
-    15: ['PowerUp Stretch I', [
+    15: ['Reading Stretch I', [
       'unprecedented | never seen or recorded before | With no higher tide in the records, the water level was ___.',
       'corroborate | support a claim with more evidence | The ticket times ___ the claim that Mina boarded at noon.',
       'consequently | as a result | The crossing took longer than planned. We ___ missed our bus.',
       'concise | brief while still including the main point | Mina cut the extra words to make her radio message ___.',
       'empirical | based on observation or measurement | The crew gathered ___ data by measuring the water depth each hour.'
     ]],
-    16: ['PowerUp Stretch II', [
+    16: ['Reading Stretch II', [
       'synthesis | a new understanding formed by combining ideas | The report was a ___ of tide records and interviews with sailors.',
       'implication | a possible effect or meaning that follows from something | One ___ of a later ferry is a shorter visit to the island.',
       'principle | a basic rule that guides decisions | The crew followed one clear ___ when deciding who boarded first.',
@@ -150,7 +150,8 @@
     var subject = isMath ? 'math' : (step <= 10 ? 'phonics' : 'vocab');
     var skill = isMath && (step === 7 || step === 8) ? 'equivalent-fractions' : '';
     var matchesTitle = old && lesson && old[1] === number &&
-      (old[2] === lesson[0] || old[2] === (isMath ? 'Math Story Trail' : 'Reading Trail'));
+      (old[2] === lesson[0] || old[2] === (isMath ? 'Math Story Trail' : 'Reading Trail') ||
+        (!isMath && old[2].replace(/^PowerUp /, 'Reading ') === lesson[0]));
     // An ordinary teacher trail may also have a title beginning with "Step".
     // Only repair the exact old Pathway signatures, or an explicit new link.
     if (!source.pathway && (!matchesTitle || source.subject !== subject)) return null;

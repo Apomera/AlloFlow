@@ -200,16 +200,18 @@ describe('Migration Lab flight-energy model', () => {
     }
   });
 
-  it('shows one best angle on the wing card and in the explainer', () => {
-    for (const wing of ['soaring', 'flapping', 'hovering', 'speed']) {
-      const el = document.createElement('div');
-      el.innerHTML = render('aero', true, { selectedWing: wing });
-      const txt = el.textContent;
-      const cardAngles = (txt.match(/Best AoA: ([\d.]+)/g) || []).map((m) => m.replace(/[^\d.]/g, ''));
-      const explainer = (txt.match(/Best L\/D at: ([\d.]+)/) || [])[1];
-      expect(cardAngles.length, wing).toBe(4);
-      expect(explainer, wing + ' explainer states an angle').toBeTruthy();
-      expect(cardAngles, wing + ' explainer angle matches a card').toContain(explainer);
+  it('prints the best tilt the model finds, never a stored one', () => {
+    // The tab used to answer "what is the best angle?" twice, from two sources.
+    // It now answers once, in the table under "The numbers", straight from bestLD.
+    const el = document.createElement('div');
+    el.innerHTML = render('aero', true);
+    const rows = Array.from(el.querySelectorAll('[data-wing-best]'));
+    expect(rows.map((row) => row.getAttribute('data-wing-best')).sort()).toEqual(['flapping', 'soaring', 'speed']);
+    for (const row of rows) {
+      const wing = tool._testing.wingTypes.find((w) => w.id === row.getAttribute('data-wing-best'));
+      const best = tool._testing.bestLD(wing);
+      const cells = Array.from(row.querySelectorAll('td'), (cell) => cell.textContent);
+      expect(cells).toEqual([String(wing.ar), best.angle.toFixed(1) + '\u00B0', best.ld.toFixed(1)]);
     }
   });
 
@@ -219,7 +221,7 @@ describe('Migration Lab flight-energy model', () => {
     // drifted: before the bands were rebuilt on the real mph ranges, a 25 mph
     // wind displayed "Fresh" while the card called force 6 "Strong Breeze".
     const src = fs.readFileSync(sourcePath, 'utf8');
-    const card = (src.match(/Admiral Sir Francis Beaufort[^']*/) || [''])[0];
+    const card = (src.match(/Francis Beaufort made a scale[^']*/) || [''])[0];
     expect(card, 'the Beaufort card is present').toBeTruthy();
     const b = tool._testing.beaufort;
     const labelForForce = (f) => {
@@ -263,7 +265,8 @@ describe('Migration Lab energy inquiry as a controlled investigation', () => {
       inquiry: { wingspan: 1.2, mass: 0.8, headwind: 0, vMode: 'V', distance: 4000, testVar: 'mass', trials: [] }
     });
     expect(html).toContain('>testing<');
-    expect((html.match(/>held</g) || []).length).toBe(4);
+    // Wind, distance, flock shape, stored fat, wingspan: everything but weight.
+    expect((html.match(/>held</g) || []).length).toBe(5);
   });
 
   function trial(n, over) {
@@ -282,7 +285,7 @@ describe('Migration Lab energy inquiry as a controlled investigation', () => {
       }
     });
     expect(html).toContain('<polyline');
-    expect(html).toContain('just makes it (1.0)');
+    expect(html).toContain('All the fat it has');
     expect(html).not.toContain('also changed');
     expect((html.match(/>yes</g) || []).length).toBe(2);
   });
@@ -294,9 +297,8 @@ describe('Migration Lab energy inquiry as a controlled investigation', () => {
         trials: [trial(1, { mass: 0.4 }), trial(2, { mass: 1.6, headwind: 8, ratio: 1.1 })]
       }
     });
-    expect(html).toContain('also changed');
-    expect(html).toContain('Headwind');
-    expect(html).toContain('cannot separate them');
+    expect(html).toContain('also changed: Wind');
+    expect(html).toContain('so this is not a fair test');
   });
 
   it('does not chart trials recorded without a variable under test', () => {
@@ -329,7 +331,7 @@ describe('Migration Lab energy inquiry as a controlled investigation', () => {
     expect(html).toContain('induced drag');
     expect(html).not.toContain('m^0.67 / wingspan');
     const src = fs.readFileSync(sourcePath, 'utf8');
-    expect((src.match(/inquiry_widget_no_score_no_reveal_no_a/g) || []).length).toBe(1);
+    expect((src.match(/nrg_model_note/g) || []).length).toBe(1);
   });
 
   it('offers the notebook export only once there is something to export', () => {
@@ -345,21 +347,22 @@ describe('Migration Lab energy inquiry as a controlled investigation', () => {
 
 describe('Migration Lab tool integrity', () => {
   it('renders every tab in both themes', () => {
-    for (const tab of ['flight3d', 'vformation', 'wind', 'routes', 'aero', 'navigate', 'inquiry']) {
+    for (const tab of ['why', 'world', 'routes', 'flight3d', 'aero', 'wind', 'vformation', 'navigate', 'inquiry', 'journey']) {
       for (const isDark of [true, false]) {
         expect(render(tab, isDark).length, tab + ' ' + (isDark ? 'dark' : 'light')).toBeGreaterThan(1500);
       }
     }
   });
 
-  it('states the same V-formation saving in the budget calculator as in the model', () => {
-    const html = render('vformation', true);
-    expect(html).toContain('-22%');
-    expect(html).not.toContain('35%');
-  });
-
-  it('says which wingspan the budget calculator assumed', () => {
-    expect(render('vformation', true)).toMatch(/assumed wingspan \d+ cm/);
+  it('leaves the fuel sums to one tab, and says the lab saving is higher than real flocks', () => {
+    // The V tab once carried a second energy calculator with its own assumed
+    // wingspan. Fuel is now worked out in one place only, the Energy Budget.
+    const vee = render('vformation', true);
+    expect(vee).not.toContain('assumed wingspan');
+    expect(vee).not.toContain('35%');
+    const budget = render('inquiry', true);
+    expect(budget).toContain('saves 22%');
+    expect(budget).toContain('11\u201314%');
   });
 
   it('states one distance, speed, altitude and flyway per species', () => {
@@ -420,7 +423,7 @@ describe('Migration Lab tool integrity', () => {
     // a model response, and `!parsed.choices.length` passes a STRING happily --
     // a string has a length. A model answering {"choices": "push through"} was
     // stored and then crashed the render.
-    const TABS = ['flight3d', 'vformation', 'wind', 'routes', 'world', 'aero', 'navigate', 'inquiry'];
+    const TABS = ['why', 'world', 'routes', 'flight3d', 'aero', 'wind', 'vformation', 'navigate', 'inquiry', 'journey'];
     const CASES = {
       'trials is not an array': { inquiry: { wingspan: 1, mass: 1, headwind: 0, vMode: 'V', distance: 1000, trials: 'nope' } },
       'model returned choices as a string': { challengeActive: true, challengeChoices: { scenario: null, choices: 'push through' }, challengeLog: null },
@@ -428,7 +431,8 @@ describe('Migration Lab tool integrity', () => {
       'unknown ids': { selectedSpecies: 'pterodactyl', selectedWing: 'jetpack', flightFormation: 'teleport' },
       'NaN and Infinity': { windSpeed: NaN, aoa: Infinity, altFeet: NaN, inquiry: { wingspan: NaN, mass: Infinity, headwind: NaN, vMode: 'V', distance: NaN } },
       'wrong types everywhere': { selectedSpecies: 42, selectedWing: [], windSpeed: {}, windObjects: 'not-an-array' },
-      'nulls where objects belong': { inquiry: null, challengeChoices: null }
+      'nulls where objects belong': { inquiry: null, challengeChoices: null, poe: null, cage: null, sky: null, routeDry: null, aeroTried: null, vPlaces: null, whyRuns: null },
+      'broken lab records': { poe: 7, cage: { trials: [null, 4], solved: 'x' }, sky: 'up', routeDry: { sandhill_crane: 'all' }, routeTrips: [null, {}], windRuns: [null, { n: 'x' }], aeroTried: { flapping: 'no' }, vPlaces: [1], vTrips: [null], whyRuns: { north: 'many' }, challengeTrips: [null], challengeLog: [null], challengeActive: true }
     };
     const broken = [];
     for (const [name, bad] of Object.entries(CASES)) {

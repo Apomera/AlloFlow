@@ -82,7 +82,22 @@ function StudyTimerModal(props) {
     studyTimerRef,
     t: rawT
   } = props || {};
-  const t = typeof rawT === "function" ? rawT : ((k) => k);
+  const _timerFallbacks = {
+    "timer.title": "Study Timer",
+    "common.close_study_timer": "Close study timer",
+    "timer.label_task": "Focus task",
+    "timer.placeholder": "What are you working on?",
+    "common.enter_custom_timer_minutes": "Enter custom timer minutes",
+    "common.placeholder_custom_min": "Min",
+    "common.progress": "Progress",
+    "timer.start": "Start",
+    "timer.pause": "Pause",
+    "timer.reset": "Reset"
+  };
+  const t = (k, ...rest) => {
+    const v = typeof rawT === "function" ? rawT(k, ...rest) : "";
+    return typeof v === "string" && v.trim() ? v : _timerFallbacks[k] || k;
+  };
   const formatTime = typeof rawFormatTime === "function" ? rawFormatTime : ((secs) => {
     const s = Math.max(0, Math.floor(Number.isFinite(Number(secs)) ? Number(secs) : 0));
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -106,6 +121,7 @@ function StudyTimerModal(props) {
     if (typeof setStudyTaskLabel === "function") setStudyTaskLabel(v);
   };
   const dialogRef = React.useRef(null);
+  const backdropDownRef = React.useRef(false);
   React.useEffect(() => {
     _ensureStudyTimerModalA11yCss();
     const dialog = dialogRef.current;
@@ -115,7 +131,7 @@ function StudyTimerModal(props) {
     const seenNodes = /* @__PURE__ */ new Set();
     for (let branch = dialog; branch && branch !== document.body && branch.parentElement; branch = branch.parentElement) {
       Array.from(branch.parentElement.children).forEach((sibling) => {
-        if (sibling === branch || seenNodes.has(sibling) || /^(?:SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]')) return;
+        if (sibling === branch || seenNodes.has(sibling) || /^(?:SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]') || typeof sibling.querySelector === "function" && sibling.querySelector("[data-allo-reading-settings]")) return;
         seenNodes.add(sibling);
         backgroundState.push({
           node: sibling,
@@ -151,6 +167,11 @@ function StudyTimerModal(props) {
     const onKeyDown = (event) => {
       if (!dialog.isConnected || event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
       if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
+      if (event.key === "Escape" && document.querySelector("[data-allo-reading-settings]")) return;
+      try {
+        if (event.key === "Escape" && event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+      } catch (_) {
+      }
       const topTrap = trapStack && trapStack[trapStack.length - 1];
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === "function" && topTrap.root.contains(dialog))) return;
       if (event.key === "Escape") {
@@ -458,7 +479,14 @@ function StudyTimerModal(props) {
       "data-study-timer-modal": "true",
       role: "presentation",
       className: "no-print print:hidden fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-300 motion-reduce:animate-none",
-      onClick: safeClose
+      onMouseDown: (e) => {
+        backdropDownRef.current = e.target === e.currentTarget;
+      },
+      onClick: (e) => {
+        const downOnBackdrop = backdropDownRef.current;
+        backdropDownRef.current = false;
+        if (e.target === e.currentTarget && downOnBackdrop) safeClose();
+      }
     },
     showTimerConfetti && (typeof ConfettiExplosion === "function" || !!ConfettiExplosion && typeof ConfettiExplosion === "object") && /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 pointer-events-none z-50 flex items-center justify-center motion-reduce:hidden", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(ConfettiExplosion, null)),
     /* @__PURE__ */ React.createElement(
@@ -508,7 +536,14 @@ function StudyTimerModal(props) {
           type: "button",
           "aria-label": t("common.close_study_timer"),
           "data-help-key": "timer_close_btn",
-          onClick: safeClose,
+          onMouseDown: (e) => {
+            backdropDownRef.current = e.target === e.currentTarget;
+          },
+          onClick: (e) => {
+            const downOnBackdrop = backdropDownRef.current;
+            backdropDownRef.current = false;
+            if (e.target === e.currentTarget && downOnBackdrop) safeClose();
+          },
           className: "min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none"
         },
         /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })
@@ -526,7 +561,26 @@ function StudyTimerModal(props) {
           placeholder: t("timer.placeholder"),
           className: "w-full min-h-11 text-sm p-3 border-2 border-indigo-600 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 transition-all motion-reduce:transition-none font-medium text-slate-700 bg-slate-50 focus:bg-white"
         }
-      ), !isStudyTimerRunning && !String(studyTaskLabel || "").trim() && /* @__PURE__ */ React.createElement("div", { "data-timer-task-presets": true, "data-help-key": "study_timer_goals", role: "group", "aria-label": timerTx("timer.quick_tasks_aria", "Quick focus goals"), className: "mt-2 flex flex-wrap gap-1.5" }, [
+      ), !isStudyTimerRunning && !String(studyTaskLabel || "").trim() && /* @__PURE__ */ React.createElement("div", { "data-timer-task-presets": true, "data-help-key": "study_timer_goals", role: "group", "aria-label": timerTx("timer.quick_tasks_aria", "Quick focus goals"), onKeyDown: (e) => {
+        if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+        const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((b) => !b.hidden && !b.closest("[hidden], [inert]"));
+        const cur = btns.indexOf(e.target);
+        if (cur < 0 || btns.length < 2) return;
+        let rtl = false;
+        try {
+          rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+        } catch (_) {
+          rtl = false;
+        }
+        let nextIdx = cur;
+        if (e.key === "Home") nextIdx = 0;
+        else if (e.key === "End") nextIdx = btns.length - 1;
+        else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) nextIdx = (cur + 1) % btns.length;
+        else nextIdx = (cur - 1 + btns.length) % btns.length;
+        e.preventDefault();
+        btns[nextIdx]?.focus();
+      }, className: "mt-2 flex flex-wrap gap-1.5" }, [
         timerTx("timer.preset_reading", "Reading"),
         timerTx("timer.preset_notes", "Notes"),
         timerTx("timer.preset_practice", "Practice"),
@@ -537,12 +591,37 @@ function StudyTimerModal(props) {
           key: idx,
           type: "button",
           "data-timer-task-preset": idx,
-          onClick: () => safeSetTaskLabel(preset),
+          onClick: () => {
+            safeSetTaskLabel(preset);
+            try {
+              document.getElementById("study-timer-task")?.focus();
+            } catch (_) {
+            }
+          },
           className: "min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"
         },
         preset
       )))),
-      /* @__PURE__ */ React.createElement("div", { hidden: isStudyTimerRunning }, /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 mb-4 justify-center flex-wrap" }, [5, 15, 25, 45].map((min) => /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { hidden: isStudyTimerRunning }, /* @__PURE__ */ React.createElement("div", { "data-timer-duration-presets": "true", role: "group", "aria-label": timerTx("timer.duration_presets_aria", "Timer presets"), onKeyDown: (e) => {
+        if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+        const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((b) => !b.hidden && !b.closest("[hidden], [inert]"));
+        const cur = btns.indexOf(e.target);
+        if (cur < 0 || btns.length < 2) return;
+        let rtl = false;
+        try {
+          rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+        } catch (_) {
+          rtl = false;
+        }
+        let nextIdx = cur;
+        if (e.key === "Home") nextIdx = 0;
+        else if (e.key === "End") nextIdx = btns.length - 1;
+        else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) nextIdx = (cur + 1) % btns.length;
+        else nextIdx = (cur - 1 + btns.length) % btns.length;
+        e.preventDefault();
+        btns[nextIdx]?.focus();
+      }, className: "flex gap-2 mb-4 justify-center flex-wrap" }, [5, 15, 25, 45].map((min) => /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",

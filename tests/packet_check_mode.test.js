@@ -1448,11 +1448,14 @@ describe('practice files are as they were', () => {
   // "Learn the words first" and model-first (fa4ff5a8f9), the sound warm-up, re-teach counts and the
   // decode-scaffold style (311a3ff572), key-repeat guards (47369aed58). This file sets none of those lesson fields,
   // so it behaves as before. The lesson and labels lines are unchanged. The two lists are empty.
-  // Renewed 2026-12-25, deliberately, by the recipe above (9 lines out, 88 in, all reviewed):
-  // math packets deep improvements (recall_ms CSV column, extendedTime/hideTimer tools, ctx.touch, opt-in
-  // mathSpeak/mathFact, neutral step finish) plus concurrent 2026-12-24 warmup-hl & hs_placement_summary
-  // lines in takeHomeShell. This practice file sets none of those lesson fields, so it behaves as before.
-  // The lesson and labels lines are unchanged. The two lists are empty.
+  // ad0d7b53b8 (2026-12-20, math-di): reserve independent firstTry credit on math_ccc / math_rehearsal
+  // when the learner used the optional workedExample support (2 lines added, 0 removed; lesson unchanged).
+  // Renewed 2026-12-28, by the recipe above (213 lines out, 104 in; 269,675 -> 265,596 bytes, -4,079 B):
+  // moved opt-in Sound Warm-Up / Vocab Preview, Guided Reading CSV provenance, and reading-activity rules
+  // out of the shared shell into opt-in kit.* helpers (keeping all six check packets below 330,000 B);
+  // retained the audited shared-device learner mismatch guard (different_learner / currentAttempt),
+  // first-item resume fix, takeHomeBrowserPlace hook, Lite turn-in receipt guard, and unload->pagehide cleanup.
+  // Lesson JSON is identical; labels differ only by different_learner. The two lists are empty.
   const REMOVED = [];
   const ADDED = [];
   it('byte for byte, but for the listed lines', () => {

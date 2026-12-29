@@ -3,7 +3,7 @@
   "librarySchemaVersion": 1,
   "libraryId": "hiset-complete-foundation-pilot-learning-library",
   "packId": "hiset-complete-foundation-pilot",
-  "version": "1.0.0-internal-preview",
+  "version": "1.0.1-internal-preview",
   "title": "Maine HiSET Complete (5-Subtest High School Equivalency) Foundation Pilot Learning Library",
   "description": "100 original text-accessible multiple-choice items across all five HiSET subtests (Reading, Writing, Mathematics, Science, and Social Studies) aligned to Maine High School Equivalency standards (minimum 8 of 20 per subtest, 45 of 100 combined battery total, and 2 of 6 on the Writing essay). Includes 5 four-section chapters (20 lessons), 20 inline knowledge checks, 20 flashcards, 5 memory aids, 5 quick-reference cards, 25 glossary terms, 5 misconception playbooks, 3 unscored workshops, 10 study sessions, and 5 accessible diagrams.",
   "status": "preview",
@@ -23,7 +23,7 @@
     "skills": [
       {
         "id": "HSR1",
-        "label": "Reading Analysis: Interpret literary themes, informational claims, author purpose, tone, and multi-text workplace synthesis."
+        "label": "Reading Analysis: Interpret literary themes, informational claims, author’s purpose, tone, and multi-text workplace synthesis."
       },
       {
         "id": "HSW2",
@@ -77,7 +77,7 @@
         "chapterId": "hiset-ch-01",
         "sectionId": "hiset-ch-01-section-02",
         "sectionLabel": "Informational Main Idea & Evidence",
-        "label": "Subtest 1: Language Arts — Reading: Informational Main Idea & Evidence. Distinguish overarching central ideas from minor supporting details, trace cause-and-effect chains, and verify which facts best substantiate an author claim.",
+        "label": "Subtest 1: Language Arts — Reading: Informational Main Idea & Evidence. Distinguish overarching central ideas from minor supporting details, trace cause-and-effect chains, and verify which facts best substantiate an author’s claim.",
         "practiceIds": [
           "HSR1",
           "HSW2",
@@ -389,7 +389,7 @@
         "chapterId": "hiset-ch-04",
         "sectionId": "hiset-ch-04-section-02",
         "sectionLabel": "Physical Science & Energy",
-        "label": "Subtest 4: Science: Physical Science & Energy. Apply Newton laws of motion, energy transformation, conservation of mass in chemical reactions, thermal heat transfer, and basic electrical circuits.",
+        "label": "Subtest 4: Science: Physical Science & Energy. Apply Newton’s laws of motion, energy transformation, conservation of mass in chemical reactions, thermal heat transfer, and basic electrical circuits.",
         "practiceIds": [
           "HSR1",
           "HSW2",
@@ -415,7 +415,7 @@
         "chapterId": "hiset-ch-04",
         "sectionId": "hiset-ch-04-section-03",
         "sectionLabel": "Earth & Space Systems",
-        "label": "Subtest 4: Science: Earth & Space Systems. Analyze plate tectonics, the carbon cycle and ocean chemistry, Earth axial tilt and seasons, frontal weather dynamics, and geologic dating principles.",
+        "label": "Subtest 4: Science: Earth & Space Systems. Analyze plate tectonics, the carbon cycle and ocean chemistry, Earth’s axial tilt and seasons, frontal weather dynamics, and geologic dating principles.",
         "practiceIds": [
           "HSR1",
           "HSW2",
@@ -569,7 +569,7 @@
       {
         "id": "hiset-reading",
         "label": "Subtest 1: Language Arts — Reading",
-        "examWeightRange": "20% of 5-subtest battery (20 items: literary comprehension, informational evidence, author purpose and tone, and workplace synthesis)"
+        "examWeightRange": "20% of 5-subtest battery (20 items: literary comprehension, informational evidence, author’s purpose and tone, and workplace synthesis)"
       },
       {
         "id": "hiset-writing",
@@ -627,7 +627,7 @@
   "skills": [
     {
       "id": "HSR1",
-      "label": "Reading Analysis: Interpret literary themes, informational claims, author purpose, tone, and multi-text workplace synthesis."
+      "label": "Reading Analysis: Interpret literary themes, informational claims, author’s purpose, tone, and multi-text workplace synthesis."
     },
     {
       "id": "HSW2",
@@ -989,11 +989,11 @@
           "chapterId": "hiset-ch-01",
           "topicId": "HS1.2",
           "title": "Informational Main Idea & Evidence",
-          "summary": "Distinguish overarching central ideas from minor supporting details, trace cause-and-effect chains, and verify which facts best substantiate an author claim.",
+          "summary": "Distinguish overarching central ideas from minor supporting details, trace cause-and-effect chains, and verify which facts best substantiate an author’s claim.",
           "blocks": [
             {
               "type": "paragraph",
-              "text": "Core Concept: Distinguish overarching central ideas from minor supporting details, trace cause-and-effect chains, and verify which facts best substantiate an author claim.",
+              "text": "Core Concept: Distinguish overarching central ideas from minor supporting details, trace cause-and-effect chains, and verify which facts best substantiate an author’s claim.",
               "runs": [
                 {
                   "type": "strong",
@@ -1006,7 +1006,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "Distinguish overarching central ideas from minor supporting details, trace cause-and-effect chains, and verify which facts best substantiate an author claim."
+                  "text": "Distinguish overarching central ideas from minor supporting details, trace cause-and-effect chains, and verify which facts best substantiate an author’s claim."
                 }
               ]
             },
@@ -1052,11 +1052,11 @@
                   ]
                 },
                 {
-                  "text": "Objective summaries preserve the author core points without injecting outside opinions or judgmental labels.",
+                  "text": "Objective summaries preserve the author’s core points without injecting outside opinions or judgmental labels.",
                   "runs": [
                     {
                       "type": "text",
-                      "text": "Objective summaries preserve the author core points without injecting outside opinions or judgmental labels."
+                      "text": "Objective summaries preserve the author’s core points without injecting outside opinions or judgmental labels."
                     }
                   ]
                 }
@@ -1620,7 +1620,7 @@
               "sectionId": "hiset-ch-01-section-03",
               "topicId": "HS1.3",
               "domainId": "hiset-reading",
-              "prompt": "An editorial observes, \"While expanding county ferry service carries real fuel expenses, leaving island paramedics stranded after 8:00 p.m. is an avoidable public safety risk that our budget committee can fix this spring.\" Which best describes the author tone and purpose?",
+              "prompt": "An editorial observes, \"While expanding county ferry service carries real fuel expenses, leaving island paramedics stranded after 8:00 p.m. is an avoidable public safety risk that our budget committee can fix this spring.\" Which best describes the author’s tone and purpose?",
               "choices": [
                 "Playful and entertaining, aiming to amuse coastal commuters with stories.",
                 "Indifferent and detached, aiming to catalog historical ferry ticket prices.",
@@ -2028,7 +2028,7 @@
           "sectionId": "hiset-ch-01-section-03",
           "topicId": "HS1.3",
           "domainId": "hiset-reading",
-          "prompt": "An editorial observes, \"While expanding county ferry service carries real fuel expenses, leaving island paramedics stranded after 8:00 p.m. is an avoidable public safety risk that our budget committee can fix this spring.\" Which best describes the author tone and purpose?",
+          "prompt": "An editorial observes, \"While expanding county ferry service carries real fuel expenses, leaving island paramedics stranded after 8:00 p.m. is an avoidable public safety risk that our budget committee can fix this spring.\" Which best describes the author’s tone and purpose?",
           "choices": [
             "Playful and entertaining, aiming to amuse coastal commuters with stories.",
             "Indifferent and detached, aiming to catalog historical ferry ticket prices.",
@@ -4966,7 +4966,7 @@
             },
             {
               "type": "paragraph",
-              "text": "Why This Matters for Adult Learners: Understanding cellular health, genetics, antibiotic stewardship, and local coastal ecosystems equips adult learners for healthcare careers and civic stewardship.",
+              "text": "Why This Matters for Adult Learners: Understanding cellular health, genetics, natural selection, and local coastal ecosystems equips adult learners for healthcare careers and civic stewardship.",
               "runs": [
                 {
                   "type": "strong",
@@ -4979,7 +4979,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "Understanding cellular health, genetics, antibiotic stewardship, and local coastal ecosystems equips adult learners for healthcare careers and civic stewardship."
+                  "text": "Understanding cellular health, genetics, natural selection, and local coastal ecosystems equips adult learners for healthcare careers and civic stewardship."
                 }
               ]
             },
@@ -5273,11 +5273,11 @@
           "chapterId": "hiset-ch-04",
           "topicId": "HS4.2",
           "title": "Physical Science & Energy",
-          "summary": "Apply Newton laws of motion, energy transformation, conservation of mass in chemical reactions, thermal heat transfer, and basic electrical circuits.",
+          "summary": "Apply Newton’s laws of motion, energy transformation, conservation of mass in chemical reactions, thermal heat transfer, and basic electrical circuits.",
           "blocks": [
             {
               "type": "paragraph",
-              "text": "Core Concept: Apply Newton laws of motion, energy transformation, conservation of mass in chemical reactions, thermal heat transfer, and basic electrical circuits.",
+              "text": "Core Concept: Apply Newton’s laws of motion, energy transformation, conservation of mass in chemical reactions, thermal heat transfer, and basic electrical circuits.",
               "runs": [
                 {
                   "type": "strong",
@@ -5290,7 +5290,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "Apply Newton laws of motion, energy transformation, conservation of mass in chemical reactions, thermal heat transfer, and basic electrical circuits."
+                  "text": "Apply Newton’s laws of motion, energy transformation, conservation of mass in chemical reactions, thermal heat transfer, and basic electrical circuits."
                 }
               ]
             },
@@ -5348,7 +5348,7 @@
             },
             {
               "type": "paragraph",
-              "text": "Worked Example: When a 12-volt battery drives 3 amperes through a simple headlamp circuit, Ohm law (R = V / I) shows the lamp resistance is 4 ohms.",
+              "text": "Worked Example: When a 12-volt battery drives 3 amperes through a simple headlamp circuit, Ohm’s law (R = V / I) shows the lamp’s resistance is 4 ohms.",
               "runs": [
                 {
                   "type": "strong",
@@ -5361,7 +5361,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "When a 12-volt battery drives 3 amperes through a simple headlamp circuit, Ohm law (R = V / I) shows the lamp resistance is 4 ohms."
+                  "text": "When a 12-volt battery drives 3 amperes through a simple headlamp circuit, Ohm’s law (R = V / I) shows the lamp’s resistance is 4 ohms."
                 }
               ]
             },
@@ -5582,7 +5582,7 @@
                 "5,000 meters per second squared"
               ],
               "answerIndex": 1,
-              "rationale": "By Newton second law (a = F / m), dividing a net force of 100 newtons by a mass of 50 kilograms yields an acceleration of 2.0 meters per second squared.",
+              "rationale": "By Newton’s second law (a = F / m), dividing a net force of 100 newtons by a mass of 50 kilograms yields an acceleration of 2.0 meters per second squared.",
               "choiceRationales": [
                 "Dividing mass by force (50 / 100) inverts the formula instead of dividing force by mass.",
                 "Dividing 100 newtons by 50 kilograms correctly applies a = F / m to get 2.0 meters per second squared.",
@@ -5603,11 +5603,11 @@
           "chapterId": "hiset-ch-04",
           "topicId": "HS4.3",
           "title": "Earth & Space Systems",
-          "summary": "Analyze plate tectonics, the carbon cycle and ocean chemistry, Earth axial tilt and seasons, frontal weather dynamics, and geologic dating principles.",
+          "summary": "Analyze plate tectonics, the carbon cycle and ocean chemistry, Earth’s axial tilt and seasons, frontal weather dynamics, and geologic dating principles.",
           "blocks": [
             {
               "type": "paragraph",
-              "text": "Core Concept: Analyze plate tectonics, the carbon cycle and ocean chemistry, Earth axial tilt and seasons, frontal weather dynamics, and geologic dating principles.",
+              "text": "Core Concept: Analyze plate tectonics, the carbon cycle and ocean chemistry, Earth’s axial tilt and seasons, frontal weather dynamics, and geologic dating principles.",
               "runs": [
                 {
                   "type": "strong",
@@ -5620,7 +5620,7 @@
                 },
                 {
                   "type": "text",
-                  "text": "Analyze plate tectonics, the carbon cycle and ocean chemistry, Earth axial tilt and seasons, frontal weather dynamics, and geologic dating principles."
+                  "text": "Analyze plate tectonics, the carbon cycle and ocean chemistry, Earth’s axial tilt and seasons, frontal weather dynamics, and geologic dating principles."
                 }
               ]
             },
@@ -5648,11 +5648,11 @@
               "ordered": false,
               "items": [
                 {
-                  "text": "Seasons arise from Earth 23.5-degree axial tilt changing sunlight angle and daylight duration, not changing distance from the Sun.",
+                  "text": "Seasons arise from Earth’s 23.5-degree axial tilt changing sunlight angle and daylight duration, not changing distance from the Sun.",
                   "runs": [
                     {
                       "type": "text",
-                      "text": "Seasons arise from Earth 23.5-degree axial tilt changing sunlight angle and daylight duration, not changing distance from the Sun."
+                      "text": "Seasons arise from Earth’s 23.5-degree axial tilt changing sunlight angle and daylight duration, not changing distance from the Sun."
                     }
                   ]
                 },
@@ -5769,12 +5769,12 @@
                     },
                     {
                       "kind": "cell",
-                      "text": "Seasons arise from Earth 23.5-degree axial tilt changing sunlight angle and daylight duration, not changing distance from the Sun.",
+                      "text": "Seasons arise from Earth’s 23.5-degree axial tilt changing sunlight angle and daylight duration, not changing distance from the Sun.",
                       "columnSpan": 1,
                       "runs": [
                         {
                           "type": "text",
-                          "text": "Seasons arise from Earth 23.5-degree axial tilt changing sunlight angle and daylight duration, not changing distance from the Sun."
+                          "text": "Seasons arise from Earth’s 23.5-degree axial tilt changing sunlight angle and daylight duration, not changing distance from the Sun."
                         }
                       ]
                     },
@@ -5906,13 +5906,13 @@
               "domainId": "hiset-science",
               "prompt": "Why does Maine receive more hours of daylight and more direct solar energy in June than in December?",
               "choices": [
-                "Earth orbit moves millions of miles closer to the Sun during June.",
+                "Earth’s orbit moves millions of miles closer to the Sun during June.",
                 "Ocean currents along the Atlantic coast reflect extra sunlight into Maine.",
-                "The Northern Hemisphere tilts toward the Sun on Earth 23.5-degree axis.",
+                "The Northern Hemisphere tilts toward the Sun on Earth’s 23.5-degree axis.",
                 "The Sun increases its nuclear energy output sharply every northern summer."
               ],
               "answerIndex": 2,
-              "rationale": "Because Earth rotational axis stays tilted at 23.5 degrees as it orbits, the Northern Hemisphere leans toward the Sun in June, raising solar angle and lengthening daylight.",
+              "rationale": "Because Earth’s rotational axis stays tilted at 23.5 degrees as it orbits, the Northern Hemisphere leans toward the Sun in June, raising solar angle and lengthening daylight.",
               "choiceRationales": [
                 "Earth actually reaches its farthest orbital point from the Sun in early July, disproving orbital distance.",
                 "Coastal currents moderate local temperatures slightly but do not change daylight hours or solar angle.",
@@ -6297,7 +6297,7 @@
             "5,000 meters per second squared"
           ],
           "answerIndex": 1,
-          "rationale": "By Newton second law (a = F / m), dividing a net force of 100 newtons by a mass of 50 kilograms yields an acceleration of 2.0 meters per second squared.",
+          "rationale": "By Newton’s second law (a = F / m), dividing a net force of 100 newtons by a mass of 50 kilograms yields an acceleration of 2.0 meters per second squared.",
           "choiceRationales": [
             "Dividing mass by force (50 / 100) inverts the formula instead of dividing force by mass.",
             "Dividing 100 newtons by 50 kilograms correctly applies a = F / m to get 2.0 meters per second squared.",
@@ -6314,13 +6314,13 @@
           "domainId": "hiset-science",
           "prompt": "Why does Maine receive more hours of daylight and more direct solar energy in June than in December?",
           "choices": [
-            "Earth orbit moves millions of miles closer to the Sun during June.",
+            "Earth’s orbit moves millions of miles closer to the Sun during June.",
             "Ocean currents along the Atlantic coast reflect extra sunlight into Maine.",
-            "The Northern Hemisphere tilts toward the Sun on Earth 23.5-degree axis.",
+            "The Northern Hemisphere tilts toward the Sun on Earth’s 23.5-degree axis.",
             "The Sun increases its nuclear energy output sharply every northern summer."
           ],
           "answerIndex": 2,
-          "rationale": "Because Earth rotational axis stays tilted at 23.5 degrees as it orbits, the Northern Hemisphere leans toward the Sun in June, raising solar angle and lengthening daylight.",
+          "rationale": "Because Earth’s rotational axis stays tilted at 23.5 degrees as it orbits, the Northern Hemisphere leans toward the Sun in June, raising solar angle and lengthening daylight.",
           "choiceRationales": [
             "Earth actually reaches its farthest orbital point from the Sun in early July, disproving orbital distance.",
             "Coastal currents moderate local temperatures slightly but do not change daylight hours or solar angle.",
@@ -7890,7 +7890,7 @@
       "domainId": "hiset-reading",
       "topicId": "HS1.2",
       "front": "HS1.2 — Informational Main Idea & Evidence: What is the core principle and key exam strategy?",
-      "back": "Distinguish overarching central ideas from minor supporting details, trace cause-and-effect chains, and verify which facts best substantiate an author claim. Key rule: A valid central idea covers the entire passage scope rather than spotlighting only one illustrative example. Watch out: Watch for answer choices that copy a true detail from paragraph two yet fail to summarize the whole passage.",
+      "back": "Distinguish overarching central ideas from minor supporting details, trace cause-and-effect chains, and verify which facts best substantiate an author’s claim. Key rule: A valid central idea covers the entire passage scope rather than spotlighting only one illustrative example. Watch out: Watch for answer choices that copy a true detail from paragraph two yet fail to summarize the whole passage.",
       "officialItem": false
     },
     {
@@ -8010,7 +8010,7 @@
       "domainId": "hiset-science",
       "topicId": "HS4.2",
       "front": "HS4.2 — Physical Science & Energy: What is the core principle and key exam strategy?",
-      "back": "Apply Newton laws of motion, energy transformation, conservation of mass in chemical reactions, thermal heat transfer, and basic electrical circuits. Key rule: Net force equals mass times acceleration (F = ma); doubling net force on the same mass doubles acceleration. Watch out: Never assume a gas produced during an open-beaker reaction \"vanished\"; its mass still counts toward total product mass.",
+      "back": "Apply Newton’s laws of motion, energy transformation, conservation of mass in chemical reactions, thermal heat transfer, and basic electrical circuits. Key rule: Net force equals mass times acceleration (F = ma); doubling net force on the same mass doubles acceleration. Watch out: Never assume a gas produced during an open-beaker reaction \"vanished\"; its mass still counts toward total product mass.",
       "officialItem": false
     },
     {
@@ -8020,7 +8020,7 @@
       "domainId": "hiset-science",
       "topicId": "HS4.3",
       "front": "HS4.3 — Earth & Space Systems: What is the core principle and key exam strategy?",
-      "back": "Analyze plate tectonics, the carbon cycle and ocean chemistry, Earth axial tilt and seasons, frontal weather dynamics, and geologic dating principles. Key rule: Seasons arise from Earth 23.5-degree axial tilt changing sunlight angle and daylight duration, not changing distance from the Sun. Watch out: Resist the common misconception that Northern Hemisphere summer occurs because Earth moves closer to the Sun; Earth is actually farthest from the Sun in early July.",
+      "back": "Analyze plate tectonics, the carbon cycle and ocean chemistry, Earth’s axial tilt and seasons, frontal weather dynamics, and geologic dating principles. Key rule: Seasons arise from Earth’s 23.5-degree axial tilt changing sunlight angle and daylight duration, not changing distance from the Sun. Watch out: Resist the common misconception that Northern Hemisphere summer occurs because Earth moves closer to the Sun; Earth is actually farthest from the Sun in early July.",
       "officialItem": false
     },
     {
@@ -8161,7 +8161,7 @@
       "bullets": [
         "HS4.1 (Life Science & Ecosystems): Plants perform photosynthesis only in light, but plant and animal cells carry out cellular respiration continuously.",
         "HS4.2 (Physical Science & Energy): Net force equals mass times acceleration (F = ma); doubling net force on the same mass doubles acceleration.",
-        "HS4.3 (Earth & Space Systems): Seasons arise from Earth 23.5-degree axial tilt changing sunlight angle and daylight duration, not changing distance from the Sun.",
+        "HS4.3 (Earth & Space Systems): Seasons arise from Earth’s 23.5-degree axial tilt changing sunlight angle and daylight duration, not changing distance from the Sun.",
         "HS4.4 (Scientific Inquiry & Data Interpretation): Change only one independent variable between test and control groups so observed differences have a clear cause."
       ]
     },
@@ -8194,7 +8194,7 @@
     {
       "id": "hiset-gloss-03",
       "term": "Tone",
-      "definition": "The author attitude toward a subject or audience, conveyed through word choice, sentence rhythm, and framing.",
+      "definition": "The author’s attitude toward a subject or audience, conveyed through word choice, sentence rhythm, and framing.",
       "domainId": "hiset-reading"
     },
     {

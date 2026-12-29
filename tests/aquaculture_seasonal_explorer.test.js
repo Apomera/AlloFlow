@@ -92,9 +92,12 @@ describe('Aquaculture seasonal explorer and one-input redesign', () => {
 
   it('labels the actual capped redesign and exposes both baseline and current events', async () => {
     await mount(scenario({disturbanceId:'heatwave',baselineScenario:scenario({disturbanceId:'storm'})}));
-    const capped=helpers.ecosystemRedesigns(scenario({water:{...referenceWater,exchange:95,oxygen:13.5}}));
+    const netpen=(patch)=>scenario({environmentId:'netpen',organisms:{salmon:5},water:{...referenceWater,...patch}});
+    const capped=helpers.ecosystemRedesigns(netpen({exchange:95,oxygen:13.5}));
     expect(capped.find(item=>item.id==='exchange').title).toContain('5 points');
-    expect(capped.find(item=>item.id==='oxygen').title).toContain('0.5 mg/L');
+    // Water at 13.5 mg/L is already over-full, so adding oxygen would change nothing and is not offered.
+    expect(capped.find(item=>item.id==='oxygen')).toBeUndefined();
+    expect(helpers.ecosystemRedesigns(netpen({oxygen:5})).find(item=>item.id==='oxygen').title).toContain('1 mg/L');
     await click(findButton(host,'Inspect Oct'));
     expect(host.querySelector('#aq-season-inspection').textContent).toContain('A: Coastal storm');
     expect(host.querySelector('#aq-season-inspection').textContent).toContain('B: No scheduled disturbance');
@@ -113,7 +116,10 @@ describe('Aquaculture seasonal explorer and one-input redesign', () => {
     expect(june.disturbanceId).toBe('none');
     expect(july.water.temperature).toBe(19);
     expect(july.disturbanceId).toBe('heatwave');
-    expect(july.water.oxygen).toBe(referenceWater.oxygen);
+    // Warmer water holds less oxygen, so the source water changes with the season.
+    const held=(temperature)=>helpers.oxygenSaturationMgL(temperature,referenceWater.salinity);
+    expect(july.water.oxygen).toBeCloseTo(referenceWater.oxygen*held(19)/held(referenceWater.temperature),6);
+    expect(july.water.oxygen).toBeLessThan(june.water.oxygen);
     const run = helpers.simulateEcosystemYear(input);
     expect(run.timeline.filter(item => item.event === 'Marine heatwave').map(item => item.month)).toEqual(['Jul']);
     for (let month = 0; month < 12; month += 1) {

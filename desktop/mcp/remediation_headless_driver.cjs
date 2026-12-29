@@ -33,6 +33,7 @@ const os = require('os');       // self-test scratch dir
 const http = require('http');   // self-test loopback model (127.0.0.1, no listener beyond the run)
 const { zipFileMap } = require('./zip_writer.cjs'); // ePub/DAISY packaging, no CDN, works offline
 const ComprehensiveQa = require('./remediation_comprehensive_qa.cjs');
+const { extractXlsxWorkbookToSemanticHtml, visibleWorkbook, workbookIntake } = require('./xlsx_ooxml_extractor.cjs');
 const { applyImageHold } = require('./remediation_image_review.cjs');
 const {
   EXPORT_MODULE,
@@ -605,8 +606,6 @@ function activeContentDecision(activeScan) {
   }
   return { error: activeScan.any ? 'active_content_requires_review' : null, detected: activeScan.any, verified: true };
 }
-
-const { extractXlsxWorkbookToSemanticHtml } = require('./xlsx_ooxml_extractor.cjs');
 
 const DEFAULT_MAX_INPUT_BYTES = 256 * 1024 * 1024;
 
@@ -1555,16 +1554,17 @@ function createDriver(options) {
   }
   async function audit(opts) {
     const fileName = path.basename(opts.filePath);
-    const b64 = readDocBase64(opts.filePath);
+    const {b64,nativeSheet}=workbookIntake(readDocBase64(opts.filePath),fileName);
     (opts.onLog || log)('audit: ' + fileName + ' (' + Math.round(b64.length * 0.75 / 1024) + ' KB)');
     return withRunPage(Object.assign({ fileName, base64ForRender: b64 }, opts), (page) =>
-      page.evaluate(async ({ b64, fileName, auditorCount, textFamily }) => {
-        const { payload: effB64, workbookCoverage } = await window.__mcpPipeline.prepareImportedText(b64, fileName, textFamily);
+      page.evaluate(async ({ b64, fileName, auditorCount, textFamily, nativeSheet }) => {
+        const { payload: effB64, workbookCoverage } = await window.__mcpPipeline.prepareImportedText(b64, fileName, textFamily, nativeSheet);
+        if(nativeSheet&&workbookCoverage)Object.assign(workbookCoverage,nativeSheet.visibility);
         const a = await window.__mcpPipeline.runPdfAccessibilityAudit(effB64, { skipUiUpdates: true, skipCache: true, fileName, auditorCount });
         return {
           score: a && typeof a.score === 'number' ? a.score : null,
           summary: (a && a.summary) || '',
-          ...(workbookCoverage ? { workbookCoverage, reviewRequired: workbookCoverage.partial } : {}),
+          ...(workbookCoverage ? { workbookCoverage, reviewRequired: workbookCoverage.partial || !!workbookCoverage.skippedHiddenSheets || !!workbookCoverage.skippedHiddenCells } : {}),
           documentLanguage: (a && a.documentLanguage) || null,
           isScanned: !!(a && a.isScanned),
           hasSearchableText: a ? a.hasSearchableText !== false : null,
@@ -1590,20 +1590,21 @@ function createDriver(options) {
           },
           _fullAudit: a,
         };
-      }, { b64, fileName, auditorCount: HEADLESS_AUDITOR_COUNT, textFamily: textFamilyKind(fileName) })
+      }, { b64, nativeSheet, fileName, auditorCount: HEADLESS_AUDITOR_COUNT, textFamily: textFamilyKind(fileName) })
     );
   }
 
   async function remediate(opts) {
     loadVendorBundle();
     const fileName = path.basename(opts.filePath);
-    const b64 = readDocBase64(opts.filePath);
+    const {b64,nativeSheet}=workbookIntake(readDocBase64(opts.filePath),fileName);
     const _isPdfInput = /\.pdf$/i.test(fileName);
     (opts.onLog || log)('remediate: ' + fileName + ' (' + Math.round(b64.length * 0.75 / 1024) + ' KB, target ' + (opts.targetScore || 95) + ')');
     const runOut = await withRunPage(Object.assign({ fileName, base64ForRender: b64 }, opts), (page) =>
-      page.evaluate(async ({ b64: _rawB64, scanReadingFn, scanLayerCautionFn, fileName, targetScore, fixPasses, polishPasses, wantTaggedPdf, isPdfInput, pdfuaPart, wantAutoContinue, autoContinueRounds, pdfLibCdn, auditorCount, resumeCheckpoint, pageRange, textFamily, sourceCoverageFn, candidateRejectionFn, candidateRejectionSchema, verificationEvidenceFn }) => {
+      page.evaluate(async ({ b64: _rawB64, nativeSheet, scanReadingFn, scanLayerCautionFn, fileName, targetScore, fixPasses, polishPasses, wantTaggedPdf, isPdfInput, pdfuaPart, wantAutoContinue, autoContinueRounds, pdfLibCdn, auditorCount, resumeCheckpoint, pageRange, textFamily, sourceCoverageFn, candidateRejectionFn, candidateRejectionSchema, verificationEvidenceFn }) => {
         const pipeline = window.__mcpPipeline;
-        const { payload: b64, workbookCoverage, workbookTables, coverageText } = await pipeline.prepareImportedText(_rawB64, fileName, textFamily);
+        const { payload: b64, workbookCoverage, workbookTables, coverageText } = await pipeline.prepareImportedText(_rawB64, fileName, textFamily, nativeSheet);
+        if(nativeSheet&&workbookCoverage)Object.assign(workbookCoverage,nativeSheet.visibility);
         const progress = (stage, msg) => { try { window.__mcpProgress(stage + ' — ' + msg); } catch (_) {} };
         const loopPolicy = window.AlloModules
           && window.AlloModules.createDocPipeline
@@ -1937,7 +1938,7 @@ function createDriver(options) {
         // figureText (2026-11-07): words printed inside described charts and maps, which the figures stand for.
         const contentCoverage=(0,eval)('('+sourceCoverageFn+')')({
           numericReviewRequired: Array.isArray(cur?.fidelityNotes) && cur.fidelityNotes.some(n => n?.kind === 'numeric'),
-          relationshipReviewRequired: workbookCoverage?.partial === true || Array.isArray(cur?.fidelityNotes) && cur.fidelityNotes.some(n =>
+          relationshipReviewRequired: workbookCoverage?.partial === true || !!workbookCoverage?.skippedHiddenSheets || !!workbookCoverage?.skippedHiddenCells || Array.isArray(cur?.fidelityNotes) && cur.fidelityNotes.some(n =>
             ['linkDestination', 'tableAssociation', 'sourceCheckIncomplete', 'wordSpacing', 'tableLayout', 'imageRowLabels'].includes(n?.kind)),
           sourceText:coverageText ?? cur?.sourceText,outputHtml:cur?.accessibleHtml,pages:cur?.groundTruthPages,method:cur?.groundTruthMethod,pageErrors:coverageExtraction.pageErrors,lowConfidencePages:coverageExtraction.lowConfidencePages,pageRange,figureText:Array.isArray(window.__alloFigureText)?window.__alloFigureText:null,furniture:window.__alloPageFurniture&&Array.isArray(window.__alloPageFurniture.removed)?window.__alloPageFurniture.removed.map(x=>x&&x.text):null,corrections:Array.isArray(window.__alloProofreadCorrections)?window.__alloProofreadCorrections.slice(0,500):null});
         if (workbookCoverage) contentCoverage.workbook = workbookCoverage;
@@ -2214,7 +2215,7 @@ function createDriver(options) {
         pageRange: (Array.isArray(opts.pageRange) && opts.pageRange.length === 2)
           ? [Math.max(1, Number(opts.pageRange[0]) || 1), Math.max(1, Number(opts.pageRange[1]) || 1)]
           : null,
-        textFamily: textFamilyKind(fileName),
+        textFamily: textFamilyKind(fileName), nativeSheet,
         // Tagged-PDF export is a PDF-in → PDF-out artifact by default; when exportMode is
         // 'clean_rebuild', skip in-place createTaggedPdf so the Node-side Chromium/typeset
         // builder produces the tagged PDF for both PDF and non-PDF inputs.
@@ -3831,7 +3832,7 @@ function createDriver(options) {
   // them in the page, so the report carries a current self-check beside the veraPDF verdict (as the app does).
   async function buildConformanceReport(opts) {
     const o = opts || {};
-    return withHtmlPage(false, async (page) => {
+    const report=await withHtmlPage(false, async (page) => {
       let taggedPdfInspection = null;
       if (o.taggedPdfBase64 && o.skipPdfPageInspection !== true) {
         try {
@@ -3864,8 +3865,8 @@ function createDriver(options) {
             }, pdfUa);
           }
           if (!ro.pdfUaPart && isUa2) ro.pdfUaPart = 2;
-          const passedChecks = Number(pdfUa.passedChecks) || 0;
-          const failedChecks = Number(pdfUa.failedChecks) || 0;
+          const passedChecks = Number.isSafeInteger(pdfUa.passedChecks)?pdfUa.passedChecks:'unknown';
+          const failedChecks = Number.isSafeInteger(pdfUa.failedChecks)?pdfUa.failedChecks:'unknown';
           normalizedPdfUa = {
             profile: isUa2 ? 'ua2' : 'ua1',
             spec: isUa2 ? 'PDF/UA-2 (ISO 14289-2)' : 'PDF/UA-1 (ISO 14289-1)',
@@ -3926,6 +3927,7 @@ function createDriver(options) {
       }, { fixResult: o.fixResult || {}, auditResult: o.auditResult || {}, pdfUa: o.pdfUa || null, reportOpts: o.reportOpts || {},
         taggedPdfBase64: o.taggedPdfBase64 || null, taggedPdfInspection });
     }, Object.assign({}, o, { loadPdfLib: !!o.taggedPdfBase64, loadPdfjs: !!o.taggedPdfBase64 && o.skipPdfPageInspection !== true }));
+    return require('./remediation_review_evidence.cjs').attach(report,o);
   }
 
   // Resource packs stay owned by doc_pipeline_module.js. This adapter only moves the app-shaped
@@ -4043,37 +4045,12 @@ function createDriver(options) {
       };
     }
     const b64 = readDocBase64(o.filePath);
-    if (ext === '.xlsx' || ext === '.xlsm') {
-      try {
-        const semantic = extractXlsxWorkbookToSemanticHtml(Buffer.from(b64, 'base64'), { fileName });
-        if (semantic && semantic.hasData && semantic.skippedHiddenSheets !== undefined && Array.isArray(semantic.tableGrids)) {
-          return {
-            kind: ext.replace('.', ''),
-            text: semantic.plainText,
-            html: semantic.html,
-            method: semantic.method,
-            error: null,
-            sourceCharCount: semantic.plainText.length,
-            sheetCount: semantic.sheetCount,
-            skippedHiddenSheets: semantic.skippedHiddenSheets,
-            truncated: semantic.truncated,
-            tableCount: semantic.tableCount,
-            rowCount: semantic.rowCount,
-            mergedCellCount: semantic.mergedCellCount,
-            truncatedRows: semantic.truncatedRows,
-            truncatedColumns: semantic.truncatedColumns,
-            truncatedLinks: semantic.truncatedLinks,
-            truncatedNotes: semantic.truncatedNotes,
-            mediaImages: 0,
-            pageCount: null,
-            isScanned: false,
-            pageErrors: null,
-            unmappedGlyphRatio: 0,
-          };
-        }
-      } catch (_) {
-        // Malformed or encrypted archive — fall through cleanly to SheetJS markdown fallback.
-      }
+    const workbook=visibleWorkbook(b64,fileName);
+    if(workbook){
+      const {plainText,documentText,tableGrids,hasData,ok,...summary}=workbook;
+      return {...summary,kind:ext.slice(1),text:plainText,sourceCharCount:plainText.length,
+        mediaImages:0,pageCount:null,isScanned:false,pageErrors:null,unmappedGlyphRatio:0,error:null,
+        reviewRequired:workbook.truncated||workbook.skippedHiddenSheets>0||workbook.skippedHiddenCells>0};
     }
     return withHtmlPage(false, async (page) => page.evaluate(async ({ data, kind, fileName: fn, visualStart }) => {
       const p = window.__mcpPipeline;

@@ -86,8 +86,8 @@
       // Keep the host's system highlight and text as a pair. The meter and
       // opposing arrows also need to work when both force colours disappear.
       '@media (forced-colors:active){' +
-      '.selh-bridgelab .bl-view-controls button[aria-pressed=true], [data-stem-tool-shell="bridgeLab"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; text-decoration: underline; text-underline-offset: 3px; }' +
-      '.selh-bridgelab .bl-view-controls button[aria-pressed=true], [data-stem-tool-shell="bridgeLab"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; }' +
+      '.selh-bridgelab .bl-view-controls button[aria-pressed=true], .selh-bridgelab .bl-navigation [aria-selected=true], [data-stem-tool-shell="bridgeLab"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; text-decoration: underline; text-underline-offset: 3px; }' +
+      '.selh-bridgelab .bl-view-controls button[aria-pressed=true], .selh-bridgelab .bl-navigation [aria-selected=true], [data-stem-tool-shell="bridgeLab"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; }' +
       '.selh-bridgelab .bl-track{border:1px solid CanvasText;}' +
       '.selh-bridgelab .bl-track>span{background:CanvasText!important;}' +
       '.selh-bridgelab .bl-track:after{border-left:2px solid CanvasText;border-right:2px solid Canvas;}' +
@@ -3802,6 +3802,17 @@
     }
   })();
   // end WCAG 1.4.3 high contrast
+
+  // ── Wave 22: Reduced motion parity (WCAG 2.3.3, 0 SSR bytes) ──
+  function __alloEnsureBridgeLabW22A11yCss() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-bridgelab-w22-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-bridgelab-w22-a11y-css';
+    st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }';
+    document.head.appendChild(st);
+  }
+  __alloEnsureBridgeLabW22A11yCss();
+
   window.StemLab.registerTool('bridgeLab', {
     icon: '🌉',
     label: 'Bridge Engineering Lab',
@@ -3809,6 +3820,7 @@
     color: 'amber',
     category: 'science',
     render: function(ctx) {
+      try { __alloEnsureBridgeLabW22A11yCss(); } catch (e) {}
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       var __alloAriaFill = function (template, values) { return String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; }); };
       var React = ctx.React;

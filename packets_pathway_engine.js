@@ -5646,7 +5646,336 @@
     return { ok: true, profile: base };
   }
 
+  var DECISION_REASONS = {
+    sample: 'Independent sample on a new task',
+    classwork: 'Recent classwork',
+    supported: 'Supported sample or access need',
+    reteach: 'Reteach an earlier pattern',
+    stretch: 'More challenge on familiar skills'
+  };
+
+  function placementProgress(session) {
+    return { version: 'pathway-3', startStep: session.startStep,
+      responses: session.responses.map(function (r) {
+        return { item: r.itemId, option: r.optionId, listened: !!r.listenRequested };
+      }),
+      listened: !!session.listenRequested,
+      evidence: session.result && session.result.evidence ? session.result.evidence.index : null
+    };
+  }
+
+  function resumePlacement(profile) {
+    var saved = profile && profile.placementProgress;
+    if (!saved || saved.version !== 'pathway-3' || [1, 3, 11].indexOf(saved.startStep) < 0 ||
+        !Array.isArray(saved.responses) || saved.responses.length > 12) return null;
+    var session = createPlacementSession(saved.startStep, { learnerCode: profile.learnerCode });
+    for (var i = 0; i < saved.responses.length; i++) {
+      var r = saved.responses[i], question = getCurrentPlacementItem(session);
+      if (!question || !r || r.item !== question.id || !Array.isArray(question.optionIds)) return null;
+      var index = question.optionIds.indexOf(r.option);
+      if (index < 0) return null;
+      session.listenRequested = r.listened === true;
+      answerPlacementItem(session, index);
+    }
+    session.listenRequested = saved.listened === true;
+    if (saved.evidence != null && !confirmPlacement(session, saved.evidence)) return null;
+    return session;
+  }
+
+  function placementText(session) {
+    var result = session && session.result;
+    if (!result || result.recommendedStep - session.startStep < 2) return null;
+    var s = result.recommendedStep;
+    if (s <= 5) return {
+      prompt: 'Which sentence tells why Pat ran back?',
+      lines: ['Pat ran to the bus.', 'His bag was still on the step.', 'Pat ran back to get it.'], index: 1
+    };
+    if (s <= 7) return {
+      prompt: 'Which sentence shows the dog knew the route?',
+      lines: ['The dog led us straight home.', 'We took off our muddy boots.', 'It was nearly time for dinner.'], index: 0
+    };
+    if (s <= 10) return {
+      prompt: 'Which sentence gives evidence that the new cover kept rain out?',
+      lines: ['We built a lid for our book cart.', 'Dark clouds gathered during recess.', 'All the pages stayed dry in the rain.'], index: 2
+    };
+    if (s <= 13) return {
+      prompt: 'Select the evidence that the repair reduced the waste of water.',
+      lines: ['A custodian fixed a leak in the garden hose.', 'Daily water use dropped by a third.', 'The school had started a garden club in April.'], index: 1
+    };
+    if (s === 14) return {
+      prompt: 'Which sentence limits what the team can conclude about the whole school?',
+      lines: ['Only members of the film club voted.', 'The final count was posted in the main hallway.', 'A documentary won by a large margin.'], index: 0
+    };
+    if (s === 15) return {
+      prompt: 'Select the observation that most directly challenges the claim that the new lamps alone drew a crowd.',
+      lines: ['The plaza installed lamps in May.', 'More people visited in June than in April.', 'A free concert series also began in June.', 'The lamps were paid for by the town.'], index: 2
+    };
+    return {
+      prompt: 'Which sentence identifies a missing comparison that would help test the claim about speed?',
+      lines: ['A company described its new route as faster.', 'It tracked a hundred trips on the new route.', 'All drivers began their journeys before noon.', 'The study did not time the old route.'], index: 3
+    };
+  }
+
+  function confirmPlacement(session, index) {
+    var task = placementText(session);
+    if (!task || session.result.evidence || !Number.isInteger(index) || index < 0 || index >= task.lines.length) return null;
+    session.result.evidence = { prompt: task.prompt, response: task.lines[index], index: index,
+      correct: task.index === index, listenRequested: session.listenRequested === true };
+    return session.result.evidence;
+  }
+
+  function setSecondaryStart(profile, key, level, reason, now) {
+    var row = profile && profile.secondaryHandoff && profile.secondaryHandoff.strands[key];
+    if (!row || SECONDARY_KEYS.indexOf(key) < 0 || (level && !own(TRACK_START, level)) ||
+        (reason && !own(DECISION_REASONS, reason))) return false;
+    row.override = level || '';
+    row.decision = reason || '';
+    row.decidedAt = level && reason ? isoNow(now) : '';
+    profile.updatedAt = isoNow(now);
+    return !!row.decidedAt;
+  }
+
+  function coverageFor(profile, step) {
+    var rule = getBank().stepRule(step);
+    var counts = {}, ids = Object.create(null), story = false, listened = false;
+    var forms = Object.create(null), seen = Object.create(null);
+    rule.strands.forEach(function (st) { counts[st] = 0; });
+    // Reconstruct independent work from dated first responses. Neither a
+    // badge nor the last answer to an incomplete story can finish a step.
+    (profile.attemptHistory || []).forEach(function (h) {
+      if (!h || h.step !== step || h.rule !== rule.version || !h.timestamp || !Number.isFinite(Date.parse(h.timestamp))) return;
+      if (h.listenRequested || h.storyReadAloud) listened = true;
+      var independent = !h.practice && h.firstTry === true && h.correct === true && h.newItem === true &&
+        !Number(h.helpLevel) && (!h.helpMode || h.helpMode === 'standard') && h.stepsSeen === 1;
+      if (h.storyForm) {
+        if (h.outcome !== 'story_check' || !h.storyTitle || !Number.isInteger(h.storyIndex)) return;
+        var name = h.storyForm + '/' + h.storyTitle;
+        var previous = forms[name];
+        if (h.storyIndex === 0) {
+          if (!previous) forms[name] = { open: independent && !h.storyReadAloud };
+          else previous.open = false;
+        } else if (previous && previous.open && h.storyIndex === 1) {
+          previous.open = false;
+          if (independent && h.storyPassed && !h.storyReadAloud) story = true;
+        }
+        return;
+      }
+      if (!h.itemId) return;
+      var key = h.signature && h.skillCode + '/' + h.signature;
+      var repeat = ids[h.itemId] || (key && seen[key]);
+      ids[h.itemId] = true;
+      if (key) seen[key] = true;
+      if (!repeat && independent && h.outcome === 'mastered' && own(counts, h.strand) && h.attempts === 1) {
+        counts[h.strand]++;
+      }
+    });
+    var covered = rule.strands.every(function (st) { return counts[st] >= rule.perStrand; });
+    var needsSupport = (profile.needsTeacherQueue || []).some(function (a) { return a.step === step; });
+    return { step: step, counts: counts, story: story, listened: listened, pendingLesson: needsSupport,
+      complete: covered && story && !needsSupport, rule: rule.version };
+  }
+
+  function schoolSummary(profile) {
+    if (!profile || !profile.schoolMode) return [];
+    return Object.keys(profile.milestones).map(function (s) {
+      return coverageFor(profile, Number(s));
+    }).filter(function (r) {
+      return r.story || r.pendingLesson || Object.keys(r.counts).some(function (k) { return r.counts[k] > 0; });
+    });
+  }
+
+  function writingRow(input, draft) {
+    if (!input || !Number.isInteger(input.step) || input.step < 1 || input.step > 16 ||
+        typeof input.text !== 'string' || input.text.length > 400 || (!draft && !input.text.trim())) return null;
+    var id = input.id || input.itemId;
+    if (typeof id !== 'string' || !id.trim() || id.length > 100) return null;
+    var checks = input.checks || {};
+    var row = {
+      id: id, step: input.step, passageTitle: String(input.passageTitle || 'Evidence write').slice(0, 100),
+      prompt: String(input.prompt || 'Make a claim. Cite a detail. Explain how it supports the claim.').slice(0, 220),
+      passageText: String(input.passageText || '').slice(0, 2400),
+      text: input.text, checks: { claim: checks.claim === true, evidence: checks.evidence === true, reasoning: checks.reasoning === true },
+      selfChecked: input.selfChecked === true,
+      support: ['independent', 'read_aloud', 'help', 'dictated'].indexOf(input.support) >= 0 ? input.support : 'unspecified'
+    };
+    if (typeof input.recordedAt === 'string') row.recordedAt = input.recordedAt.slice(0, 40);
+    if (!draft && Number.isSafeInteger(input.seq) && input.seq > 0) row.seq = input.seq;
+    if (!draft && Number.isFinite(input.activeSecondsAt) && input.activeSecondsAt >= 0) row.activeSecondsAt = input.activeSecondsAt;
+    return row;
+  }
+
+  function saveWritingDraft(profile, input) {
+    var row = writingRow(input, true);
+    if (!profile || !row) return false;
+    profile.writingDrafts = profile.writingDrafts.filter(function (r) { return r.id !== row.id; });
+    if (row.text.length) {
+      row.recordedAt = isoNow(input.now);
+      profile.writingDrafts.push(row);
+    }
+    profile.updatedAt = isoNow(input.now);
+    return true;
+  }
+
+  function recordEvidenceWrite(profile, input) {
+    var row = writingRow(input, false);
+    if (!profile || !row) return null;
+    var previous = profile.cerWrites.slice().reverse().find(function (r) { return r.id === row.id; });
+    profile.writingDrafts = profile.writingDrafts.filter(function (r) { return r.id !== row.id; });
+    if (previous && previous.text === row.text && previous.support === row.support &&
+        previous.selfChecked === row.selfChecked && previous.prompt === row.prompt &&
+        JSON.stringify(previous.checks) === JSON.stringify(row.checks)) return previous;
+    // Preserve the version attached to any receipt or in-flight delivery.
+    row.recordedAt = isoNow(input.now);
+    row.activeSecondsAt = profile.activeSeconds;
+    row.seq = ++profile.returnSequence;
+    profile.cerWrites.push(row);
+    profile.updatedAt = row.recordedAt;
+    return row;
+  }
+
+  function writtenItem(row) {
+    var flags = {};
+    if (row.selfChecked) {
+      ['claim', 'evidence', 'reasoning'].forEach(function (key) {
+        flags['cer_' + key] = row.checks[key] ? 1 : 0;
+      });
+    }
+    return {
+      itemId: 'cer_' + row.step + '_' + row.seq, activity: 'pathway_cer_write',
+      word: row.passageTitle, target: 'step_' + row.step + ':cer_write', prompt: row.prompt,
+      response: row.text, responses: [row.text], recordedAt: row.recordedAt || '',
+      writing_support: row.support, supports: flags, sound: 'cer_write',
+      correct: false, firstTry: false, practice: true, scored: false, done: true, attempts: 1,
+      help_mode: 'standard', help_level: 0, steps_seen: 1, missed_sound: '', teach_kind: '', taught_from: 'comprehension'
+    };
+  }
+
+  function exampleSignature(it) {
+    if (!it || !it.prompt) return '';
+    var stimulus = responseText(it.stimulus) || responseText(it.phonemeKey) ||
+      responseText(it.targetWord) || responseText(it.passage && it.passage.title);
+    return (responseText(it.prompt) + '|' + stimulus).toLowerCase();
+  }
+
+  function previousExample(profile, item) {
+    return !!(profile && item && (profile.attemptHistory || []).some(function (h) {
+      return h.step === item.step && !h.storyForm && (h.itemId === item.id ||
+        (h.skillCode === item.skillCode && h.signature && h.signature === exampleSignature(item)));
+    }));
+  }
+
+  function dailyUsage(log) {
+    var out = {};
+    if (!log || typeof log !== 'object' || Array.isArray(log)) return out;
+    Object.keys(log).forEach(function (key) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
+      var date = new Date(key + 'T12:00:00');
+      if (!Number.isFinite(date.getTime()) || todayKey(date) !== key) return;
+      var value = log[key];
+      if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 86400) return;
+      out[key] = Math.floor(value);
+    });
+    return out;
+  }
+
+  function requestStoryAudio(profile, session, kind) {
+    if (!session || session.complete || session.learner !== profile.learnerCode) return;
+    session.listenRequested = true;
+    var cap = session.capstone;
+    // Steps 1 and 2 are listening tasks. Directions and spoken choices
+    // remain available at every step without turning them into a clue.
+    if (kind !== 'story' || !profile.schoolMode || cap.step <= 2) return;
+    var id = cap.step + ':' + cap.form;
+    session.readAloud = true;
+    if (profile.storyAudio.indexOf(id) < 0) profile.storyAudio.push(id);
+  }
+
+  function schoolPool(step, items) {
+    var deep = root && root.AlloReadingPathwayDeepBanks;
+    if (!deep && typeof require === 'function') {
+      try { deep = require('./packets_pathway_deep_banks.js'); } catch (_) {}
+    }
+    if (!deep) return items;
+    var seen = Object.create(null);
+    var additions = (deep.getReadingPairs ? deep.getReadingPairs(step) : [])
+      .concat(deep.FLUENCY_ITEMS || [], deep.VOCAB_ITEMS || []);
+    var all = items.concat(additions);
+    return all.concat(getBank().schoolAlternates(step, all)).filter(function (it) {
+      if (!it || it.step !== step || seen[it.id]) return false;
+      seen[it.id] = true;
+      return true;
+    });
+  }
+
+  function returnedSkillSheet(step, itemId, skillCode, extraItems) {
+    var bank = getBank();
+    if (!bank || !Number.isInteger(step) || step < 1 || step > getAllMilestones(bank).length) return null;
+    var skill = String(skillCode || '');
+    var id = String(itemId || '');
+    if (!/^[a-z0-9_.-]{1,80}$/i.test(skill) || (id && !/^[a-z0-9_.-]{1,80}$/i.test(id))) return null;
+    var pool = schoolPool(step, buildCombinedStepItems(bank, step, extraItems));
+    if (step <= 2) {
+      var expanded = root && root.AlloReadingPathwayExpandedModes;
+      if (!expanded && typeof require === 'function') expanded = require('./packets_pathway_expanded_modes.js');
+      if (expanded && expanded.PICTURE_SOUND_ITEMS) pool = pool.concat(expanded.PICTURE_SOUND_ITEMS);
+    }
+    if (id) {
+      var task = pool.find(function (q) { return q.id === id; });
+      if (task) return task.step === step && task.skillCode === skill ? buildSkillBuilderSheet(task) : null;
+    }
+    // Earlier or generated items may lack a stable ID. A skill-level
+    // fallback is appropriate only when every match teaches the same rule.
+    var matches = pool.filter(function (q) { return q.step === step && q.skillCode === skill; });
+    if (!matches.length) return null;
+    var lesson = lessonForTask(matches[0], step);
+    if (matches.some(function (q) { return lessonForTask(q, step) !== lesson; })) return null;
+    var sheet = buildSkillBuilderSheet(matches[0]);
+    if (sheet) sheet.scopeNote = 'Same skill with a different example. Compare the original task before teaching. ' + sheet.scopeNote;
+    return sheet;
+  }
+
+  function teacherReview(step, skill, lessonId) {
+    var bank = getBank();
+    if (!bank || !bank.LATER_CHECKS || !Number.isInteger(step) || step < 1 || step > 16) return null;
+    var group = GROUP_TARGETS.find(function (row) {
+      return row[0] === step && row[1].split(' ').indexOf(skill) !== -1;
+    });
+    if (group && !lessonId) lessonId = group[2];
+    if (typeof lessonId !== 'string' || !own(bank.TEACHER_LESSONS, lessonId) || !own(bank.LATER_CHECKS, lessonId)) return null;
+    var check = bank.LATER_CHECKS[lessonId];
+    var review = { step: step, lessonId: lessonId, prompt: check[0], key: check[1] };
+    if (group && group[2] === lessonId) {
+      review.skill = skill;
+      review.strand = group[3];
+      review.level = group[4];
+    }
+    return review;
+  }
+
+  function forSync(profile) {
+    var copy = Object.assign({}, profile);
+    delete copy.oralClips;
+    delete copy.writingDrafts;
+    delete copy.placementProgress;
+    return copy;
+  }
+
   var api = {
+    forSync: forSync,
+    teacherReview: teacherReview,
+    returnedSkillSheet: returnedSkillSheet,
+    DECISION_REASONS: DECISION_REASONS,
+    setSecondaryStart: setSecondaryStart,
+    requestStoryAudio: requestStoryAudio,
+    recordEvidenceWrite: recordEvidenceWrite,
+    saveWritingDraft: saveWritingDraft,
+    latestTimedReading: function (profile) { return oral ? oral.latest(profile) : null; },
+    schoolSummary: schoolSummary,
+    coverageFor: coverageFor,
+    confirmPlacement: confirmPlacement,
+    placementText: placementText,
+    resumePlacement: resumePlacement,
+    placementProgress: placementProgress,
     SCHEMA_VERSION: SCHEMA_VERSION,
     BACKPACK_KIND: BACKPACK_KIND,
     STORAGE_KEY: STORAGE_KEY,

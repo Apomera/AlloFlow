@@ -45,7 +45,7 @@ window.StemLab = window.StemLab || {
     st.id = 'allo-multtable-v4-css';
     st.textContent = [
       '@keyframes allo-mt-dot-in { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }',
-      '@media (forced-colors:active){[data-multtable-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-multtable-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}',
+      '@media (forced-colors:active){[data-multtable-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-multtable-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]):focus-visible{outline:4px double CanvasText!important;outline-offset:3px!important}[data-multtable-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}',
       '@keyframes allo-mt-cell-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(236,72,153,0.55); } 50% { box-shadow: 0 0 0 6px rgba(236,72,153,0); } }',
       '@keyframes allo-mt-beam-breathe { 0%,100% { opacity: 0.78; } 50% { opacity: 1; } }',
       '@keyframes allo-mt-diag-shimmer { 0%,100% { opacity: 0.48; } 50% { opacity: 0.96; } }',
@@ -87,6 +87,7 @@ window.StemLab = window.StemLab || {
       '[data-mt-theme="hc"] [data-mt-sieve-grid] [role="gridcell"]:focus-visible { outline-color: #00ffff; }',
       // Native dark theme tokens backed by --allo-stem-* custom properties (AlloStemTheme)
       '[data-multtable-root][data-mt-theme="dark"] { background: var(--allo-stem-surface, #0f172a); color: var(--allo-stem-ink, #e2e8f0); border-radius: 14px; padding: 8px; }',
+      '@media (max-width: 480px) { [data-multtable-root][data-mt-theme="dark"] { padding: 0; } }',
       '[data-multtable-root][data-mt-theme="dark"] :is(.allo-mt-bg-practice, .allo-mt-bg-visual, .allo-mt-bg-patterns) { background: var(--allo-stem-panel, #1e293b) !important; background-image: none !important; color: var(--allo-stem-ink, #e2e8f0) !important; }',
       '[data-multtable-root][data-mt-theme="dark"] :is(.bg-white, .bg-white\\/80, .bg-slate-50, .bg-slate-100, .bg-slate-200, .bg-amber-50, .bg-emerald-50, .bg-fuchsia-50, .bg-indigo-50, .bg-orange-50, .bg-pink-50, .bg-red-50, .bg-sky-50, .bg-violet-50, .bg-amber-100, .bg-emerald-100, .bg-pink-100, .bg-purple-100, .bg-violet-100, [class~="from-amber-50"], [class~="from-purple-50"]) { background-color: var(--allo-stem-card, #1e293b) !important; background-image: none !important; }',
       '[data-multtable-root][data-mt-theme="dark"] :is(.text-amber-800, .text-amber-900, .text-emerald-800, .text-emerald-900, .text-fuchsia-800, .text-fuchsia-900, .text-green-800, .text-green-900, .text-indigo-800, .text-indigo-900, .text-orange-800, .text-pink-800, .text-pink-900, .text-purple-700, .text-purple-800, .text-purple-900, .text-red-800, .text-red-900, .text-rose-800, .text-rose-900, .text-sky-900, .text-slate-700, .text-slate-800, .text-slate-900, .text-violet-800, .text-violet-900) { color: var(--allo-stem-ink, #e2e8f0) !important; }',
@@ -173,9 +174,9 @@ window.StemLab = window.StemLab || {
   // ── "Start here" path and tab order per band ──
   // The band's core activities come first; every tab stays reachable.
   var TAB_ORDER = {
-    early:  ['visual', 'practice', 'patterns', 'fluency', 'words', 'factors'],
-    core:   ['practice', 'patterns', 'words', 'fluency', 'visual', 'factors'],
-    extend: ['practice', 'factors', 'words', 'fluency', 'patterns', 'visual']
+    early:  ['visual', 'practice', 'patterns', 'fluency', 'words', 'factors', 'torn', 'game'],
+    core:   ['practice', 'patterns', 'words', 'fluency', 'visual', 'factors', 'torn', 'game'],
+    extend: ['practice', 'factors', 'words', 'fluency', 'patterns', 'visual', 'torn', 'game']
   };
   var MODE_COUNT_IDS = ['mult', 'div', 'missing', 'divmiss', 'derive'];
   function pathCount(v) { var n = Number(v); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; }
@@ -1438,7 +1439,9 @@ window.StemLab = window.StemLab || {
     { id: 'sieveSolver',   icon: '🧮', label: 'Sieve Solver', desc: 'Finish the sieve of Eratosthenes' },
     { id: 'primeDetective', icon: '🕵️', label: 'Number Detective', desc: '10 number detective questions right on the first try' },
     { id: 'wordSolver',    icon: '📖', label: 'Problem Solver', desc: 'Solve 10 word problems' },
-    { id: 'fluencyClimber', icon: '🧗', label: 'Fluency Climber', desc: 'Finish a fluency game round' }
+    { id: 'fluencyClimber', icon: '🧗', label: 'Fluency Climber', desc: 'Finish a fluency game round' },
+    { id: 'tableMender',   icon: '🧷', label: 'Table Mender', desc: 'Mend 5 torn tables with no numbers shown' },
+    { id: 'fourInARow',    icon: '🎲', label: 'Four in a Row', desc: 'Win 3 product games against the computer' }
   ];
   // Speed is not rewarded with XP: these badges are kept, but award nothing.
   // Speed badges and the arrays badge (10 facts the learner picked and built, right or not) carry no XP.
@@ -1576,6 +1579,279 @@ window.StemLab = window.StemLab || {
     return { n: n, factors: fl, arcs: factorPairs(n).map(function(pr) { var i = fl.indexOf(pr[0]); return { a: pr[0], b: pr[1], from: i, to: last - i, self: pr[0] === pr[1] }; }) };
   }
 
+  // ── Product Game: four in a row on a board of products. Two markers sit on the factor
+  // list and their product is the box you take. A turn moves ONE marker, so the factor that
+  // stays decides which boxes can be reached. Each set of factors makes exactly the boxes of
+  // its board. A game is a start number and its list of moves; everything else is replayed
+  // from them, so a damaged save can only lose moves, never break a rule. ──
+  var PG_BOARDS = {
+    1: { side: 5, line: 4, factors: [1, 2, 3, 4, 5, 6, 7] },
+    2: { side: 6, line: 4, factors: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
+    3: { side: 6, line: 4, factors: [2, 3, 4, 6, 7, 8, 9, 11, 12] }
+  };
+  var PG_FOES = ['easy', 'fair', 'sharp', 'friend'], PG_MAX = 9999, pgMemo = {};
+  // boxes: the products in order. lines: every row, column and slant that wins. ways: factor pairs for each box.
+  function pgBoard(id) {
+    var B = PG_BOARDS[id] ? Number(id) : 2;
+    if (pgMemo[B]) return pgMemo[B];
+    var S = PG_BOARDS[B], n = S.side, ways = {}, lines = [], r, c;
+    S.factors.forEach(function(a, i) { S.factors.slice(i).forEach(function(b) { (ways[a * b] = ways[a * b] || []).push([a, b]); }); });
+    var boxes = Object.keys(ways).map(Number).sort(function(x, y) { return x - y; });
+    for (r = 0; r < n; r++) for (c = 0; c < n; c++) [[0, 1], [1, 0], [1, 1], [1, -1]].forEach(function(d) {
+      var er = r + d[0] * (S.line - 1), ec = c + d[1] * (S.line - 1);
+      if (er < n && ec < n && ec >= 0) lines.push(Array.from({ length: S.line }, function(_, k) { return (r + d[0] * k) * n + c + d[1] * k; }));
+    });
+    return (pgMemo[B] = { id: B, side: n, line: S.line, factors: S.factors, boxes: boxes, ways: ways, lines: lines });
+  }
+  function pgStart(id, num) {
+    var B = pgBoard(id), mid = B.factors.filter(function(f) { return f > 1 && f < 10; });
+    return mid[Math.floor(tornRand(B.id * 7919 + num * 104723)() * mid.length)];
+  }
+  // Pairs that may be played: one marker stays. With no open box left that way, both markers may move.
+  function pgMoves(B, at, own) {
+    function open(p) { return own[p] == null; }
+    var out = [], seen = {};
+    function add(a, b) { if (open(a * b) && !seen[a * b]) { seen[a * b] = true; out.push([a, b]); } }
+    (at.length === 1 ? [0] : [0, 1]).forEach(function(i) { B.factors.forEach(function(f) { if (i === 0) add(at[0], f); else add(f, at[1]); }); });
+    if (!out.length) B.factors.forEach(function(a) { B.factors.forEach(function(b) { if (a <= b) add(a, b); }); });
+    return out;
+  }
+  function pgFree(B, at, own) { return at.length === 2 && !B.factors.some(function(f) { return own[at[0] * f] == null || own[at[1] * f] == null; }); }
+  function pgLegal(B, at, own, a, b) {
+    if (B.factors.indexOf(a) < 0 || B.factors.indexOf(b) < 0 || own[a * b] != null) return false;
+    return pgFree(B, at, own) || a === at[0] || (at.length === 2 && b === at[1]) || (at.length === 1 && b === at[0]);
+  }
+  function pgWin(B, own, who) {
+    return B.lines.filter(function(l) { return l.every(function(i) { return own[B.boxes[i]] === who; }); })[0] || null;
+  }
+  function pgReplay(id, num, moves) {
+    var B = pgBoard(id), g = { B: B, at: [pgStart(id, num)], own: {}, turn: 0, moves: [], win: null, winner: null, draw: false };
+    (Array.isArray(moves) ? moves : []).some(function(m) {
+      if (g.win || !Array.isArray(m) || !pgLegal(B, g.at, g.own, m[0], m[1])) return true;
+      g.own[m[0] * m[1]] = g.turn; g.at = [m[0], m[1]]; g.moves.push([m[0], m[1]]);
+      g.win = pgWin(B, g.own, g.turn);
+      if (g.win) g.winner = g.turn; else g.turn = 1 - g.turn;
+      return false;
+    });
+    g.draw = !g.win && g.moves.length === B.boxes.length;
+    g.over = !!g.win || g.draw;
+    return g;
+  }
+  // How good the board looks for one player: lines still open to them, minus lines still open to the other.
+  function pgScore(B, own, who) {
+    var pts = [0, 1, 6, 30, 1000, 1000], sum = 0;
+    B.lines.forEach(function(l) {
+      var me = 0, they = 0;
+      l.forEach(function(i) { var o = own[B.boxes[i]]; if (o === who) me++; else if (o != null) they++; });
+      if (!they) sum += pts[me]; else if (!me) sum -= pts[they];
+    });
+    return sum;
+  }
+  // The best move looking ahead `deep` turns, with its value; equal moves are settled by rand.
+  function pgBest(B, at, own, who, deep, rand, lo, hi) {
+    var best = null, a0 = lo == null ? -1e9 : lo, top = hi == null ? 1e9 : hi, list = pgMoves(B, at, own);
+    if (!list.length) return { v: 0, m: null };
+    if (rand) list = tornShuffle(list, rand);
+    list.some(function(m) {
+      var p = m[0] * m[1], v;
+      own[p] = who;
+      if (pgWin(B, own, who)) v = 50000 + deep;
+      else if (deep <= 1) v = pgScore(B, own, who);
+      else v = -pgBest(B, m, own, 1 - who, deep - 1, null, -top, -a0).v;
+      delete own[p];
+      if (!best || v > best.v) best = { v: v, m: m };
+      if (v > a0) a0 = v;
+      return a0 >= top;
+    });
+    return best;
+  }
+  function pgReply(g, foe, num) {
+    var rand = tornRand(num * 31 + g.moves.length * 7919), list = pgMoves(g.B, g.at, g.own), own = Object.assign({}, g.own);
+    if (foe === 'easy') return list[Math.floor(rand() * list.length)];
+    // The middle player sees a win and a block, and one time in four does not look further than its own boxes.
+    if (foe === 'fair') return pgBest(g.B, g.at, own, g.turn, rand() < 0.25 ? 1 : 2, rand).m;
+    return pgBest(g.B, g.at, own, g.turn, 3, rand).m;
+  }
+  // What matters most this turn, for the hints: take a win, stop one, or build.
+  function pgThink(g) {
+    var own = Object.assign({}, g.own), me = g.turn, moves = pgMoves(g.B, g.at, own), risk = {};
+    function wins(at, who) { return pgMoves(g.B, at, own).filter(function(m) { var p = m[0] * m[1]; own[p] = who; var w = pgWin(g.B, own, who); delete own[p]; return w; }); }
+    var now = wins(g.at, me)[0];
+    if (now) return { why: 'win', m: now, p: now[0] * now[1] };
+    moves.forEach(function(m) { var p = m[0] * m[1]; own[p] = me; wins(m, 1 - me).forEach(function(w) { risk[w[0] * w[1]] = true; }); delete own[p]; });
+    var best = pgBest(g.B, g.at, own, me, 3, null).m, bad = Object.keys(risk).map(Number);
+    return { why: bad.length ? 'block' : 'build', m: best, p: best[0] * best[1], risk: bad };
+  }
+  function pgKept(g, m) { return pgFree(g.B, g.at, g.own) ? null : m[0] === g.at[0] ? 0 : g.at.length === 1 ? (m[1] === g.at[0] ? 1 : null) : m[1] === g.at[1] ? 1 : null; }
+  // After a game: two boxes that can be made in different numbers of ways.
+  function pgWaysPair(id, num) {
+    var B = pgBoard(id), rand = tornRand(num * 613 + 5), one = B.boxes.filter(function(p) { return B.ways[p].length === 1 && p > 9; }), many = B.boxes.filter(function(p) { return B.ways[p].length > 1 && p > 9; });
+    var pair = [one[Math.floor(rand() * one.length)], many[Math.floor(rand() * many.length)]];
+    return { pair: rand() < 0.5 ? pair : [pair[1], pair[0]], right: pair[1] };
+  }
+
+  // ── Torn table: a piece of a multiplication table with its headings torn off. A few
+  // products are left; the headings and the empty boxes follow from them, with no guessing.
+  // Levels 1 and 2 are torn straight from the table, so the headings are next to each
+  // other. In levels 3 and 4 they are mixed up, and a heading has to go into every number
+  // in its row or column. A piece is rebuilt from its level and number, so a class can
+  // work on the same one. Ids: 'r0' and 'c0' are headings, '0,1' is a box. ──
+  var TORN_LEVELS = [1, 2, 3, 4], TORN_MAX = 9999;
+  var TORN_SPEC = {
+    1: { R: 2, C: 3, lo: 2, hi: 10, near: true, extra: 1 },
+    2: { R: 3, C: 3, lo: 2, hi: 12, near: true, extra: 0 },
+    3: { R: 3, C: 3, lo: 2, hi: 10, near: false, open: 5 },
+    4: { R: 4, C: 4, lo: 2, hi: 12, near: false, open: 8 }
+  };
+  function tornRand(seed) {
+    var s = (Number(seed) >>> 0) || 1;
+    return function() { s = (s + 0x6D2B79F5) >>> 0; var x = s; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  }
+  function tornShuffle(list, rand) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  }
+  function tornClamp(v, lo, hi) { var n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo; }
+  function tornIds(T) {
+    var ids = [], i, j;
+    for (i = 0; i < T.cols.length; i++) ids.push('c' + i);
+    for (i = 0; i < T.rows.length; i++) { ids.push('r' + i); for (j = 0; j < T.cols.length; j++) if (!T.open[i + ',' + j]) ids.push(i + ',' + j); }
+    return ids;
+  }
+  function tornValue(T, id) {
+    if (id.charAt(0) === 'r') return T.rows[Number(id.slice(1))];
+    if (id.charAt(0) === 'c') return T.cols[Number(id.slice(1))];
+    var p = id.split(','); return T.rows[Number(p[0])] * T.cols[Number(p[1])];
+  }
+  // The printed products in one row or column: { p, other, at }, in order along it.
+  function tornLine(T, id) {
+    var isRow = id.charAt(0) === 'r', k = Number(id.slice(1)), out = [], n = isRow ? T.cols.length : T.rows.length;
+    for (var i = 0; i < n; i++) {
+      var cell = isRow ? k + ',' + i : i + ',' + k;
+      if (T.open[cell]) out.push({ p: tornValue(T, cell), other: (isRow ? 'c' : 'r') + i, at: i });
+    }
+    return out;
+  }
+  // Headings that go into every printed number of a row or column (and leave a heading in range for the other side).
+  function tornFits(T, id) {
+    var line = tornLine(T, id), out = [];
+    for (var v = T.lo; v <= T.hi; v++) {
+      if (line.length && line.every(function(g) { return g.p % v === 0 && g.p / v >= T.lo && g.p / v <= T.hi; })) out.push(v);
+    }
+    return out;
+  }
+  // The next number that can be worked out from what is known, and how. have = { id: true }.
+  function tornNext(T, have) {
+    have = have || {};
+    var heads = [], best = null, i;
+    for (i = 0; i < T.rows.length; i++) heads.push('r' + i);
+    for (i = 0; i < T.cols.length; i++) heads.push('c' + i);
+    var todo = heads.filter(function(id) { return !have[id]; });
+    todo.some(function(id) {
+      var hit = tornLine(T, id).filter(function(g) { return have[g.other]; })[0];
+      if (hit) best = { id: id, how: 'known', p: hit.p, other: hit.other, k: tornValue(T, hit.other) };
+      return !!best;
+    });
+    if (!best && T.near) todo.some(function(id) {
+      var side = id.charAt(0), n = Number(id.slice(1));
+      [n - 1, n + 1].some(function(m) { if (have[side + m]) best = { id: id, how: 'beside', other: side + m, k: tornValue(T, side + m), up: m < n }; return !!best; });
+      return !!best;
+    });
+    if (!best && T.near) todo.some(function(id) {
+      var ln = tornLine(T, id);
+      if (ln.length >= 2) best = { id: id, how: 'steps', p: ln[0].p, p2: ln[1].p, steps: ln[1].at - ln[0].at };
+      return !!best;
+    });
+    if (!best && !T.near) todo.some(function(id) {
+      var used = heads.filter(function(x) { return x.charAt(0) === id.charAt(0) && have[x]; }).map(function(x) { return tornValue(T, x); });
+      var all = tornFits(T, id), left = all.filter(function(v) { return used.indexOf(v) < 0; });
+      if (left.length === 1) best = { id: id, how: 'fits', list: tornLine(T, id).map(function(g) { return g.p; }), used: all.filter(function(v) { return used.indexOf(v) >= 0; }) };
+      return !!best;
+    });
+    if (best || todo.length) return best;
+    var box = tornIds(T).filter(function(id) { return id.indexOf(',') > 0 && !have[id]; })[0];
+    if (!box) return null;
+    var rc = box.split(',');
+    return { id: box, how: 'box', a: T.rows[Number(rc[0])], b: T.cols[Number(rc[1])] };
+  }
+  function tornSolvable(T) {
+    var have = {}, st;
+    while ((st = tornNext(T, have))) have[st.id] = true;
+    return tornIds(T).every(function(id) { return have[id]; });
+  }
+  function tornTry(L, rand) {
+    var S = TORN_SPEC[L], T = { rows: [], cols: [], open: {}, lo: S.lo, hi: S.hi, near: S.near }, i, j, cells = [];
+    if (S.near) {
+      var r0 = S.lo + Math.floor(rand() * (S.hi - S.R - S.lo + 2)), c0 = S.lo + Math.floor(rand() * (S.hi - S.C - S.lo + 2));
+      for (i = 0; i < S.R; i++) T.rows.push(r0 + i);
+      for (j = 0; j < S.C; j++) T.cols.push(c0 + j);
+      // Two numbers in one row or column give the step; level 1 also prints one more.
+      var inRow = rand() < 0.5, k = Math.floor(rand() * (inRow ? S.R : S.C)), len = inRow ? S.C : S.R;
+      var at = tornShuffle(Array.from({ length: len }, function(_, x) { return x; }), rand).slice(0, 2);
+      if (L === 2 && Math.abs(at[0] - at[1]) < 2) return null;
+      at.forEach(function(x) { T.open[inRow ? k + ',' + x : x + ',' + k] = true; });
+      for (i = 0; i < S.extra; i++) T.open[Math.floor(rand() * S.R) + ',' + Math.floor(rand() * S.C)] = true;
+      if (Object.keys(T.open).length !== 2 + S.extra) return null;
+    } else {
+      var pool = []; for (i = S.lo; i <= S.hi; i++) pool.push(i);
+      T.rows = tornShuffle(pool, rand).slice(0, S.R); T.cols = tornShuffle(pool, rand).slice(0, S.C);
+      for (i = 0; i < S.R; i++) for (j = 0; j < S.C; j++) cells.push(i + ',' + j);
+      tornShuffle(cells, rand).slice(0, S.open).forEach(function(c) { T.open[c] = true; });
+      // At least one row or column whose numbers settle its heading, and more than one step to get there.
+      var twos = ['r', 'c'].some(function(s) { return (s === 'r' ? T.rows : T.cols).some(function(_, x) { return tornLine(T, s + x).length >= 2; }); });
+      if (!twos) return null;
+    }
+    return tornSolvable(T) ? T : null;
+  }
+  var tornMemo = {};
+  function tornGen(level, num) {
+    var L = tornClamp(level, 1, 4), N = tornClamp(num, 1, TORN_MAX), key = 'torn:' + L + ':' + N;
+    if (tornMemo.key === key) return tornMemo.T;
+    var rand = tornRand(L * 104729 + N * 7907), T = null;
+    while (!T) T = tornTry(L, rand);
+    T.level = L; T.num = N; T.key = key;
+    tornMemo = { key: key, T: T };
+    return T;
+  }
+  // Names one wrong entry. typed = every number in the table right now, { id: number }.
+  // The message uses printed numbers and the student's own, never an answer.
+  function tornDiagnose(T, id, x, typed) {
+    typed = typed || {};
+    if (x === null || !Number.isFinite(x)) return { kind: 'tornNumber' };
+    if (x === tornValue(T, id)) return null;
+    if (id.indexOf(',') > 0) {
+      var rc = id.split(','), a = typed['r' + rc[0]], b = typed['c' + rc[1]], okA = a === T.rows[Number(rc[0])], okB = b === T.cols[Number(rc[1])];
+      if (a == null || b == null) return { kind: 'tornHeadFirst' };
+      if (x === a + b) return { kind: 'tornAdded', a: a, b: b };
+      if (!okA || !okB) return x === a * b ? { kind: 'tornFromHead', a: a, b: b } : { kind: 'tornHeadCheck' };
+      if (Math.abs(x - a * b) === a || Math.abs(x - a * b) === b) return { kind: 'tornGroupOff', a: a, b: b, g: Math.abs(x - a * b) === a ? a : b, more: x < a * b };
+      return { kind: 'tornFact', a: a, b: b };
+    }
+    var line = tornLine(T, id), side = id.charAt(0), out = null;
+    if (!Number.isInteger(x) || x < T.lo || x > T.hi) return { kind: 'tornRange', x: x, lo: T.lo, hi: T.hi };
+    if (line.some(function(g) { return g.p === x; })) return { kind: 'tornCopied', x: x };
+    line.some(function(g) { if (g.p % x) out = { kind: 'tornNotInto', x: x, p: g.p }; return !!out; });
+    if (out) return out;
+    if (T.near && line.length >= 2) return { kind: 'tornStep', x: x, p: line[0].p, p2: line[1].p, n: line[1].at - line[0].at, land: line[0].p + x * (line[1].at - line[0].at) };
+    line.some(function(g) { var y = g.p / x; if (y < T.lo || y > T.hi) out = { kind: 'tornOtherRange', x: x, p: g.p, y: y, lo: T.lo, hi: T.hi }; return !!out; });
+    if (out) return out;
+    line.some(function(g) {
+      var y = g.p / x;
+      return tornLine(T, g.other).some(function(z) { if (z.p % y) out = { kind: 'tornClash', x: x, p: g.p, y: y, p2: z.p }; return !!out; });
+    });
+    if (out) return out;
+    var n = Number(id.slice(1));
+    if (T.near) {
+      [n - 1, n + 1].some(function(m) { var y = typed[side + m]; if (y != null && y === tornValue(T, side + m)) out = { kind: 'tornBeside', x: x, y: y }; return !!out; });
+      if (out) return out;
+    } else {
+      var vals = side === 'r' ? T.rows : T.cols;
+      if (vals.some(function(v, i) { return i !== n && v === x && typed[side + i] === x; })) return { kind: 'tornTwice', x: x };
+    }
+    return { kind: 'tornElsewhere', x: x };
+  }
+
   // ── Frozen pure engine export (window.MultTablePure + tool._engine) ──
   var MULT_TABLE_PURE = Object.freeze({
     picArray: picArray,
@@ -1633,6 +1909,21 @@ window.StemLab = window.StemLab || {
     cardTrue: cardTrue,
     makeFluencyRound: makeFluencyRound,
     explainDistractorWhyNot: explainDistractorWhyNot,
+    TORN_LEVELS: TORN_LEVELS,
+    tornGen: tornGen,
+    tornIds: tornIds,
+    tornValue: tornValue,
+    tornNext: tornNext,
+    tornDiagnose: tornDiagnose,
+    pgBoard: pgBoard,
+    pgStart: pgStart,
+    pgMoves: pgMoves,
+    pgFree: pgFree,
+    pgLegal: pgLegal,
+    pgReplay: pgReplay,
+    pgReply: pgReply,
+    pgThink: pgThink,
+    pgWaysPair: pgWaysPair,
     buildOfflineCoachReply: buildOfflineCoachReply
   });
   if (typeof window !== 'undefined' && window) {
@@ -2082,7 +2373,7 @@ window.StemLab = window.StemLab || {
       style: { marginTop: 14, padding: 14, borderRadius: 14, background: panelBg, color: ink, border: '1px solid ' + borderCol }
     },
       h('h3', { id: headingId, style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: ink } },
-        t('stem.multtable.build_fact_strategy', 'Build this fact from smaller facts') + ' \u00B7 ' + t('stem.multtable.fx_found', 'Rectangles found')),
+        t('stem.multtable.area_studio_title', 'One fact as rectangles')),
       h('p', { id: summaryId, style: { margin: '0 0 10px', fontSize: 12.5, lineHeight: 1.5, color: muted } },
         a + ' \u00D7 ' + b + ' = ' + decomp.product + ' = ' + decomp.distributive.expression + ' \u00B7 ' + t('stem.multtable.commutativity_twin', '\u21C4 Commutativity twin') + ': ' + b + ' \u00D7 ' + a + ' \u00B7 ' + primeStr
       ),
@@ -2129,6 +2420,28 @@ window.StemLab = window.StemLab || {
   });
   if (typeof window !== 'undefined') {
     try { window.__alloMultTablePure = __alloMultTablePureApi; } catch (_) {}
+  }
+
+  function _mtEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _MultTablePrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-multtable-export': 'sheet',
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      className: 'text-[0.6875rem] font-bold px-3 rounded-full border border-pink-700 text-pink-900 bg-pink-50 hover:bg-pink-100 transition-all',
+      style: p.style
+    }, p.label);
   }
 
   window.StemLab.registerTool('multtable', {
@@ -2417,7 +2730,8 @@ window.StemLab = window.StemLab || {
         var cell = 22, edge = 9, fw = b * cell + edge + 2, fh = a * cell + edge + 2;
         var fInk = mtTheme === 'hc'
           ? { edge: '#ffff00', tick: '#ffff00', whole: '#000000', first: '#000000', second: '#000000', line: '#ffffff', text: '#ffff00' }
-          : { edge: '#92400e', tick: '#92400e', whole: '#fffbeb', first: '#dbeafe', second: '#fef3c7', line: '#0f172a', text: '#0f172a' };
+          // Dark: the marks sit on a dark panel, so they are light; the cut line reads on the panel and on the pale fill.
+          : { edge: mtTheme === 'dark' ? '#fbbf24' : '#92400e', tick: mtTheme === 'dark' ? '#fbbf24' : '#92400e', whole: '#fffbeb', first: '#dbeafe', second: '#fef3c7', line: mtTheme === 'dark' ? '#d9480f' : '#0f172a', text: '#0f172a' };
         var marks = [];
         for (var mr = 0; mr < a; mr++) marks.push(h('line', { key: 'r' + mr, 'data-mt-tick': 'row', x1: 1, x2: edge - 2, y1: edge + mr * cell + cell / 2, y2: edge + mr * cell + cell / 2, stroke: fInk.tick, strokeWidth: 2 }));
         for (var mc = 0; mc < b; mc++) marks.push(h('line', { key: 'c' + mc, 'data-mt-tick': 'col', y1: 1, y2: edge - 2, x1: edge + mc * cell + cell / 2, x2: edge + mc * cell + cell / 2, stroke: fInk.tick, strokeWidth: 2 }));
@@ -2716,7 +3030,7 @@ window.StemLab = window.StemLab || {
         });
       };
 
-      var MT_TABS = ['practice', 'visual', 'patterns', 'factors', 'words', 'fluency'];
+      var MT_TABS = ['practice', 'visual', 'patterns', 'factors', 'words', 'fluency', 'torn', 'game'];
       var muted = _ext.muted || false;
       window._multTableMuted = muted;             // synced flag read by playSound (module-scope fn)
       var visualSkipOn = _ext.visualSkipOn !== false;
@@ -2842,6 +3156,8 @@ window.StemLab = window.StemLab || {
           case 'primeDetective': return { label: t('stem.multtable.badge_prime_detective', 'Number Detective'), desc: t('stem.multtable.badge_prime_detective_desc', '10 number detective questions right on the first try') };
           case 'wordSolver': return { label: t('stem.multtable.badge_word_solver', 'Problem Solver'), desc: t('stem.multtable.badge_word_solver_desc', 'Solve 10 word problems') };
           case 'fluencyClimber': return { label: t('stem.multtable.badge_fluency_climber', 'Fluency Climber'), desc: t('stem.multtable.badge_fluency_climber_desc', 'Finish a fluency game round') };
+          case 'tableMender': return { label: t('stem.multtable.badge_table_mender', 'Table Mender'), desc: t('stem.multtable.badge_table_mender_desc', 'Mend 5 torn tables with no numbers shown') };
+          case 'fourInARow': return { label: t('stem.multtable.badge_four', 'Four in a Row'), desc: t('stem.multtable.badge_four_desc', 'Win 3 product games against the computer') };
           default: return { label: id, desc: '' };
         }
       }
@@ -2943,6 +3259,12 @@ window.StemLab = window.StemLab || {
           case 'subtracted': return t('stem.multtable.kind_subtracted', 'Subtracted once instead of dividing');
           case 'swapped': return t('stem.multtable.kind_swapped', 'Swapped digits');
           case 'neighbour': return t('stem.multtable.kind_neighbour', 'Neighbouring fact (one group off)');
+          case 'tornNotInto': case 'tornClash': case 'tornElsewhere': return t('stem.multtable.kind_torn_factor', 'Torn table: heading does not go into every number');
+          case 'tornRange': case 'tornOtherRange': case 'tornCopied': return t('stem.multtable.kind_torn_range', 'Torn table: heading not on the table');
+          case 'tornStep': case 'tornBeside': case 'tornTwice': return t('stem.multtable.kind_torn_step', 'Torn table: headings in the wrong step or order');
+          case 'tornHeadFirst': case 'tornHeadCheck': case 'tornFromHead': return t('stem.multtable.kind_torn_head', 'Torn table: box filled before its headings were right');
+          case 'tornFact': return t('stem.multtable.kind_torn_fact', 'Torn table: multiplication slip');
+          case 'tornNumber': return t('stem.multtable.kind_torn_number', 'Torn table: not a whole number');
           case 'offByOne': return t('stem.multtable.kind_off_by_one', 'Quotient one group off');
           case 'identity': return t('stem.multtable.kind_identity', 'Times-1 rule');
           case 'anchorEcho': return t('stem.multtable.kind_anchor_echo', 'Repeated the known fact');
@@ -5296,6 +5618,466 @@ window.StemLab = window.StemLab || {
           h('p', { className: 'text-xs text-slate-800' }, t('stem.multtable.fx_misconceptions', 'Watch out for three traps: 1 is not prime, odd does not mean prime, and a bigger number does not always have more factors.')));
       }
 
+      // ── Torn table: find the missing headings, then fill the boxes (3.OA.4, 3.OA.9, 4.OA.4) ──
+      var tornLevel = (_ext.torn && TORN_LEVELS.indexOf(_ext.torn.level) !== -1) ? _ext.torn.level : { early: 1, core: 2, extend: 3 }[band];
+      var TT = mtTab === 'torn' ? tornGen(tornLevel, (_ext.torn && _ext.torn.num) || 1) : null;
+      // Work saved for another piece never carries over; entries are checked again as they are read.
+      var torn = Object.assign({ vals: {}, marks: {}, shown: {}, misses: 0, hints: 0, hintFor: null, done: false }, TT && _ext.torn && _ext.torn.key === TT.key ? _ext.torn : {});
+      ['vals', 'marks', 'shown'].forEach(function(k) { if (!torn[k] || typeof torn[k] !== 'object') torn[k] = {}; });
+      function tornSet(patch, top) { extUpd(Object.assign({ torn: Object.assign({}, torn, { level: TT.level, num: TT.num, key: TT.key }, patch) }, top || {})); }
+      function tornOk(id) { return torn.marks[id] === 'ok' && parseWholeAnswer(torn.vals[id]) === tornValue(TT, id); }
+      function tornHave() {
+        var have = {};
+        tornIds(TT).forEach(function(id) { if (parseWholeAnswer(torn.vals[id]) === tornValue(TT, id)) have[id] = true; });
+        return have;
+      }
+      function tornOpen(level, num) {
+        var n = num;
+        while (n == null || (num == null && n === TT.num)) n = 1 + Math.floor(Math.random() * TORN_MAX);
+        var next = tornGen(level, n);
+        playSound('default');
+        extUpd({ torn: { level: next.level, num: next.num, key: next.key } });
+        announceToSR(fmt(t('stem.multtable.torn_opened', 'New torn table: {r} rows and {c} columns. {k} numbers are left.'), { r: next.rows.length, c: next.cols.length, k: Object.keys(next.open).length }));
+        focusSoon('[data-mt-torn-input]');
+      }
+      function tornLineName(id) { return fmt(id.charAt(0) === 'r' ? t('stem.multtable.torn_row', 'row {n}') : t('stem.multtable.torn_col', 'column {n}'), { n: Number(id.slice(1)) + 1 }); }
+      function tornName(id) {
+        if (id.indexOf(',') > 0) { var p = id.split(','); return fmt(t('stem.multtable.torn_box', 'Row {r}, column {c}'), { r: Number(p[0]) + 1, c: Number(p[1]) + 1 }); }
+        return fmt(id.charAt(0) === 'r' ? t('stem.multtable.torn_row_head', 'Heading of row {n}') : t('stem.multtable.torn_col_head', 'Heading of column {n}'), { n: Number(id.slice(1)) + 1 });
+      }
+      function tornText(d) {
+        switch (d.kind) {
+          case 'tornNumber': return t('stem.multtable.torn_m_number', 'Type a whole number.');
+          case 'tornRange': return fmt(t('stem.multtable.torn_m_range', 'The headings here go from {lo} to {hi}.'), d);
+          case 'tornCopied': return fmt(t('stem.multtable.torn_m_copied', '{x} is a number inside the table. The heading is what you multiply by to get it.'), d);
+          case 'tornNotInto': return fmt(t('stem.multtable.torn_m_not_into', '{x} does not go into {p}, and {p} is in this line.'), d);
+          case 'tornStep': return d.n === 1 ? fmt(t('stem.multtable.torn_m_step_one', 'One step of {x} from {p} would land on {land}, not {p2}.'), d)
+            : fmt(t('stem.multtable.torn_m_step', '{n} steps of {x} from {p} would land on {land}, not {p2}.'), d);
+          case 'tornOtherRange': return fmt(t('stem.multtable.torn_m_other_range', '{x} × {y} is {p}, but {y} is not a heading from {lo} to {hi}.'), d);
+          case 'tornClash': return fmt(t('stem.multtable.torn_m_clash', '{x} × {y} is {p}, so {y} would be the heading on the other side. But {y} does not go into {p2}.'), d);
+          case 'tornBeside': return fmt(t('stem.multtable.torn_m_beside', 'The headings of this piece are next to each other, and you already have {y} beside this one.'), d);
+          case 'tornTwice': return fmt(t('stem.multtable.torn_m_twice', '{x} is already a heading on this side. Each side uses a heading once.'), d);
+          case 'tornElsewhere': return fmt(t('stem.multtable.torn_m_elsewhere', '{x} fits this line, but not the whole table. Work out what it makes the headings on the other side.'), d);
+          case 'tornHeadFirst': return t('stem.multtable.torn_m_head_first', 'Find both headings of this box first. Then multiply them.');
+          case 'tornHeadCheck': return t('stem.multtable.torn_m_head_check', 'One of the headings of this box is not right yet. Fix that first.');
+          case 'tornFromHead': return fmt(t('stem.multtable.torn_m_from_head', '{a} × {b} is right, so your multiplying is fine. One of those two headings needs another look.'), d);
+          case 'tornAdded': return fmt(t('stem.multtable.torn_m_added', 'That is {a} + {b}. The box is {a} × {b}.'), d);
+          case 'tornGroupOff': return fmt(d.more ? t('stem.multtable.torn_m_group_more', 'Close: you are one group of {g} short of {a} × {b}.') : t('stem.multtable.torn_m_group_less', 'Close: you have one group of {g} too many for {a} × {b}.'), d);
+          default: return fmt(t('stem.multtable.torn_m_fact', 'Check {a} × {b} again.'), d);
+        }
+      }
+      function tornHint(st, rung) {
+        var v = Object.assign({ lo: TT.lo, hi: TT.hi, line: tornLineName(st.id) }, st);
+        if (st.other) v.oline = tornLineName(st.other);
+        if (st.how === 'steps') {
+          v.d = st.p2 - st.p; v.n = st.steps;
+          if (rung === 1) return t('stem.multtable.torn_h_steps_1', 'This piece came straight from the table. Along a row or a column the numbers go up by the same step every time, and that step is the heading.');
+          if (rung === 2) return fmt(t('stem.multtable.torn_h_steps_2', 'Look at {p} and {p2} in {line}. How many steps apart are they?'), v);
+          return st.steps === 1 ? fmt(t('stem.multtable.torn_h_steps_3_one', 'They are one step apart. How far is it from {p} to {p2}?'), v) : fmt(t('stem.multtable.torn_h_steps_3', 'From {p} to {p2} is {d}, in {n} equal steps. How big is one step?'), v);
+        }
+        if (st.how === 'beside') {
+          if (rung === 1) return t('stem.multtable.torn_h_beside_1', 'The headings of this piece are next to each other, just as in the whole table.');
+          if (rung === 2) return fmt(t('stem.multtable.torn_h_beside_2', 'You know {oline}: its heading is {k}. Now look at {line}, right beside it.'), v);
+          return fmt(st.up ? t('stem.multtable.torn_h_beside_3_up', 'Count one up from {k}.') : t('stem.multtable.torn_h_beside_3_down', 'Count one down from {k}.'), v);
+        }
+        if (st.how === 'known') {
+          if (rung === 1) return t('stem.multtable.torn_h_known_1', 'Use a heading you already have. Look for a printed number in its row or column.');
+          if (rung === 2) return fmt(t('stem.multtable.torn_h_known_2', '{p} is where {line} meets {oline}, and the heading of {oline} is {k}.'), v);
+          return fmt(t('stem.multtable.torn_h_known_3', '{k} × ? = {p}'), v);
+        }
+        if (st.how === 'fits') {
+          v.nums = listJoin(st.list); v.p = Math.min.apply(null, st.list); v.taken = listJoin(st.used || []);
+          if (rung === 1) return t('stem.multtable.torn_h_fits_1', 'A heading goes into every number in its row or column. Look for the line where only one heading can do that.');
+          if (rung === 2) return fmt(t('stem.multtable.torn_h_fits_2', 'Look at {line}. It has {nums}. Which headings from {lo} to {hi} could make that?'), v);
+          if (v.taken) return fmt(t('stem.multtable.torn_h_fits_3_taken', 'Each heading is used once on a side, and {taken} is already taken.'), v);
+          if (st.list.length === 1) return fmt(t('stem.multtable.torn_h_fits_3_one', 'Both headings are from {lo} to {hi}. What times what makes {p}?'), v);
+          v.pairs = factorPairs(v.p).filter(function(pr) { return pr[0] >= TT.lo && pr[1] <= TT.hi; }).map(function(pr) { return pr[0] + TIMES + pr[1]; }).join(', ');
+          return fmt(t('stem.multtable.torn_h_fits_3', '{p} could be {pairs}. Which of those numbers also goes into the rest of the line?'), v);
+        }
+        if (rung === 1) return t('stem.multtable.torn_h_box_1', 'Every heading is in place. Each empty box is its row heading times its column heading.');
+        v.name = tornName(st.id);
+        if (rung === 2) return fmt(t('stem.multtable.torn_h_box_2', '{name} is {a} × {b}.'), v);
+        v.r = st.b - 5;
+        return st.b > 5 ? fmt(t('stem.multtable.torn_h_box_3', 'Split it: find {a} × 5 and {a} × {r}, then add them.'), v) : fmt(t('stem.multtable.torn_h_box_3_small', 'Count by {a}s, {b} times.'), v);
+      }
+      function tornWhy(st) {
+        var v = Object.assign({ lo: TT.lo, hi: TT.hi, name: tornName(st.id), v: tornValue(TT, st.id) }, st);
+        if (st.how === 'steps') { v.d = st.p2 - st.p; v.n = st.steps; return fmt(t('stem.multtable.torn_w_steps', '{name} is {v}: from {p} to {p2} is {d}, in {n} steps of {v}.'), v); }
+        if (st.how === 'beside') return fmt(t('stem.multtable.torn_w_beside', '{name} is {v}: it is next to {k}.'), v);
+        if (st.how === 'known') return fmt(t('stem.multtable.torn_w_known', '{name} is {v}: {k} × {v} = {p}.'), v);
+        if (st.how === 'fits') { v.nums = listJoin(st.list); return fmt(t('stem.multtable.torn_w_fits', '{name} is {v}: it is the only heading left that can make {nums}.'), v); }
+        return fmt(t('stem.multtable.torn_w_box', '{name} is {v}: {a} × {b} = {v}.'), v);
+      }
+      function tornFinish(patch, visitMore) {
+        var clean = !Object.keys(patch.shown || torn.shown).length, seen = !!(visit.revealed || {})[TT.key];
+        var xp = clean && !seen ? xpOnce(visit.xp, TT.key, torn.misses ? 3 : 5, 'torn table') : visit.xp;
+        var credit = xp !== visit.xp, count = (_ext.tornSolved || 0) + (credit ? 1 : 0);
+        tornSet(Object.assign({ done: true, credited: credit }, patch), { tornSolved: count, visit: visitPatch(Object.assign({ xp: xp }, visitMore || {})) });
+        if (credit && count >= 5) checkBadges({ tableMender: true });
+        focusSoon('[data-mt-torn-done]');
+      }
+      function tornCheck() {
+        if (torn.done) return;
+        var ids = tornIds(TT), typed = {}, marks = {}, right = 0, wrong = [], blank = 0, tally = visit.tally;
+        ids.forEach(function(id) { var v = parseWholeAnswer(torn.vals[id]); if (v !== null) typed[id] = v; });
+        ids.forEach(function(id) {
+          if (String(torn.vals[id] == null ? '' : torn.vals[id]).trim() === '') { blank++; return; }
+          var d = tornDiagnose(TT, id, typed[id] == null ? null : typed[id], typed);
+          marks[id] = d || 'ok';
+          if (d) { wrong.push(id); tally = bumpTally(tally, { tornAdded: 'added', tornGroupOff: 'neighbour' }[d.kind] || d.kind); } else right++;
+        });
+        if (blank === ids.length) { announceToSR(t('stem.multtable.torn_type_one', 'Type a number in the table first, then check.')); focusSoon('[data-mt-torn-input]:not([readonly])'); return; }
+        if (!wrong.length && !blank) {
+          playSound('correct');
+          announceToSR(t('stem.multtable.torn_done', 'The table is mended. Every heading and every box is right.'));
+          tornFinish({ marks: marks });
+          return;
+        }
+        playSound(wrong.length ? 'wrong' : 'correct');
+        tornSet({ marks: marks, misses: torn.misses + (wrong.length ? 1 : 0), said: true }, { visit: visitPatch({ tally: tally }) });
+        announceToSR(tornCount(right, wrong.length, blank) + (wrong.length ? ' ' + tornName(wrong[0]) + ': ' + tornText(marks[wrong[0]]) : ''));
+        focusSoon(wrong.length ? '[data-mt-torn-input="' + wrong[0] + '"]' : '[data-mt-torn-input]:not([readonly])');
+      }
+      function tornCount(right, wrong, blank) {
+        return fmt(t('stem.multtable.torn_count', 'Right: {r}. To look at again: {w}. Still empty: {b}.'), { r: right, w: wrong, b: blank });
+      }
+      function tornShowOne() {
+        var st = tornNext(TT, tornHave());
+        if (!st || torn.done || !showAnswerButton || torn.misses < 2) return;
+        var vals = Object.assign({}, torn.vals), marks = Object.assign({}, torn.marks), shown = Object.assign({}, torn.shown);
+        vals[st.id] = String(tornValue(TT, st.id)); marks[st.id] = 'ok'; shown[st.id] = true;
+        // The rest may be right already: with this one the table can be finished.
+        var all = tornIds(TT).every(function(id) { return parseWholeAnswer(vals[id]) === tornValue(TT, id); });
+        announceToSR(tornWhy(st));
+        if (all) { tornIds(TT).forEach(function(id) { marks[id] = 'ok'; }); tornFinish({ vals: vals, marks: marks, shown: shown, why: st }, { revealed: revealedWith(TT.key) }); return; }
+        tornSet({ vals: vals, marks: marks, shown: shown, why: st }, { visit: visitPatch({ revealed: revealedWith(TT.key) }) });
+        focusSoon('[data-mt-torn-input]:not([readonly])');
+      }
+      // Up and Down always move between the numbers; Left and Right do once the cursor is at the edge of what is typed.
+      function tornKey(e, r, c) {
+        if (e.key === 'Enter') { e.preventDefault(); tornCheck(); return; }
+        var dr = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0, dc = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!dr && !dc) return;
+        var el = e.currentTarget, len = String(el.value).length;
+        if (dc && len && !(dc > 0 ? el.selectionStart === len : el.selectionEnd === 0)) return;
+        var table = el.closest('table'), next = null;
+        for (var rr = r + dr, cc = c + dc; !next && rr >= -1 && rr < TT.rows.length && cc >= -1 && cc < TT.cols.length; rr += dr, cc += dc) next = table.querySelector('[data-mt-torn-at="' + rr + '/' + cc + '"]');
+        if (next) { e.preventDefault(); next.focus(); if (next.select) next.select(); }
+      }
+      var TORN_INK = {
+        light: { paper: '#fffbeb', line: '#92400e', head: '#fce7f3', cell: '#ffffff', fg: '#0f172a', okBg: '#dcfce7', ok: '#166534', badBg: '#fee2e2', bad: '#991b1b' },
+        dark:  { paper: '#3f4c61', line: '#94a3b8', head: '#4a1d36', cell: '#0f172a', fg: '#f1f5f9', okBg: '#14532d', ok: '#86efac', badBg: '#450a0a', bad: '#fca5a5' },
+        hc:    { paper: '#000000', line: '#ffffff', head: '#000000', cell: '#000000', fg: '#ffffff', okBg: '#000000', ok: '#00ff00', badBg: '#000000', bad: '#ffff00' }
+      }[mtTheme];
+      function tornInput(id, r, c) {
+        var mark = torn.marks[id], ok = tornOk(id), bad = mark && mark !== 'ok', K = TORN_INK, head = id.indexOf(',') < 0;
+        return h('div', { style: { position: 'relative' } },
+          h('input', { type: 'text', inputMode: 'numeric', autoComplete: 'off', maxLength: 4, 'data-mt-torn-input': id, 'data-mt-torn-at': r + '/' + c, 'data-mt-torn-mark': ok ? 'ok' : bad ? 'bad' : undefined,
+            value: torn.vals[id] == null ? '' : String(torn.vals[id]), readOnly: ok || torn.done,
+            'aria-label': tornName(id) + (ok ? '. ' + t('stem.multtable.torn_right', 'Right.') : ''), 'aria-invalid': bad ? 'true' : undefined, 'aria-describedby': bad ? 'mt-torn-n-' + id.replace(',', '-') : undefined,
+            onChange: function(e) {
+              if (ok || torn.done) return;
+              var vals = Object.assign({}, torn.vals), marks = Object.assign({}, torn.marks);
+              vals[id] = e.target.value; delete marks[id];
+              tornSet({ vals: vals, marks: marks });
+            },
+            onKeyDown: function(e) { tornKey(e, r, c); },
+            className: 'font-mono font-bold text-center',
+            style: { width: '100%', height: 44, fontSize: 17, padding: 0, borderRadius: 6, color: ok ? K.ok : bad ? K.bad : K.fg, background: ok ? K.okBg : bad ? K.badBg : head ? K.head : K.cell, border: bad ? '3px dashed ' + K.bad : ok ? '2px solid ' + K.ok : '2px solid ' + K.line } }),
+          (ok || bad) && h('span', { 'aria-hidden': 'true', style: { position: 'absolute', top: 1, insetInlineEnd: 4, fontSize: 11, fontWeight: 900, color: ok ? K.ok : K.bad } }, torn.shown[id] ? '★' : ok ? '✓' : '✗'));
+      }
+      // A jagged edge all round, the same every time.
+      var TORN_EDGE = (function() {
+        var pts = [], n = 14, i;
+        for (i = 0; i <= n; i++) pts.push((i * 100 / n) + '% ' + (i % 2 ? 7 : 1) + 'px');
+        for (i = 1; i <= n; i++) pts.push('calc(100% - ' + (i % 2 ? 7 : 1) + 'px) ' + (i * 100 / n) + '%');
+        for (i = n - 1; i >= 0; i--) pts.push((i * 100 / n) + '% calc(100% - ' + (i % 2 ? 7 : 1) + 'px)');
+        for (i = n - 1; i > 0; i--) pts.push((i % 2 ? 7 : 1) + 'px ' + (i * 100 / n) + '%');
+        return 'polygon(' + pts.join(', ') + ')';
+      })();
+      // Where a mended piece belongs in the whole table.
+      function renderTornMap() {
+        var r0 = TT.rows[0], r1 = TT.rows[TT.rows.length - 1], c0 = TT.cols[0], c1 = TT.cols[TT.cols.length - 1], S = 12, K = TORN_INK, cells = [];
+        for (var r = 1; r <= 12; r++) for (var c = 1; c <= 12; c++) {
+          var on = r >= r0 && r <= r1 && c >= c0 && c <= c1;
+          cells.push(h('rect', { key: r + '-' + c, x: c * S, y: r * S, width: S - 1.5, height: S - 1.5, fill: on ? K.ok : 'none', stroke: K.line, strokeWidth: 0.6 }));
+        }
+        var says = fmt(t('stem.multtable.torn_map', 'It fits rows {a} to {b} and columns {c} to {d} of the whole table.'), { a: r0, b: r1, c: c0, d: c1 });
+        return h('div', { className: 'flex flex-wrap items-center gap-3 mt-2' },
+          h('svg', { viewBox: '6 6 ' + (12 * S + 12) + ' ' + (12 * S + 12), width: 130, height: 130, role: 'img', 'aria-label': says, 'data-mt-torn-map': 'true' }, cells),
+          h('p', { className: 'text-sm', style: { flex: '1 1 160px' } }, says));
+      }
+      function renderTorn() {
+        var K = TORN_INK, ids = tornIds(TT), wrong = ids.filter(function(id) { return torn.marks[id] && torn.marks[id] !== 'ok'; }), okN = ids.filter(tornOk).length;
+        var blankN = ids.filter(function(id) { return String(torn.vals[id] == null ? '' : torn.vals[id]).trim() === ''; }).length;
+        var next = torn.done ? null : tornNext(TT, tornHave()), hints = next && torn.hintFor === next.id ? Math.min(3, Math.max(0, Math.round(Number(torn.hints)) || 0)) : 0;
+        var levelNames = { 1: t('stem.multtable.torn_l1', '1: Small piece'), 2: t('stem.multtable.torn_l2', '2: Bigger piece'), 3: t('stem.multtable.torn_l3', '3: Mixed-up headings'), 4: t('stem.multtable.torn_l4', '4: Mixed-up, 4 by 4') };
+        var cellBox = { padding: 3 };
+        var numDraft = local.tornNum == null ? '' : String(local.tornNum), numOk = parseWholeAnswer(numDraft) !== null && parseWholeAnswer(numDraft) >= 1;
+        return h('section', { className: 'bg-white rounded-xl border-2 border-indigo-200 p-3 space-y-3', 'aria-labelledby': 'mt-torn-h', 'data-mt-torn': TT.key, 'data-mt-theme': mtTheme, style: panelStyle() },
+          h('h3', { id: 'mt-torn-h', className: 'text-sm font-black text-indigo-900', style: ink('accent') }, t('stem.multtable.torn_title', 'Torn table: put the headings back')),
+          h('p', { className: 'text-sm text-slate-800', style: ink('soft') }, TT.near
+            ? t('stem.multtable.torn_intro_near', 'This piece was torn out of a multiplication table, so its headings are next to each other. Work out the headings, then fill in the empty boxes.')
+            : fmt(t('stem.multtable.torn_intro_mixed', 'The headings of this table are mixed up. They are numbers from {lo} to {hi}, and each side uses a number only once. Work out the headings, then fill in the empty boxes.'), { lo: TT.lo, hi: TT.hi })),
+          h('div', { role: 'group', 'aria-label': t('stem.multtable.torn_level', 'Puzzle level'), className: 'flex flex-wrap gap-2' }, TORN_LEVELS.map(function(l) {
+            var on = TT.level === l;
+            return h('button', { key: l, type: 'button', 'aria-pressed': on, 'data-mt-torn-level': l, onClick: function() { if (!on) tornOpen(l); },
+              className: 'px-3 rounded-lg text-xs font-bold border ' + (on ? 'bg-indigo-700 text-white border-indigo-800' : 'bg-white text-indigo-800 border-indigo-400'),
+              style: on ? Object.assign({}, BTN, mtTheme === 'hc' ? { background: '#ffff00', color: '#000000', borderColor: '#ffff00' } : {}) : chipInk(BTN) }, levelNames[l]);
+          })),
+          h('div', { style: { filter: mtTheme === 'hc' ? undefined : 'drop-shadow(0 2px 3px rgba(15,23,42,0.45))', maxWidth: 74 * (TT.cols.length + 1) + 32 } },
+            h('div', { style: { background: K.paper, color: K.fg, padding: 16, clipPath: mtTheme === 'hc' ? undefined : TORN_EDGE, border: mtTheme === 'hc' ? '2px dashed #ffffff' : undefined } },
+              h('table', { 'data-mt-torn-table': 'true', 'aria-labelledby': 'mt-torn-h', style: { width: '100%', tableLayout: 'fixed', borderCollapse: 'separate', borderSpacing: 0 } },
+                h('thead', null, h('tr', null,
+                  h('td', { className: 'text-center font-black', style: Object.assign({ fontSize: 18 }, cellBox) }, '×'),
+                  TT.cols.map(function(_, c) { return h('th', { key: c, scope: 'col', style: cellBox }, tornInput('c' + c, -1, c)); }))),
+                h('tbody', null, TT.rows.map(function(_, r) {
+                  return h('tr', { key: r }, h('th', { scope: 'row', style: cellBox }, tornInput('r' + r, r, -1)),
+                    TT.cols.map(function(__, c) {
+                      var id = r + ',' + c;
+                      return h('td', { key: c, style: cellBox }, TT.open[id]
+                        ? h('div', { 'data-mt-torn-given': id, className: 'font-mono font-black flex items-center justify-center', style: { height: 44, fontSize: 18, borderRadius: 6, border: '1px solid ' + K.line } }, tornValue(TT, id))
+                        : tornInput(id, r, c));
+                    }));
+                }))))),
+          !torn.done && h('p', { className: 'text-xs text-slate-700', style: ink('soft') }, t('stem.multtable.torn_help', 'Check as often as you like. The arrow keys move between the numbers.')),
+          (torn.said || wrong.length > 0) && !torn.done && h('p', { className: 'text-sm font-bold text-slate-900', 'data-mt-torn-count': okN + '/' + wrong.length + '/' + blankN, style: ink('text') }, tornCount(okN, wrong.length, blankN)),
+          wrong.length > 0 && !torn.done && h('ul', { className: 'space-y-1', 'data-mt-torn-notes': wrong.length }, wrong.map(function(id) {
+            return h('li', { key: id, id: 'mt-torn-n-' + id.replace(',', '-'), 'data-mt-torn-kind': torn.marks[id].kind, className: 'text-sm rounded-lg px-3 py-2', style: { background: K.badBg, color: K.bad, border: '1px solid ' + K.bad } },
+              h('strong', null, tornName(id) + ': '), tornText(torn.marks[id]));
+          })),
+          hints > 0 && h('div', { className: 'rounded-lg border-2 border-amber-400 bg-amber-50 p-3 text-slate-900 space-y-1', 'data-mt-torn-hints': hints, style: cardStyle() },
+            h('p', { className: 'text-sm font-bold', style: cardInk('head') }, fmt(t('stem.multtable.torn_hint_n', 'Hint {n} of 3'), { n: hints })),
+            Array.from({ length: hints }, function(_, i) { return h('p', { key: i, className: 'text-sm', style: cardInk('text') }, tornHint(next, i + 1)); })),
+          torn.why && torn.shown[torn.why.id] && h('p', { className: 'text-sm text-slate-900', 'data-mt-torn-why': 'true', style: ink('text') }, tornWhy(torn.why)),
+          torn.done && h('div', { tabIndex: -1, 'data-mt-torn-done': Object.keys(torn.shown).length ? 'shown' : 'solved', className: 'rounded-lg p-3', style: { background: K.okBg, color: K.ok, border: '2px solid ' + K.ok } },
+            h('p', { className: 'text-base font-black' }, t('stem.multtable.torn_done', 'The table is mended. Every heading and every box is right.')),
+            Object.keys(torn.shown).length > 0 ? h('p', { className: 'text-sm' }, t('stem.multtable.torn_shown_note', 'Some numbers were shown (★), so this table earns no points.'))
+              : !torn.credited ? h('p', { className: 'text-sm' }, t('stem.multtable.torn_again_note', 'You already earned points for this table.')) : null,
+            TT.near && renderTornMap()),
+          h('div', { className: 'flex flex-wrap gap-2' },
+            !torn.done && h('button', { type: 'button', onClick: tornCheck, 'data-mt-torn-check': 'true', className: 'px-4 rounded-lg bg-indigo-700 text-white font-bold text-sm', style: BTN }, t('stem.multtable.torn_check', 'Check my table')),
+            !torn.done && h('button', { type: 'button', disabled: hints >= 3, 'data-mt-torn-hint': 'true', onClick: function() { if (hints >= 3 || !next) return; tornSet({ hints: hints + 1, hintFor: next.id }); announceToSR(tornHint(next, hints + 1)); },
+              className: 'px-3 rounded-lg text-sm font-bold bg-white text-indigo-800 border border-indigo-500 disabled:opacity-60', style: chipInk(BTN) }, hints >= 3 ? t('stem.multtable.torn_no_hints', 'No more hints') : t('stem.multtable.torn_get_hint', 'Get a hint')),
+            !torn.done && torn.misses >= 2 && showAnswerButton && h('button', { type: 'button', onClick: tornShowOne, 'data-mt-torn-show': 'true', className: 'px-3 rounded-lg text-sm font-bold bg-white text-slate-800 border border-slate-500', style: chipInk(BTN) }, t('stem.multtable.torn_show', 'Show one number (no points)')),
+            h('button', { type: 'button', onClick: function() { tornOpen(TT.level); }, 'data-mt-torn-new': 'true', className: 'px-3 rounded-lg text-sm font-bold ' + (torn.done ? 'bg-indigo-700 text-white' : 'bg-white text-indigo-800 border border-indigo-500'), style: torn.done ? BTN : chipInk(BTN) }, t('stem.multtable.torn_new', 'New torn table')),
+            torn.done && TT.level < 4 && h('button', { type: 'button', onClick: function() { tornOpen(TT.level + 1); }, 'data-mt-torn-up': 'true', className: 'px-3 rounded-lg text-sm font-bold bg-white text-indigo-800 border border-indigo-500', style: chipInk(BTN) }, fmt(t('stem.multtable.torn_up', 'Try level {n}'), { n: TT.level + 1 }))),
+          h('details', { 'data-mt-torn-share': 'true' },
+            h('summary', { className: 'cursor-pointer text-sm font-bold text-indigo-900', style: Object.assign({ minHeight: 32 }, ink('accent')) }, t('stem.multtable.torn_share', 'Open the same table as someone else')),
+            h('p', { className: 'text-sm text-slate-800 mb-2', style: ink('soft') }, fmt(t('stem.multtable.torn_share_how', 'Every torn table has a number. Pick the same level, then type a number from 1 to {n}. This one is {k}.'), { n: TORN_MAX, k: TT.num })),
+            h('div', { className: 'flex flex-wrap items-center gap-2' },
+              h('label', { htmlFor: 'mt-torn-num', className: 'text-sm font-bold text-slate-900', style: ink('text') }, t('stem.multtable.torn_num', 'Table number')),
+              h('input', { id: 'mt-torn-num', type: 'text', inputMode: 'numeric', autoComplete: 'off', value: numDraft, onChange: function(e) { setL({ tornNum: e.target.value.replace(/\D/g, '').slice(0, 4) }); },
+                className: 'text-center font-mono font-bold rounded-lg', style: { width: 90, minHeight: 44, fontSize: 16, color: K.fg, background: K.cell, border: '2px solid ' + K.line } }),
+              h('button', { type: 'button', disabled: !numOk, 'data-mt-torn-open': 'true', onClick: function() { if (!numOk) return; tornOpen(TT.level, parseWholeAnswer(numDraft)); setL({ tornNum: null }); },
+                className: 'px-3 rounded-lg text-sm font-bold bg-white text-indigo-800 border border-indigo-500 disabled:opacity-60', style: chipInk(BTN) }, t('stem.multtable.torn_open', 'Open')))));
+      }
+
+      // ── Product Game: four in a row (3.OA.7, 4.OA.4) ──
+      var pgRaw = _ext.game && typeof _ext.game === 'object' && !Array.isArray(_ext.game) ? _ext.game : {};
+      var pgId = PG_BOARDS[pgRaw.board] ? Number(pgRaw.board) : { early: 1, core: 2, extend: 3 }[band];
+      var pgFoe = PG_FOES.indexOf(pgRaw.foe) !== -1 ? pgRaw.foe : 'easy', pgNum = tornClamp(pgRaw.num, 1, PG_MAX);
+      var PG = mtTab === 'game' ? pgReplay(pgId, pgNum, pgRaw.moves) : null, pgDuo = pgFoe === 'friend';
+      var pgIsFree = !!PG && pgFree(PG.B, PG.at, PG.own);
+      var pgPend = (function(p) {
+        if (!PG || PG.over || !Array.isArray(p)) return null;
+        var ok = [0, 1].map(function(i) { return PG.B.factors.indexOf(p[i]) >= 0 ? p[i] : null; });
+        if (!pgIsFree && (ok[0] == null || ok[1] == null || !(ok[0] === PG.at[0] || (PG.at.length === 2 && ok[1] === PG.at[1])))) return null;
+        return ok;
+      })(pgRaw.pend);
+      var pgMiss = pgPend && pgPend[0] && pgPend[1] && pgRaw.miss && typeof pgRaw.miss === 'object' && pgRaw.miss.of === pgPend.join('x') ? pgRaw.miss : null;
+      var pgFacts = Array.isArray(pgRaw.facts) ? pgRaw.facts.filter(function(x) { return x === 0 || x === 1; }) : [];
+      var pgHints = PG && pgRaw.hintAt === PG.moves.length ? tornClamp(pgRaw.hints, 0, 3) : 0;
+      function pgSet(patch, top) { extUpd(Object.assign({ game: Object.assign({}, pgRaw, { board: pgId, foe: pgFoe, num: pgNum, moves: PG.moves }, patch) }, top || {})); }
+      function pgNew(board, foe) {
+        var n;
+        do { n = 1 + Math.floor(Math.random() * PG_MAX); } while (n === pgNum);
+        playSound('default');
+        extUpd({ game: { board: board, foe: foe, num: n, moves: [] } });
+        announceToSR(fmt(t('stem.multtable.pg_sr_new', 'New game. The first marker is on {n}.'), { n: pgStart(board, n) }));
+      }
+      function pgWho(who, k) {
+        if (pgDuo) return fmt(k === 'has' ? t('stem.multtable.pg_p_has', 'Player {n}’s box') : t('stem.multtable.pg_p', 'Player {n}'), { n: who + 1 });
+        if (k === 'has') return who === 0 ? t('stem.multtable.pg_yours', 'Your box') : t('stem.multtable.pg_theirs', 'The computer’s box');
+        return who === 0 ? t('stem.multtable.pg_you', 'You') : t('stem.multtable.pg_computer', 'Computer');
+      }
+      function pgPick(slot, f) {
+        if (PG.over || (PG.at.length === 1 && slot === 0)) return;
+        var next = pgIsFree ? (pgPend || [null, null]).slice() : [PG.at[0], PG.at.length === 2 ? PG.at[1] : null];
+        if (!pgIsFree && next[slot] === f) { pgSet({ pend: null, miss: null, note: null }); return; }
+        next[slot] = f;
+        playSound('default');
+        pgSet({ pend: next, miss: null, note: null });
+        if (next[0] && next[1]) announceToSR(fmt(t('stem.multtable.pg_find', '{a} × {b} = ? Find that box on the board.'), { a: next[0], b: next[1] }));
+      }
+      function pgScored(a, b, ok) {
+        if (pgDuo) return {};
+        var k = tkey(a, b), was = factScores[k] || {}, next = Object.assign({}, factScores);
+        next[k] = { attempts: (Number(was.attempts) || 0) + 1, correct: (Number(was.correct) || 0) + (ok ? 1 : 0) };
+        return { factScores: next };
+      }
+      function pgTap(p, shown) {
+        if (PG.over) return;
+        if (!pgPend || !pgPend[0] || !pgPend[1]) {
+          pgSet({ note: 'marker' });
+          announceToSR(t('stem.multtable.pg_n_marker', 'Move a marker first. Then tap the box with the product.'));
+          return;
+        }
+        var a = pgPend[0], b = pgPend[1], ch = { mode: 'mult', a: a, b: b };
+        if (p !== a * b) {
+          var m = diagnoseMistake(ch, p), n = (pgMiss ? pgMiss.n : 0) + 1;
+          playSound('wrong');
+          pgSet({ miss: { of: a + 'x' + b, n: n, m: m }, note: null }, Object.assign({ visit: visitPatch({ tally: bumpTally(visit.tally, m.kind) }) }, n === 1 ? pgScored(a, b, false) : {}));
+          announceToSR(mistakeText(m, ch));
+          return;
+        }
+        if (PG.own[p] != null) {
+          pgSet({ pend: null, miss: null, note: 'taken', noteAt: [a, b] });
+          announceToSR(fmt(t('stem.multtable.pg_n_taken', 'Right: {a} × {b} = {p}. But that box is taken, so move a marker somewhere else.'), { a: a, b: b, p: p }));
+          return;
+        }
+        var g = pgReplay(pgId, pgNum, PG.moves.concat([[a, b]])), said = fmt(t('stem.multtable.pg_took', '{who}: {a} × {b} = {p}.'), { who: pgWho(PG.turn), a: a, b: b, p: p });
+        if (!g.over && !pgDuo) {
+          var r = pgReply(g, pgFoe, pgNum);
+          g = pgReplay(pgId, pgNum, g.moves.concat([r]));
+          said += ' ' + fmt(t('stem.multtable.pg_took', '{who}: {a} × {b} = {p}.'), { who: pgWho(1), a: r[0], b: r[1], p: r[0] * r[1] });
+        }
+        var clean = !pgMiss && !shown, top = clean ? pgScored(a, b, true) : {}, won = g.over && !pgDuo && g.winner === 0;
+        playSound(g.over && !pgDuo && g.winner === 1 ? 'default' : 'correct');
+        if (g.over) {
+          said += ' ' + pgEndText(g);
+          if (!pgDuo) top.visit = visitPatch({ xp: xpOnce(visit.xp, 'game:' + pgId + ':' + pgNum, won ? 5 : 3, 'product game') });
+          if (won) top.gameWins = (_ext.gameWins || 0) + 1;
+        }
+        pgSet({ moves: g.moves, pend: null, miss: null, note: null, hints: 0, facts: pgFacts.concat([clean ? 1 : 0]) }, top);
+        if (won && top.gameWins >= 3) checkBadges({ fourInARow: true });
+        announceToSR(said);
+        if (g.over) focusSoon('[data-mt-pg-end]');
+      }
+      function pgEndText(g) {
+        if (g.draw) return t('stem.multtable.pg_draw', 'Every box is taken and nobody has four in a row. It is a draw.');
+        if (pgDuo) return fmt(t('stem.multtable.pg_p_won', 'Player {n} has four in a row!'), { n: g.winner + 1 });
+        return g.winner === 0 ? t('stem.multtable.pg_you_won', 'Four in a row. You win!') : t('stem.multtable.pg_they_won', 'The computer has four in a row this time.');
+      }
+      function pgHintText(th, rung) {
+        var kept = pgKept(PG, th.m), v = { p: th.p, k: kept === 1 ? th.m[1] : th.m[0], a: PG.at[0], b: PG.at[1] == null ? '' : PG.at[1], list: listJoin(th.risk ? th.risk.slice(0, 3) : []) };
+        if (rung === 3) return kept == null ? fmt(t('stem.multtable.pg_h_free', 'Both markers may move. {p} would be a strong box. Which two factors make it?'), v)
+          : fmt(t('stem.multtable.pg_h_move', 'Leave a marker on {k} and move the other one: {k} × ? = {p}.'), v);
+        if (th.why === 'win') return rung === 1 ? t('stem.multtable.pg_h_win_1', 'You can win this turn. Look for a line of yours with just one box missing.') : fmt(t('stem.multtable.pg_h_win_2', 'The box you need is {p}. Which factors make {p}?'), v);
+        if (th.why === 'block') return rung === 1 ? t('stem.multtable.pg_h_block_1', 'Careful: the computer needs only one more box for four in a row. Find that box.')
+          : fmt(t('stem.multtable.pg_h_block_2', 'Watch these boxes: {list}. Take the box yourself, or make sure that neither marker is left on one of its factors.'), v);
+        if (rung === 1) return t('stem.multtable.pg_h_build_1', 'Only one marker moves. Look for free boxes beside your own, then ask which of them you can make.');
+        return PG.at.length === 1 ? fmt(t('stem.multtable.pg_h_build_2_one', 'One marker is on {a}, so you can reach every multiple of {a} on the board. A box near the middle fits into more lines.'), v)
+          : fmt(t('stem.multtable.pg_h_build_2', 'If the marker on {a} stays, you can reach multiples of {a}. If the marker on {b} stays, you can reach multiples of {b}.'), v);
+      }
+      var PG_INK = {
+        light: { free: ['#ffffff', '#0f172a', '#64748b'], 0: ['#1d4ed8', '#ffffff', '#1e3a8a'], 1: ['#c2410c', '#ffffff', '#7c2d12'], win: '#facc15', edge: '#0f172a', pend: '#be185d' },
+        dark:  { free: ['#0f172a', '#f1f5f9', '#94a3b8'], 0: ['#1d4ed8', '#ffffff', '#bfdbfe'], 1: ['#c2410c', '#ffffff', '#fed7aa'], win: '#fde047', edge: '#fde047', pend: '#f9a8d4' },
+        hc:    { free: ['#000000', '#ffffff', '#ffffff'], 0: ['#000000', '#00ffff', '#00ffff'], 1: ['#000000', '#ffff00', '#ffff00'], win: '#00ff00', edge: '#00ff00', pend: '#ffffff' }
+      }[mtTheme];
+      var PG_MARK = ['●', '▲'];
+      function pgKey(e, i) {
+        var n = PG.B.side, to = { ArrowRight: i % n < n - 1 ? i + 1 : i, ArrowLeft: i % n ? i - 1 : i, ArrowDown: i + n < n * n ? i + n : i, ArrowUp: i >= n ? i - n : i, Home: i - i % n, End: i - i % n + n - 1 }[e.key];
+        if (to == null) return;
+        e.preventDefault();
+        setL({ pgCell: to });
+        var el = e.currentTarget.closest('[data-mt-pg-board]').querySelector('[data-mt-pg-at="' + to + '"]');
+        if (el) el.focus();
+      }
+      function renderPgBoard(ways) {
+        var B = PG.B, last = PG.moves[PG.moves.length - 1], lastP = last ? last[0] * last[1] : null, here = local.pgCell >= 0 && local.pgCell < B.boxes.length ? local.pgCell : 0;
+        return h('div', { role: 'grid', 'aria-label': t('stem.multtable.pg_board', 'Board of products'), 'data-mt-pg-board': pgId, style: { display: 'grid', gap: 5, maxWidth: 430 } },
+          Array.from({ length: B.side }, function(_, r) {
+            return h('div', { role: 'row', key: r, style: { display: 'grid', gridTemplateColumns: 'repeat(' + B.side + ', minmax(0, 1fr))', gap: 5 } }, B.boxes.slice(r * B.side, (r + 1) * B.side).map(function(p, c) {
+              var i = r * B.side + c, who = PG.own[p], K = PG_INK[who == null ? 'free' : who], won = PG.win && PG.win.indexOf(i) >= 0, whose = who == null ? t('stem.multtable.pg_free', 'Free') : pgWho(who, 'has');
+              return h('div', { role: 'gridcell', key: p, style: { minWidth: 0 } }, h('button', { type: 'button', 'data-mt-pg-at': i, 'data-mt-pg-box': p, 'data-mt-pg-owner': who == null ? undefined : who, 'data-mt-pg-won': won || undefined,
+                tabIndex: i === here ? 0 : -1, 'aria-disabled': PG.over ? 'true' : undefined,
+                'aria-label': p + '. ' + whose + (won ? '. ' + t('stem.multtable.pg_in_line', 'In the winning line') : p === lastP ? '. ' + t('stem.multtable.pg_last', 'Taken last') : '') + (ways ? '. ' + (B.ways[p].length === 1 ? t('stem.multtable.pg_ways_one', '1 way to make it') : fmt(t('stem.multtable.pg_ways_n', '{n} ways to make it'), { n: B.ways[p].length })) : ''),
+                onClick: function() { setL({ pgCell: i }); pgTap(p); }, onKeyDown: function(e) { pgKey(e, i); },
+                className: 'font-mono font-black',
+                style: { position: 'relative', width: '100%', minHeight: 48, fontSize: 18, padding: 0, borderRadius: 9, cursor: PG.over ? 'default' : 'pointer', background: K[0], color: K[1], border: (who == null ? '1px solid ' : '2px solid ') + K[2],
+                  // The host paints every button the same in high contrast, so there the owner shows as one thick ring or two thin ones.
+                  boxShadow: [won ? '0 0 0 3px ' + PG_INK.win + ', 0 0 0 5px ' + PG_INK.edge : p === lastP ? (mtTheme === 'hc' ? '0 0 0 3px #ffffff' : 'inset 0 0 0 3px ' + K[1]) : '', mtTheme !== 'hc' || who == null ? '' : who === 0 ? 'inset 0 0 0 6px #00ffff' : 'inset 0 0 0 2px #ffff00, inset 0 0 0 5px #000000, inset 0 0 0 7px #ffff00'].filter(Boolean).join(', ') || 'none' } },
+                who != null && h('span', { 'aria-hidden': 'true', style: { position: 'absolute', top: mtTheme === 'hc' ? 8 : 1, insetInlineStart: mtTheme === 'hc' ? 10 : 5, fontSize: mtTheme === 'hc' ? 13 : 11 } }, PG_MARK[who]), p,
+                ways && h('span', { 'aria-hidden': 'true', 'data-mt-pg-ways': B.ways[p].length, style: { position: 'absolute', bottom: 0, left: 0, right: 0, fontSize: 11, lineHeight: '13px', letterSpacing: 1 } }, Array.from({ length: B.ways[p].length }, function() { return '•'; }).join(''))));
+            }));
+          }));
+      }
+      function renderPgMarkers() {
+        return [0, 1].map(function(slot) {
+          var at = PG.at.length > slot ? PG.at[slot] : null, put = pgPend ? pgPend[slot] : pgIsFree ? null : at, fixed = PG.at.length === 1 && slot === 0, name = fmt(t('stem.multtable.pg_marker', 'Marker {n}'), { n: slot + 1 });
+          return h('div', { key: slot, role: 'group', 'aria-label': name, 'data-mt-pg-slot': slot },
+            h('p', { className: 'text-xs font-bold mb-1', style: ink('text') }, name + (fixed ? ' ' + t('stem.multtable.pg_fixed', '(stays for the first turn)') : at == null ? '' : ' ' + fmt(t('stem.multtable.pg_on', '(on {n})'), { n: at }))),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(44px, 1fr))', gap: 4, maxWidth: 440 } }, PG.B.factors.map(function(f) {
+              var on = put === f, moved = on && at !== f;
+              return h('button', { key: f, type: 'button', 'aria-pressed': on, disabled: fixed && !on, 'data-mt-pg-factor': slot + ':' + f, onClick: function() { pgPick(slot, f); },
+                'aria-label': fmt(t('stem.multtable.pg_put', '{name} on {f}'), { name: name, f: f }), className: 'font-mono font-black disabled:opacity-60',
+                style: { minHeight: 44, fontSize: 17, borderRadius: 22, background: on ? (mtTheme === 'hc' ? '#ffff00' : mtTheme === 'dark' ? '#fbcfe8' : '#9d174d') : PG_INK.free[0], color: on ? (mtTheme === 'light' ? '#ffffff' : '#000000') : PG_INK.free[1], border: moved ? '3px dashed ' + PG_INK.pend : '1px solid ' + PG_INK.free[2] } }, f);
+            })));
+        });
+      }
+      function renderPgAfter() {
+        var W = pgWaysPair(pgId, pgNum), said = W.pair.indexOf(pgRaw.ways) >= 0 ? pgRaw.ways : null, other = W.pair[0] === W.right ? W.pair[1] : W.pair[0];
+        function made(p) { return PG.B.ways[p].map(function(x) { return x[0] + TIMES + x[1]; }).join(', '); }
+        return h('div', { className: 'space-y-2', 'data-mt-pg-after': said == null ? 'open' : said === W.right ? 'right' : 'wrong' },
+          h('p', { className: 'text-sm font-bold', style: ink('text') }, fmt(t('stem.multtable.pg_ways_q', 'For your next plan: which box is easier to get, {a} or {b}? Think about the factors that make each one.'), { a: W.pair[0], b: W.pair[1] })),
+          h('div', { className: 'flex flex-wrap gap-2' }, W.pair.map(function(p) {
+            return h('button', { key: p, type: 'button', 'aria-pressed': said === p, disabled: said != null, 'data-mt-pg-easier': p, className: 'px-4 rounded-lg text-base font-black bg-white text-indigo-800 border border-indigo-500', style: chipInk(BTN),
+              onClick: function() { playSound(p === W.right ? 'correct' : 'default'); pgSet({ ways: p }); announceToSR(pgWaysSay(W, other, made)); } }, p);
+          })),
+          said != null && h('p', { className: 'text-sm', style: ink('text'), 'data-mt-pg-ways-why': true }, (said === W.right ? t('stem.multtable.pg_ways_yes', 'Yes.') : t('stem.multtable.pg_ways_no', 'Look at the factors.')) + ' ' + pgWaysSay(W, other, made)));
+      }
+      function pgWaysSay(W, other, made) {
+        return fmt(t('stem.multtable.pg_ways_why', '{a} can be made as {am}, but {b} only as {bm}. The more ways there are to make a box, the more often a marker is already on one of its factors. The dots on the board show the number of ways.'), { a: W.right, am: made(W.right), b: other, bm: made(other) });
+      }
+      function renderGame() {
+        var levels = { 1: t('stem.multtable.pg_b1', 'Factors 1 to 7'), 2: t('stem.multtable.pg_b2', 'Factors 1 to 9'), 3: t('stem.multtable.pg_b3', 'Up to 11 and 12') };
+        var foes = { easy: t('stem.multtable.pg_f_easy', 'Computer: picks any box'), fair: t('stem.multtable.pg_f_fair', 'Computer: blocks you'), sharp: t('stem.multtable.pg_f_sharp', 'Computer: plans ahead'), friend: t('stem.multtable.pg_f_friend', 'A friend, on this screen') };
+        var both = pgPend && pgPend[0] && pgPend[1], last = PG.moves[PG.moves.length - 1], prev = PG.moves[PG.moves.length - 2], th = !PG.over && pgHints ? pgThink(PG) : null, right = pgFacts.filter(Boolean).length;
+        function chips(label, ids, names, on, go, attr) {
+          return h('div', { role: 'group', 'aria-label': label, className: 'flex flex-wrap gap-2' }, ids.map(function(id) {
+            var sel = on === id, props = { key: id, type: 'button', 'aria-pressed': sel, onClick: function() { if (!sel) go(id); }, className: 'px-3 rounded-lg text-xs font-bold border ' + (sel ? 'bg-indigo-700 text-white border-indigo-800' : 'bg-white text-indigo-800 border-indigo-400'),
+              style: sel ? Object.assign({}, BTN, mtTheme === 'hc' ? { background: '#ffff00', color: '#000000', borderColor: '#ffff00' } : {}) : chipInk(BTN) };
+            props[attr] = id;
+            return h('button', props, names[id]);
+          }));
+        }
+        function took(m, who) { return h('span', { key: who, style: { display: 'inline-block', marginInlineEnd: 14 } }, PG_MARK[who] + ' ' + fmt(t('stem.multtable.pg_took', '{who}: {a} × {b} = {p}.'), { who: pgWho(who), a: m[0], b: m[1], p: m[0] * m[1] })); }
+        return h('section', { className: 'bg-white rounded-xl border-2 border-indigo-200 p-3 space-y-3', 'aria-labelledby': 'mt-pg-h', 'data-mt-pg': pgId + ':' + pgNum, 'data-mt-theme': mtTheme, style: panelStyle() },
+          h('h3', { id: 'mt-pg-h', className: 'text-sm font-black text-indigo-900', style: ink('accent') }, t('stem.multtable.pg_title', 'Product game: four in a row')),
+          h('p', { className: 'text-sm text-slate-800', style: ink('soft') }, t('stem.multtable.pg_intro', 'Two markers sit on factors. On your turn, move one marker and leave the other. Then take the box with their product. The first to get four boxes in a row, across, down or on a slant, wins.')),
+          chips(t('stem.multtable.pg_board_pick', 'Board'), [1, 2, 3], levels, pgId, function(id) { pgNew(id, pgFoe); }, 'data-mt-pg-level'),
+          chips(t('stem.multtable.pg_foe_pick', 'Play against'), PG_FOES, foes, pgFoe, function(id) { pgNew(pgId, id); }, 'data-mt-pg-foe'),
+          h('p', { className: 'text-xs text-slate-700', style: ink('soft') }, t('stem.multtable.pg_restart_note', 'Changing the board or the player starts a new game.')),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' } },
+            h('div', { style: { flex: '1 1 290px', minWidth: 0, maxWidth: 430 } }, renderPgBoard(PG.over && pgRaw.ways != null)),
+            h('div', { className: 'space-y-3', style: { flex: '1 1 270px', minWidth: 0 } },
+              PG.moves.length > 0 && h('p', { className: 'text-sm font-bold', 'data-mt-pg-log': PG.moves.length, style: ink('text') }, prev && took(prev, (PG.moves.length) % 2), took(last, (PG.moves.length + 1) % 2)),
+              !PG.over && h('p', { className: 'text-base font-black', 'data-mt-pg-ask': both ? pgPend.join('x') : 'move', style: ink('text') },
+                (pgDuo ? PG_MARK[PG.turn] + ' ' + fmt(t('stem.multtable.pg_turn', 'Player {n}, your turn.'), { n: PG.turn + 1 }) + ' ' : '') +
+                (both ? fmt(t('stem.multtable.pg_find', '{a} × {b} = ? Find that box on the board.'), { a: pgPend[0], b: pgPend[1] })
+                  : pgIsFree ? t('stem.multtable.pg_both', 'No free box can be reached, so this time you may move both markers.')
+                    : PG.at.length === 1 ? fmt(t('stem.multtable.pg_first', 'Marker 1 is on {n}. Choose a factor for marker 2.'), { n: PG.at[0] }) : t('stem.multtable.pg_move', 'Move one marker. The other one stays.'))),
+              !PG.over && renderPgMarkers(),
+              !PG.over && pgRaw.note === 'marker' && !both && h('p', { className: 'text-sm font-bold', 'data-mt-pg-note': 'marker', style: ink('text') }, t('stem.multtable.pg_n_marker', 'Move a marker first. Then tap the box with the product.')),
+              !PG.over && pgRaw.note === 'taken' && !both && Array.isArray(pgRaw.noteAt) && h('p', { className: 'text-sm font-bold', 'data-mt-pg-note': 'taken', style: ink('text') }, fmt(t('stem.multtable.pg_n_taken', 'Right: {a} × {b} = {p}. But that box is taken, so move a marker somewhere else.'), { a: pgRaw.noteAt[0], b: pgRaw.noteAt[1], p: pgRaw.noteAt[0] * pgRaw.noteAt[1] })),
+              pgMiss && h('div', { 'data-mt-pg-miss': pgMiss.m && pgMiss.m.kind, className: 'text-sm rounded-lg px-3 py-2 space-y-1', style: { background: TORN_INK.badBg, color: TORN_INK.bad, border: '1px solid ' + TORN_INK.bad } },
+                h('p', { className: 'font-bold' }, mistakeText(pgMiss.m, { mode: 'mult', a: pgPend[0], b: pgPend[1] })),
+                pgMiss.n >= 2 && h('p', { 'data-mt-pg-strategy': true }, strategyText({ mode: 'mult', a: pgPend[0], b: pgPend[1] })),
+                pgMiss.n >= 3 && showAnswerButton && h('button', { type: 'button', 'data-mt-pg-show': true, onClick: function() { pgTap(pgPend[0] * pgPend[1], true); }, className: 'px-3 rounded-lg text-sm font-bold bg-white text-slate-800 border border-slate-500', style: chipInk(BTN) }, t('stem.multtable.pg_show', 'Take the box for me'))),
+              th && h('div', { className: 'rounded-lg border-2 border-amber-400 bg-amber-50 p-3 text-slate-900 space-y-1', 'data-mt-pg-hints': pgHints, 'data-mt-pg-why': th.why, style: cardStyle() },
+                h('p', { className: 'text-sm font-bold', style: cardInk('head') }, fmt(t('stem.multtable.torn_hint_n', 'Hint {n} of 3'), { n: pgHints })),
+                Array.from({ length: pgHints }, function(_, i) { return h('p', { key: i, className: 'text-sm', style: cardInk('text') }, pgHintText(th, i + 1)); })),
+              PG.over && h('div', { tabIndex: -1, 'data-mt-pg-end': PG.draw ? 'draw' : PG.winner, className: 'rounded-lg p-3 space-y-1', style: { background: TORN_INK.okBg, color: TORN_INK.ok, border: '2px solid ' + TORN_INK.ok } },
+                h('p', { className: 'text-base font-black' }, pgEndText(PG)),
+                !pgDuo && h('p', { className: 'text-sm' }, fmt(t('stem.multtable.pg_facts', 'You found {r} of your {n} products on the first try.'), { r: right, n: pgFacts.length }))),
+              PG.over && renderPgAfter(),
+              h('div', { className: 'flex flex-wrap gap-2' },
+                !PG.over && !pgDuo && h('button', { type: 'button', disabled: pgHints >= 3, 'data-mt-pg-hint': true, onClick: function() { if (pgHints >= 3) return; pgSet({ hints: pgHints + 1, hintAt: PG.moves.length }); announceToSR(pgHintText(pgThink(PG), pgHints + 1)); },
+                  className: 'px-3 rounded-lg text-sm font-bold bg-white text-indigo-800 border border-indigo-500 disabled:opacity-60', style: chipInk(BTN) }, pgHints >= 3 ? t('stem.multtable.torn_no_hints', 'No more hints') : t('stem.multtable.torn_get_hint', 'Get a hint')),
+                h('button', { type: 'button', 'data-mt-pg-new': true, onClick: function() { pgNew(pgId, pgFoe); }, className: 'px-3 rounded-lg text-sm font-bold ' + (PG.over ? 'bg-indigo-700 text-white' : 'bg-white text-indigo-800 border border-indigo-500'), style: PG.over ? BTN : chipInk(BTN) }, t('stem.multtable.pg_new', 'New game'))))));
+      }
+
       // ── Word problems ──
       var wpKind = wpLock || (_ext.wpKind === 'one' || _ext.wpKind === 'two' ? _ext.wpKind : null);
       var wp = (_ext.wp && _ext.wp.item && Array.isArray(_ext.wp.item.steps) && _ext.wp.item.steps.length && Array.isArray(_ext.wp.item.options) &&
@@ -5893,7 +6675,9 @@ window.StemLab = window.StemLab || {
         patterns: { id: 'patterns', icon: '🔍', label: t('stem.multtable.patterns', 'Patterns') },
         factors:  { id: 'factors',  icon: '🧮', label: t('stem.multtable.nav_factors', 'Factors & primes') },
         words:    { id: 'words',    icon: '📖', label: t('stem.multtable.nav_words', 'Word problems') },
-        fluency:  { id: 'fluency',  icon: '🧗', label: t('stem.multtable.nav_fluency', 'Fluency game') }
+        fluency:  { id: 'fluency',  icon: '🧗', label: t('stem.multtable.nav_fluency', 'Fluency game') },
+        torn:     { id: 'torn',     icon: '🧷', label: t('stem.multtable.nav_torn', 'Torn table') },
+        game:     { id: 'game',     icon: '🎲', label: t('stem.multtable.nav_game', 'Product game') }
       };
       var multTabLabel = mtTabDefs[mtTab].label;
 
@@ -6027,6 +6811,10 @@ window.StemLab = window.StemLab || {
           ? t('stem.multtable.next_words', 'Read the story, choose the operation, then solve.')
         : mtTab === 'fluency'
           ? t('stem.multtable.next_fluency', 'Answer at your own pace. Use a strategy or the rhythm when you need one.')
+        : mtTab === 'torn'
+          ? t('stem.multtable.next_torn', 'Find the headings that fit every number, then fill in the boxes.')
+        : mtTab === 'game'
+          ? t('stem.multtable.next_game', 'Move one marker, find the product, and get four boxes in a row.')
         : mtTab === 'patterns'
           ? t('stem.multtable.next_patterns', 'Highlight a pattern, then test a claim with real facts.')
           : (_ext.totalCorrect || 0) === 0
@@ -6206,14 +6994,79 @@ window.StemLab = window.StemLab || {
               },
               'aria-label': t('stem.multtable.reset_all', 'Reset all'),
               className: 'text-[0.6875rem] font-bold px-3 rounded-full text-rose-800 bg-white border border-rose-300 hover:bg-rose-50 transition-all', style: CHIP
-            }, t('stem.multtable.reset_2', '↺ Reset'))
+            }, t('stem.multtable.reset_2', '↺ Reset')),
+            h(_MultTablePrintSheetBtn, {
+              React: React,
+              style: chipInk({ minHeight: 44 }),
+              label: t('stem.multtable.print_sheet_btn', '🖨️ Lab Sheet'),
+              ariaLabel: t('stem.multtable.print_sheet_aria', 'Download printable Multiplication Table lab sheet (.html)'),
+              onExport: function () {
+                var rawTD = (ctx && (ctx.labToolData || ctx.toolData)) || {};
+                var extNow = Object.assign({}, rawTD._multExt || {}, _ext || {});
+                var visA = Number(extNow.visualA != null ? extNow.visualA : (typeof VIS_DEFAULT !== 'undefined' ? VIS_DEFAULT[0] : 4)) || 4;
+                var visB = Number(extNow.visualB != null ? extNow.visualB : (typeof VIS_DEFAULT !== 'undefined' ? VIS_DEFAULT[1] : 6)) || 6;
+                var totalOk = Number(extNow.totalCorrect || 0);
+                var sqCount = Object.keys(extNow.squaresAnswered || {}).length;
+                var activeModeLabel = String(extNow.mtTab || mtTab || 'practice');
+                var bandLabel = String(extNow.band || band || '3-5');
+                var rows = [
+                  ['Active Section', activeModeLabel],
+                  ['Grade-Band Fact Set', bandLabel],
+                  ['Current Array Model', visA + ' \u00D7 ' + visB + ' = ' + (visA * visB)],
+                  ['Table Visibility', multTableHidden ? 'Answers hidden (self-test mode)' : 'Answers visible'],
+                  ['Facts Mastered / Squares', totalOk + ' correct \u00B7 ' + sqCount + ' square facts'],
+                  ['Current Streak & Badges', (_mt.streak || 0) + ' streak \u00B7 ' + earnedCount + '/' + BADGES.length + ' badges']
+                ];
+                var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+                  + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+                  + '<meta name="referrer" content="no-referrer">\n'
+                  + '<title>Multiplication Table \u2014 Printable Lab Sheet</title>\n<style>'
+                  + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'
+                  + '.sheet{max-width:820px;margin:0 auto}.hdr{border-bottom:3px solid #be185d;padding-bottom:12px;margin-bottom:16px}'
+                  + '.badge{display:inline-block;font-size:12px;font-weight:700;background:#fdf2f8;color:#9d174d;border:1px solid #f9a8d4;padding:2px 8px;border-radius:999px}'
+                  + '.pii{margin-top:10px;font-size:13px;color:#334155}table{width:100%;border-collapse:collapse;margin:14px 0}'
+                  + 'th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:14px}th{background:#f8fafc;width:36%}'
+                  + '.prompt{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:10px 0}.line{border-bottom:1px solid #94a3b8;height:24px}'
+                  + ':focus-visible{outline:3px solid #be185d;outline-offset:2px}'
+                  + '@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}'
+                  + '@media (forced-colors: active){body,.badge,th,td,.prompt{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}'
+                  + '@media print{body{padding:0}.sheet{max-width:none}}'
+                  + '</style>\n</head>\n<body><main class="sheet">\n'
+                  + '<header class="hdr"><span class="badge">Zero-PII Offline Printable Lab Sheet</span>'
+                  + '<h1>Multiplication Table \u2014 Printable Lab Sheet</h1>'
+                  + '<p class="pii">Student: ________________________ &nbsp; Name: ________________________ &nbsp; Date: ____________ &nbsp; Class: ________</p></header>\n'
+                  + '<section><h2>Live Lab Snapshot</h2><table><tbody>'
+                  + rows.map(function (r) { return '<tr><th scope="row">' + _mtEscHtml(r[0]) + '</th><td>' + _mtEscHtml(r[1]) + '</td></tr>'; }).join('')
+                  + '</tbody></table></section>\n'
+                  + '<section><h2>Strategy &amp; Reflection Prompts</h2>'
+                  + '<div class="prompt"><strong>1. Break-Apart Array Strategy:</strong> Split ' + _mtEscHtml(visA + ' \u00D7 ' + visB) + ' into two friendlier partial products and show how they add to the same total.<div class="line"></div><div class="line"></div></div>'
+                  + '<div class="prompt"><strong>2. Commutative &amp; Fact Family Check:</strong> Write the matching turn-around multiplication fact and two related division facts.<div class="line"></div><div class="line"></div></div>'
+                  + '<div class="prompt"><strong>3. Pattern Discovery:</strong> Describe one pattern you noticed on the table (squares, doubles, tens, or skip-counting) and explain why it works.<div class="line"></div><div class="line"></div></div>'
+                  + '</section>\n</main></body>\n</html>\n';
+                try {
+                  if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'alloflow-multtable-lab-sheet.html';
+                    a.rel = 'noopener noreferrer';
+                    if (document.body) document.body.appendChild(a);
+                    a.click();
+                    if (a.parentNode) a.parentNode.removeChild(a);
+                    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                    announceToSR(t('stem.multtable.print_sheet_sr', 'Downloaded printable Multiplication Table lab sheet.'));
+                  }
+                } catch (_) {}
+              }
+            })
         ),
 
         renderPath(),
 
         // Tab bar
-        h('div', { className: 'grid grid-cols-3 gap-1 bg-pink-50 rounded-xl p-1 border border-pink-200', role: 'tablist', 'aria-label': t('stem.multtable.multiplication_table_sections', 'Multiplication Table sections') },
-          [mtTabDefs[tabOrder[0]], mtTabDefs[tabOrder[1]], mtTabDefs[tabOrder[2]], mtTabDefs[tabOrder[3]], mtTabDefs[tabOrder[4]], mtTabDefs[tabOrder[5]]].map(function(tb, tabIndex) {
+        h('div', { className: 'grid gap-1 bg-pink-50 rounded-xl p-1 border border-pink-200', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(92px, 1fr))' }, role: 'tablist', 'aria-label': t('stem.multtable.multiplication_table_sections', 'Multiplication Table sections') },
+          tabOrder.map(function(id) { return mtTabDefs[id]; }).map(function(tb, tabIndex) {
             var active = mtTab === tb.id;
             return h('button', { key: 'mtt-' + tb.id, type: 'button',
               id: 'multtable-tab-' + tb.id,
@@ -6239,6 +7092,8 @@ window.StemLab = window.StemLab || {
         mtTab === 'factors' && h('div', { className: 'allo-mt-bg-patterns space-y-4' }, renderFactors()),
         mtTab === 'words' && h('div', { className: 'allo-mt-bg-visual space-y-4' }, renderWords()),
         mtTab === 'fluency' && h('div', { className: 'allo-mt-bg-practice space-y-4' }, renderFluency()),
+        mtTab === 'torn' && h('div', { className: 'allo-mt-bg-patterns space-y-4' }, renderTorn()),
+        mtTab === 'game' && h('div', { className: 'allo-mt-bg-patterns space-y-4' }, renderGame()),
 
         mtTab === 'practice' && h('div', { className: 'space-y-4 allo-mt-bg-practice' },
 

@@ -42849,6 +42849,39 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
         warnLog('[PDF Fix] Discarding stale remediation before it can publish progress.');
         throw staleError;
       }
+      // Inject scoped reduced-motion/focus-visible CSS and Escape dismissal for remediation overlays
+      try {
+        if (typeof document !== 'undefined' && document.head && typeof document.getElementById === 'function' && !document.getElementById('allo-pdf-remediation-a11y-css')) {
+          const _remA11yStyle = document.createElement('style');
+          _remA11yStyle.id = 'allo-pdf-remediation-a11y-css';
+          _remA11yStyle.textContent = [
+            '[data-pdf-remediation-root] :focus-visible, #alloflow-pdf-crop-notice :focus-visible { outline: 3px solid #1d4ed8 !important; outline-offset: 2px !important; }',
+            '@media (forced-colors: active) { [data-pdf-remediation-root] :focus-visible, #alloflow-pdf-crop-notice :focus-visible { outline: 3px solid Highlight !important; } }',
+            '@media (prefers-reduced-motion: reduce) { [data-pdf-remediation-root], [data-pdf-remediation-root] *, #alloflow-pdf-crop-notice, #alloflow-pdf-crop-notice * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+          ].join('\n');
+          document.head.appendChild(_remA11yStyle);
+        }
+        if (typeof document !== 'undefined' && !window.__alloPdfRemediationEscapeInstalled) {
+          window.__alloPdfRemediationEscapeInstalled = true;
+          document.addEventListener('keydown', (e) => {
+            if (!e || e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.key !== 'Escape') return;
+            const notice = document.getElementById('alloflow-pdf-crop-notice');
+            if (notice) {
+              e.preventDefault();
+              try { notice.remove(); } catch (_) {}
+              return;
+            }
+            const remRoot = e.target && typeof e.target.closest === 'function' ? e.target.closest('[data-pdf-remediation-root]') : null;
+            if (remRoot) {
+              const closeBtn = remRoot.querySelector('[data-pdf-remediation-close], [data-pdf-remediation-cancel]');
+              if (closeBtn && !closeBtn.disabled && typeof closeBtn.click === 'function') {
+                e.preventDefault();
+                closeBtn.click();
+              }
+            }
+          });
+        }
+      } catch (_) {}
     }
     const _runFileSize = batchOverrides?.fileSize || (_run.file && _run.file.size) || null;
     const _polishPasses = (batchOverrides && batchOverrides.polishPasses != null) ? batchOverrides.polishPasses : _run.polishPasses;
@@ -45730,7 +45763,10 @@ hr { border: none; border-top: 1px solid #e2e8f0; margin: 2rem 0; }
 .sr-only:focus { position: static; width: auto; height: auto; padding: 0.5rem 1rem; margin: 0; overflow: visible; clip: auto; background: #2563eb; color: white; border-radius: 0.25rem; z-index: 1000; }
 .extraction-note { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 0.5rem; padding: 1rem; margin: 1rem 0; }
 figure[data-img-idx] { break-inside: avoid; }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
 [data-alloflow-image-replace]:has(input:focus-visible) { outline: 2px solid #ffffff; outline-offset: 2px; box-shadow: 0 0 0 4px #000000; }
+@media (forced-colors: active) { :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid Highlight; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { html, body, body *, body *::before, body *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 @media print { body { padding: 0.5in; } .sr-only { display: none; } label input[type="file"] { display: none !important; } label:has(input[type="file"]) { display: none !important; } button[onclick*="pdfCropImage"] { display: none !important; } }
 </style>${_slide16x9PrintStyleTag}
 <script>
@@ -45746,8 +45782,19 @@ window.__pdfCropNotify = function(message) {
     notice.setAttribute('aria-atomic', 'true');
     notice.textContent = String(message || 'The crop could not be updated.');
     notice.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(36rem,calc(100vw - 32px));padding:12px 18px;border-radius:10px;background:#991b1b;color:#fff;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 8px 24px rgba(15,23,42,.35);z-index:10001;';
+    var dismissNotice = function() {
+      document.removeEventListener('keydown', onNoticeEsc, true);
+      try { notice.remove(); } catch (e) {}
+    };
+    var onNoticeEsc = function(e) {
+      if (e && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'Escape') {
+        e.preventDefault();
+        dismissNotice();
+      }
+    };
     document.body.appendChild(notice);
-    setTimeout(function() { try { notice.remove(); } catch (e) {} }, 6000);
+    document.addEventListener('keydown', onNoticeEsc, true);
+    setTimeout(dismissNotice, 6000);
   } catch (e) {}
 };
 window.__pdfCropImage = function(imgId) {
@@ -62235,9 +62282,12 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           const label = (key, fallback) => { const value = t(key); return value && value !== key ? value : fallback; };
           // Game and XP goals are met inside the app; a downloaded or printed student copy cannot track them.
           const appOnlyGoal = goal => !isTeacher && !(cfg && cfg.audience === 'teacher') && (goal.kind === 'game' || goal.kind === 'xp');
-          const goals = (Array.isArray(data.objectives) ? data.objectives : []).filter(goal => goal && typeof goal.label === 'string' && goal.label.trim() && !appOnlyGoal(goal));
+          const authoredGoals = (Array.isArray(data.objectives) ? data.objectives : []).filter(goal => goal && typeof goal.label === 'string' && goal.label.trim());
+          let goals = authoredGoals.filter(goal => !appOnlyGoal(goal));
           const board = data.choiceBoard && data.choiceBoard.enabled === true ? data.choiceBoard : null;
           const _rawChoices = board ? (Array.isArray(board.choices) ? board.choices : (Array.isArray(board.options) ? board.options : [])) : [];
+          const _grouped = board && ['one', 'count', 'all'].includes(board.rule);
+          const _cardIds = new Set();
           const choices = _rawChoices.map(choice => {
               if (typeof choice === 'string') return choice.trim() ? { label: choice.trim(), description: '', resourceRef: '', icon: '', typeLabel: '' } : null;
               if (!choice || typeof choice !== 'object') return null;
@@ -62249,10 +62299,50 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   icon: typeof choice.icon === 'string' ? choice.icon.trim() : '',
                   typeLabel: typeof choice.typeLabel === 'string' ? choice.typeLabel.trim() : '',
               } : null;
-          }).filter(Boolean);
+          }).filter(choice => {
+              if (!choice || !_grouped) return !!choice;
+              const id = choice.resourceRef;
+              if (!id || id.length > 120 || ['__proto__','constructor','prototype'].includes(id) || _cardIds.has(id) || _cardIds.size >= 6) return false;
+              _cardIds.add(id);
+              return true;
+          });
           const _dirId = String(item.id || 'directions');
           const _dirIdJson = JSON.stringify(_dirId).replace(/</g, '\\u003c');
           const _dirInteractive = !isWorksheet && !isTeacher && !(cfg && cfg.audience === 'teacher');
+          // A reopened project can carry the rule without the two derived goals.
+          // Rebuild them once, treating a link as a single activity even on paper.
+          const count = !_grouped ? 0 : board.rule === 'all' ? choices.length : board.rule === 'one' ? 1 : Number(board.requiredCount);
+          const _required = !_grouped ? 0 : Number.isInteger(count) && count >= 1 && count <= 6 ? count : 7;
+          const _unavailable = _grouped && (_required > choices.length || choices.length < 2);
+          const _previous = kind => goals.find(g => g.kind === kind && g.boardGoal === true)?.label;
+          const _authoredLabel = value => typeof value === 'string' && value.trim() ? value.trim().slice(0, 240) : '';
+          if (_grouped) {
+              const ruleLabel = _unavailable ? label('directions.rule_unavailable', 'There are too few available cards for this goal. Ask your teacher to update the pack.')
+                : (_previous('choice') || _authoredLabel(board.accessLabel) || (board.rule === 'all' ? label('directions.complete_all', 'Complete all activities')
+                  : board.rule === 'one' ? label('directions.choose_one', 'Choose one activity') : label('directions.choose_count', 'Choose any {n} activities').replace('{n}', String(_required))));
+              const question = _previous('manual') || _authoredLabel(board.explanation) || label('directions.explain_learning', 'Show or explain what you learned and how you know.');
+              goals = goals.filter(g => !g.boardGoal && !(g.kind === 'visited' && _cardIds.has(g.resourceRef)));
+              goals.unshift({kind:'choice', boardGoal:true, label:ruleLabel}, {kind:'manual', boardGoal:true, label:question});
+          } else {
+              goals = goals.filter(g => !g.boardGoal);
+          }
+          const _accessIndex = _grouped ? 0 : -1;
+          const _appNote = authoredGoals.some(appOnlyGoal) ? '<p class="alloflow-dir-app-goal">' + _escTxt(label('directions.offline_app_goal', 'Finish game and XP goals in AlloFlow. They do not count toward this paper or offline checklist.')) + '</p>' : '';
+          const _boardInstructions = !_grouped ? '' : '<p class="alloflow-dir-board-rule"><strong>' + _escTxt(goals[0].label) + '</strong>'
+            + (_dirInteractive ? ' <span class="alloflow-dir-used" aria-live="polite">' + _escTxt(label('directions.offline_used', 'Activities marked')) + ' <b>0</b></span>' : '') + '</p><p>'
+            + (_dirInteractive ? _escTxt(label('directions.offline_note', 'Mark each activity you used. Check the explanation goal after you show your thinking. These marks are your own record.')) : _escTxt(label('directions.paper_print', 'Mark the activities you used. Write, speak, draw or use paper to show your thinking.'))) + '</p>';
+          const _writingLines = '<div class="alloflow-dir-lines" aria-hidden="true"><hr><hr><hr></div>';
+          const _responseSpace = !_grouped ? '' : '<section class="alloflow-dir-answer"><h3>' + _escTxt(label('directions.my_answer', 'My explanation')) + '</h3>'
+            + '<p><strong>' + _escTxt(goals[1].label) + '</strong></p><p>' + _escTxt(label('directions.paper_start', 'Draw or write your idea. Circle a detail and show how it helped you decide.')) + '</p>'
+            + (_dirInteractive ? '<div class="alloflow-dir-writing no-print"><textarea style="width:100%;max-width:100%;box-sizing:border-box" rows="4" maxlength="1000" class="alloflow-response-input alloflow-dir-explanation" data-allo-dir-private data-allo-response-optional data-allo-response-key="'
+              + _escTxt(_dirId + ':directions:explanation') + '" data-allo-response-type="short-answer" data-allo-question="'
+              + _escTxt(goals[1].label) + '" aria-label="' + _escTxt(label('directions.my_answer', 'My explanation')) + '"></textarea>'
+              + '<label style="display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700"><input type="checkbox" autocomplete="off" disabled data-dir-include data-allo-response-optional> '
+              + _escTxt(label('directions.offline_include', 'Include this writing in my next submission and printout')) + '</label><span>' + _escTxt(label('directions.offline_hint', 'Editing turns sharing off. This device may keep a draft. Check your work before sharing.')) + '</span>'
+              + '<p role="status" data-dir-included="' + _escTxt(label('directions.offline_shared', 'This writing will be included. Earlier copies keep what you shared then.')) + '" data-dir-withheld="' + _escTxt(label('directions.offline_withheld', 'This writing is left out of your next submission and printout.')) + '">' + _escTxt(label('directions.offline_withheld', 'This writing is left out of your next submission and printout.')) + '</p></div>'
+              + '<p class="alloflow-dir-paper-answer" dir="auto" style="display:none;white-space:pre-wrap"></p>' : '')
+            + '<div class="alloflow-dir-paper-only"' + (_dirInteractive ? ' style="display:none"' : '') + '><p>' + _escTxt(label('directions.offline_paper_method', 'How I showed my thinking')) + ' __________________________</p>' + _writingLines
+            + '<p><strong>' + _escTxt(label('directions.review_space', 'Teacher review')) + '</strong> · ' + _escTxt(label('directions.offline_paper_notes', 'What to try next')) + ' ____________________________</p></div></section>';
           const _dirControlsHtml = (_dirInteractive && (goals.length > 0 || choices.length > 0))
             ? '<div class="alloflow-dir-controls no-print" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px;">'
               + (goals.length > 0 ? '<span class="alloflow-dir-progress" role="status" aria-live="polite" data-total="' + goals.length + '" data-template="' + _escTxt(label('directions.goals_progress', '{done} / {total} goals completed')) + '" style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:9999px;font-size:12px;font-weight:700;background:#fffbeb;color:#78350f;border:1px solid #fcd34d;">' + _escTxt(label('directions.goals_progress', '{done} / {total} goals completed').replace('{done}', '0').replace('{total}', String(goals.length))) + '</span>' : '')
@@ -62261,18 +62351,30 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
             : '';
           const _goalsHeading = _escTxt(label('directions.goals_heading', 'Your goals'));
           const goalHtml = !goals.length ? '' : (_dirInteractive
-            ? '<section class="alloflow-dir-goals"><h3>' + _goalsHeading + '</h3><ul class="alloflow-dir-goal-list" style="list-style:none;padding-left:0;margin:8px 0;">' + goals.map((goal, gi) => '<li class="alloflow-dir-goal-item" style="margin:8px 0;padding:8px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;color:#0f172a;"><label class="alloflow-dir-goal-label" style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" class="alloflow-dir-goal-cb alloflow-response-input" value="' + gi + '" data-allo-response-key="' + _escTxt(_dirId + ':directions:goals') + '" data-allo-response-type="goal-checklist" data-allo-part-label="' + _goalsHeading + '" data-allo-question="' + _goalsHeading + '" style="margin-top:3px;flex-shrink:0;" /> <span class="alloflow-dir-goal-text">' + _escTxt(goal.label) + '</span></label></li>').join('') + '</ul></section>'
+            ? '<section class="alloflow-dir-goals"><h3>' + _goalsHeading + '</h3><ul class="alloflow-dir-goal-list" style="list-style:none;padding-left:0;margin:8px 0;">' + goals.map((goal, gi) => '<li class="alloflow-dir-goal-item" style="margin:8px 0;padding:8px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;color:#0f172a;"><label class="alloflow-dir-goal-label" style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" class="alloflow-dir-goal-cb alloflow-response-input" ' + (gi === _accessIndex ? 'data-choice-access="true" disabled ' : '') + 'value="' + gi + '" data-allo-response-key="' + _escTxt(_dirId + ':directions:goals') + '" data-allo-response-type="goal-checklist" data-allo-part-label="' + _goalsHeading + '" data-allo-question="' + _goalsHeading + '" style="margin-top:3px;flex-shrink:0;" /> <span class="alloflow-dir-goal-text">' + _escTxt(goal.label) + '</span></label></li>').join('') + '</ul></section>'
             : '<section><h3>' + _goalsHeading + '</h3><ul style="list-style:none;padding-left:0;">' + goals.map(goal => '<li style="margin:8px 0;"><span aria-hidden="true">&#x2610; </span>' + _escTxt(goal.label) + '</li>').join('') + '</ul></section>');
           const _choiceHeading = board ? _escTxt(board.title || label('directions.choice_board_title', 'Choose an activity')) : '';
           const _choiceQuestion = board ? _escTxt(board.prompt || board.title || label('directions.choice_board_title', 'Choose an activity')) : '';
           const _choiceMetaHtml = (choice) => {
               const badge = choice.typeLabel ? ' <span class="alloflow-dir-choice-type" style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;">' + _escTxt(choice.typeLabel) + '</span>' : '';
-              const refLink = choice.resourceRef ? ' <a class="alloflow-dir-choice-ref" href="#' + _escTxt(choice.resourceRef) + '" style="display:inline-block;margin-top:4px;font-size:0.85em;color:#4f46e5;text-decoration:underline;font-weight:600;">' + _escTxt(label('directions.jump_to_resource', 'Jump to resource')) + ' →</a>' : '';
+              const refLink = !isWorksheet && choice.resourceRef ? ' <a class="alloflow-dir-choice-ref" href="#' + _escTxt(choice.resourceRef) + '" style="display:inline-block;margin-top:4px;font-size:0.85em;color:#4f46e5;text-decoration:underline;font-weight:600;">' + _escTxt(label('directions.jump_to_resource', 'Jump to resource')) + ' →</a>' : '';
               return { iconPrefix: choice.icon ? ('<span aria-hidden="true">' + _escTxt(choice.icon) + ' </span>') : '', badge, refLink };
           };
           const choiceHtml = !choices.length ? '' : (_dirInteractive
-            ? '<section class="alloflow-dir-choices"><h3>' + _choiceHeading + '</h3>' + (board.prompt ? '<p>' + _escTxt(board.prompt) + '</p>' : '') + '<ul class="alloflow-dir-choice-list" role="radiogroup" aria-label="' + _choiceHeading + '" style="list-style:none;padding-left:0;margin:8px 0;">' + choices.map((choice, ci) => { const cm = _choiceMetaHtml(choice); return '<li class="alloflow-dir-choice-item" style="margin:8px 0;"><label class="alloflow-dir-choice-card mcq-label" style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;color:#0f172a;cursor:pointer;"><input type="radio" name="' + _escTxt(_dirId + '-dir-choice') + '" class="alloflow-dir-choice-rb alloflow-response-input" value="' + ci + '" data-allo-response-key="' + _escTxt(_dirId + ':directions:choice') + '" data-allo-response-type="choice-board" data-allo-part-label="' + _choiceHeading + '" data-allo-question="' + _choiceQuestion + '" style="margin-top:3px;flex-shrink:0;" /> <span class="alloflow-dir-choice-body" style="flex:1;">' + cm.iconPrefix + '<strong>' + _escTxt(choice.label) + '</strong>' + cm.badge + (choice.description ? ' <span class="alloflow-dir-choice-desc" style="display:block;margin-top:4px;font-weight:normal;color:#334155;">' + _escTxt(choice.description) + '</span>' : '') + cm.refLink + '</span></label></li>'; }).join('') + '</ul></section>'
-            : '<section><h3>' + _choiceHeading + '</h3>' + (board.prompt ? '<p>' + _escTxt(board.prompt) + '</p>' : '') + '<ul>' + choices.map(choice => { const cm = _choiceMetaHtml(choice); return '<li style="margin:8px 0;">' + cm.iconPrefix + '<strong>' + _escTxt(choice.label) + '</strong>' + cm.badge + (choice.description ? '<p>' + _escTxt(choice.description) + '</p>' : '') + (cm.refLink ? '<div>' + cm.refLink + '</div>' : '') + '</li>'; }).join('') + '</ul></section>');
+            ? '<section class="alloflow-dir-choices"><h3>' + _choiceHeading + '</h3>' + (board.prompt ? '<p>' + _escTxt(board.prompt) + '</p>' : '') + '<ul class="alloflow-dir-choice-list" role="' + (_grouped ? 'list' : 'radiogroup') + '" aria-label="' + _choiceHeading + '" style="list-style:none;padding-left:0;margin:8px 0;">' + choices.map((choice, ci) => { const cm = _choiceMetaHtml(choice); return '<li class="alloflow-dir-choice-item"' + (_grouped ? '' : ' role="none"') + ' style="margin:8px 0;"><label class="alloflow-dir-choice-card mcq-label" style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;color:#0f172a;cursor:pointer;"><input type="' + (_grouped ? 'checkbox' : 'radio') + '" name="' + _escTxt(_dirId + '-dir-choice') + '" class="alloflow-dir-choice-rb alloflow-response-input" value="' + ci + '" data-allo-response-key="' + _escTxt(_dirId + ':directions:choice') + '" data-allo-response-type="choice-board" data-allo-part-label="' + _choiceHeading + '" data-allo-question="' + _choiceQuestion + '" style="margin-top:3px;flex-shrink:0;" /> <span class="alloflow-dir-choice-body" style="flex:1;">' + cm.iconPrefix + '<strong>' + _escTxt(choice.label) + '</strong>' + cm.badge + (choice.description ? ' <span class="alloflow-dir-choice-desc" style="display:block;margin-top:4px;font-weight:normal;color:#334155;">' + _escTxt(choice.description) + '</span>' : '') + cm.refLink + '</span></label></li>'; }).join('') + '</ul></section>'
+            : '<section class="alloflow-dir-choices"><h3>' + _choiceHeading + '</h3>' + (board.prompt ? '<p>' + _escTxt(board.prompt) + '</p>' : '') + '<ul' + (_grouped ? ' style="list-style:none;padding-inline-start:0"' : '') + '>' + choices.map(choice => { const cm = _choiceMetaHtml(choice); return '<li style="margin:8px 0;">' + (_grouped ? '&#x2610; ' : '') + cm.iconPrefix + '<strong>' + _escTxt(choice.label) + '</strong>' + cm.badge + (choice.description ? '<p>' + _escTxt(choice.description) + '</p>' : '') + (cm.refLink ? '<div>' + cm.refLink + '</div>' : '') + '</li>'; }).join('') + '</ul></section>');
+          const _sheetStyle = !_grouped ? '' : '<style>'
+              + '.alloflow-directions-section .alloflow-dir-answer{break-inside:avoid;border-top:1px solid #94a3b8;padding-top:6px;margin-top:12px}'
+              + '.alloflow-directions-section .alloflow-dir-lines hr{margin:0;border:0;border-bottom:1px solid #94a3b8;height:2.3em}'
+              + '.alloflow-directions-section .alloflow-dir-used{padding-inline-start:.7em;font-size:.9em}'
+              + '@media print{.alloflow-directions-section{padding-inline:12px!important;padding-bottom:9pt!important;border-left:none!important;font:11.5pt/1.35 system-ui,sans-serif;break-inside:auto!important}'
+              + '.section.alloflow-directions-section>.resource-header{margin:6pt 0 9pt!important;padding:0 0 5pt!important;font-size:14pt!important;line-height:1.25!important}'
+              + '.alloflow-directions-section :is(h2,h3){break-after:avoid;margin:10pt 0 4pt}.alloflow-directions-section p{margin:.3em 0}'
+              + '.alloflow-directions-section li{break-inside:avoid}.alloflow-directions-section .alloflow-dir-choices li p{margin-top:1pt;padding-inline-start:1.25em}'
+              + '.alloflow-directions-section :is(.alloflow-dir-choice-ref,.alloflow-dir-writing){display:none!important}'
+              + '.alloflow-directions-section :is(.alloflow-dir-paper-only,.alloflow-dir-paper-answer:not(:empty)){display:block!important}'
+              + '.alloflow-dir-paper-answer:not(:empty)+.alloflow-dir-paper-only .alloflow-dir-lines{display:none!important}}'
+              + '</style>';
           const _dirStyle = (_dirInteractive && (goals.length > 0 || choices.length > 0))
             ? '<style>'
               + '.alloflow-directions-section .alloflow-dir-goal-item.is-checked{background:#ecfdf5;border-color:#10b981;color:#065f46;}'
@@ -62291,8 +62393,21 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               + 'var cbs=Array.prototype.slice.call(sec.querySelectorAll(".alloflow-dir-goal-cb"));'
               + 'var rbs=Array.prototype.slice.call(sec.querySelectorAll(".alloflow-dir-choice-rb"));'
               + 'var resetBtn=sec.querySelector(".alloflow-dir-reset");'
+              + 'var writing=sec.querySelector("[data-allo-dir-private]"),include=sec.querySelector("[data-dir-include]"),included=sec.querySelector("[data-dir-included]"),paper=sec.querySelector(".alloflow-dir-paper-answer");'
+              + 'function syncWriting(allow){if(!writing||!include)return;include.disabled=!writing.value.trim();'
+              + 'if(!allow||include.disabled)include.checked=false;writing._alloDirIncluded=include.checked?writing.value:"";'
+              + 'if(paper)paper.textContent=writing._alloDirIncluded;'
+              + 'if(included){var next=included.getAttribute(include.checked?"data-dir-included":"data-dir-withheld");if(included.textContent!==next)included.textContent=next;}}'
+              + 'if(writing&&include){syncWriting(false);include.addEventListener("change",function(){syncWriting(true);});'
+              + 'writing.addEventListener("input",function(){syncWriting(false);});'
+              + 'window.addEventListener("alloflow-responses-restored",function(){syncWriting(false);});'
+              + 'window.addEventListener("beforeprint",function(){syncWriting(writing._alloDirIncluded===writing.value);});}'
               + 'function syncDirState(){'
               + 'var done=0;'
+              + 'var access=sec.querySelector("[data-choice-access]");'
+              + 'if(access){var needed=' + _required + ';var count=rbs.filter(function(el){return el.checked;}).length;'
+              + 'var tally=sec.querySelector(".alloflow-dir-used b");if(tally&&tally.textContent!==String(count))tally.textContent=String(count);'
+              + 'var enough=' + (_unavailable ? 'false' : 'count>=needed') + ';if(access.checked!==enough){access.checked=enough;access.dispatchEvent(new Event("change",{bubbles:true}));}}'
               + 'cbs.forEach(function(cb){var item=cb.closest(".alloflow-dir-goal-item");if(cb.checked){done++;if(item)item.classList.add("is-checked");}else if(item){item.classList.remove("is-checked");}});'
               + 'rbs.forEach(function(rb){var card=rb.closest(".alloflow-dir-choice-card");if(card){if(rb.checked)card.classList.add("is-selected");else card.classList.remove("is-selected");}});'
               + 'if(prog){var tpl=prog.getAttribute("data-template")||"{done} / {total} goals completed";var tot=prog.getAttribute("data-total")||String(cbs.length);prog.textContent=tpl.replace("{done}",String(done)).replace("{total}",tot);}'
@@ -62301,6 +62416,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               + 'if(resetBtn){resetBtn.addEventListener("click",function(){'
               + 'cbs.forEach(function(cb){cb.checked=false;});'
               + 'rbs.forEach(function(rb){rb.checked=false;});'
+              + 'var explanation=sec.querySelector(".alloflow-dir-explanation");if(explanation){explanation.value="";explanation.dispatchEvent(new Event("input",{bubbles:true}));}'
               + 'if(cbs[0])cbs[0].dispatchEvent(new Event("change",{bubbles:true}));'
               + 'if(rbs[0])rbs[0].dispatchEvent(new Event("change",{bubbles:true}));'
               + 'syncDirState();'
@@ -62313,7 +62429,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
             : '';
           const _dirParse = typeof _alloParseDocDirectionsMarkdown === 'function' ? _alloParseDocDirectionsMarkdown : _alloParsePreviewMarkdown;
           const _dirBodyHtml = String(_dirParse(body, { minHeadingLevel: 3 }) || '').replace(/<(\/?)h[12](\b[^>]*)>/gi, '<$1h3$2>');
-          return '<section class="section alloflow-directions-section" id="' + _escTxt(_dirId) + '" data-directions-section="' + _escTxt(_dirId) + '" data-ka-readable style="border-left:4px solid #d97706;border-radius:12px;overflow-wrap:anywhere;"><h2 class="resource-header">' + _escTxt(title) + '</h2>' + _dirBodyHtml + _dirControlsHtml + goalHtml + choiceHtml + _dirStyle + _dirScript + '</section>';
+          return '<section class="section alloflow-directions-section" id="' + _escTxt(_dirId) + '" data-directions-section="' + _escTxt(_dirId) + '" data-ka-readable style="border-left:4px solid #d97706;border-radius:12px;overflow-wrap:anywhere;"><h2 class="resource-header">' + _escTxt(title) + '</h2>' + _dirBodyHtml + _dirControlsHtml + _boardInstructions + _appNote + goalHtml + choiceHtml + _responseSpace + _sheetStyle + _dirStyle + _dirScript + '</section>';
       }
       if (item.type === 'simplified') {
           const sourceExcerptsHTML = studentSourceExcerptsHTML(item.data);
@@ -66916,6 +67032,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                           const _savedAns = typeof _savedEntry === 'object' && _savedEntry ? String(_savedEntry.answer || '') : (typeof _savedEntry === 'string' ? _savedEntry : String(_mathSavedResp[`answer:${i}`] || _mathSavedResp[`${item.id}:math:${i}:answer`] || ''));
                           const pNeedsReview = isTeacher && p._verification && p._verification.reviewRequired && !p._verification.teacherReviewed;
                           const pQuestionText = (i + 1) + '. ' + pQ;
+                          const prompts = !cfg.assessmentMode ? [p.practiceTask, ...(Array.isArray(p.practiceCues) ? p.practiceCues.slice(0, 3) : [])]
+                              .filter(s => typeof s === 'string' && s.trim()) : [];
                           return `
                           <div class="alloflow-math-problem${_mathCompact ? ' alloflow-math-compact' : ''}" style="margin-bottom: ${_mathCompact ? 14 : 30}px; border-bottom: 1px dashed #cbd5e1; padding-bottom: ${_mathCompact ? 10 : 20}px; page-break-inside: avoid;">
                               ${pNeedsReview ? `<div class="alloflow-math-verify-note teacher-view" style="margin:0 0 10px 25px;padding:8px 12px;background:#fefce8;border:1px solid #fde047;border-left:4px solid #ca8a04;border-radius:6px;font-size:0.85em;color:#854d0e;font-weight:600;">${_uiL('math.verify_review_notice', 'Teacher review recommended: verify automated solution steps before distributing.')}</div>` : ''}
@@ -66923,6 +67041,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                   <span style="font-weight: bold; color: #475569; font-size: 1.1em;">${i + 1}.</span>
                                   <div class="alloflow-own-font" style="font-size:1.2em; ${_ownFontInline("'Times New Roman', serif")} font-weight:bold; color:#1e293b;">
                                       ${formatMath(pQ)}
+                                      ${prompts.length ? '<div class="alloflow-math-practice" style="font-size:0.85em;font-weight:normal;margin-top:8px;">' +
+                                          prompts.map(s => '<div dir="auto">' + _escTxt(s) + '</div>').join('') + '</div>' : ''}
                                   </div>
                               </div>
                               ${pDiagram ? `<div class="alloflow-math-diagram" style="margin:0 0 14px 25px;padding:12px;background:white;border:1px solid #cbd5e1;border-radius:8px;text-align:center;overflow-x:auto;">${pDiagram}</div>` : ''}
@@ -67208,7 +67328,9 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
       } else if (item.type === 'concept-sort') {
           const categories = (item.data.categories || []).filter(c => c && c.id != null);
           const _csValidCatIds = new Set(categories.map(c => c.id));
-          const rawSortItems = item.data.items || [];
+          const rawSortItems = (item.data.items || []).map(ci => ci && item.data.hidePictures === true ? { ...ci, image: null } : ci);
+          const _csReasonRequired = item.data.requireReasons === true;
+          const _csReasonLabel = _csReasonRequired ? _uiL('resource_nav.adjust.require_label', 'Required') : _uiL('concept_sort.placement_reason_requested', 'Teacher asked');
           const _csIndexedItems = rawSortItems.map((ci, rawIndex) => ({ ci, originalIndex: rawIndex })).filter(entry => entry.ci && entry.ci.isSelected !== false && entry.ci.selected !== false);
           const _csFilteredEntries = !isTeacher
               ? _csIndexedItems.filter(entry => entry.ci.categoryId !== '__uncategorized' && (!_csValidCatIds.size || !entry.ci.categoryId || _csValidCatIds.has(entry.ci.categoryId)))
@@ -67240,9 +67362,9 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           const _csImgPx = _csImgPxMap[cfg.conceptSortImageSize] || _csImgPxMap.medium;
           const _csCanSelfCheck = cfg.assessmentMode !== true;
           // Cards the teacher marked "Ask why" get a writing line on paper copies.
-          const _csAskOnPaper = (ci) => ci && ci.askReason === true && !isTeacher && !(cfg.conceptSortInteractive !== false && !isWorksheet);
+          const _csAskOnPaper = (ci) => ci && (_csReasonRequired || ci.askReason === true) && !isTeacher && !(cfg.conceptSortInteractive !== false && !isWorksheet);
           // On the interactive page the same card gets an optional typed note, saved with the response.
-          const _csAskTyped = (ci) => ci && ci.askReason === true && !isTeacher && !isWorksheet && cfg.conceptSortInteractive !== false;
+          const _csAskTyped = (ci) => ci && (_csReasonRequired || ci.askReason === true) && !isTeacher && !isWorksheet && cfg.conceptSortInteractive !== false;
 
           const categoryCardsHtml = `
               <div class="alloflow-cs-categories" data-cs-section="${_escTxt(item.id)}" style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;" role="list" aria-label="${_uiL('a11y.sorting_categories', 'Sorting categories')}">
@@ -67252,6 +67374,12 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                           <div role="listitem" class="alloflow-cs-dropzone" data-category-id="${_escTxt(cat.id)}" data-category-label="${_escTxt(cat.label)}" data-category-color="${catColor}" style="flex: 1; min-width: 160px; border: 2px solid ${catColor}; border-radius: 12px; background: ${catColor}11; padding: 14px 12px; text-align: center; break-inside: avoid; page-break-inside: avoid;">
                               <div class="alloflow-cs-category-kicker" style="font-size: max(12px, 0.7em); text-transform: uppercase; letter-spacing: 0.05em; color: ${catColor}; font-weight: bold; margin-bottom: 4px;">${_uiL('export.cs_category', 'Category')}</div>
                               <div class="alloflow-cs-category-label" style="font-size: 1.05em; font-weight: bold; color: #1e293b;">${_escTxt(cat.label)}</div>
+                    ${typeof cat.sortHint === 'string' && cat.sortHint ? '<div class="alloflow-cs-hint" style="margin-top:6px;font-size:0.9em;">' +
+                      (cat.hintOnDemand && !isWorksheet && !isTeacher && cfg.conceptSortInteractive !== false
+                        ? '<details><summary>' + _uiL('resource_nav.adjust.category_hint', 'Category hint') + '</summary>' + _escTxt(cat.sortHint) + '</details>'
+                        : _escTxt(cat.sortHint)) + '</div>' : ''}
+                    ${typeof cat.sortExample === 'string' && cat.sortExample ? '<div class="alloflow-cs-example" style="margin-top:6px;font-size:0.9em;"><strong>' +
+                      _uiL('resource_nav.adjust.model', 'Example only') + '</strong> · ' + _escTxt(cat.sortExample) + '</div>' : ''}
                               ${(cfg.conceptSortInteractive !== false && !isWorksheet) ? `<button type="button" class="alloflow-cs-place-btn" data-place-for="${_escTxt(cat.id)}" disabled style="margin-top:8px;padding:7px 10px;background:#4f46e5;color:#fff;border:0;border-radius:6px;font-weight:700;cursor:pointer;">${_uiL('export.cs_place_in', 'Place selected item in {category}', { category: cat.label })}</button>` : ''}
                               <div class="alloflow-cs-dropzone-target" data-dropzone-for="${_escTxt(cat.id)}" style="margin-top: 10px; min-height: 36px; border: 2px dashed transparent; border-radius: 6px; transition: border-color 0.15s; display: none;"></div>
                           </div>
@@ -67280,8 +67408,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               ${imageHtml}
                               <div class="alloflow-cs-item-text" style="flex: 1; min-width: 0; font-size: 1em; line-height: 1.5; color: #1e293b; overflow-wrap: anywhere;">${_escTxt(ci.content)}</div>
                               ${!isTeacher && !(cfg.conceptSortInteractive !== false && !isWorksheet) ? `<div class="alloflow-cs-write" aria-hidden="true" style="flex: 0 1 9rem; min-width: 6rem; align-self: flex-end; font-size: max(12px, 0.75em); color: #475569;">${_uiL('export.cs_category', 'Category')}<div style="border-bottom: 1.5px solid #64748b; height: 1.6em;"></div></div>` : ''}
-                              ${_csAskTyped(ci) ? `<div class="alloflow-cs-reason" data-cs-ask-reason="true" style="flex: 1 0 100%;"><label for="alloflow-cs-reason-${_escTxt(String(item.id || 'cs').replace(/[^A-Za-z0-9_-]/g, '_'))}-${originalIndex}" class="alloflow-response-label" style="display: block; font-size: max(12px, 0.8em); font-weight: 700; color: #3730a3;">${_uiL('concept_sort.placement_reason_prompt', 'Why does this fit here?')} <span style="font-weight: 400; color: #475569;">(${_uiL('concept_sort.placement_reason_requested', 'Teacher asked')})</span></label><textarea id="alloflow-cs-reason-${_escTxt(String(item.id || 'cs').replace(/[^A-Za-z0-9_-]/g, '_'))}-${originalIndex}" rows="2" class="interactive-textarea alloflow-response-input" data-allo-response-key="${_escTxt((item.id || 'concept-sort') + ':concept-sort:' + originalIndex + ':reason')}" data-allo-response-type="free-response" data-allo-part-label="${_uiL('concept_sort.your_reason_label', 'Your note')}" data-allo-question="${csQuestionLabel}" style="width: 100%; box-sizing: border-box; margin-top: 4px; padding: 6px; border: 1px solid #94a3b8; border-radius: 6px; resize: vertical;"></textarea></div>` : ''}
-                              ${_csAskOnPaper(ci) ? `<div class="alloflow-cs-reason-line" data-cs-ask-reason="true" style="flex: 1 0 100%; font-size: max(12px, 0.8em); color: #3730a3; font-weight: 700;">${_uiL('concept_sort.placement_reason_prompt', 'Why does this fit here?')} <span style="font-weight: 400; color: #475569;">(${_uiL('concept_sort.placement_reason_requested', 'Teacher asked')})</span><div aria-hidden="true" style="border-bottom: 1.5px solid #64748b; height: 1.6em;"></div></div>` : ''}
+                              ${_csAskTyped(ci) ? `<div class="alloflow-cs-reason" data-cs-ask-reason="true" style="flex: 1 0 100%;"><label for="alloflow-cs-reason-${_escTxt(String(item.id || 'cs').replace(/[^A-Za-z0-9_-]/g, '_'))}-${originalIndex}" class="alloflow-response-label" style="display: block; font-size: max(12px, 0.8em); font-weight: 700; color: #3730a3;">${_uiL('concept_sort.placement_reason_prompt', 'Why does this fit here?')} <span style="font-weight: 400; color: #475569;">(${_csReasonLabel})</span></label><textarea ${_csReasonRequired ? 'required aria-required="true" ' : ''}id="alloflow-cs-reason-${_escTxt(String(item.id || 'cs').replace(/[^A-Za-z0-9_-]/g, '_'))}-${originalIndex}" rows="2" class="interactive-textarea alloflow-response-input" data-allo-response-key="${_escTxt((item.id || 'concept-sort') + ':concept-sort:' + originalIndex + ':reason')}" data-allo-response-type="free-response" data-allo-part-label="${_uiL('concept_sort.your_reason_label', 'Your note')}" data-allo-question="${csQuestionLabel}" style="width: 100%; box-sizing: border-box; margin-top: 4px; padding: 6px; border: 1px solid #94a3b8; border-radius: 6px; resize: vertical;"></textarea></div>` : ''}
+                              ${_csAskOnPaper(ci) ? `<div class="alloflow-cs-reason-line" data-cs-ask-reason="true" style="flex: 1 0 100%; font-size: max(12px, 0.8em); color: #3730a3; font-weight: 700;">${_uiL('concept_sort.placement_reason_prompt', 'Why does this fit here?')} <span style="font-weight: 400; color: #475569;">(${_csReasonLabel})</span><div aria-hidden="true" style="border-bottom: 1.5px solid #64748b; height: 1.6em;"></div></div>` : ''}
                               ${!isTeacher && !isWorksheet ? `<select hidden class="alloflow-cs-response" data-allo-response-key="${_escTxt((item.id || 'concept-sort') + ':concept-sort:' + originalIndex + ':category')}" data-allo-response-type="concept-sort" data-allo-part-label="${_uiL('export.cs_category', 'Category')}" data-allo-question="${csQuestionLabel}" aria-label="${_uiL('export.cs_item_placement', 'Category placement for concept sort item {n}', { n: idx + 1 })}"><option value="">${_uiL('export.cs_not_sorted', 'Not sorted')}</option>${categories.map(cat => `<option value="${_escTxt(cat.id)}">${_escTxt(cat.label)}</option>`).join('')}</select>` : ''}
                           </div>
                       `;
@@ -67300,7 +67428,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               <div class="alloflow-cs-answer-card" style="flex: 1; min-width: 200px; border: 1px solid ${catColor}55; border-radius: 6px; overflow: hidden; break-inside: avoid; page-break-inside: avoid;">
                                   <div class="alloflow-cs-answer-head" style="background: ${catColor}; color: white; font-size: 0.9em; font-weight: bold; padding: 8px 12px;">${_escTxt(cat.label)}</div>
                                   <ul class="alloflow-cs-answer-items" style="margin: 0; padding: 10px 12px 10px 28px; color: #475569; font-size: 0.9em;">
-                                      ${catItems.map(ci => `<li style="margin-bottom: 4px;">${_escTxt(ci.content)}${ci.askReason === true ? ` <span class="alloflow-cs-ask-reason-key" style="font-size: 0.85em; font-weight: 700; color: #3730a3;">(${_uiL('concept_sort.ask_reason_short', 'Ask why')})</span>` : ''}</li>`).join('')}
+                                      ${catItems.map(ci => `<li style="margin-bottom: 4px;">${_escTxt(ci.content)}${_csReasonRequired || ci.askReason === true ? ` <span class="alloflow-cs-ask-reason-key" style="font-size: 0.85em; font-weight: 700; color: #3730a3;">(${_uiL('concept_sort.ask_reason_short', 'Ask why')}${_csReasonRequired ? ' · ' + _csReasonLabel : ''})</span>` : ''}</li>`).join('')}
                                   </ul>
                               </div>
                           `;
@@ -67310,7 +67438,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           `;
 
           const interactiveControlsHtml = (cfg.conceptSortInteractive !== false && !isWorksheet) ? `
-              <div class="alloflow-cs-controls" data-cs-section="${_escTxt(item.id)}" data-cs-copy-score="${_uiL('export.cs_score', '{correct} of {total} correct')}" data-cs-copy-review="${_uiL('export.cs_to_review', '{n} to review')}" data-cs-copy-unsorted="${_uiL('export.cs_unsorted', '{n} unsorted')}" data-cs-copy-selected="${_uiL('export.cs_selected', 'Selected {item}. Choose a category.')}" data-cs-copy-placed="${_uiL('export.cs_placed', 'Placed {item} in {category}.')}" data-cs-copy-select-aria="${_uiL('export.cs_select_aria', 'Select sortable item: {item}')}" data-cs-copy-selected-aria="${_uiL('export.cs_selected_aria', 'Selected sortable item: {item}')}" style="display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 6px; align-items:center;">
+              <div class="alloflow-cs-controls" ${_csReasonRequired ? 'data-cs-copy-reason="' + _uiL('resource_nav.adjust.need_reason', 'Give a reason for each placement before checking. Reasons do not change your score.') + '"' : ''} data-cs-section="${_escTxt(item.id)}" data-cs-copy-score="${_uiL('export.cs_score', '{correct} of {total} correct')}" data-cs-copy-review="${_uiL('export.cs_to_review', '{n} to review')}" data-cs-copy-unsorted="${_uiL('export.cs_unsorted', '{n} unsorted')}" data-cs-copy-selected="${_uiL('export.cs_selected', 'Selected {item}. Choose a category.')}" data-cs-copy-placed="${_uiL('export.cs_placed', 'Placed {item} in {category}.')}" data-cs-copy-select-aria="${_uiL('export.cs_select_aria', 'Select sortable item: {item}')}" data-cs-copy-selected-aria="${_uiL('export.cs_selected_aria', 'Selected sortable item: {item}')}" style="display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 6px; align-items:center;">
                   ${_csCanSelfCheck ? '<button type="button" class="alloflow-cs-check-btn" style="padding:8px 16px; background:#4f46e5; color:white; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-size:0.9em;"><span aria-hidden="true">🎯 </span>' + _uiL('export.cs_check', 'Check my sort') + '</button>' : ''}
                   <button type="button" class="alloflow-cs-reset-btn" style="padding:8px 16px; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; border-radius:8px; font-weight:600; cursor:pointer; font-size:0.85em;"><span aria-hidden="true">↻ </span>${_uiL('ui_common.reset', 'Reset')}</button>
                   <div class="alloflow-cs-results" role="status" aria-live="polite" aria-atomic="true" style="font-size:0.95em; font-weight:700; color:#1e293b; margin-left:0.5rem;"></div>
@@ -68356,7 +68484,21 @@ function projectStudentGuideData(data, mode) {
                   const guidedOwnText = noteHideAnswers ? '' : d.notesExtra;
                   const guidedTypable = noteTypable && (noteHideAnswers || (!blanks.some(b => b && noteText(b.studentAnswer)) && !noteText(guidedOwnText)));
                   const showTeacherBlankKey = isTeacher && cfg.includeTeacherKey !== false && cfg.assessmentMode !== true;
-                  const itemsHtml = blanks.map((b, i) => {
+                  const lines = blanks.map((b, i) => ({ b, i }));
+                  if (Array.isArray(d.guidedExamples)) {
+                      for (const ex of d.guidedExamples) {
+                          if (Number.isInteger(ex?.at) && ex.at >= 0 && typeof ex.text === 'string' && ex.text.trim()) {
+                              lines.splice(ex.at, 0, { b: ex, example: ex.text });
+                          }
+                      }
+                  }
+                  const wordBank = d.showWordBank === true && !cfg.assessmentMode && !d.answerKeysWithheld
+                      ? [...new Set(blanks.filter(b => !b?.keyWithheld && !b?.answerWithheld && typeof b?.answer === 'string')
+                          .map(b => b.answer.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)) : [];
+                  const itemsHtml = lines.map(({ b, i, example }, n) => {
+                      const section = typeof b?.heading === 'string' && b.heading && b.heading !== lines[n - 1]?.b?.heading
+                          ? '<strong>' + escapeHtml(b.heading) + '</strong><br>' : '';
+                      if (example) return '<li class="alloflow-gn-example" style="list-style:none;margin:6px 0;">' + section + escapeHtml(example) + '</li>';
                       const teacherKeyAns = showTeacherBlankKey ? String((b && (b.answer || b.expectedAnswer)) || '').trim() : '';
                       const studentAns = noteHideAnswers ? '' : String((b && b.studentAnswer) || '').trim();
                       const ans = teacherKeyAns || studentAns;
@@ -68365,15 +68507,17 @@ function projectStudentGuideData(data, mode) {
                           : guidedTypable
                           ? `<input type="text" class="interactive-blank alloflow-response-input" data-allo-response-key="${_escTxt((item.id || 'note-taking') + ':note:blank:' + i)}" data-allo-response-type="free-response" data-allo-part-label="${_escTxt(XL('note_guided_n', 'Guided note {n}', { n: i + 1 }))}" data-allo-question="${_escTxt(((b && (b.before || b.after)) ? ((b.before || '') + ' ___ ' + (b.after || '')).trim() : XL('note_guided_n', 'Guided note {n}', { n: i + 1 })))}" aria-label="${_escTxt(XL('note_guided_missing_n', 'Missing words for guided note {n}', { n: i + 1 }))}" style="width:11em; max-width:100%; padding:4px 8px; border:1px solid #94a3b8; border-radius:6px; font:inherit;">`
                           : (isWorksheet ? fillableBlank() : '<span style="color:#94a3b8;">________</span>');
-                      return `<li style="font-size:0.95em; color:#1e293b; margin-bottom:4px;">${escapeHtml(b && b.before || '')}${filled}${escapeHtml(b && b.after || '')}</li>`;
+                      return `<li value="${i + 1}" style="font-size:0.95em; color:#1e293b; margin-bottom:4px;">${section}${escapeHtml(b && b.before || '')}${filled}${escapeHtml(b && b.after || '')}</li>`;
                   }).join('');
-                  const blanksBlock = blanks.length
+                  const blanksBlock = lines.length
                       ? `<ol style="margin:0 0 8px; padding-left:20px;">${itemsHtml}</ol>`
                       : '<div style="font-size:0.85em; color:#64748b; font-style:italic;">' + escapeHtml(XL('note_no_blanks', 'No guided-note blanks for this entry.')) + '</div>';
                   const own = (guidedOwnText || '').trim()
                       ? `<div style="background:#eef2ff; border-radius:6px; padding:10px; margin-top:8px;"><div style="font-size:max(12px, 0.75em); font-weight:bold; text-transform:uppercase; color:#3730a3; margin-bottom:4px;">${escapeHtml(NL('own_notes', 'My Own Notes'))}</div><div style="font-size:0.95em; color:#1e293b; line-height:1.5; white-space:pre-wrap;">${escapeHtml(guidedOwnText)}</div></div>`
                       : guidedTypable ? noteTypingSection(NL('own_notes', 'My Own Notes'), '#eef2ff', 'own-notes', 4) : isWorksheet ? noteWritingSection(NL('own_notes', 'My Own Notes'), '#eef2ff', 4) : '';
-                  return blanksBlock + own;
+                  const bankHtml = wordBank.length ? '<div class="alloflow-gn-bank" style="padding:10px;margin-bottom:10px;border:1px solid #047857;border-radius:8px;"><strong>' +
+                      escapeHtml(_uiL('resource_nav.adjust.word_bank', 'Word bank')) + '</strong> · ' + escapeHtml(wordBank.join(' · ')) + '</div>' : '';
+                  return bankHtml + blanksBlock + own;
               }
               if (tt === 'q-and-a') {
                   const pairs = (Array.isArray(d.pairs) ? d.pairs : []).filter(p => p && ((p.question || '').trim() || (p.answer || '').trim()));
@@ -69168,12 +69312,18 @@ function projectStudentGuideData(data, mode) {
               const _secSummaryHtml = (s && typeof s.summary === 'string' && s.summary.trim())
                   ? ('<p class="alloflow-anchor-summary alloflow-own-font" style="margin:6px 0 2px;' + _acBFStyle + 'font-size:1em;color:#475569;font-style:italic;">' + escapeHtml(s.summary.trim()) + '</p>')
                   : '';
-              const _bulletsHtml = _acInteractive
+              const _acMarkedPoint = (b, i) => {
+                    const value = _acBulletText(b);
+                    const term = typeof s.keyTerms?.[i] === 'string' && s.keyTerms[i];
+                    const at = term ? value.indexOf(term) : -1;
+                    return at < 0 ? escapeHtml(value) : escapeHtml(value.slice(0, at)) + '<mark>' + escapeHtml(term) + '</mark>' + escapeHtml(value.slice(at + term.length));
+                  };
+                  const _bulletsHtml = _acInteractive
                   ? (bullets.length
                       ? ('<ul style="margin:6px 0 0;padding-left:2px;list-style:none;">' + bullets.map((_, bIdx) => '<li style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="color:' + m.hex + ';font-weight:bold;line-height:1.3;">&#8226;</span>' + (isWorksheet ? fillableBlank(200) : ('<input type="text" class="interactive-blank alloflow-response-input alloflow-own-font" data-allo-response-key="' + _escTxt(String(item.id || 'ac') + ':ac:' + String((s && s.id) || i) + ':' + bIdx + ':free-response') + '" data-allo-response-type="free-response" data-allo-question="' + _escTxt(label + ' (' + (bIdx + 1) + ')') + '" aria-label="' + _escTxt(label + ' ' + (bIdx + 1)) + '" placeholder="' + _uiL('placeholders.type_answer_here', 'Type your answer...') + '" style="' + _acBFStyle + 'flex:1;min-width:140px;font-size:1.05em;">')) + '</li>').join('') + '</ul>')
                       : ('<div class="alloflow-own-font" style="' + _acBFStyle + 'font-size:0.95em;color:#64748b;font-style:italic;">(' + _uiL('anchor_chart.section_left_blank', 'your teacher left this section blank') + ')</div>'))
                   : (bullets.length
-                      ? ('<ul style="margin:6px 0 0;padding-left:2px;list-style:none;">' + bullets.map(b => '<li style="display:flex;align-items:flex-start;gap:8px;margin-bottom:3px;"><span style="color:' + m.hex + ';font-weight:bold;line-height:1.3;">&#8226;</span><span class="alloflow-own-font" style="' + _acBFStyle + 'font-size:1.15em;color:#2d3748;line-height:1.3;">' + escapeHtml(_acBulletText(b)) + '</span></li>').join('') + '</ul>')
+                      ? ('<ul style="margin:6px 0 0;padding-left:2px;list-style:none;">' + bullets.map((b, i) => '<li style="display:flex;align-items:flex-start;gap:8px;margin-bottom:3px;"><span style="color:' + m.hex + ';font-weight:bold;line-height:1.3;">&#8226;</span><span class="alloflow-own-font" style="' + _acBFStyle + 'font-size:1.15em;color:#2d3748;line-height:1.3;">' + _acMarkedPoint(b, i) + '</span></li>').join('') + '</ul>')
                       : ('<div class="alloflow-own-font" style="' + _acBFStyle + 'font-size:0.95em;color:#9ca3af;font-style:italic;">(empty)</div>'));
               const _akRaw = isTeacher && s && s.answerKey ? (Array.isArray(s.answerKey) ? s.answerKey.map((x) => String(x || '').trim()).filter(Boolean).join('; ') : String(s.answerKey).trim()) : '';
               const _akHtml = _akRaw ? ('<div class="answer-key" style="margin-top:8px;padding:6px 8px;background:#eef2ff;border-left:3px solid #4f46e5;border-radius:4px;font-size:0.92em;color:#1e1b4b;"><strong>' + _uiL('brainstorm.answer_key', 'Answer Key') + ':</strong> ' + escapeHtml(_akRaw) + '</div>') : '';
@@ -75808,7 +75958,12 @@ function projectStudentGuideData(data, mode) {
                 const _collectNamedResponses = () => {
                     const out = {};
                     Object.keys(_responseGroups).slice(0, 500).forEach((key) => {
-                        const value = _responseValue(_responseGroups[key]);
+                        const controls = _responseGroups[key];
+                        const value = _responseValue(controls);
+                        // Allow local draft recovery without sharing an unfinished explanation.
+                        if (controls.some(c => c.hasAttribute('data-allo-dir-private')) &&
+                            (controls.length !== 1 || controls[0]._alloDirIncluded !== value ||
+                              !controls[0].closest('.alloflow-dir-answer')?.querySelector('[data-dir-include]')?.checked)) return;
                         if (value && value !== '[]') out[_responsePayloadKey(key)] = value;
                     });
                     return out;
@@ -76787,6 +76942,13 @@ function projectStudentGuideData(data, mode) {
                         });
                         if (checkBtn) checkBtn.addEventListener('click', function() {
                             clearMarks();
+                            var missing = allStrips().map(function(s) { return s.querySelector('.alloflow-cs-reason textarea[required]'); })
+                              .find(function(field) { return field && !field.value.trim(); });
+                            if (missing) {
+                                resultsEl.textContent = csCopy('reason', 'Give a reason for each placement before checking. Reasons do not change your score.');
+                                missing.focus();
+                                return;
+                            }
                             var correct = 0, wrong = 0, skipped = 0;
                             allStrips().forEach(function(s) {
                                 var target = s.parentNode;

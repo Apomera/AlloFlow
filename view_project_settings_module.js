@@ -374,6 +374,27 @@ function ProjectSettingsDialogFocusManager(props) {
       var activeEl = document.activeElement;
       if (activeEl && activeEl !== document.body && activeEl !== document.documentElement && !root.contains(activeEl)) return;
       if (event.key === 'Escape' && !event.ctrlKey && !event.metaKey && !event.altKey && typeof onCloseRef.current === 'function') {
+        if (document.querySelector('[data-allo-reading-settings]')) return;
+        try {
+          if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return;
+        } catch (_) {}
+        var openDetails = activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]') || event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]');
+        if (openDetails && root.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+          openDetails.open = false;
+          try {
+            openDetails.dispatchEvent(new Event('toggle'));
+          } catch (_) {}
+          var summary = openDetails.querySelector(':scope > summary');
+          if (summary && typeof summary.focus === 'function') {
+            try {
+              summary.focus();
+            } catch (_) {}
+          }
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         onCloseRef.current();
@@ -861,12 +882,20 @@ function ProjectSettingsView(props) {
     title: tx('project_settings.preset_open', 'Open exploration'),
     description: tx('project_settings.preset_open_desc', 'More student control and customization.')
   }];
+  const [backdropDownRef] = React.useState(() => ({
+    current: false
+  }));
   return /*#__PURE__*/React.createElement("div", {
     role: "presentation",
     "data-project-settings": "true",
     className: "no-print print:hidden fixed inset-0 z-[300] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm animate-in fade-in duration-200 motion-reduce:animate-none sm:p-6",
     onMouseDown: event => {
-      if (event.target === event.currentTarget) handleSetIsProjectSettingsOpenToFalse();
+      backdropDownRef.current = event.target === event.currentTarget;
+    },
+    onClick: event => {
+      const ok = backdropDownRef.current;
+      backdropDownRef.current = false;
+      if (ok && event.target === event.currentTarget) handleSetIsProjectSettingsOpenToFalse();
     }
   }, /*#__PURE__*/React.createElement(ProjectSettingsDialogFocusManager, {
     dialogId: "project-settings-dialog",
@@ -929,9 +958,25 @@ function ProjectSettingsView(props) {
   }, tx('project_settings.posture_work_story', 'Work Story ON'))), /*#__PURE__*/React.createElement("fieldset", null, /*#__PURE__*/React.createElement("legend", {
     className: "text-xs font-black uppercase tracking-wider text-slate-600"
   }, tx('project_settings.starting_point', 'Starting point')), /*#__PURE__*/React.createElement("div", {
+    "data-project-settings-presets": "true",
     className: "mt-3 grid gap-2 sm:grid-cols-3",
     role: "group",
-    "aria-label": tx('project_settings.starting_point', 'Starting point')
+    "aria-label": tx('project_settings.starting_point', 'Starting point'),
+    onKeyDown: event => {
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      var key = event.key;
+      if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+      var btns = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+      var idx = btns.indexOf(document.activeElement);
+      if (btns.length < 2 || idx === -1) return;
+      var isRtl = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl' || typeof document !== 'undefined' && document.documentElement?.dir === 'rtl';
+      var nextIdx = key === 'Home' ? 0 : key === 'End' ? btns.length - 1 : key === 'ArrowRight' ? isRtl ? (idx - 1 + btns.length) % btns.length : (idx + 1) % btns.length : isRtl ? (idx + 1) % btns.length : (idx - 1 + btns.length) % btns.length;
+      event.preventDefault();
+      event.stopPropagation();
+      try {
+        btns[nextIdx].focus();
+      } catch (_) {}
+    }
   }, presetOptions.map(preset => {
     var selected = presetMatches(preset.id);
     return /*#__PURE__*/React.createElement("button", {
@@ -1084,6 +1129,7 @@ function ProjectSettingsView(props) {
   }, tx('project_settings.progression', 'Progression and XP')), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 grid gap-3 sm:grid-cols-3"
   }, /*#__PURE__*/React.createElement("label", {
+    htmlFor: "proj-unlock-xp",
     className: "text-sm font-bold text-slate-800"
   }, /*#__PURE__*/React.createElement("span", {
     className: "flex items-center gap-2"
@@ -1092,6 +1138,8 @@ function ProjectSettingsView(props) {
     className: "text-emerald-600",
     "aria-hidden": "true"
   }), " ", tx('project_settings.unlock_xp', "Global XP to Unlock Adventure")), /*#__PURE__*/React.createElement("input", {
+    id: "proj-unlock-xp",
+    "aria-label": tx('project_settings.unlock_xp', "Global XP to Unlock Adventure"),
     "data-help-key": "settings_unlock_xp",
     type: "number",
     min: "0",
@@ -1107,6 +1155,7 @@ function ProjectSettingsView(props) {
   }), /*#__PURE__*/React.createElement("span", {
     className: "mt-1 block text-xs font-normal leading-relaxed text-slate-600"
   }, tx('project_settings.unlock_xp_desc', "Require XP from other activities (e.g. Matching, Quiz) to start."))), /*#__PURE__*/React.createElement("label", {
+    htmlFor: "proj-base-xp",
     className: "text-sm font-bold text-slate-800"
   }, /*#__PURE__*/React.createElement("span", {
     className: "flex items-center gap-2"
@@ -1115,6 +1164,8 @@ function ProjectSettingsView(props) {
     className: "text-blue-600",
     "aria-hidden": "true"
   }), " ", tx('project_settings.base_xp', "Base XP Per Level")), /*#__PURE__*/React.createElement("input", {
+    id: "proj-base-xp",
+    "aria-label": tx('project_settings.base_xp', "Base XP Per Level"),
     "data-help-key": "settings_base_xp",
     type: "number",
     min: "10",
@@ -1130,6 +1181,7 @@ function ProjectSettingsView(props) {
   }), /*#__PURE__*/React.createElement("span", {
     className: "mt-1 block text-xs font-normal leading-relaxed text-slate-600"
   }, tx('project_settings.base_xp_desc', "Sets the difficulty curve. (Default: 100 XP)"))), /*#__PURE__*/React.createElement("label", {
+    htmlFor: "proj-adventure-xp",
     className: "text-sm font-bold text-slate-800"
   }, /*#__PURE__*/React.createElement("span", {
     className: "flex items-center gap-2"
@@ -1138,6 +1190,8 @@ function ProjectSettingsView(props) {
     className: "text-amber-600",
     "aria-hidden": "true"
   }), " ", tx('project_settings.storybook_xp', "Adventure XP to Unlock Storybook")), /*#__PURE__*/React.createElement("input", {
+    id: "proj-adventure-xp",
+    "aria-label": tx('project_settings.storybook_xp', "Adventure XP to Unlock Storybook"),
     "data-help-key": "settings_adventure_xp",
     type: "number",
     min: "0",

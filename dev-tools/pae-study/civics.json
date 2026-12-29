@@ -1,0 +1,702 @@
+[
+  {
+    "id": 1,
+    "q": "What kind of government do Americans have?",
+    "a": "A representative democracy. You can also say a republic.",
+    "topic": "Principles of American Democracy",
+    "is6520": true
+  },
+  {
+    "id": 2,
+    "q": "Which document is the highest law in the United States?",
+    "a": "The U.S. Constitution.",
+    "topic": "Principles of American Democracy",
+    "is6520": true
+  },
+  {
+    "id": 3,
+    "q": "Name one important thing the U.S. Constitution does.",
+    "a": "It forms the government, defines its powers, and protects basic rights of the people.",
+    "topic": "Principles of American Democracy",
+    "is6520": false
+  },
+  {
+    "id": 4,
+    "q": "What does “We the People” tell us about who governs?",
+    "a": "The people govern themselves.",
+    "topic": "Principles of American Democracy",
+    "is6520": false
+  },
+  {
+    "id": 5,
+    "q": "How can we change the Constitution?",
+    "a": "By adopting an amendment.",
+    "topic": "Principles of American Democracy",
+    "is6520": false
+  },
+  {
+    "id": 6,
+    "q": "Whose rights does the Bill of Rights protect?",
+    "a": "It protects basic rights of people living in the United States.",
+    "topic": "Principles of American Democracy",
+    "is6520": false
+  },
+  {
+    "id": 7,
+    "q": "How many times has the Constitution been amended so far?",
+    "a": "Twenty-seven times.",
+    "topic": "Principles of American Democracy",
+    "is6520": true
+  },
+  {
+    "id": 8,
+    "q": "Why is the Declaration of Independence important?",
+    "a": "It states that all people are created equal and have inherent rights, and it declared America free from British control.",
+    "topic": "Principles of American Democracy",
+    "is6520": false
+  },
+  {
+    "id": 9,
+    "q": "Which document announced that the colonies were independent of Britain?",
+    "a": "The Declaration of Independence.",
+    "topic": "Principles of American Democracy",
+    "is6520": false
+  },
+  {
+    "id": 10,
+    "q": "Name two rights listed in the Declaration of Independence.",
+    "a": "Life, liberty, and the pursuit of happiness (any two).",
+    "topic": "Principles of American Democracy",
+    "is6520": false
+  },
+  {
+    "id": 11,
+    "q": "What does freedom of religion mean in the United States?",
+    "a": "You can practice any religion, or choose not to practice a religion.",
+    "topic": "Principles of American Democracy",
+    "is6520": false
+  },
+  {
+    "id": 12,
+    "q": "What kind of economy does the United States have?",
+    "a": "A market economy, also called capitalism.",
+    "topic": "Principles of American Democracy",
+    "is6520": true
+  },
+  {
+    "id": 13,
+    "q": "Under the rule of law, who has to obey the law?",
+    "a": "Everyone, including government leaders.",
+    "topic": "Principles of American Democracy",
+    "is6520": false
+  },
+  {
+    "id": 14,
+    "q": "Name one earlier document that influenced the U.S. Constitution.",
+    "a": "Examples include the Declaration of Independence, Articles of Confederation, Federalist Papers, Magna Carta, or the Mayflower Compact.",
+    "topic": "Principles of American Democracy",
+    "is6520": false
+  },
+  {
+    "id": 15,
+    "q": "Why is federal power divided among three branches?",
+    "a": "So that no single branch can gain too much power.",
+    "topic": "Principles of American Democracy",
+    "is6520": false
+  },
+  {
+    "id": 16,
+    "q": "Can you list all three branches of our federal government?",
+    "a": "The legislative, executive and judicial branches.",
+    "topic": "System of Government",
+    "is6520": true
+  },
+  {
+    "id": 17,
+    "q": "Which branch does the president lead?",
+    "a": "The executive branch.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 18,
+    "q": "Which part of the federal government writes national laws?",
+    "a": "Congress, also called the legislative branch.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 19,
+    "q": "Which two chambers make up Congress?",
+    "a": "The Senate and the House of Representatives.",
+    "topic": "System of Government",
+    "is6520": true
+  },
+  {
+    "id": 20,
+    "q": "Name one power that belongs to Congress.",
+    "a": "Writing federal laws, declaring war, or making the federal budget.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 21,
+    "q": "How many people serve in the U.S. Senate when all seats are filled?",
+    "a": "One hundred senators.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 22,
+    "q": "For how many years is a U.S. senator elected?",
+    "a": "Six years.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 23,
+    "q": "Who is one of your state's U.S. Senators right now?",
+    "a": "Name one of Maine's two current U.S. Senators (verify current officeholders before your interview).",
+    "topic": "System of Government",
+    "is6520": true
+  },
+  {
+    "id": 24,
+    "q": "How many voting members serve in the U.S. House of Representatives?",
+    "a": "Four hundred thirty-five voting members.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 25,
+    "q": "How many years does each term in the U.S. House last?",
+    "a": "Two years.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 28,
+    "q": "Who is your U.S. Representative in the House?",
+    "a": "Name the current U.S. Representative for your congressional district in Maine (District 1 includes Portland; verify before your interview).",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 31,
+    "q": "Who is the Speaker of the House of Representatives right now?",
+    "a": "Name the current Speaker of the U.S. House of Representatives (verify the officeholder before your interview).",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 35,
+    "q": "Why does a more populous state get more House seats?",
+    "a": "The number of representatives depends on a state’s population.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 36,
+    "q": "How many years are in one presidential term?",
+    "a": "Four years.",
+    "topic": "System of Government",
+    "is6520": true
+  },
+  {
+    "id": 37,
+    "q": "How many terms can a U.S. President be elected to serve?",
+    "a": "Two four-year terms, under the Twenty-second Amendment.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 38,
+    "q": "Who is the President of the United States right now?",
+    "a": "Name the current U.S. President (verify the officeholder before your interview).",
+    "topic": "System of Government",
+    "is6520": true
+  },
+  {
+    "id": 39,
+    "q": "Who is the Vice President of the United States right now?",
+    "a": "Name the current U.S. Vice President (verify the officeholder before your interview).",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 40,
+    "q": "Who takes over if the president cannot finish the term?",
+    "a": "The vice president.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 41,
+    "q": "Name one power of the President of the United States.",
+    "a": "Signs bills into law, vetoes bills, enforces federal laws, serves as Commander in Chief, or appoints federal judges.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 42,
+    "q": "Who is the Commander in Chief of the U.S. military?",
+    "a": "The President of the United States.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 48,
+    "q": "What is the main job of the President's Cabinet?",
+    "a": "To advise the President.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 49,
+    "q": "Name two Cabinet-level positions.",
+    "a": "Examples include Secretary of State, Secretary of Defense, Secretary of Education, Secretary of Labor, or Attorney General.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 51,
+    "q": "What does the judicial branch do?",
+    "a": "It reviews laws, explains laws, resolves disputes, and decides if a law goes against the Constitution.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 52,
+    "q": "Which court is at the top of the federal court system?",
+    "a": "The U.S. Supreme Court.",
+    "topic": "System of Government",
+    "is6520": true
+  },
+  {
+    "id": 53,
+    "q": "How many seats are on the U.S. Supreme Court?",
+    "a": "Nine seats (one Chief Justice and eight Associate Justices).",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 57,
+    "q": "Who is the Chief Justice of the United States right now?",
+    "a": "Name the current Chief Justice of the U.S. Supreme Court (verify the officeholder before your interview).",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 58,
+    "q": "Name one power that belongs only to the federal government.",
+    "a": "Printing money, declaring war, creating an army, or making treaties.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 59,
+    "q": "Name one power that belongs to state governments.",
+    "a": "Providing schooling and education, issuing driver's licenses, providing police and fire protection, or approving zoning and land use.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 60,
+    "q": "Who is the Governor of your state right now?",
+    "a": "Name the current Governor of Maine (verify the officeholder before your interview).",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 61,
+    "q": "What is the capital of Maine?",
+    "a": "Augusta.",
+    "topic": "System of Government",
+    "is6520": true
+  },
+  {
+    "id": 62,
+    "q": "What are the two major political parties in the United States?",
+    "a": "The Democratic and Republican parties.",
+    "topic": "System of Government",
+    "is6520": false
+  },
+  {
+    "id": 63,
+    "q": "At what age does the Twenty-sixth Amendment protect a citizen’s right to vote?",
+    "a": "Eighteen.",
+    "topic": "Rights & Responsibilities",
+    "is6520": false
+  },
+  {
+    "id": 64,
+    "q": "Name one right that belongs only to United States citizens.",
+    "a": "Voting in a federal election or running for federal office.",
+    "topic": "Rights & Responsibilities",
+    "is6520": true
+  },
+  {
+    "id": 65,
+    "q": "List three freedoms that people in the United States have.",
+    "a": "Examples include the freedoms of speech, religion and assembly.",
+    "topic": "Rights & Responsibilities",
+    "is6520": false
+  },
+  {
+    "id": 66,
+    "q": "What do we show loyalty to when we say the Pledge of Allegiance?",
+    "a": "The United States and the American flag.",
+    "topic": "Rights & Responsibilities",
+    "is6520": false
+  },
+  {
+    "id": 67,
+    "q": "Tell me two commitments in the citizenship oath.",
+    "a": "Two examples are defending the Constitution and obeying U.S. laws.",
+    "topic": "Rights & Responsibilities",
+    "is6520": false
+  },
+  {
+    "id": 68,
+    "q": "How can someone become a United States citizen?",
+    "a": "By being born in the United States, deriving citizenship from U.S. citizen parents, or completing naturalization.",
+    "topic": "Rights & Responsibilities",
+    "is6520": false
+  },
+  {
+    "id": 69,
+    "q": "Give two ways to participate in civic life.",
+    "a": "Examples include voting and contacting an elected official.",
+    "topic": "Rights & Responsibilities",
+    "is6520": true
+  },
+  {
+    "id": 70,
+    "q": "Name one responsibility that is only for United States citizens.",
+    "a": "Serving on a jury or voting in a federal election.",
+    "topic": "Rights & Responsibilities",
+    "is6520": false
+  },
+  {
+    "id": 71,
+    "q": "Give one reason that people pay federal taxes.",
+    "a": "Taxes fund the federal government.",
+    "topic": "Rights & Responsibilities",
+    "is6520": false
+  },
+  {
+    "id": 72,
+    "q": "When is the usual deadline to file federal income tax forms each year?",
+    "a": "April fifteenth.",
+    "topic": "Rights & Responsibilities",
+    "is6520": false
+  },
+  {
+    "id": 73,
+    "q": "Why is it important for men ages 18 through 25 to register for the Selective Service?",
+    "a": "It is required by law so the country can organize a fair military draft in a national emergency.",
+    "topic": "Rights & Responsibilities",
+    "is6520": false
+  },
+  {
+    "id": 74,
+    "q": "Which peoples lived here long before European settlement?",
+    "a": "Native Americans, also called American Indians.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 75,
+    "q": "Why did many colonists come to America?",
+    "a": "For freedom, political liberty, religious freedom, or economic opportunity.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 76,
+    "q": "What group of people was taken to America and sold into slavery?",
+    "a": "Africans, or people from Africa.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 77,
+    "q": "Give one reason that colonists wanted to break away from Britain.",
+    "a": "Britain taxed them without giving them a voice in Parliament.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 78,
+    "q": "Who drafted most of the Declaration of Independence?",
+    "a": "Thomas Jefferson.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 79,
+    "q": "Give the full date when Congress adopted the Declaration of Independence.",
+    "a": "July fourth, seventeen seventy-six.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": true
+  },
+  {
+    "id": 80,
+    "q": "Name three of the thirteen original states.",
+    "a": "Examples include Massachusetts, New Hampshire, New York, Virginia, or Pennsylvania (Maine was then part of Massachusetts).",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 81,
+    "q": "What happened at the Constitutional Convention in 1787?",
+    "a": "The Founding Fathers wrote the U.S. Constitution.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 82,
+    "q": "Name one writer of the Federalist Papers who argued for passing the Constitution.",
+    "a": "James Madison, Alexander Hamilton, or John Jay.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 84,
+    "q": "Name one reason Benjamin Franklin is famous in U.S. history.",
+    "a": "He was a U.S. diplomat, first Postmaster General, oldest delegate at the Constitutional Convention, and inventor.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 86,
+    "q": "Tell me one reason we remember George Washington.",
+    "a": "He was the first U.S. president. He also led the Continental Army.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": true
+  },
+  {
+    "id": 88,
+    "q": "Why is James Madison remembered as the Father of the Constitution?",
+    "a": "He played a leading role in drafting the Constitution and wrote the Bill of Rights.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 89,
+    "q": "Name one important contribution of Alexander Hamilton.",
+    "a": "He was the first Secretary of the Treasury and helped design the U.S. financial system.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 90,
+    "q": "What land did France sell to the United States in 1803?",
+    "a": "The Louisiana Territory.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 91,
+    "q": "Name one war fought by the United States in the 1800s.",
+    "a": "The War of 1812, the Mexican-American War, the Civil War, or the Spanish-American War.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 92,
+    "q": "What was the conflict between the northern and southern states called?",
+    "a": "The Civil War.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 93,
+    "q": "Name one problem that led to the Civil War.",
+    "a": "Slavery, economic differences, or disputes over states' rights.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 94,
+    "q": "What is one thing Abraham Lincoln did as president?",
+    "a": "He led the country through the Civil War and preserved the Union.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": true
+  },
+  {
+    "id": 95,
+    "q": "What did the Emancipation Proclamation do?",
+    "a": "It freed enslaved people in the Confederate states.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 97,
+    "q": "Which constitutional amendment abolished slavery throughout the United States?",
+    "a": "The Thirteenth Amendment.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 99,
+    "q": "What cause did Susan B. Anthony fight for?",
+    "a": "Women's rights, especially women's right to vote.",
+    "topic": "American History: Colonial & 1800s",
+    "is6520": false
+  },
+  {
+    "id": 100,
+    "q": "Name one war fought by the United States in the 1900s.",
+    "a": "World War I, World War II, the Korean War, the Vietnam War, or the Persian Gulf War.",
+    "topic": "American History: Recent & Modern",
+    "is6520": false
+  },
+  {
+    "id": 102,
+    "q": "When did all women gain the constitutional right to vote in the United States?",
+    "a": "In 1920, when the Nineteenth Amendment was ratified.",
+    "topic": "American History: Recent & Modern",
+    "is6520": false
+  },
+  {
+    "id": 104,
+    "q": "In what year did the Great Depression begin?",
+    "a": "Nineteen twenty-nine.",
+    "topic": "American History: Recent & Modern",
+    "is6520": false
+  },
+  {
+    "id": 105,
+    "q": "Who was President during the Great Depression and most of World War II?",
+    "a": "Franklin Delano Roosevelt.",
+    "topic": "American History: Recent & Modern",
+    "is6520": false
+  },
+  {
+    "id": 106,
+    "q": "Why did the United States enter World War II?",
+    "a": "Because Japan bombed Pearl Harbor in December 1941.",
+    "topic": "American History: Recent & Modern",
+    "is6520": false
+  },
+  {
+    "id": 108,
+    "q": "Who was the main rival of the United States during the Cold War?",
+    "a": "The Soviet Union, as the United States worked to stop the spread of communism.",
+    "topic": "American History: Recent & Modern",
+    "is6520": false
+  },
+  {
+    "id": 112,
+    "q": "What was the goal of the Civil Rights Movement of the 1950s and 1960s?",
+    "a": "To end racial discrimination and secure equal rights under the law.",
+    "topic": "American History: Recent & Modern",
+    "is6520": false
+  },
+  {
+    "id": 113,
+    "q": "What cause did Dr. Martin Luther King Jr. work for?",
+    "a": "He worked for civil rights and racial equality.",
+    "topic": "American History: Recent & Modern",
+    "is6520": true
+  },
+  {
+    "id": 115,
+    "q": "What major event happened in the United States on September 11, 2001?",
+    "a": "Terrorists attacked the United States, striking New York City, the Pentagon, and Pennsylvania.",
+    "topic": "American History: Recent & Modern",
+    "is6520": false
+  },
+  {
+    "id": 116,
+    "q": "Name one Native American tribe in the United States.",
+    "a": "Examples in Maine include the Penobscot, Passamaquoddy, Maliseet, or Mi'kmaq; nationally, Navajo, Cherokee, Sioux, or Iroquois.",
+    "topic": "Geography, Symbols & Holidays",
+    "is6520": false
+  },
+  {
+    "id": 117,
+    "q": "Name one of the two longest rivers in the United States.",
+    "a": "The Missouri River or the Mississippi River.",
+    "topic": "Geography, Symbols & Holidays",
+    "is6520": false
+  },
+  {
+    "id": 118,
+    "q": "Which ocean is on the East Coast of the United States, bordering Maine?",
+    "a": "The Atlantic Ocean.",
+    "topic": "Geography, Symbols & Holidays",
+    "is6520": false
+  },
+  {
+    "id": 119,
+    "q": "Which city serves as our national capital?",
+    "a": "Washington, D.C.",
+    "topic": "Geography, Symbols & Holidays",
+    "is6520": true
+  },
+  {
+    "id": 120,
+    "q": "On which island does the Statue of Liberty stand?",
+    "a": "Liberty Island in New York Harbor.",
+    "topic": "Geography, Symbols & Holidays",
+    "is6520": true
+  },
+  {
+    "id": 121,
+    "q": "What do the stripes on the American flag stand for?",
+    "a": "The thirteen original colonies.",
+    "topic": "Geography, Symbols & Holidays",
+    "is6520": false
+  },
+  {
+    "id": 122,
+    "q": "What does each star on the U.S. flag represent?",
+    "a": "One state.",
+    "topic": "Geography, Symbols & Holidays",
+    "is6520": true
+  },
+  {
+    "id": 123,
+    "q": "What song is the national anthem of the United States?",
+    "a": "The Star-Spangled Banner.",
+    "topic": "Geography, Symbols & Holidays",
+    "is6520": false
+  },
+  {
+    "id": 124,
+    "q": "Which two countries share land borders with the United States?",
+    "a": "Canada to the north (bordering Maine) and Mexico to the south.",
+    "topic": "Geography, Symbols & Holidays",
+    "is6520": false
+  },
+  {
+    "id": 125,
+    "q": "Name one U.S. territory.",
+    "a": "Puerto Rico, U.S. Virgin Islands, American Samoa, Northern Mariana Islands, or Guam.",
+    "topic": "Geography, Symbols & Holidays",
+    "is6520": false
+  },
+  {
+    "id": 126,
+    "q": "When do Americans celebrate Independence Day?",
+    "a": "July fourth.",
+    "topic": "Geography, Symbols & Holidays",
+    "is6520": false
+  },
+  {
+    "id": 127,
+    "q": "What is the purpose of Memorial Day?",
+    "a": "To honor military service members who died while serving the United States.",
+    "topic": "Geography, Symbols & Holidays",
+    "is6520": false
+  },
+  {
+    "id": 128,
+    "q": "Name two national U.S. holidays.",
+    "a": "Examples include Independence Day, Thanksgiving, Memorial Day, Veterans Day, Labor Day, Martin Luther King Jr. Day, or Juneteenth.",
+    "topic": "Geography, Symbols & Holidays",
+    "is6520": false
+  }
+]

@@ -835,7 +835,17 @@
                 h('div', {
                   role: 'group',
                   'aria-label': __alloT('stem.circuitShelf.starters_group_aria', 'Circuit build challenge presets'),
-                  className: 'flex flex-wrap gap-2'
+                  className: 'flex flex-wrap gap-2',
+                  onKeyDown: function (e) {
+                    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+                    var btns = e.currentTarget && e.currentTarget.querySelectorAll ? Array.prototype.slice.call(e.currentTarget.querySelectorAll('button')) : [];
+                    var cur = btns.indexOf(document.activeElement);
+                    if (cur < 0 || !btns.length) return;
+                    e.preventDefault();
+                    var next = e.key === 'Home' ? 0 : (e.key === 'End' ? btns.length - 1 : (cur + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length);
+                    if (circuitStarters[next]) setSelectedId(circuitStarters[next].id);
+                    if (btns[next] && btns[next].focus) btns[next].focus();
+                  }
                 },
                   circuitStarters.map(function (item) {
                     var active = item.id === selectedId;
@@ -895,6 +905,42 @@
                 style: { width: 9, height: 9, borderRadius: '50%', backgroundColor: statusMeta.dot, flexShrink: 0, display: 'inline-block' }
               }),
               h('span', null, statusMeta.text)
+            ),
+            h('div', { className: 'flex flex-wrap gap-2' },
+              h('button', {
+                type: 'button',
+                'data-circuitshelf-export': 'download',
+                onClick: function () {
+                  var summary = [
+                    'AlloFlow Circuit Shelf — Predict-Explore-Explain Lab Sheet',
+                    'Selected Challenge: ' + selectedStarter.label + ' (' + selectedStarter.topic + ' · ' + selectedStarter.grades + ')',
+                    'Prompt: ' + selectedStarter.cue,
+                    '',
+                    '1. PREDICT (before wiring or closing the switch):',
+                    '   ____________________________________________________________',
+                    '2. EXPLORE (measured voltage/current or observed behavior):',
+                    '   ____________________________________________________________',
+                    '3. EXPLAIN (how did your observation match or revise your prediction?):',
+                    '   ____________________________________________________________'
+                  ].join('\n');
+                  try {
+                    if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                      var blob = new Blob([summary], { type: 'text/plain;charset=utf-8' });
+                      var u = URL.createObjectURL(blob);
+                      var a = document.createElement('a');
+                      a.href = u;
+                      a.download = 'circuit-shelf-' + (selectedId || 'challenge') + '.txt';
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                      setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                      if (announceToSR) announceToSR(__alloT('stem.circuitShelf.export_sr', 'Downloaded Circuit Shelf lab sheet (.txt).'));
+                    }
+                  } catch (_) {}
+                },
+                className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none',
+                style: { backgroundColor: pal.chipBg, color: pal.chipText, border: '1px solid ' + pal.chipBorder }
+              }, '⬇ ' + __alloT('stem.circuitShelf.download_guide', 'Download Lab Sheet (.txt)'))
             )
           ),
 

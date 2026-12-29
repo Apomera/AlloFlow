@@ -4725,6 +4725,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // ─────────────────────────────────────────────────────────
   // SECTION 7: REGISTRATION + RENDER
   // ─────────────────────────────────────────────────────────
+  function TreeLabPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-treelab-export': 'sheet',
+      className: p.className,
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      style: p.style
+    }, p.label);
+  }
+
   window.StemLab.registerTool('treeLab', {
     // Contract-required field names (label/desc/color). title/description are kept as
     // aliases because older hub call sites read those.
@@ -14388,7 +14407,61 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
                 onChange: function (e) { resetTree(e.target.value); },
                 style: { padding: '7px 10px', minHeight: 34, borderRadius: 9, background: T.card, color: T.text, border: '1px solid ' + T.border, fontSize: 12, fontWeight: 600 }
                 }, SPECIES.map(function (s) { return h('option', { key: s.id, value: s.id }, s.emoji + ' ' + s.name); }))
-              ])
+              ]),
+              h(TreeLabPrintSheetBtn, {
+                key: 'print-sheet',
+                React: ctx.React,
+                className: 'allo-tree-button',
+                ariaLabel: __alloT('stem.treelab.export_lab_sheet_aria', 'Export printable zero-PII Tree Life Lab Sheet HTML'),
+                label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.treelab.export_lab_sheet', 'Lab Sheet (.html)'),
+                style: { padding: '7px 11px', minHeight: 44, borderRadius: 9, background: T.card, color: T.text, border: '1px solid ' + T.border, fontSize: 12, fontWeight: 700, cursor: 'pointer' },
+                onExport: function () {
+                  var esc = function (s) {
+                    return String(s == null ? '' : s)
+                      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                  };
+                  var metaRows = [
+                    ['Selected Species', String((sp && sp.name) || 'Tree') + (sp && sp.maxH ? (' (max height ' + String(sp.maxH) + ' m)') : '')],
+                    ['Learning Band', String(bandLabel(band))],
+                    ['Active Lab View', String(view || 'grow')],
+                    ['Tree Age', String(tree && tree.age != null ? tree.age : 0) + ' years'],
+                    ['Tree Height', String(round((tree && tree.heightM) || 0, 1)) + ' m'],
+                    ['Reproduction / Seed Bank', String(spreadAmount((tree && tree.seedsBanked) || 0))],
+                    ['Tree Condition', (tree && tree.alive === false) ? 'Dead / Snag' : 'Alive (vigor ' + String(round(((tree && tree.vigor) != null ? tree.vigor : 1) * 100, 0)) + '%)'],
+                    ['Carbon Reserve', String(round((tree && tree.reserve) || 0, 1)) + ' units']
+                  ].map(function (r) {
+                    return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                  }).join('');
+                  var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                    '<meta name="referrer" content="no-referrer"><title>Tree Life Lab Sheet</title>' +
+                    '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#047857;margin:0 0 6px;}h2{color:#065f46;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#ecfdf5;width:36%;}.box{border:1.5px solid #059669;border-radius:8px;padding:12px;background:#ecfdf5;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+                    '<h1>AlloFlow Tree Life Lab — Printable Lab Sheet</h1>' +
+                    '<p>Zero-PII offline printable forest ecology worksheet \u00B7 Photosynthesis, carbon allocation, growth rings, and reproduction trade-offs.</p>' +
+                    '<div class="hdr"><span>Student: ________________________</span><span>Date: ______________</span><span>Class / Period: ____________</span></div>' +
+                    '<table><tbody>' + metaRows + '</tbody></table>' +
+                    '<div class="box"><strong>Student Carbon &amp; Growth Reflection</strong>' +
+                    '<p>1. What limiting factor (light, water, temperature, or respiration cost) most affected your ' + esc((sp && sp.name) || 'tree') + ' during this simulation?<br>________________________________________________________________________<br>________________________________________________________________________</p>' +
+                    '<p>2. Explain the trade-off between investing carbon into taller growth versus banking seeds for reproduction:<br>________________________________________________________________________<br>________________________________________________________________________</p></div>' +
+                    '<p class="note">Zero-PII printable worksheet. Offline strict-CSP HTML (no scripts, no external links, no student personal data).</p></body></html>';
+                  try {
+                    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'alloflow-treelab-lab-sheet.html';
+                    a.rel = 'noopener noreferrer';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                    var msg = __alloT('stem.treelab.sr_sheet_exported', 'Exported printable zero-PII Tree Life Lab Sheet (.html).');
+                    if (typeof srSay === 'function') srSay(msg);
+                    if (typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+                    if (typeof addToast === 'function') addToast(__alloT('stem.treelab.toast_sheet_exported', 'Tree Life Lab Sheet (.html) downloaded'), 'success');
+                  } catch (_) {}
+                }
+              })
             ])
           ])
         ]),

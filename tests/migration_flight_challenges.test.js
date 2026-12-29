@@ -43,7 +43,7 @@ function mission(seed = {}, overrides = {}) {
     feedback: () => find(node => node.props?.['data-flight-challenge-feedback']).props['data-model-condition']
   };
 }
-const WIND_LABEL = 'Along-route wind in meters per second. Negative is headwind and positive is tailwind.';
+const WIND_LABEL = 'Wind along the route. Left is wind in the animal’s face. Right is wind from behind.';
 const gooseStart = { speciesId: 'canada_goose', season: 'fall', wind: 0, formationMode: 'solo', formation: 'solo', groundSpeed: 40, benefit: 0 };
 const windStart = { speciesId: 'monarch', season: 'fall', wind: -15, formationMode: 'natural', formation: 'swarm', groundSpeed: 0, benefit: 0 };
 
@@ -106,7 +106,7 @@ describe('Migration flight challenges', () => {
     expect(ui.state.flightChallenges.work.wind.attempts[0]).toMatchObject({ baseline: windStart, snapshot: { speciesId: 'monarch', wind: 4, groundSpeed: 21, benefit: 0 }, notes: '0 mph became 21 mph while the species and swarm were unchanged.' });
     expect(ui.draw()).toContain('data-learning-feedback="challenge"');
     expect(ui.announce).not.toHaveBeenCalled();
-    expect(ui.draw()).toContain('this check does not assess your explanation');
+    expect(ui.draw()).toContain('The lab checks the flight, not your explanation.');
     expect(ui.awardXP).not.toHaveBeenCalled();
   });
 
@@ -116,7 +116,7 @@ describe('Migration flight challenges', () => {
     expect(ui.feedback()).toBe('not-met');
     ui.action('check').props.onClick(); ui.draw();
     ui.control('3D migration focus species', 'peregrine');
-    expect(ui.draw()).toContain('More than the target condition changed');
+    expect(ui.draw()).toContain('You changed something this challenge does not name.');
     expect(ui.feedback()).toBe('not-met');
     ui.action('check').props.onClick(); ui.draw();
     expect(ui.state.flightChallenges.work.wind.attempts).toHaveLength(2);
@@ -182,7 +182,7 @@ describe('Migration flight challenges', () => {
   it('recovers readable attempt snapshots and notes while recomputing stale derived values', () => {
     const ui = mission({ flightChallenges: { selectedId: {}, work: { wind: { prediction: {}, notes: 'Preserved notes', setup: { ...windStart, speciesId: 'canada_goose' }, attempts: [null, {}, { baseline: { ...windStart, groundSpeed: Infinity }, snapshot: { ...windStart, wind: 4, groundSpeed: -999, benefit: 99 }, prediction: 'Readable prediction', notes: 'Saved note' }] } } } });
     const html = ui.draw();
-    expect(html).toContain('Some saved challenge data could not be read');
+    expect(html).toContain('Some saved challenge work could not be read');
     expect(html).not.toMatch(/NaN|Infinity|\[object Object\]/);
     expect(ui.all(node => node.props?.['data-flight-challenge-attempt'])).toHaveLength(1);
     expect(ui.feedback()).toBe('pending');

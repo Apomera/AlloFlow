@@ -65,6 +65,18 @@ window.StemLab = window.StemLab || {
     ].join('\n');
     document.head.appendChild(st);
   })();
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-datastudio-focus-css')) return;
+    var fst = document.createElement('style');
+    fst.id = 'allo-datastudio-focus-css';
+    fst.textContent = [
+      '[data-datastudio-root="true"] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible{outline:3px solid #0284c7!important;outline-offset:2px!important;box-shadow:0 0 0 5px rgba(2,132,199,0.22)!important}',
+      '.theme-dark [data-datastudio-root="true"] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible{outline:3px solid #38bdf8!important;outline-offset:2px!important}',
+      '.theme-contrast [data-datastudio-root="true"] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important;box-shadow:none!important}',
+      '@media (forced-colors: active){[data-datastudio-root="true"] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important;box-shadow:none!important;forced-color-adjust:auto!important}}'
+    ].join('\n');
+    document.head.appendChild(fst);
+  })();
 
 
   // ── Audio (auto-injected) ──
@@ -2798,6 +2810,8 @@ window.StemLab = window.StemLab || {
       var kernelBusy = _dsKernelBusyState[0], setKernelBusy = _dsKernelBusyState[1];
       var _dsAiLoadingState = React.useState(false);
       var aiLoading = _dsAiLoadingState[0], setAiLoading = _dsAiLoadingState[1];
+      var _dsLiveStatusState = React.useState('');
+      var dsLiveStatus = _dsLiveStatusState[0], setDsLiveStatus = _dsLiveStatusState[1];
       var xpCreditedRef = React.useRef(null);
       var _dsMountedRef = React.useRef(true);
       var _dsAiReqSeqRef = React.useRef(0);
@@ -3499,11 +3513,64 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
           var literacySolvedTotal = misleadingSolvedCount + distortionSolvedCount + anscombeSolvedCount + matchmakerSolvedCount + outlierSolvedCount;
           var literacyTotalChallenges = DATASTUDIO_ENGINE.MISLEADING_CASES.length + DATASTUDIO_ENGINE.DISTORTION_LAB_DATASETS.length + DATASTUDIO_ENGINE.CORRELATION_CAUSATION_CASES.length + DATASTUDIO_ENGINE.MATCHMAKER_SCENARIOS.length + DATASTUDIO_ENGINE.OUTLIER_LAB_CASES.length;
 
+          var exportDataStudioHtmlReport = function () {
+            var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+            var statRows = [
+              ['Dataset Title', chartTitle || 'Untitled Dataset'],
+              ['Chart Type', chartType || 'bar'],
+              ['Visible Rows', String(displayRows.length) + ' of ' + String(dataRows.length)],
+              ['Mean', isFinite(mean) ? mean.toFixed(2) : '0'],
+              ['Median', isFinite(median) ? median.toFixed(2) : '0'],
+              ['Standard Deviation', isFinite(stdDev) ? stdDev.toFixed(2) : '0'],
+              ['Minimum / Maximum / Range', (isFinite(minVal) ? minVal.toFixed(2) : '0') + ' / ' + (isFinite(maxVal) ? maxVal.toFixed(2) : '0') + ' / ' + (isFinite(range) ? range.toFixed(2) : '0')],
+              ['Trend Direction', trendDirection || 'Stable'],
+              ['Data Literacy Challenges Solved', String(literacySolvedTotal) + ' / ' + String(literacyTotalChallenges)]
+            ].map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+            var dataTableRows = displayRows.slice(0, 50).map(function (row, idx) {
+              return '<tr><td>' + esc(row.label || ('Point ' + (idx + 1))) + '</td><td>' + esc(row.value) + '</td></tr>';
+            }).join('');
+            var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+              '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+              '<meta name="referrer" content="no-referrer"><title>Data Studio Analytics Report</title>' +
+              '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0369a1;margin:0 0 6px;}h2{color:#075985;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0f9ff;}.box{border:1.5px solid #0284c7;border-radius:8px;padding:12px;background:#f0f9ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+              '<h1>AlloFlow Data Studio Analytics Report</h1><p>Zero-PII printable offline summary \u00B7 Check axis baselines, outliers, and correlation vs. causation.</p>' +
+              '<table><tbody>' + statRows + '</tbody></table>' +
+              '<h2>Dataset Values (up to 50 rows)</h2><table><thead><tr><th>Label</th><th>Value</th></tr></thead><tbody>' + dataTableRows + '</tbody></table>' +
+              '<div class="box"><strong>Data Literacy Reflection</strong><p>1. What pattern, cluster, or outlier stands out most clearly in your chart?<br>________________________________________________________________________</p>' +
+              '<p>2. Could a lurking variable or axis choice mislead a reader looking at this summary?<br>________________________________________________________________________</p></div></body></html>';
+            try {
+              if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                var u = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = u;
+                a.download = 'datastudio-report.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                var msg = t('stem.datastudio.html_report_exported_sr', 'Downloaded printable Data Studio Report (.html).');
+                setDsLiveStatus(msg);
+                if (typeof announceToSR === 'function') announceToSR(msg);
+                if (addToast) addToast(msg, 'success');
+              }
+            } catch (_) {}
+          };
+
           return React.createElement("div", {
             className: "p-4 space-y-4 rounded-2xl",
+            "data-datastudio-root": "true",
             "data-reduce-motion": reduceMotion ? "true" : undefined,
             style: { color: _text, background: _bg, border: isContrast ? '2px solid #ffff00' : '1px solid ' + _border }
           },
+            React.createElement("div", {
+              role: "status",
+              "aria-live": "polite",
+              "aria-atomic": "true",
+              "data-datastudio-live-status": "1",
+              className: "sr-only",
+              style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 }
+            }, dsLiveStatus),
 
             // Bespoke Data Analytics Workbench Header
 
@@ -3550,6 +3617,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                         "aria-pressed": activeTab,
                         onClick: function () {
                           updDS('workspaceTab', tabItem.id);
+                          setDsLiveStatus(tabItem.label);
                           if (typeof announceToSR === 'function') announceToSR(tabItem.label);
                         },
                         className: "px-3 py-2 rounded-xl text-xs font-bold",
@@ -3564,6 +3632,15 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                       }, tabItem.label);
                     })
                   ),
+
+                  React.createElement("button", {
+                    type: "button",
+                    "data-datastudio-export": "html",
+                    onClick: exportDataStudioHtmlReport,
+                    "aria-label": t('stem.datastudio.export_report_html_aria', "Export Data Studio Report as printable HTML"),
+                    className: "px-3 py-2 rounded-xl text-xs font-bold",
+                    style: { minHeight: 44, background: isContrast ? '#000000' : '#0284c7', border: '1px solid ' + (isContrast ? '#ffff00' : '#bae6fd'), color: isContrast ? '#ffff00' : '#ffffff' }
+                  }, '\u2B07 ' + t('stem.datastudio.export_report_html', "Export Report (.html)")),
 
                   !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", {
                     type: "button",

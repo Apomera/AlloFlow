@@ -3363,6 +3363,25 @@ window.StemLab = window.StemLab || {
     }
   };
 
+  function LogicLabPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-logiclab-export': 'sheet',
+      className: p.className,
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      style: p.style
+    }, p.label);
+  }
+
   window.StemLab.registerTool('logicLab', {
     icon: '\u2234',
     label: 'Logic Lab',
@@ -5267,7 +5286,66 @@ window.StemLab = window.StemLab || {
                     style: isContrast
                       ? { background: '#000000', color: '#ffff00', borderColor: '#ffff00' }
                       : { background: 'rgba(15,23,42,0.45)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.3)' }
-                  }, d.muted ? '\uD83D\uDD07 ' + t('stem.logiclab.muted', 'Muted') : '\uD83D\uDD0A ' + t('stem.logiclab.sound_on', 'Sound on'))
+                  }, d.muted ? '\uD83D\uDD07 ' + t('stem.logiclab.muted', 'Muted') : '\uD83D\uDD0A ' + t('stem.logiclab.sound_on', 'Sound on')),
+                  React.createElement(LogicLabPrintSheetBtn, {
+                    React: React,
+                    className: "min-h-11 px-3 py-1.5 rounded-xl text-xs font-black border cursor-pointer",
+                    ariaLabel: t('stem.logiclab.export_lab_sheet_aria', 'Export printable zero-PII Logic Lab Sheet HTML'),
+                    label: '\uD83D\uDDA8\uFE0F ' + t('stem.logiclab.export_lab_sheet', 'Lab Sheet (.html)'),
+                    style: isContrast
+                      ? { background: '#000000', color: '#ffff00', borderColor: '#ffff00' }
+                      : { background: 'rgba(15,23,42,0.45)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.3)' },
+                    onExport: function() {
+                      var esc = function(s) {
+                        return String(s == null ? '' : s)
+                          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                      };
+                      var rawExpr = String(d.expression || 'P \u2192 Q').slice(0, 64);
+                      var safeExpr = /^[A-Za-z0-9\s()\[\]\u00AC\u2227\u2228\u2192\u2194\u2295\u22A4\u22A5!&|^~><=+\-*]+$/.test(rawExpr) ? rawExpr : 'P \u2192 Q';
+                      var stepsCount = Array.isArray(d.proofSteps) ? d.proofSteps.length : 0;
+                      var metaRows = [
+                        ['Active Logic Lab Mode', String(mode || 'truth')],
+                        ['Current Propositional Expression', safeExpr],
+                        ['Proofs Solved', String(solvedCount) + ' / 8'],
+                        ['Proof Steps Written', String(stepsCount)],
+                        ['Lab Score & Streak', String(score) + ' pts \u00B7 Streak ' + String(streak)]
+                      ].map(function(r) {
+                        return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                      }).join('');
+                      var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                        '<meta name="referrer" content="no-referrer"><title>Logic Lab Sheet</title>' +
+                        '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#5b21b6;margin:0 0 6px;}h2{color:#4c1d95;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f5f3ff;width:36%;}.box{border:1.5px solid #6d28d9;border-radius:8px;padding:12px;background:#f5f3ff;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+                        '<h1>AlloFlow Logic Lab — Printable Lab Sheet</h1>' +
+                        '<p>Zero-PII offline printable discrete logic worksheet \u00B7 Propositional formulas, truth tables, natural deduction, and digital logic gates.</p>' +
+                        '<div class="hdr"><span>Student: ________________________</span><span>Date: ______________</span><span>Class / Period: ____________</span></div>' +
+                        '<table><tbody>' + metaRows + '</tbody></table>' +
+                        '<h2>Truth Table Practice Grid (' + esc(safeExpr) + ')</h2>' +
+                        '<table><thead><tr><th>P</th><th>Q</th><th>Result</th><th>Justification</th></tr></thead><tbody>' +
+                        '<tr><td>T</td><td>T</td><td></td><td></td></tr>' +
+                        '<tr><td>T</td><td>F</td><td></td><td></td></tr>' +
+                        '<tr><td>F</td><td>T</td><td></td><td></td></tr>' +
+                        '<tr><td>F</td><td>F</td><td></td><td></td></tr></tbody></table>' +
+                        '<div class="box"><strong>Student Deductive Reasoning Reflection</strong>' +
+                        '<p>1. Classify ' + esc(safeExpr) + ' as a tautology, contradiction, or contingency, and cite one row of the truth table as evidence:<br>________________________________________________________________________<br>________________________________________________________________________</p>' +
+                        '<p>2. Give a counterexample showing why Affirming the Consequent (P \u2192 Q, Q \u2234 P) is an invalid argument:<br>________________________________________________________________________<br>________________________________________________________________________</p></div>' +
+                        '<p class="note">Zero-PII printable worksheet. Offline strict-CSP HTML (no scripts, no external links, no student personal data).</p></body></html>';
+                      try {
+                        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                        var url = URL.createObjectURL(blob);
+                        var a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'alloflow-logiclab-lab-sheet.html';
+                        a.rel = 'noopener noreferrer';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                        if (typeof announceToSR === 'function') announceToSR(t('stem.logiclab.sr_sheet_exported', 'Exported printable zero-PII Logic Lab Sheet (.html).'));
+                        if (typeof addToast === 'function') addToast(t('stem.logiclab.toast_sheet_exported', 'Logic Lab Sheet (.html) downloaded'), 'success');
+                      } catch (_) {}
+                    }
+                  })
                 )
               ),
 

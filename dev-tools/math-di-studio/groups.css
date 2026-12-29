@@ -7,7 +7,7 @@
 .g-picks{display:grid;grid-template-columns:minmax(0,2fr) minmax(158px,1fr);gap:12px}
 .g-picks label{margin-top:2px}
 .g-focus{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
-.g-focus button{padding:18px;text-align:left;font-weight:400;align-content:start}
+.g-focus button{padding:18px;text-align:start;font-weight:400;align-content:start}
 .g-focus span,.g-badge{display:inline-block;color:white;background:#466259;border-radius:6px;padding:3px 10px;font-size:14px;font-weight:700}
 .g-focus b{display:block;margin:9px 0 6px;font-size:19px;line-height:1.25}
 .g-focus [aria-pressed=true]{background:#e7f3e6;border-color:#0c6053;box-shadow:inset 0 0 0 2px #0c6053}
@@ -16,7 +16,7 @@
 .g-preview{background:#e1eee5;border:1px solid #c4d8c6}
 .g-preview h2{font:600 28px Georgia}
 .g-preview>.main{width:100%}
-.g-sample{background:white;border-radius:12px;border-left:5px solid #d27b34;padding:14px 18px;margin:18px 0;font:22px/1.35 Georgia}
+.g-sample{background:white;border-radius:12px;border-inline-start:5px solid #d27b34;padding:14px 18px;margin:18px 0;font:22px/1.35 Georgia}
 .g-sample small{font-family:system-ui,sans-serif}.g-sample b{display:block;margin-top:6px;color:#0c6053}
 #g-map{display:flex;flex-wrap:wrap;gap:7px;margin-block:12px}
 #g-map span{padding:4px 12px;background:#e1eee5;font-weight:650;border-radius:7px}
@@ -57,7 +57,7 @@
  .g-options label{font-size:15px;padding:8px;line-height:1.3}
  .g-seat{gap:8px}.g-seat button{font-size:14px;padding:6px}
  .g-picks,.g-focus{grid-template-columns:1fr;gap:8px}
- .g-focus button{padding:12px}.g-focus b{display:inline;margin-left:8px;font-size:17px}
+ .g-focus button{padding:12px}.g-focus b{display:inline;margin-inline-start:8px;font-size:17px}
  .g-focus span{margin-bottom:6px}.g-grid{margin-top:10px}.g-focus{margin-block:12px}
  .groups .pair-trail span{font-size:13px}
 }
@@ -67,7 +67,7 @@
  .g-sheet{font-size:10pt;line-height:1.22}
  .g-sheet p{max-width:none}.g-sheet h1{font-size:18pt;margin-bottom:6px}
  .g-sheet table{border-collapse:collapse;width:100%;margin:6px 0}
- .g-sheet th,.g-sheet td{border:1px solid #7b9188;padding:4px 6px;text-align:left;height:22pt}
+ .g-sheet th,.g-sheet td{border:1px solid #7b9188;padding:4px 6px;text-align:start;height:22pt}
  .g-sheet table:first-of-type th:first-child{width:14%}.g-sheet table:first-of-type th:nth-child(2){width:52%}
  .g-sheet table:last-of-type th:first-child{width:12%}.g-sheet table:last-of-type th:last-child{width:24%}
  .g-sheet thead{background:#e7eee9}
@@ -77,3 +77,18 @@
  .g-slips strong{font-size:14pt}.g-slips h2{font:600 15pt/1.28 Georgia;margin:10pt 0 16pt}
  .g-slips p{font-size:12pt}
 }
+@media screen and (prefers-color-scheme:dark){
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(.g-preview,#g-map span,.g-focus [aria-pressed=true],.g-rule,.g-options label:has(:checked),.g-letters button){background:#1b302d;color:#e6f2ee;border-color:#355650}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .g-sample{background:#162624;color:#e6f2ee;border-inline-start-color:#f59e0b}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .g-sample b{color:#5eead4}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .groups #live:not(:empty){background:#332814;color:#fde68a}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .groups button:disabled{background:#131f1e;color:#93b0a8}
+}
+@media screen{
+ :root[data-udl-warm="1"] :is(.g-preview,#g-map span,.g-focus [aria-pressed=true],.g-rule,.groups #live:not(:empty)){background:#efe5ce;color:#2c2416}
+ :root[data-udl-warm="1"] .g-sample{background:#fcf7ea;color:#2c2416}
+ :root[data-udl-hc="1"] :is(.g-preview,#g-map span,.g-sample,.g-rule,.g-letters button,.groups #live:not(:empty)){background:#000;color:#fff;border:2px solid #ff0}
+ :root[data-udl-hc="1"] .g-sample b{color:#ff0}
+ :root[data-udl-hc="1"] :is(.g-focus [aria-pressed=true],.g-focus [aria-pressed=true] span,.g-badge,.g-options label:has(:checked)){background:#ff0;color:#000;border-color:#ff0}
+}
+@media (prefers-reduced-motion:reduce){.groups,.groups *{animation-duration:.01ms!important;transition-duration:.01ms!important}}

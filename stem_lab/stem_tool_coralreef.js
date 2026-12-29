@@ -3249,12 +3249,16 @@
 
   function CoralReefLab(props) {
     var ctx = props.ctx, React = ctx.React, h = React.createElement;
+    var reefCvdState = React.useState(false), reefCvdSafe = reefCvdState[0], setReefCvdSafe = reefCvdState[1];
     var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
     // Fills {name}-style placeholders, so a translation can reorder them.
     var __alloFill = function (template, values) { return String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; }); };
     var d = jr11SafeSaved((ctx.toolData && ctx.toolData.coralReef) || {});
     var theme = typeof ctx.theme === 'string' ? ctx.theme : (ctx.isContrast ? 'contrast' : ctx.isDark ? 'dark' : 'light');
-    var P = palette(theme);
+    var baseP = palette(theme);
+    var P = (reefCvdSafe && theme !== 'contrast') ? Object.assign({}, baseP, {
+      coralLine: '#0072B2', algaeLine: '#009E73', heatBar: '#D55E00'
+    }) : baseP;
     function set(patch) {
       if (typeof ctx.setToolData === 'function') {
         ctx.setToolData(function (prev) {
@@ -3288,7 +3292,7 @@
       if (!preserveGuideObservation) guideObservation.current = null;
       set({ section: id }); say(__alloFill(__alloT('stem.coralreef.sr_section_opened', '{name} opened.'), { name: names[id] }));
     }
-    var env = { ctx: ctx, React: React, h: h, t: __alloT, fill: __alloFill, P: P, d: d, set: set, say: say, go: go, theme: theme, guideObservation:guideObservation };
+    var env = { ctx: ctx, React: React, h: h, t: __alloT, fill: __alloFill, P: P, d: d, set: set, say: say, go: go, theme: theme, cvdSafe: reefCvdSafe, guideObservation:guideObservation };
     pf19uPrefNow = pf19uPref(d); // lane pf19u: the guide's picture renderers read the shared 3D detail choice
     rl21Now.on = rl21On(env); // lane rl21: text tables without env read the Simpler words switch from here
 
@@ -3305,7 +3309,7 @@
     else body = h(HubSection, { env: env });
 
     var canLeave = !ctx.embedded && typeof ctx.setStemLabTool === 'function';
-    return h('section', { 'data-coralreef-root': 'true', 'data-theme': theme, 'aria-label': __alloT('stem.coralreef.lab_title', 'Coral Reef Survey Lab'),
+    return h('section', { 'data-coralreef-root': 'true', 'data-theme': theme, 'data-cvd-palette': reefCvdSafe ? 'okabe-ito' : 'standard', 'aria-label': __alloT('stem.coralreef.lab_title', 'Coral Reef Survey Lab'),
       style: { background: P.bg, color: P.text, borderRadius: 20, lineHeight: 1.6, '--allo-stem-text': P.text, '--allo-stem-text-soft': P.muted,
         '--reef-text': P.text, '--reef-muted': P.muted, '--reef-border': P.border, '--reef-accent': P.accent, '--reef-accent-ink': P.accentInk, '--reef-card': P.card, '--reef-alt': P.cardAlt } },
       h('style', null, REEF_UI_CSS),
@@ -3332,6 +3336,21 @@
             h('h2', { ref: headingRef, tabIndex: -1, style: { margin: 0, fontSize: 'clamp(18px,2.2vw,26px)', letterSpacing: '-0.035em', lineHeight: 1.2, color: P.text } }, __alloT('stem.coralreef.lab_title', 'Coral Reef Survey Lab'), h('span', { style: SR_ONLY }, ': ', names[section])),
             h('p', { className: 'cr-tagline', style: mutedStyle(P, { fontSize: 13, margin: '5px 0 0' }) }, __alloT('stem.coralreef.lab_tagline', 'Survey a reef the way reef monitors do, then test what could happen to it over 30 years.')))),
         h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 } },
+          h('button', {
+            type: 'button',
+            'data-cvd-toggle': '1',
+            'aria-pressed': reefCvdSafe ? 'true' : 'false',
+            style: reefCvdSafe
+              ? btnStyle(P, true, { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9' })
+              : btnStyle(P, false),
+            onClick: function () {
+              var nextCvd = !reefCvdSafe;
+              setReefCvdSafe(nextCvd);
+              say(nextCvd
+                ? 'Okabe-Ito colorblind-safe reef health and bleaching tier palette with texture and symbol cues enabled.'
+                : 'Standard coral reef palette restored.');
+            }
+          }, (reefCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette'),
           h('span', {
             'data-coralreef-section-pill': section,
             style: {
@@ -3342,6 +3361,24 @@
           }, reefIcon(h, section, 14), names[section]),
           canLeave ? h('button', { type: 'button', style: btnStyle(P, false), onClick: function () { ctx.setStemLabTool(null); say(__alloT('stem.coralreef.sr_returned', 'Returned to the STEM Lab tools.')); } },
             __alloT('stem.coralreef.back', 'Back to tools')) : null)),
+      reefCvdSafe ? h('div', {
+        'data-coralreef-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito reef health and bleaching tier key with texture and symbol cues',
+        style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '8px 0 0', padding: '7px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 12 }
+      },
+        [
+          { k: 'hc', txt: '\u25CF Healthy Hard Coral [HC] (Solid / Branching)', bg: '#0072B2', fg: '#ffffff' },
+          { k: 'bl', txt: '\u25B2 Bleached Coral [DHW 4\u20138] (Diagonal Hatch)', bg: '#E69F00', fg: '#0f172a' },
+          { k: 'rd', txt: '\u25A0 Severe Heat / Dead [RKC, DHW \u22658] (Crosshatch)', bg: '#D55E00', fg: '#ffffff' },
+          { k: 'ma', txt: '\u25C6 Macroalgae [NIA] (Dotted Texture)', bg: '#009E73', fg: '#ffffff' }
+        ].map(function (item) {
+          return h('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 9px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.45)' }
+          }, item.txt);
+        })
+      ) : null,
       h('nav', { className: 'cr-nav', 'aria-label': __alloT('stem.coralreef.nav_label', 'Coral Reef Survey Lab sections') },
         h('ul', null,
           SECTIONS.map(function (id) {
@@ -3619,42 +3656,27 @@
         h('div', { className: 'cr-stat' }, h('strong', null, speciesTotal), h('span', null, __alloT('stem.coralreef.hero_species', 'species to discover'))),
         h('div', { className: 'cr-stat' }, h('strong', null, '20 m'), h('span', null, __alloT('stem.coralreef.hero_transect', 'of reef to survey'))),
         h('div', { className: 'cr-stat' }, h('strong', null, '30'), h('span', null, __alloT('stem.coralreef.hero_years', 'years of change to explore')))),
-      (function () {
-        var siteCopy = exploreSiteText(__alloT);
-        var quickSites = ['healthy', 'restoration', 'heatwave', 'damaged'];
-        return h('div', {
-          'data-coralreef-quick-sites': 'true',
-          role: 'group',
-          'aria-label': __alloT('stem.coralreef.nav_explore', 'Dive and explore'),
-          style: cardStyle(P, { marginBottom: 18, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 })
-        },
-          h('svg', { width: '100%', height: 8, viewBox: '0 0 240 8', preserveAspectRatio: 'none', 'aria-hidden': 'true', style: { display: 'block', borderRadius: 4, overflow: 'hidden', border: '1px solid ' + P.border } },
-            h('rect', { x: 0, y: 0, width: 72, height: 8, fill: P.coralLine }),
-            h('rect', { x: 72, y: 0, width: 56, height: 8, fill: P.accent }),
-            h('rect', { x: 128, y: 0, width: 56, height: 8, fill: P.heatBar }),
-            h('rect', { x: 184, y: 0, width: 56, height: 8, fill: P.algaeLine })
-          ),
-          h('details', { 'data-coralreef-quick-sites-details': 'true' },
-            h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: 12, fontWeight: 800, color: P.muted } }, __alloT('stem.coralreef.nav_explore', 'Dive and explore') + ' (4)'),
-            h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
-              quickSites.map(function (sid) {
-                return h('button', {
-                  key: 'cr-qs-' + sid,
-                  type: 'button',
-                  style: btnStyle(P, false, { borderRadius: 999, minHeight: 44, padding: '8px 14px', fontSize: 13 }),
-                  onClick: function () { env.set({ diveSiteId: sid }); env.go('explore'); }
-                }, siteCopy[sid].name);
-              })
-            )
-          )
-        );
-      })(),
       h('section', { className: 'cr-journey', 'aria-labelledby': 'cr-w2-path-title' },
         h('h3', { id: 'cr-w2-path-title', style: h3Style(P) }, __alloT('stem.coralreef.hub_path_title', 'Your investigation')),
         nextCard,
         h('div', { className: 'w2-phases' }, phases),
         repHubLink(env),
         h(Rd12StartOver, { env: env })),
+      h('section', { style: cardStyle(P, { marginBottom: 18 }), 'data-coralreef-quick-sites': 'true', 'aria-labelledby': 'cr-hub-dives' },
+        h('style', null, LANE_CSS_F3 + ACT_CSS),
+        h('h3', { id: 'cr-hub-dives', style: h3Style(P) }, __alloT('stem.coralreef.hub_dives', 'Four reefs to dive')),
+        h('div', { className: 'cr-site-grid', role: 'group', 'aria-labelledby': 'cr-hub-dives' }, ['healthy', 'restoration', 'heatwave', 'damaged'].map(function (sid) {
+          var copy = exploreSiteText(__alloT)[sid], site = EXPLORE_SITES.filter(function (s) { return s.id === sid; })[0];
+          return h('button', { key: sid, type: 'button', className: 'crf-site', 'data-hub-site': sid, style: btnStyle(P, false), onClick: function () { env.set({ diveSiteId: sid }); env.go('explore'); } }, h(SitePreview, { env: env, site: site }),
+            h('span', { className: 'crf-site-row' }, h('span', { style: { minWidth: 0 } }, h('span', null, copy.name), h('span', { className: 'crf-site-tag' }, copy.tag))));
+        })),
+        h('div', { className: 'cr-act', style: { marginTop: 18 } }, h('h3', { id: 'cr-hub-acts' }, __alloT('stem.coralreef.act_find', 'What do you want to find out?')),
+          h('p', { style: mutedStyle(P, { margin: '0 0 10px' }) }, __alloT('stem.coralreef.hub_acts', 'Pick a question. It will be waiting for you under the 3D view of your dive.')),
+          tourButton(env, { 'data-hub-tour': 'true' }, function () { env.set({ diveAct: 'tour' }); env.go('explore'); }),
+          h('div', { className: 'cr-act-set', role: 'group', 'aria-labelledby': 'cr-hub-acts' }, diveActivityList(__alloT).map(function (x) {
+            return h('button', { key: x[0], type: 'button', 'data-hub-act': x[0], style: { background: P.cardAlt, color: P.text, borderColor: P.border }, onClick: function () { env.set({ diveAct: x[0] }); env.go('explore'); } },
+              lineIcon(h, x[1], 20, { style: { flexShrink: 0, color: P.accent, marginTop: 1 } }), h('span', { style: { minWidth: 0 } }, h('strong', null, x[2]), h('small', { style: { color: P.muted } }, x[3])));
+          })))),
       h('div', { className: 'cr-hub-grid pg-hub' },
       h('section', { style: cardStyle(P) },
         h('h3', { style: h3Style(P) }, __alloT('stem.coralreef.hub_why_title', 'Why survey a reef?')),
@@ -4798,7 +4820,36 @@
 
   function Dive3D(props) {
     var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, __alloFill = env.fill;
-    var canvasRef = React.useRef(null), ctlRef = React.useRef(null), titleRef = React.useRef(null), controlsRef = React.useRef(null);
+    var canvasRef = React.useRef(null), ctlRef = React.useRef(null), titleRef = React.useRef(null), controlsRef = React.useRef(null), shellRef = React.useRef(null);
+    React.useEffect(function () {
+      var el = shellRef.current;
+      if (!el || typeof window === 'undefined') return;
+      function updateRoom() {
+        var noteLink = document.querySelector('[role=complementary] > a[href="/app/"]');
+        var note = noteLink && noteLink.parentElement;
+        var rect = el.getBoundingClientRect();
+        var topInset = Math.max(0, Math.min(220, Math.round(rect.top)));
+        var bottomLimit = note ? Math.min(window.innerHeight, Math.round(note.getBoundingClientRect().top)) : window.innerHeight;
+        var room = Math.max(240, Math.round(bottomLimit - Math.max(topInset, 0) - 12));
+        var inset = !!(note || window.innerWidth <= 640 || window.innerHeight <= 760);
+        el.style.setProperty('--cr-dive-room', room + 'px');
+        if (inset) el.setAttribute('data-cr-dive-inset', 'true');
+        else el.removeAttribute('data-cr-dive-inset');
+      }
+      updateRoom();
+      var ro = typeof ResizeObserver === 'function' ? new ResizeObserver(updateRoom) : null;
+      if (ro) ro.observe(el);
+      var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(updateRoom) : null;
+      if (mo) mo.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener('resize', updateRoom);
+      window.addEventListener('scroll', updateRoom, { passive: true });
+      return function () {
+        if (ro) ro.disconnect();
+        if (mo) mo.disconnect();
+        window.removeEventListener('resize', updateRoom);
+        window.removeEventListener('scroll', updateRoom);
+      };
+    }, []);
     var reduce = !!env.ctx.reduceMotion, reduceRef = React.useRef(reduce); reduceRef.current = reduce;
     var onPointRef = React.useRef(props.onPoint); onPointRef.current = props.onPoint;
     var indexRef = React.useRef(props.pointIndex); indexRef.current = props.pointIndex;
@@ -4890,9 +4941,22 @@
       var s = c.getState ? c.getState() : null, next = !(s ? s.paused : paused);
       c.setPaused(next); setPaused(next);
     }
-    return h('div', { 'data-survey-dive': 'true', style: { position: 'relative', marginBottom: 12 } },
+    function onDiveKey(e) {
+      if (!e || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if ((e.key === 'v' || e.key === 'V') && ctlRef.current && typeof ctlRef.current.setCameraMode === 'function') {
+        var nextMode = cameraMode === 'diver' ? 'overview' : 'diver';
+        e.preventDefault();
+        cameraAction('setCameraMode', nextMode);
+        setCameraMode(nextMode);
+      }
+    }
+    return h('div', { ref: shellRef, 'data-survey-dive': 'true', onKeyDown: onDiveKey, style: { position: 'relative', marginBottom: 12 } },
+      h('style', null, '[data-coralreef-root] [data-survey-dive][data-cr-dive-inset=true] canvas[role=application]{height:clamp(196px,calc(var(--cr-dive-room,360px) - 118px),360px)!important}'),
       h('h4', { ref: titleRef, tabIndex: -1, 'data-survey-dive-title': 'true', style: { margin: '0 0 10px', fontSize: 18, color: P.text } }, __alloT('stem.coralreef.dive_title', '3D survey view')),
       h('canvas', { key: 'pf19u-' + pf19uReq, ref: canvasRef, tabIndex: status === 'ready' ? 0 : -1, role: 'application', 'aria-busy': status === 'loading' ? 'true' : 'false',
+        'aria-keyshortcuts': 'ArrowLeft ArrowRight PageUp PageDown Home End Space v',
         'aria-label': __alloT('stem.coralreef.dive_canvas_label', '3D dive along the survey tape. Left and right arrow keys move between survey points; Page Up and Page Down jump 2 meters; Home and End go to the ends; Space pauses the fish.'),
         style: { width: '100%', height: 360, display: status === 'error' ? 'none' : 'block', borderRadius: 10, background: '#0b3a4d', outlineOffset: 3 } }),
       status === 'loading' ? h(DiveLoading, { env: env, value: progress, label: __alloT('stem.coralreef.dive_loading', 'Loading the 3D reef...') }) : null,
@@ -4906,9 +4970,9 @@
       status === 'ready' ? h('div', { ref: controlsRef, 'data-survey-dive-controls': 'true', style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' } },
         ctlRef.current && typeof ctlRef.current.setCameraMode === 'function' ? h('div', { role: 'group', 'aria-label': __alloT('stem.coralreef.dive_view_group', 'Survey viewpoint'), style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
           [['diver', __alloT('stem.coralreef.dive_view_diver', 'Diver view')], ['overview', __alloT('stem.coralreef.dive_view_overview', 'Whole transect')]].map(function (item) {
-            return h('button', { key: item[0], type: 'button', 'aria-pressed': cameraMode === item[0] ? 'true' : 'false', style: btnStyle(P, cameraMode === item[0]), onClick: function () { cameraAction('setCameraMode', item[0]); setCameraMode(item[0]); } }, item[1]);
+            return h('button', { key: item[0], type: 'button', 'aria-pressed': cameraMode === item[0] ? 'true' : 'false', 'aria-keyshortcuts': 'v', style: btnStyle(P, cameraMode === item[0]), onClick: function () { cameraAction('setCameraMode', item[0]); setCameraMode(item[0]); } }, item[1]);
           })) : null,
-        h('button', { type: 'button', 'aria-disabled': reduce ? 'true' : undefined, 'data-survey-pause': 'true', 'aria-describedby': reduce ? motionHelpId : undefined, style: btnStyle(P, paused || reduce), onClick: togglePause },
+        h('button', { type: 'button', 'aria-disabled': reduce ? 'true' : undefined, 'data-survey-pause': 'true', 'aria-keyshortcuts': 'Space', 'aria-describedby': reduce ? motionHelpId : undefined, style: btnStyle(P, paused || reduce), onClick: togglePause },
           paused || reduce ? __alloT('stem.coralreef.dive_resume', 'Resume the reef') : __alloT('stem.coralreef.ex_pause', 'Pause the reef')),
         reduce ? h('p', { id: motionHelpId, style: { flexBasis: '100%', margin: '0 0 4px', color: P.muted } }, __alloT('stem.coralreef.dive_motion_help', 'Reduce motion is on. The reef stays still; turn it off in your accessibility settings to enable Resume.')) : null,
         ctlRef.current && typeof ctlRef.current.lookCamera === 'function' ? h('details', { 'data-survey-camera-controls': 'true', style: { flexBasis: '100%', border: '1px solid ' + P.border, borderRadius: 10, padding: '8px 12px' } },
@@ -5580,6 +5644,25 @@
       else if (k === 'End') to = POINT_COUNT - 1;
       if (to != null) { e.preventDefault(); moveTo(to, true); }
     }
+    function pointCardKey(e) {
+      if (!e || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'canvas') return;
+      if (e.key >= '1' && e.key <= String(CATEGORY_IDS.length)) {
+        var cat = CATEGORY_IDS[Number(e.key) - 1];
+        if (cat) { e.preventDefault(); record(cat); }
+      } else if (e.key === '[' && idx > 0) {
+        e.preventDefault(); moveTo(idx - 1, false);
+      } else if (e.key === ']' && idx < POINT_COUNT - 1) {
+        e.preventDefault(); moveTo(idx + 1, false);
+      }
+    }
+    var liveCounts = {};
+    var recordedTotal = 0;
+    Object.keys(records).forEach(function (k) {
+      var c = records[k];
+      if (CATEGORY_IDS.indexOf(c) >= 0) { liveCounts[c] = (liveCounts[c] || 0) + 1; recordedTotal++; }
+    });
     var features = describeFeatures(point, __alloT);
     return h('div', null,
       h('style', null, LANE_CSS_B),
@@ -5603,8 +5686,14 @@
               rec ? h('span', { 'aria-hidden': 'true', style: { fontSize: 12, fontWeight: 800, lineHeight: 1.1, letterSpacing: '0.02em' } }, STRIP_CODE[rec]) : null,
               rec ? h('span', { 'aria-hidden': 'true', className: 'crb-pt-foot crb-cat-' + rec }) : null);
           }))),
-        h('p', { style: mutedStyle(P, { margin: '8px 0 0' }) }, __alloFill(__alloT('stem.coralreef.p_progress', '{n} of 40 points recorded.'), { n: Object.keys(records).length }))),
-      h('section', { style: cardStyle(P), 'aria-labelledby': 'cr-point-title' },
+        h('p', { style: mutedStyle(P, { margin: '8px 0 0' }) }, __alloFill(__alloT('stem.coralreef.p_progress', '{n} of 40 points recorded.'), { n: recordedTotal })),
+        recordedTotal > 0 ? h('div', { 'data-cr-live-tally': 'true', style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 } },
+          CATEGORY_IDS.filter(function (cat) { return liveCounts[cat] > 0; }).map(function (cat) {
+            return h('span', { key: cat, dir: 'ltr', style: { display: 'inline-flex', alignItems: 'center', gap: 5, padding: '2px 8px', borderRadius: 999, border: '1px solid ' + P.ctlBorder, background: P.cardAlt || P.card, color: P.text, fontSize: 12, fontWeight: 700, fontVariantNumeric: 'tabular-nums' } },
+              h('span', { 'aria-hidden': 'true', className: 'crb-cat-' + cat, style: { width: 8, height: 8, borderRadius: 99, display: 'inline-block' } }),
+              STRIP_CODE[cat] + ' ' + liveCounts[cat]);
+          })) : null),
+      h('section', { style: cardStyle(P), 'aria-labelledby': 'cr-point-title', onKeyDown: pointCardKey },
         h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
           h('h3', { id: 'cr-point-title', ref: props.pointHeadingRef, tabIndex: -1, style: Object.assign(h3Style(P), { margin: 0 }) }, __alloFill(__alloT('stem.coralreef.p_point_title', 'Point {n} of 40, at {m} m'), { n: idx + 1, m: point.distanceM })),
           h('button', { type: 'button', 'aria-pressed': dive ? 'true' : 'false', style: btnStyle(P, dive), onClick: function () { diveOpened.current = !dive; env.set({ surveyView: dive ? '2d' : '3d' }); } },
@@ -5617,18 +5706,18 @@
           h('div', { style: { flex: '1 1 260px' } },
             h('p', { className: 'jr11-see', style: { margin: '0 0 8px' } }, h('strong', null, __alloT('stem.coralreef.p_you_see', 'What you can see: ')), features, '.'),
             h('div', { role: 'group', 'aria-label': __alloFill(__alloT('stem.coralreef.p_record_group', 'Record point {n}'), { n: idx + 1 }), style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
-              CATEGORY_IDS.map(function (cat) {
+              CATEGORY_IDS.map(function (cat, ci) {
                 var on = records[idx] === cat;
                 // The second click of a double-click must not also fill the next point, unseen. Only a
                 // click right after the last one is dropped: a quick student on a run of sand still counts.
-                return h('button', { key: cat, type: 'button', 'aria-pressed': on ? 'true' : 'false', style: btnStyle(P, on), onClick: function (e) { var now = Date.now(); if (autoAdvance && e && e.detail > 1 && now - jr11LastRecord.current < 350) return; jr11LastRecord.current = now; record(cat); } }, CN[cat], ' (', STRIP_CODE[cat], ')');
+                return h('button', { key: cat, type: 'button', 'aria-pressed': on ? 'true' : 'false', 'aria-keyshortcuts': String(ci + 1), style: btnStyle(P, on), onClick: function (e) { var now = Date.now(); if (autoAdvance && e && e.detail > 1 && now - jr11LastRecord.current < 350) return; jr11LastRecord.current = now; record(cat); } }, CN[cat], ' (', STRIP_CODE[cat], ')');
               })),
             h('label', { className: 'pf11-check', style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 } },
               h('input', { type: 'checkbox', checked: autoAdvance, onChange: function (e) { env.set({ autoAdvance: !!e.target.checked }); } }),
               __alloT('stem.coralreef.p_auto_advance', 'Move to the next point after I record one')),
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
-              h('button', { type: 'button', style: btnStyle(P, false), disabled: idx === 0, onClick: function (e) { var el = e.currentTarget; moveTo(idx - 1, false); jr11KeepFocus(env, function () { return el.nextElementSibling; }); } }, __alloT('stem.coralreef.p_prev', 'Previous point')),
-              h('button', { type: 'button', style: btnStyle(P, false), disabled: idx === POINT_COUNT - 1, onClick: function (e) { var el = e.currentTarget; moveTo(idx + 1, false); jr11KeepFocus(env, function () { return el.previousElementSibling; }); } }, __alloT('stem.coralreef.p_next', 'Next point')),
+              h('button', { type: 'button', 'aria-keyshortcuts': '[', style: btnStyle(P, false), disabled: idx === 0, onClick: function (e) { var el = e.currentTarget; moveTo(idx - 1, false); jr11KeepFocus(env, function () { return el.nextElementSibling; }); } }, __alloT('stem.coralreef.p_prev', 'Previous point')),
+              h('button', { type: 'button', 'aria-keyshortcuts': ']', style: btnStyle(P, false), disabled: idx === POINT_COUNT - 1, onClick: function (e) { var el = e.currentTarget; moveTo(idx + 1, false); jr11KeepFocus(env, function () { return el.previousElementSibling; }); } }, __alloT('stem.coralreef.p_next', 'Next point')),
               h('button', { type: 'button', style: btnStyle(P, Object.keys(records).length === POINT_COUNT), onClick: function () { props.onStage('fish'); } }, __alloT('stem.coralreef.p_to_fish', 'Go to the fish count')))))));
   }
 
@@ -10074,7 +10163,7 @@
         h('button', { type: 'button', 'aria-pressed': rescue ? 'true' : 'false', 'data-mdl-view': 'rescue', style: btnStyle(P, rescue), onClick: function () { pick('rescue'); } }, __alloT('stem.coralreef.rc_rescue_title', 'Plan a reef rescue'))),
       h(Rl21Toggle, { env: env, where: 'model' }),
       rescue ? h(RescueSection, { env: env }) : h(ModelSection, { env: env }),
-      h(CoralCarbonateDhwCanvas, { React: env.React, theme: env.theme, isDark: env.theme === 'dark', isContrast: env.theme === 'contrast', reduceMotion: !!(env.ctx && env.ctx.reduceMotion), announceToSR: env.say }));
+      rescue ? null : h(HeatAcidMap, { env: env }));
   }
 
   // ── Science text, model rules and sources ────────────────────────────────
@@ -13112,7 +13201,7 @@
       SCILAB_TOPICS.map(function (id) {
         return h.apply(null, ['div', { key: id, id: 'cr-scilab-panel-' + id, role: 'tabpanel', 'aria-labelledby': 'cr-scilab-tab-' + id, hidden: id !== topic, className: 'cr-scilab-panel' }].concat(body[id]));
       }),
-      topic !== 'web' ? h(CoralCarbonateDhwCanvas, { React: React, theme: env.theme, isDark: env.theme === 'dark', isContrast: env.theme === 'contrast', reduceMotion: !!(env.ctx && env.ctx.reduceMotion), announceToSR: env.say }) : null,
+      topic === 'heat' || topic === 'build' ? h(HeatAcidMap, { env: env }) : null,
       h('details', { className: 'cr-scilab-sources', style: cardStyle(P) },
         h('summary', { style: { cursor: 'pointer' } }, h('span', { style: Object.assign(h3Style(P), { display: 'inline', margin: 0, fontSize: 18 }) }, __alloT('stem.coralreef.src_title', 'Sources')),
           ' ', h('span', { style: mutedStyle(P, { margin: 0 }) }, __alloFill(__alloT('stem.coralreef.sciLab_src_count', '({n} studies and reports)'), { n: sources.length }))),
@@ -13493,6 +13582,67 @@
         per.bands.length ? ' ' + __alloT('stem.coralreef.tc10_plan_marks', 'Hatched bands show roughly where a class period of 45 to 50 minutes would end.') : null));
   }
   if (window.__RR_TEST_EXPORTS__) window.__RR_TEST_EXPORTS__.coralReefTeacher = { MINUTES: PG_TEACHER_MIN, PERIODS: TC10_PERIODS, periods: tc10Periods, bandCss: tc10BandCss, splitClaim: tc10SplitClaim, splitName: tc10SplitName };
+  // Short lessons around one activity each: [id, minutes, what students do, question, what a good answer says].
+  function teacherMiniLessons(__alloT) {
+    return [
+      ['web', 15, __alloT('stem.coralreef.tm_web_do', 'Turn on the threads, pick an animal and read what it needs. Then swim to build one food chain and estimate how much energy reaches the top.'),
+        __alloT('stem.coralreef.tm_web_ask', 'If the grazing fish left this reef, what else would change, and why?'),
+        __alloT('stem.coralreef.tm_web_good', 'Answers that follow more than one link: seaweed takes the space young corals need, and the hunters that eat grazers lose food.')],
+      ['atom', 15, __alloT('stem.coralreef.tm_atom_do', 'Ride with one atom of nitrogen, choose each step and count how many living things use it. Then take one group off the reef and predict what happens to 1,000 atoms.'),
+        __alloT('stem.coralreef.tm_atom_ask', 'A boat catches a big grouper and takes it to a market. What did the reef lose besides one fish?'),
+        __alloT('stem.coralreef.tm_atom_good', 'The nitrogen and other atoms in its body, and the waste it would have given back every day. Listen for students who separate the two ideas: energy has to come in new, but atoms can go round.')],
+      ['race', 20, __alloT('stem.coralreef.tm_race_do', 'Predict which patch keeps the most kinds of coral. Each group runs one storm choice three times, and the class puts all results in one chart. Then move the patch to the top of the reef.'),
+        __alloT('stem.coralreef.tm_race_ask', 'If storms can help many kinds of coral live together, are more storms better?'),
+        __alloT('stem.coralreef.tm_race_good', 'No. It depends on the time between them and on the place. A reef needs years to recover, so storms that come too often leave bare rock. Listen for students who notice that the same choice did not always end the same way.')],
+      ['sand', 20, __alloT('stem.coralreef.tm_sand_do', 'Predict what makes most of the sand. Count bites in pairs: one watches the fish, one presses the button. Then find out how many fish must be caught before half of the sand is gone.'),
+        __alloT('stem.coralreef.tm_sand_ask', 'People on a small coral island want to catch more parrotfish. What should they think about first?'),
+        __alloT('stem.coralreef.tm_sand_good', 'Fish are food and income, but the largest parrotfish make most of the sand that the island is built from. Listen for ideas that keep both, such as leaving the largest fish or closing part of the reef to fishing.')],
+      ['follow', 10, __alloT('stem.coralreef.tm_follow_do', 'Follow one animal each for a minute, with a note every 8 seconds. Then compare time budgets across the class.'),
+        __alloT('stem.coralreef.tm_follow_ask', 'Two groups followed the same kind of animal and got different budgets. Is one of them wrong?'),
+        __alloT('stem.coralreef.tm_follow_good', 'Not necessarily. One minute is a small sample. More animals and more minutes give a steadier answer.')],
+      ['hour', 10, __alloT('stem.coralreef.tm_hour_do', 'List five animals by day. Visit the same place at dusk and at night, and note who left, who slept and who came out.'),
+        __alloT('stem.coralreef.tm_hour_ask', 'How can so many kinds of animals share one small reef?'),
+        __alloT('stem.coralreef.tm_hour_good', 'They take turns. Day and night animals use the same holes and hunting places at different times, and some foods are only there at night.')],
+      ['spawn', 15, __alloT('stem.coralreef.tm_spawn_do', 'Watch the corals spawn, follow an egg until it is a young coral, and choose where it should settle. Then visit the heatwave reef and compare how many colonies spawn.'),
+        __alloT('stem.coralreef.tm_spawn_ask', 'A heatwave ended last year and the water is cool again. Why might the reef still be short of young corals?'),
+        __alloT('stem.coralreef.tm_spawn_good', 'Fewer adults are left to spawn, and corals that recovered may have fewer and smaller eggs. The harm reaches the next generation.')],
+      ['light', 10, __alloT('stem.coralreef.tm_light_do', 'Predict which color fades first. Then find the deepest place for a reef in cloudy water and in clear water.'),
+        __alloT('stem.coralreef.tm_light_ask', 'Mud washes off the land for weeks. Which corals lose out first, the shallow ones or the deep ones?'),
+        __alloT('stem.coralreef.tm_light_good', 'The deep ones. They already live on little light, and the algae inside corals need light to make food.')],
+      ['hide', 10, __alloT('stem.coralreef.tm_hide_do', 'Paint a fish that is hard to see over deep water, then over pale sand. Then look at a large swimmer on the reef from above, from the side and from below.'),
+        __alloT('stem.coralreef.tm_hide_ask', 'A shark has a dark back and a pale belly. What would change if it swam upside down?'),
+        __alloT('stem.coralreef.tm_hide_good', 'Its pale belly would shine against the dark water, and its dark back would lie in shadow. The pattern only works the right way up, which shows that it is about light from above.')],
+      ['sound', 10, __alloT('stem.coralreef.tm_sound_do', 'Listen to pairs of reefs, read the sound pictures and choose the healthier reef. It also works with the sound off.'),
+        __alloT('stem.coralreef.tm_sound_ask', 'Could a speaker that plays healthy reef sounds repair a damaged reef?'),
+        __alloT('stem.coralreef.tm_sound_good', 'It can help young fish and some coral larvae find the reef. It cannot cool the water, clean it or give them a firm place to grow.')],
+      ['close', 10, __alloT('stem.coralreef.tm_close_do', 'Predict when garden eels hide from a fast diver. Do 3 slow and 3 fast runs, then compare the averages.'),
+        __alloT('stem.coralreef.tm_close_ask', 'What stayed the same in every run, and why did you need more than one run?'),
+        __alloT('stem.coralreef.tm_close_good', 'The start, the kind of animal and the reef stayed the same, and only the speed changed. Eels differ, so one run could mislead you. Listen for students who say a diver changes what gets counted.')],
+      ['whatif', 15, __alloT('stem.coralreef.tm_whatif_do', 'Predict what the reef will look like without its grazers, then run the years. Repeat with the cleaner wrasse, the corals and the sharks, and put each story in order.'),
+        __alloT('stem.coralreef.tm_whatif_ask', 'Why does the picture not change when the sharks go? Is the experiment broken?'),
+        __alloT('stem.coralreef.tm_whatif_good', 'No. Good studies disagree about sharks, so the lab does not pretend to know. Listen for students who say what they would measure to settle it.')],
+      ['map', 15, __alloT('stem.coralreef.tm_map_do', 'Find the heat and acid map in Reef future. Move the reef to more heat, to more acid water, and to both, and predict what happens each time.'),
+        __alloT('stem.coralreef.tm_map_ask', 'A team shades one bay to keep the corals cool. Which problem does that help, and which does it leave alone?'),
+        __alloT('stem.coralreef.tm_map_good', 'It helps with heat only. Extra carbon dioxide causes both the heat and the acid water, so cutting it is the one action that helps with both.')]
+    ];
+  }
+  function TeacherMini(props) {
+    var env = props.env, h = env.h, P = env.P, __alloT = env.t, uid = 'cr-tm-' + env.React.useId().replace(/:/g, ''), acts = {};
+    diveActivityList(__alloT).forEach(function (a) { acts[a[0]] = a; });
+    acts.map = ['map', 'M4 4v16h16M8 16l4-5 3 2 5-7M17 6h3v3', __alloT('stem.coralreef.ha_title', 'Two troubles, one cause')];
+    function go(id) { if (id === 'map') { env.set({ mdlView: 'scenarios' }); env.go('model'); } else { env.set({ diveAct: id }); env.go('explore'); } }
+    function part(cls, k, text) { return h('div', { className: 'tc10-b' + cls }, h('dt', null, tc10Icon(h, k[0]), k[1]), h('dd', null, text)); }
+    return h('section', { className: 'tc10-card', 'data-teacher-mini': 'true', 'aria-labelledby': uid, style: cardStyle(P) },
+      h('style', null, '[data-coralreef-root] .tm-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:12px}[data-coralreef-root] .tm-list>li{display:flex;flex-direction:column;min-width:0;padding:14px;border:1px solid var(--reef-border);border-radius:12px;background:var(--reef-alt)}[data-coralreef-root] .tm-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 4px}[data-coralreef-root] .tm-head h4{margin:0;flex:1 1 150px;font-size:16px;display:flex;align-items:center;gap:8px}[data-coralreef-root] .tm-list dl.tc10-blocks{display:grid;gap:8px;margin:6px 0 0}[data-coralreef-root] .tm-list dl>.tc10-b{margin:0;padding:8px 11px 9px;border:1px solid var(--reef-border);border-radius:10px;background:var(--reef-card)}[data-coralreef-root] .tm-list dl>.tc10-ask{border:2px solid var(--reef-accent);border-inline-start-width:6px}[data-coralreef-root] .tm-list dt{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}[data-coralreef-root] .tm-list dd{margin:3px 0 0;font-size:14px;line-height:1.55}[data-coralreef-root] .tm-list .tc10-ask dd{font-weight:600}[data-coralreef-root] .tm-list button{min-height:36px}@media(min-width:1000px){[data-coralreef-root] .tm-list>li:last-child:nth-child(odd){grid-column:1/-1}[data-coralreef-root] .tm-list>li:last-child:nth-child(odd) dl{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:600px){[data-coralreef-root] .tm-list button{min-height:44px}}'),
+      h('h3', { id: uid, style: h3Style(P) }, __alloT('stem.coralreef.tm_title', 'Short lessons: one question each')),
+      h('p', { style: mutedStyle(P, { margin: '0 0 12px' }) }, __alloT('stem.coralreef.tm_intro', 'Use one to start a class, as a station, or to extend the sequence above. Each has a question to discuss and what to listen for in the answers. New to reefs? Begin with the guided dive, about 3 minutes, on the dive page.')),
+      h('ul', { className: 'tm-list', role: 'list' }, teacherMiniLessons(__alloT).map(function (m) { var a = acts[m[0]];
+        return h('li', { key: m[0], 'data-teacher-mini-item': m[0] }, h('div', { className: 'tm-head' }, h('h4', { style: { color: P.text } }, h('span', { 'aria-hidden': 'true', style: { color: P.accent, display: 'inline-flex' } }, lineIcon(h, a[1], 20)), a[2]),
+          h('span', { className: 'w2-ttime', style: { borderRadius: 12, background: P.card } }, env.fill(__alloT('stem.coralreef.tm_time', 'About {n} minutes'), { n: m[1] })),
+          h('button', { type: 'button', 'data-teacher-mini-open': m[0], 'aria-label': env.fill(__alloT('stem.coralreef.w2_t_open', 'Open {name}'), { name: a[2] }), style: btnStyle(P, false, { fontSize: 13, padding: '6px 14px' }), onClick: function () { go(m[0]); } }, __alloT('stem.coralreef.tm_open', 'Open'))),
+          h('dl', { className: 'tc10-blocks' }, part('', ['does', __alloT('stem.coralreef.w2_t_does', 'Students')], m[2]), part(' tc10-ask', ['ask', __alloT('stem.coralreef.w2_t_ask', 'Ask')], m[3]), part('', ['fix', __alloT('stem.coralreef.tm_good', 'Listen for')], m[4])));
+      })));
+  }
   function TeacherSection(props) {
     var env = props.env, h = env.h, P = env.P, ctx = env.ctx, __alloT = env.t, __alloFill = env.fill;
     var SC = scenarioText(__alloT), names = sectionNames(__alloT);
@@ -13594,6 +13744,7 @@
         h('div', { style: { margin: '14px 0 0', padding: 12, borderRadius: 12, border: '1px dashed ' + P.ctlBorder } },
           h('p', { style: { margin: 0, fontWeight: 700 } }, __alloT('stem.coralreef.w2_t_short_title', 'Only one period?')),
           h('p', { style: { margin: '4px 0 0' } }, __alloT('stem.coralreef.w2_t_short', 'Dive the healthy reef and the heatwave reef (10 minutes), survey one transect on each (20 minutes), run the heatwave investigation (10 minutes), and predict and run one future (10 minutes).')))),
+      h(TeacherMini, { env: env }),
       h('section', { className: 'tc10-card', style: cardStyle(P) },
         h('h3', { style: h3Style(P) }, __alloT('stem.coralreef.w2_t_mis_title', 'Misconceptions each step is built to test')),
         h('ul', { className: 'tc10-mis', role: 'list' }, misconceptions.map(function (m, i) {
@@ -14737,6 +14888,7 @@
     // Typing a name re-renders the page; the saved work has not changed.
     var species = React.useMemo(function () { return repSpeciesData(d); }, [d.speciesLog]);
     var fieldNotes = React.useMemo(function () { return repFieldNotes(d); }, [d.speciesFieldNotes]);
+    var followed = React.useMemo(function () { return followSaved(d.followNotes); }, [d.followNotes]), chainsFound = React.useMemo(function () { return diveChains(d.diveChains); }, [d.diveChains]), whatDone = React.useMemo(function () { return whatSaved(d.diveWhatIf); }, [d.diveWhatIf]), closeRuns = React.useMemo(function () { return closeSaved(d.diveApproach); }, [d.diveApproach]), rides = React.useMemo(function () { return rideSaved(d.diveAtoms).map(ridePath); }, [d.diveAtoms]), races = raceLines(__alloT, __alloFill, raceSaved(d.diveRace)), sands = sandLines(__alloT, __alloFill, sandSaved(d.diveSand));
     var surveys = React.useMemo(function () { return repSurveyData(d.surveyLog); }, [d.surveyLog]);
     var model = React.useMemo(function () { return repModelData(d); }, [d.modelPredictions, d.modelRevealedFor, d.modelRevealed, d.modelSeed, d.model, d.surveyLog, d.mdlSpread, d.mdlCompare, d.mdlStartKey]);
     var labs = React.useMemo(function () { return repLabData(d); }, [d.sciBleach, d.sciBudget, d.sciSeaweed]);
@@ -14781,6 +14933,12 @@
         lines.push('', __alloT('stem.coralreef.rep_txt_notes', 'FIELD NOTES:'));
         fieldNotes.forEach(function (n) { lines.push('- ' + spName(n.id) + ': ' + n.text); });
       }
+      if (followed.length) { lines.push('', __alloT('stem.coralreef.rep_txt_follow', 'ANIMALS I FOLLOWED:')); followed.forEach(function (r) { lines.push('- ' + followSpecies(r.id) + ': ' + followLine(__alloT, r)); }); }
+      if (chainsFound.length) { lines.push('', __alloT('stem.coralreef.rep_txt_chains', 'FOOD CHAINS I FOUND:')); chainsFound.forEach(function (c) { lines.push('- ' + chainText(c)); }); }
+      if (rides.length) { lines.push('', __alloT('stem.coralreef.rep_txt_atom', 'MY RIDES WITH ONE ATOM:')); rides.forEach(function (p) { lines.push('- ' + rideLine(__alloT, __alloFill, p)); }); }
+      if (races.length) { lines.push('', __alloT('stem.coralreef.rep_txt_race', 'MY PATCHES IN THE RACE FOR SPACE:')); races.forEach(function (t) { lines.push('- ' + t); }); } if (sands.length) { lines.push('', __alloT('stem.coralreef.rep_txt_sand', 'MY SAND INVESTIGATION:')); sands.forEach(function (t) { lines.push('- ' + t); }); }
+      if (whatDone.length) { lines.push('', __alloT('stem.coralreef.rep_txt_whatif', 'WHAT IF THEY VANISHED? MY PREDICTIONS:')); whatDone.forEach(function (r) { lines.push('- ' + whatLine(__alloT, __alloFill, r)); }); }
+      if (closeReady(closeRuns)) lines.push('', __alloT('stem.coralreef.rep_txt_close', 'HOW CLOSE CAN YOU GET? MY FAIR TEST:'), '- ' + closeLine(__alloT, __alloFill, closeRuns));
       if (claim && claim.reasoning) lines.push('', __alloT('stem.coralreef.rep_txt_reasoning', 'REASONING:'), claim.reasoning);
       if (mine && mine.questions && mine.questions.trim()) lines.push('', __alloT('stem.coralreef.rep_txt_questions', 'QUESTIONS:'), mine.questions.trim());
       return lines.join('\n');
@@ -14830,6 +14988,9 @@
     // Block 1: dives and practice.
     var GN = groupNames(__alloT), TX = speciesText(__alloT);
     var spName = function (id) { return TX[id] ? TX[id].name : id; };
+    // An animal the student has not identified yet keeps its secret here too.
+    var followSpecies = function (id) { return w2Obj(d.speciesLog)[id] ? spName(id) : __alloT('stem.coralreef.ex_unknown_short', 'Not identified yet'); }, chainNames = fwExtraNames(__alloT);
+    var chainText = function (c) { return c.split('>').map(function (id) { return fwNodeName(__alloT, TX, chainNames, id); }).join(' → '); };
     var practiced = S.guide.rounds > 0 || S.methods.answered > 0;
     var speciesKids = [];
     if (species.found) {
@@ -14854,6 +15015,37 @@
       speciesKids.push(h('ul', { key: 'nl', className: 'rep-list', 'data-rep-notes': 'true' }, fieldNotes.map(function (n) {
         return h('li', { key: n.id }, h('span', { className: 'rep-name' }, spName(n.id), ': '), h('span', { style: { whiteSpace: 'pre-wrap' } }, n.text));
       })));
+    }
+
+    if (followed.length) {
+      speciesKids.push(h('h5', { key: 'fh', className: 'rep-sub' }, __alloT('stem.coralreef.rep_follow_title', 'Animals I followed')));
+      speciesKids.push(h('ul', { key: 'fl', className: 'rep-list', 'data-rep-follow': followed.length }, followed.map(function (r, i) {
+        return h('li', { key: i }, h('span', { className: 'rep-name' }, followSpecies(r.id), ': '), followLine(__alloT, r), '. ', __alloFill(__alloT('stem.coralreef.rep_follow_match', 'I watched for {s} s, and {n} of my {m} notes matched the full record.'), { s: r.s, n: r.ok, m: r.n }));
+      })));
+    }
+    if (chainsFound.length) {
+      speciesKids.push(h('h5', { key: 'ch', className: 'rep-sub' }, __alloT('stem.coralreef.rep_chains_title', 'Food chains I found')));
+      speciesKids.push(h('ul', { key: 'cl', className: 'rep-list', 'data-rep-chains': chainsFound.length }, chainsFound.map(function (c) { return h('li', { key: c }, chainText(c)); })));
+    }
+    if (rides.length) {
+      speciesKids.push(h('h5', { key: 'ah', className: 'rep-sub' }, __alloT('stem.coralreef.rep_atom_title', 'My rides with one atom')));
+      speciesKids.push(h('ul', { key: 'al', className: 'rep-list', 'data-rep-atom': rides.length }, rides.map(function (p, i) { return h('li', { key: i }, rideLine(__alloT, __alloFill, p)); })));
+    }
+    if (races.length) {
+      speciesKids.push(h('h5', { key: 'rh', className: 'rep-sub' }, __alloT('stem.coralreef.rep_race_title', 'My patches in the race for space')));
+      speciesKids.push(h('ul', { key: 'rl', className: 'rep-list', 'data-rep-race': races.length }, races.map(function (t) { return h('li', { key: t }, t); })));
+    }
+    if (sands.length) {
+      speciesKids.push(h('h5', { key: 'smh', className: 'rep-sub' }, __alloT('stem.coralreef.rep_sand_title', 'My sand investigation')));
+      speciesKids.push(h('ul', { key: 'sml', className: 'rep-list', 'data-rep-sand': sands.length }, sands.map(function (t) { return h('li', { key: t }, t); })));
+    }
+    if (closeReady(closeRuns)) {
+      speciesKids.push(h('h5', { key: 'hh', className: 'rep-sub' }, __alloT('stem.coralreef.rep_close_title', 'How close can you get? My fair test')));
+      speciesKids.push(h('p', { key: 'hl', 'data-rep-close': 'true' }, closeLine(__alloT, __alloFill, closeRuns)));
+    }
+    if (whatDone.length) {
+      speciesKids.push(h('h5', { key: 'wh', className: 'rep-sub' }, __alloT('stem.coralreef.rep_whatif_title', 'What if they vanished? My predictions')));
+      speciesKids.push(h('ul', { key: 'wl', className: 'rep-list', 'data-rep-whatif': whatDone.length }, whatDone.map(function (r) { return h('li', { key: r.id }, whatLine(__alloT, __alloFill, r)); })));
     }
 
     // Block 2: surveys, one table per reef.
@@ -16117,7 +16309,8 @@
   // group, scenery }] for interactions happening within about 10 m. The words name
   // a species only once the student has identified it; every sentence restates the
   // watch notes and species text (watchNote, speciesText).
-  var MOMENT_KINDS = ['cleaning', 'manta_cleaning', 'grazing', 'turtle_breath', 'cots_scar', 'anemonefish_hide', 'cloud_shelter'];
+  var MOMENT_KINDS = ['cleaning', 'manta_cleaning', 'grazing', 'turtle_breath', 'cots_scar', 'anemonefish_hide', 'cloud_shelter',
+    'predator_strike', 'partner_hunt', 'farm_defence', 'fish_asleep', 'night_hunter', 'polyps_out', 'coral_spawning', 'barracuda_column'];
   var MOMENT_GAP_MS = 20000, MOMENT_SEEN_MS = 2000, MOMENT_TURN_MS = 6000;
   // One shape per kind, so the kinds never differ by colour alone.
   var MOMENT_ICONS = {
@@ -16127,7 +16320,15 @@
     turtle_breath: 'M3 3h18M12 21V8M7 13l5-5 5 5',
     cots_scar: 'M12 2l2.4 6.6L21 9l-5.2 4.3L17.6 21 12 17.3 6.4 21l1.8-7.7L3 9l6.6-.4z',
     anemonefish_hide: 'M5 21v-6M9 21v-8M15 21v-8M19 21v-6M12 3v9M9 9l3 3 3-3',
-    cloud_shelter: 'M5 6h.01M9 4h.01M13 6h.01M17 4h.01M7 9h.01M16 9h.01M12 12v9M9 18l3 3 3-3'
+    cloud_shelter: 'M5 6h.01M9 4h.01M13 6h.01M17 4h.01M7 9h.01M16 9h.01M12 12v9M9 18l3 3 3-3',
+    predator_strike: 'M2 12h11M9 7l6 5-6 5M19 5h.01M21 9h.01M19 13h.01M21 17h.01M18 20h.01',
+    partner_hunt: 'M3 7q4-4 8 0q-4 4-8 0zM11 7l3-2v4zM21 21q-6 0-6-4t-6-3',
+    farm_defence: 'M4 21q0-5 2-7M9 21q0-6 1-9M14 21q0-5 2-7M3 21h16M14 5l6 4M20 5l-6 4',
+    fish_asleep: 'M3 15q5-6 11 0q-6 6-11 0zM14 15l3-3v6zM16 3h5l-5 5h5',
+    night_hunter: 'M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9zM17 4h.01M21 7h.01',
+    polyps_out: 'M12 21v-9M12 12L5 8M12 12l-4-8M12 12l4-8M12 12l7-4M7 21h10',
+    coral_spawning: 'M4 21q0-6 3-8M12 21v-9M20 21q0-6-3-8M3 21h18M7 8h.01M12 5h.01M17 8h.01M9 3h.01M15 3h.01',
+    barracuda_column: 'M4 6c0 4 16 4 16 0S4 2 4 6zM6 12c0 3 12 3 12 0M8 17c0 2 8 2 8 0M10.5 21h3'
   };
   var LANE_CSS_I1 = [
     '[data-coralreef-root] .crm-anchor{position:relative;height:0;z-index:3}',
@@ -16169,7 +16370,15 @@
       turtle_breath: __alloT('stem.coralreef.rm_title_turtle', 'A turtle comes up to breathe'),
       cots_scar: __alloT('stem.coralreef.rm_title_cots', 'A starfish beside a feeding scar'),
       anemonefish_hide: __alloT('stem.coralreef.rm_title_clown', 'Taking cover in the tentacles'),
-      cloud_shelter: __alloT('stem.coralreef.rm_title_cloud', 'A fish cloud takes shelter')
+      cloud_shelter: __alloT('stem.coralreef.rm_title_cloud', 'A fish cloud takes shelter'),
+      predator_strike: __alloT('stem.coralreef.rm_title_strike', 'A hunter rushes a fish cloud'),
+      partner_hunt: __alloT('stem.coralreef.rm_title_partners', 'Two hunters team up'),
+      farm_defence: __alloT('stem.coralreef.rm_title_farm', 'A small fish guards its garden'),
+      fish_asleep: __alloT('stem.coralreef.rm_title_asleep', 'A fish settled for the night'),
+      night_hunter: __alloT('stem.coralreef.rm_title_night_hunter', 'Out hunting after dark'),
+      polyps_out: __alloT('stem.coralreef.rm_title_polyps', 'Coral feeding at night'),
+      coral_spawning: __alloT('stem.coralreef.rm_title_spawn', 'Corals are spawning'),
+      barracuda_column: __alloT('stem.coralreef.rm_title_column', 'A turning column of big fish')
     };
   }
   function momentId(m) { return m.kind + ':' + (m.uids && m.uids[0] ? m.uids[0] : m.speciesId || ''); }
@@ -16204,6 +16413,36 @@
       body = __alloFill(__alloT('stem.coralreef.rm_body_cots', 'Look at {star} and the bright white patch beside it: coral it has already eaten.'), { star: noun(main, __alloT('stem.coralreef.rm_noun_star', 'a starfish'), named) });
     } else if (m.kind === 'anemonefish_hide') {
       body = __alloFill(__alloT('stem.coralreef.rm_body_clown', 'You came close, so {fish} ducked down into the stinging tentacles, where predators cannot follow.'), { fish: noun(main, __alloT('stem.coralreef.rm_noun_fish', 'a fish'), named) });
+    } else if (m.kind === 'predator_strike') {
+      body = __alloFill(__alloT('stem.coralreef.rm_body_strike', 'Right now, {hunter} is speeding toward a cloud of small fish. Watch the cloud drop into the coral.'), { hunter: noun(main, __alloT('stem.coralreef.rm_noun_fast_fish', 'a fast fish'), named) });
+      detail = __alloT('stem.coralreef.rm_detail_strike', 'The small fish leave the coral to eat drifting plankton. The coral is their hiding place when a hunter comes.');
+    } else if (m.kind === 'partner_hunt') {
+      body = __alloFill(m.phase === 'point' ? __alloT('stem.coralreef.rm_body_partners_point', 'Right now, {fish} is standing on its head over a crack. It is showing {eel} where prey may be hiding.')
+        : __alloT('stem.coralreef.rm_body_partners_call', 'Right now, {fish} is shaking its body in front of {eel}. This is a signal to come and hunt together.'),
+      { fish: noun(main, __alloT('stem.coralreef.rm_noun_fish', 'a fish'), named), eel: noun(ids[1], __alloT('stem.coralreef.rm_noun_eel', 'a large eel'), named) });
+      detail = __alloT('stem.coralreef.rm_detail_partners', 'The eel can slide into cracks and the fish hunts in open water, so prey has fewer places to hide.');
+    } else if (m.kind === 'farm_defence') {
+      body = __alloFill(__alloT('stem.coralreef.rm_body_farm', 'Right now, {farmer} is chasing {visitor} away from the patch of algae it feeds on.'),
+        { farmer: noun(main, __alloT('stem.coralreef.rm_noun_small_fish', 'a small fish'), named), visitor: noun(ids[1], __alloT('stem.coralreef.rm_noun_bigger_fish', 'a bigger fish'), named) });
+    } else if (m.kind === 'fish_asleep' && m.phase === 'cocoon') {
+      body = __alloFill(__alloT('stem.coralreef.rm_body_cocoon', 'Shine your light gently: {fish} is asleep inside a thin, clear cocoon. It made the cocoon from its own mucus.'), { fish: noun(main, __alloT('stem.coralreef.rm_noun_fish', 'a fish'), named) });
+      detail = __alloT('stem.coralreef.rm_detail_cocoon', 'In an experiment with a close relative, parrotfish inside a cocoon were bitten by far fewer tiny parasites at night.');
+      // The parrotfish itself is named only once it is in the log.
+      if (!known(main)) detail = __alloT('stem.coralreef.rm_detail_cocoon_plain', 'In an experiment, sleeping fish inside a cocoon like this were bitten by far fewer tiny parasites.');
+    } else if (m.kind === 'fish_asleep') {
+      body = __alloFill(__alloT('stem.coralreef.rm_body_asleep', 'Nearby, {fish} is resting beside the coral until morning. Most fish have no eyelids, so its eyes stay open.'), { fish: noun(main, __alloT('stem.coralreef.rm_noun_fish', 'a fish'), named) });
+    } else if (m.kind === 'night_hunter') {
+      body = __alloFill(__alloT('stem.coralreef.rm_body_night_hunter', 'Right now, {hunter} is searching the reef for food in the dark.'), { hunter: noun(main, __alloT('stem.coralreef.rm_noun_fish', 'a fish'), named) });
+      detail = __alloT('stem.coralreef.rm_detail_night_hunter', 'Animals that hunt at night find a different reef: many day fish are hidden, and crabs, shrimps and urchins are out.');
+    } else if (m.kind === 'polyps_out') {
+      body = __alloFill(__alloT('stem.coralreef.rm_body_polyps', 'Look closely at {coral}. Its tiny polyps are out, with their tentacles spread to catch drifting plankton.'), { coral: noun(main, __alloT('stem.coralreef.rm_noun_coral', 'this coral'), named) });
+      detail = __alloT('stem.coralreef.rm_detail_polyps', 'Many corals, but not all, pull their polyps in by day and feed at night, when more plankton drifts by.');
+    } else if (m.kind === 'barracuda_column') {
+      body = __alloFill(__alloT('stem.coralreef.rm_body_column', 'Nearby, {school} is circling slowly over one place. Swim gently into the middle and look around you.'), { school: noun(main, __alloT('stem.coralreef.rm_noun_long_school', 'a large school of long, silver hunters'), __alloT('stem.coralreef.rm_noun_long_school_named', 'a large school of {name}')) });
+      detail = __alloT('stem.coralreef.rm_detail_column', 'A school like this can use the same place by day for months or even years. At night the fish probably spread out to hunt.');
+    } else if (m.kind === 'coral_spawning') {
+      body = __alloFill(m.phase === 'setting' ? __alloT('stem.coralreef.rm_body_spawn_set', 'Look closely at {coral}. Pink bundles of eggs and sperm are sitting in its polyps.') : __alloT('stem.coralreef.rm_body_spawn', 'Right now, {coral} is letting go of pink bundles. Each one holds eggs and sperm, and it floats up to the surface.'), { coral: noun(main, __alloT('stem.coralreef.rm_noun_coral', 'this coral'), named) });
+      detail = __alloT('stem.coralreef.rm_detail_spawn', 'Many kinds of coral spawn on the same few nights of the year, soon after a full moon.');
     } else {
       body = __alloFill(__alloT('stem.coralreef.rm_body_cloud_refuge', 'Nearby, {cloud} is dropping down into the coral for shelter. Watch it rise again when the disturbance has passed.'),
         { cloud: noun(main, __alloT('stem.coralreef.rm_noun_cloud', 'a cloud of small fish'), __alloT('stem.coralreef.rm_noun_cloud_named', 'a cloud of small fish ({name})')) });
@@ -16243,7 +16482,8 @@
       writeDive();
       return undefined;
     }, [o.key, o.attempt]);
-    var list = o.key !== 'off' && o.status === 'ready' && o.snap && Array.isArray(o.snap.moments) ? o.snap.moments.filter(function (m) {
+    // While an experiment hides the card (away), nothing is announced and nothing counts as seen.
+    var list = o.key !== 'off' && !o.away && o.status === 'ready' && o.snap && Array.isArray(o.snap.moments) ? o.snap.moments.filter(function (m) {
       return m && MOMENT_KINDS.indexOf(m.kind) >= 0 && hasCue(m) && !hidden.current[momentId(m)];
     }) : [];
     // Stay on the moment shown; after a few seconds give way to a kind not seen on this dive
@@ -16549,8 +16789,8 @@
       out.gain.setValueAtTime(0, now); out.gain.linearRampToValueAtTime(level(volume), now + 0.6);
       // The surge: a muffled wash of filtered noise that swells and fades every ten seconds or so.
       wash = keep(ac.createBufferSource()); wash.buffer = reefSoundNoise(ac); wash.loop = true;
-      var washGain = amp(0.2); lfo = keep(ac.createOscillator()); lfo.frequency.value = 0.09;
-      var depth = amp(0.11); lfo.connect(depth); depth.connect(washGain.gain);
+      var washGain = amp(o.wash === false ? 0 : 0.2); lfo = keep(ac.createOscillator()); lfo.frequency.value = 0.09;
+      var depth = amp(o.wash === false ? 0 : 0.11); lfo.connect(depth); depth.connect(washGain.gain);
       chain([wash, filter('lowpass', 300, 0.5), washGain, bus]);
       wash.start(now); lfo.start(now);
       tick();
@@ -16696,6 +16936,7 @@
           ['natural', 'vivid', 'fluorescence'].map(function (m) { return h('option', { key: m, value: m }, reefVisionName(__alloT, m)); })),
         h('p', { className: 'cr-vision-description', id: uid + '-description', role: 'status' }, mode === 'vivid' ? __alloT('stem.coralreef.ex_vision_vivid_help', 'Richer color for viewing. This artistic enhancement keeps the reef’s depth cues; it does not reveal invisible light.')
           : mode === 'fluorescence' ? __alloT('stem.coralreef.ex_vision_fluorescence_help', 'Illustrative blue-light fluorescence on living coral. The glow colors are educational, not measurements of these species.')
+          : props.hour && props.hour !== 'day' ? __alloT('stem.coralreef.ex_vision_natural_dark_help', 'The light that is really there at this hour. The dive light brings nearby colors back.')
           : __alloT('stem.coralreef.ex_vision_natural_help', 'An underwater daylight view. Warm colors fade with distance and depth; the dive light brings nearby colors back.'))),
       h('details', null, h('summary', null, __alloT('stem.coralreef.ex_vision_science', 'How reef color works')),
         h('p', null, __alloT('stem.coralreef.ex_vision_fluorescence_science', 'Fluorescent pigments absorb light and emit it at longer, visible wavelengths. Researchers can use blue lights and filters to reveal this glow. Fluorescence needs illumination; bioluminescence is light made by a chemical reaction.')),
@@ -16704,6 +16945,1754 @@
           h('a', { href: 'https://oceanexplorer.noaa.gov/explorations/07twilightzone/logs/may24/may24.html', target: '_blank', rel: 'noopener noreferrer', style: { color: P.accent } }, __alloT('stem.coralreef.ex_vision_source_noaa', 'NOAA: coral fluorescence')),
           h('a', { href: 'https://www.amnh.org/explore/news-blogs/fish-biofluorescence-research', target: '_blank', rel: 'noopener noreferrer', style: { color: P.accent } }, __alloT('stem.coralreef.ex_vision_source_amnh', 'AMNH: studying fluorescence')),
           h('a', { href: 'https://australian.museum/blog/amri-news/news-from-lirs-damselfishes-in-colour/', target: '_blank', rel: 'noopener noreferrer', style: { color: P.accent } }, __alloT('stem.coralreef.ex_vision_source_uv', 'Australian Museum: fish and UV')))));
+  }
+
+  // ── Connections lens: the food web, drawn in the water ──
+  // The dive engine draws threads from the selected organism to its partners on this reef
+  // (options.web, setWeb, getWeb). The ties are FW_LINKS, plus shelter and cleaning partners
+  // that the flat chart leaves out. Same rule as there: no source, no tie.
+  // These ties show in the 3D view; the food web chart keeps its own list (FW_LINKS).
+  var diveTie = fwLink;
+  var DIVE_TIES = [
+    diveTie('magnificent_anemone', 'clownfish', 'shelters', ['dx-flm-ocellaris-hosts']),
+    diveTie('magnificent_anemone', 'porcelain_anemone_crab', 'shelters', ['dx-osawa-porcelain_anemone_crab'], { scope: 'kind' }),
+    diveTie('staghorn_coral', 'blue_green_chromis', 'shelters', ['dx-cl-khalaf2014'], { scope: 'kind' }),
+    diveTie('finger_coral', 'pajama_cardinalfish', 'shelters', ['dx-cl-fishbase-pajama', 'dx-foa-pajama_cardinalfish']),
+    diveTie('long_spined_urchin', 'banggai_cardinalfish', 'shelters', ['dx-noaa-banggai_cardinalfish'], { scope: 'kind' }),
+    diveTie('sea_fan', 'longnose_hawkfish', 'shelters', ['dx-foa-longnose_hawkfish'], { scope: 'kind' }),
+    diveTie('boulder_coral', 'christmas_tree_worm', 'shelters', ['dx-worm-study', 'dx-worm-tube-settlement'], { scope: 'kind' }),
+    diveTie('cleaner_wrasse', 'reef_manta', 'cleans', ['armstrong2021'], { scope: 'kind' }),
+    diveTie('banded_coral_shrimp', 'giant_moray', 'cleans', ['dx-adw-banded_coral_shrimp'], { scope: 'kind' }),
+    diveTie('banded_coral_shrimp', 'blue_tang', 'cleans', ['dx-adw-banded_coral_shrimp'], { scope: 'kind' }),
+    diveTie('banded_coral_shrimp', 'peacock_grouper', 'cleans', ['dx-adw-banded_coral_shrimp'], { scope: 'kind' }),
+    diveTie('cleaner_shrimp', 'reef_fishes', 'cleans', ['dx-aop-cleaner_shrimp'], { scope: 'kind' })
+  ];
+  // Hosts of algae partners (Symbiodiniaceae). The orange cup coral, soft coral and sea fan have none.
+  var DIVE_SUN_FED = SPECIES_META.filter(function (m) { return m.group === 'coral' && m.id !== 'orange_cup_coral'; }).map(function (m) { return m.id; }).concat(['giant_clam', 'magnificent_anemone']);
+  var DIVE_WEB_SOURCES = [
+    { id: 'dx-cl-khalaf2014', text: 'Khalaf, M. A. and Abdallah, M. (2014). Spatial distribution of fifty ornamental fish species on coral reefs in the Red Sea and Gulf of Aden.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3904139/' },
+    { id: 'dx-cl-fishbase-pajama', text: 'FishBase: Sphaeramia nematoptera. Groups among the branches of Porites nigrescens and P. cylindrica; spreads out at night to feed near the bottom.', url: 'https://fishbase.mnhn.fr/summary/Speciessummary.php?id=5778' },
+    { id: 'dx-cl-pauly1995', text: 'Pauly, D. and Christensen, V. (1995). Primary production required to sustain global fisheries. Nature 374: 255-257. Mean energy transfer between levels: 10%, from 48 ecosystem models.', url: 'https://doi.org/10.1038/374255a0' }
+  ];
+  function diveTies() { return FW_LINKS.concat(DIVE_TIES); }
+  var DIVE_TIE_COLOR = { eats: '#ffc94d', farms: '#9be36b', sunlight: '#fff1a8', cleans: '#74ece0', shelters: '#ff9ac2', guards: '#a9bcff', weeds: '#ff9166', crowds: '#ff7d6b' };
+  // How the selected organism (not the partner) stands in one tie. A tie runs from giver to taker.
+  function diveTieWords(__alloT, kind, gives) {
+    if (kind === 'sunlight') return __alloT('stem.coralreef.cl_sun', 'Gets food from sunlight');
+    if (kind === 'farms') return gives ? __alloT('stem.coralreef.cl_farmed_by', 'Farmed by') : __alloT('stem.coralreef.cl_farms', 'Farms and eats');
+    if (kind === 'cleans') return gives ? __alloT('stem.coralreef.cl_cleans', 'Cleans') : __alloT('stem.coralreef.cl_cleaned_by', 'Cleaned by');
+    if (kind === 'shelters') return gives ? __alloT('stem.coralreef.cl_shelters', 'Gives a home to') : __alloT('stem.coralreef.cl_sheltered_by', 'Lives with, for shelter');
+    if (kind === 'guards') return gives ? __alloT('stem.coralreef.cl_guards', 'Guards') : __alloT('stem.coralreef.cl_guarded_by', 'Guarded by');
+    if (kind === 'weeds') return gives ? __alloT('stem.coralreef.cl_weeds', 'Weeds out') : __alloT('stem.coralreef.cl_weeded_by', 'Weeded out by');
+    if (kind === 'crowds') return __alloT('stem.coralreef.cl_crowds', 'Competes for space with');
+    return gives ? __alloT('stem.coralreef.cl_eaten_by', 'Eaten by') : __alloT('stem.coralreef.cl_eats', 'Eats');
+  }
+  // The selected organism gives in this tie when it is the food, the cleaner or the shelter.
+  function diveTieGives(tie, id) { return tie.from === id; }
+  function diveTieName(__alloT, TX, log, tie) {
+    var ex = fwExtraNames(__alloT);
+    if (tie.place === 'sunlight') return __alloT('stem.coralreef.cl_sun_who', 'through algae partners in its body');
+    if (tie.place) return ex[tie.place] || tie.place;
+    if (tie.other === 'coral' || tie.kin === 'coral' && !log[tie.other]) return __alloT('stem.coralreef.cl_any_coral', 'Living coral');
+    if (tie.group && (tie.absent || !log[tie.other])) return ex[tie.group] || tie.group;
+    return log[tie.other] && TX[tie.other] ? fwNodeName(__alloT, TX, ex, tie.other) : __alloT('stem.coralreef.ex_unknown_short', 'Not identified yet');
+  }
+  // ── Follow the energy: a food chain found in the water ──
+  var DIVE_CHAIN_STARTS = ['algae', 'plankton', 'polyps'], DIVE_CHAIN_UNITS = 1000, DIVE_CHAIN_KEEP = 12;
+  function diveEats(eater, food) {
+    return FW_LINKS.some(function (l) { return (l.kind === 'eats' || l.kind === 'farms') && l.from === eater && (l.to === food || FW_GROUPS[l.to] && FW_GROUPS[l.to].indexOf(food) >= 0); });
+  }
+  function diveEaters(food, ids) { return (ids || SPECIES_META.map(function (m) { return m.id; })).filter(function (id) { return id !== food && diveEats(id, food); }); }
+  // 'more' = the chain grows; 'top' = it grows and nothing in the table eats the newcomer.
+  function diveChainAdd(chain, id) {
+    var last = chain[chain.length - 1];
+    if (!last) return { ok: false, why: 'start' };
+    if (chain.indexOf(id) >= 0) return { ok: false, why: 'again' };
+    if (!diveEats(id, last)) return { ok: false, why: diveEats(last, id) ? 'backwards' : 'no_link' };
+    return { ok: true, chain: chain.concat([id]), end: !diveEaters(id).filter(function (x) { return chain.indexOf(x) < 0; }).length };
+  }
+  function diveChainUnits(i) { return DIVE_CHAIN_UNITS / Math.pow(10, i); }
+  // Saved chains are ids joined by '>'. Anything that is not a chain of this table is dropped.
+  function diveChains(raw) {
+    var out = [];
+    (Array.isArray(raw) ? raw : []).forEach(function (s) {
+      var ids = typeof s === 'string' ? s.split('>') : [], ok = ids.length > 2 && DIVE_CHAIN_STARTS.indexOf(ids[0]) >= 0;
+      for (var i = 1; ok && i < ids.length; i++) ok = diveEats(ids[i], ids[i - 1]) && ids.indexOf(ids[i]) === i;
+      if (ok && out.indexOf(s) < 0) out.push(s);
+    });
+    return out.slice(-DIVE_CHAIN_KEEP);
+  }
+  var DIVE_WEB_CSS = '.cr-web-panel{flex:1 1 100%;padding:14px;border:1px solid;border-radius:12px;min-width:0}.cr-web-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}.cr-web-row p{flex:1 1 270px;margin:0;font-size:14px;line-height:1.55}.cr-web-panel h4{margin:16px 0 6px;font-size:16px}' +
+    '.cr-web-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px}.cr-web-list li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid;border-radius:10px;min-width:0;font-size:14px;line-height:1.4}.cr-web-list li[data-web-absent=true]{border-style:dashed}.cr-web-list li>div{flex:1 1 auto;min-width:0}.cr-web-list strong{display:block;font-size:15px}.cr-web-list button{flex-shrink:0}' +
+    '.cr-web-thread{flex-shrink:0;width:34px;height:24px;border-radius:7px;background:#0b3a4d;display:grid;place-items:center}.cr-web-where{display:flex;align-items:center;gap:6px;font-size:13px}' +
+    '.cr-web-panel details{margin-top:12px;font-size:14px;line-height:1.6}.cr-web-panel summary{min-height:28px;cursor:pointer;font-weight:750}.cr-web-key{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px 18px}.cr-web-key li{display:flex;align-items:center;gap:8px}' +
+    '.cr-chain{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}.cr-chain li{display:grid;grid-template-columns:minmax(120px,190px) minmax(60px,1fr) minmax(76px,auto);align-items:center;gap:10px;font-size:14px}.cr-chain-bar{height:16px;border-radius:8px;overflow:hidden;border:1px solid}.cr-chain-bar i{display:block;height:100%;min-width:2px;background:linear-gradient(90deg,#f2a93b,#ffd978)}.cr-chain li>span:last-child{text-align:right;font-variant-numeric:tabular-nums}.cr-chain-note{margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid;font-size:14.5px;line-height:1.55}.cr-chain-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}' +
+    '@media (max-width:480px){.cr-chain li{grid-template-columns:minmax(0,1fr) auto}.cr-chain-bar{grid-column:1/-1;grid-row:2}}';
+  function diveThreadPic(h, kind) {
+    var c = DIVE_TIE_COLOR[kind] || DIVE_TIE_COLOR.eats, solid = kind === 'shelters' || kind === 'guards' || kind === 'crowds', arrow = kind === 'eats' || kind === 'farms' || kind === 'sunlight';
+    return h('span', { className: 'cr-web-thread', 'aria-hidden': 'true' }, h('svg', { width: 28, height: 14, viewBox: '0 0 28 14', focusable: 'false', fill: 'none', stroke: c, strokeWidth: 2.6, strokeLinecap: 'round', strokeLinejoin: 'round' },
+      arrow ? h('path', { d: 'M2 7h22M9 3l4 4-4 4M18 3l4 4-4 4' }) : h('path', { d: 'M2 7h24', strokeDasharray: solid ? undefined : '1 6' })));
+  }
+  var ICON_WEB = 'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19.5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM19 16.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 6.8l4 3.6M18 6.8l-4 3.6M14 13.8l3.5 3.4';
+  function DiveConnections(props) {
+    var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, TX = props.TX, log = props.log, uid = 'cr-web-' + React.useId().replace(/:/g, '');
+    var c = props.ctl(), web = props.on && c && typeof c.getWeb === 'function' ? c.getWeb() : null, f = props.focused;
+    var known = f && log[f.speciesId] && TX[f.speciesId], title = known ? guideShortName(TX[f.speciesId].name) : __alloT('stem.coralreef.cl_this_one', 'this organism');
+    var here = web ? web.ties.filter(function (t) { return !t.absent; }) : [], gone = web ? web.ties.filter(function (t) { return t.absent; }) : [];
+    var al = React.useState(null), all = al[0] === (f && f.uid), many = here.length > 8 && !all;
+    function look(id) { var k = props.ctl(); if (k) k.focus(id); }
+    function row(t) {
+      var gives = diveTieGives(t, web.speciesId), words = cueWords(__alloT, t);
+      return h('li', { key: t.key, 'data-web-tie': t.kind, 'data-web-absent': t.absent ? 'true' : 'false', style: { borderColor: P.border, background: P.card } }, diveThreadPic(h, t.kind),
+        h('div', null, diveTieWords(__alloT, t.kind, gives), h('strong', null, diveTieName(__alloT, TX, log, t)),
+          t.uid ? h('span', { className: 'cr-web-where', style: { color: P.muted } }, hasCue(t) ? cueArrow(h, t, 15) : null, env.fill(__alloT('stem.coralreef.cl_where', '{m} m, {where}'), { m: Math.round(t.distanceM || 0), where: words || '' })) : null),
+        t.uid ? h('button', { type: 'button', 'data-web-look': t.uid, 'aria-label': diveTieWords(__alloT, t.kind, gives) + ' ' + diveTieName(__alloT, TX, log, t) + ': ' + __alloT('stem.coralreef.ex_look', 'Look'), style: btnStyle(P, false, { minHeight: 40, padding: '6px 12px' }), onClick: function () { look(t.uid); } }, __alloT('stem.coralreef.ex_look', 'Look')) : null);
+    }
+    var cited = [];
+    diveTies().forEach(function (l) { if (f && (l.from === f.speciesId || l.to === f.speciesId)) l.sources.forEach(function (s) { if (cited.indexOf(s) < 0) cited.push(s); }); });
+    var library = React.useMemo(function () { var m = {}; marineEntrySources({ sources: cited }).concat(DIVE_WEB_SOURCES).forEach(function (s) { m[s.id] = s; }); return m; }, [f ? f.speciesId : '']);
+    return h('section', { className: 'cr-web-panel', 'data-dive-web-panel': props.on ? 'on' : 'off', style: { borderColor: P.border, background: P.cardAlt }, 'aria-labelledby': uid },
+      h('style', null, DIVE_WEB_CSS),
+      h('div', { className: 'cr-web-row' }, h('strong', { id: uid }, h('span', { id: uid + '-all', tabIndex: -1 }, __alloT('stem.coralreef.cl_title', 'Who needs whom'))),
+        h('button', { type: 'button', 'data-dive-web': 'true', 'aria-pressed': props.on ? 'true' : 'false', style: btnStyle(P, props.on, { display: 'inline-flex', alignItems: 'center', gap: 7 }), onClick: props.onToggle }, lineIcon(h, ICON_WEB, 17), __alloT('stem.coralreef.cl_toggle', 'Show connections')),
+        h('p', { role: 'status' }, !props.on ? __alloT('stem.coralreef.cl_off_help', 'Glowing threads join each living thing to its food, its hunters, its cleaners and its home.')
+          : !f ? __alloT('stem.coralreef.cl_pick', 'Now choose an organism in the view, or press N. Threads will grow from it.')
+            : !web || !web.ties.length ? __alloT('stem.coralreef.cl_none', 'We have no sourced links for this one yet. Try a fish, a sea star or a coral.')
+              : env.fill(__alloT('stem.coralreef.cl_count', 'Connections of {name}: {n} on this reef, {m} missing.'), { name: title, n: here.length, m: gone.length }))),
+      web && here.length ? h('ul', { className: 'cr-web-list', style: { marginTop: 12 }, 'aria-label': __alloT('stem.coralreef.cl_here', 'Connections on this reef') }, (many ? here.slice(0, 6) : here).map(row)) : null,
+      web && many ? h('div', { className: 'cr-chain-acts' }, h('button', { type: 'button', 'data-web-all': 'true', style: btnStyle(P, false), onClick: function () { al[1](f && f.uid); a11yRefocus(function () { return document.getElementById(uid + '-all'); }, true); } }, env.fill(__alloT('stem.coralreef.cl_all', 'Show all {n}'), { n: here.length }))) : null,
+      web && gone.length ? h('div', { 'data-web-missing': 'true' }, h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.cl_missing', 'Missing from this reef')),
+        h('p', { style: { margin: '0 0 8px', fontSize: 14 } }, __alloT('stem.coralreef.cl_missing_help', 'These links are known from other reefs, but the partner is not on this dive. What might change without it?')),
+        h('ul', { className: 'cr-web-list' }, gone.map(row))) : null,
+      props.on && f && fwAllIds().indexOf(f.speciesId) >= 0 ? h('div', { className: 'cr-chain-acts' }, h('button', { type: 'button', 'data-web-chart': 'true', style: btnStyle(P, false), onClick: function () { props.onChart(f.speciesId); } }, __alloT('stem.coralreef.cl_chart', 'See it in the whole food web'))) : null,
+      props.on ? h('details', null, h('summary', null, __alloT('stem.coralreef.cl_key', 'What the threads mean')),
+        h('ul', { className: 'cr-web-key' }, [['eats', __alloT('stem.coralreef.cl_key_eats', 'Food: the arrows run from the food to the eater, the way the energy goes')], ['sunlight', __alloT('stem.coralreef.cl_key_sun', 'Sunlight that algae partners turn into food')], ['cleans', __alloT('stem.coralreef.cl_key_cleans', 'Cleaning: one eats parasites, the other gets rid of them')], ['shelters', __alloT('stem.coralreef.cl_key_shelters', 'A home or a hiding place')], ['guards', __alloT('stem.coralreef.cl_key_guards', 'Guarding a patch')], ['crowds', __alloT('stem.coralreef.cl_key_crowds', 'Competing for space')]]
+          .map(function (k) { return h('li', { key: k[0] }, diveThreadPic(h, k[0]), k[1]); })),
+        h('p', { style: { margin: '4px 0' } }, __alloT('stem.coralreef.cl_honest', 'A real reef has thousands of links. These are the ones we can back with a source, and some sources name a kind of animal, not the exact species. A thread shows that a link exists, not that a hunt is happening now.')),
+        cited.length ? h('ul', { style: { margin: '6px 0 0', paddingLeft: 18 } }, cited.map(function (s) { return library[s]; }).filter(Boolean).map(function (s) { return marineEntryCitation(h, s); })) : null) : null,
+      h(DiveChain, Object.assign({}, props, { uid: uid })));
+  }
+  function DiveChain(props) {
+    var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, TX = props.TX, log = props.log, f = props.focused;
+    var st = React.useState([]), chain = st[0], setChain = st[1], ms = React.useState(null), note = ms[0], setNote = ms[1], gs = React.useState(null), guess = gs[0], setGuess = gs[1], ds = React.useState(false), done = ds[0], setDone = ds[1];
+    var ex = fwExtraNames(__alloT), about = fwExtraAbout(__alloT), saved = diveChains(env.d.diveChains), here = populationFor(props.site).map(function (p) { return p.id; });
+    var noteRef = React.useRef(null);
+    function name(id) { return ex[id] || fwNodeName(__alloT, TX, ex, id); }
+    function say(kind, text) { setNote({ kind: kind, text: text }); env.say(text); }
+    function start(id) { setChain([id]); setGuess(null); setDone(false); say('info', fill(__alloT('stem.coralreef.ch_started', '{about} Now find an animal that eats it. Select it in the view, then add it here.'), { about: about[id] })); }
+    function add() {
+      if (!f) return;
+      if (!(log[f.speciesId] && TX[f.speciesId])) { say('warn', __alloT('stem.coralreef.ch_identify', 'Identify this animal first. Then you can decide if it fits.')); return; }
+      var r = diveChainAdd(chain, f.speciesId), v = { a: name(f.speciesId), b: name(chain[chain.length - 1]) };
+      if (!r.ok) {
+        var foods = fwFoods(f.speciesId).map(name).join(', ');
+        say('warn', r.why === 'again' ? fill(__alloT('stem.coralreef.ch_again', '{a} is already in your chain.'), v)
+          : r.why === 'backwards' ? fill(__alloT('stem.coralreef.ch_backwards', 'Close, but the other way round: {b} eats {a}. Energy flows from the food to the eater.'), v)
+            : fill(__alloT('stem.coralreef.ch_no_link', 'No sourced link shows that {a} eats {b}.'), v) + (foods ? ' ' + fill(__alloT('stem.coralreef.ch_foods', 'Its food in our table: {list}.'), { list: foods }) : ''));
+        return;
+      }
+      setChain(r.chain); setGuess(null);
+      say('good', fill(__alloT('stem.coralreef.ch_yes', 'Yes! {a} eats {b}.'), v) + ' ' + (r.end && r.chain.length < 3 ? __alloT('stem.coralreef.ch_short', 'But nothing in our table eats it, so the chain stops here. Remove it and look for another animal to build a longer chain.') : r.end ? __alloT('stem.coralreef.ch_top', 'Nothing in our table eats it, so this is the top of your chain.') : __alloT('stem.coralreef.ch_next', 'Look for something that eats this animal, or finish here.')));
+      if (r.end && r.chain.length > 2) finish(r.chain);
+    }
+    function finish(c) {
+      setDone(true); var key = c.join('>'), all = saved.filter(function (s) { return s !== key; }).concat([key]);
+      env.set({ diveChains: all.slice(-DIVE_CHAIN_KEEP) });
+      setTimeout(function () { if (noteRef.current && noteRef.current.focus) noteRef.current.focus({ preventScroll: true }); }, 60);
+    }
+    var last = chain[chain.length - 1], open = last && !done ? diveEaters(last, here).filter(function (id) { return chain.indexOf(id) < 0; }).length : 0, top = chain.length - 1, right = diveChainUnits(top);
+    function units(n) { return n >= 1 ? String(Math.round(n)) : n >= 0.1 ? n.toFixed(1) : n.toFixed(2); }
+    function pick(v) { setGuess(v); env.say(v === right ? __alloT('stem.coralreef.ch_guess_right', 'Right.') : __alloT('stem.coralreef.ch_guess_wrong', 'Not quite. Look at the bars.')); }
+    var show = done && guess !== null;
+    return h('div', { 'data-dive-chain': done ? 'done' : chain.length ? 'open' : 'idle' },
+      h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.ch_title', 'Follow the energy: build a food chain')),
+      !chain.length ? h('p', { style: { margin: '0 0 8px', fontSize: 14 } }, __alloT('stem.coralreef.ch_intro', 'Choose what feeds the chain. Then swim and find who eats it, and who eats that. Every step is checked against the sourced food web.')) : null,
+      !chain.length ? h('div', { className: 'cr-chain-acts', role: 'group', 'aria-label': __alloT('stem.coralreef.ch_start_group', 'Start of the chain') }, DIVE_CHAIN_STARTS.map(function (id) { return h('button', { key: id, type: 'button', 'data-chain-start': id, style: btnStyle(P, false), onClick: function () { start(id); } }, name(id)); })) : null,
+      chain.length ? h('ol', { className: 'cr-chain', 'aria-label': __alloT('stem.coralreef.ch_list', 'Your food chain, from food to hunter') }, chain.map(function (id, i) {
+        return h('li', { key: id, 'data-chain-link': id }, h('span', null, i ? h('span', { 'aria-hidden': 'true' }, '↑ ') : null, h('strong', null, name(id))),
+          h('span', { className: 'cr-chain-bar', 'aria-hidden': 'true', style: { borderColor: P.border, background: P.card } }, h('i', { style: { width: (show || !i ? Math.max(0.4, 100 * diveChainUnits(i) / DIVE_CHAIN_UNITS) : 0) + '%', visibility: show || !i ? 'visible' : 'hidden' } })),
+          h('span', null, show || !i ? fill(__alloT('stem.coralreef.ch_units', '{n} units'), { n: units(diveChainUnits(i)) }) : '?'));
+      })) : null,
+      h('p', { ref: noteRef, tabIndex: -1, 'data-chain-note': note ? note.kind : 'none', className: note && chain.length ? 'cr-chain-note' : undefined, style: note && chain.length ? { borderColor: note.kind === 'warn' ? P.ctlBorder : P.accent, background: P.card } : { margin: 0 } }, note && chain.length ? note.text : ''),
+      chain.length && !done ? h('p', { style: { margin: '0 0 4px', fontSize: 14, color: P.muted } }, open ? fill(__alloT('stem.coralreef.ch_open', 'Kinds on this reef that could come next: {n}. Stuck? Select the last animal and show its connections.'), { n: open }) : __alloT('stem.coralreef.ch_open_none', 'Nothing on this reef can come next. A chain can end early when hunters are missing.')) : null,
+      done ? h('div', { role: 'group', 'aria-labelledby': props.uid + '-guess' }, h('p', { id: props.uid + '-guess', style: { margin: '8px 0', fontWeight: 650 } }, fill(__alloT('stem.coralreef.ch_question', 'The food at the start holds {n} units of energy. About how many become part of the last animal?'), { n: DIVE_CHAIN_UNITS })),
+        h('div', { className: 'cr-chain-acts' }, [500, 100, 10, 1, 0.1].filter(function (v) { return v === 500 || v >= right / 10; }).slice(0, 4).map(function (v) {
+          return h('button', { key: v, type: 'button', 'data-chain-guess': v, 'aria-pressed': guess === v ? 'true' : 'false', style: btnStyle(P, guess === v), onClick: function () { pick(v); } }, show && v === right ? '✓ ' : '', String(v)); }))) : null,
+      show ? h('div', { 'data-chain-reveal': 'true' },
+        h('p', { style: { margin: '10px 0 6px', lineHeight: 1.6 } }, h('strong', null, guess === right ? __alloT('stem.coralreef.ch_guess_right', 'Right.') : __alloT('stem.coralreef.ch_guess_wrong', 'Not quite. Look at the bars.')), ' ',
+          __alloT('stem.coralreef.ch_explain', 'On average, only about one tenth of the energy moves up at each step. Animals use most of what they eat to swim, breathe and stay alive, and some of it leaves as waste.')),
+        h('p', { style: { margin: '0 0 6px', lineHeight: 1.6 } }, __alloT('stem.coralreef.ch_so', 'That is why food chains are short, and why big hunters need a lot of healthy reef below them. One tenth is an average: real steps vary a lot.')),
+        h('p', { style: { margin: 0, fontSize: 13.5 } }, h('a', { href: DIVE_WEB_SOURCES[2].url, target: '_blank', rel: 'noopener noreferrer', style: { color: P.accent } }, __alloT('stem.coralreef.ch_source', 'Pauly and Christensen 1995: energy moving between levels')))) : null,
+      chain.length ? h('div', { className: 'cr-chain-acts' },
+        !done ? h('button', { type: 'button', 'data-chain-add': 'true', disabled: !f, style: btnStyle(P, !!f), onClick: add }, f && log[f.speciesId] && TX[f.speciesId] ? fill(__alloT('stem.coralreef.ch_add_name', 'Add {name}'), { name: name(f.speciesId) }) : __alloT('stem.coralreef.ch_add', 'Add the selected animal')) : null,
+        !done && chain.length > 2 ? h('button', { type: 'button', 'data-chain-finish': 'true', style: btnStyle(P, false), onClick: function () { finish(chain); } }, __alloT('stem.coralreef.ch_finish', 'Finish the chain')) : null,
+        !done && chain.length > 1 ? h('button', { type: 'button', style: btnStyle(P, false), onClick: function () { setChain(chain.slice(0, -1)); setNote(null); } }, __alloT('stem.coralreef.ch_undo', 'Remove the last one')) : null,
+        h('button', { type: 'button', 'data-chain-reset': 'true', style: btnStyle(P, false), onClick: function () { setChain([]); setNote(null); setGuess(null); setDone(false); } }, done ? __alloT('stem.coralreef.ch_new', 'Build another chain') : __alloT('stem.coralreef.ch_reset', 'Start again'))) : null,
+      saved.length ? h('details', null, h('summary', null, fill(__alloT('stem.coralreef.ch_saved', 'Chains you have found: {n}'), { n: saved.length })),
+        h('ul', { style: { margin: '6px 0 0', paddingLeft: 18 }, 'data-chain-saved': 'true' }, saved.map(function (s) { return h('li', { key: s }, s.split('>').map(name).join(' → ')); }))) : null);
+  }
+
+  // ── Coral spawning night ──
+  // The engine (setSpawning, getSpawning) releases bundles from the healthy colonies of kinds
+  // that spawn together. This panel names the stage, then follows an egg to a baby coral.
+  var ICON_SPAWN = 'M4 21q0-6 3-8M12 21v-9M20 21q0-6-3-8M3 21h18M7 9.5a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8M12 6.3a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8M17 9.5a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8';
+  var SPAWN_SOURCES = [
+    { id: 'sp-babcock1986', text: 'Babcock, R. C., et al. (1986). Synchronous spawnings of 105 scleractinian coral species on the Great Barrier Reef. Marine Biology 90: 379-394.', url: 'https://doi.org/10.1007/BF00428562' },
+    { id: 'sp-aims', text: 'Australian Institute of Marine Science. Coral spawning on the Great Barrier Reef: bundles, timing after the full moon, and larvae.', url: 'https://www.aims.gov.au/information-centre/news-and-stories/first-coral-spawning-opportunity-reefs-rejuvenate' },
+    { id: 'sp-lin2021', text: 'Lin, C.-H., Takahashi, S., Mulla, A. J. and Nozawa, Y. (2021). Moonrise timing is key for synchronized spawning in coral Dipsastraea speciosa. PNAS 118.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8403928' },
+    { id: 'sp-competency2024', text: 'Settlement timing of larvae from 25 Great Barrier Reef coral species (2024). Communications Biology 7. Larvae were ready to settle after 4 days on average.', url: 'https://doi.org/10.1038/s42003-024-05824-3' },
+    { id: 'sp-vermeij2011', text: 'Vermeij, M. J. A., Dailer, M. L. and Smith, C. M. (2011). Crustose coralline algae can suppress macroalgal growth and recruitment on Hawaiian coral reefs. Marine Ecology Progress Series 422.', url: 'https://dare.uva.nl/id/28e5550c-be86-417b-91f9-04acd967c722' },
+    { id: 'sp-kuffner2006', text: 'Kuffner, I. B., et al. (2006). Inhibition of coral recruitment by macroalgae and cyanobacteria. Marine Ecology Progress Series 323: 107-117.', url: 'https://pubs.usgs.gov/publication/70028644' },
+    { id: 'sp-ward2000', text: 'Ward, S., Harrison, P. and Hoegh-Guldberg, O. (2000). Coral bleaching reduces reproduction of scleractinian corals and increases susceptibility to future stress. Proceedings of the 9th International Coral Reef Symposium.', url: 'https://researchportal.scu.edu.au/esploro/outputs/conferencePaper/Coral-bleaching-reduces-reproduction-of-scleractinian/991012822287102368' },
+    { id: 'sp-hughes2019', text: 'Hughes, T. P., et al. (2019). Global warming impairs stock-recruitment dynamics of corals. Nature 568: 387-390. New corals settling on the Great Barrier Reef fell by 89% in 2018.', url: 'https://doi.org/10.1038/s41586-019-1081-y' },
+    { id: 'sp-davies2023', text: 'Davies, T. W., et al. (2023). Global disruption of coral broadcast spawning associated with artificial light at night. Nature Communications 14.', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10185496/' },
+    { id: 'sp-aoki2024', text: 'Aoki, N., et al. (2024). Soundscape enrichment increases larval settlement rates for the brooding coral Porites astreoides. Royal Society Open Science 11.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10933538' }
+  ];
+  function spawnSteps(__alloT) {
+    return [
+      { id: 'set', when: __alloT('stem.coralreef.sp_when_1', 'After sunset'), title: __alloT('stem.coralreef.sp_step_1', 'The bundles are ready'), text: __alloT('stem.coralreef.sp_text_1', 'Pink bundles sit in the mouths of the polyps. Each bundle holds eggs and sperm packed together.') },
+      { id: 'go', when: __alloT('stem.coralreef.sp_when_2', 'In the dark'), title: __alloT('stem.coralreef.sp_step_2', 'They let go together'), text: __alloT('stem.coralreef.sp_text_2', 'Many colonies release their bundles on the same night, and the bundles float up. Eggs and sperm last only a few hours in the sea, so timing matters.') },
+      { id: 'meet', when: __alloT('stem.coralreef.sp_when_3', 'The same night'), title: __alloT('stem.coralreef.sp_step_3', 'Egg meets sperm'), text: __alloT('stem.coralreef.sp_text_3', 'At the surface the bundles break open. An egg usually needs sperm from a different colony of its own kind.') },
+      { id: 'drift', when: __alloT('stem.coralreef.sp_when_4', 'The next days'), title: __alloT('stem.coralreef.sp_step_4', 'A larva drifts'), text: __alloT('stem.coralreef.sp_text_4', 'The egg grows into a tiny swimming larva. Currents may carry it across its own reef or to a new one. Many larvae are eaten.') },
+      { id: 'land', when: __alloT('stem.coralreef.sp_when_5', 'After about 4 days'), title: __alloT('stem.coralreef.sp_step_5', 'Looking for a home'), text: __alloT('stem.coralreef.sp_text_5', 'In a study of 25 kinds of coral, larvae were ready to settle after 4 days on average. They swim down and test the bottom. Pink crusty algae are a good sign.') },
+      { id: 'grow', when: __alloT('stem.coralreef.sp_when_6', 'Months and years'), title: __alloT('stem.coralreef.sp_step_6', 'A new coral'), text: __alloT('stem.coralreef.sp_text_6', 'The larva attaches and turns into one polyp. It builds a skeleton and makes copies of itself. Most young corals die, and the others need years to grow large enough to spawn.') }
+    ];
+  }
+  function spawnPic(h, id, uid) {
+    var kids = [], g = uid + id, i;
+    function e(t, p) { p.key = kids.length; kids.push(h(t, p)); }
+    function bundle(x, y, r) { e('circle', { cx: x, cy: y, r: r, fill: 'url(#' + g + 'b)' }); e('circle', { cx: x - r * 0.3, cy: y - r * 0.35, r: r * 0.28, fill: '#fff', opacity: 0.55 }); }
+    function branch(x, y, s, c) { e('path', { d: 'M' + x + ' ' + y + 'v' + -34 * s + 'M' + x + ' ' + (y - 12 * s) + 'l' + -15 * s + ' ' + -18 * s + 'v' + -10 * s + 'M' + x + ' ' + (y - 16 * s) + 'l' + 16 * s + ' ' + -17 * s + 'v' + -12 * s, stroke: c || 'url(#' + g + 'c)', strokeWidth: 9 * s, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' }); }
+    function floor(c) { e('path', { d: 'M0 132q50-16 104-7t112-4 104 3v36H0z', fill: c || '#23464f' }); }
+    function larva(x, y, a, s) { e('g', { transform: 'translate(' + x + ' ' + y + ') rotate(' + a + ') scale(' + (s || 1) + ')', children: [h('path', { key: 1, d: 'M-15 0c0-7 8-9 17-7 8 2 12 4 12 7s-4 5-12 7c-9 2-17 0-17-7z', fill: 'url(#' + g + 'l)' }), h('path', { key: 2, d: 'M-10-7l-3-5M-3-8l-2-5M5-8l1-5M-10 7l-3 5M-3 8l-2 5M5 8l1 5M14-3l5-3M14 3l5 3', stroke: '#ffe3d8', strokeWidth: 1.1, opacity: 0.8 })] }); }
+    if (id === 'set' || id === 'go') {
+      floor(); branch(74, 134, 1.25); branch(168, 132, 1.6); branch(256, 136, 1.15);
+      [[74, 91], [55, 97], [94, 95], [168, 77], [144, 88], [194, 83], [256, 96], [239, 102], [274, 98]].forEach(function (p, k) { bundle(p[0], p[1], 4.4); if (id === 'go') { bundle(p[0] + (k % 3 - 1) * 9, p[1] - 26 - k % 4 * 8, 4); bundle(p[0] + (k % 2 ? 7 : -8), p[1] - 58 - k % 3 * 7, 3.4); } });
+    } else if (id === 'meet') {
+      e('path', { d: 'M0 34q40-10 80 0t80 0 80 0 80 0V0H0z', fill: '#0e2c46' }); e('path', { d: 'M0 34q40-10 80 0t80 0 80 0 80 0', stroke: '#bfe6ee', strokeWidth: 2.5, fill: 'none', opacity: 0.8 });
+      for (i = 0; i < 46; i++) e('circle', { cx: 8 + (i * 47) % 306, cy: 40 + (i * 29) % 15, r: 1.6 + i % 3 * 0.6, fill: '#ff9d92', opacity: 0.85 });
+      e('circle', { cx: 160, cy: 98, r: 27, fill: 'url(#' + g + 'b)' }); [[98, 78, 20], [104, 120, -24], [222, 76, 158], [218, 124, 200], [162, 144, -90]].forEach(function (s) { e('g', { transform: 'translate(' + s[0] + ' ' + s[1] + ') rotate(' + s[2] + ')', children: [h('ellipse', { key: 1, cx: 9, cy: 0, rx: 5.4, ry: 3.8, fill: '#e9f6f7' }), h('path', { key: 2, d: 'M4 0q-6-6-12 0t-13 0', stroke: '#e9f6f7', strokeWidth: 1.7, fill: 'none' })] }); });
+    } else if (id === 'drift') {
+      e('path', { d: 'M-4 52q60-22 120-2t120-6 92 2M-4 98q70 18 130-2t120 0 80-6M-4 132q80-16 150 0t180-8', stroke: '#6cc0cf', strokeWidth: 2, fill: 'none', opacity: 0.45, strokeDasharray: '14 9' }); larva(84, 66, -14, 1.5); larva(196, 92, 10, 1.9); larva(270, 48, -6, 1.1); larva(40, 118, 8, 1);
+    } else if (id === 'land') {
+      floor('#3a3e48'); e('path', { d: 'M92 128q28-13 62-5t58-4q-4 12-60 14t-60-5z', fill: '#d77f9c' }); e('path', { d: 'M108 125q18-5 34 0M160 127q18-5 38-3', stroke: '#f6b9c9', strokeWidth: 2.4, fill: 'none', strokeLinecap: 'round' });
+      e('path', { d: 'M150 34c20 18-24 34 2 66', stroke: '#ffe3d8', strokeWidth: 2, strokeDasharray: '3 6', fill: 'none' }); larva(150, 30, 60, 1.3); larva(153, 108, 90, 1.5); [30, 44, 58, 268, 284, 300].forEach(function (x, k) { e('path', { d: 'M' + x + ' 128q' + (k % 2 ? 9 : -9) + '-18 0-38', stroke: '#5f9a55', strokeWidth: 6, strokeLinecap: 'round', fill: 'none' }); });
+    } else {
+      floor('#3a3e48'); e('path', { d: 'M20 132q40-12 84-4t96-5 120 4v5q-60 7-150 6T20 132z', fill: '#c9738f', opacity: 0.8 });
+      e('path', { d: 'M46 124q-2-12 12-12t12 12z', fill: '#f0d9c4' }); for (i = 0; i < 7; i++) e('path', { d: 'M58 113l' + (i - 3) * 4.4 + ' ' + -(13 - Math.abs(i - 3) * 1.6), stroke: '#ffc9b5', strokeWidth: 2.6, strokeLinecap: 'round' });
+      e('path', { d: 'M88 112h20M102 106l7 6-7 6M190 104h20M204 98l7 6-7 6', stroke: '#e9f6f7', strokeWidth: 2.2, fill: 'none', strokeLinecap: 'round' }); [[134, 120], [148, 116], [162, 121], [141, 108], [156, 106]].forEach(function (p) { e('circle', { cx: p[0], cy: p[1], r: 8, fill: '#f0d9c4' }); e('circle', { cx: p[0], cy: p[1], r: 3.4, fill: '#d99b7f' }); }); branch(256, 128, 2.1);
+    }
+    return h('svg', { viewBox: '0 0 320 160', width: '100%', 'aria-hidden': 'true', focusable: 'false', style: { display: 'block', borderRadius: 12 } }, h('defs', null,
+      h('linearGradient', { id: g + 'w', x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, stopColor: '#17557a' }), h('stop', { offset: 1, stopColor: '#062235' })), h('radialGradient', { id: g + 'b', cx: '38%', cy: '32%' }, h('stop', { offset: 0, stopColor: '#ffd9cf' }), h('stop', { offset: 0.6, stopColor: '#ff8f86' }), h('stop', { offset: 1, stopColor: '#c9545a' })),
+      h('linearGradient', { id: g + 'c', x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, stopColor: '#e8b27a' }), h('stop', { offset: 1, stopColor: '#8a5b4a' })), h('linearGradient', { id: g + 'l' }, h('stop', { offset: 0, stopColor: '#ff9d92' }), h('stop', { offset: 1, stopColor: '#ffe0d2' }))),
+      h('rect', { width: 320, height: 160, fill: 'url(#' + g + 'w)' }), kids);
+  }
+  // Where should the larva settle? Each place has a result and a reason.
+  function spawnPlaces(__alloT) {
+    return [
+      { id: 'crust', good: true, name: __alloT('stem.coralreef.sp_place_crust', 'Hard rock with pink crusty algae'), why: __alloT('stem.coralreef.sp_why_crust', 'A good choice. Crusty coralline algae help corals settle, and they keep leafy seaweed from taking over.') },
+      { id: 'weed', name: __alloT('stem.coralreef.sp_place_weed', 'Rock covered with leafy seaweed'), why: __alloT('stem.coralreef.sp_why_weed', 'A hard place to live. In experiments, most of the seaweeds tested kept larvae away or stopped them from settling. This is one reason why grazing fish matter.') },
+      { id: 'sand', name: __alloT('stem.coralreef.sp_place_sand', 'Soft sand'), why: __alloT('stem.coralreef.sp_why_sand', 'Too soft. Sand moves with the waves, so a young coral has nothing firm to hold and can be buried.') },
+      { id: 'rubble', name: __alloT('stem.coralreef.sp_place_rubble', 'Loose pieces of broken coral'), why: __alloT('stem.coralreef.sp_why_rubble', 'Risky. The pieces are hard, but waves can turn them over and crush a young coral. Reef Stars help by holding rubble still.') }
+    ];
+  }
+  var SPAWN_CSS = '.cr-spawn-now{margin:12px 0 0;padding:12px 14px;border-radius:12px;border:1px solid;line-height:1.55}.cr-spawn-now strong{display:block;font-size:16px;margin-bottom:2px}.cr-spawn-step{display:grid;grid-template-columns:minmax(200px,340px) minmax(0,1fr);gap:16px;align-items:center;margin-top:10px}.cr-spawn-step p{margin:0;line-height:1.6}.cr-spawn-dots{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.cr-spawn-when{font-size:13px;font-weight:700;letter-spacing:.02em}' +
+    '@media (max-width:640px){.cr-spawn-step{grid-template-columns:minmax(0,1fr);gap:10px}}';
+  function spawnNow(__alloT, stage) {
+    return {
+      dark: [__alloT('stem.coralreef.sp_now_dark', 'Waiting for the dark'), __alloT('stem.coralreef.sp_now_dark_t', 'The corals wait until the last light is gone.')],
+      setting: [__alloT('stem.coralreef.sp_now_set', 'Look for pink dots'), __alloT('stem.coralreef.sp_now_set_t', 'Small pink bundles are showing on the branching and brain corals. Turn on your dive light and move in close.')],
+      release: [__alloT('stem.coralreef.sp_now_go', 'The corals are spawning!'), __alloT('stem.coralreef.sp_now_go_t', 'Bundles are floating up from many colonies at once. Follow them with your eyes to the surface.')],
+      slick: [__alloT('stem.coralreef.sp_now_slick', 'A pink slick is forming'), __alloT('stem.coralreef.sp_now_slick_t', 'Look up. The bundles gather at the surface and break open, so eggs and sperm can meet.')]
+    }[stage];
+  }
+  function DiveSpawnNight(props) {
+    var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, uid = 'cr-spawn-' + React.useId().replace(/:/g, '');
+    var c = props.ctl(), live = props.on && c && typeof c.getSpawning === 'function' ? c.getSpawning() : null, stage = live ? live.stage : 'off';
+    var ss = React.useState(0), step = ss[0], setStep = ss[1], ws = React.useState(null), why = ws[0], setWhy = ws[1], ps = React.useState(null), place = ps[0], setPlace = ps[1];
+    var steps = spawnSteps(__alloT), s = steps[step], places = spawnPlaces(__alloT), at = places.filter(function (p) { return p.id === place; })[0];
+    var NOW = spawnNow(__alloT, stage);
+    var WHY = [
+      { id: 'meet', good: true, name: __alloT('stem.coralreef.sp_why_meet', 'More eggs meet sperm, and there is too much for hungry fish to eat'), text: __alloT('stem.coralreef.sp_why_meet_t', 'Yes. Eggs and sperm quickly thin out in the sea, so releasing them together gives them a better chance. Scientists think it may also leave fish with more than they can eat.') },
+      { id: 'pull', name: __alloT('stem.coralreef.sp_why_pull', 'The full moon pulls the eggs out of the corals'), text: __alloT('stem.coralreef.sp_why_pull_t', 'No. The moon works as a clock, not as a magnet. In one coral, the dark time between sunset and moonrise was the signal to spawn.') },
+      { id: 'warm', name: __alloT('stem.coralreef.sp_why_warm', 'It is the only night when the water is warm'), text: __alloT('stem.coralreef.sp_why_warm_t', 'No. Warming water helps set the month, but the water is warm on many nights. The moon and the dark help to set the night.') }
+    ], picked = WHY.filter(function (w) { return w.id === why; })[0];
+    function go(n) { setStep(n); env.say(steps[n].title + '. ' + steps[n].text); }
+    function swim() { var k = props.ctl(); if (k && live && live.nearest) { k.swimTo(live.nearest.uid); if (props.onSee) props.onSee(); } }
+    function note(good, text) { return h('p', { role: 'status', className: 'cr-chain-note', style: { borderColor: good ? P.accent : P.ctlBorder, background: P.card } }, h('strong', null, good ? '✓ ' : '✗ '), text); }
+    return h('section', { className: 'cr-web-panel', 'data-dive-spawn-panel': stage, style: { borderColor: P.border, background: P.cardAlt }, 'aria-labelledby': uid },
+      h('style', null, DIVE_WEB_CSS + SPAWN_CSS),
+      h('div', { className: 'cr-web-row' }, h('strong', { id: uid }, __alloT('stem.coralreef.sp_title', 'Coral spawning night')),
+        h('button', { type: 'button', 'data-dive-spawn': 'true', 'aria-pressed': props.on ? 'true' : 'false', style: btnStyle(P, props.on, { display: 'inline-flex', alignItems: 'center', gap: 7 }), onClick: props.onToggle }, lineIcon(h, ICON_SPAWN, 17), props.on ? __alloT('stem.coralreef.sp_end', 'End the spawning night') : __alloT('stem.coralreef.sp_go', 'Dive on a spawning night')),
+        props.on ? null : h('p', null, __alloT('stem.coralreef.sp_intro', 'On a few nights each year, soon after a full moon, many corals release their eggs and sperm together. See it happen, then help a young coral find a home.'))),
+      NOW ? h('div', { className: 'cr-spawn-now', style: { borderColor: P.accent, background: P.card } }, h('div', { role: 'status' }, h('strong', null, NOW[0]), NOW[1]),
+        live.able ? h('p', { 'data-spawn-count': live.colonies, style: { margin: '8px 0 0' } }, fill(__alloT('stem.coralreef.sp_count', 'Healthy colonies spawning tonight: {n} of {m} that could.'), { n: live.colonies, m: live.able }), ' ',
+          live.colonies < live.able * 0.75 ? __alloT('stem.coralreef.sp_count_low', 'Bleached and dead corals are not taking part. After bleaching at Heron Island, corals that recovered had fewer eggs, and the eggs were smaller. After the heat of 2016 and 2017, new corals on the Great Barrier Reef fell by 89%.') : __alloT('stem.coralreef.sp_count_high', 'Most colonies here are in good health, so a very large number of bundles goes up.')) : null,
+        h('p', { style: { margin: '8px 0 0', fontSize: 13.5, color: P.muted } }, __alloT('stem.coralreef.sp_honest', 'This view is a model: time runs faster and the bundles are drawn larger than life. Not every coral spawns this way.')),
+        live.nearest ? h('div', { className: 'cr-chain-acts' }, h('button', { type: 'button', 'data-spawn-swim': live.nearest.uid, style: btnStyle(P, false), onClick: swim }, __alloT('stem.coralreef.sp_swim', 'Swim to a spawning coral')),
+          props.onLight ? h('button', { type: 'button', style: btnStyle(P, false), 'aria-pressed': props.lightOn ? 'true' : 'false', onClick: props.onLight }, __alloT('stem.coralreef.ex_light', 'Dive light')) : null) : null) : null,
+      h('details', { open: props.on ? true : undefined, 'data-spawn-story': step }, h('summary', null, __alloT('stem.coralreef.sp_story', 'From bundle to baby coral')),
+        h('div', { className: 'cr-spawn-step' }, spawnPic(h, s.id, uid),
+          h('div', null, h('p', { className: 'cr-spawn-when', style: { color: P.accent } }, fill(__alloT('stem.coralreef.sp_step_n', 'Step {n} of {m}'), { n: step + 1, m: steps.length }), ' · ', s.when), h('h4', { style: { color: P.text, margin: '4px 0 6px' } }, s.title), h('p', null, s.text))),
+        h('div', { className: 'cr-spawn-dots', role: 'group', 'aria-label': __alloT('stem.coralreef.sp_steps', 'Steps of the story') }, steps.map(function (x, i) { return h('button', { key: x.id, type: 'button', 'data-spawn-step': x.id, 'aria-pressed': step === i ? 'true' : 'false', 'aria-label': (i + 1) + ': ' + x.title, style: btnStyle(P, step === i, { minWidth: 44, padding: '8px 12px' }), onClick: function () { go(i); } }, String(i + 1)); }),
+          h('button', { type: 'button', 'data-spawn-next': 'true', disabled: step === steps.length - 1, style: btnStyle(P, false), onClick: function () { go(Math.min(steps.length - 1, step + 1)); } }, __alloT('stem.coralreef.sp_next', 'Next step'))),
+        h('h4', { id: uid + '-why', style: { color: P.text } }, __alloT('stem.coralreef.sp_ask', 'Why do so many corals spawn on the same nights?')),
+        h('div', { className: 'cr-chain-acts', role: 'group', 'aria-labelledby': uid + '-why' }, WHY.map(function (w) { return h('button', { key: w.id, type: 'button', 'data-spawn-why': w.id, 'aria-pressed': why === w.id ? 'true' : 'false', style: btnStyle(P, why === w.id, { textAlign: 'left' }), onClick: function () { setWhy(w.id); } }, w.name); })),
+        picked ? note(picked.good, picked.text) : null,
+        h('h4', { id: uid + '-place', style: { color: P.text } }, __alloT('stem.coralreef.sp_place_ask', 'Help a larva: where should it settle?')),
+        h('div', { className: 'cr-chain-acts', role: 'group', 'aria-labelledby': uid + '-place' }, places.map(function (p) { return h('button', { key: p.id, type: 'button', 'data-spawn-place': p.id, 'aria-pressed': place === p.id ? 'true' : 'false', style: btnStyle(P, place === p.id, { textAlign: 'left' }), onClick: function () { setPlace(p.id); } }, p.name); })),
+        at ? note(at.good, at.why) : null,
+        h('p', { style: { margin: '12px 0 0' } }, h('strong', null, __alloT('stem.coralreef.sp_help_title', 'What people can do: ')), __alloT('stem.coralreef.sp_help', 'Bright lights on the coast can make corals spawn one to three days closer to the full moon. Dimmer, shielded lights keep the nights dark. In a Caribbean study, playing the sounds of a healthy reef helped larvae of one coral to settle.')),
+        h('details', { style: { marginTop: 10 } }, h('summary', null, __alloT('stem.coralreef.sp_sources', 'Sources for the spawning night')), h('ul', { style: { margin: '6px 0 0', paddingLeft: 18 } }, SPAWN_SOURCES.map(function (x) { return marineEntryCitation(h, x); })))));
+  }
+
+  // ── Listen like a scientist: two mystery reefs through a hydrophone ──
+  // The same sound engine plays each site into an offline buffer, so the picture and the sound are
+  // one recording. The spectrogram shares one loudness scale: a quieter reef is a darker picture.
+  // It works with sound off too, because the pictures carry the same clues.
+  var LISTEN = { seconds: 6, rate: 24000, size: 1024, hop: 256, low: 80, high: 9500, floor: -70, top: -30 };
+  // Each seed gives a recording with about the number of calls its reef averages.
+  var LISTEN_ROUNDS = [{ a: 'healthy', b: 'damaged', seeds: [4200, 4201] }, { a: 'damaged', b: 'restoration', seeds: [4203, 4202] }, { a: 'heatwave', b: 'damaged', seeds: [4201, 4202] }];
+  var LISTEN_SOURCES = [
+    { id: 'ls-gordon2018', text: 'Gordon, T. A. C., et al. (2018). Habitat degradation negatively affects auditory settlement behavior of coral reef fishes. PNAS 115: 5193-5198. After severe damage, reefs on the Great Barrier Reef were about 15 dB quieter, and about 40% fewer young fish settled near their sound.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5960293' },
+    { id: 'ls-kaplan2016', text: 'Kaplan, M. B. and Mooney, T. A. (2016). Coral reef soundscapes may not be detectable far from the reef. Scientific Reports 6: 31862. Snapping shrimp in the high sounds, fish below 1,000 Hz.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4994009' },
+    { id: 'ls-lamont2022', text: 'Lamont, T. A. C., et al. (2022). The sound of recovery: coral reef restoration success is detectable in the soundscape. Journal of Applied Ecology 59: 742-756. Reefs restored with Reef Stars in Indonesia had a sound variety similar to healthy reefs after 1 to 3 years.', url: 'https://doi.org/10.1111/1365-2664.14089' },
+    { id: 'ls-aoki2024', text: SPAWN_SOURCES[9].text, url: SPAWN_SOURCES[9].url }
+  ];
+  function listenSupported() { return typeof window !== 'undefined' && typeof (window.OfflineAudioContext || window.webkitOfflineAudioContext) === 'function'; }
+  // One recording: the site's own mix, six seconds, always the same for a site and a round.
+  function listenRecord(site, seed) {
+    var K = window.OfflineAudioContext || window.webkitOfflineAudioContext, ac = new K(1, LISTEN.seconds * LISTEN.rate, LISTEN.rate), mix = reefSoundMix(site);
+    var engine = reefSoundEngine(ac, { mix: mix, seed: seed, volume: 100, wash: false });
+    engine.start(); engine.step(LISTEN.seconds + 0.5, true);
+    return Promise.resolve(ac.startRendering()).then(function (buffer) { var calls = engine.stats.calls; engine.dispose(); return { samples: buffer.getChannelData(0).slice(), mix: mix, calls: calls }; }, function (error) { engine.dispose(); throw error; });
+  }
+  // Loudness (dB) for each time step and pitch: a plain radix-2 FFT with a Hann window.
+  function listenSpectrum(samples) {
+    var N = LISTEN.size, H = LISTEN.hop, half = N / 2, cols = Math.max(1, Math.floor((samples.length - N) / H) + 1), out = new Float32Array(cols * half), re = new Float32Array(N), im = new Float32Array(N), win = new Float32Array(N), rev = new Uint16Array(N), cos = new Float32Array(half), sin = new Float32Array(half), bits = Math.round(Math.log(N) / Math.LN2), i, c;
+    for (i = 0; i < N; i++) { win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N); for (var r = 0, b = 0; b < bits; b++) r |= (i >> b & 1) << (bits - 1 - b); rev[i] = r; }
+    for (i = 0; i < half; i++) { cos[i] = Math.cos(2 * Math.PI * i / N); sin[i] = -Math.sin(2 * Math.PI * i / N); }
+    for (c = 0; c < cols; c++) {
+      for (i = 0; i < N; i++) { re[rev[i]] = samples[c * H + i] * win[i]; im[i] = 0; }
+      for (var len = 2; len <= N; len <<= 1) for (var s = 0, hl = len >> 1, st = N / len; s < N; s += len) for (i = 0; i < hl; i++) { var k = i * st, a = s + i, d = a + hl, tr = re[d] * cos[k] - im[d] * sin[k], ti = re[d] * sin[k] + im[d] * cos[k]; re[d] = re[a] - tr; im[d] = im[a] - ti; re[a] += tr; im[a] += ti; }
+      for (i = 0; i < half; i++) out[c * half + i] = 10 * Math.log((re[i] * re[i] + im[i] * im[i]) / (N * N / 16) + 1e-12) / Math.LN10;
+    }
+    return { cols: cols, bins: half, db: out };
+  }
+  function listenBin(y) { return LISTEN.low * Math.pow(LISTEN.high / LISTEN.low, y); }
+  // One hue, dark to light, on the dark screen of a recorder.
+  var LISTEN_RAMP = [[4, 32, 43], [9, 74, 88], [22, 128, 136], [74, 190, 180], [170, 236, 216], [246, 255, 250]];
+  function listenDraw(canvas, spec) {
+    var pen = canvas && canvas.getContext ? canvas.getContext('2d') : null; if (!pen || typeof pen.createImageData !== 'function') return false;
+    var W = canvas.width, H = canvas.height, img = pen.createImageData(W, H), hz = LISTEN.rate / LISTEN.size;
+    for (var y = 0; y < H; y++) {
+      var f0 = listenBin(1 - (y + 1) / H) / hz, f1 = listenBin(1 - y / H) / hz, i0 = Math.max(1, Math.floor(f0)), i1 = Math.min(spec.bins - 1, Math.max(i0, Math.floor(f1)));
+      for (var x = 0; x < W; x++) {
+        var c0 = Math.floor(x * spec.cols / W), c1 = Math.max(c0, Math.min(spec.cols - 1, Math.floor((x + 1) * spec.cols / W) - 1)), v = -200;
+        for (var c = c0; c <= c1; c++) for (var i = i0; i <= i1; i++) { var q = spec.db[c * spec.bins + i]; if (q > v) v = q; }
+        var t = clamp((v - LISTEN.floor) / (LISTEN.top - LISTEN.floor), 0, 1) * (LISTEN_RAMP.length - 1), k = Math.min(LISTEN_RAMP.length - 2, Math.floor(t)), u = t - k, p = (y * W + x) * 4;
+        for (var j = 0; j < 3; j++) img.data[p + j] = LISTEN_RAMP[k][j] + (LISTEN_RAMP[k + 1][j] - LISTEN_RAMP[k][j]) * u; img.data[p + 3] = 255;
+      }
+    }
+    pen.putImageData(img, 0, 0); return true;
+  }
+  var LISTEN_CSS = '.cr-ls-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin:12px 0}.cr-ls-fig{margin:0;min-width:0}.cr-ls-fig figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;font-weight:700}.cr-ls-view{position:relative;border-radius:10px;overflow:hidden;background:#04202b}[data-coralreef-root][data-coralreef-root] .cr-ls-view .cr-ls-c{display:block;width:100%;height:210px!important;border-radius:0!important}' +
+    '.cr-ls-tag{position:absolute;left:8px;padding:2px 8px;border-radius:7px;background:#04202bd9;color:#f2fbfa;font-size:12.5px;font-weight:600;pointer-events:none}.cr-ls-split{position:absolute;left:0;right:0;border-top:1px dashed #ffffff66;pointer-events:none}.cr-ls-head{position:absolute;top:0;bottom:0;width:2px;background:#ffd166;left:0;pointer-events:none}.cr-ls-hair{position:absolute;top:0;bottom:0;width:1px;background:#ffffffb3;pointer-events:none}.cr-ls-read{min-height:1.5em;margin:4px 0 0;font-size:13px}' +
+    '.cr-ls-axis{display:flex;justify-content:space-between;font-size:12.5px;margin-top:3px}.cr-ls-table{border-collapse:collapse;margin:10px 0;font-size:14px;width:100%;max-width:640px}.cr-ls-table th,.cr-ls-table td{text-align:left;padding:6px 8px;overflow-wrap:normal;word-break:normal;border-bottom:1px solid var(--reef-border)}.cr-ls-table td+td,.cr-ls-table th+th{font-variant-numeric:tabular-nums}@keyframes crLsPlay{from{left:0}to{left:100%}}';
+  function listenKhz(f) { return f >= 1000 ? (Math.round(f / 100) / 10) + ' kHz' : Math.round(f / 10) * 10 + ' Hz'; }
+  function ListenFigure(props) {
+    var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, canvas = React.useRef(null), hs = React.useState(null), at = hs[0], setAt = hs[1];
+    React.useEffect(function () { if (canvas.current && props.rec) { try { listenDraw(canvas.current, props.rec.spec); } catch (e) {} } }, [props.rec]);
+    var split = 100 * (1 - Math.log(1000 / LISTEN.low) / Math.log(LISTEN.high / LISTEN.low));
+    function move(e) { var r = e.currentTarget.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1); setAt({ x: x, f: listenBin(1 - y) }); }
+    return h('figure', { className: 'cr-ls-fig', 'data-listen-fig': props.id }, h('figcaption', null, h('span', null, props.title),
+      h('button', { type: 'button', 'data-listen-play': props.id, disabled: !props.canPlay, 'aria-pressed': props.playing ? 'true' : 'false', style: btnStyle(P, props.playing, { minHeight: 40, padding: '6px 14px', opacity: props.canPlay ? 1 : 0.6 }), onClick: props.onPlay }, props.playing ? __alloT('stem.coralreef.ls_stop', 'Stop') : __alloT('stem.coralreef.ls_play', 'Play'))),
+      h('div', { className: 'cr-ls-view', onPointerMove: move, onPointerLeave: function () { setAt(null); } },
+        h('canvas', { ref: canvas, className: 'cr-ls-c', width: 560, height: 210, role: 'img', 'aria-label': props.label }),
+        h('span', { className: 'cr-ls-split', style: { top: split + '%' } }),
+        h('span', { className: 'cr-ls-tag', style: { top: 8 } }, __alloT('stem.coralreef.ls_high', 'High sounds: shrimp snaps')), h('span', { className: 'cr-ls-tag', style: { bottom: 8 } }, __alloT('stem.coralreef.ls_low', 'Low sounds: fish calls')),
+        at ? h('span', { className: 'cr-ls-hair', style: { left: at.x * 100 + '%' } }) : null,
+        props.playing && !env.ctx.reduceMotion ? h('span', { className: 'cr-ls-head', style: { animation: 'crLsPlay ' + LISTEN.seconds + 's linear forwards' } }) : null),
+      h('div', { className: 'cr-ls-axis', style: { color: P.muted } }, h('span', null, env.fill(__alloT('stem.coralreef.ls_sec', '{n} s'), { n: 0 })), h('span', null, at ? env.fill(__alloT('stem.coralreef.ls_read', '{s} s, {f}'), { s: (at.x * LISTEN.seconds).toFixed(1), f: listenKhz(at.f) }) : __alloT('stem.coralreef.ls_axis', 'Time')), h('span', null, env.fill(__alloT('stem.coralreef.ls_sec', '{n} s'), { n: LISTEN.seconds }))));
+  }
+  function ReefListen(props) {
+    var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, uid = 'cr-ls-' + React.useId().replace(/:/g, ''), ST = exploreSiteText(__alloT);
+    var rs = React.useState(-1), round = rs[0], setRound = rs[1], ds = React.useState(null), recs = ds[0], setRecs = ds[1], es = React.useState(false), failed = es[0], setFailed = es[1], ps = React.useState(null), pick = ps[0], setPick = ps[1], ss = React.useState(0), score = ss[0], setScore = ss[1], pl = React.useState(null), playing = pl[0], setPlaying = pl[1];
+    var src = React.useRef(null), alive = React.useRef(true), muted = reefIsGlobalMuted(), can = listenSupported(), R = LISTEN_ROUNDS[round] || null, done = round >= LISTEN_ROUNDS.length;
+    function stop() { var s = src.current; src.current = null; if (s) { try { s.onended = null; s.stop(); } catch (e) {} try { s.disconnect(); } catch (e) {} } setPlaying(null); }
+    React.useEffect(function () { alive.current = true; function mute() { if (reefIsGlobalMuted()) stop(); } window.addEventListener('alloflow-mute-changed', mute); return function () { alive.current = false; window.removeEventListener('alloflow-mute-changed', mute); var s = src.current; src.current = null; if (s) { try { s.onended = null; s.stop(); s.disconnect(); } catch (e) {} } }; }, []);
+    function siteOf(id) { return EXPLORE_SITES.filter(function (s) { return s.id === id; })[0]; }
+    function begin(n) {
+      stop(); setRound(n); setRecs(null); setPick(null); setFailed(false); var r = LISTEN_ROUNDS[n]; if (!r) return;
+      var make = function (id, k) { return listenRecord(siteOf(id), r.seeds[k]).then(function (rec) { rec.spec = listenSpectrum(rec.samples); rec.site = id; return rec; }); };
+      // One after the other: rendering is short, and the first picture can show sooner on a slow device.
+      make(r.a, 0).then(function (a) { return make(r.b, 1).then(function (b) { if (alive.current) setRecs({ n: n, a: a, b: b }); }); }).catch(function () { if (alive.current) setFailed(true); });
+    }
+    function play(k) {
+      if (playing === k) { stop(); return; }
+      stop(); var ac = reefSoundContext(), rec = recs && recs[k]; if (!ac || !rec || reefIsGlobalMuted()) return;
+      try {
+        if (ac.state !== 'running' && ac.resume) { var w = ac.resume(); if (w && w.catch) w.catch(function () {}); }
+        var buf = ac.createBuffer(1, rec.samples.length, LISTEN.rate); buf.getChannelData(0).set(rec.samples);
+        var s = ac.createBufferSource(), g = ac.createGain(), v = typeof env.d.reefSoundVolume === 'number' ? clamp(env.d.reefSoundVolume, 0, 100) / 100 : REEF_SOUND_VOLUME / 100; g.gain.value = v; s.buffer = buf; s.connect(g); g.connect(ac.destination);
+        s.onended = function () { try { g.disconnect(); } catch (e) {} if (src.current === s) { src.current = null; if (alive.current) setPlaying(null); } }; src.current = s; s.start(); setPlaying(k);
+      } catch (e) { stop(); }
+    }
+    var better = recs ? reefSoundMix(siteOf(recs.a.site)).snapsPerS > reefSoundMix(siteOf(recs.b.site)).snapsPerS ? 'a' : 'b' : null;
+    function choose(k) { if (pick) return; setPick(k); if (k === better) setScore(score + 1); env.say(k === better ? __alloT('stem.coralreef.ls_yes', 'Yes, that reef is in better health.') : __alloT('stem.coralreef.ls_no', 'Not this time.')); }
+    var loud = { a: __alloT('stem.coralreef.ls_reef_a', 'Reef A'), b: __alloT('stem.coralreef.ls_reef_b', 'Reef B') };
+    function describe(k) { var m = recs[k].mix; return fill(__alloT('stem.coralreef.ls_alt', '{reef}: a picture of sound. High band: {s}. Low band: {f}.'), { reef: loud[k], s: m.snapsPerS > 250 ? __alloT('stem.coralreef.ls_alt_dense', 'bright and full the whole time') : m.snapsPerS > 130 ? __alloT('stem.coralreef.ls_alt_mid', 'fairly bright') : __alloT('stem.coralreef.ls_alt_thin', 'dark with a few thin lines'), f: fill(__alloT('stem.coralreef.ls_alt_calls', '{n} fish calls'), { n: recs[k].calls }) }); }
+    return h('details', { className: 'cr-web-panel', 'data-reef-listen': done ? 'done' : round < 0 ? 'idle' : recs ? 'ready' : 'making', style: { borderColor: P.border, background: P.cardAlt } },
+      h('summary', { style: { cursor: 'pointer', fontWeight: 750, minHeight: 28 } }, __alloT('stem.coralreef.ls_title', 'Listen like a scientist: two mystery reefs')), h('style', null, DIVE_WEB_CSS + LISTEN_CSS),
+      h('p', { style: { margin: '8px 0', lineHeight: 1.6 } }, __alloT('stem.coralreef.ls_intro', 'Scientists can check a reef with a hydrophone, a microphone that works under water. In the pictures, time goes from left to right, high sounds are at the top, and brighter means louder.')),
+      !can || failed ? h('p', null, __alloT('stem.coralreef.ls_none', 'This device cannot make the recordings.')) : null,
+      can && muted ? h('p', { style: { color: P.muted } }, __alloT('stem.coralreef.ls_muted', 'Sound is off. You can still solve this by reading the pictures.')) : null,
+      can && round < 0 ? h('button', { type: 'button', 'data-listen-start': 'true', style: btnStyle(P, true), onClick: function () { setScore(0); begin(0); } }, __alloT('stem.coralreef.ls_start', 'Lower the hydrophone')) : null,
+      R && !recs && !failed ? h('p', { role: 'status' }, __alloT('stem.coralreef.ls_making', 'Recording two reefs...')) : null,
+      R && recs ? h('div', null, h('h4', { style: { color: P.text } }, fill(__alloT('stem.coralreef.ls_round', 'Round {n} of {m}: which reef is in better health?'), { n: round + 1, m: LISTEN_ROUNDS.length })),
+        h('div', { className: 'cr-ls-pair' }, ['a', 'b'].map(function (k) { return h(ListenFigure, { key: round + k, id: k, env: env, title: loud[k] + (pick ? ': ' + ST[recs[k].site].name : ''), rec: recs[k], label: describe(k), canPlay: !muted && reefSoundSupported(), playing: playing === k, onPlay: function () { play(k); } }); })),
+        h('div', { className: 'cr-chain-acts', role: 'group', 'aria-label': __alloT('stem.coralreef.ls_choose', 'Choose the healthier reef') }, ['a', 'b'].map(function (k) { return h('button', { key: k, type: 'button', 'data-listen-pick': k, 'aria-pressed': pick === k ? 'true' : 'false', 'aria-disabled': pick ? 'true' : undefined, style: btnStyle(P, pick === k), onClick: function () { choose(k); } }, (pick && k === better ? '✓ ' : '') + loud[k]); })),
+        pick ? h('div', { 'data-listen-result': pick === better ? 'right' : 'wrong' },
+          h('p', { role: 'status', className: 'cr-chain-note', style: { borderColor: pick === better ? P.accent : P.ctlBorder, background: P.card } }, h('strong', null, pick === better ? __alloT('stem.coralreef.ls_yes', 'Yes, that reef is in better health.') : __alloT('stem.coralreef.ls_no', 'Not this time.')), ' ',
+            round === 0 ? __alloT('stem.coralreef.ls_why_1', 'The healthy reef has a bright, busy top band from thousands of snapping shrimp, and more kinds of fish calls below. The damaged reef is quieter.')
+              : round === 1 ? __alloT('stem.coralreef.ls_why_2', 'As coral grows back, shrimp and fish return and the sound fills in again. Restored reefs in Indonesia had about as many kinds of animal sounds as healthy ones.')
+                : __alloT('stem.coralreef.ls_why_3', 'Here is a surprise: this reef is bleached, but it still sounds busy, because its shrimp and fish are still there. If its corals die, it is likely to become quieter. Sound is one clue, so scientists also look.')),
+          h('table', { className: 'cr-ls-table' }, h('caption', { style: SR_ONLY }, __alloT('stem.coralreef.ls_table', 'What was in the two recordings')), h('thead', null, h('tr', null, h('th', { scope: 'col' }, __alloT('stem.coralreef.ls_col_reef', 'Reef')), h('th', { scope: 'col' }, __alloT('stem.coralreef.ls_col_snaps', 'Shrimp snaps each second')), h('th', { scope: 'col' }, __alloT('stem.coralreef.ls_col_calls', 'Fish calls in the recording')), h('th', { scope: 'col' }, __alloT('stem.coralreef.ls_col_kinds', 'Kinds of fish call')))),
+            h('tbody', null, ['a', 'b'].map(function (k) { return h('tr', { key: k }, h('th', { scope: 'row' }, loud[k]), h('td', null, recs[k].mix.snapsPerS), h('td', null, recs[k].calls), h('td', null, recs[k].mix.kinds)); }))),
+          h('button', { type: 'button', 'data-listen-next': 'true', style: btnStyle(P, true), onClick: function () { begin(round + 1); } }, round + 1 < LISTEN_ROUNDS.length ? __alloT('stem.coralreef.ls_next', 'Next two reefs') : __alloT('stem.coralreef.ls_finish', 'See what it means'))) : null) : null,
+      done ? h('div', { 'data-listen-score': score }, h('p', { style: { fontWeight: 650 } }, fill(__alloT('stem.coralreef.ls_score', 'You chose the healthier reef {n} times out of {m}.'), { n: score, m: LISTEN_ROUNDS.length })),
+        h('p', { style: { lineHeight: 1.6 } }, __alloT('stem.coralreef.ls_meaning', 'Sound matters to the reef itself. Young fish and some coral larvae use it to find a home. After severe damage, reefs on the Great Barrier Reef were about 15 decibels quieter, and about 40% fewer young fish settled near that sound. So a quiet reef can have trouble filling up with life again.')),
+        h('button', { type: 'button', style: btnStyle(P, false), onClick: function () { setScore(0); begin(0); } }, __alloT('stem.coralreef.ls_again', 'Listen again'))) : null,
+      h('p', { style: { margin: '10px 0 0', fontSize: 13.5, color: P.muted } }, __alloT('stem.coralreef.ls_model', 'These are simulated recordings. Your computer makes them from the coral and fish on each reef in this lab.')),
+      h('details', { style: { marginTop: 8 } }, h('summary', null, __alloT('stem.coralreef.ls_sources', 'Sources for reef sounds')), h('ul', { style: { margin: '6px 0 0', paddingLeft: 18 } }, LISTEN_SOURCES.map(function (x) { return marineEntryCitation(h, x); }))));
+  }
+
+  // ── Light and color at depth ──
+  // The engine (setWaterLight) moves only the daylight: down to a chosen depth, in clear ocean or
+  // cloudy coastal water. Bars and limits here use Kd per metre for seven wavelengths, Jerlov
+  // types IA and 3C, from Solonenko and Mobley 2015 (tables 4 and 7, original Jerlov values).
+  var DEPTH_LAB = { max: 40, limit: 0.07, nm: [650, 600, 575, 550, 500, 475, 450], clear: [0.364, 0.174, 0.0943, 0.0661, 0.0346, 0.0253, 0.0263], cloudy: [0.478, 0.342, 0.248, 0.211, 0.198, 0.223, 0.288], rgb: { clear: [0.27, 0.066, 0.026], cloudy: [0.41, 0.205, 0.255] } };
+  var DEPTH_LAB_SOURCES = [
+    { id: 'dl-solonenko2015', text: 'Solonenko, M. G. and Mobley, C. D. (2015). Inherent optical properties of Jerlov water types. Applied Optics 54: 5392-5401. How fast each color of light fades in clear and cloudy sea water.', url: 'https://doi.org/10.1364/AO.54.005392' },
+    { id: 'dl-cooper2007', text: 'Cooper, T. F., Uthicke, S., Humphrey, C. and Fabricius, K. E. (2007). Gradients in water column nutrients, sediment parameters, irradiance and coral reef development in the Whitsunday Region. Estuarine, Coastal and Shelf Science 74: 458-470. Reefs there needed about 6 to 8% of surface light.', url: 'https://researchonline.jcu.edu.au/2174/' },
+    { id: 'dl-jones2021', text: 'Jones, R., et al. (2021). Underwater light characteristics of turbid coral reefs of the inner central Great Barrier Reef. Frontiers in Marine Science 8.', url: 'https://www.frontiersin.org/articles/10.3389/fmars.2021.727206/full' },
+    { id: 'dl-snell', text: 'University of Arizona, Wyant College of Optical Sciences: Snell\'s window, a 97 degree cone of view from under water.', url: 'https://wp.optics.arizona.edu/oscoutreach/snells-window' },
+    { id: 'dl-tir', text: 'OpenStax, University Physics Volume 3: total internal reflection. Beyond the critical angle, a surface reflects all the light.', url: 'https://openstax.org/books/university-physics-volume-3/pages/1-4-total-internal-reflection' },
+    { id: 'dl-eof', text: 'University of Hawaii, Exploring Our Fluid Earth: Light in the ocean. Water takes more than half of the visible light within 10 m, and red fish look nearly black at 20 m.', url: 'https://manoa.hawaii.edu/exploringourfluidearth/physical/ocean-depths/light-ocean' }
+  ];
+  function depthLight(depthM, cloudy) { return DEPTH_LAB[cloudy ? 'cloudy' : 'clear'].map(function (k) { return Math.exp(-k * depthM); }); }
+  // Share of all the visible light that is left: the mean of the seven colors.
+  function depthTotal(depthM, cloudy) { var t = depthLight(depthM, cloudy); return t.reduce(function (a, b) { return a + b; }, 0) / t.length; }
+  // The depth where only the reef's minimum is left.
+  function depthLimit(cloudy) { var a = 0, b = 200; for (var i = 0; i < 40; i++) { var m = (a + b) / 2; if (depthTotal(m, cloudy) > DEPTH_LAB.limit) a = m; else b = m; } return a; }
+  // How a surface colour looks down there: the same balance and eye adaptation as the 3D view.
+  function depthColour(hex, depthM, cloudy, lamp) {
+    var t = DEPTH_LAB.rgb[cloudy ? 'cloudy' : 'clear'].map(function (k) { return Math.exp(-k * depthM); }), most = Math.max(t[0], t[1], t[2]), seen = Math.pow(most, 0.34), lit = [1, 0.86, 0.7];
+    return 'rgb(' + [0, 1, 2].map(function (i) { var c = parseInt(hex.substr(1 + i * 2, 2), 16) / 255; c = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); c = Math.min(1, c * (t[i] / most * seen + (lamp ? 0.85 * lit[i] : 0))); return Math.round(255 * (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055)); }).join(',') + ')';
+  }
+  function depthPct(__alloT, fill, v) { var p = v * 100; return p < 1 ? __alloT('stem.coralreef.dl_under1', 'under 1%') : fill(__alloT('stem.coralreef.dl_pct', '{n}%'), { n: Math.round(p) }); }
+  var DEPTH_LAB_CSS = '.cr-sw-why{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:14px;align-items:center;margin-top:10px}.cr-sw-why svg{width:100%;height:auto;display:block;border-radius:10px}@media (max-width:760px){.cr-sw-why{grid-template-columns:minmax(0,1fr)}}.cr-dl-ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center;margin:12px 0}.cr-dl-ctl input[type=range]{width:100%;min-height:32px;margin:0}.cr-dl-ctl label{font-weight:700}.cr-dl-set{display:flex;flex-wrap:wrap;gap:8px}' +
+    '.cr-dl-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}.cr-dl-grid>*{min-width:0}.cr-dl-chart{position:relative;margin:0;padding-left:44px}.cr-dl-names{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.25fr);gap:4px;font-size:12.5px;font-weight:650;text-align:center;align-items:end;margin-bottom:5px;line-height:1.2;overflow-wrap:normal;word-break:normal}.cr-dl-names span:last-child{margin-left:8px}.cr-dl-water{position:relative;height:270px;border-radius:10px;overflow:hidden;background:#041a26;cursor:ns-resize;touch-action:pan-y}' +
+    '.cr-dl-beams{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.25fr);gap:4px;padding:0 4px}.cr-dl-beams i{display:block;height:100%}.cr-dl-beams i:last-child{margin-left:8px}.cr-dl-tick{position:absolute;left:0;width:38px;text-align:right;font-size:12.5px;transform:translateY(-50%)}.cr-dl-line{position:absolute;left:0;right:0;border-top:2px solid #ffd166;pointer-events:none}.cr-dl-vals{position:absolute;left:0;right:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.25fr);gap:4px;padding:0 4px;pointer-events:none}.cr-dl-vals span{justify-self:center;background:#04141ee6;color:#fff;border-radius:6px;padding:1px 5px;font-size:12px;font-weight:700;white-space:nowrap}.cr-dl-vals span:last-child{margin-left:8px}.cr-dl-reef{position:absolute;right:4px;width:calc(17% - 6px);border-top:2px dashed #ff9d92;pointer-events:none}' +
+    '.cr-dl-fish{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-radius:10px;padding:8px;transition:background .3s}.cr-dl-fish svg{width:100%;height:auto;display:block}.cr-dl-row{margin:0 0 10px}.cr-dl-row p{margin:0 0 4px;font-size:14px;font-weight:650}' +
+    '@media (max-width:760px){.cr-dl-grid{grid-template-columns:minmax(0,1fr)}.cr-dl-ctl{grid-template-columns:minmax(0,1fr)}.cr-dl-chart{padding-left:34px}.cr-dl-tick{width:30px}.cr-dl-vals span{padding:1px 3px;font-size:11.5px}}@media (max-width:480px){.cr-dl-names span{writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center;line-height:1.1}.cr-dl-names span:last-child{margin:0 8px 0 0}}@media (prefers-reduced-motion:reduce){.cr-dl-fish{transition:none}}';
+  var DEPTH_BEAMS = [0, 1, 2, 3, 5, 6];
+  var DEPTH_HUES = ['#ff3b30', '#ff8a1f', '#ffd60a', '#35d04f', '#35d04f', '#2d8cff', '#7a5cff'];
+  function depthFish(h, body, fin, bar, paint) {
+    return h('svg', { viewBox: '0 0 64 40', 'aria-hidden': 'true', focusable: 'false' }, h('path', { d: 'M14 20L3 9q3 11 0 22z', fill: paint(fin) }), h('path', { d: 'M24 9q10-8 21-1l-4 5H26zM28 31q7 6 14 0l-2-4H29z', fill: paint(fin) }), h('path', { d: 'M12 20Q24 5 42 8q14 3 19 12-5 9-19 12Q24 35 12 20z', fill: paint(body) }), h('path', { d: 'M30 7.6q5 12 0 25l5 .6q5-13 0-26z', fill: paint(bar) }), h('circle', { cx: 51, cy: 17, r: 2.8, fill: paint('#ffffff') }), h('circle', { cx: 51.6, cy: 17, r: 1.5, fill: '#05080a' }));
+  }
+  var DEPTH_FISH = [['#e8321f', '#b81f14', '#ffd9cf'], ['#ffcc14', '#e79a00', '#ffffff'], ['#3fbf4a', '#1f8a3a', '#d8f5c8'], ['#2a6cf0', '#163fae', '#ffd21f']];
+  // Looking up: light bends at the surface, so the whole sky arrives inside a cone 97 degrees wide.
+  function SkyWindow(props) {
+    var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, gs = React.useState(null), guess = gs[0], setGuess = gs[1], uid = 'cr-sw-' + React.useId().replace(/:/g, '');
+    function line(d, c, w, dash) { return h('path', { d: d, fill: 'none', stroke: c, strokeWidth: w || 2, strokeDasharray: dash, strokeLinecap: 'round', strokeLinejoin: 'round' }); }
+    function word(x, y, t, a) { return h('text', { x: x, y: y, fill: '#fff', fontSize: 15.5, fontWeight: 650, textAnchor: a || 'middle' }, t); }
+    return h('div', { 'data-sky-window': guess || 'open' }, h('h4', { id: uid, style: { color: P.text } }, __alloT('stem.coralreef.sw_ask', 'Look up from under the water. What do you see?')),
+      h('div', { className: 'cr-chain-acts', role: 'group', 'aria-labelledby': uid }, [['all', __alloT('stem.coralreef.sw_all', 'Sky across the whole surface')], ['circle', __alloT('stem.coralreef.sw_circle', 'Sky in one bright circle')]].map(function (g) { return h('button', { key: g[0], type: 'button', 'data-sky-guess': g[0], 'aria-pressed': guess === g[0] ? 'true' : 'false', style: btnStyle(P, guess === g[0]), onClick: function () { setGuess(g[0]); } }, g[1]); }),
+        h('button', { type: 'button', 'data-sky-look': 'true', 'aria-pressed': props.up ? 'true' : 'false', style: btnStyle(P, false, { display: 'inline-flex', alignItems: 'center', gap: 7 }), onClick: props.onUp }, lineIcon(h, 'M12 20V5M6 11l6-6 6 6M4 2h16', 16), props.up ? __alloT('stem.coralreef.sw_level', 'Look level again') : __alloT('stem.coralreef.sw_look', 'Look up in the 3D view'))),
+      guess ? h('div', { className: 'cr-sw-why' },
+        h('svg', { viewBox: '0 0 440 200', role: 'img', 'aria-label': __alloT('stem.coralreef.sw_alt', 'A diver under water. Light from the whole sky bends at the surface and reaches the diver inside a cone 97 degrees wide. Beyond the cone, the surface reflects a fish.') },
+          h('rect', { width: 440, height: 200, fill: '#0b4a63' }), h('rect', { width: 440, height: 60, fill: '#2f86ad' }), h('path', { d: 'M180 165L61 60H299Z', fill: 'rgba(255,255,255,.2)' }), line('M0 60H440', '#d8f2f7', 2.5), line('M61 60H299', '#ffe27a', 5),
+          line('M2 53L61 60L180 165', '#ffe27a'), line('M438 53L299 60L180 165', '#ffe27a'), line('M263 10L229 60L180 165', '#ffe27a'), line('M97 10L131 60L180 165', '#ffe27a'), line('M395 106L330 60L180 165', '#8fe0c8', 2, '6 6'),
+          h('path', { d: 'M157 145A31 31 0 0 1 203 145', fill: 'none', stroke: '#fff', strokeWidth: 2 }), h('path', { d: 'M383 114q14-13 28 0l10-7v14l-10-7q-14 13-28 0z', fill: '#ffb45e' }), h('g', { fill: '#06222e' }, h('circle', { cx: 180, cy: 171, r: 8 }), h('path', { d: 'M188 172q34-4 62 7l-3 7q-30-7-60-5z' })),
+          word(180, 30, __alloT('stem.coralreef.sw_sky', 'the whole sky')), word(180, 128, __alloT('stem.coralreef.sw_angle', '97°')), word(374, 86, __alloT('stem.coralreef.sw_mirror', 'mirror'), 'start')),
+        h('p', { role: 'status', className: 'cr-chain-note', style: { borderColor: guess === 'circle' ? P.accent : P.ctlBorder, background: P.card, margin: 0 } }, h('strong', null, guess === 'circle' ? '✓ ' : '✗ '), __alloT('stem.coralreef.sw_why', 'One bright circle. Light bends when it enters water, so light from the whole sky reaches you inside a cone about 97 degrees wide. Beyond that circle, the surface works like a mirror and shows the water below. Waves make its edge wobble. Divers call it Snell\'s window.'))) : null);
+  }
+  function DepthLab(props) {
+    var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, uid = 'cr-dl-' + React.useId().replace(/:/g, ''), v = props.value, z = v.depthM, cloudy = v.cloudy, on = props.on;
+    var gs = React.useState(null), guess = gs[0], setGuess = gs[1], cs = React.useState(null), check = cs[0], setCheck = cs[1], ss = React.useState({}), solved = ss[0], setSolved = ss[1], box = React.useRef(null);
+    var light = depthLight(z, cloudy), total = depthTotal(z, cloudy), limit = depthLimit(cloudy), key = cloudy ? 'cloudy' : 'clear', H = 270, shown = !!solved[key];
+    var names = [__alloT('stem.coralreef.dl_red', 'Red'), __alloT('stem.coralreef.dl_orange', 'Orange'), __alloT('stem.coralreef.dl_yellow', 'Yellow'), __alloT('stem.coralreef.dl_green', 'Green'), __alloT('stem.coralreef.dl_blue', 'Blue'), __alloT('stem.coralreef.dl_violet', 'Violet'), __alloT('stem.coralreef.dl_all', 'All light')];
+    function set(n, c) { props.onChange({ depthM: clamp(Math.round(n), 0, DEPTH_LAB.max), cloudy: c }); setCheck(null); }
+    function pick(e) { var r = box.current && box.current.getBoundingClientRect(); if (r && r.height) set((e.clientY - r.top) / r.height * DEPTH_LAB.max, cloudy); }
+    function beam(i) { var s = []; for (var k = 0; k <= 10; k++) { var d = k / 10 * DEPTH_LAB.max, a = i < 0 ? depthTotal(d, cloudy) : depthLight(d, cloudy)[i]; s.push((i < 0 ? 'rgba(255,244,214,' : hexAlpha(DEPTH_HUES[i])) + a.toFixed(3) + ') ' + k * 10 + '%'); } return 'linear-gradient(' + s.join(',') + ')'; }
+    function hexAlpha(hex) { return 'rgba(' + [1, 3, 5].map(function (j) { return parseInt(hex.substr(j, 2), 16); }).join(',') + ','; }
+    var vals = DEPTH_BEAMS.map(function (i) { return light[i]; }).concat([total]), said = names.map(function (n, i) { return n + ' ' + depthPct(__alloT, fill, vals[i]); }).join(', ');
+    function water(d, lamp) { return depthColour(cloudy ? '#8c9a63' : '#3f9cbb', d, cloudy, false); }
+    function row(id, title, d, lamp) { return h('div', { className: 'cr-dl-row', 'data-depth-row': id }, h('p', null, title), h('div', { className: 'cr-dl-fish', style: { background: water(d) } }, DEPTH_FISH.map(function (f, i) { return h('div', { key: i }, depthFish(h, f[0], f[1], f[2], function (c) { return depthColour(c, d, cloudy, lamp); })); }))); }
+    var GUESS = [['red', __alloT('stem.coralreef.dl_red', 'Red')], ['green', __alloT('stem.coralreef.dl_green', 'Green')], ['blue', __alloT('stem.coralreef.dl_blue', 'Blue')]];
+    function note(good, text) { return h('p', { role: 'status', className: 'cr-chain-note', style: { borderColor: good ? P.accent : P.ctlBorder, background: P.card } }, h('strong', null, good ? '✓ ' : '✗ '), text); }
+    function test() { var off = z - limit; if (Math.abs(off) <= 1.6 || (limit > DEPTH_LAB.max && z === DEPTH_LAB.max)) { var n = Object.assign({}, solved); n[key] = true; setSolved(n); setCheck('good'); } else setCheck(off > 0 ? 'deep' : 'shallow'); }
+    return h('section', { className: 'cr-web-panel', 'data-depth-lab': on ? z : 'off', 'data-depth-water': key, style: { borderColor: P.border, background: P.cardAlt }, 'aria-labelledby': uid }, h('style', null, DIVE_WEB_CSS + DEPTH_LAB_CSS),
+      h('div', { className: 'cr-web-row' }, h('strong', { id: uid }, __alloT('stem.coralreef.dl_title', 'Light and color at depth')),
+        h('p', null, __alloT('stem.coralreef.dl_intro', 'Sea water takes away sunlight, one color after another. Move the light down and watch the reef in the 3D view. The reef stays in place; only the light changes.')),
+        h('button', { type: 'button', 'data-depth-see': 'true', style: btnStyle(P, true), onClick: function () { if (!on) set(z || 10, cloudy); props.onSee(); } }, __alloT('stem.coralreef.dl_see', 'See it in the 3D view')),
+        on ? h('button', { type: 'button', 'data-depth-end': 'true', style: btnStyle(P, false), onClick: props.onEnd }, __alloT('stem.coralreef.dl_end', 'Bring back the usual light')) : null),
+      h('h4', { id: uid + '-guess', style: { color: P.text } }, __alloT('stem.coralreef.dl_guess', 'Make a prediction: in clear water, which color fades first?')),
+      h('div', { className: 'cr-chain-acts', role: 'group', 'aria-labelledby': uid + '-guess' }, GUESS.map(function (g) { return h('button', { key: g[0], type: 'button', 'data-depth-guess': g[0], 'aria-pressed': guess === g[0] ? 'true' : 'false', style: btnStyle(P, guess === g[0]), onClick: function () { setGuess(g[0]); if (!on) set(10, false); } }, g[1]); })),
+      guess ? note(guess === 'red', guess === 'red' ? __alloT('stem.coralreef.dl_guess_yes', 'Yes, red fades first. At 10 m in clear water, only about 3% of the red light is left, but about 78% of the blue.') : __alloT('stem.coralreef.dl_guess_no', 'Look at the bars. At 10 m in clear water, only about 3% of the red light is left, but about 78% of the blue. That is why the deep sea looks blue.')) : null,
+      h('div', { className: 'cr-dl-ctl' }, h('div', null, h('label', { htmlFor: uid + '-z' }, fill(__alloT('stem.coralreef.dl_depth', 'Depth of the light: {n} m'), { n: z })),
+        h('input', { id: uid + '-z', type: 'range', min: 0, max: DEPTH_LAB.max, step: 1, value: z, 'data-depth-slider': 'true', 'aria-valuetext': fill(__alloT('stem.coralreef.dl_depth_value', '{n} meters'), { n: z }), 'aria-describedby': uid + '-said', onChange: function (e) { set(Number(e.target.value), cloudy); } })),
+        h('div', { className: 'cr-dl-set', role: 'group', 'aria-label': __alloT('stem.coralreef.dl_water', 'Kind of water') }, [[false, __alloT('stem.coralreef.dl_clear', 'Clear ocean water')], [true, __alloT('stem.coralreef.dl_cloudy', 'Cloudy coastal water')]].map(function (w) { return h('button', { key: String(w[0]), type: 'button', 'data-depth-cloudy': String(w[0]), 'aria-pressed': cloudy === w[0] ? 'true' : 'false', style: btnStyle(P, cloudy === w[0]), onClick: function () { set(z, w[0]); } }, w[1]); }))),
+      h('div', { className: 'cr-dl-grid' },
+        h('figure', { className: 'cr-dl-chart', 'aria-label': __alloT('stem.coralreef.dl_chart', 'How much of each color is left at each depth') },
+          h('div', { className: 'cr-dl-names', 'aria-hidden': 'true' }, names.map(function (n) { return h('span', { key: n }, n); })),
+          h('div', { style: { position: 'relative' } }, [0, 10, 20, 30, 40].map(function (d) { return h('span', { key: d, className: 'cr-dl-tick', 'aria-hidden': 'true', style: { left: -44, color: P.muted, top: clamp(d / DEPTH_LAB.max * H, 7, H - 7) } }, fill(__alloT('stem.coralreef.dl_m', '{n} m'), { n: d })); }),
+            h('div', { ref: box, className: 'cr-dl-water', 'aria-hidden': 'true', onPointerDown: function (e) { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} pick(e); }, onPointerMove: function (e) { if (e.buttons & 1) pick(e); } },
+              h('div', { className: 'cr-dl-beams' }, DEPTH_BEAMS.concat([-1]).map(function (i) { return h('i', { key: i, style: { background: beam(i) } }); })),
+              shown && limit <= DEPTH_LAB.max ? h('span', { className: 'cr-dl-reef', style: { top: limit / DEPTH_LAB.max * H } }) : null,
+              h('span', { className: 'cr-dl-line', style: { top: clamp(z / DEPTH_LAB.max * H, 1, H - 1) } }), h('div', { className: 'cr-dl-vals', style: { top: clamp(z / DEPTH_LAB.max * H - (z > 36 ? 25 : -5), 4, H - 26) } }, vals.map(function (x, i) { return h('span', { key: i }, x < 0.01 ? '<1%' : Math.round(x * 100) + '%'); })))),
+          h('p', { id: uid + '-said', style: SR_ONLY }, fill(__alloT('stem.coralreef.dl_said', 'Light left at {n} m: {list}.'), { n: z, list: said })),
+          h('p', { style: { margin: '6px 0 0', fontSize: 13.5, color: P.muted } }, __alloT('stem.coralreef.dl_hint', 'Drag the yellow line, or use the slider. The numbers show how much light is left compared with the surface.'))),
+        h('div', null, row('surface', __alloT('stem.coralreef.dl_row_top', 'Four fish at the surface'), 0, false), row('depth', fill(__alloT('stem.coralreef.dl_row_deep', 'The same fish at {n} m'), { n: z }), z, false), row('lamp', fill(__alloT('stem.coralreef.dl_row_lamp', 'At {n} m with a dive light'), { n: z }), z, true),
+          h('p', { style: { margin: 0, fontSize: 14, lineHeight: 1.55 } }, __alloT('stem.coralreef.dl_fish', 'A red fish has no red light to reflect down there, so it looks brown and then nearly black. A dive light brings its own red light.')),
+          props.onLight ? h('div', { className: 'cr-chain-acts' }, h('button', { type: 'button', 'data-depth-lamp': 'true', 'aria-pressed': props.lightOn ? 'true' : 'false', style: btnStyle(P, props.lightOn, { display: 'inline-flex', alignItems: 'center', gap: 7 }), onClick: props.onLight }, lineIcon(h, ICON_TORCH, 16), __alloT('stem.coralreef.ex_light', 'Dive light'))) : null)),
+      h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.dl_quest', 'Challenge: how deep can a reef grow?')),
+      h('p', { style: { margin: '0 0 8px', lineHeight: 1.6 } }, __alloT('stem.coralreef.dl_quest_text', 'Algae inside the corals need sunlight to make food. In one part of the Great Barrier Reef, reefs grew only where at least 6 to 8% of the surface light was left. Choose cloudy water. Then find the deepest place with enough light for a reef: about 7% in the All light column.')),
+      h('button', { type: 'button', 'data-depth-check': 'true', style: btnStyle(P, true), onClick: test }, fill(__alloT('stem.coralreef.dl_check', 'A reef can grow down to {n} m here'), { n: z })),
+      check === 'good' ? note(true, cloudy ? fill(__alloT('stem.coralreef.dl_good_cloudy', 'Right. In this cloudy water, the light for a reef runs out at about {n} m. Now try clear water. Mud and fertilizer that wash off the land can make coastal water cloudy, so reefs near the coast live in a much thinner layer.'), { n: Math.round(limit) })
+          : fill(__alloT('stem.coralreef.dl_good_clear', 'Right. In water as clear as this, even {m} m has enough light. With these numbers, a reef would run out of light at about {n} m.'), { m: DEPTH_LAB.max, n: Math.round(limit / 5) * 5 }))
+        : check === 'deep' ? note(false, fill(__alloT('stem.coralreef.dl_too_deep', 'Too dark for a reef. Light left here: {p}. Move up a little.'), { p: depthPct(__alloT, fill, total) }))
+        : check === 'shallow' ? note(false, fill(__alloT('stem.coralreef.dl_too_shallow', 'A reef could grow deeper than this. Light left here: {p}. Move down.'), { p: depthPct(__alloT, fill, total) })) : null,
+      props.onUp ? h(SkyWindow, { env: env, up: props.up, onUp: props.onUp }) : null,
+      h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.ln_title', 'Why do bright lines dance on the sand?')),
+      props.cloud ? h('p', { 'data-light-cloud': 'true', className: 'cr-chain-note', style: { borderColor: P.accent, background: P.card } }, __alloT('stem.coralreef.ln_now', 'A cloud is crossing the sun right now. Look at the sand: the bright lines are fading.')) : null,
+      h('p', { style: { margin: '0 0 8px', lineHeight: 1.6 } }, __alloT('stem.coralreef.ln_text', 'Waves bend the sunlight that enters the water. Each wave works like a lens and gathers light into bright lines. The waves move, so the lines move too. When a cloud covers the sun, light comes from the whole sky and not from one point. Then the lines and the light beams fade. Clouds pass over this reef now and then by day. Watch for one.')),
+      h('p', { style: { margin: '12px 0 0', lineHeight: 1.6 } }, h('strong', null, __alloT('stem.coralreef.dl_help_title', 'What people can do: ')), __alloT('stem.coralreef.dl_help', 'Plants along rivers and healthy soil on farms hold mud back before it reaches the sea. Clearer water gives corals more light.')),
+      h('details', null, h('summary', null, __alloT('stem.coralreef.dl_how', 'How this model works, and sources')), h('p', null, __alloT('stem.coralreef.dl_how_text', 'The bars use measured values for one type of clear ocean water and one type of cloudy coastal water. Each meter takes away the same share of the light that is left. All light is the average of seven colors. The pictures are brighter than the real scene, because your eyes adjust to dim light.')),
+        h('ul', { style: { margin: '6px 0 0', paddingLeft: 18 } }, DEPTH_LAB_SOURCES.map(function (x) { return marineEntryCitation(h, x); }))));
+  }
+
+  // ── Follow one animal: focal sampling with a time budget ──
+  // The engine (followPicks, setFollow, getFollow) swims an unseen camera beside one animal and
+  // keeps the exact record of what it does. The student writes a note every eight seconds, the
+  // way behaviour scientists sample, then compares the notes with the whole record.
+  var FOLLOW = { every: 8, notes: 8 };
+  var FOLLOW_ACTS = ['swim', 'feed', 'cleaned', 'cleaning', 'hunt', 'chase', 'hide', 'rest', 'breathe'];
+  var ICON_FOLLOW = 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM4 4l2 2M20 4l-2 2M4 20l2-2M20 20l-2-2';
+  var FOLLOW_SOURCES = [
+    { id: 'fo-altmann1974', text: 'Altmann, J. (1974). Observational study of behavior: sampling methods. Behaviour 49: 227-267. The paper that set out focal sampling and sampling at fixed times.', url: 'https://doi.org/10.1163/156853974X00534' }
+  ];
+  function followActs(__alloT) {
+    return {
+      swim: [__alloT('stem.coralreef.fo_swim', 'Swimming'), __alloT('stem.coralreef.fo_swim_t', 'It moves from place to place, or hangs in the water.'), __alloT('stem.coralreef.fo_swim_w', 'Swimming links all its other jobs. It is how the animal reaches food, cleaners and shelter.')],
+      feed: [__alloT('stem.coralreef.fo_feed', 'Feeding'), __alloT('stem.coralreef.fo_feed_t', 'Its head is down and its mouth touches the rock.'), __alloT('stem.coralreef.fo_feed_w', 'Grazing keeps seaweed short. That leaves room for young corals.')],
+      cleaned: [__alloT('stem.coralreef.fo_cleaned', 'Being cleaned'), __alloT('stem.coralreef.fo_cleaned_t', 'It holds still, or circles one spot, while a small cleaner works on it.'), __alloT('stem.coralreef.fo_cleaned_w', 'Cleaners eat tiny parasites from its skin. Both animals gain.')],
+      cleaning: [__alloT('stem.coralreef.fo_cleaning', 'Cleaning a visitor'), __alloT('stem.coralreef.fo_cleaning_t', 'It darts around a bigger animal and picks at its skin.'), __alloT('stem.coralreef.fo_cleaning_w', 'The parasites are its meal, and the visitor gets rid of them. Both animals gain.')],
+      hunt: [__alloT('stem.coralreef.fo_hunt', 'Hunting'), __alloT('stem.coralreef.fo_hunt_t', 'It rushes at small fish, or signals to a hunting partner.'), __alloT('stem.coralreef.fo_hunt_w', 'Hunters eat smaller fish, and small fish need coral to hide in.')],
+      chase: [__alloT('stem.coralreef.fo_chase', 'Guarding its garden'), __alloT('stem.coralreef.fo_chase_t', 'It swims at other fish that come near its patch of algae.'), __alloT('stem.coralreef.fo_chase_w', 'It feeds on this patch of algae, so it chases other grazers away.')],
+      hide: [__alloT('stem.coralreef.fo_hide', 'Hiding'), __alloT('stem.coralreef.fo_hide_t', 'It drops down close among branches or tentacles.'), __alloT('stem.coralreef.fo_hide_w', 'Living coral and anemones are shelter. Without them, small fish have fewer safe places.')],
+      rest: [__alloT('stem.coralreef.fo_rest', 'Resting'), __alloT('stem.coralreef.fo_rest_t', 'It stays still beside the reef for a long time.'), __alloT('stem.coralreef.fo_rest_w', 'A sheltered place keeps it safer while it rests.')],
+      breathe: [__alloT('stem.coralreef.fo_breathe', 'Going up for air'), __alloT('stem.coralreef.fo_breathe_t', 'It swims up to the surface, breathes, and glides back down.'), __alloT('stem.coralreef.fo_breathe_w', 'Turtles breathe air, as we do. They hold their breath between trips to the surface.')]
+    };
+  }
+  // Food, cleaning and safety each keep one colour in every chart; swimming is the neutral ground.
+  function followHue(P, act) { var dark = P.text !== '#173c42', k = { feed: 0, hunt: 0, cleaned: 1, cleaning: 1, hide: 2, rest: 2, breathe: 2, chase: 2 }[act]; return k === undefined ? P.border : (dark ? ['#338ced', '#e76624', '#00a888'] : ['#257de0', '#f47230', '#00b894'])[k]; }
+  function followName(env, TX, log, id) { return log[id] && TX[id] ? guideShortName(TX[id].name) : env.t('stem.coralreef.ex_unknown_short', 'Not identified yet'); }
+  // What the record says at a moment. A change of behaviour within a second and a half counts either way.
+  function followAt(track, t) { var a = track.length ? track[0][1] : null; track.forEach(function (s) { if (s[0] <= t) a = s[1]; }); return a; }
+  function followRight(track, t, answer) { return [0, -1.5, 1.5].some(function (d) { return followAt(track, Math.max(0, t + d)) === answer; }); }
+  function followShares(track, seconds) { var out = {}; track.forEach(function (s, i) { var end = i + 1 < track.length ? track[i + 1][0] : seconds; if (end > s[0]) out[s[1]] = (out[s[1]] || 0) + (Math.min(end, seconds) - s[0]) / seconds; }); return out; }
+  function followChoices(acts) { var out = ['swim']; (acts || []).concat(['feed', 'cleaned', 'hide']).forEach(function (a) { if (out.indexOf(a) < 0 && out.length < 4) out.push(a); }); return FOLLOW_ACTS.filter(function (a) { return out.indexOf(a) >= 0; }); }
+  var FOLLOW_CSS = '[data-coralreef-root] .cro-dock{position:relative;height:0;z-index:3}[data-coralreef-root] .cr-dive-stage[data-dive-full]>.cro-dock{display:block!important}[data-coralreef-root] .cro-follow{position:absolute;left:10px;right:66px;bottom:10px;max-width:640px;margin:0 auto;box-sizing:border-box;padding:10px 12px;border-radius:14px;background:#06222ef0;color:#f2fbfa;border:1.5px solid #ffffff40;font-size:15px;z-index:3}[data-coralreef-root] .cro-follow p{margin:0}.cr-fo-top{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.cr-fo-top strong{flex:1 1 auto;min-width:0}.cr-fo-dots{display:flex;gap:5px}.cr-fo-dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid #ffffff99;box-sizing:border-box}.cr-fo-dots i[data-state=done]{background:#d7f3ea;border-color:#d7f3ea}.cr-fo-dots i[data-state=now]{background:#ffd166;border-color:#ffd166}.cr-fo-dots i[data-state=missed]{opacity:.45}' +
+    '[data-coralreef-root] .cro-follow .cr-fo-ask{margin:6px 0;font-weight:700;min-height:1.4em}[data-coralreef-root] .cro-follow .cr-fo-ask[data-now=true]{color:#ffd166}.cr-fo-acts{display:flex;flex-wrap:wrap;gap:6px}[data-coralreef-root] .cro-follow button{min-height:42px;padding:6px 13px;border-radius:10px;border:1.5px solid #ffffff73;background:transparent;color:#f2fbfa;font:inherit;font-weight:700;cursor:pointer;transition:none!important}[data-coralreef-root] .cro-follow .cr-fo-acts button[data-open=true]{background:#d7f3ea;border-color:#d7f3ea;color:#07313d}[data-coralreef-root] .cro-follow .cr-fo-acts button[aria-pressed=true]{background:#ffd166;border-color:#ffd166;color:#07313d;opacity:1}[data-coralreef-root] .cro-follow .cr-fo-acts button[aria-disabled=true]{opacity:.55;cursor:default}[data-coralreef-root] .cro-follow :focus-visible,[data-coralreef-root] .cro-follow [tabindex="-1"]:focus{outline:3px solid #ffd166!important;outline-offset:2px}' +
+    '[data-coralreef-root] .cr-dive-stage:has(.cro-follow) .crm-anchor,[data-coralreef-root] .cr-dive-stage:has(.cro-follow) .cro-sel,[data-coralreef-root] .cr-dive-stage:has(.cro-follow) .crf-hud,[data-coralreef-root] .cr-dive-stage:has(.cro-follow) .cro-stick,[data-coralreef-root] .cr-dive-stage:has(.cro-follow) .cro-rise{display:none!important}@media (max-width:640px){[data-coralreef-root] .cro-follow{left:6px;right:54px;bottom:6px;padding:8px 10px;font-size:14px}[data-coralreef-root] .cro-follow button{padding:4px 10px}[data-coralreef-root] .cr-dive-stage:not([data-dive-full]) .cro-dock{height:auto}[data-coralreef-root] .cr-dive-stage:not([data-dive-full]) .cro-follow{position:static;max-width:none;margin:8px 0 0}}' +
+    '.cr-fo-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;list-style:none;padding:0;margin:10px 0}.cr-fo-picks button{width:100%;text-align:left}.cr-fo-picks small{display:block;font-weight:500;font-size:13px;margin-top:2px}.cr-fo-guide{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:8px 0;font-size:14px;line-height:1.5}.cr-fo-guide dt{font-weight:700}.cr-fo-guide dd{margin:0}' +
+    '.cr-fo-key{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;padding:0;margin:0 0 8px;font-size:13.5px}.cr-fo-key li{display:flex;align-items:center;gap:7px}.cr-fo-key i{width:14px;height:14px;border-radius:4px;box-sizing:border-box}.cr-fo-cmp{list-style:none;padding:0;margin:0;display:grid;gap:12px}.cr-fo-cmp li{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:2px 14px;align-items:center}.cr-fo-cmp .cr-fo-strip{display:flex;height:28px}.cr-fo-cmp small{grid-column:2;font-size:13px}@media (max-width:520px){.cr-fo-cmp li{grid-template-columns:minmax(0,1fr)}.cr-fo-cmp small{grid-column:1}}.cr-fo-line{position:relative;padding-top:26px;margin:12px 0 4px}.cr-fo-strip{display:flex;gap:2px;height:34px}.cr-fo-strip span{display:grid;place-items:center;min-width:2px;overflow:hidden;white-space:nowrap;font-size:12.5px;font-weight:650;border-radius:4px}.cr-fo-wide{font-style:normal}@media (max-width:640px){.cr-fo-wide{display:none}}.cr-fo-mark{position:absolute;top:0;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;border:1.5px solid;display:grid;place-items:center;font-size:12px;font-weight:800;box-sizing:border-box}.cr-fo-mark:after{content:"";position:absolute;top:100%;left:50%;height:6px;border-left:1.5px solid currentColor}.cr-fo-axis{display:flex;justify-content:space-between;font-size:12.5px}' +
+    '.cr-fo-bud{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:3px 12px;align-items:center;font-size:14px;margin:8px 0}.cr-fo-bud b{grid-row:span 2}.cr-fo-bud i{display:block;height:12px;border-radius:0 4px 4px 0;box-sizing:border-box}.cr-fo-bud span{font-size:13px}.cr-fo-gap{grid-column:1/-1;height:4px}@media (max-width:480px){.cr-fo-guide{grid-template-columns:minmax(0,1fr);gap:0}.cr-fo-guide dd{margin-bottom:8px}.cr-fo-bud{grid-template-columns:minmax(0,1fr) max-content}.cr-fo-bud b{grid-column:1/-1;grid-row:auto}}';
+  // On the 3D view: the clock, the eight notes and the behaviour buttons.
+  function DiveFollowBar(props) {
+    var env = props.env, React = env.React, h = env.h, __alloT = env.t, fill = env.fill, f = props.follow, A = followActs(__alloT), choices = followChoices(f.acts);
+    var ts = React.useState(0), tick = ts[0], setTick = ts[1], ns = React.useState({}), notes = ns[0], setNotes = ns[1], said = React.useRef(0), last = React.useRef(null), end = React.useRef(props.onEnd); end.current = props.onEnd;
+    React.useEffect(function () { var id = setInterval(function () { setTick(function (n) { return n + 1; }); }, 200); return function () { clearInterval(id); }; }, []);
+    var c = props.ctl(), live = c && typeof c.getFollow === 'function' ? c.getFollow() : null; if (live && live.uid === f.uid) last.current = live;
+    var lost = !live || live.uid !== f.uid, t = last.current ? last.current.seconds : 0, now = Math.min(FOLLOW.notes, Math.floor(t / FOLLOW.every)), open = now >= 1 && notes[now] === undefined && t < now * FOLLOW.every + FOLLOW.every - 0.4, done = t >= FOLLOW.notes * FOLLOW.every + 0.6 && (!open || t > FOLLOW.notes * FOLLOW.every + 6);
+    React.useEffect(function () { if (lost && tick > 2) end.current(null); }, [lost, tick > 2]);
+    React.useEffect(function () { if (now > said.current && now >= 1) { said.current = now; env.say(fill(__alloT('stem.coralreef.fo_say', 'Note {n} of {m}. What is it doing now?'), { n: now, m: FOLLOW.notes })); } }, [now]);
+    function finish() { var L = last.current, secs = Math.min(t, FOLLOW.notes * FOLLOW.every + 0.6), marks = []; for (var i = 1; i <= now; i++) marks.push({ t: i * FOLLOW.every, answer: notes[i] || null }); end.current(marks.some(function (m) { return m.answer; }) ? { uid: f.uid, speciesId: f.speciesId, seconds: Math.round(secs * 10) / 10, track: L.track.filter(function (s) { return s[0] < secs; }), marks: marks } : null); }
+    function put(a) { if (!open) return; var n = Object.assign({}, notes); n[now] = a; setNotes(n); }
+    var left = Math.max(1, Math.ceil((now + 1) * FOLLOW.every - t)), dots = [];
+    for (var i = 1; i <= FOLLOW.notes; i++) dots.push(h('i', { key: i, 'data-state': notes[i] ? 'done' : i === now && open ? 'now' : i <= now ? 'missed' : 'next' }));
+    return h('div', { className: 'cro-follow', 'data-dive-follow': f.speciesId, 'data-follow-note': now, 'data-follow-open': open ? 'true' : 'false', role: 'group', 'aria-label': __alloT('stem.coralreef.fo_title', 'Follow one animal') }, h('style', null, FOLLOW_CSS),
+      h('div', { className: 'cr-fo-top' }, h('strong', null, fill(__alloT('stem.coralreef.fo_following', 'Following: {name}'), { name: followName(env, props.TX, props.log, f.speciesId) })), h('span', { className: 'cr-fo-dots', role: 'img', 'aria-label': fill(__alloT('stem.coralreef.fo_dots', 'Notes written: {n} of {m}'), { n: Object.keys(notes).length, m: FOLLOW.notes }) }, dots),
+        h('button', { type: 'button', 'data-follow-stop': 'true', onClick: finish }, done ? __alloT('stem.coralreef.fo_see', 'See your field notes') : __alloT('stem.coralreef.ls_stop', 'Stop'))),
+      h('p', { className: 'cr-fo-ask', 'data-now': open ? 'true' : 'false' }, done ? __alloT('stem.coralreef.fo_done', 'All notes taken. Now compare them with the full record.')
+        : props.paused ? __alloT('stem.coralreef.fo_paused', 'The reef is paused.') : open ? fill(__alloT('stem.coralreef.fo_now', 'Note {n}: what is it doing now?'), { n: now }) : notes[now] ? fill(__alloT('stem.coralreef.fo_kept', 'Written down. Next note in {s} s.'), { s: left }) : fill(__alloT('stem.coralreef.fo_watch', 'Watch closely. Next note in {s} s.'), { s: left })),
+      done ? null : h('div', { className: 'cr-fo-acts' }, choices.map(function (a) { return h('button', { key: a, type: 'button', 'data-follow-act': a, 'data-open': open ? 'true' : 'false', 'aria-disabled': open ? undefined : 'true', 'aria-pressed': notes[now] === a ? 'true' : 'false', title: A[a][1], onClick: function () { put(a); } }, A[a][0]); })));
+  }
+  function FollowNotes(props) {
+    var env = props.env, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, r = props.notes, A = followActs(__alloT), name = followName(env, props.TX, props.log, r.speciesId), full = followShares(r.track, r.seconds), taken = r.marks.filter(function (m) { return m.answer; }), right = taken.filter(function (m) { return followRight(r.track, m.t, m.answer); }).length, mine = {};
+    taken.forEach(function (m) { mine[m.answer] = (mine[m.answer] || 0) + 1 / taken.length; });
+    var acts = FOLLOW_ACTS.filter(function (a) { return full[a] || mine[a]; }), main = acts.filter(function (a) { return a !== 'swim' && full[a]; }).sort(function (a, b) { return full[b] - full[a]; })[0] || 'swim', worst = acts.slice().sort(function (a, b) { return Math.abs((mine[b] || 0) - (full[b] || 0)) - Math.abs((mine[a] || 0) - (full[a] || 0)); })[0];
+    function pct(x) { return fill(__alloT('stem.coralreef.dl_pct', '{n}%'), { n: Math.round((x || 0) * 100) }); }
+    var segs = r.track.map(function (s, i) { var e = i + 1 < r.track.length ? r.track[i + 1][0] : r.seconds; return { a: s[1], from: s[0], to: e, w: (e - s[0]) / r.seconds }; }).filter(function (s) { return s.w > 0; });
+    function span(s) { return fill(__alloT('stem.coralreef.fo_span', '{act}, {a} to {b} s'), { act: A[s.a][0], a: Math.round(s.from), b: Math.round(s.to) }); }
+    return h('div', { 'data-follow-notes': right + '/' + taken.length }, h('h4', { id: 'cr-follow-notes', tabIndex: -1, style: { color: P.text } }, fill(__alloT('stem.coralreef.fo_notes', 'Your field notes: {name}'), { name: name })),
+      h('p', { style: { margin: 0, lineHeight: 1.6 } }, fill(__alloT('stem.coralreef.fo_agree', '{n} of your {m} notes match the full record.'), { n: right, m: taken.length }), ' ', __alloT('stem.coralreef.fo_strip', 'The strip shows everything it did. The circles are your notes.')),
+      h('div', { className: 'cr-fo-line', role: 'img', 'aria-label': fill(__alloT('stem.coralreef.fo_record', 'The full record: {list}.'), { list: segs.map(span).join('; ') }) },
+        r.marks.map(function (m) { var ok = m.answer && followRight(r.track, m.t, m.answer); return h('span', { key: m.t, className: 'cr-fo-mark', title: fill(__alloT('stem.coralreef.fo_mark', '{s} s: you wrote {act}'), { s: m.t, act: m.answer ? A[m.answer][0] : __alloT('stem.coralreef.fo_nothing', 'nothing') }), style: { left: Math.min(99, m.t / r.seconds * 100) + '%', color: P.text, borderColor: P.text, background: P.card } }, m.answer ? ok ? '✓' : '✗' : '–'); }),
+        h('div', { className: 'cr-fo-strip' }, segs.map(function (s, i) { return h('span', { key: i, title: span(s), style: { flex: s.w + ' 1 0', background: followHue(P, s.a), color: s.a === 'swim' ? P.text : '#06141b' } }, s.w > 0.34 ? A[s.a][0] : s.w > 0.13 ? h('em', { className: 'cr-fo-wide' }, A[s.a][0]) : ''); }))),
+      h('div', { className: 'cr-fo-axis', style: { color: P.muted } }, h('span', null, fill(__alloT('stem.coralreef.ls_sec', '{n} s'), { n: 0 })), h('span', null, fill(__alloT('stem.coralreef.ls_sec', '{n} s'), { n: Math.round(r.seconds) }))),
+      h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.fo_budget', 'Its time budget')),
+      h('div', { className: 'cr-fo-bud' }, acts.map(function (a) { return [h('b', { key: a }, A[a][0]),
+        h('i', { key: a + 'f', style: { width: (full[a] || 0) * 100 + '%', background: followHue(P, a), border: a === 'swim' && full[a] ? '1.5px solid ' + P.muted : 'none' } }), h('span', { key: a + 'ft' }, fill(__alloT('stem.coralreef.fo_full', 'full record {p}'), { p: pct(full[a]) })),
+        h('i', { key: a + 'm', style: { width: (mine[a] || 0) * 100 + '%', background: 'transparent', border: mine[a] ? '1.5px dashed ' + P.text : 'none' } }), h('span', { key: a + 'mt' }, fill(__alloT('stem.coralreef.fo_mine', 'your notes {p}'), { p: pct(mine[a]) })), h('div', { key: a + 'g', className: 'cr-fo-gap' })]; })),
+      h('p', { style: { lineHeight: 1.6 } }, Math.abs((mine[worst] || 0) - (full[worst] || 0)) < 0.08 ? fill(__alloT('stem.coralreef.fo_close', 'Your {n} notes gave almost the same answer as watching every second. That is why scientists can use this method.'), { n: taken.length })
+        : fill(__alloT('stem.coralreef.fo_far', 'For {act}, your notes say {a} and the full record says {b}. A few notes give a rough answer. Scientists watch many animals, many times, to get closer.'), { act: A[worst][0].toLowerCase(), a: pct(mine[worst]), b: pct(full[worst]) })),
+      h('p', { style: { margin: '-4px 0 10px', fontSize: 13.5, color: P.muted } }, __alloT('stem.coralreef.fo_model', 'This reef is a model. Its animals change what they do more often than most real ones, so one minute shows you a lot.')),
+      h('p', { className: 'cr-chain-note', style: { borderColor: P.accent, background: P.card } }, h('strong', null, A[main][0] + ': '), A[main][2]));
+  }
+  // Followed animals are saved as { id, site, s: seconds, n: notes, ok: notes that match, b: share of time per act }.
+  var FOLLOW_KEEP = 12, FOLLOW_USES = [['food', ['feed', 'hunt'], 'feed'], ['clean', ['cleaned', 'cleaning'], 'cleaned'], ['safe', ['hide', 'rest', 'breathe', 'chase'], 'hide'], ['swim', ['swim'], 'swim']];
+  function followSaved(raw) {
+    return (Array.isArray(raw) ? raw : []).map(function (r) {
+      var b = {}, sum = 0; if (!r || typeof r !== 'object' || !r.b || typeof r.b !== 'object' || !SPECIES_META.some(function (m) { return m.id === r.id; })) return null;
+      FOLLOW_ACTS.forEach(function (a) { var v = +r.b[a]; if (v > 0 && v <= 1) { b[a] = v; sum += v; } });
+      return sum > 0.5 && sum < 1.1 ? { id: r.id, site: EXPLORE_SITES.some(function (s) { return s.id === r.site; }) ? r.site : 'model', s: clamp(Math.round(+r.s) || 0, 0, 120), n: clamp(Math.round(+r.n) || 0, 0, FOLLOW.notes), ok: clamp(Math.round(+r.ok) || 0, 0, FOLLOW.notes), b: b } : null;
+    }).filter(Boolean).slice(-FOLLOW_KEEP);
+  }
+  function followEntry(r, site) {
+    var b = followShares(r.track, r.seconds), taken = r.marks.filter(function (m) { return m.answer; }); Object.keys(b).forEach(function (a) { b[a] = Math.round(b[a] * 100) / 100; });
+    return { id: r.speciesId, site: site, s: Math.round(r.seconds), n: taken.length, ok: taken.filter(function (m) { return followRight(r.track, m.t, m.answer); }).length, b: b };
+  }
+  // The latest record of each kind of animal, newest first.
+  function followKinds(list) { var seen = {}; return list.slice().reverse().filter(function (r) { if (seen[r.id]) return false; seen[r.id] = 1; return true; }); }
+  function followUse(r, u) { return u[1].reduce(function (n, a) { return n + (r.b[a] || 0); }, 0); }
+  function followUseNames(__alloT) { return { food: __alloT('stem.coralreef.fo_u_food', 'Food'), clean: __alloT('stem.coralreef.fo_u_clean', 'Cleaning'), safe: __alloT('stem.coralreef.fo_u_safe', 'Safety, rest and air'), swim: __alloT('stem.coralreef.fo_swim', 'Swimming') }; }
+  function followLine(__alloT, r) { var A = followActs(__alloT); return FOLLOW_ACTS.filter(function (a) { return r.b[a]; }).sort(function (a, b) { return r.b[b] - r.b[a]; }).map(function (a) { return A[a][0] + ' ' + __alloT('stem.coralreef.dl_pct', '{n}%').replace('{n}', Math.round(r.b[a] * 100)); }).join(', '); }
+  function FollowCompare(props) {
+    var env = props.env, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, rows = followKinds(props.saved).slice(0, 6), U = followUseNames(__alloT); if (rows.length < 2) return null;
+    return h('div', { 'data-follow-compare': rows.length }, h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.fo_compare', 'Compare the animals you followed')),
+      h('ul', { className: 'cr-fo-key', 'aria-hidden': 'true' }, FOLLOW_USES.map(function (u) { return h('li', { key: u[0] }, h('i', { style: { background: followHue(P, u[2]), border: u[0] === 'swim' ? '1.5px solid ' + P.muted : 'none' } }), U[u[0]]); })),
+      h('ul', { className: 'cr-fo-cmp' }, rows.map(function (r) { return h('li', { key: r.id, 'data-follow-row': r.id }, h('b', null, followName(env, props.TX, props.log, r.id)),
+        h('span', { className: 'cr-fo-strip', 'aria-hidden': 'true' }, FOLLOW_USES.map(function (u) { var v = followUse(r, u); return v > 0.004 ? h('span', { key: u[0], title: U[u[0]] + ' ' + Math.round(v * 100) + '%', style: { flex: v + ' 1 0', background: followHue(P, u[2]), color: u[0] === 'swim' ? P.text : '#06141b' } }, v > 0.13 ? fill(__alloT('stem.coralreef.dl_pct', '{n}%'), { n: Math.round(v * 100) }) : '') : null; })),
+        h('small', { style: { color: P.muted } }, followLine(__alloT, r))); })),
+      h('p', { style: { lineHeight: 1.6 } }, h('strong', null, __alloT('stem.coralreef.fo_think', 'Think about it: '), ' '), __alloT('stem.coralreef.fo_think_t', 'What did each animal use the reef for? What would each one lose if the coral died? One minute is a short look, so follow the same kind again and see if it changes.')));
+  }
+  function DiveFollow(props) {
+    var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, uid = 'cr-fo-' + React.useId().replace(/:/g, ''), A = followActs(__alloT), ps = React.useState([]), picks = ps[0], setPicks = ps[1];
+    function look() { var c = props.ctl(); try { setPicks(c && typeof c.followPicks === 'function' ? c.followPicks() : []); } catch (e) { setPicks([]); } }
+    React.useEffect(function () { if (!props.visible || props.follow) return undefined; look(); var id = setInterval(look, 15000); return function () { clearInterval(id); }; }, [props.visible, !!props.follow, props.hour]);
+    return h('section', { className: 'cr-web-panel', 'data-dive-follow-panel': props.follow ? 'on' : props.notes ? 'notes' : 'idle', style: { borderColor: P.border, background: P.cardAlt }, 'aria-labelledby': uid }, h('style', null, DIVE_WEB_CSS + FOLLOW_CSS),
+      h('div', { className: 'cr-web-row' }, h('strong', { id: uid }, __alloT('stem.coralreef.fo_title', 'Follow one animal')), h('p', null, __alloT('stem.coralreef.fo_intro', 'Scientists learn what animals need by following one at a time. Swim beside an animal for about a minute. Every 8 seconds, write down what it is doing. Then see how close your notes are to the full record.'))),
+      props.follow ? h('p', { role: 'status' }, __alloT('stem.coralreef.fo_going', 'The camera is with your animal now. Write your notes on the 3D view.')) : null,
+      props.notes && !props.follow ? h(FollowNotes, { env: env, notes: props.notes, TX: props.TX, log: props.log }) : null,
+      props.follow ? null : h(FollowCompare, { env: env, saved: props.saved, TX: props.TX, log: props.log }),
+      props.follow ? null : h('div', null, h('h4', { id: uid + '-pick', style: { color: P.text } }, props.notes ? __alloT('stem.coralreef.fo_pick_again', 'Follow another animal') : __alloT('stem.coralreef.fo_pick', 'Choose an animal to follow')),
+        picks.length ? h('ul', { className: 'cr-fo-picks', 'aria-labelledby': uid + '-pick' }, picks.map(function (p) { return h('li', { key: p.speciesId }, h('button', { type: 'button', 'data-follow-pick': p.speciesId, style: btnStyle(P, false), onClick: function () { props.onStart(p); } }, followName(env, props.TX, props.log, p.speciesId), h('small', { style: { color: P.muted } }, p.group === 'reptile' ? __alloT('stem.coralreef.fo_reptile', 'Reptile') : p.group === 'fish' ? __alloT('stem.coralreef.fo_fish', 'Fish') : __alloT('stem.coralreef.fo_invert', 'Invertebrate'), ', ', fill(__alloT('stem.coralreef.ex_away_chip', '{m} m away'), { m: Math.round(p.distanceM) })))); }))
+          : h('p', null, props.hour === 'night' ? __alloT('stem.coralreef.fo_none_night', 'Most animals do only one thing for a long time at night. Come back by day for a busier animal.') : __alloT('stem.coralreef.fo_none', 'No animal here is busy enough right now. Wait a little, or try another reef.'))),
+      h('details', { open: !props.notes ? true : undefined }, h('summary', null, __alloT('stem.coralreef.fo_guide', 'What to look for')), h('p', { style: { margin: '6px 0' } }, __alloT('stem.coralreef.fo_guide_t', 'Scientists agree on clear descriptions before they start, so that everyone writes down the same thing. This list is called an ethogram.')),
+        h('dl', { className: 'cr-fo-guide' }, FOLLOW_ACTS.map(function (a) { return [h('dt', { key: a }, A[a][0]), h('dd', { key: a + 'd' }, A[a][1])]; })), h('ul', { style: { margin: '6px 0 0', paddingLeft: 18 } }, FOLLOW_SOURCES.map(function (x) { return marineEntryCitation(h, x); }))));
+  }
+
+  // On the 3D view itself: the light's depth, or the stage of the spawning night, while one is on.
+  var SCENE_BAR_CSS = '[data-coralreef-root] .cro-scene{position:absolute;left:10px;top:50px;max-width:calc(100% - 78px);box-sizing:border-box;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:6px 8px 6px 14px;border-radius:14px;background:#06222ee6;color:#f2fbfa;border:1.5px solid #ffffff40;font-weight:700;font-size:14px;z-index:2}[data-coralreef-root] .cro-scene input[type=range]{width:min(220px,38vw);min-height:32px;margin:0;accent-color:#ffd166}[data-coralreef-root] .cro-scene output{min-width:9.5em}' +
+    '[data-coralreef-root] .cro-scene button{min-height:36px;padding:4px 12px;border-radius:10px;border:1.5px solid #ffffff73;background:transparent;color:#f2fbfa;font:inherit;cursor:pointer}[data-coralreef-root] .cro-scene button[aria-pressed=true]{background:#d7f3ea;color:#07313d;border-color:#d7f3ea}[data-coralreef-root] .cro-scene button:focus-visible,[data-coralreef-root] .cro-scene input:focus-visible{outline:3px solid #ffd166;outline-offset:2px}@container reef-dive-view (max-height:416px){[data-coralreef-root] .cro-scene{font-size:13px;gap:2px 8px}}' +
+    // A phone view has no room for the pills or a moment card behind it.
+    '@media (max-width:640px){[data-coralreef-root] .cro-scene{left:8px;top:8px;max-width:calc(100% - 66px);padding:6px 8px}[data-coralreef-root] .cro-scene input[type=range]{width:auto;flex:1 1 90px;min-width:0}[data-coralreef-root] .cr-dive-stage:has(.cro-scene) .crf-hud,[data-coralreef-root] .cr-dive-stage:has([data-dive-scene=light]) .crm-anchor{display:none!important}}';
+  function DiveSceneBar(props) {
+    var env = props.env, h = env.h, __alloT = env.t, v = props.lab, stage = null;
+    if (!v) { var c = props.ctl(), live = c && typeof c.getSpawning === 'function' ? c.getSpawning() : null; stage = live && spawnNow(__alloT, live.stage); if (!stage) return null; }
+    return h('div', { className: 'cro-scene', 'data-dive-scene': v ? 'light' : 'spawn', role: 'group', 'aria-label': v ? __alloT('stem.coralreef.dl_title', 'Light and color at depth') : __alloT('stem.coralreef.sp_title', 'Coral spawning night') }, h('style', null, SCENE_BAR_CSS),
+      v ? h('output', { 'aria-hidden': 'true' }, env.fill(__alloT('stem.coralreef.dl_depth', 'Depth of the light: {n} m'), { n: v.depthM })) : h('span', null, stage[0]),
+      v ? h('input', { type: 'range', min: 0, max: DEPTH_LAB.max, step: 1, value: v.depthM, 'data-scene-depth': 'true', 'aria-label': __alloT('stem.coralreef.dl_depth_short', 'Depth of the light'), 'aria-valuetext': env.fill(__alloT('stem.coralreef.dl_depth_value', '{n} meters'), { n: v.depthM }), onChange: function (e) { props.onLab({ depthM: Number(e.target.value), cloudy: v.cloudy }); } }) : null,
+      v ? h('button', { type: 'button', 'data-scene-cloudy': 'true', 'aria-pressed': v.cloudy ? 'true' : 'false', onClick: function () { props.onLab({ depthM: v.depthM, cloudy: !v.cloudy }); } }, __alloT('stem.coralreef.dl_cloudy_short', 'Cloudy water')) : null,
+      h('button', { type: 'button', 'data-scene-end': 'true', onClick: props.onEnd }, __alloT('stem.coralreef.act_end', 'End')));
+  }
+
+  // ── What do you want to find out? One dive activity at a time ──
+  var ACT_CSS = '.cr-tr-open{display:flex;gap:12px;align-items:center;width:100%;box-sizing:border-box;text-align:left;padding:12px 14px;margin:0 0 8px;border:2px solid;border-radius:12px;font:inherit;cursor:pointer;line-height:1.35}.cr-tr-open:focus-visible{outline:3px solid var(--reef-accent);outline-offset:2px}.cr-tr-open strong{display:block;font-size:16px}.cr-tr-open small{display:block;font-size:13.5px;margin-top:2px}.cr-act{flex:1 1 100%;min-width:0;margin-top:6px}.cr-act h3{margin:0 0 8px;font-size:17px}.cr-act-set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(178px,calc(33% - 8px))),1fr));gap:8px}.cr-act-set button{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:11px 12px;border:1.5px solid;border-radius:12px;font:inherit;cursor:pointer;min-width:0;line-height:1.35}.cr-act-set button:hover{border-color:var(--reef-accent)}.cr-act-set button:focus-visible{outline:3px solid var(--reef-accent);outline-offset:2px}.cr-act-set strong{display:block;font-size:15px}.cr-act-set small{display:block;font-size:13px;margin-top:2px}.cr-act-set em{font-style:normal;font-size:12px;font-weight:700}' +
+    '.cr-act-pane{flex:1 1 100%;min-width:0;display:flex;flex-wrap:wrap;gap:10px}.cr-act-pane[hidden]{display:none!important}@media (max-width:480px){.cr-act-set{grid-template-columns:repeat(2,minmax(0,1fr))}.cr-act-set small{display:none}.cr-act-set button{padding:10px;align-items:center}}';
+  var ICON_DEPTH = 'M12 2v3M5 5l1.5 1.5M19 5l-1.5 1.5M8 9a4 4 0 0 1 8 0M3 9h18M6 13h12M8 17h8M10 21h4';
+  function diveActivityList(__alloT) {
+    return [
+      ['web', ICON_WEB, __alloT('stem.coralreef.act_web', 'Who needs whom?'), __alloT('stem.coralreef.act_web_t', 'Food, shelter and cleaning')],
+      ['atom', ICON_ATOM, __alloT('stem.coralreef.at_title', 'Ride along with one atom'), __alloT('stem.coralreef.act_atom_t', 'See how a reef recycles')],
+      ['race', ICON_RACE, __alloT('stem.coralreef.ra_title', 'The race for space'), __alloT('stem.coralreef.act_race_t', 'Corals fight, storms decide')],
+      ['sand', ICON_SAND, __alloT('stem.coralreef.sm_title', 'Where does the sand come from?'), __alloT('stem.coralreef.act_sand_t', 'Count bites, name the grains')],
+      ['follow', ICON_FOLLOW, __alloT('stem.coralreef.fo_title', 'Follow one animal'), __alloT('stem.coralreef.act_follow_t', 'Take notes like a scientist')],
+      ['whatif', ICON_WHATIF, __alloT('stem.coralreef.wi_title', 'What if they vanished?'), __alloT('stem.coralreef.act_whatif_t', 'Take one group away and see')],
+      ['close', ICON_CLOSE, __alloT('stem.coralreef.hc_title', 'How close can you get?'), __alloT('stem.coralreef.act_close_t', 'Swim up to garden eels, slow and fast')],
+      ['hour', ICON_HOUR.dusk, __alloT('stem.coralreef.act_hour', 'Day, dusk and night'), __alloT('stem.coralreef.act_hour_t', 'See who comes out')],
+      ['spawn', ICON_SPAWN, __alloT('stem.coralreef.act_spawn', 'Coral spawning'), __alloT('stem.coralreef.act_spawn_t', 'How new corals begin')],
+      ['light', ICON_DEPTH, __alloT('stem.coralreef.act_light', 'Light and color'), __alloT('stem.coralreef.act_light_t', 'What deep or cloudy water does')],
+      ['hide', ICON_HIDE, __alloT('stem.coralreef.hd_title', 'Paint a fish that hides'), __alloT('stem.coralreef.act_hide_t', 'Dark back, pale belly: why?')],
+      ['sound', REEF_SOUND_ICON_ON, __alloT('stem.coralreef.act_sound', 'Reef sounds'), __alloT('stem.coralreef.act_sound_t', 'Tell reefs apart by ear')]
+    ];
+  }
+  function DiveActivities(props) {
+    var env = props.env, h = env.h, P = env.P, __alloT = env.t, uid = 'cr-act-' + env.React.useId().replace(/:/g, ''), ALL = diveActivityList(__alloT).filter(function (a) { return props.can[a[0]]; });
+    return h('section', { className: 'cr-act', 'data-dive-activities': props.act, 'aria-labelledby': uid }, h('style', null, ACT_CSS), h('h3', { id: uid, style: { color: P.text } }, __alloT('stem.coralreef.act_find', 'What do you want to find out?')),
+      props.can.tour ? tourButton(env, { 'data-dive-act': 'tour', 'aria-expanded': props.act === 'tour' ? 'true' : 'false', 'aria-controls': 'cr-act-pane-tour' }, function () { props.onPick('tour'); }, props.live.tour) : null,
+      h('div', { className: 'cr-act-set' }, ALL.map(function (a) { var here = props.act === a[0], live = props.live[a[0]];
+        return h('button', { key: a[0], type: 'button', 'data-dive-act': a[0], 'aria-expanded': here ? 'true' : 'false', 'aria-controls': 'cr-act-pane-' + a[0], style: { background: here ? P.card : P.cardAlt, color: P.text, borderColor: here ? P.accent : P.border, boxShadow: here ? 'inset 0 -3px 0 ' + P.accent : 'none' }, onClick: function () { props.onPick(a[0]); } },
+          lineIcon(h, a[1], 20, { style: { flexShrink: 0, color: P.accent, marginTop: 1 } }), h('span', { style: { minWidth: 0 } }, h('strong', null, a[2]), h('small', { style: { color: P.muted } }, a[3]), live ? h('em', { style: { color: P.accent } }, '● ', __alloT('stem.coralreef.act_on', 'On now')) : null)); })));
+  }
+
+  // ── What if they vanished? ──
+  // A thought experiment on the live reef: predict, take one group away, run the years, read what real studies found.
+  // The engine (setWhatIf) draws only what this table says, and a study stands behind every change in it.
+  var ICON_WHATIF = 'M12 3a9 9 0 1 0 9 9M12 7v5l3.5 2M17 3.5l4 4M21 3.5l-4 4';
+  var WHATIF = [
+    { id: 'grazers', years: 15, answer: 'less', gone: ['parrotfish', 'bumphead_parrotfish', 'blue_tang', 'foxface_rabbitfish', 'long_spined_urchin'], view: 'garden',
+      weed: { share: 0.92, from: 0.02, to: 0.55 }, coral: { share: 0.92, from: 0.12, to: 0.92, lag: 0.05 }, meters: ['weed', 'coral'], sources: ['hughes94', 'wi-hughes2007', 'mumby'], caseId: 'grazers' },
+    { id: 'cleaner', years: 8.5, answer: 'less', gone: ['cleaner_wrasse'], view: 'station', far: 6.5, level: 0.07,
+      fish: { share: 0.37, from: 0, to: 1, each: { blue_tang: 0.66 } }, meters: ['fish'], sources: ['dx-fw-grutter2003', 'dx-fw-waldie2011', 'titus2015'], caseId: 'cleaner' },
+    { id: 'coral', years: 8, answer: 'less', gone: [], view: 'station', far: 6.5, level: 0.07,
+      coral: { share: 0.9, from: 0, to: 0.6, lag: 0.22 }, fish: { share: 0.35, from: 0.15, to: 1 }, meters: ['coral', 'kinds'], sources: ['wi-jones2004'] },
+    { id: 'sharks', years: 10, answer: 'open', gone: ['whitetip_reef_shark', 'blacktip_reef_shark'], view: 'station', far: 8, level: 0.05, meters: [], sources: ['dx-fw-ruppert2013', 'dx-fw-desbiens2021', 'dx-fw-roff2016', 'dx-fw-macneil2020'], caseId: 'sharks' }
+  ];
+  var WHATIF_KINDS = 0.75; // share of fish species that became rarer as coral died (Jones et al. 2004)
+  var WHATIF_SOURCES = [
+    { id: 'wi-hughes2007', text: 'Hughes, T. P., Rodrigues, M. J., Bellwood, D. R., et al. (2007). Phase shifts, herbivory, and the resilience of coral reefs to climate change. Current Biology, 17(4), 360-365.', url: 'https://doi.org/10.1016/j.cub.2006.12.049' },
+    { id: 'wi-jones2004', text: 'Jones, G. P., McCormick, M. I., Srinivasan, M., & Eagle, J. V. (2004). Coral decline threatens fish biodiversity in marine reserves. PNAS, 101(21), 8251-8253.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC419589' }
+  ];
+  var WHATIF_GUESSES = ['more', 'same', 'less'];
+  function whatById(id) { for (var i = 0; i < WHATIF.length; i++) if (WHATIF[i].id === id) return WHATIF[i]; return null; }
+  // What the engine is told. When most corals die, the kinds that depend most on live coral in this lab's own table
+  // (POPULATION) lose most: half of all kinds fall by more than half, and three in four become rarer, as in the study.
+  function whatSpec(id) {
+    var w = whatById(id); if (!w) return null;
+    var out = { id: w.id, gone: w.gone.slice(), view: w.view, far: w.far, level: w.level, coral: w.coral, weed: w.weed, fish: w.fish ? Object.assign({}, w.fish) : undefined, secs: 18 };
+    if (id === 'coral') {
+      out.fish.each = {}; var kinds = Object.keys(POPULATION).filter(function (k) { var m = speciesMeta(k); return m && m.group === 'fish'; }).sort(function (a, b) { return POPULATION[b][1] - POPULATION[a][1] || (a < b ? -1 : 1); });
+      kinds.forEach(function (k, i) { out.fish.each[k] = i < kinds.length * 0.5 ? 0.7 : i < kinds.length * WHATIF_KINDS ? 0.4 : 0; });
+    }
+    return out;
+  }
+  function whatSaved(raw) {
+    var out = [];
+    (Array.isArray(raw) ? raw : []).forEach(function (r) { if (r && whatById(r.id) && WHATIF_GUESSES.indexOf(r.guess) >= 0 && !out.some(function (x) { return x.id === r.id; })) out.push({ id: r.id, guess: r.guess }); });
+    return out;
+  }
+  function whatWords(__alloT) {
+    return {
+      grazers: { name: __alloT('stem.coralreef.wi_grazers', 'The grazers'), who: __alloT('stem.coralreef.wi_grazers_who', 'Parrotfish, surgeonfish, rabbitfish and urchins'), without: __alloT('stem.coralreef.wi_grazers_no', 'Without the grazers'),
+        ask: __alloT('stem.coralreef.wi_grazers_ask', 'These animals eat seaweed and algae off the rock. What will happen to the corals without them?'), more: __alloT('stem.coralreef.wi_coral_more', 'More coral'), less: __alloT('stem.coralreef.wi_coral_less', 'Less coral'),
+        found: __alloT('stem.coralreef.wi_grazers_found', 'Less coral. Seaweed covered the rock first. Then it crowded the corals.'),
+        real: [__alloT('stem.coralreef.wi_grazers_r1', 'This happened in Jamaica. Fishing had already removed most of the big grazing fish. Then a disease killed most of the urchins in 1983. Between the late 1970s and the early 1990s, coral fell from more than half of the reef to less than 5%. Seaweed grew over more than 90% (Hughes 1994). Hurricanes did damage there too.'),
+          __alloT('stem.coralreef.wi_grazers_r2', 'Scientists also tested it on the Great Barrier Reef. They used cages to keep big plant-eating fish away. Inside the cages, seaweed took over and few new corals settled. Where the fish could still feed, coral cover almost doubled in three years (Hughes 2007).')],
+        help: __alloT('stem.coralreef.fw_case_grazers_helps', 'Protecting grazers works. In a Bahamas reserve where parrotfish were protected, grazing doubled and seaweed cover fell to about a quarter (Mumby et al. 2006).'),
+        steps: [__alloT('stem.coralreef.wi_grazers_s1', 'The grazers are gone'), __alloT('stem.coralreef.wi_grazers_s2', 'Seaweed grows over the bare rock'), __alloT('stem.coralreef.wi_grazers_s3', 'Seaweed crowds and shades the corals'), __alloT('stem.coralreef.wi_grazers_s4', 'Corals die, and young corals find no clear rock')] },
+      cleaner: { name: __alloT('stem.coralreef.wi_cleaner', 'The cleaner wrasse'), who: __alloT('stem.coralreef.wi_cleaner_who', 'One small fish that eats parasites off others'), without: __alloT('stem.coralreef.wi_cleaner_no', 'Without the cleaner wrasse'),
+        ask: __alloT('stem.coralreef.wi_cleaner_ask', 'Only one kind of fish leaves, and it is about as long as your finger. What will happen to the number of other fish?'), more: __alloT('stem.coralreef.wi_fish_more', 'More fish'), less: __alloT('stem.coralreef.wi_fish_less', 'Fewer fish'),
+        found: __alloT('stem.coralreef.wi_cleaner_found', 'Fewer fish. Some that lived here are gone, and fewer visitors stop by.'),
+        real: [rl21Text(null, __alloT('stem.coralreef.fw_case_cleaner_ev1', 'Scientists tested this directly at Lizard Island in Australia by keeping cleaners off small patch reefs. After 18 months, those reefs had half the kinds of fish and a quarter as many fish (Grutter et al. 2003). After 8.5 years, resident fish were 37% fewer, visiting fish 23% fewer and visiting surgeonfishes 66% fewer (Waldie et al. 2011).'), __alloT('stem.coralreef.fw_case_cleaner_ev1_simple', 'To test this, scientists kept cleaner fish off small patch reefs at Lizard Island in Australia. After 18 months, those reefs had half the kinds of fish. They had only a quarter as many fish (Grutter et al. 2003). After 8.5 years, fish that live on the reef were 37% fewer. Fish that only visit were 23% fewer, and visiting surgeonfishes were 66% fewer (Waldie et al. 2011).')),
+          __alloT('stem.coralreef.wi_cleaner_r2', 'These were small reefs in one place. Our picture uses the 37% for the fish that live on the reef.')],
+        help: __alloT('stem.coralreef.fw_case_cleaner_helps', 'You can help just by giving cleaners room. On a much-dived reef in Honduras, cleaning fell by more than half while divers watched (Titus et al. 2015), so divers who keep their distance leave the service running.'),
+        steps: [__alloT('stem.coralreef.wi_cleaner_s1', 'The cleaner wrasse are gone'), __alloT('stem.coralreef.wi_cleaner_s2', 'Nobody eats the parasites off other fish'), __alloT('stem.coralreef.wi_cleaner_s3', 'Visitors stop coming, and some fish stay small'), __alloT('stem.coralreef.wi_cleaner_s4', 'Fewer fish live on the reef')] },
+      coral: { name: __alloT('stem.coralreef.wi_coral', 'Most of the corals'), who: __alloT('stem.coralreef.wi_coral_who', 'The animals that build the reef'), without: __alloT('stem.coralreef.wi_coral_no', 'With most corals dead'),
+        ask: __alloT('stem.coralreef.wi_coral_ask', 'Only a few kinds of fish eat coral. What will happen to the fish if most of the corals die?'), more: __alloT('stem.coralreef.wi_fish_more', 'More fish'), less: __alloT('stem.coralreef.wi_fish_less', 'Fewer fish'),
+        found: __alloT('stem.coralreef.wi_coral_found', 'Fewer fish, and not only the coral eaters. The skeletons stay for a while, and algae grow over them.'),
+        real: [__alloT('stem.coralreef.wi_coral_r1', 'Scientists watched this for eight years in Papua New Guinea. As coral died, more than 75% of the kinds of fish became rarer. Half of all the kinds fell to less than half their old numbers (Jones et al. 2004).'),
+          __alloT('stem.coralreef.wi_coral_r2', 'It was the same inside marine reserves, where fishing was not allowed. A reserve can stop fishing. It cannot stop corals from dying in water that is too hot or muddy.')],
+        help: __alloT('stem.coralreef.wi_coral_help', 'Fish need living coral, so help the coral: cut the carbon pollution that heats the sea, and keep mud and waste out of the water.'),
+        steps: [__alloT('stem.coralreef.wi_coral_s1', 'Most of the corals die'), __alloT('stem.coralreef.wi_coral_s2', 'Algae grow over the skeletons'), __alloT('stem.coralreef.wi_coral_s3', 'Small fish lose food and hiding places'), __alloT('stem.coralreef.wi_coral_s4', 'Many kinds of fish become rare')] },
+      sharks: { name: __alloT('stem.coralreef.wi_sharks', 'The reef sharks'), who: __alloT('stem.coralreef.wi_sharks_who', 'Whitetip and blacktip reef sharks'), without: __alloT('stem.coralreef.wi_sharks_no', 'Without the reef sharks'),
+        ask: __alloT('stem.coralreef.wi_sharks_ask', 'Reef sharks hunt other fish. What will happen to the number of smaller fish without them?'), more: __alloT('stem.coralreef.wi_fish_more', 'More fish'), less: __alloT('stem.coralreef.wi_fish_less', 'Fewer fish'),
+        found: __alloT('stem.coralreef.wi_sharks_found', 'Nobody knows for sure. We left the rest of the picture as it was on purpose, because scientists do not agree.'),
+        real: [rl21Text(null, __alloT('stem.coralreef.fw_case_sharks_ev1', 'Scientists disagree here. Long-term surveys at two remote atoll systems off northwest Australia fit the idea that losing sharks changes the fish below them (Ruppert et al. 2013). But across the northern Great Barrier Reef, a fourfold difference in reef sharks made no difference to other fish (Desbiens et al. 2021).'), __alloT('stem.coralreef.fw_case_sharks_ev1_simple', 'Scientists disagree here. Off northwest Australia, scientists surveyed two far-away groups of atolls for many years. Atolls are rings of reef in the open ocean. Those surveys fit the idea that losing sharks changes the fish below them in the food web (Ruppert et al. 2013). But on the northern Great Barrier Reef, some reefs had fourfold as many reef sharks as others. The other fish were no different (Desbiens et al. 2021).')),
+          __alloT('stem.coralreef.wi_sharks_r2', 'That is normal in science. When good studies disagree, scientists look for what was different between the places, and plan a better test.')],
+        help: rl21Text(null, __alloT('stem.coralreef.fw_case_sharks_helps', 'Reef sharks are worth protecting, and protection works. Across 371 reefs in 58 nations, sharks were much more common where there were shark sanctuaries, closed areas and catch limits, and where gillnets and longlines were not used (MacNeil et al. 2020).'), __alloT('stem.coralreef.fw_case_sharks_helps_simple', 'Reef sharks are worth protecting, and protection works. Scientists studied 371 reefs in 58 nations. Sharks were much more common where there were shark sanctuaries, closed areas and catch limits. These are places and rules that protect sharks and fish. Sharks were also more common where people did not fish with gillnets and longlines (MacNeil et al. 2020).')) }
+    };
+  }
+  function whatGuess(__alloT, w, g) { return g === 'same' ? __alloT('stem.coralreef.wi_same', 'About the same') : w[g]; }
+  function whatResult(__alloT, id) { var k = whatById(id); return k.answer === 'open' ? __alloT('stem.coralreef.wi_open', 'Scientists do not agree') : whatWords(__alloT)[id][k.answer]; }
+  function whatLine(__alloT, __alloFill, r) { var w = whatWords(__alloT)[r.id]; return __alloFill(__alloT('stem.coralreef.wi_line', '{group}. I predicted: {guess}. Real studies: {result}.'), { group: w.without, guess: whatGuess(__alloT, w, r.guess), result: whatResult(__alloT, r.id) }); }
+  // The meters on the 3D view show only what the studies measured.
+  function whatMeters(__alloT, id, s) {
+    var k = whatById(id), f = k.fish ? (1 - s.fish) / k.fish.share : 0;
+    return k.meters.map(function (m) {
+      return m === 'weed' ? [m, __alloT('stem.coralreef.wi_m_weed', 'Seaweed'), s.weed, '#9fd36a'] : m === 'coral' ? [m, __alloT('stem.coralreef.wi_m_coral', 'Living coral'), s.coral, '#ff9d8a']
+        : m === 'fish' ? [m, __alloT('stem.coralreef.wi_m_fish', 'Fish, compared with the start'), s.fish, '#8fd6f2'] : [m, __alloT('stem.coralreef.wi_m_kinds', 'Kinds of fish that became rarer'), WHATIF_KINDS * f, '#8fd6f2'];
+    });
+  }
+  var WHATIF_CSS = '.cr-wi-set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin:8px 0}.cr-wi-set button{display:block;text-align:left;width:100%;padding:10px 12px;min-height:52px}.cr-wi-set small{display:block;font-weight:500;font-size:13px;line-height:1.4;margin-top:2px}.cr-wi-order{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px;max-width:560px}.cr-wi-order button{width:100%;text-align:left;min-height:44px}.cr-wi-table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}.cr-wi-table th,.cr-wi-table td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--reef-border);vertical-align:top}';
+  var WHATIF_BAR_CSS = '[data-coralreef-root] .cro-follow[data-what-bar] .cr-wi-yr{font-weight:700;color:#ffd166;white-space:nowrap}.cr-wi-run{display:flex;align-items:center;gap:10px;margin:6px 0}.cr-wi-run input{flex:1 1 auto;min-width:0;accent-color:#ffd166;height:32px}.cr-wi-ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px 16px;margin:2px 0 8px}.cr-wi-m{font-size:14px;line-height:1.35}.cr-wi-m>span{display:flex;justify-content:space-between;gap:8px}.cr-wi-m>i{display:block;height:9px;border-radius:5px;background:#ffffff2e;overflow:hidden;margin-top:3px}.cr-wi-m>i>b{display:block;height:100%;border-radius:0 5px 5px 0}.cr-wi-key{font-size:13px;opacity:.92;margin:0 0 8px!important}' +
+    '[data-coralreef-root] .cro-follow[data-what-bar] :focus-visible{outline:3px solid #ffd166;outline-offset:2px}@media (max-height:480px) and (min-width:600px){[data-coralreef-root] .cro-follow[data-what-bar]{max-width:none;padding:6px 10px}.cro-follow[data-what-bar] .cr-wi-key{display:none}.cro-follow[data-what-bar] .cr-wi-run{margin:2px 0}}';
+  function DiveWhatIfBar(props) {
+    var env = props.env, React = env.React, h = env.h, __alloT = env.t, fill = env.fill, id = props.id, k = whatById(id), w = whatWords(__alloT)[id], c = props.ctl(), s = c && typeof c.getWhatIf === 'function' ? c.getWhatIf() : null, head = React.useRef(null), ended = React.useRef(false);
+    React.useEffect(function () { if (head.current) head.current.focus({ preventScroll: true }); }, []);
+    var u = s ? s.u : 0, done = u >= 1, year = Math.round(u * k.years * 2) / 2, yearText = u === 0 ? __alloT('stem.coralreef.wi_now', 'Today') : fill(__alloT('stem.coralreef.wi_year', 'Year {n} of {m}'), { n: year, m: k.years });
+    React.useEffect(function () { if (done && !ended.current) { ended.current = true; env.say(w.found); props.onDone(); } }, [done]);
+    if (!s) return null;
+    return h('div', { className: 'cro-follow', 'data-what-bar': id, role: 'group', 'aria-label': __alloT('stem.coralreef.wi_title', 'What if they vanished?') }, h('style', null, FOLLOW_CSS + WHATIF_BAR_CSS),
+      h('div', { className: 'cr-fo-top' }, h('strong', { ref: head, tabIndex: -1, style: { fontSize: 17 } }, w.without), h('span', { className: 'cr-wi-yr', 'data-what-year': year }, yearText)),
+      h('div', { className: 'cr-wi-run' }, h('button', { type: 'button', 'data-what-play': s.playing ? 'on' : 'off', onClick: function () { var on = !s.playing; if (props.paused) c.setPaused(false); c.playWhatIf(on); } }, s.playing ? __alloT('stem.coralreef.wi_stop', 'Stop time') : done ? __alloT('stem.coralreef.wi_again', 'Run it again') : __alloT('stem.coralreef.wi_run', 'Run the years')),
+        h('input', { type: 'range', min: 0, max: 100, step: 1, value: Math.round(u * 100), 'data-what-slider': 'true', 'aria-label': __alloT('stem.coralreef.wi_slider', 'Move through the years'), 'aria-valuetext': yearText, onChange: function (e) { c.setWhatIfTime(+e.target.value / 100); } })),
+      k.meters.length ? h('div', { className: 'cr-wi-ms' }, whatMeters(__alloT, id, s).map(function (m) { var pc = Math.round(m[2] * 100); return h('div', { key: m[0], className: 'cr-wi-m', 'data-what-meter': m[0] + ':' + pc }, h('span', null, m[1], h('strong', null, pc + '%')), h('i', { 'aria-hidden': 'true' }, h('b', { style: { width: pc + '%', background: m[3] } }))); })) : null,
+      h('p', { className: 'cr-wi-key' }, done ? w.found : u === 0 && k.gone.length ? __alloT('stem.coralreef.wi_key_now', 'The yellow diamonds mark the group that will leave.') : k.fish ? __alloT('stem.coralreef.wi_key_fish', 'White dot: a fish or a school. Cross: missing.') : k.meters.length ? __alloT('stem.coralreef.wi_key_reef', 'Watch the rock first, then the corals.') : __alloT('stem.coralreef.wi_key_open', 'Look closely. Does anything else change?')),
+      h('div', { className: 'cr-tr-n', style: { display: 'flex', flexWrap: 'wrap', gap: 8 } }, done ? h('button', { type: 'button', 'data-what-read': 'true', onClick: props.onRead }, __alloT('stem.coralreef.wi_read', 'What did scientists find?')) : null,
+        h('button', { type: 'button', 'data-what-end': 'true', onClick: function () { props.onEnd(true); } }, __alloT('stem.coralreef.wi_back', 'Put them back'))));
+  }
+  function WhatOrder(props) {
+    var env = props.env, h = env.h, P = env.P, __alloT = env.t, steps = props.steps, os = env.React.useState([]), got = os[0], setGot = os[1], ns = env.React.useState(null), miss = ns[0], setMiss = ns[1], mix = [2, 0, 3, 1];
+    function tap(i) { if (got.indexOf(i) >= 0) return; if (i === got.length) { setGot(got.concat([i])); setMiss(null); env.say(got.length + 1 === steps.length ? __alloT('stem.coralreef.wi_order_done', 'That is the whole chain. Each change caused the next one.') : steps[i]); } else setMiss(i); }
+    return h('div', { 'data-what-order': got.length }, h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.wi_order', 'Put the story in order. What happened first?')),
+      h('ol', { className: 'cr-wi-order' }, (got.length === steps.length ? got : mix).map(function (i) { var at = got.indexOf(i); return h('li', { key: i }, h('button', { type: 'button', 'data-what-step': i, 'aria-pressed': at >= 0 ? 'true' : 'false', style: btnStyle(P, at >= 0), onClick: function () { tap(i); } }, at >= 0 ? (at + 1) + '. ' : '', steps[i])); })),
+      got.length === steps.length || miss !== null ? h('p', { role: 'status', className: 'cr-chain-note', style: { borderColor: got.length === steps.length ? P.accent : P.ctlBorder, background: P.card } }, got.length === steps.length ? h('strong', null, '✓ ') : null,
+        got.length === steps.length ? __alloT('stem.coralreef.wi_order_done', 'That is the whole chain. Each change caused the next one.') : __alloT('stem.coralreef.wi_order_miss', 'Not yet. Something else has to happen before that. What would cause it?')) : null);
+  }
+  function DiveWhatIf(props) {
+    var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, W = whatWords(__alloT), saved = whatSaved(env.d.diveWhatIf), uid = 'cr-wi-' + React.useId().replace(/:/g, '');
+    var ps = React.useState(props.run || null), pick = ps[0], setPick = ps[1], gs = React.useState(null), guess = gs[0], setGuess = gs[1], k = pick && whatById(pick), w = pick && W[pick], rec = saved.filter(function (r) { return r.id === pick; })[0], show = rec && props.seen === pick;
+    React.useEffect(function () { if (props.run && props.run !== pick) setPick(props.run); }, [props.run]);
+    var library = React.useMemo(function () { var m = {}; marineEntrySources({ sources: [].concat.apply([], WHATIF.map(function (x) { return x.sources; })) }).concat(WHATIF_SOURCES).forEach(function (s) { m[s.id] = s; }); return m; }, []);
+    if (!props.healthy) return h('section', { className: 'cr-web-panel', 'data-dive-whatif': 'elsewhere', style: { borderColor: P.border, background: P.cardAlt }, 'aria-labelledby': uid }, h('style', null, DIVE_WEB_CSS),
+      h('div', { className: 'cr-web-row' }, h('strong', { id: uid }, __alloT('stem.coralreef.wi_title', 'What if they vanished?')), h('p', null, __alloT('stem.coralreef.wi_elsewhere', 'This experiment starts on a healthy reef, so that you can see each change clearly.')),
+        h('button', { type: 'button', 'data-what-healthy': 'true', style: btnStyle(P, true), onClick: props.onHealthy }, __alloT('stem.coralreef.wi_go_healthy', 'Go to the healthy reef'))));
+    return h('section', { className: 'cr-web-panel', 'data-dive-whatif': props.run || 'off', style: { borderColor: P.border, background: P.cardAlt }, 'aria-labelledby': uid }, h('style', null, DIVE_WEB_CSS + WHATIF_CSS),
+      h('div', { className: 'cr-web-row' }, h('strong', { id: uid }, __alloT('stem.coralreef.wi_title', 'What if they vanished?')), h('p', null, __alloT('stem.coralreef.wi_intro', 'Take one group away, run the years, and see what changes. This is a thought experiment: nothing in it goes in your dive log, and the reef comes back when you stop.'))),
+      h('h4', { id: uid + '-who', style: { color: P.text } }, __alloT('stem.coralreef.wi_who', 'Who will you take away?')),
+      h('div', { className: 'cr-wi-set', role: 'group', 'aria-labelledby': uid + '-who' }, WHATIF.map(function (x) { var on = pick === x.id, was = saved.some(function (r) { return r.id === x.id; }); return h('button', { key: x.id, type: 'button', 'data-what-pick': x.id, 'aria-pressed': on ? 'true' : 'false', style: btnStyle(P, on), onClick: function () { if (props.run && props.run !== x.id) props.onEnd(false); setPick(x.id); setGuess(null); } }, was ? '✓ ' : '', W[x.id].name, h('small', null, W[x.id].who)); })),
+      k ? h('div', { 'data-what-ask': pick }, h('h4', { id: uid + '-ask', style: { color: P.text } }, w.ask),
+        h('div', { className: 'cr-chain-acts', role: 'group', 'aria-labelledby': uid + '-ask' }, WHATIF_GUESSES.map(function (g) { return h('button', { key: g, type: 'button', 'data-what-guess': g, 'aria-pressed': (guess || rec && rec.guess) === g ? 'true' : 'false', disabled: !!props.run, style: btnStyle(P, (guess || rec && rec.guess) === g), onClick: function () { setGuess(g); } }, whatGuess(__alloT, w, g)); })),
+        props.run ? null : h('div', { className: 'cr-chain-acts' }, h('button', { type: 'button', 'data-what-start': 'true', disabled: !(guess || rec), style: btnStyle(P, !!(guess || rec)), onClick: function () { props.onStart(pick, guess || rec.guess); } }, __alloT('stem.coralreef.wi_start', 'Run the experiment')), guess || rec ? null : h('span', { style: mutedStyle(P, { fontSize: 14 }) }, __alloT('stem.coralreef.wi_first', 'Choose your prediction first.')))) : null,
+      show ? h('div', { 'data-what-found': pick }, h('h4', { id: 'cr-what-found', tabIndex: -1, style: { color: P.text } }, __alloT('stem.coralreef.wi_found', 'What happened in our picture')), h('p', { className: 'cr-chain-note', style: { borderColor: P.accent, background: P.card } }, w.found, ' ',
+          k.answer === 'open' ? fill(__alloT('stem.coralreef.wi_cmp_open', 'You predicted: {guess}. That could turn out to be right.'), { guess: whatGuess(__alloT, w, rec.guess) }) : rec.guess === k.answer ? fill(__alloT('stem.coralreef.wi_cmp_yes', 'You predicted: {guess}. That matches.'), { guess: whatGuess(__alloT, w, rec.guess) }) : fill(__alloT('stem.coralreef.wi_cmp_no', 'You predicted: {guess}. A surprise like this is how scientists learn. What did you not expect?'), { guess: whatGuess(__alloT, w, rec.guess) })),
+        h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.wi_real', 'What scientists found')), w.real.map(function (t, i) { return h('p', { key: i, style: { lineHeight: 1.6, margin: '0 0 8px' } }, t); }),
+        w.steps ? h(WhatOrder, { env: env, steps: w.steps, key: pick }) : null,
+        h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.wi_help', 'What helps')), h('p', { style: { lineHeight: 1.6, margin: 0 } }, w.help),
+        k.caseId ? h('div', { className: 'cr-chain-acts' }, h('button', { type: 'button', 'data-what-case': k.caseId, style: btnStyle(P, false), onClick: function () { props.onCase(k.caseId); } }, __alloT('stem.coralreef.wi_case', 'Study this case in the food web'))) : null,
+        h('details', { key: 'src-' + pick, 'data-what-sources': pick }, h('summary', null, __alloT('stem.coralreef.wi_sources', 'Sources, and what our picture leaves out')), h('p', { style: { margin: '8px 0' } }, __alloT('stem.coralreef.wi_honest', 'The 3D reef shows the changes these studies measured, squeezed into seconds. Real reefs are messier: storms, heat, fishing and new arrivals all act at the same time, and no two reefs change in the same way.')),
+          h('ul', { style: { margin: 0, paddingLeft: 20, fontSize: 13.5 } }, k.sources.map(function (id) { return library[id] ? marineEntryCitation(h, library[id]) : null; })))) : null,
+      saved.length > 1 ? h('div', { 'data-what-table': saved.length }, h('h4', { id: uid + '-tab', style: { color: P.text } }, __alloT('stem.coralreef.wi_table', 'Your experiments')), h('div', { style: { overflowX: 'auto' } }, h('table', { className: 'cr-wi-table', 'aria-labelledby': uid + '-tab' },
+          h('thead', null, h('tr', null, [__alloT('stem.coralreef.wi_t_group', 'Taken away'), __alloT('stem.coralreef.wi_t_guess', 'You predicted'), __alloT('stem.coralreef.wi_t_result', 'Real studies')].map(function (t) { return h('th', { key: t, scope: 'col' }, t); }))),
+          h('tbody', null, saved.map(function (r) { return h('tr', { key: r.id }, h('th', { scope: 'row' }, W[r.id].name), h('td', null, whatGuess(__alloT, W[r.id], r.guess)), h('td', null, whatResult(__alloT, r.id))); })))),
+        h('p', { style: { margin: '6px 0 0', fontWeight: 700 } }, __alloT('stem.coralreef.wi_table_q', 'The cleaner wrasse is tiny, and the sharks are big. Does size tell you how much a reef needs an animal?'))) : null);
+  }
+
+  // ── How close can you get? ──
+  // A fair test on the live reef: swim at garden eels slowly and fast, from the same start, and compare the averages.
+  // The distances are read from the engine's own hiding rule (startTrial), so every run differs a little.
+  var ICON_CLOSE = 'M3 12h11M10 8l4 4-4 4M19 4v16';
+  var CLOSE_ID = 'spotted_garden_eel', CLOSE_SPEED = { slow: 0.4, fast: 1.2 }, CLOSE_MAX = 10, CLOSE_NEED = 3, CLOSE_SCALE = 8;
+  var CLOSE_SOURCES = [
+    { id: 'cl-eel2025', text: 'Yunger, L., Hevroni Sabbah, Y., & Yosef, R. (2025). Flight-initiation-distance in garden eels (Gorgasia sillneri). Discover Conservation.', url: 'https://doi.org/10.1007/s44353-025-00043-1' },
+    { id: 'cl-hartley2012', text: 'Januchowski-Hartley, F. A., Nash, K. L., & Lawton, R. J. (2012). Influence of spear guns, dive gear and observers on estimating fish flight initiation distance on coral reefs. Marine Ecology Progress Series, 469, 113-119.', url: 'https://doi.org/10.3354/meps09971' },
+    { id: 'cl-hartley2011', text: 'Januchowski-Hartley, F. A., Graham, N. A. J., Feary, D. A., Morove, T., & Cinner, J. E. (2011). Fear of fishers: human predation explains behavioral changes in coral reef fishes. PLoS ONE, 6(8), e22761.', url: 'https://doi.org/10.1371/journal.pone.0022761' },
+    { id: 'cl-pezner2017', text: 'Pezner, A. K., Lim, A. R., Kang, J. J., et al. (2017). Hiding behavior in Christmas tree worms on different time scales. Behavioral Ecology, 28(1), 154-163.', url: 'https://doi.org/10.1093/beheco/arw140' }
+  ];
+  function closeSaved(raw) {
+    var r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, out = { guess: ['far', 'same', 'near'].indexOf(r.guess) >= 0 ? r.guess : null, slow: [], fast: [] };
+    ['slow', 'fast'].forEach(function (k) { (Array.isArray(r[k]) ? r[k] : []).forEach(function (m) { if (typeof m === 'number' && isFinite(m) && m > 0 && m < 12 && out[k].length < CLOSE_MAX) out[k].push(Math.round(m * 10) / 10); }); });
+    return out;
+  }
+  function closeMean(list) { return list.length ? Math.round(list.reduce(function (a, b) { return a + b; }, 0) / list.length * 10) / 10 : null; }
+  function closeReady(r) { return r.slow.length >= CLOSE_NEED && r.fast.length >= CLOSE_NEED; }
+  // What the student's own numbers show; a difference under 0.3 m counts as about the same.
+  function closeFinding(r) { var gap = closeMean(r.fast) - closeMean(r.slow); return gap > 0.3 ? 'far' : gap < -0.3 ? 'near' : 'same'; }
+  function closeWords(__alloT) { return { far: __alloT('stem.coralreef.hc_far', 'Sooner, when I am farther away'), same: __alloT('stem.coralreef.hc_same', 'At about the same distance'), near: __alloT('stem.coralreef.hc_near', 'Later, when I am closer'), slow: __alloT('stem.coralreef.hc_slow', 'Slow'), fast: __alloT('stem.coralreef.hc_fast', 'Fast') }; }
+  function closeLine(__alloT, __alloFill, r) { return __alloFill(__alloT('stem.coralreef.hc_line', 'Garden eels hid when I was {slow} m away on slow runs ({n} runs) and {fast} m away on fast runs ({k} runs), on average.'), { slow: closeMean(r.slow), n: r.slow.length, fast: closeMean(r.fast), k: r.fast.length }); }
+  var CLOSE_CSS = '.cr-cl-row{display:grid;grid-template-columns:minmax(74px,auto) 1fr;gap:4px 12px;align-items:center;margin:4px 0}.cr-cl-row>strong small{display:block;font-weight:500;font-size:13px}.cr-cl-track{position:relative;height:44px;border-radius:8px;border:1px solid var(--reef-border)}.cr-cl-track>i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;opacity:.8}.cr-cl-track>b{position:absolute;top:3px;bottom:3px;width:3px;margin-left:-1.5px;border-radius:2px}.cr-cl-axis{position:relative;height:20px;font-size:13px}.cr-cl-axis>span{position:absolute;white-space:nowrap;transform:translateX(-50%)}.cr-cl-axis>span:first-child{transform:none}.cr-cl-axis>span:last-child{transform:translateX(-100%)}.cr-cl-tab{border-collapse:collapse;font-size:14px;margin:8px 0}.cr-cl-tab th,.cr-cl-tab td{padding:5px 10px;border-bottom:1px solid var(--reef-border);text-align:left}';
+  function CloseChart(props) {
+    var env = props.env, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, r = props.runs, W = closeWords(__alloT), at = function (m) { return Math.min(100, m / CLOSE_SCALE * 100) + '%'; };
+    return h('div', { 'data-close-chart': r.slow.length + ':' + r.fast.length },
+      ['slow', 'fast'].map(function (k) { var mean = closeMean(r[k]); return h('div', { key: k, className: 'cr-cl-row' }, h('strong', null, W[k], h('small', null, mean === null ? __alloT('stem.coralreef.hc_none', 'no runs yet') : fill(__alloT('stem.coralreef.hc_mean', 'average {m} m'), { m: mean }))),
+        h('div', { className: 'cr-cl-track', role: 'img', style: { background: P.card }, 'aria-label': W[k] + ': ' + (r[k].length ? r[k].map(function (m) { return m + ' m'; }).join(', ') + '. ' + fill(__alloT('stem.coralreef.hc_mean', 'average {m} m'), { m: mean }) : __alloT('stem.coralreef.hc_none', 'no runs yet')) },
+          r[k].map(function (m, i) { return h('i', { key: i, title: m + ' m', style: { left: at(m), background: P.accent, border: '2px solid ' + P.card } }); }), mean === null ? null : h('b', { style: { left: at(mean), background: P.text } }))); }),
+      h('div', { className: 'cr-cl-row' }, h('span', null), h('div', { className: 'cr-cl-axis', 'aria-hidden': 'true', style: { color: P.muted } }, [0, 2, 4, 6, 8].map(function (m) { return h('span', { key: m, style: { left: at(m) } }, m + ' m'); }))),
+      h('p', { style: mutedStyle(P, { fontSize: 14, margin: '2px 0 8px' }) }, __alloT('stem.coralreef.hc_key', 'Each dot is one run: how far away you were when the eels hid. The line is the average.')));
+  }
+  function DiveCloseBar(props) {
+    var env = props.env, React = env.React, h = env.h, __alloT = env.t, fill = env.fill, q = props.trial, head = React.useRef(null), W = closeWords(__alloT);
+    React.useEffect(function () { if (head.current) head.current.focus({ preventScroll: true }); }, []);
+    var fast = q.mps > 0.8, hid = q.phase === 'hid', over = hid || q.phase === 'near', n = props.runs[fast ? 'fast' : 'slow'].length + (hid ? 0 : 1), full = function (k) { return props.runs[k].length >= CLOSE_MAX; };
+    return h('div', { className: 'cro-follow', 'data-close-bar': q.phase, role: 'group', 'aria-label': __alloT('stem.coralreef.hc_title', 'How close can you get?') }, h('style', null, FOLLOW_CSS + WHATIF_BAR_CSS),
+      h('div', { className: 'cr-fo-top' }, h('strong', { ref: head, tabIndex: -1, style: { fontSize: 17 } }, fill(fast ? __alloT('stem.coralreef.hc_run_fast', 'Fast run {n}') : __alloT('stem.coralreef.hc_run_slow', 'Slow run {n}'), { n: Math.max(1, n) })), h('span', { className: 'cr-wi-yr', 'data-close-now': q.distanceM }, fill(__alloT('stem.coralreef.hc_now', '{m} m away'), { m: hid ? Math.round(q.at * 10) / 10 : q.distanceM }))),
+      h('p', { className: 'cr-wi-key', style: { paddingTop: 8, fontSize: 15 }, 'data-close-note': q.phase }, hid ? fill(__alloT('stem.coralreef.hc_hid', 'They hid when you were {m} m away.'), { m: Math.round(q.at * 10) / 10 }) : q.phase === 'near' ? __alloT('stem.coralreef.hc_stayed', 'This one stayed out. Try another run.') : __alloT('stem.coralreef.hc_watch', 'Watch the eel in the middle. When does it slide down into the sand?')),
+      h('div', { className: 'cr-tr-n', style: { display: 'flex', flexWrap: 'wrap', gap: 8 } }, over ? ['slow', 'fast'].map(function (k) { return h('button', { key: k, type: 'button', 'data-close-go': k, disabled: full(k), onClick: function () { props.onRun(k); } }, k === 'slow' ? __alloT('stem.coralreef.hc_go_slow', 'Swim slowly') : __alloT('stem.coralreef.hc_go_fast', 'Swim fast')); }) : null,
+        over && closeReady(props.runs) ? h('button', { type: 'button', 'data-close-read': 'true', onClick: props.onRead }, __alloT('stem.coralreef.hc_read', 'See my results')) : null,
+        h('button', { type: 'button', 'data-close-end': 'true', onClick: function () { props.onEnd(true); } }, over ? __alloT('stem.coralreef.hc_done', 'Back to my dive') : __alloT('stem.coralreef.hc_stop', 'Stop this run'))));
+  }
+  function DiveClose(props) {
+    var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, r = closeSaved(env.d.diveApproach), W = closeWords(__alloT), uid = 'cr-cl-' + React.useId().replace(/:/g, ''), ready = closeReady(r), got = ready && closeFinding(r), any = r.slow.length + r.fast.length > 0;
+    var goText = { slow: __alloT('stem.coralreef.hc_go_slow', 'Swim slowly'), fast: __alloT('stem.coralreef.hc_go_fast', 'Swim fast') };
+    return h('section', { className: 'cr-web-panel', 'data-dive-close': props.live ? 'on' : 'off', style: { borderColor: P.border, background: P.cardAlt }, 'aria-labelledby': uid }, h('style', null, DIVE_WEB_CSS + CLOSE_CSS),
+      h('div', { className: 'cr-web-row' }, h('strong', { id: uid }, __alloT('stem.coralreef.hc_title', 'How close can you get?')), h('p', null, __alloT('stem.coralreef.hc_intro', 'Garden eels live in holes in the sand, close to their neighbors. They stretch up to catch tiny food that drifts by. When something big comes too close, they slide down and hide.'))),
+      h('h4', { id: uid + '-ask', style: { color: P.text } }, __alloT('stem.coralreef.hc_ask', 'If you swim fast, when will the eels hide?')),
+      h('div', { className: 'cr-chain-acts', role: 'group', 'aria-labelledby': uid + '-ask' }, ['far', 'same', 'near'].map(function (g) { return h('button', { key: g, type: 'button', 'data-close-guess': g, 'aria-pressed': r.guess === g ? 'true' : 'false', disabled: any, style: btnStyle(P, r.guess === g), onClick: function () { props.onSave(Object.assign({}, r, { guess: g })); } }, W[g]); })),
+      h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.hc_test', 'Now test it')), h('p', { style: { lineHeight: 1.6, margin: '0 0 8px' } }, __alloT('stem.coralreef.hc_fair', 'Every run starts at the same distance and swims straight at an eel. Only your speed changes. That makes it a fair test. Do at least 3 slow runs and 3 fast runs, because no two eels are equally shy.')),
+      h('div', { className: 'cr-chain-acts' }, ['slow', 'fast'].map(function (k) { return h('button', { key: k, type: 'button', 'data-close-start': k, disabled: !r.guess || r[k].length >= CLOSE_MAX, style: btnStyle(P, !!r.guess && r[k].length < CLOSE_NEED), onClick: function () { props.onRun(k); } }, goText[k] + ' (' + r[k].length + '/' + Math.max(CLOSE_NEED, r[k].length) + ')'); }), r.guess ? null : h('span', { style: mutedStyle(P, { fontSize: 14 }) }, __alloT('stem.coralreef.wi_first', 'Choose your prediction first.'))),
+      any ? h('div', { style: { marginTop: 10 } }, h('h4', { id: 'cr-close-results', tabIndex: -1, style: { color: P.text } }, __alloT('stem.coralreef.hc_results', 'Your results')), h(CloseChart, { env: env, runs: r })) : null,
+      ready ? h('div', { 'data-close-found': got }, h('p', { className: 'cr-chain-note', style: { borderColor: P.accent, background: P.card } }, got === 'far' ? fill(__alloT('stem.coralreef.hc_got_far', 'When you swam fast, the eels hid sooner: about {m} m farther away.'), { m: Math.round((closeMean(r.fast) - closeMean(r.slow)) * 10) / 10 }) : got === 'same' ? __alloT('stem.coralreef.hc_got_same', 'Your averages are nearly the same. Do more runs to be sure.') : __alloT('stem.coralreef.hc_got_near', 'In your runs, the eels hid later when you swam fast. That is unusual. Do more runs to check it.'), ' ', r.guess === got ? __alloT('stem.coralreef.hc_match', 'That matches your prediction.') : __alloT('stem.coralreef.hc_miss', 'That is not what you predicted. What did you learn?')),
+        h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.wi_real', 'What scientists found')), [
+          __alloT('stem.coralreef.hc_r1', 'Scientists call this measurement flight initiation distance. In Eilat, Israel, they measured it with another kind of garden eel. At a beach with many divers, the eels hid when a diver was about 2.8 m away. At a quieter beach it was about 3.5 m. The scientists think the eels got used to divers (Yunger and others 2025).'),
+          __alloT('stem.coralreef.hc_r2', 'It also shows where animals are hunted. In Vanuatu, parrotfish in a fished area swam away about 1.4 m sooner than parrotfish in a protected area (Januchowski-Hartley and others 2012).'),
+          __alloT('stem.coralreef.hc_r3', 'Animals differ, too. Some Christmas tree worms usually hide for longer than their neighbors do (Pezner and others 2017).')].map(function (t, i) { return h('p', { key: i, style: { lineHeight: 1.6, margin: '0 0 8px' } }, t); }),
+        h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.hc_so', 'Why it matters for a survey')), h('p', { style: { lineHeight: 1.6, margin: '0 0 8px' } }, __alloT('stem.coralreef.hc_so_t', 'A diver changes what the animals do. If animals hide before you count them, your count is too low. So survey divers swim slowly, and at the same pace every time.')),
+        h('div', { className: 'cr-chain-acts' }, h('button', { type: 'button', 'data-close-methods': 'true', style: btnStyle(P, false), onClick: props.onMethods }, __alloT('stem.coralreef.hc_methods', 'See how a survey dive works'))),
+        h('details', null, h('summary', null, __alloT('stem.coralreef.hc_sources', 'Sources, and how our model works')), h('p', { style: { margin: '8px 0' } }, __alloT('stem.coralreef.hc_honest', 'Our eels follow a simple rule: the faster you swim, the sooner they hide, and each eel is a little bolder or shyer. The rule was set close to the distances in the Eilat study. Real eels also react to the current, the light, and how hungry they are.')),
+          h('ul', { style: { margin: 0, paddingLeft: 20, fontSize: 13.5 } }, CLOSE_SOURCES.map(function (s) { return marineEntryCitation(h, s); })))) : null,
+      h('details', null, h('summary', null, __alloT('stem.coralreef.hc_more', 'Other animals that hide')), h('p', { style: { lineHeight: 1.6, margin: '8px 0 0' } }, __alloT('stem.coralreef.hc_more_t', 'On your dive, look for Christmas tree worms, feather duster worms and giant clams. Hover near one without moving, then swim. Worms snap back into their tubes, and a clam pulls in its colorful edge. Wait quietly, and they open again.'))),
+      any ? h('div', { style: { marginTop: 10 } }, h('button', { type: 'button', 'data-close-clear': 'true', style: btnStyle(P, false), onClick: function () { props.onSave(null); } }, __alloT('stem.coralreef.hc_clear', 'Clear my runs and start again'))) : null);
+  }
+
+  // ── Ride along with one atom ──
+  // Matter goes round, energy does not. The student rides one nitrogen atom through the reef and picks each next step;
+  // the engine (setSpeck) shows it. Every step in RIDE is a real route; who takes part comes from this site's
+  // animals and the sourced food web (diveEaters), so a poorer reef offers fewer choices.
+  var ICON_ATOM = 'M17.5 6.5A8 8 0 0 0 4 12M4 7v5h5M6.5 17.5A8 8 0 0 0 20 12M20 17v-5h-5M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z';
+  var RIDE = {
+    plankton: ['feeder', 'coral', 'sponge', 'sea'], feeder: ['water', 'crumbs', 'hunter'], grazer: ['water', 'crumbs', 'hunter'], biter: ['water', 'crumbs', 'hunter'], hunter: ['water', 'crumbs', 'hunter'], picker: ['water', 'crumbs', 'hunter'],
+    coral: ['slime', 'biter'], sponge: ['crumbs', 'water'], water: ['coral', 'algae', 'sea'], slime: ['sponge', 'sand', 'sea'], algae: ['grazer', 'crumbs', 'sea'], crumbs: ['picker', 'sand', 'sea'], sand: ['water', 'picker'], sea: []
+  };
+  // Stops where something alive takes the atom in (the bacteria in the sand count too).
+  var RIDE_LIVE = ['feeder', 'coral', 'sponge', 'algae', 'grazer', 'biter', 'hunter', 'sand', 'picker'], RIDE_FOOD = { feeder: 'plankton', grazer: 'algae', biter: 'polyps', picker: 'detritus' };
+  var RIDE_KEEP = 8, RIDE_MAX = 60, RIDE_ATOMS = 1000, RIDE_BINS = 9;
+  var RIDE_SOURCES = [
+    { id: 'at-allgeier2016', text: 'Allgeier, J. E., Valdivia, A., Cox, C., & Layman, C. A. (2016). Fishing down nutrients on coral reefs. Nature Communications, 7, 12461. Summary by the University of Washington.', url: 'https://www.washington.edu/news/2016/08/16/big-fish-and-their-pee-are-key-parts-of-coral-reef-ecosystems/' },
+    { id: 'at-degoeij2013', text: 'de Goeij, J. M., van Oevelen, D., Vermeij, M. J. A., et al. (2013). Surviving in a marine desert: the sponge loop retains resources within coral reefs. Science, 342, 108-110. Summary by the University of Amsterdam.', url: 'https://www.uva.nl/en/news/2013/sponge-feces-as-the-driving-force-behind-tropical-coral-reefs' },
+    { id: 'at-wild2004', text: 'Wild, C., Huettel, M., Klueter, A., et al. (2004). Coral mucus functions as an energy carrier and particle trap in the reef ecosystem. Nature, 428, 66-70.', url: 'https://www.nature.com/articles/nature02344' },
+    { id: 'at-wiedenmann2023', text: 'Wiedenmann, J., D\'Angelo, C., Mardones, M. L., et al. (2023). Reef-building corals farm and feed on their photosynthetic symbionts. Nature. Summary by the University of Southampton.', url: 'https://www.southampton.ac.uk/news/2023/08/vegetarian-corals.page' },
+    { id: 'at-williamson2021', text: 'Williamson, J. E., Duce, S., Joyce, K. E., & Raoult, V. (2021). Putting sea cucumbers on the map: projected holothurian bioturbation rates on a coral reef scale. Coral Reefs.', url: 'https://researchonline.jcu.edu.au/69819/' },
+    { id: 'at-cardini2014', text: 'Cardini, U., Bednarz, V. N., Foster, R. A., & Wild, C. (2014). Benthic N2 fixation in coral reefs and the potential effects of human-induced environmental change. Ecology and Evolution, 4, 1706-1727.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4063469/' },
+    { id: 'at-ut2025', text: 'University of Texas at Austin (2025). The idea that coral reefs are oases in marine deserts may be mistaken. Report on a study in Current Biology.', url: 'https://cns.utexas.edu/news/research/idea-coral-reefs-oases-marine-deserts-may-be-mistaken' }
+  ];
+  function rideGroup(id) { for (var i = 0; i < SPECIES_META.length; i++) if (SPECIES_META[i].id === id) return SPECIES_META[i].group; return null; }
+  // Who on this reef can take the atom next. from = { k: stop, id: species or null }; here = species ids of the site.
+  function rideWho(kind, from, here) {
+    if (kind === 'sponge') return here.filter(function (id) { return id === 'barrel_sponge'; });
+    // From the water only corals with algae partners can take it in.
+    if (kind === 'coral') return here.filter(function (id) { return rideGroup(id) === 'coral' && (from.k !== 'water' || DIVE_SUN_FED.indexOf(id) >= 0); });
+    if (kind === 'hunter') return from.id ? diveEaters(from.id, here) : [];
+    return RIDE_FOOD[kind] ? diveEaters(RIDE_FOOD[kind], here) : null; // null = a place, not an animal
+  }
+  function rideOptions(from, here) {
+    var out = [];
+    (RIDE[from.k] || []).forEach(function (k) { var who = rideWho(k, from, here); if (!who || who.length) out.push({ k: k, who: who }); });
+    return out;
+  }
+  function rideUses(path) { return path.filter(function (s) { return RIDE_LIVE.indexOf(s.k) >= 0; }).length; }
+  // A saved journey is 'stop:species>stop>...'. Anything that breaks the table is dropped.
+  function rideText(path) { return path.map(function (s) { return s.k + (s.id ? ':' + s.id : ''); }).join('>'); }
+  function ridePath(text) {
+    var all = SPECIES_META.map(function (m) { return m.id; }), out = [], parts = typeof text === 'string' ? text.split('>') : [];
+    if (parts.length < 2 || parts.length > RIDE_MAX || parts[0] !== 'plankton') return null;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].split(':'), s = { k: p[0], id: p[1] || null };
+      if (i) { var o = rideOptions(out[i - 1], all).filter(function (x) { return x.k === s.k; })[0]; if (!o || (o.who ? o.who.indexOf(s.id) < 0 : s.id)) return null; }
+      out.push(s);
+    }
+    return out;
+  }
+  function rideSaved(raw) { return (Array.isArray(raw) ? raw : []).filter(function (t) { return !!ridePath(t); }).slice(-RIDE_KEEP); }
+  // The model: 1,000 atoms, and at every stop each open route has the same chance. shut = a group taken out.
+  var RIDE_SHUT = ['fish', 'sponge', 'coral', 'crumbs'];
+  function rideHere(site, shut) {
+    return populationFor(site).map(function (p) { return p.id; }).filter(function (id) {
+      return shut === 'fish' ? rideGroup(id) !== 'fish' : shut === 'coral' ? rideGroup(id) !== 'coral' : shut === 'sponge' ? id !== 'barrel_sponge' : shut === 'crumbs' ? !diveEats(id, 'detritus') : true;
+    });
+  }
+  function rideModel(site, shut) {
+    var here = rideHere(site, shut), memo = {}, bins = [], sum = 0, x = 20260 + (site.seed | 0), i, n;
+    function rnd() { x = (x + 0x6D2B79F5) | 0; var t = Math.imul(x ^ x >>> 15, 1 | x); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+    for (i = 0; i < RIDE_BINS; i++) bins.push(0);
+    for (n = 0; n < RIDE_ATOMS; n++) {
+      var at = { k: 'plankton', id: null }, used = 0;
+      for (i = 0; i < RIDE_MAX && at.k !== 'sea'; i++) {
+        var key = at.k + ':' + (at.id || ''), o = memo[key] || (memo[key] = rideOptions(at, here)); if (!o.length) break;
+        var to = o[Math.floor(rnd() * o.length)]; at = { k: to.k, id: to.who ? to.who[Math.floor(rnd() * to.who.length)] : null };
+        if (RIDE_LIVE.indexOf(at.k) >= 0) used++;
+      }
+      sum += used; bins[Math.min(RIDE_BINS - 1, used)]++;
+    }
+    return { bins: bins, mean: Math.round(sum / RIDE_ATOMS * 10) / 10 };
+  }
+  // The words on a choice depend on where the atom is now.
+  function rideChoice(__alloT, from, k) {
+    var fish = from.id && rideGroup(from.id) === 'fish';
+    return k === 'feeder' ? __alloT('stem.coralreef.at_to_feeder', 'Eaten by a plankton eater')
+      : k === 'coral' ? from.k === 'water' ? __alloT('stem.coralreef.at_to_coral_w', 'Taken in by the algae inside a coral') : __alloT('stem.coralreef.at_to_coral', 'Caught by a coral')
+      : k === 'sponge' ? from.k === 'slime' ? __alloT('stem.coralreef.at_to_sponge_s', 'Taken up by a sponge') : __alloT('stem.coralreef.at_to_sponge', 'Strained out by a sponge')
+      : k === 'water' ? fish ? __alloT('stem.coralreef.at_to_water_f', 'Out through its gills') : from.k === 'sand' ? __alloT('stem.coralreef.at_to_water_s', 'Set free by the bacteria') : __alloT('stem.coralreef.at_to_water', 'Out into the water, as waste')
+      : k === 'crumbs' ? from.k === 'algae' ? __alloT('stem.coralreef.at_to_crumbs_a', 'A piece breaks off') : from.k === 'sponge' ? __alloT('stem.coralreef.at_to_crumbs_s', 'Dropped in worn-out cells') : __alloT('stem.coralreef.at_to_crumbs', 'Out in its droppings')
+      : k === 'hunter' ? __alloT('stem.coralreef.at_to_hunter', 'Eaten by a hunter')
+      : k === 'biter' ? __alloT('stem.coralreef.at_to_biter', 'Bitten off by a coral eater')
+      : k === 'slime' ? __alloT('stem.coralreef.at_to_slime', 'Let go in slime')
+      : k === 'algae' ? __alloT('stem.coralreef.at_to_algae', 'Taken in by seaweed')
+      : k === 'grazer' ? __alloT('stem.coralreef.at_to_grazer', 'Eaten by a grazer')
+      : k === 'picker' ? __alloT('stem.coralreef.at_to_picker', 'Eaten by a crumb eater')
+      : k === 'sand' ? __alloT('stem.coralreef.at_to_sand', 'Down into the sand')
+      : __alloT('stem.coralreef.at_to_sea', 'Carried out to sea');
+  }
+  // Where the atom is now: a heading and what is happening there.
+  function rideStop(__alloT, path, i, name) {
+    var s = path[i], from = path[i - 1] || {}, inside = name ? __alloT('stem.coralreef.at_in', 'Inside: {name}').replace('{name}', function () { return name; }) : null, fish = from.id && rideGroup(from.id) === 'fish';
+    if (s.k === 'plankton') return [__alloT('stem.coralreef.at_plankton', 'In a tiny drifting creature'), __alloT('stem.coralreef.at_plankton_t', 'The glowing dot is one atom of nitrogen. Every living thing needs nitrogen to build its body. The current is bringing it to the reef.')];
+    if (s.k === 'feeder') return [inside, __alloT('stem.coralreef.at_feeder_t', 'Swallowed! Some food becomes part of the animal\'s body. The rest leaves as waste.')];
+    if (s.k === 'coral') return [inside, from.k === 'water' ? __alloT('stem.coralreef.at_coral_w_t', 'Algae live inside this coral and take in nitrogen from the water. The coral digests some of its algae, so your atom can become part of the coral.') : __alloT('stem.coralreef.at_coral_t', 'A coral polyp caught the tiny creature with its tentacles. Your atom can become part of the coral now.')];
+    if (s.k === 'sponge') return [inside, from.k === 'slime' ? __alloT('stem.coralreef.at_sponge_s_t', 'Some of the slime dissolved in the water. Sponges can take in dissolved food like this and build new cells with it.') : __alloT('stem.coralreef.at_sponge_t', 'A sponge pumps water through its body and strains out tiny food.')];
+    if (s.k === 'water') return [__alloT('stem.coralreef.at_water', 'Loose in the water'), fish ? __alloT('stem.coralreef.at_water_f_t', 'It left through the gills as ammonium. Seaweed and the algae in corals use ammonium like fertilizer.') : __alloT('stem.coralreef.at_water_t', 'It is part of ammonium now. Seaweed and the algae in corals use ammonium like fertilizer.')];
+    if (s.k === 'slime') return [__alloT('stem.coralreef.at_slime', 'In coral slime'), __alloT('stem.coralreef.at_slime_t', 'Corals let go of slime. It is sticky, so it collects bits of food while it drifts and sinks.')];
+    if (s.k === 'algae') return [__alloT('stem.coralreef.at_algae', 'Inside: seaweed on the rock'), __alloT('stem.coralreef.at_algae_t', 'The seaweed took it in to grow. For many reef animals, this is food.')];
+    if (s.k === 'grazer') return [inside, __alloT('stem.coralreef.at_grazer_t', 'Bitten off the rock and swallowed with the seaweed. Grazing keeps space free for young corals, too.')];
+    if (s.k === 'biter') return [inside, __alloT('stem.coralreef.at_biter_t', 'This animal feeds on living coral. It swallowed your atom with its meal.')];
+    if (s.k === 'hunter') return [inside, __alloT('stem.coralreef.at_hunter_t', 'The hunter ate the other animal, and your atom with it.')];
+    if (s.k === 'crumbs') return [__alloT('stem.coralreef.at_crumbs', 'In a crumb on the bottom'), __alloT('stem.coralreef.at_crumbs_t', 'Droppings and dead bits look like the end of the story. They are not: for some animals, crumbs are food.')];
+    if (s.k === 'sand') return [__alloT('stem.coralreef.at_sand', 'Inside: bacteria in the sand'), __alloT('stem.coralreef.at_sand_t', 'Bacteria live between the grains. They break down crumbs and slime until only simple substances are left.')];
+    if (s.k === 'picker') return [inside, __alloT('stem.coralreef.at_picker_t', 'It feeds on crumbs that others left behind. It cleans up and keeps your atom on the reef.')];
+    return [__alloT('stem.coralreef.at_sea', 'Out at sea'), __alloT('stem.coralreef.at_sea_t', 'The current carried your atom away from the reef.')];
+  }
+  function rideName(__alloT, TX, log, id) { return id ? log[id] && TX[id] ? fwNodeName(__alloT, TX, fwExtraNames(__alloT), id) : __alloT('stem.coralreef.at_unknown', 'an animal you have not identified yet') : null; }
+  function rideCount(__alloT, __alloFill, n) { return !n ? __alloT('stem.coralreef.at_used0', 'Not used yet') : n === 1 ? __alloT('stem.coralreef.at_used1', 'Used once') : __alloFill(__alloT('stem.coralreef.at_used', 'Used {n} times'), { n: n }); }
+  // One journey as text, for the lab report: only kinds of stops, so it never gives away a name the student has not earned.
+  function rideShort(__alloT) {
+    return { plankton: __alloT('stem.coralreef.at_s_plankton', 'plankton'), feeder: __alloT('stem.coralreef.at_s_feeder', 'plankton eater'), coral: __alloT('stem.coralreef.at_s_coral', 'coral'), sponge: __alloT('stem.coralreef.at_s_sponge', 'sponge'), water: __alloT('stem.coralreef.at_s_water', 'water'), slime: __alloT('stem.coralreef.at_s_slime', 'slime'), algae: __alloT('stem.coralreef.at_s_algae', 'seaweed'),
+      grazer: __alloT('stem.coralreef.at_s_grazer', 'grazer'), biter: __alloT('stem.coralreef.at_s_biter', 'coral eater'), hunter: __alloT('stem.coralreef.at_s_hunter', 'hunter'), crumbs: __alloT('stem.coralreef.at_s_crumbs', 'crumbs'), sand: __alloT('stem.coralreef.at_s_sand', 'sand bacteria'), picker: __alloT('stem.coralreef.at_s_picker', 'crumb eater'), sea: __alloT('stem.coralreef.at_s_sea', 'open sea') };
+  }
+  function rideLine(__alloT, __alloFill, path) { var W = rideShort(__alloT); return rideCount(__alloT, __alloFill, rideUses(path)) + ': ' + path.map(function (s) { return W[s.k]; }).join(' → '); }
+  var RIDE_BAR_CSS = '[data-coralreef-root] .cro-follow .cr-at-t{font-size:15px;line-height:1.45;margin:4px 0 0}[data-coralreef-root] .cro-follow .cr-at-q{margin:7px 0 6px;color:#ffd166;font-weight:650}.cr-at-n{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:7px}[data-coralreef-root] .cro-follow .cr-at-n button{min-height:44px;text-align:left}.cr-at-end{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}[data-coralreef-root] .cro-follow :focus-visible,[data-coralreef-root] .cro-follow [tabindex="-1"]:focus{outline:3px solid #ffd166!important;outline-offset:2px}' +
+    '@media (max-height:480px) and (min-width:600px){[data-coralreef-root] .cro-follow[data-ride-bar]{padding:6px 10px;max-width:none}.cro-follow[data-ride-bar] .cr-at-t{font-size:13.5px!important;line-height:1.3!important}.cro-follow[data-ride-bar] .cr-at-q{margin:3px 0!important;font-size:13.5px}.cr-at-n{grid-template-columns:repeat(4,minmax(0,1fr))}.cr-at-end{margin-top:5px}}';
+  function DiveRideBar(props) {
+    var env = props.env, React = env.React, h = env.h, __alloT = env.t, fill = env.fill, path = props.path, i = path.length - 1, s = path[i], used = rideUses(path), over = s.k === 'sea', moving = props.moving, head = React.useRef(null);
+    var w = rideStop(__alloT, path, i, rideName(__alloT, props.TX, props.log, s.id)), opts = over ? [] : props.options;
+    // The words arrive with the atom: while it travels the bar says where it is going.
+    React.useEffect(function () { if (head.current) head.current.focus({ preventScroll: true }); }, [path.length]);
+    React.useEffect(function () { if (!moving) env.say(w[0] + '. ' + w[1] + ' ' + (over ? '' : __alloT('stem.coralreef.at_next', 'Where does it go next?'))); }, [path.length, moving]);
+    return h('div', { className: 'cro-follow', 'data-ride-bar': s.k, 'data-ride-moving': moving ? 'true' : 'false', role: 'group', 'aria-label': __alloT('stem.coralreef.at_title', 'Ride along with one atom') }, h('style', null, FOLLOW_CSS + WHATIF_BAR_CSS + RIDE_BAR_CSS),
+      h('div', { className: 'cr-fo-top' }, h('strong', { ref: head, tabIndex: -1, style: { fontSize: 17, outlineOffset: 3 } }, moving && i ? rideChoice(__alloT, path[i - 1], s.k) + '...' : w[0]), h('span', { className: 'cr-wi-yr', 'data-ride-used': used, style: { fontWeight: 700, color: '#ffd166' } }, rideCount(__alloT, fill, used))),
+      h('p', { className: 'cr-at-t' }, moving && i ? __alloT('stem.coralreef.at_moving', 'Follow the glowing dot.') : w[1]),
+      over && !moving ? h('p', { className: 'cr-at-q' }, used ? fill(__alloT('stem.coralreef.at_over', 'Living things that used it before it left: {n}.'), { n: used }) : __alloT('stem.coralreef.at_over0', 'No living thing used it. Try to keep the next one on the reef for longer.')) : null,
+      opts.length ? h(React.Fragment, null, h('p', { className: 'cr-at-q', id: 'cr-at-q' }, __alloT('stem.coralreef.at_next', 'Where does it go next?')),
+        h('div', { className: 'cr-at-n', role: 'group', 'aria-labelledby': 'cr-at-q' }, opts.map(function (o) { return h('button', { key: o.k, type: 'button', 'data-ride-to': o.k, 'aria-disabled': moving ? 'true' : undefined, style: moving ? { opacity: 0.55 } : undefined, onClick: function () { if (!moving) props.onGo(o); } }, rideChoice(__alloT, s, o.k)); }))) : null,
+      h('div', { className: 'cr-at-end' }, over && !moving ? h('button', { type: 'button', 'data-ride-read': 'true', onClick: props.onRead }, __alloT('stem.coralreef.at_read', 'See the whole journey')) : null,
+        over && !moving ? h('button', { type: 'button', 'data-ride-again': 'true', onClick: props.onAgain }, __alloT('stem.coralreef.at_again', 'Ride another atom')) : null,
+        h('button', { type: 'button', 'data-ride-end': 'true', onClick: function () { props.onEnd(true); } }, over ? __alloT('stem.coralreef.hc_done', 'Back to my dive') : __alloT('stem.coralreef.at_stop', 'Stop the ride'))));
+  }
+  var RIDE_CSS = '.cr-at-path{list-style:none;margin:8px 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 4px}.cr-at-path li{display:inline-flex;align-items:center;gap:4px;font-size:14px}.cr-at-path li>span{padding:5px 11px;border-radius:99px;border:1.5px solid var(--reef-border)}.cr-at-path li[data-used=true]>span{border-color:var(--reef-accent);font-weight:700}' +
+    '.cr-at-bars{display:grid;gap:3px;margin:10px 0;max-width:620px}.cr-at-bars>div{display:grid;grid-template-columns:86px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px}.cr-at-bars i{display:block;position:relative;height:18px}.cr-at-bars i>b{position:absolute;left:0;top:0;bottom:0;min-width:1px;border-radius:0 4px 4px 0}.cr-at-bars i>u{position:absolute;top:-1px;bottom:-1px;width:3px;margin-left:-1.5px;border-radius:2px}.cr-at-bars>div>span:last-child{text-align:right;font-variant-numeric:tabular-nums}';
+  function RideModel(props) {
+    var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, uid = 'cr-at-m' + React.useId().replace(/:/g, ''), st = React.useState(null), shut = st[0], gs = React.useState(null), guess = gs[0], site = props.site;
+    var W = { fish: __alloT('stem.coralreef.at_no_fish', 'The fish'), sponge: __alloT('stem.coralreef.at_no_sponge', 'The sponges'), coral: __alloT('stem.coralreef.at_no_coral', 'The corals'), crumbs: __alloT('stem.coralreef.at_no_crumbs', 'The crumb eaters') };
+    var base = React.useMemo(function () { return rideModel(site, null); }, [site.id]), now = React.useMemo(function () { return shut && guess ? rideModel(site, shut) : null; }, [site.id, shut, guess]), show = now || base, top = Math.max.apply(null, base.bins.concat(show.bins));
+    var got = now ? now.mean < base.mean - 0.05 ? 'less' : now.mean > base.mean + 0.05 ? 'more' : 'same' : null;
+    return h('div', { 'data-ride-model': now ? shut : 'open' }, h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.at_model', 'What about 1,000 atoms?')),
+      h('p', { style: { lineHeight: 1.6, margin: '0 0 8px' } }, fill(__alloT('stem.coralreef.at_model_t', 'You followed one atom. This model sends 1,000 atoms through the same reef and picks every step by chance. On average, living things used each atom {n} times before it drifted away.'), { n: base.mean })),
+      h('p', { id: uid + '-a', style: { fontWeight: 650, margin: '8px 0 6px' } }, __alloT('stem.coralreef.at_shut', 'Now take one group off the reef:')),
+      h('div', { className: 'cr-chain-acts', role: 'group', 'aria-labelledby': uid + '-a' }, RIDE_SHUT.map(function (k) { return h('button', { key: k, type: 'button', 'data-ride-shut': k, 'aria-pressed': shut === k ? 'true' : 'false', style: btnStyle(P, shut === k), onClick: function () { st[1](shut === k ? null : k); gs[1](null); } }, W[k]); })),
+      shut ? h(React.Fragment, null, h('p', { id: uid + '-b', style: { fontWeight: 650, margin: '10px 0 6px' } }, __alloT('stem.coralreef.at_guess', 'What do you predict? The living things that are left will use each atom')),
+        h('div', { className: 'cr-chain-acts', role: 'group', 'aria-labelledby': uid + '-b' }, ['more', 'same', 'less'].map(function (g) { return h('button', { key: g, type: 'button', 'data-ride-guess': g, 'aria-pressed': guess === g ? 'true' : 'false', style: btnStyle(P, guess === g), onClick: function () { gs[1](g); } }, g === 'more' ? __alloT('stem.coralreef.at_more', 'more often') : g === 'same' ? __alloT('stem.coralreef.at_same', 'just as often') : __alloT('stem.coralreef.at_less', 'less often')); }))) : null,
+      h('p', { role: 'status', className: now ? 'cr-chain-note' : undefined, 'data-ride-found': got || 'none', style: now ? { borderColor: P.accent, background: P.card } : { margin: 0 } }, now ? fill(__alloT('stem.coralreef.at_found', 'Before: used {a} times on average. Now: {b} times.'), { a: base.mean, b: now.mean }) + ' ' + (got === 'less' ? __alloT('stem.coralreef.at_found_less', 'With fewer routes open, more atoms drift away early. That food is lost to the reef.') : __alloT('stem.coralreef.at_found_same', 'On this reef, the other routes make up for the loss. Try another group.')) + ' ' + (guess === got ? __alloT('stem.coralreef.hc_match', 'That matches your prediction.') : __alloT('stem.coralreef.hc_miss', 'That is not what you predicted. What did you learn?')) : ''),
+      h('h5', { id: uid + '-c', style: { margin: '14px 0 0', fontSize: 14.5, color: P.text } }, __alloT('stem.coralreef.at_chart', 'How often atoms were used before they left the reef')),
+      h('div', { className: 'cr-at-bars', role: 'list', 'aria-labelledby': uid + '-c' }, show.bins.map(function (n, i) { var name = i === RIDE_BINS - 1 ? fill(__alloT('stem.coralreef.at_bin_more', '{n} or more'), { n: i }) : i === 1 ? __alloT('stem.coralreef.at_bin1', '1 time') : fill(__alloT('stem.coralreef.at_bin', '{n} times'), { n: i });
+        return h('div', { key: i, role: 'listitem', 'data-ride-bin': i, title: name + ': ' + n + (now ? ' (' + fill(__alloT('stem.coralreef.at_was', 'before: {n}'), { n: base.bins[i] }) + ')' : '') }, h('span', null, name), h('i', { 'aria-hidden': 'true' }, h('b', { style: { width: n / top * 100 + '%', background: P.accent } }), now ? h('u', { style: { left: base.bins[i] / top * 100 + '%', background: P.text } }) : null), h('span', null, n)); })),
+      h('p', { style: mutedStyle(P, { fontSize: 14, margin: '2px 0 8px' }) }, __alloT('stem.coralreef.at_key', 'Each bar counts atoms, out of 1,000.'), now ? ' ' : null, now ? __alloT('stem.coralreef.at_key2', 'The upright lines show the full reef, before you took a group away.') : null),
+      h('p', { style: { lineHeight: 1.6, margin: '0 0 8px' } }, h('strong', null, __alloT('stem.coralreef.at_limit', 'How far can you trust it?')), ' ', __alloT('stem.coralreef.at_limit_t', 'In this model, every open route has the same chance. On a real reef some routes carry much more than others, and nobody has measured them all. So trust the pattern, not the exact numbers.')));
+  }
+  function DiveRide(props) {
+    var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, uid = 'cr-at-' + React.useId().replace(/:/g, ''), saved = rideSaved(env.d.diveAtoms), path = props.path && props.path.length > 1 ? props.path : saved.length ? ridePath(saved[saved.length - 1]) : null, best = saved.reduce(function (m, t) { return Math.max(m, rideUses(ridePath(t))); }, 0), W = rideShort(__alloT);
+    var facts = [
+      __alloT('stem.coralreef.at_r1', 'Fish carry a lot of a reef\'s nutrients in their bodies and give some back every day, through their gills and in their urine. Scientists compared 43 reefs in the Caribbean. Where the big fish had been caught, almost half of these nutrients were missing (Allgeier and others 2016).'),
+      __alloT('stem.coralreef.at_r2', 'Sponges take in food that is dissolved in the water and drop worn-out cells. Small crabs, snails and worms eat these crumbs, and larger animals eat them (de Goeij and others 2013).'),
+      __alloT('stem.coralreef.at_r3', 'On the Great Barrier Reef, some corals let go of up to 4.8 liters of slime per square meter of reef in one day. More than half of it dissolves in the water. The rest carries trapped food down to the sand (Wild and others 2004).'),
+      __alloT('stem.coralreef.at_r4', 'Around one Australian island, sea cucumbers work through more than 64,000 tonnes of sand a year. That sets free nitrogen that was trapped between the grains (Williamson and others 2021).')];
+    return h('section', { className: 'cr-web-panel', 'data-dive-ride': props.path ? 'on' : 'off', style: { borderColor: P.border, background: P.cardAlt }, 'aria-labelledby': uid }, h('style', null, DIVE_WEB_CSS + RIDE_CSS),
+      h('div', { className: 'cr-web-row' }, h('strong', { id: uid }, __alloT('stem.coralreef.at_title', 'Ride along with one atom')), h('p', null, __alloT('stem.coralreef.at_intro', 'A coral, a shark and your own body are built from the same kinds of atoms. Ride through the reef with one atom of nitrogen, and choose where it goes next. How many living things can use it before the current takes it away?'))),
+      h('div', { className: 'cr-chain-acts' }, h('button', { type: 'button', 'data-ride-start': 'true', style: btnStyle(P, true), onClick: props.onStart }, props.path ? __alloT('stem.coralreef.at_restart', 'Start again with a new atom') : saved.length ? __alloT('stem.coralreef.at_again', 'Ride another atom') : __alloT('stem.coralreef.at_start', 'Start the ride')),
+        best ? h('span', { 'data-ride-best': best, style: mutedStyle(P, { fontSize: 14, alignSelf: 'center' }) }, fill(__alloT('stem.coralreef.at_best', 'Your longest ride so far: used {n} times'), { n: best })) : null),
+      path ? h('div', { style: { marginTop: 10 } }, h('h4', { id: 'cr-ride-path', tabIndex: -1, style: { color: P.text } }, props.path ? __alloT('stem.coralreef.at_path', 'The journey so far') : __alloT('stem.coralreef.at_path_last', 'Your last journey')),
+        h('ol', { className: 'cr-at-path', 'data-ride-path': path.length }, path.map(function (s, i) { var on = RIDE_LIVE.indexOf(s.k) >= 0; return h('li', { key: i, 'data-used': on ? 'true' : 'false' }, i ? h('b', { 'aria-hidden': 'true', style: { color: P.muted } }, '→') : null, h('span', { style: { background: P.card } }, on ? h('span', { 'aria-hidden': 'true' }, '● ') : null, W[s.k])); })),
+        h('p', { style: { margin: '0 0 8px', lineHeight: 1.6 } }, h('strong', null, rideCount(__alloT, fill, rideUses(path)) + '.'), ' ', __alloT('stem.coralreef.at_dot', 'The dots mark living things that used your atom.'))) : null,
+      saved.length ? h(React.Fragment, null, h('p', { className: 'cr-chain-note', 'data-ride-idea': 'true', style: { borderColor: P.accent, background: P.card } }, h('strong', null, __alloT('stem.coralreef.at_idea', 'Atoms are different from energy.')), ' ', __alloT('stem.coralreef.at_idea_t', 'Living things use up most of the energy in their food, so a reef needs new sunlight every day. But atoms are never used up. One living thing\'s waste is the next one\'s food, and the same atom can go round again and again.')),
+        h(RideModel, { env: env, site: props.site }),
+        h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.wi_real', 'What scientists found')), facts.map(function (t, i) { return h('p', { key: i, style: { lineHeight: 1.6, margin: '0 0 8px' } }, t); }),
+        h('p', { style: { lineHeight: 1.6, margin: '0 0 8px' } }, h('strong', null, __alloT('stem.coralreef.at_open', 'An open question:')), ' ', __alloT('stem.coralreef.at_open_t', 'You may read that reefs are rich islands in an empty ocean. But a study from 2025 found that about 80 percent of reefs lie in water that already has extra nutrients. So how much of a reef\'s food is recycled, and how much comes in from outside? Scientists are still working on that.')),
+        h('details', null, h('summary', null, __alloT('stem.coralreef.at_sources', 'Sources, and what we left out')), h('p', { style: { margin: '8px 0' } }, __alloT('stem.coralreef.at_honest', 'A real atom is far too small to see, and it can stay in one coral or fish for a long time. We made it glow and speeded up its journey. We also left out some routes. For example, some bacteria turn nitrogen gas into food, and others turn it back into gas.')),
+          h('ul', { style: { margin: 0, paddingLeft: 20, fontSize: 13.5 } }, RIDE_SOURCES.map(function (s) { return marineEntryCitation(h, s); })))) : h('p', { style: mutedStyle(P, { fontSize: 14, margin: '10px 0 0' }) }, __alloT('stem.coralreef.at_after', 'After your first ride, you can test the reef with 1,000 atoms.')));
+  }
+
+  // ── Paint a fish that hides ──
+  // Countershading as a light problem. Light comes mostly from above; deep water sends little back, pale sand more.
+  // up = share of the light that comes back up, side = how bright the water looks sideways, sky = looking up. A surface
+  // that faces an angle a from straight up gets (1 + cos a)/2 of the light from above and the rest from below.
+  var ICON_HIDE = 'M3 12q6-7 14-2l4-3v10l-4-3q-8 5-14-2zM3 12h14M7 10.4v.01';
+  var HIDE = { up: { deep: 0.02, sand: 0.3 }, side: { deep: 0.16, sand: 0.26 }, sky: 2.6, tint: { dark: 0.03, middle: 0.3, pale: 0.8 }, close: 0.6, edge: 0.14 };
+  var HIDE_SEEN = ['reef_manta', 'blacktip_reef_shark', 'bluefin_trevally', 'whitetip_reef_shark', 'blackfin_barracuda'], HIDE_LEVEL = { above: 1.15, side: 0.03, below: -0.95 };
+  var HIDE_SOURCES = [
+    { id: 'hd-flmnh', text: 'Florida Museum of Natural History: Adaptations of sharks. Countershading: dark on top and light below, so a shark is hard to see from above and from below.', url: 'https://www.floridamuseum.ufl.edu/discover-fish/fish/adaptions/' },
+    { id: 'hd-johnsen2002', text: 'Johnsen, S. (2002). Cryptic and conspicuous coloration in the pelagic environment. Proceedings of the Royal Society B, 269, 243-256.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1690886' },
+    { id: 'hd-johnsen2003', text: 'Johnsen, S., & Sosik, H. M. (2003). Cryptic coloration and mirrored sides as camouflage strategies in near-surface pelagic habitats. Limnology and Oceanography, 48, 1277-1288.', url: 'https://www2.whoi.edu/staff/hsosik/wp-content/uploads/sites/11/2017/03/JohnsenSosik_LO2003.pdf' },
+    { id: 'hd-si', text: 'Smithsonian Ocean: Fish using counterillumination. Light organs on the belly hide its outline from below.', url: 'https://ocean.si.edu/ocean-life/fish/fish-using-counterillumination' },
+    { id: 'hd-mobley', text: 'Mobley, C. D.: Apparent optical properties, course notes. In clear water, about 1 to 2.5 percent of green light comes back up in the example shown.', url: 'https://misclab.umeoce.maine.edu/ftp/classes/OO2011/Lectures/Mobley_Lec12_AOPs.pdf' }
+  ];
+  // Light that a patch sends to the eye. a = the angle the patch faces, 0 straight up, PI straight down.
+  function hideLight(p, a, where) {
+    var c = Math.cos(a), E = (1 + c) / 2 + (1 - c) / 2 * HIDE.up[where], T = HIDE.tint, mirror = p.side === 'mirror', k = Math.min(1, Math.abs(a - Math.PI / 2) / (Math.PI / 2)), end = T[a < Math.PI / 2 ? p.back : p.belly], mid = mirror ? end : T[p.side], L = Math.exp(Math.log(end) * k + Math.log(mid) * (1 - k)) * E;
+    if (mirror) { var m = clamp((0.62 - k) / 0.2, 0, 1); L = L * (1 - m) + HIDE.side[where] * 0.92 * m; } // a mirror shows the water around it
+    return L;
+  }
+  // From the side: the part of the fish's height that stands out along its back; more than 0 = bright, less = dark.
+  function hideBackEdge(p, where) {
+    var n = 0, N = 100, i, d;
+    for (i = 0; i < N; i++) { d = hideLight(p, Math.acos(1 - (i + 0.5) / N), where) / HIDE.side[where] - 1; if (Math.abs(d) > HIDE.close) n += d > 0 ? 1 : -1; }
+    return n / N / 2;
+  }
+  // 'hidden', 'pale' or 'dark' against what lies behind the fish. From the side, one edge can give away matching sides:
+  // 'shine' or 'ridge' = a wide bright or dark back, 'shade' = the belly.
+  function hideSeen(p, view, where) {
+    var L = hideLight(p, view === 'above' ? 0 : view === 'side' ? Math.PI / 2 : Math.PI, where), B = view === 'above' ? HIDE.up[where] : view === 'side' ? HIDE.side[where] : HIDE.sky, d = (L - B) / B;
+    if (Math.abs(d) > HIDE.close) return d > 0 ? 'pale' : 'dark';
+    if (view !== 'side') return 'hidden';
+    var edge = hideBackEdge(p, where);
+    return p.belly !== 'pale' ? 'shade' : edge > HIDE.edge ? 'shine' : edge < -HIDE.edge ? 'ridge' : 'hidden';
+  }
+  // Brightness to screen color, with the eye getting used to dim light.
+  var HIDE_RAMP = [[0, 2, 20, 31], [0.45, 20, 96, 127], [0.7, 95, 179, 201], [1, 238, 251, 255]];
+  function hideColour(L) {
+    var t = Math.pow(L / (L + 0.5), 0.55), i = 1; while (i < 3 && t > HIDE_RAMP[i][0]) i++;
+    var a = HIDE_RAMP[i - 1], b = HIDE_RAMP[i], k = clamp((t - a[0]) / (b[0] - a[0]), 0, 1); return 'rgb(' + [1, 2, 3].map(function (j) { return Math.round(a[j] + (b[j] - a[j]) * k); }).join(',') + ')';
+  }
+  function hideWords(__alloT) {
+    return {
+      above: [__alloT('stem.coralreef.hd_above', 'From above'), { hidden: __alloT('stem.coralreef.hd_above_ok', 'Hard to see. Its back matches what lies below it.'), pale: __alloT('stem.coralreef.hd_above_pale', 'Easy to see. Its back shines against the dark water below.'), dark: __alloT('stem.coralreef.hd_above_dark', 'Easy to see. It is a dark shape over the pale sand.') }],
+      side: [__alloT('stem.coralreef.hd_side', 'From the side'), { hidden: __alloT('stem.coralreef.hd_side_ok', 'Hard to see. It is almost as bright as the water around it. At most, thin edges still show.'), shine: __alloT('stem.coralreef.hd_side_shine', 'Almost! Its sides match, but its back catches the light from above and shines.'), ridge: __alloT('stem.coralreef.hd_side_ridge', 'Almost! Its sides match, but its back is so dark that it shows as a wide edge.'), shade: __alloT('stem.coralreef.hd_side_shade', 'Almost! Its sides match, but its belly is in shadow and shows as a dark edge.'), pale: __alloT('stem.coralreef.hd_side_pale', 'Easy to see. Its sides are brighter than the water around it.'), dark: __alloT('stem.coralreef.hd_side_dark', 'Easy to see. Its sides are darker than the water around it.') }],
+      below: [__alloT('stem.coralreef.hd_below', 'From below'), { dark: __alloT('stem.coralreef.hd_below_dark', 'Easy to see. It is a dark shape against the bright surface.') }],
+      back: __alloT('stem.coralreef.hd_back', 'Back'), sides: __alloT('stem.coralreef.hd_sides', 'Sides'), belly: __alloT('stem.coralreef.hd_belly', 'Belly'), dark: __alloT('stem.coralreef.hd_dark', 'Dark'), middle: __alloT('stem.coralreef.hd_middle', 'Medium'), pale: __alloT('stem.coralreef.hd_pale', 'Pale'), mirror: __alloT('stem.coralreef.hd_mirror', 'Silver mirror')
+    };
+  }
+  var HIDE_CSS = '.cr-hd-set{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;margin:10px 0}.cr-hd-set>strong{font-size:15px}.cr-hd-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}.cr-hd-views figure{margin:0;border:1px solid var(--reef-border);border-radius:12px;overflow:hidden;background:var(--reef-card)}.cr-hd-views svg{display:block;width:100%;height:auto}.cr-hd-views figcaption{padding:8px 11px 10px;font-size:14px;line-height:1.5}.cr-hd-views figcaption strong{display:block}@media(max-width:700px){.cr-hd-views{grid-template-columns:minmax(0,1fr)}.cr-hd-views figure{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);align-items:center}}@media(max-width:480px){.cr-hd-set{grid-template-columns:minmax(0,1fr);gap:4px}.cr-hd-set>strong{margin-top:6px}}';
+  function hidePicture(h, uid, p, view, where) {
+    var stops = [], N = 12, id = uid + view, side = view === 'side', i;
+    for (i = 0; i <= N; i++) { var y = i / N, a = side ? Math.acos(1 - 2 * y) : view === 'above' ? Math.asin(Math.abs(2 * y - 1)) : Math.PI - Math.asin(Math.abs(2 * y - 1)); stops.push(h('stop', { key: i, offset: y, stopColor: hideColour(hideLight(p, a, where)) })); }
+    var back = hideColour(view === 'above' ? HIDE.up[where] : side ? HIDE.side[where] : HIDE.sky), fin = hideColour(hideLight(p, side ? 1.2 : view === 'above' ? 0.5 : 2.6, where)), kids = [h('rect', { key: 'w', width: 200, height: 120, fill: back })];
+    if (view === 'below') kids.push(h('defs', { key: 'd2' }, h('radialGradient', { id: id + 'w' }, h('stop', { offset: 0.5, stopColor: '#ffffff' }), h('stop', { offset: 1, stopColor: '#8fcbdb' }))), h('rect', { key: 's', width: 200, height: 120, fill: 'url(#' + id + 'w)' }));
+    if (side) kids.push(h('defs', { key: 'd2' }, h('linearGradient', { id: id + 'w', x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, stopColor: hideColour(HIDE.side[where] * 1.35) }), h('stop', { offset: 0.5, stopColor: back }), h('stop', { offset: 1, stopColor: hideColour(HIDE.side[where] * (where === 'sand' ? 0.95 : 0.7)) }))), h('rect', { key: 's', width: 200, height: 120, fill: 'url(#' + id + 'w)' }));
+    kids.push(h('defs', { key: 'd' }, h('linearGradient', { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }, stops)));
+    if (side) kids.push(h('path', { key: 'f', d: 'M52 60L22 36q9 24 0 48zM98 41q14-18 34-14l-10 15zM112 80q-12 14-26 12l8-14z', fill: fin }), h('path', { key: 'b', d: 'M44 60Q74 34 116 37q36 4 58 23-22 19-58 23Q74 86 44 60z', fill: 'url(#' + id + ')' }), h('circle', { key: 'e', cx: 156, cy: 55, r: 3.4, fill: '#02080c' }));
+    else kids.push(h('path', { key: 'f', d: 'M52 60L20 53v14zM118 46Q104 22 88 18q2 18 12 32zM118 74q-14 24-30 28 2-18 12-32z', fill: fin }), h('path', { key: 'b', d: 'M44 60Q80 42 122 44q34 2 54 16-20 14-54 16Q80 78 44 60z', fill: 'url(#' + id + ')' }), view === 'above' ? h('g', { key: 'e', fill: '#02080c' }, h('circle', { cx: 157, cy: 51, r: 2.6 }), h('circle', { cx: 157, cy: 69, r: 2.6 })) : null);
+    return h('svg', { viewBox: '0 0 200 120', 'aria-hidden': 'true', focusable: 'false' }, kids);
+  }
+  function DiveHide(props) {
+    var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, uid = 'cr-hd-' + React.useId().replace(/:/g, ''), ps = React.useState({ back: 'pale', side: 'pale', belly: 'pale' }), p = ps[0], ws = React.useState('deep'), where = ws[0], ds = React.useState({}), done = ds[0], W = hideWords(__alloT);
+    var seen = { above: hideSeen(p, 'above', where), side: hideSeen(p, 'side', where), below: hideSeen(p, 'below', where) }, won = seen.above === 'hidden' && seen.side === 'hidden', ever = done.deep || done.sand || won;
+    React.useEffect(function () { if (won && !done[where]) { var n = Object.assign({}, done); n[where] = true; ds[1](n); env.say(__alloT('stem.coralreef.hd_won', 'Your fish hides from above and from the side.')); } }, [won, where]);
+    function row(k, name, list) { return [h('strong', { key: k + 'n', id: uid + k }, name), h('div', { key: k, className: 'cr-chain-acts', style: { margin: 0 }, role: 'group', 'aria-labelledby': uid + k }, list.map(function (v) { return h('button', { key: v, type: 'button', 'data-hide-paint': k + ':' + v, 'aria-pressed': p[k] === v ? 'true' : 'false', style: btnStyle(P, p[k] === v, { minHeight: 40, padding: '6px 14px' }), onClick: function () { var n = Object.assign({}, p); n[k] = v; ps[1](n); } }, W[v]); }))]; }
+    return h('section', { className: 'cr-web-panel', 'data-dive-hide': won ? 'won' : 'open', style: { borderColor: P.border, background: P.cardAlt }, 'aria-labelledby': uid }, h('style', null, DIVE_WEB_CSS + HIDE_CSS),
+      h('div', { className: 'cr-web-row' }, h('strong', { id: uid }, __alloT('stem.coralreef.hd_title', 'Paint a fish that hides')), h('p', null, __alloT('stem.coralreef.hd_intro', 'In open water there is nothing to hide behind. Many animals hide with their colors instead. Paint this fish, and look at it the way a hunter would. Can you hide it from above and from the side?'))),
+      h('div', { className: 'cr-chain-acts', role: 'group', 'aria-label': __alloT('stem.coralreef.hd_where', 'Where the fish lives') }, [['deep', __alloT('stem.coralreef.hd_deep', 'Over deep water')], ['sand', __alloT('stem.coralreef.hd_sand', 'Over pale sand')]].map(function (w) { return h('button', { key: w[0], type: 'button', 'data-hide-where': w[0], 'aria-pressed': where === w[0] ? 'true' : 'false', style: btnStyle(P, where === w[0]), onClick: function () { ws[1](w[0]); } }, w[1], done[w[0]] ? ' ✓' : ''); })),
+      h('div', { className: 'cr-hd-set' }, row('back', W.back, ['dark', 'middle', 'pale']), row('side', W.sides, ['dark', 'middle', 'pale', 'mirror']), row('belly', W.belly, ['dark', 'middle', 'pale'])),
+      h('div', { className: 'cr-hd-views' }, ['above', 'side', 'below'].map(function (v) { var s = seen[v]; return h('figure', { key: v, 'data-hide-view': v, 'data-hide-seen': s }, hidePicture(h, uid + '-see-', p, v, where), h('figcaption', { style: { color: P.text } }, h('strong', null, (s === 'hidden' ? '✓ ' : s === 'pale' || s === 'dark' ? '✗ ' : '~ ') + W[v][0]), W[v][1][s])); })),
+      h('p', { role: 'status', className: won ? 'cr-chain-note' : undefined, style: won ? { borderColor: P.accent, background: P.card } : { margin: 0 } }, won ? h(React.Fragment, null, h('strong', null, __alloT('stem.coralreef.hd_won', 'Your fish hides from above and from the side.')), ' ', where === 'deep' ? __alloT('stem.coralreef.hd_won_deep', 'A dark back and a pale belly: you painted it like a reef shark. Scientists call this countershading. Now try it over pale sand.') : __alloT('stem.coralreef.hd_won_sand', 'Pale sand sends a lot of light back up, so a dark back would give your fish away here. The best colors depend on where an animal lives.')) : ''),
+      ever ? h('div', { 'data-hide-why': 'true' }, h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.hd_why', 'Why does it work?')),
+        [__alloT('stem.coralreef.hd_why1', 'Under water, most light comes from above. So the back of a fish is brightly lit, and its belly is in shadow. A dark back and a pale belly even this out, and the fish looks flat, like the water behind it.'),
+          __alloT('stem.coralreef.hd_why2', 'Silver sides work like mirrors. A mirror in the water shows more water, so a silvery fish such as a barracuda is hard to see from the side. It works less well close to the surface, where the light is not the same on all sides.'),
+          __alloT('stem.coralreef.hd_why3', 'From below, no paint helps. The surface is so bright that even a white belly looks dark against it. In the deep sea, some fish, shrimp and squid solve this problem with light: their bellies glow, and their outline disappears.')].map(function (t, i) { return h('p', { key: i, style: { lineHeight: 1.6, margin: '0 0 8px' } }, t); })) : null,
+      props.onPeek ? h(React.Fragment, null, h('h4', { id: uid + '-p', style: { color: P.text } }, __alloT('stem.coralreef.hd_real', 'Now look at a real one')), h('p', { style: { lineHeight: 1.6, margin: '0 0 8px' } }, __alloT('stem.coralreef.hd_real_t', 'A large swimmer is out on this reef right now. Look at it from all three sides in the 3D view. Where are its dark parts and its pale parts?')),
+        h('div', { className: 'cr-chain-acts', role: 'group', 'aria-labelledby': uid + '-p' }, ['above', 'side', 'below'].map(function (v) { return h('button', { key: v, type: 'button', 'data-hide-peek': v, 'aria-pressed': props.peek === v ? 'true' : 'false', style: btnStyle(P, props.peek === v), onClick: function () { props.onPeek(v); } }, W[v][0]); }))) : null,
+      h('details', null, h('summary', null, __alloT('stem.coralreef.hd_sources', 'How this model works, and sources')), h('p', { style: { margin: '8px 0' } }, __alloT('stem.coralreef.hd_how', 'The pictures are worked out from simple numbers. Deep water sends 2 percent of the light back up, and pale sand sends back 30 percent. A dark skin reflects 3 percent, a medium one 30 percent and a pale one 80 percent. A fish counts as hard to see when it is nearly as bright as the water behind it. Real skin also has colors and patterns, and hunters also notice movement.')),
+        h('ul', { style: { margin: 0, paddingLeft: 20, fontSize: 13.5 } }, HIDE_SOURCES.map(function (s) { return marineEntryCitation(h, s); }))));
+  }
+  function DivePeekBar(props) {
+    var env = props.env, React = env.React, h = env.h, __alloT = env.t, W = hideWords(__alloT), head = React.useRef(null), v = props.view;
+    var T = { above: __alloT('stem.coralreef.hd_see_above', 'You see its back. Is it darker or paler than the reef and the water below it?'), side: __alloT('stem.coralreef.hd_see_side', 'Find the line where the dark back meets the pale belly. The sun lights its back. Its belly gets much less light, and most of that comes back up from the sand.'), below: __alloT('stem.coralreef.hd_see_below', 'Its belly is pale, but the bright surface behind it is brighter still. So you can see its outline. Over deep water, much less light would reach its belly, and it would look darker.') };
+    React.useEffect(function () { if (head.current) head.current.focus({ preventScroll: true }); }, []); React.useEffect(function () { env.say(W[v][0] + '. ' + T[v]); }, [v]);
+    return h('div', { className: 'cro-follow', 'data-peek-bar': v, role: 'group', 'aria-label': __alloT('stem.coralreef.hd_title', 'Paint a fish that hides') }, h('style', null, FOLLOW_CSS + RIDE_BAR_CSS),
+      h('strong', { ref: head, tabIndex: -1, style: { fontSize: 17, outlineOffset: 3 } }, W[v][0]), h('p', { className: 'cr-at-t' }, T[v]),
+      h('div', { className: 'cr-at-end' }, ['above', 'side', 'below'].map(function (k) { return h('button', { key: k, type: 'button', 'data-peek-to': k, 'aria-pressed': v === k ? 'true' : 'false', style: v === k ? { background: '#ffd166', color: '#10222b', borderColor: '#ffd166' } : undefined, onClick: function () { props.onView(k); } }, W[k][0]); }),
+        h('button', { type: 'button', 'data-peek-end': 'true', onClick: function () { props.onEnd(true); } }, __alloT('stem.coralreef.hc_done', 'Back to my dive'))));
+  }
+
+  // ── The race for space ──
+  // Six kinds of coral on one patch of reef: they grow, overgrow, sting, and break in storms. The student chooses how
+  // often a large storm hits. The numbers are ours, set to fit what the cited studies describe; the page says so.
+  var ICON_RACE = 'M3 20h18M5 20c0-6 2-9 5-9s4 3 4 9M12 12c1-4 3-6 5-6s4 3 4 7v7M10 11V7M10 7L8 4M10 7l2-3';
+  var RACE = {
+    w: 30, h: 18, years: 60, share: 0.02, storms: [0, 30, 12, 4, 1], keep: 60,
+    // grow = how fast it takes free squares (10 cm) beside it, over = how well it takes a neighbor's square, hold = how much
+    // of an attack on it gets through, storm = chance that a large storm tears off a grown colony, max = squares it can cover.
+    kinds: [
+      { id: 'table', color: '#c8591a', grow: 0.9, over: 0.4, hold: 0.1, storm: 0.9, max: 400, tall: true },
+      { id: 'staghorn', color: '#2f6fd0', grow: 0.9, over: 0.28, hold: 0.6, storm: 0.85, max: 400, tall: true },
+      { id: 'cauliflower', color: '#d9649c', grow: 0.5, over: 0.06, hold: 1, storm: 0.4, max: 16 },
+      { id: 'galaxy', color: '#1b8f68', grow: 0.17, over: 0.1, hold: 0.4, storm: 0.3, max: 120 },
+      { id: 'brain', color: '#b99400', grow: 0.14, over: 0.02, hold: 0.85, storm: 0.12, max: 200 },
+      { id: 'boulder', color: '#7a4fb0', grow: 0.14, over: 0.01, hold: 0.8, storm: 0.07, max: 300 }
+    ],
+    settle: 0.55, die: 0.015, top: 0.02,
+    // Kinds left after 60 years, on average: 200 runs of this model for each choice (a test repeats them).
+    mean: { slope: { 0: 1.6, 30: 3.1, 12: 5, 4: 4, 1: 2.2 }, top: { 0: 4.6, 30: 5.5, 12: 5, 4: 4, 1: 2.1 } }
+  };
+  var RACE_SOURCES = [
+    { id: 'ra-connell1978', text: 'Connell, J. H. (1978). Diversity in tropical rain forests and coral reefs. Science, 199, 1302-1310.', url: 'https://pubmed.ncbi.nlm.nih.gov/17840770/' },
+    { id: 'ra-connell2004', text: 'Connell, J. H., Hughes, T. P., Wallace, C. C., et al. (2004). A long-term study of competition and diversity of corals. Ecological Monographs, 74, 179-210. Heron Island, 1962 to 2000.', url: 'https://faculty.lsu.edu/kharms/files/connell_etal_2004.pdf' },
+    { id: 'ra-baird2000', text: 'Baird, A. H., & Hughes, T. P. (2000). Competitive dominance by tabular corals: an experimental analysis of recruitment and survival of understorey assemblages. Journal of Experimental Marine Biology and Ecology, 251, 117-132.', url: 'https://researchonline.jcu.edu.au/12914/' },
+    { id: 'ra-madin2006', text: 'Madin, J. S., & Connolly, S. R. (2006). Ecological consequences of major hydrodynamic disturbances on coral reefs. Nature, 444, 477-480.', url: 'https://researchonline.jcu.edu.au/4062/' },
+    { id: 'ra-yosef2020', text: 'Yosef, O., Popovits, Y., Malik, A., et al. (2020). A tentacle for every occasion: comparing the hunting tentacles and sweeper tentacles, used for territorial competition, in the coral Galaxea fascicularis. BMC Genomics, 21, 548.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7430897/' },
+    { id: 'ra-fox2013', text: 'Fox, J. W. (2013). The intermediate disturbance hypothesis should be abandoned. Trends in Ecology & Evolution, 28, 86-92.', url: 'https://scinapse.io/papers/2023503730' },
+    { id: 'ra-sheil2013', text: 'Sheil, D., & Burslem, D. F. R. P. (2013). Defining and defending Connell\'s intermediate disturbance hypothesis: a response to Fox. Trends in Ecology & Evolution, 28, 571-572.', url: 'https://sciences.ucf.edu/biology/d4lab/wp-content/uploads/sites/23/2019/08/Sheil-Burslem-comment-on-Fox-2013.pdf' },
+    { id: 'ra-hughes2018', text: 'Hughes, T. P., Anderson, K. D., Connolly, S. R., et al. (2018). Spatial and temporal patterns of mass bleaching of corals in the Anthropocene. Science, 359, 80-83.', url: 'https://repository.library.noaa.gov/view/noaa/17285' },
+    { id: 'ra-noaa', text: 'NOAA Ocean Service Education: How do coral reefs form? Growth rates of massive and branching corals.', url: 'https://oceanservice.noaa.gov/education/tutorial_corals/coral04_reefs.html' }
+  ];
+  function raceRandom(seed) { var s = seed >>> 0; return function () { s = s + 0x6D2B79F5 >>> 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  // One patch, year by year. every = years between large storms on average (0 = none), top = at the top of the reef, where
+  // no coral can rise over its neighbor. Each year: { storm, cover (share per kind), cells (colony in each square) }.
+  function raceRun(every, top, seed) {
+    var K = RACE.kinds, W = RACE.w, H = RACE.h, N = W * H, rnd = raceRandom(seed * 7919 + every * 131 + (top ? 17 : 0)), cell = new Int16Array(N), col = [null], kindOf = [-1], years = [], y, i, c;
+    function settle(chance) { for (var q = 0; q < K.length; q++) if (rnd() < chance) { var at = Math.floor(rnd() * N); if (!cell[at]) { col.push({ k: q, n: 1 }); kindOf.push(q); cell[at] = col.length - 1; } } }
+    function gap() { return every ? Math.max(1, Math.round(every * (0.6 + 0.8 * rnd()))) : -1; }
+    for (i = 0; i < 6; i++) settle(1);
+    var wait = gap();
+    for (y = 0; y <= RACE.years; y++) {
+      var storm = false;
+      if (y) {
+        // Each square is asked twice a year by a neighbor: may my colony grow into you?
+        var next = new Int16Array(cell);
+        for (i = 0; i < N; i++) for (var turn = 0; turn < 2; turn++) {
+          var d = Math.floor(rnd() * 4), nx = i % W + (d === 0 ? -1 : d === 1 ? 1 : 0), ny = Math.floor(i / W) + (d === 2 ? -1 : d === 3 ? 1 : 0);
+          if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+          var from = cell[ny * W + nx], here = next[i]; if (!from || from === here || !col[from]) continue;
+          var a = K[col[from].k], b = here && col[here] ? K[col[here].k] : null; if (col[from].n >= a.max) continue;
+          if (rnd() < (b ? b === a ? 0 : (top && a.tall ? RACE.top : a.over) * b.hold : a.grow * 0.9)) { if (b) col[here].n--; next[i] = from; col[from].n++; }
+        }
+        cell = next;
+        if (wait > 0 && --wait === 0) { storm = true; wait = gap(); }
+        var gone = {};
+        for (c = 1; c < col.length; c++) { if (!col[c]) continue; if (col[c].n < 1) { col[c] = null; continue; } if (rnd() < RACE.die || storm && rnd() < K[col[c].k].storm * Math.min(1, 0.3 + col[c].n / 14)) { gone[c] = true; col[c] = null; } }
+        for (i = 0; i < N; i++) if (gone[cell[i]]) cell[i] = 0;
+        settle(RACE.settle);
+      }
+      var cover = K.map(function () { return 0; }); for (i = 0; i < N; i++) if (cell[i]) cover[col[cell[i]].k]++;
+      years.push({ storm: storm, cover: cover.map(function (v) { return v / N; }), cells: cell });
+    }
+    return { every: every, top: !!top, seed: seed, years: years, kinds: kindOf };
+  }
+  function raceKinds(cover) { return cover.filter(function (v) { return v >= RACE.share; }).length; }
+  // Saved results: 'slope:12:417:5' = place, storms, seed, kinds left.
+  function raceSaved(raw) {
+    var r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, runs = (Array.isArray(r.runs) ? r.runs : []).map(function (t) {
+      var m = /^(slope|top):(\d{1,2}):(\d{1,5}):([0-6])$/.exec(t); return m && RACE.storms.indexOf(+m[2]) >= 0 ? { top: m[1] === 'top', every: +m[2], seed: +m[3], kinds: +m[4] } : null;
+    }).filter(Boolean).slice(-RACE.keep);
+    return { guess: ['never', 'some', 'often'].indexOf(r.guess) >= 0 ? r.guess : null, runs: runs };
+  }
+  function raceText(v) { return { guess: v.guess, runs: v.runs.slice(-RACE.keep).map(function (r) { return [r.top ? 'top' : 'slope', r.every, r.seed, r.kinds].join(':'); }) }; }
+  function raceTried(runs, top) { return RACE.storms.filter(function (e) { return runs.some(function (r) { return r.top === top && r.every === e; }); }); }
+  function raceStormName(__alloT, e) {
+    return e === 0 ? __alloT('stem.coralreef.ra_s0', 'Never') : e === 30 ? __alloT('stem.coralreef.ra_s30', 'About every 30 years') : e === 12 ? __alloT('stem.coralreef.ra_s12', 'About every 12 years')
+      : e === 4 ? __alloT('stem.coralreef.ra_s4', 'About every 4 years') : __alloT('stem.coralreef.ra_s1', 'Every year');
+  }
+  function raceNames(__alloT) {
+    return {
+      table: [__alloT('stem.coralreef.ra_table', 'Table coral'), __alloT('stem.coralreef.ra_table_t', 'Grows fast and shades its neighbors. Storms break it.')],
+      staghorn: [__alloT('stem.coralreef.ra_staghorn', 'Staghorn coral'), __alloT('stem.coralreef.ra_staghorn_t', 'Grows fast and spreads over others. Storms break it.')],
+      cauliflower: [__alloT('stem.coralreef.ra_cauliflower', 'Cauliflower coral'), __alloT('stem.coralreef.ra_cauliflower_t', 'Quick to fill a gap, but it stays small and loses most fights.')],
+      galaxy: [__alloT('stem.coralreef.ra_galaxy', 'Galaxy coral'), __alloT('stem.coralreef.ra_galaxy_t', 'Grows slowly. Long stinging tentacles help it defend its place.')],
+      brain: [__alloT('stem.coralreef.ra_brain', 'Brain coral'), __alloT('stem.coralreef.ra_brain_t', 'Grows slowly. Most storms do not move it.')],
+      boulder: [__alloT('stem.coralreef.ra_boulder', 'Boulder coral'), __alloT('stem.coralreef.ra_boulder_t', 'Grows very slowly. It is the hardest to break.')]
+    };
+  }
+  // For the lab report: one line per place and storm choice.
+  function raceLines(__alloT, fill, v) {
+    var out = []; [false, true].forEach(function (top) { raceTried(v.runs, top).forEach(function (e) {
+      out.push(fill(top ? __alloT('stem.coralreef.ra_line_top', 'Top of the reef. Large storms: {s}. Kinds left after 60 years: {n}') : __alloT('stem.coralreef.ra_line', 'Slope. Large storms: {s}. Kinds left after 60 years: {n}'), { s: raceStormName(__alloT, e), n: v.runs.filter(function (r) { return r.top === top && r.every === e; }).map(function (r) { return r.kinds; }).join(', ') }));
+    }); }); return out;
+  }
+  // The patch from above. Which square a pixel shows bends with a little noise, so colonies have living edges; every
+  // kind has its own surface: bristles, branches, knobs, stars, a maze, or a smooth mound.
+  var RACE_PIC = null, RACE_W = 480, RACE_H = 288;
+  function racePic() {
+    if (RACE_PIC) return RACE_PIC;
+    var W = RACE_W, H = RACE_H, n = W * H, s = W / RACE.w, at = new Int16Array(n), skin = RACE.kinds.map(function () { return new Uint8Array(n); }), rock = new Uint8Array(n), x, y, i;
+    function r(a, b, k) { var v = Math.imul(a * 374761393 + b * 668265263 + k * 982451653 | 0, 1274126177); v = Math.imul(v ^ v >>> 13, 1103515245); return ((v ^ v >>> 16) >>> 0) / 4294967296; }
+    function noise(u, v, k) { var a = Math.floor(u), b = Math.floor(v), f = u - a, g = v - b; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); var p = r(a, b, k), q = r(a, b + 1, k); p += (r(a + 1, b, k) - p) * f; q += (r(a + 1, b + 1, k) - q) * f; return p + (q - p) * g; }
+    function knob(u, v, k) { var a = Math.floor(u), b = Math.floor(v), best = 9; for (var p = -1; p <= 1; p++) for (var q = -1; q <= 1; q++) { var du = a + p + 0.2 + 0.6 * r(a + p, b + q, k) - u, dv = b + q + 0.2 + 0.6 * r(a + p, b + q, k + 1) - v; best = Math.min(best, du * du + dv * dv); } return Math.sqrt(best); }
+    function step(a, b, v) { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      i = y * W + x;
+      var wx = x + (noise(x * 0.07, y * 0.07, 1) - 0.5) * 20 + (noise(x * 0.22, y * 0.22, 2) - 0.5) * 7, wy = y + (noise(x * 0.07, y * 0.07, 3) - 0.5) * 20 + (noise(x * 0.22, y * 0.22, 4) - 0.5) * 7;
+      at[i] = clamp(Math.floor(wy / s), 0, RACE.h - 1) * RACE.w + clamp(Math.floor(wx / s), 0, RACE.w - 1);
+      var soft = noise(x * 0.05, y * 0.05, 5), fine = noise(x * 0.6, y * 0.6, 6), kn = knob(x / 9, y / 9, 7), st = knob(x / 7.5, y / 7.5, 9), br = Math.max(1 - Math.abs(2 * noise(x * 0.085, y * 0.085, 11) - 1) * 2.4, 1 - Math.abs(2 * noise(x * 0.12 + 9, y * 0.12, 12) - 1) * 2.8);
+      var L = [0.72 + 0.5 * fine * fine + 0.2 * (soft - 0.5), 0.5 + 0.75 * step(0.15, 0.85, br), 1.22 - 0.75 * kn, 0.66 + 0.55 * Math.exp(-Math.pow((st - 0.36) / 0.12, 2)) + (st < 0.12 ? 0.4 : 0), 0.7 + 0.42 * step(-0.35, 0.45, Math.sin(noise(x * 0.04, y * 0.04, 13) * 46)), 0.86 + 0.24 * soft + 0.1 * fine];
+      for (var k = 0; k < 6; k++) skin[k][i] = clamp(L[k], 0, 1.6) * 150;
+      rock[i] = clamp(0.62 + 0.4 * noise(x * 0.03, y * 0.03, 14) * noise(x * 0.16, y * 0.16, 15) + 0.22 * (fine - 0.5), 0, 1.6) * 150;
+    }
+    RACE_PIC = { at: at, skin: skin, rock: rock, tone: function (id) { return 0.88 + 0.26 * r(id, 3, 21); }, rgb: RACE.kinds.map(function (q) { var v = parseInt(q.color.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; }) };
+    return RACE_PIC;
+  }
+  function raceDraw(canvas, year, kinds, only) {
+    var c = null; try { c = canvas && canvas.getContext && canvas.getContext('2d'); } catch (e) { c = null; } if (!c || typeof c.createImageData !== 'function') return false;
+    var Q = racePic(), W = RACE_W, H = RACE_H, img = c.createImageData(W, H), px = img && img.data, cells = year.cells, x, y, i, tones = {}; if (!px) return false;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      i = y * W + x; var id = cells[Q.at[i]], j = i * 4, k = id ? kinds[id] : -1, L, C, right = cells[Q.at[x < W - 2 ? i + 2 : i]], down = cells[Q.at[y < H - 2 ? i + 2 * W : i]], cast = x > 5 && y > 5 ? cells[Q.at[i - 5 - 5 * W]] : id;
+      if (k < 0) { L = Q.rock[i] / 150; C = [178, 160, 148]; }
+      else { L = Q.skin[k][i] / 150 * (tones[id] || (tones[id] = Q.tone(id))); C = Q.rgb[k]; if (right !== id || down !== id) L *= RACE.kinds[k].tall ? 1.3 : 0.62; }
+      // A table or a staghorn thicket stands above the rest and throws a shadow on it.
+      if (cast && cast !== id && RACE.kinds[kinds[cast]].tall && !(k >= 0 && RACE.kinds[k].tall)) L *= 0.55;
+      if (only !== null && k !== only) { var g = (C[0] + C[1] + C[2]) / 3 * L * 0.42; px[j] = g; px[j + 1] = g * 1.05; px[j + 2] = g * 1.12; }
+      else { px[j] = C[0] * L; px[j + 1] = C[1] * L; px[j + 2] = C[2] * L; }
+      px[j + 3] = 255;
+    }
+    c.putImageData(img, 0, 0); return true;
+  }
+  var RACE_CSS = '.cr-rc-stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin:12px 0;align-items:start}.cr-rc-map{position:relative;aspect-ratio:5/3;border-radius:12px;overflow:hidden;border:1px solid var(--reef-border);background:#5f5650;line-height:0}[data-coralreef-root] .cr-rc-map canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;min-height:0;max-height:none}.cr-rc-map b{position:absolute;left:10px;top:10px;padding:6px 11px;border-radius:9px;background:#06222ee6;color:#fff;font-size:15px;line-height:1.2;font-variant-numeric:tabular-nums}.cr-rc-map b+b{left:auto;right:10px;background:#ffd166;color:#10222b}' +
+    '.cr-rc-run{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.cr-rc-run input[type=range]{flex:1 1 160px;min-width:0;min-height:32px;margin:0;accent-color:var(--reef-accent)}.cr-rc-line{display:block;width:100%;height:auto;margin-top:8px}.cr-rc-kinds{list-style:none;margin:0;padding:0;display:grid;gap:6px}.cr-rc-kinds button{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:2px 9px;width:100%;box-sizing:border-box;text-align:left;padding:7px 10px;border:1.5px solid;border-radius:10px;font:inherit;font-size:14px;line-height:1.35;cursor:pointer}.cr-rc-kinds button:focus-visible{outline:3px solid var(--reef-accent);outline-offset:2px}.cr-rc-kinds i{width:16px;height:16px;border-radius:5px;margin-top:2px}.cr-rc-kinds small{grid-column:2/4;font-size:13px}.cr-rc-kinds u{grid-column:2/4;display:block;height:6px;border-radius:3px;text-decoration:none;overflow:hidden}.cr-rc-kinds u>s{display:block;height:100%;border-radius:3px}.cr-rc-kinds em{font-style:normal;font-variant-numeric:tabular-nums}.cr-rc-chart{display:block;width:100%;max-width:640px;height:auto;margin:6px 0}@media(max-width:760px){.cr-rc-stage{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.cr-rc-kinds small{display:none}.cr-rc-kinds{grid-template-columns:repeat(2,minmax(0,1fr))}.cr-rc-kinds button{padding:7px 8px;font-size:13.5px;column-gap:7px}.cr-rc-kinds strong{grid-column:2/4;overflow-wrap:normal}.cr-rc-kinds u{grid-column:2/3;grid-row:2;align-self:center}.cr-rc-kinds em{grid-column:3/4;grid-row:2}}';
+  // Kinds left (up) for each storm choice (across): a dot per patch, and the average of 200 more once a pattern can be seen.
+  function RaceChart(props) {
+    var env = props.env, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, X = function (i) { return 78 + i * 112; }, Y = function (n) { return 196 - n * 28; }, mean = RACE.mean[props.top ? 'top' : 'slope'], list = RACE.storms, runs = props.runs, kids = [];
+    var words = list.map(function (e) { var n = runs.filter(function (r) { return r.every === e; }).map(function (r) { return r.kinds; }); return n.length ? raceStormName(__alloT, e) + ': ' + n.join(', ') : null; }).filter(Boolean).join('. ');
+    for (var n = 0; n <= 6; n++) kids.push(h('line', { key: 'g' + n, x1: 44, x2: 560, y1: Y(n), y2: Y(n), stroke: n && env.theme === 'contrast' ? '#555' : P.border, strokeWidth: n ? 1 : 2 }), h('text', { key: 't' + n, x: 34, y: Y(n) + 5, textAnchor: 'end', fontSize: 15, fill: P.text }, n));
+    list.forEach(function (e, i) { var w = [__alloT('stem.coralreef.ra_c0', 'no storms'), __alloT('stem.coralreef.ra_c30', '30 years'), __alloT('stem.coralreef.ra_c12', '12 years'), __alloT('stem.coralreef.ra_c4', '4 years'), __alloT('stem.coralreef.ra_c1', '1 year')][i]; kids.push(h('text', { key: 'x' + e, x: X(i), y: 220, textAnchor: 'middle', fontSize: 15, fill: P.text }, w)); });
+    if (props.mean) kids.push(h('polyline', { key: 'm', 'data-race-mean': 'true', points: list.map(function (e, i) { return X(i) + ',' + Y(mean[e]); }).join(' '), fill: 'none', stroke: P.accent, strokeWidth: 3, strokeLinejoin: 'round', strokeDasharray: '9 6' }));
+    list.forEach(function (e, i) { var seen = {}; runs.filter(function (r) { return r.every === e; }).forEach(function (r, j) { var k = seen[r.kinds] = (seen[r.kinds] || 0) + 1, side = k === 1 ? 0 : (k % 2 ? -1 : 1) * Math.floor(k / 2); if (Math.abs(side) > 3) return; kids.push(h('circle', { key: e + '-' + j, 'data-race-dot': e, cx: X(i) + side * 15, cy: Y(r.kinds), r: 7, fill: P.accent, stroke: P.card, strokeWidth: 2 })); }); });
+    return h('div', null, h('p', { id: props.uid, style: { fontWeight: 650, margin: '10px 0 0' } }, __alloT('stem.coralreef.ra_chart', 'Kinds of coral left after 60 years, by the time between large storms')),
+      h('svg', { className: 'cr-rc-chart', viewBox: '0 0 580 232', role: 'img', 'aria-label': fill(__alloT('stem.coralreef.ra_chart_sr', 'Your patches, with the kinds left. {list}'), { list: words }) }, kids),
+      h('p', { style: mutedStyle(P, { fontSize: 14, margin: '0 0 8px' }) }, __alloT('stem.coralreef.ra_key', 'Each dot is one of your patches.'), props.mean ? ' ' : null, props.mean ? __alloT('stem.coralreef.ra_key2', 'The dashed line shows the average of 200 more patches for each choice.') : null));
+  }
+  function DiveRace(props) {
+    var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, uid = 'cr-rc-' + React.useId().replace(/:/g, ''), calm = !!env.ctx.reduceMotion, saved = raceSaved(env.d.diveRace), guess = saved.guess, W = raceNames(__alloT);
+    var rs = React.useState(null), run = rs[0], ys = React.useState(0), yr = ys[0], ps = React.useState(false), playing = ps[0], os = React.useState(null), only = os[0], ts = React.useState(false), top = ts[0], ds = React.useState(true), done = ds[0], canvas = React.useRef(null);
+    var tried = raceTried(saved.runs, false), high = raceTried(saved.runs, true), seen = tried.length >= 3, seenTop = high.length >= 2 && high.indexOf(0) >= 0, now = run && run.years[yr], left = now ? raceKinds(now.cover) : 0;
+    function save(v) { env.set({ diveRace: raceText(v) }); }
+    function start(every) {
+      var mine = saved.runs.filter(function (r) { return r.top === top && r.every === every; }), seed = (mine.length ? mine[mine.length - 1].seed : Date.now() % 8999) % 8999 + 1, next = raceRun(every, top, seed);
+      rs[1](next); os[1](null); ds[1](false); ys[1](calm ? RACE.years : 0); ps[1](!calm); if (!calm) env.say(__alloT('stem.coralreef.ra_sr', 'The years are running.'));
+    }
+    React.useEffect(function () { if (!run || !playing) return; if (yr >= RACE.years) { ps[1](false); return; } var t = setTimeout(function () { ys[1](yr + 1); }, now.storm ? 620 : 120); return function () { clearTimeout(t); }; }, [run, playing, yr]);
+    // A patch counts once its 60 years are over.
+    React.useEffect(function () {
+      if (!run || done || yr < RACE.years) return; ds[1](true); var n = raceKinds(run.years[RACE.years].cover);
+      save({ guess: guess, runs: saved.runs.concat([{ top: run.top, every: run.every, seed: run.seed, kinds: n }]) }); env.say(result(run));
+    }, [run, yr, done]);
+    React.useEffect(function () { if (now) raceDraw(canvas.current, now, run.kinds, only); }, [run, yr, only]);
+    function result(r) {
+      var c = r.years[RACE.years].cover, n = raceKinds(c), big = c.indexOf(Math.max.apply(null, c)), all = c.reduce(function (a, b) { return a + b; }, 0);
+      return [fill(__alloT('stem.coralreef.ra_left', 'Kinds of coral left after 60 years: {n} of 6.'), { n: n }), all < 0.3 ? __alloT('stem.coralreef.ra_bare', 'Most of the patch is bare rock.') : fill(__alloT('stem.coralreef.ra_most', '{name} covers the most: {p} percent of the patch.'), { name: W[RACE.kinds[big].id][0], p: Math.round(c[big] * 100) })].join(' ');
+    }
+    function move(t) { if (t === top) return; ts[1](t); rs[1](null); ps[1](false); ds[1](true); setTimeout(function () { var el = document.getElementById(uid + '-s'); if (el) { el.focus({ preventScroll: true }); if (el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); } }, 60); }
+    function para(t, i) { return h('p', { key: i, style: { lineHeight: 1.6, margin: '0 0 8px' } }, t); }
+    var facts = [
+      __alloT('stem.coralreef.ra_r1', 'On the Great Barrier Reef, scientists looked under table corals. They found four times less coral there than in the open, and very few young corals (Baird and Hughes 2000).'),
+      __alloT('stem.coralreef.ra_r2', 'When another coral comes too close, a galaxy coral grows fighting tentacles. They can be up to 30 times longer than the ones it feeds with (Yosef and others 2020).'),
+      __alloT('stem.coralreef.ra_r3', 'Strong waves break table corals first. Bushy corals and mounds hold on better (Madin and Connolly 2006).'),
+      __alloT('stem.coralreef.ra_r4', 'Joseph Connell and his team followed the corals of Heron Island in Australia for 38 years. On deeper parts of the reef, some corals grew over the others, and fewer kinds were left. In shallow water, where none could rise above its neighbors, many kinds could stay. After big storms, recovery took between 3 and 25 years (Connell and others 2004).')];
+    var asks = [['never', __alloT('stem.coralreef.ra_g0', 'The one without large storms')], ['some', __alloT('stem.coralreef.ra_g1', 'The one with a large storm now and then')], ['often', __alloT('stem.coralreef.ra_g2', 'The one with a large storm every year')]];
+    return h('section', { className: 'cr-web-panel', 'data-dive-race': run ? done ? 'done' : 'on' : 'off', style: { borderColor: P.border, background: P.cardAlt }, 'aria-labelledby': uid }, h('style', null, DIVE_WEB_CSS + RACE_CSS),
+      h('div', { className: 'cr-web-row' }, h('strong', { id: uid }, __alloT('stem.coralreef.ra_title', 'The race for space')), h('p', null, __alloT('stem.coralreef.ra_intro', 'A coral cannot walk away from its neighbor. When two colonies meet, they fight for the same piece of rock: some grow over the other, and some sting. Watch six kinds of coral race on one patch of reef for 60 years. You decide how often a large storm hits.'))),
+      h('p', { id: uid + '-g', style: { fontWeight: 650, margin: '4px 0 6px' } }, __alloT('stem.coralreef.ra_ask', 'What do you predict? Which patch has the most kinds of coral after 60 years?')),
+      h('div', { className: 'cr-chain-acts', role: 'group', 'aria-labelledby': uid + '-g' }, asks.map(function (a) { return h('button', { key: a[0], type: 'button', 'data-race-guess': a[0], 'aria-pressed': guess === a[0] ? 'true' : 'false', disabled: !!guess && seen && guess !== a[0], style: btnStyle(P, guess === a[0]), onClick: function () { save({ guess: a[0], runs: saved.runs }); } }, a[1]); })),
+      guess ? h(React.Fragment, null,
+        seen ? h('div', { 'data-race-place': top ? 'top' : 'slope', style: { marginTop: 12 } }, h('p', { id: uid + '-w', style: { fontWeight: 650, margin: '0 0 6px' } }, __alloT('stem.coralreef.ra_where_sr', 'Where does your patch lie?')),
+          h('div', { className: 'cr-chain-acts', role: 'group', 'aria-labelledby': uid + '-w' }, [[false, __alloT('stem.coralreef.ra_slope', 'On the slope')], [true, __alloT('stem.coralreef.ra_top', 'At the top of the reef')]].map(function (o) { return h('button', { key: String(o[0]), type: 'button', 'data-race-top': String(o[0]), 'aria-pressed': top === o[0] ? 'true' : 'false', style: btnStyle(P, top === o[0]), onClick: function () { move(o[0]); } }, o[1]); })),
+          top ? h('p', { style: mutedStyle(P, { fontSize: 14.5, margin: '6px 0 0' }) }, __alloT('stem.coralreef.ra_top_rule', 'Low tide comes close to the corals here. One that rises above its neighbors would dry out and die.')) : null) : null,
+        h('p', { id: uid + '-s', tabIndex: -1, style: { fontWeight: 650, margin: '12px 0 6px' } }, __alloT('stem.coralreef.ra_often', 'How often does a large storm hit your patch?')),
+        h('div', { className: 'cr-chain-acts', role: 'group', 'aria-labelledby': uid + '-s' }, RACE.storms.map(function (e) { var on = run && run.every === e && run.top === top; return h('button', { key: e, type: 'button', 'data-race-storm': e, 'aria-pressed': on ? 'true' : 'false', style: btnStyle(P, on), onClick: function () { start(e); } }, raceStormName(__alloT, e), (top ? high : tried).indexOf(e) >= 0 ? ' ✓' : ''); })),
+        run ? h('div', { className: 'cr-rc-stage', 'data-race-year': yr }, h('div', null,
+          h('div', { className: 'cr-rc-map' }, h('canvas', { ref: canvas, width: RACE_W, height: RACE_H, role: 'img', 'aria-label': __alloT('stem.coralreef.ra_map', 'The patch from above. It is 3 meters wide. The list beside it says how much each kind covers.') }), h('b', null, fill(__alloT('stem.coralreef.ra_year', 'Year {n}'), { n: yr })), now.storm ? h('b', { 'data-race-hit': 'true' }, __alloT('stem.coralreef.ra_hit', 'Large storm!')) : null),
+          h('div', { className: 'cr-rc-run' }, h('button', { type: 'button', 'data-race-play': playing ? 'on' : 'off', style: btnStyle(P, false, { minHeight: 40 }), onClick: function () { if (!playing && yr >= RACE.years) ys[1](0); ps[1](!playing); } }, playing ? __alloT('stem.coralreef.ra_pause', 'Pause') : yr >= RACE.years ? __alloT('stem.coralreef.ra_replay', 'Watch again') : __alloT('stem.coralreef.ra_play', 'Run the years')),
+            h('input', { type: 'range', min: 0, max: RACE.years, step: 1, value: yr, 'data-race-slider': 'true', 'aria-label': __alloT('stem.coralreef.ra_slider', 'Year'), 'aria-valuetext': [fill(__alloT('stem.coralreef.ra_year', 'Year {n}'), { n: yr }), fill(__alloT('stem.coralreef.ra_now', '{n} of 6 kinds'), { n: left }), now.storm ? __alloT('stem.coralreef.ra_hit', 'Large storm!') : ''].filter(Boolean).join(', '), onChange: function (e) { ps[1](false); ys[1](Number(e.target.value)); } })),
+          h('svg', { className: 'cr-rc-line', viewBox: '0 0 620 92', 'aria-hidden': 'true', focusable: 'false' }, h('line', { x1: 10, x2: 610, y1: 74, y2: 74, stroke: P.border, strokeWidth: 2 }),
+            run.years.map(function (q, i) { return q.storm ? h('path', { key: i, d: 'M' + (10 + i * 10) + ' 76l-5 10h10z', fill: P.text }) : null; }),
+            h('polyline', { points: run.years.slice(0, yr + 1).map(function (q, i) { return (10 + i * 10) + ',' + (74 - raceKinds(q.cover) * 11); }).join(' '), fill: 'none', stroke: P.accent, strokeWidth: 3, strokeLinejoin: 'round' }), h('circle', { cx: 10 + yr * 10, cy: 74 - left * 11, r: 6, fill: P.accent, stroke: P.card, strokeWidth: 2 })),
+          h('p', { style: mutedStyle(P, { fontSize: 14, margin: '2px 0 0' }) }, __alloT('stem.coralreef.ra_line_key', 'The line counts the kinds of coral on the patch. Triangles mark large storms.'))),
+          h('div', null, h('p', { style: { margin: '0 0 8px', fontWeight: 650 }, 'data-race-left': left }, fill(__alloT('stem.coralreef.ra_now', '{n} of 6 kinds'), { n: left }), ' ', h('span', { style: { fontWeight: 400, color: P.muted, fontSize: 14 } }, __alloT('stem.coralreef.ra_tap', 'Choose a kind to find it on the patch.'))),
+            h('ul', { className: 'cr-rc-kinds' }, RACE.kinds.map(function (k, i) { var v = now.cover[i], on = only === i; return h('li', { key: k.id }, h('button', { type: 'button', 'data-race-kind': k.id, 'aria-pressed': on ? 'true' : 'false', style: { background: P.card, color: P.text, borderColor: on ? P.accent : P.border, boxShadow: on ? 'inset 0 0 0 1px ' + P.accent : 'none' }, onClick: function () { os[1](on ? null : i); } }, h('i', { 'aria-hidden': 'true', style: { background: k.color } }), h('strong', null, W[k.id][0]), h('em', null, Math.round(v * 100) + '%'), h('u', { 'aria-hidden': 'true', style: { background: env.theme === 'contrast' ? '#3d3d3d' : P.border } }, h('s', { style: { width: Math.max(v * 100, v ? 1 : 0) + '%', background: k.color } })), h('small', { style: { color: P.muted } }, W[k.id][1]))); })))) : null,
+        h('p', { style: { margin: '0 0 6px', fontWeight: 650 }, 'data-race-result': run && done && !playing && yr >= RACE.years ? 'true' : 'false' }, run && done && !playing && yr >= RACE.years ? result(run) : ''),
+        saved.runs.some(function (r) { return r.top === top; }) ? h('div', { 'data-race-results': top ? 'top' : 'slope' }, h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.ra_results', 'Your results so far')), h(RaceChart, { env: env, uid: uid + '-c', top: top, runs: saved.runs.filter(function (r) { return r.top === top; }), mean: top ? seenTop : seen }),
+          top ? null : seen ? null : para(__alloT('stem.coralreef.ra_more', 'Test at least three choices to see a pattern. The same choice can end in different ways, so run it more than once.'), 'm')) : null,
+        seen && !top ? h('div', { className: 'cr-chain-note', 'data-race-found': guess === 'some' ? 'match' : 'miss', style: { borderColor: P.accent, background: P.card } }, h('p', { style: { margin: '0 0 6px', lineHeight: 1.6 } }, h('strong', null, __alloT('stem.coralreef.ra_found', 'Most kinds live where a storm comes now and then.')), ' ', guess === 'some' ? __alloT('stem.coralreef.hc_match', 'That matches your prediction.') : __alloT('stem.coralreef.hc_miss', 'That is not what you predicted. What did you learn?')),
+          h('ul', { style: { margin: 0, paddingLeft: 20, lineHeight: 1.6 } }, [__alloT('stem.coralreef.ra_f1', 'Without storms, the fast growers win. Table corals spread over their neighbors and take their light.'), __alloT('stem.coralreef.ra_f2', 'With a storm every year, only the toughest corals last, and most of the rock stays bare.'), __alloT('stem.coralreef.ra_f3', 'With a storm now and then, the winners break before they have taken everything. Slow and small corals get their turn.')].map(function (t, i) { return h('li', { key: i }, t); })),
+          h('p', { style: { margin: '6px 0 0', lineHeight: 1.6 } }, __alloT('stem.coralreef.ra_idh', 'Scientists call this idea the intermediate disturbance hypothesis. Joseph Connell made it famous in 1978 with examples from coral reefs and rainforests.'))) : null,
+        seen && !top ? h('div', { 'data-race-next': 'true' }, h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.ra_where', 'Does the rule work everywhere?')), para(__alloT('stem.coralreef.ra_where_t', 'Your patch lies on the slope, a few meters down. At the top of the reef, low tide comes close to the corals. One that rises above its neighbors would dry out and die. What will happen there without storms? Make a guess, then test it.'), 'w'),
+          h('div', { className: 'cr-chain-acts' }, h('button', { type: 'button', 'data-race-move': 'true', style: btnStyle(P, true), onClick: function () { move(true); } }, __alloT('stem.coralreef.ra_move', 'Move my patch to the top of the reef')))) : null,
+        seenTop && top ? h('p', { className: 'cr-chain-note', 'data-race-found-top': 'true', style: { borderColor: P.accent, background: P.card } }, h('strong', null, __alloT('stem.coralreef.ra_top_found', 'Here the reef keeps its kinds without storms, too.')), ' ', __alloT('stem.coralreef.ra_top_t', 'Nobody can rise above a neighbor, so nobody can take all the light. The same storm can matter a lot in one place and little in another.')) : null) : null,
+      props.sizes && Object.keys(props.sizes).length ? h(React.Fragment, null, h('h4', { id: uid + '-m', style: { color: P.text } }, __alloT('stem.coralreef.ra_meet', 'Meet the racers on this reef')), para(__alloT('stem.coralreef.ra_meet_t', 'The camera can take you to a large colony. Work out how old it might be, and look at who lives in its shade.'), 'mt'),
+        h('div', { className: 'cr-chain-acts', role: 'group', 'aria-labelledby': uid + '-m' }, ['table', 'staghorn', 'boulder', 'brain'].filter(function (k) { return props.sizes[k]; }).map(function (k) { return h('button', { key: k, type: 'button', 'data-race-meet': k, 'aria-pressed': props.meet === k ? 'true' : 'false', style: btnStyle(P, props.meet === k), onClick: function () { props.onMeet(k); } }, W[k][0]); }))) : null,
+      seen ? h('div', { 'data-race-real': 'true' }, h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.wi_real', 'What scientists found')), facts.map(para),
+        h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.ra_debate', 'Scientists still argue about it')), para(__alloT('stem.coralreef.ra_debate_t', 'In 2013, Jeremy Fox wrote that the idea should be dropped. He pointed to a review of more than 100 studies: fewer than 20 percent of them had found the predicted peak. Douglas Sheil and David Burslem answered that storms can help many species live together even where no clear peak shows up. Compare your two patches. Why might studies from different places disagree?'), 'd'),
+        h('h4', { style: { color: P.text } }, __alloT('stem.coralreef.ra_heat', 'Is a heatwave like a storm?')), para(__alloT('stem.coralreef.ra_heat_t', 'A severe heatwave also clears space, and table and staghorn corals are often the first to die. But heatwaves now come back too soon. In the early 1980s, severe bleaching returned to a reef about every 27 years. By 2016, it was about every 6 years (Hughes and others 2018). Which of your patches looks like that?'), 'h'),
+        h('p', { style: { lineHeight: 1.6, margin: '0 0 8px' } }, h('strong', null, __alloT('stem.coralreef.at_limit', 'How far can you trust it?')), ' ', __alloT('stem.coralreef.ra_limit_t', 'This patch is a simple model. We chose its numbers to fit what studies describe: who grows fast, who wins a fight and who breaks. Real reefs also have diseases, coral-eating animals and hundreds of kinds of coral. So trust the pattern, not the exact numbers.'))) : null,
+      h('details', null, h('summary', null, __alloT('stem.coralreef.hd_sources', 'How this model works, and sources')), h('p', { style: { margin: '8px 0' } }, __alloT('stem.coralreef.ra_how', 'The patch has 540 squares, each 10 centimeters wide. Every year, a colony may grow into the squares beside it or take squares from a neighbor. Young corals of every kind land on free rock with the same chance. A large storm tears off most big table and staghorn corals, but few boulder corals. A few colonies die each year for other reasons. A kind counts as left when it covers at least 2 percent of the patch.')),
+        h('ul', { style: { margin: 0, paddingLeft: 20, fontSize: 13.5 } }, RACE_SOURCES.map(function (s) { return marineEntryCitation(h, s); }))));
+  }
+  // On a visit: how wide the colony is, and what that says about its age.
+  function DiveMeetBar(props) {
+    var env = props.env, React = env.React, h = env.h, __alloT = env.t, fill = env.fill, W = raceNames(__alloT), k = props.kind, w = props.sizes[k], r = Math.round(w / 2), fast = k === 'table' || k === 'staghorn', head = React.useRef(null), box = React.useRef(null), as = React.useState(null), open = as[0] === k;
+    var look = fill(k === 'table' ? __alloT('stem.coralreef.ra_v_table', 'This table coral is about {w} cm wide. Look below it. How much light is left for the corals there?') : k === 'staghorn' ? __alloT('stem.coralreef.ra_v_staghorn', 'This staghorn coral is about {w} cm wide. Its thin branches grow fast, but a storm can snap them.') : k === 'brain' ? __alloT('stem.coralreef.ra_v_brain', 'This brain coral is about {w} cm wide. It is low, round and heavy. How would a big wave push it?') : __alloT('stem.coralreef.ra_v_boulder', 'This boulder coral is about {w} cm wide. It is one solid block of limestone with a thin living skin.'), { w: w });
+    var age = fast ? fill(__alloT('stem.coralreef.ra_age_fast', 'From the middle to the edge it is about {r} cm. Fast corals can add up to 10 cm a year, so it took at least {a} years.'), { r: r, a: Math.max(1, Math.round(r / 10)) }) : fill(__alloT('stem.coralreef.ra_age_slow', 'From the middle to the edge it is about {r} cm. Corals like this one add 0.3 to 2 cm a year, so it may be {a} to {b} years old.'), { r: r, a: Math.round(r / 2), b: Math.round(r / 0.3 / 10) * 10 });
+    React.useEffect(function () { if (head.current) head.current.focus({ preventScroll: true }); }, []); React.useEffect(function () { env.say(W[k][0] + '. ' + look); }, [k]);
+    // The camera keeps the colony in the part of the view that this box leaves free.
+    React.useEffect(function () {
+      var el = box.current; if (!el || !props.onFit) return;
+      function fit() { var st = el.closest('.cr-dive-stage'), c = st && st.querySelector('canvas'), b = c && c.getBoundingClientRect(); if (b && b.height > 0) props.onFit(k, Math.max(0, Math.min(0.6, (b.bottom - Math.max(b.top, el.getBoundingClientRect().top)) / b.height))); }
+      fit(); if (typeof ResizeObserver !== 'function') return; var ro = new ResizeObserver(fit); ro.observe(el); if (el.closest('.cr-dive-stage')) ro.observe(el.closest('.cr-dive-stage')); return function () { ro.disconnect(); };
+    }, [k]);
+    return h('div', { ref: box, className: 'cro-follow', 'data-meet-bar': k, role: 'group', 'aria-label': __alloT('stem.coralreef.ra_title', 'The race for space') }, h('style', null, FOLLOW_CSS + RIDE_BAR_CSS),
+      h('strong', { ref: head, tabIndex: -1, style: { fontSize: 17, outlineOffset: 3 } }, W[k][0]), h('p', { className: 'cr-at-t' }, look), h('p', { className: 'cr-at-t', role: 'status', 'data-meet-age': open ? 'true' : 'false' }, open ? age : ''),
+      h('div', { className: 'cr-at-end' }, open ? null : h('button', { type: 'button', 'data-meet-work': 'true', style: { background: '#ffd166', color: '#10222b', borderColor: '#ffd166' }, onClick: function () { as[1](k); if (head.current) head.current.focus({ preventScroll: true }); } }, __alloT('stem.coralreef.ra_age', 'How old is it?')),
+        ['table', 'staghorn', 'boulder', 'brain'].filter(function (q) { return q !== k && props.sizes[q]; }).map(function (q) { return h('button', { key: q, type: 'button', 'data-meet-to': q, onClick: function () { props.onMeet(q); } }, W[q][0]); }),
+        h('button', { type: 'button', 'data-meet-end': 'true', onClick: function () { props.onEnd(true); } }, __alloT('stem.coralreef.hc_done', 'Back to my dive'))));
+  }
+
+  // ── Where does the sand come from? ──
+  // Predict, count bites on a living parrotfish, find out how much the largest fish matter, and name grains under a magnifier.
+  // kg = reef one steephead parrotfish wears away in a year, by length (Lange and others 2020, Table 1, rounded).
+  var ICON_SAND = 'M3 20h18M5 20c2-5 4-7 7-7s5 2 7 7M12 3v.01M8 6v.01M16 6v.01M11 9v.01M14 9v.01';
+  var SAND = {
+    seconds: 45, cm: [15, 25, 35, 45, 55, 65], kg: [17, 66, 146, 259, 404, 553], group: [6, 6, 3, 3, 2], keep: 6,
+    grains: ['weed', 'coral', 'foram', 'shell', 'pink', 'urchin'],
+    // Middle of each grain with a ring, as a share of the picture.
+    at: { weed: [0.17, 0.27], coral: [0.5, 0.25], foram: [0.83, 0.28], shell: [0.18, 0.74], pink: [0.51, 0.75], urchin: [0.83, 0.73] }
+  };
+  var SAND_SOURCES = [
+    { id: 'sm-perry2015', text: 'Perry, C. T., Kench, P. S., O\'Leary, M. J., Morgan, K. M., & Januchowski-Hartley, F. (2015). Linking reef ecology to island building: parrotfish identified as major producers of island-building sediment in the Maldives. Geology, 43, 503-506.', url: 'https://ore.exeter.ac.uk/repository/handle/10871/17081' },
+    { id: 'sm-lange2020', text: 'Lange, I. D., Perry, C. T., Morgan, K. M., Roche, R., Benkwitt, C. E., & Graham, N. A. J. (2020). Site-level variation in parrotfish grazing and bioerosion as a function of species-specific feeding metrics. Diversity, 12, 379. Table 1.', url: 'https://www.mdpi.com/1424-2818/12/10/379' },
+    { id: 'sm-yarlett2021', text: 'Yarlett, R. T., Perry, C. T., & Wilson, R. W. (2021). Quantifying production rates and size fractions of parrotfish-derived sediment: a key functional role on Maldivian coral reefs. Ecology and Evolution, 11, 16250-16265.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8601892' },
+    { id: 'sm-liang2020', text: 'Liang, C. Y., Kench, P. S., Ford, M. R., & East, H. K. (2020). Sedimentology and formation of lagoonal platform reef islands in Huvadhoo Atoll, Maldives. Coastal Engineering Proceedings, 36v.', url: 'https://icce-ojs-tamu.tdl.org/icce/article/view/10351' },
+    { id: 'sm-harney2000', text: 'Harney, J. N., Grossman, E. E., Richmond, B. M., & Fletcher, C. H. (2000). Age and composition of carbonate shoreface sediments, Kailua Bay, Oahu, Hawaii. Coral Reefs, 19, 141-154.', url: 'https://www.soest.hawaii.edu/crc/publications/HarneyCoralReefs2000.pdf' },
+    { id: 'sm-noaa', text: 'NOAA National Ocean Service: How does sand form?', url: 'https://oceanservice.noaa.gov/facts/sand.html' },
+    { id: 'sm-usgs', text: 'U.S. Geological Survey: Foraminifera star sands (photograph).', url: 'https://www.usgs.gov/media/images/foraminifera-star-sands' }
+  ];
+  // The 20 fish, smallest first; what is left when k of them are caught, from the large or the small end.
+  function sandGroup() { var out = []; SAND.group.forEach(function (n, i) { for (var j = 0; j < n; j++) out.push(i); }); return out; }
+  function sandLeft(k, big) {
+    var g = sandGroup(), all = 0, left = 0; g.forEach(function (c, i) { all += SAND.kg[c]; if (big ? i < g.length - k : i >= k) left += SAND.kg[c]; });
+    return { all: all, left: left, lost: Math.round((all - left) / all * 100) };
+  }
+  function sandHalf(big) { for (var k = 0; k <= 20; k++) if (sandLeft(k, big).lost >= 50) return k; return 20; }
+  function sandSaved(raw) {
+    var r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, half = Array.isArray(r.half) ? r.half : [], got = Array.isArray(r.grains) ? r.grains : [];
+    return {
+      guess: ['waves', 'fish', 'weed'].indexOf(r.guess) >= 0 ? r.guess : null, times: ['2', '3', '6'].indexOf(r.times) >= 0 ? r.times : null,
+      counts: (Array.isArray(r.counts) ? r.counts : []).map(function (t) { var m = /^(\d{1,3}):(\d{1,3})$/.exec(t); return m ? [+m[1], +m[2]] : null; }).filter(Boolean).slice(-SAND.keep),
+      half: ['big', 'small'].filter(function (k) { return half.indexOf(k) >= 0; }), grains: SAND.grains.filter(function (k) { return got.indexOf(k) >= 0; })
+    };
+  }
+  function sandText(v) { return { guess: v.guess, times: v.times, counts: v.counts.slice(-SAND.keep).map(function (c) { return c.join(':'); }), half: v.half, grains: v.grains }; }
+  // Each grain: its name, what it looks like, who made it.
+  function sandGrains(__alloT) {
+    return {
+      coral: [__alloT('stem.coralreef.sm_coral', 'Coral'), __alloT('stem.coralreef.sm_coral_l', 'Rough and white, with small round pits'), __alloT('stem.coralreef.sm_coral_w', 'A coral animal once sat in every pit. A parrotfish may have bitten this piece off.')],
+      pink: [__alloT('stem.coralreef.sm_pink', 'Pink crust algae'), __alloT('stem.coralreef.sm_pink_l', 'Pink and lumpy, with thin layers and no pits'), __alloT('stem.coralreef.sm_pink_w', 'These algae grow as a hard crust and glue the reef together.')],
+      weed: [__alloT('stem.coralreef.sm_weed', 'Halimeda, a green seaweed'), __alloT('stem.coralreef.sm_weed_l', 'A thin, flat, white plate with rounded lobes and very fine holes'), __alloT('stem.coralreef.sm_weed_w', 'This seaweed grows in chains of small hard plates. When it dies, the plates turn white and fall apart.')],
+      shell: [__alloT('stem.coralreef.sm_shell', 'Snail or clam shell'), __alloT('stem.coralreef.sm_shell_l', 'Curved and shiny, with bands of color'), __alloT('stem.coralreef.sm_shell_w', 'It broke off the shell of a snail or a clam.')],
+      foram: [__alloT('stem.coralreef.sm_foram', 'Foraminifera'), __alloT('stem.coralreef.sm_foram_l', 'A tiny golden star'), __alloT('stem.coralreef.sm_foram_w', 'One single living cell built this whole shell. Some beaches in the Pacific and Indian Oceans are famous for their star sand.')],
+      urchin: [__alloT('stem.coralreef.sm_urchin', 'Sea urchin'), __alloT('stem.coralreef.sm_urchin_l', 'A thin rod with fine ridges along it'), __alloT('stem.coralreef.sm_urchin_w', 'It is a piece of a spine that once protected a sea urchin.')]
+    };
+  }
+  // For the lab report.
+  function sandLines(__alloT, fill, v) {
+    var out = [], c = v.counts[v.counts.length - 1];
+    if (c) out.push(fill(__alloT('stem.coralreef.sm_line_count', 'Bites counted on a parrotfish in {s} seconds: {n}. Bites it took: {m}'), { s: SAND.seconds, n: c[0], m: c[1] }));
+    if (v.half.indexOf('big') >= 0) out.push(fill(__alloT('stem.coralreef.sm_line_big', 'Largest fish caught first: half of the sand is gone after {k} of 20 fish'), { k: sandHalf(true) }));
+    if (v.half.indexOf('small') >= 0) out.push(fill(__alloT('stem.coralreef.sm_line_small', 'Smallest fish caught first: half of the sand is gone after {k} of 20 fish'), { k: sandHalf(false) }));
+    if (v.grains.length) { var W = sandGrains(__alloT); out.push(fill(__alloT('stem.coralreef.sm_line_grains', 'Grains named under the magnifier: {list}'), { list: v.grains.map(function (k) { return W[k][0]; }).join(', ') })); }
+    return out;
+  }
+  // The picture: sand under a magnifier, lit from the upper left. Every grain has a small height map, so pits, ridges and
+  // rounded edges catch the light; the grains below lie in shadow.
+  var SAND_PIC = null, SAND_W = 560, SAND_H = 340;
+  function sandNoise(u, v, k) {
+    function r(a, b) { var q = Math.imul(a * 374761393 + b * 668265263 + k * 982451653 | 0, 1274126177); q = Math.imul(q ^ q >>> 13, 1103515245); return ((q ^ q >>> 16) >>> 0) / 4294967296; }
+    var a = Math.floor(u), b = Math.floor(v), f = u - a, g = v - b; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); var p = r(a, b), q = r(a, b + 1); p += (r(a + 1, b) - p) * f; q += (r(a + 1, b + 1) - q) * f; return p + (q - p) * g;
+  }
+  // Distance to the nearest of a loose set of points, for pits and pores; w receives the direction.
+  function sandPits(u, v, k, w) {
+    var a = Math.floor(u), b = Math.floor(v), best = 9; for (var p = -1; p <= 1; p++) for (var q = -1; q <= 1; q++) { var x = a + p + 0.28 + 0.44 * sandNoise((a + p) * 1.7 + 0.31, (b + q) * 1.3 + 0.77, k), y = b + q + 0.28 + 0.44 * sandNoise((a + p) * 1.1 + 0.53, (b + q) * 1.9 + 0.21, k + 1), d = (x - u) * (x - u) + (y - v) * (y - v); if (d < best) { best = d; w[0] = u - x; w[1] = v - y; } }
+    return Math.sqrt(best);
+  }
+  // One point of a grain: null outside, else [height, red, green, blue, shine]. u and v run from -1 to 1 across it.
+  function sandPoint(kind, u, v, id, w) {
+    var r = Math.sqrt(u * u + v * v), t = Math.atan2(v, u), d, h, s, n = sandNoise(u * 5 + id, v * 5, id), fine = sandNoise(u * 16, v * 16 + id, 3);
+    function up(e) { var q = clamp(d / e, 0, 1); return Math.sqrt(q * (2 - q)); }
+    if (kind === 'coral') {
+      d = 9; for (var i = 0; i < 7; i++) { var a = i * 0.8976 + 0.5 * sandNoise(i * 3.7, id * 1.3, 5), e = 0.74 + 0.22 * sandNoise(i * 2.9, id * 2.1, 6); d = Math.min(d, e - (u * Math.cos(a) + v * Math.sin(a))); } d += (n - 0.5) * 0.09; if (d < 0) return null;
+      var z = 2.1 + 1.3 * sandNoise(id * 1.9, 4.2, 8), worn = clamp(2.6 * sandNoise(u * 1.5 + id, v * 1.5 + id * 0.7, 10) - 0.55, 0, 1); s = sandPits(u * z + id * 0.37, v * z + id * 0.19, 7, w); var cup = clamp(1 - s / 0.4, 0, 1) * (0.12 + 0.88 * worn), star = 0.5 + 0.5 * Math.cos(Math.atan2(w[1], w[0]) * 6);
+      h = 0.62 * up(0.42) + 0.16 * n + 0.05 * fine - 0.34 * cup + 0.13 * star * cup * (1 - cup) * 4 * 0.5 + 0.05 * worn * Math.exp(-Math.pow((s - 0.45) / 0.07, 2)); var c = 1 - 0.38 * cup + 0.1 * (fine - 0.5); return [h, 244 * c, 235 * c, 214 * c, 0.05];
+    }
+    if (kind === 'pink') {
+      d = 0.86 + 0.07 * Math.sin(3 * t + id) + 0.05 * Math.sin(5 * t + id * 2) - r; if (d < 0) return null; var knob = sandPits(u * 2.1 + id, v * 2.1, 9, w);
+      h = 0.62 * up(0.6) + 0.26 * Math.max(0, 1 - knob * 1.5); s = 0.5 + 0.5 * Math.sin((r + 0.12 * n) * 40); return [h, 206 + 34 * s, 122 + 52 * s, 146 + 46 * s, 0.12];
+    }
+    if (kind === 'weed') {
+      d = 0.76 + 0.17 * Math.cos(3 * (t + 1.5708)) * (v < 0.1 ? 1 : 0.35) - (v > 0.55 ? (v - 0.55) * 0.9 : 0) - r; if (d < 0) return null; s = sandPits(u * 9 + id, v * 9, 11, w); var pore = clamp(1 - s / 0.3, 0, 1);
+      h = 0.2 * up(0.16) + 0.03 * n - 0.055 * pore; c = 1 - 0.3 * pore; return [h, 252 * c, 252 * c, 236 * c, 0.04];
+    }
+    if (kind === 'shell') {
+      var y = v + 1.15, q = Math.sqrt(u * u + y * y), g = Math.atan2(u, y); d = Math.min(0.42 - Math.abs(q - 1.2 + 0.05 * Math.sin(g * 9 + id)), (0.72 + 0.08 * (n - 0.5) - Math.abs(g)) * 1.1); if (d < 0) return null;
+      h = 0.7 * Math.sqrt(Math.max(0, 1 - Math.pow((q - 1.2) / 0.46, 2))) * (0.4 + 0.6 * up(0.12)) + 0.012 * Math.sin(g * 60); s = 0.5 + 0.5 * Math.sin((q - 0.8) * 26 + 1.5 * n); return [h, 196 + 52 * s, 112 + 110 * s, 66 + 126 * s, 0.75];
+    }
+    if (kind === 'foram') {
+      var arm = Math.pow(Math.abs(Math.cos(3 * (t + id))), 3.2); d = 0.5 + 0.46 * arm - r; if (d < 0) return null; s = sandPits(u * 6 + id, v * 6, 13, w);
+      h = 0.55 * Math.sqrt(Math.max(0, 1 - r)) * (0.55 + 0.45 * up(0.2)) + 0.08 * clamp(1 - s / 0.5, 0, 1); c = 0.92 + 0.12 * fine; return [h, 232 * c, 180 * c, 102 * c, 0.22];
+    }
+    s = 0.17 * (1 - 0.3 * u); d = Math.min(s - Math.abs(v), (0.97 - Math.abs(u)) * 0.6); if (d < 0) return null;
+    h = 0.42 * Math.sqrt(Math.max(0, 1 - v * v / (s * s))) + 0.03 * Math.sin(v / s * 17); c = Math.sin(u * 9 + 0.6) > 0.1 ? 1 : 0; return [h, 96 + 88 * c, 74 + 96 * c, 128 + 54 * c, 0.35];
+  }
+  function sandDrawGrain(px, kind, cx, cy, R, turn, id, dim) {
+    var W = SAND_W, H = SAND_H, n = Math.ceil(R) + 1, S = 2 * n + 1, hs = new Float32Array(S * S).fill(-1), rgb = new Float32Array(S * S * 4), c = Math.cos(turn), s = Math.sin(turn), w = [0, 0], x, y, i, j;
+    for (y = -n; y <= n; y++) for (x = -n; x <= n; x++) { var p = sandPoint(kind, (x * c + y * s) / R, (y * c - x * s) / R, id, w); if (!p) continue; i = (y + n) * S + x + n; hs[i] = p[0]; rgb[i * 4] = p[1]; rgb[i * 4 + 1] = p[2]; rgb[i * 4 + 2] = p[3]; rgb[i * 4 + 3] = p[4]; }
+    // Its shadow on the grains below, down and to the right.
+    var off = Math.round(R * 0.2); for (y = -n; y <= n; y++) for (x = -n; x <= n; x++) { if (hs[(y + n) * S + x + n] < 0) continue; var sx = Math.round(cx) + x + off, sy = Math.round(cy) + y + off; if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue; j = (sy * W + sx) * 4; px[j] *= 0.62; px[j + 1] *= 0.62; px[j + 2] *= 0.64; }
+    for (y = -n; y <= n; y++) for (x = -n; x <= n; x++) {
+      i = (y + n) * S + x + n; var h = hs[i], X = Math.round(cx) + x, Y = Math.round(cy) + y; if (h < 0 || X < 0 || Y < 0 || X >= W || Y >= H) continue;
+      var l = x > -n && hs[i - 1] >= 0 ? hs[i - 1] : h - 0.05, r = x < n && hs[i + 1] >= 0 ? hs[i + 1] : h - 0.05, a = y > -n && hs[i - S] >= 0 ? hs[i - S] : h - 0.05, b = y < n && hs[i + S] >= 0 ? hs[i + S] : h - 0.05;
+      var nx = (l - r) * R * 0.5, ny = (a - b) * R * 0.5, m = 1 / Math.sqrt(nx * nx + ny * ny + 1), lit = Math.max(0, (-0.52 * nx - 0.58 * ny + 0.63) * m), hot = Math.pow(Math.max(0, (-0.3 * nx - 0.33 * ny + 0.9) * m), 28) * rgb[i * 4 + 3], g = (0.36 + 1.02 * lit) * dim;
+      j = (Y * W + X) * 4; for (var k = 0; k < 3; k++) px[j + k] = Math.min(255, rgb[i * 4 + k] * g + 255 * hot * dim);
+    }
+  }
+  function sandDraw(canvas) {
+    var c = null; try { c = canvas && canvas.getContext && canvas.getContext('2d'); } catch (e) { c = null; } if (!c || typeof c.createImageData !== 'function') return false;
+    var W = SAND_W, H = SAND_H, img = c.createImageData(W, H), px = img && img.data, i, k; if (!px) return false;
+    if (!SAND_PIC) {
+      var rnd = raceRandom(2015), out = new Float32Array(W * H * 4), spots = [], mix = ['coral', 'coral', 'coral', 'pink', 'coral', 'coral', 'weed', 'coral', 'coral', 'shell', 'coral', 'coral', 'pink', 'coral', 'foram', 'coral'];
+      for (i = 0; i < W * H; i++) { out[i * 4] = 58; out[i * 4 + 1] = 52; out[i * 4 + 2] = 46; out[i * 4 + 3] = 255; }
+      for (i = 0; i < 230; i++) sandDrawGrain(out, rnd() < 0.85 ? 'coral' : 'pink', rnd() * W, rnd() * H, 13 + 11 * rnd(), rnd() * 6.28, i % 23, 0.36 + 0.2 * i / 230);
+      SAND.grains.forEach(function (g) { spots.push([SAND.at[g][0] * W, SAND.at[g][1] * H, g === 'urchin' ? 50 : 45, g]); });
+      for (i = 0, k = 0; i < 1400 && k < 60; i++) { var R = 17 + 13 * rnd(), x = rnd() * W, y = rnd() * H; if (spots.some(function (q) { return Math.hypot(q[0] - x, q[1] - y) < (q[2] + R) * (q[3] ? 0.98 : 0.8); })) continue; spots.push([x, y, R]); sandDrawGrain(out, mix[k % mix.length], x, y, R, rnd() * 6.28, k + 30, 0.84); k++; }
+      SAND.grains.forEach(function (g, q) { sandDrawGrain(out, g, spots[q][0], spots[q][1], spots[q][2], g === 'weed' ? 0.15 : g === 'shell' ? -0.35 : g === 'urchin' ? -0.5 : 0.4, q + 2, 1); });
+      SAND_PIC = out;
+    }
+    for (i = 0; i < W * H; i++) { var dx = i % W / W - 0.5, dy = Math.floor(i / W) / H - 0.5, v = 1 - 0.75 * (dx * dx + dy * dy); for (k = 0; k < 3; k++) px[i * 4 + k] = SAND_PIC[i * 4 + k] * v; px[i * 4 + 3] = 255; }
+    c.putImageData(img, 0, 0); return true;
+  }
+  var SAND_CSS = '.cr-sm-chart{display:block;width:100%;max-width:420px;height:auto;margin:8px 0}.cr-sm-fish{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0}.cr-sm-fish label{flex:1 1 220px;min-width:0}.cr-sm-fish input{width:100%;min-height:32px;margin:0;accent-color:var(--reef-accent)}.cr-sm-look{position:relative;aspect-ratio:560/340;border-radius:12px;overflow:hidden;border:1px solid var(--reef-border);background:#3a342e;margin:10px 0}[data-coralreef-root] .cr-sm-look canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;min-height:0!important}.cr-sm-ring{position:absolute;width:20%;aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid #ffd166;border-radius:50%;box-shadow:0 0 0 2px #10222b,inset 0 0 0 2px #10222b;pointer-events:none}.cr-sm-tick{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#10222b;color:#fff;font-weight:700;font-size:15px;pointer-events:none}' +
+    '.cr-sm-keys{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}.cr-sm-keys button{display:block;width:100%;height:100%;box-sizing:border-box;text-align:left;padding:10px 12px;border:1px solid;border-radius:10px;font:inherit;line-height:1.4;cursor:pointer;min-height:44px}.cr-sm-keys button:focus-visible{outline:3px solid var(--reef-accent);outline-offset:2px}.cr-sm-keys button:disabled{cursor:default}.cr-sm-keys small{display:block;font-size:14px}@media (max-width:480px){.cr-sm-chart text{font-size:19px}}';
+  var SAND_FISH = 'M-50 1C-40 -15 -14 -22 8 -18C28 -15 42 -8 50 3C42 12 26 17 6 18C-16 19 -40 13 -50 1ZM-46 0L-66 -17C-60 -5 -60 7 -66 18Z';
+  // How much reef one fish wears away in a year, by its length.
+  function SandSizes(props) {
+    var env = props.env, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, top = 156, kids = [];
+    SAND.cm.forEach(function (cm, i) {
+      var x = 32 + i * 47.6, H = SAND.kg[i] / 553 * 128, hot = i === 1 || i === 4;
+      kids.push(h('rect', { key: 'b' + i, 'data-sand-bar': cm, x: x - 15, y: top - H, width: 30, height: H, rx: Math.min(3, H / 2), fill: P.accent, opacity: hot ? 1 : 0.5 }), h('text', { key: 'v' + i, x: x, y: top - H - 6, textAnchor: 'middle', fontSize: 14, fontWeight: hot ? 700 : 400, fill: P.text }, SAND.kg[i]),
+        h('path', { key: 'f' + i, d: SAND_FISH, transform: 'translate(' + (x + 1).toFixed(1) + ' 174) scale(' + (cm / 175).toFixed(3) + ')', fill: P.text }), h('text', { key: 'c' + i, x: x, y: 202, textAnchor: 'middle', fontSize: 14, fill: P.text }, i === 5 ? '60+' : cm));
+    });
+    return h('svg', { className: 'cr-sm-chart', viewBox: '0 0 302 226', role: 'img', 'aria-label': fill(__alloT('stem.coralreef.sm_sizes_sr', 'Kilograms of reef that one steephead parrotfish wears away in a year, by its length. {list}'), { list: SAND.cm.map(function (cm, i) { return fill(__alloT('stem.coralreef.sm_size_sr', '{cm} cm: {kg} kg'), { cm: i === 5 ? '60+' : cm, kg: SAND.kg[i] }); }).join('. ') }) }, h('line', { x1: 8, x2: 294, y1: top, y2: top, stroke: P.border, strokeWidth: 1.5 }), kids, h('text', { x: 151, y: 221, textAnchor: 'middle', fontSize: 14, fill: P.text }, __alloT('stem.coralreef.sm_axis', 'Length of the fish in cm')));
+  }
+  // The 20 fish in three rows, and the sand they still make.
+  function SandGroup(props) {
+    var env = props.env, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, g = sandGroup(), r = sandLeft(props.k, props.big), x = 8, row = 0, kids = [], share = r.left / r.all;
+    g.forEach(function (c, i) {
+      var w = SAND.cm[c] * 0.9, gone = props.big ? i >= g.length - props.k : i < props.k; if (i === 12 || i === 18) { row++; x = 8; } x += w / 2 + 3;
+      kids.push(h('path', { key: i, 'data-sand-fish': gone ? 'caught' : 'here', d: SAND_FISH, transform: 'translate(' + (x + w * 0.07).toFixed(1) + ' ' + [14, 42, 76][row] + ') scale(' + (w / 116).toFixed(3) + ')', fill: gone ? 'none' : P.accent, stroke: gone ? P.muted : 'none', strokeWidth: gone ? 116 / w * 1.2 : 0, strokeDasharray: gone ? 116 / w * 4 + ' ' + 116 / w * 3 : null })); x += w / 2 + 3;
+    });
+    return h('svg', { className: 'cr-sm-chart', viewBox: '0 0 302 160', role: 'img', 'data-sand-lost': r.lost, 'aria-label': fill(__alloT('stem.coralreef.sm_group_sr', '{k} of 20 fish are caught. The fish that are left make {p} percent of the sand.'), { k: props.k, p: 100 - r.lost }) }, kids,
+      h('rect', { x: 8, y: 118, width: 286, height: 16, rx: 4, fill: 'none', stroke: P.muted, strokeWidth: 1.5 }), share > 0 ? h('rect', { x: 8, y: 118, width: 286 * share, height: 16, rx: 4, fill: P.accent }) : null, h('line', { x1: 151, x2: 151, y1: 114, y2: 141, stroke: P.text, strokeWidth: 2 }), h('text', { x: 151, y: 155, textAnchor: 'middle', fontSize: 14, fill: P.text }, __alloT('stem.coralreef.sm_half', 'half')), h('text', { x: 8, y: 110, fontSize: 14, fill: P.text }, __alloT('stem.coralreef.sm_supply', 'Sand they make each year')));
+  }
+  function DiveSand(props) {
+    var env = props.env, React = env.React, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, uid = 'cr-sm-' + React.useId().replace(/:/g, ''), saved = sandSaved(env.d.diveSand), G = sandGrains(__alloT);
+    var ks = React.useState(0), k = ks[0], bs = React.useState(true), big = bs[0], ws = React.useState(null), wrong = ws[0], ls = React.useState(null), last = ls[0], canvas = React.useRef(null), now = sandLeft(k, big), both = saved.half.length === 2;
+    var ring = SAND.grains.filter(function (g) { return saved.grains.indexOf(g) < 0; })[0] || null, order = ['coral', 'pink', 'weed', 'shell', 'foram', 'urchin'], open = !!saved.times;
+    function save(p) { env.set({ diveSand: sandText(Object.assign({}, saved, p)) }); }
+    React.useEffect(function () { if (open && !props.hidden) sandDraw(canvas.current); }, [open, props.hidden]);
+    function take(n, b) {
+      ks[1](n); bs[1](b); var key = b ? 'big' : 'small', q = sandLeft(n, b);
+      if (q.lost >= 50 && saved.half.indexOf(key) < 0) { save({ half: saved.half.concat([key]) }); env.say(halfText(b)); }
+    }
+    function halfText(b) { return fill(b ? __alloT('stem.coralreef.sm_half_big', 'With the largest fish first, half of the sand is gone after only {k} fish.') : __alloT('stem.coralreef.sm_half_small', 'With the smallest fish first, it takes {k} fish.'), { k: sandHalf(b) }); }
+    function name(g) {
+      if (!ring) return; if (g !== ring) { ws[1](g); env.say(__alloT('stem.coralreef.sm_again', 'Not this one. Look again.')); return; }
+      ws[1](null); ls[1](g); save({ grains: saved.grains.concat([g]) }); env.say([__alloT('stem.coralreef.sm_yes', 'Yes!'), G[g][0] + '.', G[g][2]].join(' '));
+    }
+    function para(t, i) { return h('p', { key: i, style: { lineHeight: 1.6, margin: '0 0 8px' } }, t); }
+    function head(t, id) { return h('h4', { id: id, style: { color: P.text } }, t); }
+    function choices(id, list, picked, on, attr) { return h('div', { className: 'cr-chain-acts', role: 'group', 'aria-labelledby': id }, list.map(function (a) { var p = { key: a[0], type: 'button', 'aria-pressed': picked === a[0] ? 'true' : 'false', disabled: !!picked && picked !== a[0], style: btnStyle(P, picked === a[0]), onClick: function () { if (!picked) on(a[0]); } }; p[attr] = a[0]; return h('button', p, a[1]); })); }
+    function verdict(ok) { return ok ? __alloT('stem.coralreef.hc_match', 'That matches your prediction.') : __alloT('stem.coralreef.hc_miss', 'That is not what you predicted. What did you learn?'); }
+    var tail = saved.counts[saved.counts.length - 1];
+    return h('section', { className: 'cr-web-panel', 'data-dive-sand': saved.guess ? 'on' : 'off', style: { borderColor: P.border, background: P.cardAlt }, 'aria-labelledby': uid }, h('style', null, DIVE_WEB_CSS + SAND_CSS),
+      h('div', { className: 'cr-web-row' }, h('strong', { id: uid }, __alloT('stem.coralreef.sm_title', 'Where does the sand come from?')), h('p', null, __alloT('stem.coralreef.sm_intro', 'Most grains of sand around a coral reef were once part of something alive. Find out who makes the sand, and why whole islands depend on it.'))),
+      h('p', { id: uid + '-g', style: { fontWeight: 650, margin: '4px 0 6px' } }, __alloT('stem.coralreef.sm_ask', 'What do you predict? What makes most of the new sand on a reef in the Maldives?')),
+      choices(uid + '-g', [['waves', __alloT('stem.coralreef.sm_g_waves', 'Waves that smash shells')], ['fish', __alloT('stem.coralreef.sm_g_fish', 'Fish that bite the reef')], ['weed', __alloT('stem.coralreef.sm_g_weed', 'Seaweed with hard white plates')]], saved.guess, function (v) { save({ guess: v }); }, 'data-sand-guess'),
+      saved.guess ? h(React.Fragment, null,
+        h('p', { className: 'cr-chain-note', role: 'status', 'data-sand-answer': saved.guess === 'fish' ? 'match' : 'miss', style: { borderColor: P.accent, background: P.card } }, h('strong', null, __alloT('stem.coralreef.sm_fish', 'Fish that bite the reef.')), ' ', verdict(saved.guess === 'fish'), ' ', __alloT('stem.coralreef.sm_fish_t', 'Scientists studied the reef around Vakkaru, an island in the Maldives. On its outer part, parrotfish made more than 85 percent of the new sand. A parrotfish scrapes algae off dead coral and swallows some of the reef with it. Teeth in its throat grind the pieces, and the fish lets them out as sand.')),
+        head(__alloT('stem.coralreef.sm_count', 'Count the bites'), uid + '-c'),
+        para(props.can ? fill(__alloT('stem.coralreef.sm_count_t', 'Follow a parrotfish for {s} seconds and press the button each time it bites. Fresh bite marks on the rock are pale, old ones are grown over with algae. When the fish swims on, watch the water behind it.'), { s: SAND.seconds }) : __alloT('stem.coralreef.sm_count_no', 'No parrotfish is feeding on this reef right now. You can count bites on another reef, or by day.')),
+        props.can ? h('div', { className: 'cr-chain-acts' }, h('button', { type: 'button', 'data-sand-watch': 'true', style: btnStyle(P, !tail), onClick: props.onWatch }, tail ? __alloT('stem.coralreef.sm_watch2', 'Count again') : __alloT('stem.coralreef.sm_watch', 'Follow a parrotfish'))) : null,
+        tail ? h('p', { 'data-sand-counts': saved.counts.length, style: { margin: '8px 0', lineHeight: 1.6 } }, fill(__alloT('stem.coralreef.sm_counted', 'You counted {n} bites. The fish took {m}.'), { n: tail[0], m: tail[1] }), ' ', Math.abs(tail[0] - tail[1]) <= 1 ? __alloT('stem.coralreef.sm_close', 'That is a careful count.') : __alloT('stem.coralreef.sm_off', 'It is easy to miss one. Scientists count the same fish for several minutes to get a steady number.')) : null,
+        head(__alloT('stem.coralreef.sm_size', 'Does size matter?'), uid + '-z'),
+        h('p', { id: uid + '-zq', style: { lineHeight: 1.6, margin: '0 0 6px' } }, __alloT('stem.coralreef.sm_size_q', 'A steephead parrotfish that is 25 cm long wears away about 66 kilograms of reef in a year. How much does one of 55 cm wear away?')),
+        choices(uid + '-zq', [['2', __alloT('stem.coralreef.sm_x2', 'About 2 times as much')], ['3', __alloT('stem.coralreef.sm_x3', 'About 3 times as much')], ['6', __alloT('stem.coralreef.sm_x6', 'About 6 times as much')]], saved.times, function (v) { save({ times: v }); }, 'data-sand-times'),
+        open ? h(React.Fragment, null,
+          h('p', { role: 'status', 'data-sand-size': saved.times === '6' ? 'match' : 'miss', style: { lineHeight: 1.6, margin: '8px 0' } }, h('strong', null, __alloT('stem.coralreef.sm_six', 'About 6 times as much: 404 kilograms.')), ' ', verdict(saved.times === '6'), ' ', __alloT('stem.coralreef.sm_six_t', 'A bigger fish leaves bigger bite marks, and more of its bites go deep enough to leave one.')),
+          h('p', { style: { fontWeight: 650, margin: '10px 0 0' } }, __alloT('stem.coralreef.sm_chart', 'Kilograms of reef that one fish wears away in a year')), h(SandSizes, { env: env }),
+          head(__alloT('stem.coralreef.sm_catch', 'What does fishing change?'), uid + '-f'),
+          para(fill(__alloT('stem.coralreef.sm_catch_t', 'Here are 20 parrotfish. Together they wear away about {n} kilograms of reef in a year, and most of it becomes sand. How many fish must be caught before half of the sand is gone? Try it with the largest first, then with the smallest first.'), { n: Math.round(now.all / 100) * 100 })),
+          h('div', { className: 'cr-chain-acts', role: 'group', 'aria-label': __alloT('stem.coralreef.sm_first', 'Which fish are caught first?') }, [[true, __alloT('stem.coralreef.sm_big', 'Largest first')], [false, __alloT('stem.coralreef.sm_small', 'Smallest first')]].map(function (o) { return h('button', { key: String(o[0]), type: 'button', 'data-sand-first': o[0] ? 'big' : 'small', 'aria-pressed': big === o[0] ? 'true' : 'false', style: btnStyle(P, big === o[0]), onClick: function () { if (big !== o[0]) take(0, o[0]); } }, o[1], saved.half.indexOf(o[0] ? 'big' : 'small') >= 0 ? ' ✓' : ''); })),
+          h('div', { className: 'cr-sm-fish' }, h('label', null, h('span', { style: { fontWeight: 650 } }, fill(__alloT('stem.coralreef.sm_caught', 'Fish caught: {k} of 20'), { k: k })), h('input', { type: 'range', min: 0, max: 20, step: 1, value: k, 'data-sand-slider': 'true', 'aria-valuetext': fill(__alloT('stem.coralreef.sm_group_sr', '{k} of 20 fish are caught. The fish that are left make {p} percent of the sand.'), { k: k, p: 100 - now.lost }), onChange: function (e) { take(clamp(Math.round(+e.target.value) || 0, 0, 20), big); } }))),
+          h(SandGroup, { env: env, k: k, big: big }),
+          h('p', { style: { margin: '0 0 8px', lineHeight: 1.6 }, 'data-sand-now': now.lost }, fill(__alloT('stem.coralreef.sm_now', '{k} of 20 fish are gone, and {p} percent of the sand with them.'), { k: k, p: now.lost })),
+          saved.half.length ? h('div', { className: 'cr-chain-note', 'data-sand-half': saved.half.length, style: { borderColor: P.accent, background: P.card } }, saved.half.map(function (b) { return h('p', { key: b, style: { margin: '0 0 6px', lineHeight: 1.6, fontWeight: 650 } }, halfText(b === 'big')); }),
+            both ? h('p', { style: { margin: 0, lineHeight: 1.6 } }, __alloT('stem.coralreef.sm_both', 'The four largest fish make more sand than the other 16 together. That is why it matters which fish people catch, and not only how many. Many places protect the largest fish or close part of the reef to fishing.')) : h('p', { style: { margin: 0, lineHeight: 1.6 } }, __alloT('stem.coralreef.sm_other', 'Now try the other way round.'))) : null,
+          head(__alloT('stem.coralreef.sm_look', 'Sand under the magnifier'), uid + '-m'),
+          para(ring ? fill(__alloT('stem.coralreef.sm_look_t', 'Who made the grain in the ring? Compare it with the list. You have named {n} of 6.'), { n: saved.grains.length }) : __alloT('stem.coralreef.sm_look_done', 'You named all six kinds. Now you can read sand: take a magnifier to a beach and see which living things it comes from.')),
+          h('div', { className: 'cr-sm-look', 'data-sand-ring': ring || 'done' }, h('canvas', { ref: canvas, width: SAND_W, height: SAND_H, role: 'img', 'aria-label': ring ? fill(__alloT('stem.coralreef.sm_pic_sr', 'Sand grains, much enlarged. The grain in the ring: {look}.'), { look: G[ring][1] }) : __alloT('stem.coralreef.sm_pic', 'Sand grains, much enlarged: pieces of coral, algae, shells, sea urchins and tiny stars.') }),
+            saved.grains.map(function (g) { return h('span', { key: g, className: 'cr-sm-tick', 'aria-hidden': 'true', style: { left: SAND.at[g][0] * 100 + '%', top: SAND.at[g][1] * 100 + '%' } }, '✓'); }), ring ? h('span', { className: 'cr-sm-ring', 'aria-hidden': 'true', style: { left: SAND.at[ring][0] * 100 + '%', top: SAND.at[ring][1] * 100 + '%' } }) : null),
+          h('ul', { className: 'cr-sm-keys', 'aria-labelledby': uid + '-m' }, order.map(function (g) { var got = saved.grains.indexOf(g) >= 0; return h('li', { key: g }, h('button', { type: 'button', 'data-sand-grain': g, disabled: got || !ring, style: { background: P.card, color: P.text, borderColor: got ? P.accent : wrong === g ? P.muted : P.border, opacity: 1 }, onClick: function () { name(g); } }, h('strong', null, G[g][0], got ? ' ✓' : ''), h('small', { style: { color: P.muted } }, G[g][1]), got ? h('small', { style: { marginTop: 4 } }, G[g][2]) : null)); })),
+          h('p', { 'data-sand-hint': wrong ? 'wrong' : last ? 'right' : '', style: { margin: '8px 0', lineHeight: 1.6, fontWeight: 650 } }, wrong ? __alloT('stem.coralreef.sm_again', 'Not this one. Look again.') : last ? [__alloT('stem.coralreef.sm_yes', 'Yes!'), G[last][0] + '.'].join(' ') : ''),
+          h('div', { 'data-sand-real': 'true' }, head(__alloT('stem.coralreef.wi_real', 'What scientists found')), [
+            __alloT('stem.coralreef.sm_r1', 'The reef around Vakkaru makes about 685,000 kilograms of new sand in a year. Most of it comes from a narrow strip along the outer edge of the reef (Perry and others 2015).'),
+            __alloT('stem.coralreef.sm_r2', 'More than 90 percent of the sand from parrotfish in the Maldives was new: it came from the hard frame of the reef, not from old sand (Yarlett and others 2021).'),
+            __alloT('stem.coralreef.sm_r3', 'On two other islands in the Maldives, 41 to 85 percent of the sand was coral (Liang and others 2020). Every place has its own mix. In Kailua Bay in Hawaii, pink crust algae make up the largest share (Harney and others 2000).')].map(para),
+            head(__alloT('stem.coralreef.sm_more', 'Is more biting always better?')), para(__alloT('stem.coralreef.sm_more_t', 'No. Parrotfish build islands, but they also wear the reef down. A reef with plenty of living coral grows faster than they bite. If the coral dies, the reef can start to shrink. You can test this in "Investigate: the limestone budget".')),
+            h('p', { style: { lineHeight: 1.6, margin: '0 0 8px' } }, h('strong', null, __alloT('stem.coralreef.at_limit', 'How far can you trust it?')), ' ', __alloT('stem.coralreef.sm_limit_t', 'The weights were worked out for one kind of parrotfish on reefs in the Maldives and the Chagos Islands. Other kinds make less, some very little. We made up the group of 20 fish to show the idea. The parrotfish in the dive is another kind, and it keeps a simpler rhythm than a real one.'))),
+          h('details', null, h('summary', null, __alloT('stem.coralreef.sm_sources', 'How the numbers were worked out, and sources')), h('p', { style: { margin: '8px 0' } }, __alloT('stem.coralreef.sm_how', 'Scientists followed fish and counted bites per minute. They measured the marks that bites leave, and worked out how much reef each bite removes. Then they multiplied by the hours a fish feeds in a year. Each bar stands for a size class of 10 cm, for example 20 to 29 cm. The last one is for fish of 60 cm and more.')),
+            h('ul', { style: { margin: 0, paddingLeft: 20, fontSize: 13.5 } }, SAND_SOURCES.map(function (s) { return marineEntryCitation(h, s); })))) : null) : null);
+  }
+  // Over the dive: a button to press at every bite, the time left, and what the fish really did.
+  function DiveSandBar(props) {
+    var env = props.env, React = env.React, h = env.h, __alloT = env.t, fill = env.fill, calm = !!env.ctx.reduceMotion, len = SAND.seconds * (calm ? 0.45 : 1), ss = React.useState(null), run = ss[0], cs = React.useState(0), n = cs[0], rs = React.useState(null), end = rs[0], head = React.useRef(null), box = React.useRef(null), hits = React.useRef(0), press = React.useRef(null);
+    React.useEffect(function () { if (head.current) head.current.focus({ preventScroll: true }); env.say(__alloT('stem.coralreef.sm_bar_t', 'Watch its mouth. Press the button each time it bites the rock.')); }, []);
+    React.useEffect(function () {
+      var el = box.current; if (!el || !props.onFit) return; function fit() { var st = el.closest('.cr-dive-stage'), c = st && st.querySelector('canvas'), b = c && c.getBoundingClientRect(); if (b && b.height > 0) props.onFit(Math.max(0, Math.min(0.6, (b.bottom - Math.max(b.top, el.getBoundingClientRect().top)) / b.height))); }
+      fit(); if (typeof ResizeObserver !== 'function') return; var ro = new ResizeObserver(fit); ro.observe(el); return function () { ro.disconnect(); };
+    }, []);
+    var going = !!run && !end;
+    React.useEffect(function () {
+      if (!going) return; var id = setInterval(function () {
+        var w = props.read(run.t0); if (!w) { props.onEnd(true); return; } var left = Math.max(0, len - (w.t - run.t0));
+        if (left > 0) { ss[1](function (r) { return r && { t0: r.t0, left: left, clouds: w.clouds }; }); return; }
+        rs[1]({ n: hits.current, m: w.bites, clouds: w.clouds }); props.onDone(hits.current, w.bites); env.say(fill(__alloT('stem.coralreef.sm_counted', 'You counted {n} bites. The fish took {m}.'), { n: hits.current, m: w.bites })); setTimeout(function () { if (head.current) head.current.focus({ preventScroll: true }); }, 60);
+      }, 250); return function () { clearInterval(id); };
+    }, [going]);
+    function start() { var w = props.read(null); if (!w) { props.onEnd(true); return; } hits.current = 0; cs[1](0); rs[1](null); ss[1]({ t0: w.t, left: len, clouds: 0 }); setTimeout(function () { if (press.current) press.current.focus({ preventScroll: true }); }, 60); }
+    function bite() { hits.current++; cs[1](hits.current); }
+    var gold = { background: '#ffd166', color: '#10222b', borderColor: '#ffd166' };
+    return h('div', { ref: box, className: 'cro-follow', 'data-sand-bar-state': end ? 'done' : going ? 'on' : 'ready', role: 'group', 'aria-label': __alloT('stem.coralreef.sm_count', 'Count the bites') }, h('style', null, FOLLOW_CSS + RIDE_BAR_CSS),
+      h('strong', { ref: head, tabIndex: -1, style: { fontSize: 17, outlineOffset: 3 } }, going ? fill(__alloT('stem.coralreef.sm_left', '{s} seconds left'), { s: Math.ceil(run.left / (calm ? 0.45 : 1)) }) : __alloT('stem.coralreef.sm_count', 'Count the bites')),
+      h('p', { className: 'cr-at-t' }, end ? fill(__alloT('stem.coralreef.sm_counted', 'You counted {n} bites. The fish took {m}.'), { n: end.n, m: end.m }) : going ? run.clouds ? __alloT('stem.coralreef.sm_cloud', 'Look behind the fish. The pale cloud is new sand, sinking to the reef.') : __alloT('stem.coralreef.sm_going', 'Look for its head going down to the rock. Each bite leaves a pale mark.') : __alloT('stem.coralreef.sm_bar_t', 'Watch its mouth. Press the button each time it bites the rock.')),
+      h('div', { className: 'cr-at-end' }, going ? h('button', { ref: press, type: 'button', 'data-sand-bite': n, style: Object.assign({ minWidth: 150, minHeight: 52, fontSize: 18 }, gold), onClick: bite }, fill(__alloT('stem.coralreef.sm_bite', 'Bite! ({n})'), { n: n })) : h('button', { type: 'button', 'data-sand-start': 'true', style: gold, onClick: start }, end ? __alloT('stem.coralreef.sm_watch2', 'Count again') : __alloT('stem.coralreef.sm_start', 'Start counting')),
+        h('button', { type: 'button', 'data-sand-end': 'true', onClick: function () { props.onEnd(true); } }, __alloT('stem.coralreef.hc_done', 'Back to my dive'))));
+  }
+
+  // ── The guided dive: seven stops that introduce the reef ──
+  // The engine's follow camera (setFollow with still and glide) swims from stop to stop. A stop is
+  // left out when none of its animals lives on this reef, and the tour says so.
+  var ICON_TOUR = 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 7a2.6 2.6 0 1 0 0 5.2A2.6 2.6 0 0 0 12 7z';
+  var TOUR_STOPS = [
+    { id: 'coral', find: ['brain_coral', 'boulder_coral', 'galaxy_coral', 'staghorn_coral'] },
+    { id: 'sun', find: ['foliose_coral', 'table_coral', 'staghorn_coral', 'cauliflower_coral', 'boulder_coral'] },
+    { id: 'graze', find: ['parrotfish', 'bumphead_parrotfish'] },
+    { id: 'clean', find: ['cleaner_wrasse'] },
+    { id: 'home', find: ['clownfish', 'magnificent_anemone'] },
+    { id: 'hunt', find: ['blackfin_barracuda', 'whitetip_reef_shark', 'peacock_grouper'] },
+    { id: 'night', find: ['whitetip_reef_shark', 'lionfish', 'giant_moray'], hour: 'night' }
+  ];
+  var TOUR_SOURCES = [
+    { id: 'tr-noaa-coral', text: 'NOAA National Ocean Service: Are corals animals or plants? Polyps, colonies and limestone skeletons.', url: 'https://oceanservice.noaa.gov/facts/coral.html' },
+    { id: 'tr-noaa-bleach', text: 'NOAA National Ocean Service: What is coral bleaching? Warm water, lost algae, and why a white coral can still be alive.', url: 'https://oceanservice.noaa.gov/facts/coral_bleach.html' },
+    { id: 'tr-noaa-algae', text: 'NOAA National Ocean Service, Corals tutorial: zooxanthellae, the algae that live in reef-building corals and share their food.', url: 'https://oceanservice.noaa.gov/education/tutorial_corals/coral02_zooxanthellae.html' }
+  ];
+  function tourWords(__alloT) {
+    return {
+      coral: [__alloT('stem.coralreef.tr_coral', 'A coral is an animal'), __alloT('stem.coralreef.tr_coral_t', 'This coral is a colony: hundreds or thousands of tiny animals, called polyps, side by side. They build a hard skeleton of limestone. Over many years, skeletons like this one make the reef.'), __alloT('stem.coralreef.tr_coral_q', 'Is a coral more like a tree, a rock or a town? Why?')],
+      sun: [__alloT('stem.coralreef.tr_sun', 'It runs on sunlight'), __alloT('stem.coralreef.tr_sun_t', 'Most corals that build reefs have algae living inside them. The algae use sunlight to make food and pass much of it to the coral. That is why these corals need clear water.'), __alloT('stem.coralreef.tr_sun_q', 'What could happen to this coral if the water turned muddy?')],
+      graze: [__alloT('stem.coralreef.tr_graze', 'The gardeners'), __alloT('stem.coralreef.tr_graze_t', 'This fish scrapes algae off the rock. That keeps space open, so young corals can settle and grow.'), __alloT('stem.coralreef.tr_graze_q', 'What would this reef look like without fish like this one?')],
+      clean: [__alloT('stem.coralreef.tr_clean', 'The cleaning station'), __alloT('stem.coralreef.tr_clean_t', 'Bigger fish come here and hold still. The small cleaner eats tiny parasites off their skin. One gets a meal, and the other gets clean.'), __alloT('stem.coralreef.tr_clean_q', 'Why might a big fish let the cleaner swim away unharmed?')],
+      home: [__alloT('stem.coralreef.tr_home', 'A home with stings'), __alloT('stem.coralreef.tr_home_t', 'Some small fish live among the stinging tentacles of a sea anemone, where few hunters follow. Many others hide between coral branches.'), __alloT('stem.coralreef.tr_home_q', 'Where would small fish go if the coral broke down?')],
+      hunt: [__alloT('stem.coralreef.tr_hunt', 'The hunters'), __alloT('stem.coralreef.tr_hunt_t', 'Hunters need plenty of smaller fish. Smaller fish need the reef for food and shelter. So hunters depend on coral too, even though they do not eat it.'), __alloT('stem.coralreef.tr_hunt_q', 'How many links can you name between this hunter and the coral?')],
+      night: [__alloT('stem.coralreef.tr_night', 'The night shift'), __alloT('stem.coralreef.tr_night_t', 'Now it is night. Many day fish rest in the reef, and other animals come out to hunt. Many corals stretch out their tentacles to catch drifting food.'), __alloT('stem.coralreef.tr_night_q', 'Which animals from the day are gone, and where might they be?')]
+    };
+  }
+  // Two reefs change what a stop can truthfully say.
+  function tourReefWords(__alloT, site) {
+    if (site === 'heatwave') return { sun: [__alloT('stem.coralreef.tr_pale', 'They have lost their partners'), __alloT('stem.coralreef.tr_pale_t', 'Many corals here have turned white. The water got too warm, and they lost the algae that live inside them. They are still alive, but those algae made most of their food.'), __alloT('stem.coralreef.tr_pale_q', 'What would these corals need to recover?')] };
+    if (site === 'damaged') return { graze: [__alloT('stem.coralreef.tr_graze', 'The gardeners'), __alloT('stem.coralreef.tr_weed_t', 'This fish scrapes algae off the rock. Seaweed is spreading here, and there are few fish like this one left to keep space open for young corals.'), __alloT('stem.coralreef.tr_weed_q', 'What could people do to bring more of these fish back?')] };
+    return {};
+  }
+  // The stops this reef can show, each with the nearest animal of the first kind that is here.
+  function tourStops(c) {
+    return TOUR_STOPS.map(function (s) { var hit = null; s.find.some(function (id) { return !!(hit = c.findSpecies(id)); }); return hit ? { id: s.id, uid: hit.uid || hit, find: s.find, hour: s.hour || 'day' } : null; }).filter(Boolean);
+  }
+  function DiveTourBar(props) {
+    var env = props.env, React = env.React, h = env.h, __alloT = env.t, fill = env.fill, T = props.tour, s = T.stops[T.i], w = tourReefWords(__alloT, props.site)[s.id] || tourWords(__alloT)[s.id], last = T.i === T.stops.length - 1, head = React.useRef(null);
+    React.useEffect(function () { env.say(w[0] + '. ' + w[1] + ' ' + w[2]); }, [T.i]);
+    React.useEffect(function () { if (head.current) head.current.focus({ preventScroll: true }); }, []);
+    var c = props.ctl(), lost = c && typeof c.getFollow === 'function' && !c.getFollow() && !props.paused;
+    return h('div', { className: 'cro-follow', 'data-dive-tour': s.id, role: 'group', 'aria-label': __alloT('stem.coralreef.tr_title', 'Guided dive') }, h('style', null, FOLLOW_CSS + '[data-coralreef-root] .cro-follow .cr-tr-t{font-size:15px;line-height:1.5;margin:4px 0 0}[data-coralreef-root] .cro-follow .cr-tr-q{margin:6px 0 9px;line-height:1.45;color:#ffd166;font-weight:650}.cr-tr-n{display:flex;flex-wrap:wrap;gap:8px}[data-coralreef-root] .cro-follow :focus-visible,[data-coralreef-root] .cro-follow [tabindex="-1"]:focus{outline:3px solid #ffd166!important;outline-offset:2px}' +
+        // A phone held sideways: buttons beside the title and smaller text, so the animal stays in view.
+        '@media (max-height:480px) and (min-width:600px){[data-coralreef-root] .cro-follow[data-dive-tour]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:6px 10px;max-width:none}.cro-follow[data-dive-tour]>.cr-tr-t,.cro-follow[data-dive-tour]>.cr-tr-q{grid-column:1/-1;font-size:13.5px!important;line-height:1.35!important;margin:0!important}.cro-follow[data-dive-tour]>.cr-tr-n{grid-row:1;grid-column:2;flex-wrap:nowrap}}'),
+      h('div', { className: 'cr-fo-top' }, h('strong', { ref: head, tabIndex: -1, style: { fontSize: 17, outlineOffset: 3 } }, w[0]), h('span', { className: 'cr-fo-dots', role: 'img', 'aria-label': fill(__alloT('stem.coralreef.tr_stop', 'Stop {n} of {m}'), { n: T.i + 1, m: T.stops.length }) }, T.stops.map(function (x, i) { return h('i', { key: x.id, 'data-state': i < T.i ? 'done' : i === T.i ? 'now' : 'next' }); }))),
+      h('p', { className: 'cr-tr-t' }, w[1]), h('p', { className: 'cr-tr-q' }, w[2]),
+      h('div', { className: 'cr-tr-n' }, h('button', { type: 'button', 'data-tour-next': 'true', onClick: function () { if (last) props.onEnd(true); else props.onGo(T.i + 1); } }, last ? __alloT('stem.coralreef.tr_finish', 'Finish the tour') : __alloT('stem.coralreef.tr_next', 'Next stop')),
+        T.i ? h('button', { type: 'button', 'data-tour-back': 'true', onClick: function () { props.onGo(T.i - 1); } }, __alloT('stem.coralreef.tr_back', 'Back')) : null,
+        lost ? h('button', { type: 'button', 'data-tour-again': 'true', onClick: function () { props.onGo(T.i); } }, __alloT('stem.coralreef.tr_again', 'Show this stop again')) : null,
+        last ? null : h('button', { type: 'button', 'data-tour-end': 'true', onClick: function () { props.onEnd(false); } }, __alloT('stem.coralreef.tr_end', 'End the tour'))));
+  }
+  function tourButton(env, attrs, onClick, live) {
+    var h = env.h, P = env.P, __alloT = env.t;
+    return h('button', Object.assign({ type: 'button', className: 'cr-tr-open', style: { background: P.card, color: P.text, borderColor: P.accent }, onClick: onClick }, attrs), lineIcon(h, ICON_TOUR, 26, { style: { flexShrink: 0, color: P.accent } }),
+      h('span', { style: { minWidth: 0 } }, h('strong', null, __alloT('stem.coralreef.tr_open', 'New to reefs? Take the guided dive')), h('small', { style: { color: P.muted } }, live ? '● ' + __alloT('stem.coralreef.act_on', 'On now') : __alloT('stem.coralreef.tr_open_t', 'Swim to seven stops in about three minutes and meet the animals that keep a reef alive.'))));
+  }
+  function DiveTour(props) {
+    var env = props.env, h = env.h, P = env.P, __alloT = env.t, fill = env.fill, W = tourWords(__alloT), r = props.result, uid = 'cr-tr-' + env.React.useId().replace(/:/g, ''), names = {};
+    diveActivityList(__alloT).forEach(function (a) { names[a[0]] = a; });
+    return h('section', { className: 'cr-web-panel', 'data-dive-tour-panel': r ? 'done' : props.tour ? 'on' : 'off', style: { borderColor: P.border, background: P.cardAlt }, 'aria-labelledby': uid }, h('style', null, DIVE_WEB_CSS),
+      h('div', { className: 'cr-web-row' }, h('strong', { id: uid }, __alloT('stem.coralreef.tr_title', 'Guided dive')), h('p', null, __alloT('stem.coralreef.tr_intro', 'The camera swims to each stop, and you choose when to move on. At every stop there is something to see and a question to think about.')),
+        props.tour ? null : h('button', { type: 'button', 'data-tour-start': 'true', style: btnStyle(P, !r), onClick: props.onStart }, r ? __alloT('stem.coralreef.tr_replay', 'Take the tour again') : __alloT('stem.coralreef.tr_start', 'Start the tour'))),
+      r ? h('div', { 'data-tour-done': r.seen }, h('h4', { id: 'cr-tour-done', tabIndex: -1, style: { color: P.text } }, __alloT('stem.coralreef.tr_done', 'You have met the reef. What do you want to find out next?')),
+        r.missing.length ? h('p', { className: 'cr-chain-note', 'data-tour-missing': r.missing.join(' '), style: { borderColor: P.ctlBorder, background: P.card } }, fill(__alloT('stem.coralreef.tr_missing', 'This reef could not show every stop. Missing here: {list}. Take the tour on the healthy reef and compare. What does that tell you?'), { list: r.missing.map(function (id) { return W[id][0]; }).join(', ') })) : null,
+        h('div', { className: 'cr-chain-acts' }, ['web', 'follow', 'hour'].filter(function (id) { return props.can[id]; }).map(function (id) { return h('button', { key: id, type: 'button', 'data-tour-then': id, style: btnStyle(P, false, { display: 'inline-flex', alignItems: 'center', gap: 7 }), onClick: function () { props.onPick(id); } }, lineIcon(h, names[id][1], 16), names[id][2]); })),
+        h('p', { style: { margin: '12px 0 4px', fontWeight: 650 } }, __alloT('stem.coralreef.tr_recall', 'Before you go on, tell a partner or write down: which three living things does this reef need most, and why?'))) : null,
+      h('details', null, h('summary', null, __alloT('stem.coralreef.tr_sources', 'The stops and sources')), h('ol', { style: { margin: '6px 0', paddingLeft: 20, lineHeight: 1.6 } }, TOUR_STOPS.map(function (s) { return h('li', { key: s.id }, h('strong', null, W[s.id][0], ': '), W[s.id][1]); })),
+        h('p', null, __alloT('stem.coralreef.tr_sources_t', 'The species guide lists the sources for each animal. For coral polyps, their algae and bleaching:')), h('ul', { style: { margin: '6px 0 0', paddingLeft: 18 } }, TOUR_SOURCES.map(function (x) { return marineEntryCitation(h, x); }))));
+  }
+
+  // ── Time of day: day, dusk and night on the same reef ──
+  // The dive turns its light and its animals to the hour chosen (setTimeOfDay). Which
+  // species belong to the day or the night shift comes from the engine (shifts), so the
+  // list says what the reef in the view does. A species is named only once it is logged.
+  var DIVE_HOURS = ['day', 'dusk', 'night'];
+  var ICON_HOUR = { day: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2', dusk: 'M3 17h18M7 17a5 5 0 0 1 10 0M12 5v4M5 9l2 2M19 9l-2 2M7 21h10', night: 'M20 14A8.5 8.5 0 1 1 10 4a7 7 0 0 0 10 10z' };
+  var DIVE_HOUR_CSS = '.cr-hour-panel{flex:1 1 100%;padding:12px;border:1px solid;border-radius:12px;min-width:0}.cr-hour-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}.cr-hour-row strong{font-weight:750}.cr-hour-set{display:flex;flex-wrap:wrap;gap:6px}.cr-hour-text{flex:1 1 270px;margin:0;font-size:14px;line-height:1.55}.cr-hour-shifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:11px 0 0}.cr-hour-shift{border:1px solid;border-radius:10px;padding:9px 11px;font-size:14px;line-height:1.5;min-width:0;overflow-wrap:anywhere}.cr-hour-shift h4{margin:0 0 3px;font-size:14.5px;display:flex;align-items:center;gap:7px}.cr-hour-shift p{margin:0}.cr-hour-panel details{margin-top:9px;font-size:14px;line-height:1.6}.cr-hour-panel summary{cursor:pointer;font-weight:650;min-height:30px}.cr-hour-panel details p{margin:8px 0}.cr-hour-sources{display:flex;flex-wrap:wrap;gap:6px 16px}';
+  function diveHourName(__alloT, hour) {
+    return hour === 'night' ? __alloT('stem.coralreef.ex_hour_night', 'Night') : hour === 'dusk' ? __alloT('stem.coralreef.ex_hour_dusk', 'Dusk') : __alloT('stem.coralreef.ex_hour_day', 'Day');
+  }
+  // The day and night shifts of one site: names for logged species, a count for the rest.
+  function diveShifts(site, shifts, log, TX) {
+    var out = {}, ids = populationFor(site).map(function (p) { return p.id; });
+    ['day', 'night'].forEach(function (k) {
+      var here = (shifts && shifts[k] || []).filter(function (id) { return ids.indexOf(id) >= 0 && TX[id]; });
+      var known = here.filter(function (id) { return !!log[id]; });
+      out[k] = { total: here.length, names: known.map(function (id) { return guideShortName(TX[id].name); }), unknown: here.length - known.length };
+    });
+    return out;
+  }
+  function DiveHourControls(props) {
+    var env = props.env, h = env.h, P = env.P, __alloT = env.t, __alloFill = env.fill, hour = props.hour, uid = 'cr-hour-' + env.React.useId().replace(/:/g, '');
+    var shifts = props.shifts ? diveShifts(props.site, props.shifts, props.log, props.TX) : null;
+    function link(href, text) { return h('a', { href: href, target: '_blank', rel: 'noopener noreferrer', style: { color: P.accent } }, text); }
+    function shift(k, title) {
+      var s = shifts[k];
+      return h('div', { className: 'cr-hour-shift', 'data-dive-shift': k, style: { borderColor: P.border, background: P.card } },
+        h('h4', { style: { color: P.text } }, lineIcon(h, ICON_HOUR[k], 16, { style: { flexShrink: 0, color: P.accent } }), title),
+        s.names.length ? h('p', null, s.names.join(', ')) : null,
+        s.unknown ? h('p', { style: { color: P.muted } }, s.names.length ? __alloFill(__alloT('stem.coralreef.ex_shift_more', 'Kinds you have not identified yet: {n}'), { n: s.unknown })
+          : __alloFill(__alloT('stem.coralreef.ex_shift_none', 'Kinds at this site: {n}. Identify them to see their names here.'), { n: s.unknown })) : null);
+    }
+    return h('section', { className: 'cr-hour-panel', 'data-dive-hour-panel': hour, style: { borderColor: P.border, background: P.cardAlt }, 'aria-labelledby': uid },
+      h('style', null, DIVE_HOUR_CSS),
+      h('div', { className: 'cr-hour-row' }, h('strong', { id: uid }, __alloT('stem.coralreef.ex_hour_title', 'Time of day')),
+        h('div', { className: 'cr-hour-set', role: 'group', 'aria-labelledby': uid }, DIVE_HOURS.map(function (k) {
+          return h('button', { key: k, type: 'button', 'data-dive-hour': k, 'aria-pressed': hour === k ? 'true' : 'false', style: btnStyle(P, hour === k, { display: 'inline-flex', alignItems: 'center', gap: 7 }), onClick: function () { props.onChange(k); } },
+            lineIcon(h, ICON_HOUR[k], 16), diveHourName(__alloT, k));
+        })),
+        h('p', { className: 'cr-hour-text', role: 'status' }, hour === 'night' ? __alloT('stem.coralreef.ex_hour_night_help', 'Night. Moonlight is dim, so use your dive light to see colors. Many day fish rest beside the coral, and many corals put out their polyps to feed.')
+          : hour === 'dusk' ? __alloT('stem.coralreef.ex_hour_dusk_help', 'Dusk. The light is dim and blue. Day animals look for a place to rest, night animals start to come out, and hunters strike more often.')
+            : __alloT('stem.coralreef.ex_hour_day_help', 'Day. Sunlight ripples over the reef. Fish that feed by day are out, and the cleaning stations are open.'))),
+      shifts && (shifts.day.total || shifts.night.total) ? h('div', { className: 'cr-hour-shifts', role: 'group', 'aria-label': __alloT('stem.coralreef.ex_shift_group', 'Who is out now') },
+        shift('day', hour === 'night' ? __alloT('stem.coralreef.ex_shift_day_night', 'Day animals: resting now') : hour === 'dusk' ? __alloT('stem.coralreef.ex_shift_day_dusk', 'Day animals: settling down') : __alloT('stem.coralreef.ex_shift_day_day', 'Day animals: out now')),
+        shift('night', hour === 'night' ? __alloT('stem.coralreef.ex_shift_night_night', 'Night animals: out now') : hour === 'dusk' ? __alloT('stem.coralreef.ex_shift_night_dusk', 'Night animals: coming out') : __alloT('stem.coralreef.ex_shift_night_day', 'Night animals: less active now'))) : null,
+      hour === 'night' ? h('p', { className: 'cr-chain-note', 'data-dive-glow-tip': 'true', style: { borderColor: P.accent, background: P.card } }, h('strong', null, __alloT('stem.coralreef.gl_try', 'Try this: '), ' '), __alloT('stem.coralreef.gl_tip', 'Turn off your dive light and swim. Blue sparks flash where you stir the water. Stop, and they fade.')) : null,
+      h('details', null, h('summary', null, __alloT('stem.coralreef.ex_hour_science', 'What changes when the sun goes down')),
+        h('p', null, __alloT('stem.coralreef.ex_hour_light_science', 'When the sun is low, less light gets through the surface, and the twilight underwater turns bluer. After dark there is only moonlight. If you swim in the dark, tiny plankton may flash blue where you stir the water. This is bioluminescence: living things making their own light.')),
+        h('p', null, __alloT('stem.coralreef.gl_why', 'Each flash lasts about a tenth of a second. It may startle a tiny animal that is about to eat the plankton. It may also work like a burglar alarm, by showing that animal to bigger hunters. The sparks here are easier to see than on many real nights, because how many there are changes from place to place.')),
+        h('p', null, __alloT('stem.coralreef.ex_hour_shift_science', 'On real reefs, fish change over in an order that repeats each evening. Wrasses and parrotfish are among the first to hide, and there is a quiet time when few fish are out. The low light helps hunters, which may be why small fish hide early.')),
+        h('p', null, __alloT('stem.coralreef.ex_hour_model_note', 'This dive is a simple model. On a real reef the change takes longer, and some animals keep no fixed hours. Species that we are less sure about are not listed as day or night animals.')),
+        h('div', { className: 'cr-hour-sources' },
+          link('https://spo.nmfs.noaa.gov/sites/default/files/pdf-content/1972/703/hobson.pdf', __alloT('stem.coralreef.ex_hour_source_hobson', 'Hobson 1972: reef fishes at twilight')),
+          link('https://cob.silverchair.com/jeb/article-split/214/5/770/33577/Twilight-spectral-dynamics-and-the-coral-reef', __alloT('stem.coralreef.ex_hour_source_sweeney', 'Sweeney and others 2011: twilight color on a reef')),
+          link('https://pubmed.ncbi.nlm.nih.gov/21084337/', __alloT('stem.coralreef.ex_hour_source_grutter', 'Grutter and others 2011: parrotfish cocoons')),
+          link('https://www.nature.com/articles/ncomms2781', __alloT('stem.coralreef.ex_hour_source_vail', 'Vail and others 2013: groupers that signal to hunting partners')),
+          link('https://latzlab.ucsd.edu/?p=264', __alloT('stem.coralreef.ex_hour_source_latz', 'Latz Laboratory, Scripps Institution of Oceanography: plankton that flash')))));
   }
 
   // Image data is handed straight to the browser, never kept in learning data.
@@ -16790,6 +18779,7 @@
       { ok: true, text: __alloT('stem.coralreef.ph_framed', 'Your subject is in the frame.') },
       c.big ? { ok: true, text: __alloT('stem.coralreef.ph_big', 'It is big enough to see its field marks.') } : { ok: false, text: __alloT('stem.coralreef.ph_small', 'It looks small in the picture. Swim closer or zoom in so the field marks show.') },
       c.colour ? { ok: true, text: photo.lit ? __alloT('stem.coralreef.ph_lit', 'Your dive light brought its colors back.') : __alloFill(__alloT('stem.coralreef.ph_near', 'At about {m} m, there was little water to take out its warm colors.'), { m: m }) }
+        : photo.dark ? { ok: false, text: __alloT('stem.coralreef.ph_dark', 'It was too dark for its colors to show. Move close and shine your dive light on it.') }
         : { ok: false, text: __alloFill(__alloT('stem.coralreef.ph_faded', 'About {m} m of water took out its warm colors. Swim closer or shine your dive light on it. Zooming cannot help, because the water is still there.'), { m: m }) }
     ];
   }
@@ -16799,7 +18789,7 @@
     var c = v.checks;
     return __alloFill(__alloT('stem.coralreef.ph_now', 'Something about {m} m away is in the frame. {size} {color}'), { m: Math.round(v.subject.distanceM),
       size: c.big ? __alloT('stem.coralreef.ph_now_big', 'It is big enough.') : __alloT('stem.coralreef.ph_now_small', 'It looks small.'),
-      color: c.colour ? __alloT('stem.coralreef.ph_now_color', 'Its colors show.') : __alloT('stem.coralreef.ph_now_faded', 'Its colors look faded.') });
+      color: c.colour ? __alloT('stem.coralreef.ph_now_color', 'Its colors show.') : v.dark ? __alloT('stem.coralreef.ph_now_dark', 'It is too dark to see its colors.') : __alloT('stem.coralreef.ph_now_faded', 'Its colors look faded.') });
   }
   function reefFrameKey(v) {
     if (!v) return '-';
@@ -16860,6 +18850,7 @@
       var s = check && check.subject, stars = check ? check.stars : 0;
       var entry = { id: ++REEF_PHOTO_SERIAL, image: image, speciesId: s ? s.speciesId : null, uid: s ? s.uid : null, stars: stars, siteKey: cur.siteKey, siteId: cur.siteId, vision: check ? check.vision : 'natural',
         checks: check ? check.checks : {}, hidden: !!(check && check.hidden), distanceM: s ? s.distanceM : null, lit: !!(check && check.lit) };
+      if (check && check.dark) entry.dark = true;
       REEF_PHOTO_ALBUM.push(entry);
       if (REEF_PHOTO_ALBUM.length > REEF_PHOTO_MAX) REEF_PHOTO_ALBUM.shift();
       reefPhotoShrink(entry, function () { setAlbumVersion(function (n) { return n + 1; }); });
@@ -17240,6 +19231,8 @@
     var ans = React.useState(null), answer = ans[0], setAnswer = ans[1];
     var pr = React.useState(0), progress = pr[0], setProgress = pr[1];
     var vs = React.useState('natural'), vision = vs[0], setVision = vs[1];
+    // The hour of the dive is a saved choice. A field study keeps daylight, so every student compares the same reef.
+    var hour = !studyId && DIVE_HOURS.indexOf(d.diveTime) >= 0 ? d.diveTime : 'day';
     var ex = React.useState(false), expanded = ex[0], setExpanded = ex[1];
     var diveFs = useDiveFullscreen(React, diveStageRef), full = diveFs.on;
     var idp = React.useState(false), idWanted = idp[0], setIdPanel = idp[1];
@@ -17316,7 +19309,8 @@
         try {
           // A staged mount builds the reef over many short tasks; the dive is ready when its first frame is drawn.
           ctlRef.current = window.Reef3DExplore.mount(canvasRef.current, {
-            THREE: THREE, reducedMotion: motionRef.current, view: view, vision: vision, quality: pf19uDiveStart(quality), staged: true,
+            THREE: THREE, reducedMotion: motionRef.current, view: view, vision: vision, timeOfDay: hour, quality: pf19uDiveStart(quality), staged: true,
+            web: { links: diveTies(), groups: FW_GROUPS, sunFed: DIVE_SUN_FED, label: function (tie, id) { return webLabel.current ? webLabel.current(tie, id) : ''; } },
             site: { seed: site.seed, depthM: site.depthM, health: site.health, population: populationFor(site),
               restoration: site.restoration ? { kind: site.restoration.kind, units: site.restoration.units, yearsSince: siteId === 'restoration' ? years : 6 } : null },
             onProgress: function (f) { if (!cancelled) setProgress(Math.round(f * 100)); },
@@ -17339,10 +19333,152 @@
     // Full screen shows only the view, so it ends with the dive; entering it puts the keys on the view.
     React.useEffect(function () { if (!full) return; if (status !== 'ready') { diveFs.exit(); return; } var c = canvasRef.current; if (c && c.focus) { try { c.focus({ preventScroll: true }); } catch (e) { c.focus(); } } }, [full, status]);
     React.useEffect(function () { var c = ctlRef.current; if (c && status === 'ready' && typeof c.setVision === 'function') c.setVision(vision); }, [vision, status, siteKey, attempt]);
-    function changeVision(mode) { if (['natural', 'vivid', 'fluorescence'].indexOf(mode) >= 0) setVision(mode); }
+    React.useEffect(function () { var c = ctlRef.current; if (c && status === 'ready' && typeof c.setTimeOfDay === 'function') c.setTimeOfDay(hour); }, [hour, status, siteKey, attempt]);
+    // Connections lens: the signs in the water use today's log, so a name appears once it is earned.
+    var wb = React.useState(false), webWanted = wb[0], setWebOn = wb[1], webLabel = React.useRef(null);
+    var canWeb = status === 'ready' && !studyId && !!ctlRef.current && typeof ctlRef.current.setWeb === 'function', webOn = webWanted && canWeb;
+    webLabel.current = function (tie, id) { return diveTieWords(__alloT, tie.kind, diveTieGives(tie, id)) + '\n' + diveTieName(__alloT, TX, log, tie); };
+    React.useEffect(function () { var c = ctlRef.current; if (c && status === 'ready' && typeof c.setWeb === 'function') c.setWeb(webOn); }, [webOn, status, siteKey, attempt, found, __alloT('stem.coralreef.cl_eats', 'Eats')]);
+    var as = React.useState(function () { return diveActivityList(__alloT).some(function (a) { return a[0] === d.diveAct; }) || d.diveAct === 'tour' ? d.diveAct : 'web'; }), act = as[0], setAct = as[1];
+    function toggleWeb() { if (canWeb) { if (!webOn) setAct('web'); setWebOn(!webOn); } }
+    var canHour = status === 'ready' && !studyId && !!ctlRef.current && typeof ctlRef.current.setTimeOfDay === 'function';
+    function changeHour(k) { if (DIVE_HOURS.indexOf(k) >= 0) { if (k !== 'night') setSpawnOn(false); if (k !== 'day') setLabOn(false); env.set({ diveTime: k }); } }
+    // A spawning night needs the dark, so it brings the night with it and gives the hour back at the end.
+    var sw = React.useState(false), spawnWanted = sw[0], setSpawnOn = sw[1], spawnFrom = React.useRef(null);
+    var canSpawn = canHour && typeof ctlRef.current.setSpawning === 'function', spawnOn = spawnWanted && canSpawn;
+    React.useEffect(function () { var c = ctlRef.current; if (c && status === 'ready' && typeof c.setSpawning === 'function') c.setSpawning(spawnOn); }, [spawnOn, status, siteKey, attempt]);
+    function toggleSpawn() {
+      if (!canSpawn) return;
+      if (spawnOn) { setSpawnOn(false); if (spawnFrom.current && hour === 'night') env.set({ diveTime: spawnFrom.current }); spawnFrom.current = null; return; }
+      spawnFrom.current = hour !== 'night' ? hour : null; setLabOn(false); setSpawnOn(true); if (hour !== 'night') env.set({ diveTime: 'night' });
+      env.say(__alloT('stem.coralreef.sp_sr_start', 'Night is falling. The corals will start to spawn when it is dark.'));
+    }
+    // The depth light is daylight, seen as it is: choosing it brings the day and the natural view.
+    var ls0 = React.useState(false), labWanted = ls0[0], setLabOn = ls0[1], lv0 = React.useState({ depthM: 0, cloudy: false }), labAt = lv0[0], setLabAt = lv0[1];
+    var canLab = canHour && typeof ctlRef.current.setWaterLight === 'function', labOn = labWanted && canLab;
+    React.useEffect(function () { var c = ctlRef.current; if (c && status === 'ready' && typeof c.setWaterLight === 'function') c.setWaterLight(labOn ? labAt : null); }, [labOn, labAt, status, siteKey, attempt]);
+    function changeLab(v) { setLabAt(v); if (!labOn && canLab) { setLabOn(true); setSpawnOn(false); if (hour !== 'day') env.set({ diveTime: 'day' }); if (vision !== 'natural') setVision('natural'); } }
+    var fw = React.useState(null), follow = fw[0], setFollow = fw[1], fn = React.useState(null), followNotes = fn[0], setFollowNotes = fn[1], canFollow = canHour && typeof ctlRef.current.setFollow === 'function';
+    React.useEffect(function () { setFollow(null); setFollowNotes(null); }, [siteKey, attempt]);
+    var tt = React.useState(null), tour = tt[0], setTour = tt[1], tr = React.useState(null), tourResult = tr[0], setTourResult = tr[1], canTour = canFollow && typeof ctlRef.current.findSpecies === 'function';
+    React.useEffect(function () { setTour(null); setTourResult(null); }, [siteKey, attempt]);
+    function tourGo(T, i) { var c = ctlRef.current, s = T.stops[i]; if (!c || !s) return; if (snap && snap.paused) c.setPaused(false); if (hour !== s.hour) changeHour(s.hour); c.setFollow(s.uid, { still: true, glide: true }); setTour({ stops: T.stops, i: i, from: T.from }); }
+    function startTour() {
+      var c = ctlRef.current; if (!c || !canTour) return; var stops = tourStops(c); if (!stops.length) return;
+      if (cam.on) cam.stop(); if (follow) endFollow(null); if (webOn && canWeb) toggleWeb(); setIdPanel(false); setNearPanel(false); setShotsPanel(false); setTourResult(null); setAct('tour'); seeDive(); tourGo({ stops: stops, from: spawnOn ? 'day' : hour }, 0);
+    }
+    function endTour(done) {
+      var c = ctlRef.current, T = tour; if (c && typeof c.setFollow === 'function') c.setFollow(null); setTour(null); if (!T) return; if (hour !== T.from) changeHour(T.from);
+      if (!done) return; setTourResult({ seen: T.stops.length, missing: TOUR_STOPS.map(function (s) { return s.id; }).filter(function (id) { return !T.stops.some(function (s) { return s.id === id; }); }) }); setAct('tour');
+      setTimeout(function () { var el = document.getElementById('cr-tour-done'); if (el) { el.focus({ preventScroll: true }); if (el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: env.ctx.reduceMotion ? 'auto' : 'smooth' }); } }, 60);
+    }
+    // The thought experiment: by day, in natural light, with everything else put away. It ends when another activity begins.
+    var wr = React.useState(null), whatRun = wr[0], setWhatRun = wr[1], wsn = React.useState(null), whatSeen = wsn[0], setWhatSeen = wsn[1], whatFrom = React.useRef(null), whatGlide = React.useRef(0), canWhat = canHour && typeof ctlRef.current.setWhatIf === 'function';
+    React.useEffect(function () { setWhatRun(null); setWhatSeen(null); return function () { clearTimeout(whatGlide.current); }; }, [siteKey, attempt]);
+    function clearStage(c) {
+      if (ride) endRide(false); if (peek) endPeek(false); if (tour) endTour(false); if (follow) endFollow(null); if (cameraOn) setCameraOn(false); if (webOn) toggleWeb(); setSpawnOn(false); setLabOn(false); if (vision !== 'natural') setVision('natural'); setIdPanel(false); setNearPanel(false); setShotsPanel(false);
+      whatFrom.current = whatFrom.current || hour; if (hour !== 'day') env.set({ diveTime: 'day' }); if (snap && snap.paused) c.setPaused(false);
+    }
+    // A real swimmer from above, from the side and from below: the follow camera at three heights.
+    var pk = React.useState(null), peek = pk[0], setPeek = pk[1], peekAt = canFollow && typeof ctlRef.current.findSpecies === 'function' ? HIDE_SEEN.filter(function (id) { return !!ctlRef.current.findSpecies(id); })[0] : null;
+    React.useEffect(function () { setPeek(null); }, [siteKey, attempt]);
+    function startPeek(v) {
+      var c = ctlRef.current; if (!c || !peekAt) return; if (whatRun) endWhat(false); if (trialOn) endClose(false); if (!peek || peek.meet || peek.sand) clearStage(c); else if (snap && snap.paused) c.setPaused(false);
+      var uid = peek && peek.view ? peek.uid : c.findSpecies(peekAt).uid; if (!c.setFollow(uid, { still: true, glide: true, level: HIDE_LEVEL[v] })) return; setPeek({ uid: uid, view: v }); setAct('hide'); seeDive();
+    }
+    // The race for space: a visit to a large colony. It shares the camera state and the way out with the look at a swimmer.
+    var sizes = React.useMemo(function () { var c = ctlRef.current; return act === 'race' && canFollow && typeof c.visitColony === 'function' ? c.colonies() : {}; }, [act, canFollow, siteKey, attempt]);
+    function startMeet(k) {
+      var c = ctlRef.current; if (!c || !sizes[k]) return; if (whatRun) endWhat(false); if (trialOn) endClose(false); if (!peek || !peek.meet) clearStage(c); else if (snap && snap.paused) c.setPaused(false);
+      if (!c.visitColony(k)) return; setPeek({ uid: null, meet: k }); setAct('race'); seeDive();
+    }
+    // Where does the sand come from: the follow camera beside the parrotfish that will bite most.
+    var canSand = canFollow && typeof ctlRef.current.grazeWatch === 'function', sandEnv = React.useRef(env); sandEnv.current = env;
+    function startSand() {
+      var c = ctlRef.current; if (!c || !canSand) return; if (whatRun) endWhat(false); if (trialOn) endClose(false); if (!peek || !peek.sand) clearStage(c); else if (snap && snap.paused) c.setPaused(false);
+      var w = c.grazeWatch(null); if (!w) { env.say(__alloT('stem.coralreef.sm_count_no', 'No parrotfish is feeding on this reef right now. You can count bites on another reef, or by day.')); return; }
+      if (!c.setFollow(w.uid, { still: true, glide: true, cover: 0.3, sand: true })) return; setPeek({ uid: w.uid, sand: true }); setAct('sand'); seeDive();
+    }
+    function endPeek(home) { var c = ctlRef.current, f = c && c.getFollow && c.getFollow(); if (f && peek && f.uid === peek.uid) c.setFollow(null); setPeek(null); if (home && whatFrom.current && whatFrom.current !== hour) env.set({ diveTime: whatFrom.current }); whatFrom.current = null; if (home) env.say(__alloT('stem.coralreef.hc_sr_back', 'You are back where you were on your dive.')); }
+    React.useEffect(function () { if (peek && (tour || follow)) setPeek(null); else if (peek && (webOn || spawnOn || labOn || cameraOn || hour !== 'day' || vision !== 'natural')) endPeek(false); }, [tour, follow, webOn, spawnOn, labOn, cameraOn, hour, vision]);
+    // Ride along with one atom: the engine draws it (setSpeck), the student picks every step, and a finished ride is saved.
+    var rd = React.useState(null), ride = rd[0], setRide = rd[1], rideSeen = React.useRef(false), canRide = canHour && typeof ctlRef.current.setSpeck === 'function' && typeof ctlRef.current.speckNear === 'function';
+    var speckNow = ride && snap && snap.speck || null, rideMoving = !!ride && (!speckNow || speckNow.moving || speckNow.hops !== ride.length - 1);
+    React.useEffect(function () { setRide(null); }, [siteKey, attempt]);
+    var rideOpts = React.useMemo(function () { var c = ctlRef.current; if (!ride || !c) return []; return rideOptions(ride[ride.length - 1], populationFor(baseSite).map(function (p) { return p.id; })).filter(function (o) { return !o.who || !!c.speckNear(o.who); }); }, [ride, rideMoving]);
+    function startRide() {
+      var c = ctlRef.current; if (!c || !canRide) return;
+      if (whatRun) endWhat(false); if (trialOn) endClose(false); if (ride) { c.setSpeck(null); if (snap && snap.paused) c.setPaused(false); } else clearStage(c);
+      if (!c.setSpeck({ start: true })) return; rideSeen.current = false; setRide([{ k: 'plankton', id: null }]); setAct('atom'); seeDive();
+    }
+    function rideGo(o) {
+      var c = ctlRef.current, near = c && o.who ? c.speckNear(o.who) : null; if (!c || !ride || o.who && !near) return;
+      if (snap && snap.paused) c.setPaused(false); if (!c.setSpeck(near ? { uid: near.uid } : { place: o.k })) return;
+      var next = ride.concat([{ k: o.k, id: near ? near.speciesId : null }]); setRide(next); env.say(rideChoice(__alloT, ride[ride.length - 1], o.k) + '.'); if (o.k === 'sea') saveRide(next);
+    }
+    function saveRide(p) { env.set({ diveAtoms: rideSaved(rideSaved(d.diveAtoms).concat([rideText(p)])) }); }
+    function endRide(home) { var c = ctlRef.current; if (ride && ride.length > 3 && ride[ride.length - 1].k !== 'sea') saveRide(ride); if (c && typeof c.setSpeck === 'function') c.setSpeck(null); setRide(null); if (home && whatFrom.current && whatFrom.current !== hour) env.set({ diveTime: whatFrom.current }); whatFrom.current = null; if (home) env.say(__alloT('stem.coralreef.hc_sr_back', 'You are back where you were on your dive.')); }
+    function readRide() { endRide(true); setAct('atom'); setTimeout(function () { var el = document.getElementById('cr-ride-path'); if (el) { el.focus({ preventScroll: true }); if (el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: env.ctx.reduceMotion ? 'auto' : 'smooth' }); } }, 60); }
+    React.useEffect(function () { if (!ride) rideSeen.current = false; else if (snap && snap.speck) rideSeen.current = true; else if (rideSeen.current) endRide(false); }, [!!ride, !!(snap && snap.speck)]);
+    React.useEffect(function () { if (ride && (tour || follow || webOn || spawnOn || labOn || cameraOn || hour !== 'day' || vision !== 'natural')) endRide(false); }, [tour, follow, webOn, spawnOn, labOn, cameraOn, hour, vision]);
+    // How close can you get?: one measured swim at a time; a run is saved once, when the eels hide.
+    var tn = React.useState(false), trialOn = tn[0], setTrialOn = tn[1], trialRead = React.useRef(null), trialSeen = React.useRef(false), trialNow = trialOn && snap && snap.trial || null, runs = closeSaved(d.diveApproach), canClose = canHour && typeof ctlRef.current.startTrial === 'function' && !!ctlRef.current.trialKinds()[CLOSE_ID];
+    React.useEffect(function () { setTrialOn(false); trialRead.current = null; }, [siteKey, attempt]);
+    function runClose(k) {
+      var c = ctlRef.current; if (!c || !canClose || !runs.guess) return;
+      if (whatRun) endWhat(false); if (!trialOn) clearStage(c); else if (snap && snap.paused) c.setPaused(false); trialRead.current = null;
+      if (!c.startTrial(CLOSE_ID, CLOSE_SPEED[k])) return; setTrialOn(true); setAct('close'); seeDive(); env.say(k === 'slow' ? __alloT('stem.coralreef.hc_sr_slow', 'Swimming slowly toward the garden eels.') : __alloT('stem.coralreef.hc_sr_fast', 'Swimming fast toward the garden eels.'));
+    }
+    function endClose(home) { var c = ctlRef.current; if (c && typeof c.endTrial === 'function') c.endTrial(); setTrialOn(false); trialRead.current = null; if (home && whatFrom.current && whatFrom.current !== hour) env.set({ diveTime: whatFrom.current }); whatFrom.current = null; if (home) env.say(__alloT('stem.coralreef.hc_sr_back', 'You are back where you were on your dive.')); }
+    function readClose() { endClose(true); setAct('close'); setTimeout(function () { var el = document.getElementById('cr-close-results'); if (el) { el.focus({ preventScroll: true }); if (el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: env.ctx.reduceMotion ? 'auto' : 'smooth' }); } }, 60); }
+    React.useEffect(function () {
+      if (!trialNow || trialNow.phase !== 'hid' || trialNow.at === null || trialRead.current) return;
+      trialRead.current = true; var k = trialNow.mps > 0.8 ? 'fast' : 'slow', next = closeSaved(d.diveApproach); next[k] = next[k].concat([trialNow.at]); env.set({ diveApproach: closeSaved(next) });
+      env.say(env.fill(__alloT('stem.coralreef.hc_hid', 'They hid when you were {m} m away.'), { m: Math.round(trialNow.at * 10) / 10 }));
+    }, [trialNow && trialNow.phase, trialNow && trialNow.uid]);
+    // The engine ends a run itself when the student swims; the first state after a start may still be the old one.
+    React.useEffect(function () { if (!trialOn) trialSeen.current = false; else if (snap && snap.trial) trialSeen.current = true; else if (trialSeen.current) endClose(false); }, [trialOn, !!(snap && snap.trial)]);
+    React.useEffect(function () { if (trialOn && (tour || follow || webOn || spawnOn || labOn || cameraOn || hour !== 'day' || vision !== 'natural')) endClose(false); }, [tour, follow, webOn, spawnOn, labOn, cameraOn, hour, vision]);
+    function startWhat(id, guess) {
+      var c = ctlRef.current, spec = whatSpec(id); if (!c || !canWhat || !spec || siteId !== 'healthy') return;
+      if (trialOn) endClose(false); clearStage(c);
+      env.set({ diveWhatIf: whatSaved(d.diveWhatIf).filter(function (r) { return r.id !== id; }).concat([{ id: id, guess: guess }]) });
+      if (!c.setWhatIf(spec)) return; setWhatSeen(null); setWhatRun(id); setAct('whatif'); seeDive(); env.say(whatWords(__alloT)[id].without + '. ' + __alloT('stem.coralreef.wi_sr', 'The years will start to run in a moment. The slider moves through them.'));
+      clearTimeout(whatGlide.current); whatGlide.current = setTimeout(function () { var q = ctlRef.current, s = q && q.getWhatIf(); if (s && s.id === id && s.u === 0) q.playWhatIf(true); }, 5200);
+    }
+    function endWhat(home) { clearTimeout(whatGlide.current); var c = ctlRef.current; if (c && typeof c.setWhatIf === 'function') c.setWhatIf(null); setWhatRun(null); if (home && whatFrom.current && whatFrom.current !== hour) env.set({ diveTime: whatFrom.current }); whatFrom.current = null; if (home) env.say(__alloT('stem.coralreef.wi_sr_back', 'Everyone is back. This is the real dive again.')); }
+    function readWhat() { setAct('whatif'); setTimeout(function () { var el = document.getElementById('cr-what-found'); if (el) { el.focus({ preventScroll: true }); if (el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: env.ctx.reduceMotion ? 'auto' : 'smooth' }); } }, 60); }
+    React.useEffect(function () { if (whatRun && (tour || follow || webOn || spawnOn || labOn || cameraOn || hour !== 'day' || vision !== 'natural')) endWhat(false); }, [tour, follow, webOn, spawnOn, labOn, cameraOn, hour, vision]);
+    // Chosen on the Start page: begin once the reef has loaded.
+    React.useEffect(function () { if (status === 'ready' && canTour && d.diveAct === 'tour' && !studyId) { env.set({ diveAct: null }); startTour(); } }, [status, canTour]);
+    function startFollow(p) { var c = ctlRef.current; if (!c || !canFollow) return; setTour(null); if (cam.on) cam.stop(); setIdPanel(false); setNearPanel(false); setShotsPanel(false); if (snap && snap.paused) c.setPaused(false); if (c.setFollow(p.uid)) { setFollowNotes(null); setFollow(p); seeDive(); env.say(__alloT('stem.coralreef.fo_going', 'The camera is with your animal now. Write your notes on the 3D view.')); } }
+    function endFollow(notes) {
+      var c = ctlRef.current; if (c && typeof c.setFollow === 'function') c.setFollow(null);
+      setFollow(null); if (!notes) return;
+      env.set({ followNotes: followSaved(d.followNotes).concat([followEntry(notes, siteId)]).slice(-FOLLOW_KEEP) });
+      setFollowNotes(notes); setAct('follow'); setTimeout(function () { var el = document.getElementById('cr-follow-notes'); if (el) { el.focus({ preventScroll: true }); if (el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: env.ctx.reduceMotion ? 'auto' : 'smooth' }); } }, 60);
+    }
+    var skyFrom = React.useRef(null), skyUp = React.useState(false), lookedUp = skyUp[0], setLookedUp = skyUp[1];
+    // The first-person view shows the window best; the usual view comes back afterwards.
+    function lookUp() {
+      var c = ctlRef.current; if (!c || typeof c.lookCamera !== 'function') return;
+      if (lookedUp) { setLookedUp(false); var back = skyFrom.current || 'third'; if (back !== view) env.set({ diveView: back }); else c.setView(back); return; }
+      skyFrom.current = view; setLookedUp(true); if (view !== 'first') env.set({ diveView: 'first' }); seeDive();
+      setTimeout(function () { var k = ctlRef.current; if (k) { k.setView('first'); k.lookCamera(0, -150); } }, 90);
+    }
+    // A bar over the view takes its pressed button away when it closes: hand the keyboard to the dive, unless it went somewhere.
+    function keepKeys() { setTimeout(function () { var a = document.activeElement, c = canvasRef.current; if (c && (!a || a === document.body)) { try { c.focus({ preventScroll: true }); } catch (e) { c.focus(); } } }, 90); }
+    function endLab() { setLabOn(false); setLabAt({ depthM: 0, cloudy: false }); }
+    // The activities act on the 3D view, so bring it back when most of it is off the screen.
+    function seeDive() {
+      var c = canvasRef.current, r = c && c.getBoundingClientRect ? c.getBoundingClientRect() : null, H = window.innerHeight || 0; if (!r || !H || !r.height || typeof c.scrollIntoView !== 'function') return;
+      if (Math.min(r.bottom, H) - Math.max(r.top, 0) < Math.min(r.height, H) * 0.75) try { c.scrollIntoView({ block: r.height < H ? 'center' : 'start', behavior: env.ctx.reduceMotion ? 'auto' : 'smooth' }); } catch (e) {}
+    }
+    function changeVision(mode) { if (['natural', 'vivid', 'fluorescence'].indexOf(mode) >= 0) { if (mode !== 'natural') setLabOn(false); setVision(mode); } }
     var focused = snap && snap.focused ? snap.focused : null;
     var focusKey = focused ? focused.uid : null;
     var cam = useReefCamera(env, { on: cameraOn, setOn: setCameraOn, ctlRef: ctlRef, status: status, snap: snap, siteId: siteId, siteKey: siteKey, attempt: attempt, studyId: studyId });
+    React.useEffect(function () { if (cam.on && tour) endTour(false); }, [cam.on]); // the viewfinder needs the same space as the guided dive
     React.useEffect(function () {
       setAnswer(null);
       var where = cueWords(__alloT, focused);
@@ -17394,12 +19530,13 @@
       if (el && el.focus) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
     }, [justRight, focusKey]);
     var todo = snap && snap.nearby ? snap.nearby.filter(function (n) { return !log[n.speciesId]; }).length : 0;
-    var moments = useReefMoments(env, { snap: snap, status: studyId ? 'idle' : status, key: started && !studyId ? siteKey : 'off', attempt: attempt, siteId: siteId, log: log, TX: TX, ctl: ctl, midId: !!(focused && !log[focused.speciesId]) });
+    var moments = useReefMoments(env, { snap: snap, status: studyId ? 'idle' : status, key: started && !studyId ? siteKey : 'off', attempt: attempt, siteId: siteId, log: log, TX: TX, ctl: ctl, away: !!(whatRun || trialOn || ride || peek), midId: !!(focused && !log[focused.speciesId]) });
     var moveLabels = { group: __alloT('stem.coralreef.ex_move_group', 'Swim controls'), forward: __alloT('stem.coralreef.ex_forward', 'Swim forward'), back: __alloT('stem.coralreef.ex_back', 'Back up'),
       left: __alloT('stem.coralreef.ex_left', 'Turn left'), right: __alloT('stem.coralreef.ex_right', 'Turn right'), up: __alloT('stem.coralreef.ex_up', 'Rise'), down: __alloT('stem.coralreef.ex_down', 'Sink') };
     // Dive light: a saved choice that the dive applies once it is ready. The dive
     // reports the real state (its L key also switches it), which the choice follows.
-    var lightPref = !!d.diveLight, lightOn = !!(snap && snap.light), canLight = !!(snap && typeof snap.light === 'boolean');
+    // A diver who has never chosen gets the light at night, when little shows without it.
+    var lightPref = d.diveLight === undefined || d.diveLight === null ? hour === 'night' : !!d.diveLight, lightOn = !!(snap && snap.light), canLight = !!(snap && typeof snap.light === 'boolean');
     var lt = React.useState(false), lightTip = lt[0], setLightTip = lt[1], lastLight = React.useRef(null), lightBtn = React.useRef(null);
     React.useEffect(function () { var c = ctlRef.current; if (c && status === 'ready' && typeof c.setLight === 'function') c.setLight(lightPref); }, [status, lightPref]);
     React.useEffect(function () {
@@ -17476,24 +19613,32 @@
             h('p', { className: 'cr-eyebrow', style: { color: '#c5e8d7' } }, __alloT('stem.coralreef.ex_location', 'Indo-Pacific / Coral Triangle')),
             h('h3', null, __alloT('stem.coralreef.ex_invitation', 'Take a breath. Dive into discovery.')),
             h('p', { className: 'cr-hero-description' }, __alloT('stem.coralreef.ex_start_note', 'The dive loads a 3D reef. On older computers it may take a few seconds.')),
+            d.diveAct === 'tour' ? h('p', { className: 'cr-hero-description', 'data-dive-question': 'tour', style: { fontWeight: 700 } }, __alloT('stem.coralreef.tr_waiting', 'The guided dive begins when the reef has loaded.')) : diveActivityList(__alloT).filter(function (a) { return a[0] === d.diveAct; }).map(function (a) { return h('p', { key: a[0], className: 'cr-hero-description', 'data-dive-question': a[0], style: { fontWeight: 700 } }, __alloFill(__alloT('stem.coralreef.act_waiting', 'Your question: {q}. Look for it under the 3D view.'), { q: a[2].replace(/[?.!]$/, '') })); }),
             h('div', { className: 'cr-hero-actions' }, h('button', { type: 'button', className: 'cr-primary', onClick: function () { reefSoundPrime(d); focusDiveTitle(); setStatus('loading'); setTimeout(focusDiveTitle, 0); } }, __alloT('stem.coralreef.ex_start', 'Start the dive'), reefIcon(h, 'arrow'))))) : null,
         // The HUD hangs from a zero-height anchor over the canvas top, so the canvas block stays as it is.
         status === 'ready' ? h(DiveHud, { env: env, snap: snap, todo: todo }) : null,
         started ? h('div', { className: 'cr-dive-view', style: { position: 'relative' } },
           h('canvas', { ref: canvasRef, className: expanded ? 'cr-dive-expanded' : undefined, tabIndex: status === 'ready' ? 0 : -1, role: 'application', 'aria-busy': status === 'loading' ? 'true' : 'false',
             'aria-label': __alloT('stem.coralreef.ex_canvas_label_light', '3D reef dive. W and S or the up and down arrows swim forward and back; A and D or left and right turn; R and F rise and sink; N moves to the next nearby organism; Enter swims to it; L switches the dive light on or off; Space pauses. The list below the view names what is nearby and which way it is.'),
-            onKeyDown: cam.keyDown,
+            onKeyDown: function (e) { if ((e.key === 'c' || e.key === 'C') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && canWeb) { e.preventDefault(); toggleWeb(); return; } cam.keyDown(e); },
             style: { width: '100%', height: 440, display: status === 'error' ? 'none' : 'block', borderRadius: 10, background: '#0b3a4d', outlineOffset: 3 } }),
           status === 'ready' && cam.on ? h(ReefViewfinder, { env: env, cam: cam }) : null,
-          status === 'ready' ? h(DiveOverlay, { env: env, snap: snap, ctl: ctl, TX: TX, log: log, view: view, camOn: cam.on, canLight: canLight, lightPref: lightPref, onLight: toggleLight, fs: diveFs, stickOn: stickOn, moveLabels: moveLabels,
+          status === 'ready' ? h(DiveOverlay, { env: env, snap: snap, ctl: ctl, TX: TX, log: log, view: view, camOn: cam.on, canLight: canLight, lightPref: lightPref, onLight: toggleLight, hour: canHour ? hour : null, onHour: changeHour, webOn: canWeb ? webOn : null, onWeb: toggleWeb, fs: diveFs, stickOn: stickOn, moveLabels: moveLabels,
             onView: function () { env.set({ diveView: view === 'first' ? 'third' : 'first' }); }, onStick: function () { env.set({ diveStick: stickOn ? 'off' : 'on' }); }, onIdentify: identifyFromView, onCloseId: function () { closeIdPanel(); setShotsPanel(false); setNearPanel(false); }, onNear: function () { setIdPanel(false); setShotsPanel(false); setNearPanel(!nearWanted); }, nearOn: nearPanel,
             nearPanel: nearPanel ? h(NearbyList, { env: env, snap: snap, log: log, TX: TX, focusedUid: focusKey, ctl: ctl }) : null,
             cam: cam, camReady: reefCameraReady(ctl()), onCamera: function () { if (cam.on) { setShotsPanel(false); cam.stop(); } else cam.start(); }, onShots: function () { setIdPanel(false); setNearPanel(false); setShotsPanel(!shotsWanted); },
             shotsPanel: shotsPanel ? h(ReefCameraPanel, { env: env, cam: cam, ctl: ctl(), snap: snap, TX: TX, log: log, site: baseSite, siteId: siteId, focused: focused, canLight: canLight, lightOn: lightPref, onLight: toggleLight, key: 'fs-camera:' + siteKey + ':' + attempt }) : null,
             idPanel: idPanel ? h(IdentifyCard, { env: env, focused: focused, snap: snap, log: log, TX: TX, answer: answer, revealId: revealId + '-fs', onChoose: identify,
               onSwim: function () { setIdPanel(false); if (ctl()) ctl().swimTo(focused.uid); }, onNext: function () { if (ctl()) ctl().focusNext(); } }) : null }) : null,
+          status === 'ready' && !cam.on && !follow && !tour && (labOn || spawnOn) ? h(DiveSceneBar, { env: env, ctl: ctl, lab: labOn ? labAt : null, onLab: changeLab, onEnd: function () { if (labOn) endLab(); else toggleSpawn(); keepKeys(); } }) : null,
           status === 'loading' ? h(DiveLoading, { env: env, value: progress, label: __alloT('stem.coralreef.ex_loading', 'Loading the reef...') }) : null) : null,
-        status === 'ready' && !studyId && !cam.on ? h(ReefMomentCard, { env: env, r: moments, canvas: canvasRef }) : null,
+        status === 'ready' && tour && !follow ? h('div', { className: 'cro-dock' }, h(DiveTourBar, { env: env, ctl: ctl, tour: tour, site: siteId, paused: !!(snap && snap.paused), onGo: function (i) { tourGo(tour, i); }, onEnd: function (done) { endTour(done); keepKeys(); } })) : null,
+        status === 'ready' && trialNow && !tour && !follow ? h('div', { className: 'cro-dock' }, h(DiveCloseBar, { env: env, trial: trialNow, runs: runs, onRun: runClose, onEnd: function (home) { endClose(home); keepKeys(); }, onRead: readClose, key: 'close' })) : null,
+        status === 'ready' && peek && !tour && !follow ? h('div', { className: 'cro-dock' }, peek.sand ? h(DiveSandBar, { env: env, read: function (t) { var c = ctlRef.current; return c && c.grazeWatch ? c.grazeWatch(peek.uid, t === null ? Infinity : t) : null; }, onFit: function (share) { var c = ctlRef.current; if (c && c.setFollow) c.setFollow(peek.uid, { cover: share, keep: true }); }, onDone: function (n, m) { var v = sandSaved(sandEnv.current.d.diveSand); sandEnv.current.set({ diveSand: sandText(Object.assign(v, { counts: v.counts.concat([[Math.min(999, n), m]]) })) }); }, onEnd: function (home) { endPeek(home); keepKeys(); }, key: 'sand' }) : peek.meet ? h(DiveMeetBar, { env: env, kind: peek.meet, sizes: sizes, onMeet: startMeet, onFit: function (k, share) { var c = ctlRef.current; if (c && c.visitColony) c.visitColony(k, share); }, onEnd: function (home) { endPeek(home); keepKeys(); }, key: 'meet' }) : h(DivePeekBar, { env: env, view: peek.view, onView: startPeek, onEnd: function (home) { endPeek(home); keepKeys(); }, key: 'peek' })) : null,
+        status === 'ready' && ride && !tour && !follow ? h('div', { className: 'cro-dock' }, h(DiveRideBar, { env: env, path: ride, options: rideOpts, moving: rideMoving, TX: TX, log: log, onGo: rideGo, onAgain: startRide, onRead: readRide, onEnd: function (home) { endRide(home); keepKeys(); }, key: 'ride' })) : null,
+        status === 'ready' && whatRun && !tour && !follow ? h('div', { className: 'cro-dock' }, h(DiveWhatIfBar, { env: env, ctl: ctl, id: whatRun, paused: !!(snap && snap.paused), onDone: function () { setWhatSeen(whatRun); }, onRead: readWhat, onEnd: function (home) { endWhat(home); keepKeys(); }, key: 'what:' + whatRun })) : null,
+        status === 'ready' && follow ? h('div', { className: 'cro-dock' }, h(DiveFollowBar, { env: env, ctl: ctl, follow: follow, TX: TX, log: log, paused: !!(snap && snap.paused), onEnd: function (notes) { endFollow(notes); keepKeys(); }, key: 'follow:' + follow.uid })) : null,
+        status === 'ready' && !studyId && !cam.on && !whatRun && !trialOn && !ride && !peek ? h(ReefMomentCard, { env: env, r: moments, canvas: canvasRef }) : null,
         status === 'ready' && !studyId && reefCameraReady(ctl()) ? h(ReefCameraPanel, { env: env, cam: cam, ctl: ctl(), snap: snap, TX: TX, log: log, site: baseSite, siteId: siteId, focused: focused, canLight: canLight, lightOn: lightPref, onLight: toggleLight, key: 'camera:' + siteKey + ':' + attempt }) : null,
         // The view now carries its own controls, so the image save and the radar navigator fold away (remembered).
         status === 'ready' ? h('details', { className: 'cr-dive-more', 'data-dive-more': 'true', open: !!d.diveToolsOpen, onToggle: function (e) { var open = e.currentTarget.open; if (open !== !!d.diveToolsOpen) env.set({ diveToolsOpen: open }); }, style: { marginTop: 12, border: '1px solid ' + P.border, borderRadius: 10, padding: '8px 12px' } },
@@ -17536,9 +19681,26 @@
               h('button', { type: 'button', style: btnStyle(P, false), onClick: function () { cameraAction('resetCamera'); } }, __alloT('stem.coralreef.ex_camera_reset', 'Reset camera')))) : null,
           snap && snap.diver ? h('span', { style: { color: P.muted, display: 'inline-flex', flexWrap: 'wrap', gap: '0 12px' } },
             h('span', null, __alloFill(__alloT('stem.coralreef.ex_depth', 'Depth: {m} m'), { m: Math.round(snap.diver.depthM) })), h('span', null, facingName(__alloT, snap.diver.headingDeg))) : null,
-          ctl() && typeof ctl().setVision === 'function' ? h(ReefVisionControls, { env: env, vision: vision, onChange: changeVision }) : null,
           h(BuoyancyMeter, { env: env, snap: snap }),
-          h(ReefSoundPanel, { env: env, snap: snap, site: baseSite, siteId: siteId, siteKey: siteKey, hook: soundHook }),
+          !studyId ? h(DiveActivities, { env: env, act: act, onPick: setAct, can: { tour: canTour, web: canWeb, atom: canRide, race: true, sand: true, follow: canFollow, whatif: canWhat, close: canClose, hour: canHour, spawn: canSpawn, light: true, hide: true, sound: true }, live: { tour: !!tour, web: webOn, atom: !!ride, race: !!(peek && peek.meet), follow: !!follow, whatif: !!whatRun, close: trialOn, hour: hour !== 'day' && !spawnOn, spawn: spawnOn, light: labOn || vision !== 'natural', hide: !!(peek && peek.view), sand: !!(peek && peek.sand), sound: d.reefSound === true } }) : null,
+          canTour ? h('div', { id: 'cr-act-pane-tour', className: 'cr-act-pane', 'data-dive-pane': 'tour', hidden: act !== 'tour' }, h(DiveTour, { env: env, tour: tour, result: tourResult, can: { web: canWeb, follow: canFollow, hour: canHour }, onStart: startTour, onPick: setAct })) : null,
+          canWeb ? h('div', { id: 'cr-act-pane-web', className: 'cr-act-pane', 'data-dive-pane': 'web', hidden: act !== 'web' }, h(DiveConnections, { env: env, ctl: ctl, on: webOn, onToggle: function () { if (!webOn) seeDive(); toggleWeb(); }, focused: focused, TX: TX, log: log, site: baseSite, key: 'web:' + siteKey,
+            onChart: function (id) { env.set({ sciTopic: 'web', sciWeb: Object.assign({}, d.sciWeb || {}, { sel: id }) }); env.go('science'); } })) : null,
+          canRide ? h('div', { id: 'cr-act-pane-atom', className: 'cr-act-pane', 'data-dive-pane': 'atom', hidden: act !== 'atom' }, h(DiveRide, { env: env, path: ride, site: baseSite, onStart: startRide, key: 'atom:' + siteKey })) : null,
+          !studyId ? h('div', { id: 'cr-act-pane-sand', className: 'cr-act-pane', 'data-dive-pane': 'sand', hidden: act !== 'sand' }, h(DiveSand, { env: env, can: canSand && hour === 'day', hidden: act !== 'sand', onWatch: startSand, key: 'sand:' + siteKey })) : null,
+          !studyId ? h('div', { id: 'cr-act-pane-race', className: 'cr-act-pane', 'data-dive-pane': 'race', hidden: act !== 'race' }, h(DiveRace, { env: env, sizes: sizes, meet: peek && peek.meet, onMeet: startMeet, key: 'race:' + siteKey })) : null,
+          canFollow ? h('div', { id: 'cr-act-pane-follow', className: 'cr-act-pane', 'data-dive-pane': 'follow', hidden: act !== 'follow' }, h(DiveFollow, { env: env, ctl: ctl, TX: TX, log: log, hour: hour, visible: act === 'follow', follow: follow, notes: followNotes, saved: followSaved(d.followNotes), onStart: startFollow, key: 'follow:' + siteKey })) : null,
+          canWhat ? h('div', { id: 'cr-act-pane-whatif', className: 'cr-act-pane', 'data-dive-pane': 'whatif', hidden: act !== 'whatif' }, h(DiveWhatIf, { env: env, run: whatRun, seen: whatSeen, healthy: siteId === 'healthy', onHealthy: function () { env.set({ diveAct: 'whatif' }); setAct('whatif'); pickSite('healthy'); }, onStart: startWhat, onEnd: endWhat,
+            onCase: function (id) { env.set({ sciTopic: 'web', sciWeb: Object.assign({}, d.sciWeb || {}, { caseId: id }) }); env.go('science'); }, key: 'what:' + siteKey })) : null,
+          canClose ? h('div', { id: 'cr-act-pane-close', className: 'cr-act-pane', 'data-dive-pane': 'close', hidden: act !== 'close' }, h(DiveClose, { env: env, live: trialOn, onRun: runClose, onSave: function (r) { if (!r && trialOn) endClose(true); env.set({ diveApproach: r ? closeSaved(r) : null }); }, onMethods: function () { env.go('methods'); }, key: 'close:' + siteKey })) : null,
+          canHour ? h('div', { id: 'cr-act-pane-hour', className: 'cr-act-pane', 'data-dive-pane': 'hour', hidden: act !== 'hour' }, h(DiveHourControls, { env: env, hour: hour, onChange: changeHour, site: baseSite, log: log, TX: TX, shifts: window.Reef3DExplore && window.Reef3DExplore.shifts })) : null,
+          canSpawn ? h('div', { id: 'cr-act-pane-spawn', className: 'cr-act-pane', 'data-dive-pane': 'spawn', hidden: act !== 'spawn' }, h(DiveSpawnNight, { env: env, ctl: ctl, on: spawnOn, onSee: seeDive, onToggle: function () { if (!spawnOn) seeDive(); toggleSpawn(); }, lightOn: lightPref, onLight: canLight ? toggleLight : null, key: 'spawn:' + siteKey })) : null,
+          h('div', { id: 'cr-act-pane-light', className: 'cr-act-pane', 'data-dive-pane': 'light', hidden: !studyId && act !== 'light' },
+            canLab ? h(DepthLab, { env: env, cloud: !!(snap && snap.cloud), on: labOn, value: labAt, onChange: changeLab, onEnd: endLab, onSee: seeDive, lightOn: lightPref, onLight: canLight ? toggleLight : null, up: lookedUp, onUp: cam.on ? null : lookUp }) : null,
+            ctl() && typeof ctl().setVision === 'function' ? h(ReefVisionControls, { env: env, vision: vision, hour: hour, onChange: changeVision }) : null),
+          !studyId ? h('div', { id: 'cr-act-pane-hide', className: 'cr-act-pane', 'data-dive-pane': 'hide', hidden: act !== 'hide' }, h(DiveHide, { env: env, peek: peek && peek.view, onPeek: peekAt ? startPeek : null, key: 'hide:' + siteKey })) : null,
+          h('div', { id: 'cr-act-pane-sound', className: 'cr-act-pane', 'data-dive-pane': 'sound', hidden: !studyId && act !== 'sound' }, h(ReefSoundPanel, { env: env, snap: snap, site: baseSite, siteId: siteId, siteKey: siteKey, hook: soundHook }),
+          !studyId ? h(ReefListen, { env: env }) : null),
           dive.tip ? h(TouchTip, { env: env, kind: dive.tip, onClose: dive.hideTip }) : null,
           lightTip && lightOn ? h('div', { className: 'crg-tip', 'data-light-tip': 'true' },
             lineIcon(h, ICON_TORCH, 18, { style: { flexShrink: 0, marginTop: 2, color: P.accent } }),
@@ -17548,14 +19710,16 @@
         : !started && !dive.dismissed && d.lastDive && d.lastDive.site ? h(DiveLogCard, { env: env, rec: d.lastDive, TX: TX, past: true }) : null,
       status === 'ready' ? h('section', { className: 'crf-look', style: cardStyle(P), 'aria-labelledby': 'cr-focus-title' },
         h('h3', { id: 'cr-focus-title', style: h3Style(P) }, __alloT('stem.coralreef.ex_focus_title', 'Look closer')),
-        !focused ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', margin: '0 0 8px' } },
+        whatRun ? h('p', { 'data-what-paused': 'true', style: { margin: 0 } }, __alloT('stem.coralreef.wi_paused', 'Your dive log is resting during the experiment. Put the animals back to identify and log what you see.')) : null,
+        trialOn ? h('p', { 'data-close-paused': 'true', style: { margin: 0 } }, __alloT('stem.coralreef.hc_paused', 'Your dive log is resting during the runs. Go back to your dive to identify and log what you see.')) : null,
+        !focused && !whatRun && !trialOn ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', margin: '0 0 8px' } },
           h('p', { style: { margin: 0, flex: '1 1 260px' } }, __alloT('stem.coralreef.ex_no_focus', 'Click an organism in the view, press N, or choose Look in the list below.')),
           // a11y round 4: this button leaves the page once an organism is chosen, so focus goes to Look closer.
           snap && snap.nearby && snap.nearby.length ? h('button', { type: 'button', style: btnStyle(P, false), onClick: function () { if (ctl()) ctl().focusNext(); a11yRefocus(function () { return document.getElementById('cr-focus-title'); }, !!env.ctx.reduceMotion); } }, __alloT('stem.coralreef.ex_look_nearest', 'Look at the nearest one')) : null) : null,
         focused ? h(IdentifyCard, { env: env, focused: focused, snap: snap, log: log, TX: TX, answer: answer, revealId: revealId, onChoose: identify,
           onSwim: function () { if (ctl()) ctl().swimTo(focused.uid); }, onNext: function () { if (ctl()) ctl().focusNext(); } }) : null,
-        h('h4', { style: { margin: '18px 0 6px', color: P.text } }, __alloT('stem.coralreef.ex_nearby', 'Nearby')),
-        h(NearbyList, { env: env, snap: snap, log: log, TX: TX, focusedUid: focusKey, ctl: ctl })) : null,
+        whatRun || trialOn ? null : h('h4', { style: { margin: '18px 0 6px', color: P.text } }, __alloT('stem.coralreef.ex_nearby', 'Nearby')),
+        whatRun || trialOn ? null : h(NearbyList, { env: env, snap: snap, log: log, TX: TX, focusedUid: focusKey, ctl: ctl })) : null,
       h(ReefPhotoAlbum, { env: env, cam: cam, ctl: ctl(), TX: TX, log: log, ready: status === 'ready', siteKey: siteKey }),
       logCard,
       h(MomentLogCard, { env: env }),
@@ -17907,7 +20071,7 @@
     '[data-coralreef-root] .cr-dive-stage[data-dive-full]>.cr-dive-view,[data-coralreef-root] .cr-dive-stage[data-dive-full]>.crf-hud-anchor,[data-coralreef-root] .cr-dive-stage[data-dive-full]>.crm-anchor{display:block!important}',
     '[data-coralreef-root][data-coralreef-root] .cr-dive-stage[data-dive-full] canvas[role=application]{height:100vh!important;height:100dvh!important;border-radius:0!important}',
     '[data-coralreef-root] .cr-dive-stage .crf-hud{right:62px}',
-    '[data-coralreef-root] .cro{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;border-radius:10px}',
+    '[data-coralreef-root] .cro{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;border-radius:10px;container:reef-dive-view/size}',
     '[data-coralreef-root] .cro>*{pointer-events:auto}',
     '[data-coralreef-root] .cro-bar{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}',
     '[data-coralreef-root] .cro-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid #ffffff59;background:#06222ed9;color:#f2fbfa;display:grid;place-items:center;cursor:pointer;padding:0;font:inherit}',
@@ -17942,6 +20106,14 @@
     '[data-coralreef-root] .cr-dive-stage[data-dive-cam] .cro-sel{bottom:166px}[data-coralreef-root] .cr-dive-stage[data-dive-cam]:not([data-dive-full]) .cro-sel{bottom:112px}',
     '@media (max-width:640px){[data-coralreef-root] .cr-dive-stage[data-dive-cam] .cro-stick,[data-coralreef-root] .cr-dive-stage[data-dive-cam] .cro-rise{display:none}' +
       '[data-coralreef-root] .cro-cam{left:8px;right:54px;transform:none;flex-wrap:wrap;bottom:112px}[data-coralreef-root] .cr-dive-stage[data-dive-cam] .cro-sel{bottom:180px}[data-coralreef-root] .cr-dive-stage[data-dive-cam]:not([data-dive-full]) .cro-sel{bottom:112px}}',
+    // Every button stays inside a low view, beside Rise and Sink; the lowest leaves the hour and the connections to their panels.
+    '@container reef-dive-view (max-height:520px){[data-coralreef-root] .cro-rise{right:58px}}',
+    '@container reef-dive-view (max-height:460px){[data-coralreef-root] .cro-bar{top:4px;gap:4px}[data-coralreef-root] .cro-bar .cro-btn{width:42px;height:42px}}',
+    '@container reef-dive-view (max-height:416px){[data-coralreef-root] .cro-bar{gap:3px}[data-coralreef-root] .cro-bar .cro-btn{width:40px;height:40px}}',
+    '@container reef-dive-view (max-height:390px){[data-coralreef-root] .cro-bar .cro-btn[data-dive-ov=hour],[data-coralreef-root] .cro-bar .cro-btn[data-dive-ov=web]{display:none}}',
+    '@container reef-dive-view (max-height:346px){[data-coralreef-root] .cro-bar{top:2px;gap:1px}}',
+    // The reef moment card keeps the lower left corner; the selection moves beside it.
+    '@media (min-width:901px){[data-coralreef-root] .cr-dive-stage:not([data-dive-stick]):has(.crm-card) .cro-sel{left:auto;right:62px;transform:none;max-width:calc(100% - 480px)}}',
     // The panel is narrower than the Look closer card, so its reveal stacks the picture above the facts.
     '[data-coralreef-root] .cro-panel .crf-reveal{grid-template-columns:minmax(0,1fr);gap:12px}[data-coralreef-root] .cro-panel .crf-portrait{max-width:300px}',
     '@media (max-width:560px){[data-coralreef-root] .cro-panel{left:6px;right:52px;width:auto;top:46px;bottom:6px}}',
@@ -18005,9 +20177,11 @@
       h('style', null, LANE_CSS_OV),
       h('div', { className: 'cro-bar', role: 'group', 'aria-label': __alloT('stem.coralreef.ov_group', 'Dive controls on the view') },
         bar('full', props.fs.on ? ICON_FULL_OUT : ICON_FULL_IN, props.fs.on ? __alloT('stem.coralreef.ov_exit_full', 'Exit full screen') : __alloT('stem.coralreef.ov_full', 'Full screen'), null, props.fs.toggle),
-        bar('pause', paused ? ICON_PLAY : ICON_PAUSE, __alloT('stem.coralreef.ex_pause', 'Pause the reef'), paused, function () { var c = ctl(); if (c) c.setPaused(!paused); }),
+        bar('pause', paused ? ICON_PLAY : ICON_PAUSE, __alloT('stem.coralreef.ex_pause', 'Pause the reef'), paused, function () { var c = ctl(); if (c) c.setPaused(!paused); }, { 'aria-keyshortcuts': 'Space' }),
         bar('mask', ICON_MASK, __alloT('stem.coralreef.ex_mask_view', 'Mask view'), props.view === 'first', props.onView, { disabled: !!props.camOn }),
         props.canLight ? bar('light', ICON_TORCH, __alloT('stem.coralreef.ex_light', 'Dive light'), !!props.lightPref, props.onLight) : null,
+        props.hour ? bar('hour', ICON_HOUR[props.hour], __alloFill(__alloT('stem.coralreef.ov_hour', 'Time of day: {now}. Change to {next}.'), { now: diveHourName(__alloT, props.hour), next: diveHourName(__alloT, DIVE_HOURS[(DIVE_HOURS.indexOf(props.hour) + 1) % 3]) }), null, function () { props.onHour(DIVE_HOURS[(DIVE_HOURS.indexOf(props.hour) + 1) % 3]); }) : null,
+        typeof props.webOn === 'boolean' ? bar('web', ICON_WEB, __alloT('stem.coralreef.cl_toggle', 'Show connections'), props.webOn, props.onWeb) : null,
         bar('near', ICON_NEAR, __alloT('stem.coralreef.ov_near', 'Nearby list'), !!props.nearOn, props.onNear),
         props.camReady ? bar('camera', ICON_CAMERA, cam && cam.on ? __alloT('stem.coralreef.ph_stop', 'Put the camera away') : __alloT('stem.coralreef.ph_start', 'Start the camera'), !!(cam && cam.on), props.onCamera) : null,
         bar('stick', ICON_STICK, __alloT('stem.coralreef.ov_stick', 'Touch swim controls'), !!props.stickOn, props.onStick)),
@@ -18020,7 +20194,7 @@
           onKeyDown: function (e) { if (e.key === 'Escape') { e.stopPropagation(); if (e.nativeEvent && e.nativeEvent.stopImmediatePropagation) e.nativeEvent.stopImmediatePropagation(); props.onCloseId(); } } },
           h('div', { className: 'cro-panel-head' },
             h('strong', null, kind === 'id' ? __alloT('stem.coralreef.ov_id_panel', 'Identify the selected organism') : kind === 'shots' ? __alloT('stem.coralreef.ov_shots', 'Shot list') : __alloT('stem.coralreef.ex_nearby', 'Nearby')),
-            h('button', { type: 'button', className: 'cro-panel-close', 'data-dive-ov': 'id-close', onClick: props.onCloseId }, __alloT('stem.coralreef.ov_id_close', 'Back to the dive'))),
+            h('button', { type: 'button', className: 'cro-panel-close', 'data-dive-ov': 'id-close', 'aria-keyshortcuts': 'Escape', onClick: props.onCloseId }, __alloT('stem.coralreef.ov_id_close', 'Back to the dive'))),
           panel) : null,
       panel && kind !== 'near' ? null : nav ? h('div', { className: 'cro-sel', 'data-dive-selected': nav.uid, role: 'group', 'aria-label': __alloT('stem.coralreef.ov_sel_group', 'Selected organism') },
           h('span', null, __alloFill(__alloT('stem.coralreef.ov_swimming', 'Swimming to: {name}'), { name: f && f.uid === nav.uid ? name : __alloT('stem.coralreef.ex_unknown_short', 'Not identified yet') })),
@@ -22823,6 +24997,11 @@
       source.licenseUrl ? h('span',null,' · ',h('a',{href:source.licenseUrl,style:linkStyle,target:'_blank',rel:'noopener noreferrer'},source.license)) : null);
   }
 
+  // The guide's garden eel text describes its still model. The dive's eels do hide, so say so beside it.
+  function behaviorNote(id, profile, __alloT) {
+    return id === 'spotted_garden_eel' ? profile.behavior + ' ' + __alloT('stem.coralreef.dx_spotted_garden_eel_dive', 'On your dive, they do hide when you come too close.') : profile.behavior;
+  }
+
   function MarineDiveReference(props) {
     var env=props.env,h=env.h,__alloT=env.t,state=env.React.useState(false);
     var meta=speciesMeta(props.id);
@@ -22833,7 +25012,7 @@
       var notes = [
         [__alloT('stem.coralreef.dx_habitat','Where it lives'),profile.habitat],
         [__alloT('stem.coralreef.dx_diet','What it eats'),profile.diet],
-        [__alloT('stem.coralreef.dx_behavior','How it behaves'),profile.behavior],
+        [__alloT('stem.coralreef.dx_behavior','How it behaves'),behaviorNote(meta.id,profile,__alloT)],
         [__alloT('stem.coralreef.dx_deeper','A little deeper'),tx.fact]
       ];
       body=h('article',{'aria-label':tx.name,style:{padding:'0 0 12px',lineHeight:1.6}},
@@ -23265,7 +25444,7 @@
     var notes = [
       [__alloT('stem.coralreef.dx_habitat', 'Where it lives'), profile.habitat, 'habitat'],
       [__alloT('stem.coralreef.dx_diet', 'What it eats'), profile.diet, 'diet'],
-      [__alloT('stem.coralreef.dx_behavior', 'How it behaves'), profile.behavior, 'behavior'],
+      [__alloT('stem.coralreef.dx_behavior', 'How it behaves'), behaviorNote(meta.id, profile, __alloT), 'behavior'],
       [__alloT('stem.coralreef.dx_observe', 'Look closely'), profile.observe, 'observe']
     ];
     function toggleSave() {
@@ -24714,6 +26893,72 @@
     );
   }
 
+  // ── Heat and acid together: one map for both troubles ──
+  // Across, how fast corals can build in this water: about 15% slower for each one unit fall
+  // in aragonite saturation (Chan and Connolly 2013). Up, the heat in degree heating weeks
+  // with NOAA's bands. The carbon chemistry is the same as in the expert chart below it.
+  var HEAT_ACID = { co2: [280, 900], hot: [0, 3], weeks: [0, 12], top: 24, slow: 0.68, pre: 280 };
+  function heatAcidAt(co2, hot, weeks) {
+    var w = computeCoralAcidificationAndBleaching({ pCO2ppm: co2, tempAnomalyC: 0, durationWeeks: 0, lightStress: 0 });
+    return { pH: w.pH, omega: w.omegaArag, build: 1 - P('calcLossPerOmega') * (4.2 - w.omegaArag), dhw: dhwFor(hot, weeks) };
+  }
+  var HEAT_ACID_TASKS = [
+    { id: 'four', ok: function (s, r) { return s.hot === 1 && r.dhw === 4; } },
+    { id: 'double', ok: function (s, r) { return r.dhw === 0 && Math.round(r.build * 100) === 80; } },
+    { id: 'two', ok: function (s, r) { return s.hot === 2 && s.weeks === 3; } }
+  ];
+  var HEAT_ACID_CSS = '.cr-ha-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px 24px;align-items:start}.cr-ha-plot{position:relative;height:300px;margin:4px 0 0 26px;border-left:2px solid;border-bottom:2px solid}.cr-ha-band{position:absolute;left:0;right:0;border-top:1px dashed}.cr-ha-band span{position:absolute;left:8px;top:5px;font-size:13px;font-weight:700;line-height:1.3;max-width:70%}.cr-ha-y{position:absolute;right:100%;margin-right:6px;transform:translateY(50%);font-size:12.5px}.cr-ha-x{position:relative;height:22px;margin-left:26px;font-size:12.5px}.cr-ha-x span{position:absolute;top:4px;transform:translateX(-50%)}.cr-ha-title{font-size:13px;font-weight:650;margin:0}.cr-ha-dot{position:absolute;width:20px;height:20px;border-radius:50%;border:3px solid;box-sizing:border-box;transform:translate(-50%,50%);transition:left .25s,bottom .25s}.cr-ha-drop{position:absolute;border-left:2px dotted;bottom:0;transition:left .25s,height .25s}.cr-ha-side{position:absolute;border-bottom:2px dotted;left:0;transition:width .25s,bottom .25s}' +
+    '.cr-ha-read{display:grid;gap:8px;margin:12px 0 0}.cr-ha-read p{margin:0;line-height:1.55}.cr-ha-tasks{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}.cr-ha-tasks li{border:1px solid;border-radius:12px;padding:10px 12px;line-height:1.5}.cr-ha-tasks b{display:block}@media (max-width:760px){.cr-ha-grid{grid-template-columns:minmax(0,1fr)}.cr-ha-plot{height:260px}}@media (prefers-reduced-motion:reduce){.cr-ha-dot,.cr-ha-drop,.cr-ha-side{transition:none}}';
+  function HeatAcidMap(props) {
+    var env = props.env, React = env.React, h = env.h, C = env.P, __alloT = env.t, fill = env.fill, uid = 'cr-ha-' + React.useId().replace(/:/g, ''), K = HEAT_ACID;
+    var ss = React.useState({ co2: 420, hot: 1.5, weeks: 6 }), s = ss[0], setS = ss[1], ds = React.useState({}), done = ds[0], setDone = ds[1], r = heatAcidAt(s.co2, s.hot, s.weeks), still = env.ctx && env.ctx.reduceMotion ? { transition: 'none' } : {};
+    function put(k, v) { var n = Object.assign({}, s); n[k] = v; setS(n); }
+    var hit = HEAT_ACID_TASKS.filter(function (t) { return !done[t.id] && t.ok(s, r); })[0];
+    React.useEffect(function () { if (!hit) return; var n = Object.assign({}, done); n[hit.id] = 1; setDone(n); env.say(__alloT('stem.coralreef.ha_found', 'You found it.')); }, [hit && hit.id]);
+    function pct(v) { return fill(__alloT('stem.coralreef.dl_pct', '{n}%'), { n: Math.round(v * 100) }); }
+    var dark = env.theme === 'dark', plain = env.theme === 'contrast', X = function (b) { return clamp((1 - b) / (1 - K.slow), 0, 1) * 100; }, Y = function (d) { return clamp(d / K.top, 0, 1) * 100; };
+    var bands = [[0, 4, 0, __alloT('stem.coralreef.ha_band_0', 'Little or no bleaching')], [4, 8, 0.16, __alloT('stem.coralreef.ha_band_1', 'Bleaching across the reef is likely')], [8, 12, 0.32, __alloT('stem.coralreef.ha_band_2', 'Corals that are sensitive to heat die')], [12, K.top, 0.52, __alloT('stem.coralreef.ha_band_3', 'Many kinds of coral die')]];
+    var heat = r.dhw < 4 ? 0 : r.dhw < 8 ? 1 : r.dhw < 12 ? 2 : 3, slow = r.build < 0.9;
+    var words = heat === 0 ? slow ? __alloT('stem.coralreef.ha_acid', 'No heatwave here, but corals build slowly. After a storm, the reef takes longer to repair itself.') : __alloT('stem.coralreef.ha_fine', 'Corals can keep their algae and build well. This is a good place to be on the map.')
+      : slow ? __alloT('stem.coralreef.ha_both', 'Both troubles at once. Corals lose the algae that feed them, and the corals that live build slowly. The reef falls behind.') : __alloT('stem.coralreef.ha_heat', 'Heat is the bigger danger here. Corals can still build well, if they survive.');
+    var level = fill(__alloT('stem.coralreef.ha_dhw', '{n} degree heating weeks'), { n: r.dhw });
+    var tasks = { four: [__alloT('stem.coralreef.ha_t1', 'Set the heat to 1 °C. After how many weeks is bleaching likely?'), __alloT('stem.coralreef.ha_a1', 'After 4 weeks. 1 °C for 4 weeks makes 4 degree heating weeks.')],
+      two: [__alloT('stem.coralreef.ha_t2', 'Set the heat to 2 °C. Find the longest heatwave that stays out of the zones where corals die.'), __alloT('stem.coralreef.ha_a2', '3 weeks. At 2 °C the heat adds up twice as fast, so one more week brings it to 8.')],
+      double: [__alloT('stem.coralreef.ha_t3', 'Turn the heat off. How much carbon dioxide slows coral building to 80%?'), __alloT('stem.coralreef.ha_a3', 'About 560 parts per million. That is double the level before factories and cars.')] };
+    var cases = [['before', 280, 0, 0, __alloT('stem.coralreef.ha_c1', 'Before factories and cars')], ['today', 420, 1.5, 6, __alloT('stem.coralreef.ha_c2', 'Today, in a strong heatwave')], ['cut', 450, 1, 5, __alloT('stem.coralreef.ha_c3', 'If we cut carbon dioxide')], ['high', 800, 2.5, 8, __alloT('stem.coralreef.ha_c4', 'If we keep burning more')]];
+    return h('section', { 'data-heat-acid-map': 'true', style: cardStyle(C, { marginTop: 16 }), 'aria-labelledby': uid }, h('style', null, HEAT_ACID_CSS),
+      h('h3', { id: uid, style: h3Style(C) }, __alloT('stem.coralreef.ha_title', 'Two troubles, one cause')),
+      h('p', { style: { margin: '0 0 10px', maxWidth: 780, lineHeight: 1.6 } }, __alloT('stem.coralreef.ha_intro', 'Burning coal, oil and gas adds carbon dioxide to the air. That warms the sea, and it also makes the water more acidic. Set both and see where the reef lands.')),
+      h('div', { role: 'group', 'aria-label': __alloT('stem.coralreef.ha_cases', 'Examples to try'), style: { display: 'flex', flexWrap: 'wrap', gap: 8, margin: '0 0 14px' } }, cases.map(function (c) { var on = s.co2 === c[1] && s.hot === c[2] && s.weeks === c[3]; return h('button', { key: c[0], type: 'button', 'data-ha-case': c[0], 'aria-pressed': on ? 'true' : 'false', style: btnStyle(C, on), onClick: function () { setS({ co2: c[1], hot: c[2], weeks: c[3] }); } }, c[4]); })),
+      h('div', { className: 'cr-ha-grid' }, h('div', null,
+        h('p', { className: 'cr-ha-title' }, '↑ ', __alloT('stem.coralreef.ha_y', 'Heat building up (degree heating weeks)')),
+        h('div', { className: 'cr-ha-plot', role: 'img', 'data-ha-dhw': r.dhw, 'data-ha-build': Math.round(r.build * 100), 'aria-label': fill(__alloT('stem.coralreef.ha_aria', 'Map of heat and coral building. The reef is at {heat}, in the zone "{band}". Corals build at {speed} of the speed before industry.'), { heat: level, band: bands[heat][3], speed: pct(r.build) }), style: { borderColor: C.line, background: C.cardAlt } },
+          bands.map(function (b, i) {
+            var cvdBg = ['rgba(0,114,178,0.12)', 'rgba(230,159,0,0.22)', 'rgba(213,94,0,0.28)', 'rgba(204,121,167,0.34)'][i];
+            var cvdSym = ['\u25CF ', '\u25B2 ', '\u25C6 ', '\u25A0 '][i];
+            return h('div', { key: i, className: 'cr-ha-band', style: { bottom: Y(b[0]) + '%', height: Y(b[1]) - Y(b[0]) + '%', borderColor: i === bands.length - 1 ? 'transparent' : C.line, borderTopStyle: env.cvdSafe ? (['solid', 'dashed', 'dotted', 'double'][i]) : 'dashed', background: b[2] && !plain ? (env.cvdSafe ? cvdBg : (dark ? 'rgba(231,102,36,' + b[2] * 0.8 + ')' : 'rgba(244,114,48,' + b[2] + ')')) : (env.cvdSafe && !plain ? cvdBg : 'transparent') } }, h('span', { style: { color: C.text } }, (env.cvdSafe ? cvdSym : '') + b[3]));
+          }),
+          [4, 8, 12, 16, 20, 24].map(function (v) { return h('span', { key: 'y' + v, className: 'cr-ha-y', style: { bottom: Y(v) + '%', color: C.muted } }, v); }),
+          h('i', { className: 'cr-ha-drop', style: Object.assign({ left: X(r.build) + '%', height: Y(r.dhw) + '%', borderColor: C.text }, still) }), h('i', { className: 'cr-ha-side', style: Object.assign({ width: X(r.build) + '%', bottom: Y(r.dhw) + '%', borderColor: C.text }, still) }),
+          h('i', { className: 'cr-ha-dot', style: Object.assign({ left: X(r.build) + '%', bottom: Y(r.dhw) + '%', background: C.accent, borderColor: C.card, boxShadow: '0 0 0 2px ' + C.text }, still) })),
+        h('div', { className: 'cr-ha-x', 'aria-hidden': 'true', style: { color: C.muted } }, [1, 0.9, 0.8, 0.7].map(function (v) { return h('span', { key: v, style: { left: X(v) + '%' } }, pct(v)); })),
+        h('p', { className: 'cr-ha-title', style: { textAlign: 'right' } }, __alloT('stem.coralreef.ha_x', 'Slower coral building'), ' →')),
+      h('div', null,
+        h(RangeControl, { h: h, P: C, label: __alloT('stem.coralreef.ha_co2', 'Carbon dioxide in the air'), min: K.co2[0], max: K.co2[1], step: 10, value: s.co2, valueText: fill(__alloT('stem.coralreef.ha_ppm', '{n} parts per million'), { n: s.co2 }), onChange: function (v) { put('co2', v); } }),
+        h(RangeControl, { h: h, P: C, label: __alloT('stem.coralreef.ha_hot', 'Heat above the usual summer peak'), min: K.hot[0], max: K.hot[1], step: 0.5, value: s.hot, valueText: fill(__alloT('stem.coralreef.ha_deg', '{n} °C'), { n: s.hot }), onChange: function (v) { put('hot', v); } }),
+        h(RangeControl, { h: h, P: C, label: __alloT('stem.coralreef.ha_weeks', 'How long the heat lasts'), min: K.weeks[0], max: K.weeks[1], value: s.weeks, valueText: fill(__alloT('stem.coralreef.ha_wk', '{n} weeks'), { n: s.weeks }), onChange: function (v) { put('weeks', v); } }),
+        h('div', { className: 'cr-ha-read', role: 'status', 'data-ha-read': heat + (slow ? 's' : 'f') },
+          h('p', null, h('strong', null, __alloT('stem.coralreef.ha_rheat', 'Heat'), ': '), level, '. ', bands[heat][3], '.', s.hot > 0 && s.hot < 1 ? ' ' + __alloT('stem.coralreef.ha_small', 'Heat of less than 1 °C is not counted.') : ''),
+          h('p', null, h('strong', null, __alloT('stem.coralreef.ha_rwater', 'Water'), ': '), fill(__alloT('stem.coralreef.ha_water', 'pH {ph}. Corals build at about {p} of their speed before industry.'), { ph: r.pH.toFixed(2), p: pct(r.build) })),
+          h('p', { style: { borderLeft: '4px solid ' + C.accent, paddingLeft: 10, fontWeight: 600 } }, words)))),
+      h('h4', { style: { color: C.text, margin: '16px 0 0' } }, __alloT('stem.coralreef.ha_find', 'Find these on the map')),
+      h('ol', { className: 'cr-ha-tasks' }, ['four', 'two', 'double'].map(function (id) { return h('li', { key: id, 'data-ha-task': id, 'data-ha-done': done[id] ? 'true' : 'false', style: { borderColor: done[id] ? C.good : C.border, background: C.cardAlt } }, h('b', null, done[id] ? '✓ ' : '', tasks[id][0]), done[id] ? tasks[id][1] : null); })),
+      h('p', { style: mutedStyle(C, { margin: '12px 0 0' }) }, __alloT('stem.coralreef.ha_note', 'The heat zones follow NOAA Coral Reef Watch. The building speed uses the average of many experiments, about 15% slower for each drop of 1 in aragonite saturation. Studies differ widely, and real reefs also depend on fish, clean water and which corals live there.')),
+      h('details', { style: { marginTop: 8 }, 'data-ha-expert': 'true' }, h('summary', null, __alloT('stem.coralreef.ha_expert', 'Expert chart: more chemistry, and a graph you can hear')),
+        h('p', { style: mutedStyle(C, { margin: '8px 0 0' }) }, __alloT('stem.coralreef.ha_expert_note', 'This chart uses a steeper rule for coral building, so its percentages are lower. Scientists still debate which rule fits best. It is in English only.')),
+        h(CoralCarbonateDhwCanvas, { React: React, theme: env.theme, isDark: env.theme === 'dark', isContrast: env.theme === 'contrast', reduceMotion: !!(env.ctx && env.ctx.reduceMotion), announceToSR: env.say })));
+  }
+
   var __alloCoralReefPureApi = Object.freeze({
     CLIMATE_PATHWAY_PRESETS: CORAL_CLIMATE_PRESETS,
     computeCoralAcidificationAndBleaching: computeCoralAcidificationAndBleaching,
@@ -24734,6 +26979,7 @@
 
   if (window.__RR_TEST_EXPORTS__) window.__RR_TEST_EXPORTS__.coralReef = {
     marineEntrySources: marineEntrySources,
+    dive: { TIES: DIVE_TIES, SUN_FED: DIVE_SUN_FED, SOURCES: DIVE_WEB_SOURCES, CHAIN_STARTS: DIVE_CHAIN_STARTS, ties: diveTies, tieWords: diveTieWords, tieGives: diveTieGives, tieName: diveTieName, eats: diveEats, eaters: diveEaters, chainAdd: diveChainAdd, chainUnits: diveChainUnits, chains: diveChains, whatIf: { LIST: WHATIF, SOURCES: WHATIF_SOURCES, GUESSES: WHATIF_GUESSES, KINDS: WHATIF_KINDS, spec: whatSpec, saved: whatSaved, words: whatWords, meters: whatMeters, line: whatLine, result: whatResult }, WhatIf: DiveWhatIf, WhatIfBar: DiveWhatIfBar, close: { ID: CLOSE_ID, SPEED: CLOSE_SPEED, SOURCES: CLOSE_SOURCES, saved: closeSaved, mean: closeMean, ready: closeReady, finding: closeFinding, line: closeLine }, Close: DiveClose, CloseBar: DiveCloseBar, ride: { K: RIDE, LIVE: RIDE_LIVE, SHUT: RIDE_SHUT, SOURCES: RIDE_SOURCES, who: rideWho, options: rideOptions, uses: rideUses, text: rideText, path: ridePath, saved: rideSaved, model: rideModel, choice: rideChoice, stop: rideStop, line: rideLine }, hide: { K: HIDE, SEEN: HIDE_SEEN, SOURCES: HIDE_SOURCES, light: hideLight, seen: hideSeen, colour: hideColour }, Hide: DiveHide, PeekBar: DivePeekBar, race: { K: RACE, SOURCES: RACE_SOURCES, run: raceRun, kinds: raceKinds, saved: raceSaved, text: raceText, tried: raceTried, names: raceNames, lines: raceLines, draw: raceDraw }, Race: DiveRace, MeetBar: DiveMeetBar, sand: { K: SAND, SOURCES: SAND_SOURCES, group: sandGroup, left: sandLeft, half: sandHalf, saved: sandSaved, text: sandText, grains: sandGrains, lines: sandLines, point: sandPoint, draw: sandDraw }, Sand: DiveSand, SandBar: DiveSandBar, Ride: DiveRide, RideBar: DiveRideBar, RideModel: RideModel, Connections: DiveConnections, Chain: DiveChain, SpawnNight: DiveSpawnNight, DepthLab: DepthLab, Follow: DiveFollow, FollowNotes: FollowNotes, HeatAcidMap: HeatAcidMap, heatAcid: { K: HEAT_ACID, at: heatAcidAt, TASKS: HEAT_ACID_TASKS }, follow: { K: FOLLOW, ACTS: FOLLOW_ACTS, SOURCES: FOLLOW_SOURCES, words: followActs, at: followAt, right: followRight, shares: followShares, choices: followChoices, saved: followSaved, entry: followEntry, kinds: followKinds, line: followLine }, FollowCompare: FollowCompare, tour: { STOPS: TOUR_STOPS, SOURCES: TOUR_SOURCES, words: tourWords, reefWords: tourReefWords, stops: tourStops }, Tour: DiveTour, TourBar: DiveTourBar, Activities: DiveActivities, depth: { K: DEPTH_LAB, SOURCES: DEPTH_LAB_SOURCES, light: depthLight, total: depthTotal, limit: depthLimit, colour: depthColour }, Listen: ReefListen, listen: { K: LISTEN, ROUNDS: LISTEN_ROUNDS, SOURCES: LISTEN_SOURCES, record: listenRecord, spectrum: listenSpectrum, draw: listenDraw }, SPAWN_SOURCES: SPAWN_SOURCES, spawnSteps: spawnSteps, spawnPlaces: spawnPlaces, WEB: { links: diveTies(), groups: FW_GROUPS, sunFed: DIVE_SUN_FED } },
     constants: { TRANSECT_M: TRANSECT_M, POINT_SPACING_M: POINT_SPACING_M, POINT_COUNT: POINT_COUNT, BELT_HALF_WIDTH_M: BELT_HALF_WIDTH_M, BELT_AREA_M2: BELT_AREA_M2, FISH_IN_MAX_M: FISH_IN_MAX_M, FISH_OUT_MIN_M: FISH_OUT_MIN_M },
     CATEGORY_IDS: CATEGORY_IDS, CATEGORY_CODE: CATEGORY_CODE, CORAL_FORMS: CORAL_FORMS, FISH_FAMILIES: FISH_FAMILIES, SITES: SITES, SCENARIOS: SCENARIOS, MODEL_PARAMS: MODEL_PARAMS,
     mulberry32: mulberry32, buildTransect: buildTransect, pointFeatures: pointFeatures, PATCHINESS: PATCHINESS,

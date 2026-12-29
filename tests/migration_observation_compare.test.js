@@ -152,7 +152,7 @@ describe('Migration recorded observation comparison', () => {
     expect(doc.body.textContent).toContain('<script>claim()</script> "Patterns" & feathers');
     expect(doc.body.textContent).toContain('<img src=x onerror="bad()">');
     expect(doc.body.textContent).toContain('Whole-insect wing motion'); expect(doc.body.textContent).toContain('Study angle 0° / 60°');
-    expect(doc.body.textContent).toContain('Unrecorded drafts are excluded'); expect(doc.body.textContent).toContain('not establish a biological cause');
+    expect(doc.body.textContent).toContain('Unrecorded drafts are excluded'); expect(doc.body.textContent).toContain('does not tell you the reason');
     expect(doc.querySelectorAll('table')).toHaveLength(2); expect(doc.querySelectorAll('tbody tr')).toHaveLength(5);
     expect(html).toContain('@media print'); expect(html).not.toContain('UNRECORDED');
     expect(JSON.stringify(ui.state.flightStudyObservations.records)).toBe(beforeRecords);

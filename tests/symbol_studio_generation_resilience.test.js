@@ -62,14 +62,13 @@ function change(label, value) {
 }
 
 function submit() {
-  const input = control('Symbol label');
-  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  control('Generate symbol').click();
 }
 
 function bank(key = bankKey) { return JSON.parse(localStorage.getItem(key)); }
 
 describe('Symbol Studio image-generation resilience', () => {
-  it('coalesces duplicate Enter submissions before React rerenders', async () => {
+  it('coalesces duplicate explicit generation requests before React rerenders', async () => {
     const pending = deferred();
     const onCallImagen = vi.fn(() => pending.promise);
     await mount({ onCallImagen });
@@ -115,6 +114,9 @@ describe('Symbol Studio image-generation resilience', () => {
     expect(bank('alloSymbolGallery__generation-b')).toEqual([]);
     expect(host.querySelector('[aria-label="Select symbol: private word"]')).toBeNull();
     expect(addToast.mock.calls.some(([, type]) => type === 'success')).toBe(false);
+    expect(control('Symbol label').value).toBe('');
+    expect(control('Generate symbol').disabled).toBe(true);
+    change('Symbol label', 'Word for B');
     expect(control('Generate symbol').disabled).toBe(false);
   });
 

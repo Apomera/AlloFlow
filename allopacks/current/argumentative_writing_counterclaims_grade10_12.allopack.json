@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "arg-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "arg-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "arg-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "arg-visual-arch",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "arg-visual-synth",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "arg-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "arg-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "arg-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "arg-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "arg-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "arg-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "arg-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,78 @@
                   "anchorX": 74,
                   "anchorY": 62
                 }
+              ],
+              "explore": {
+                "imageHash": "img-dnj-6ed19333",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "evidence-pillar",
+                  "x": 30,
+                  "y": 68,
+                  "label": "Synthesized evidence pillar",
+                  "description": "Multiple bound columns show how braided sources carry far more weight than a single isolated quote.",
+                  "check": {
+                    "resourceRef": "arg-quiz",
+                    "itemKey": "multi-source-synth"
+                  },
+                  "explain": {
+                    "resourceRef": "arg-frames",
+                    "itemKey": "multi-source-synth"
+                  },
+                  "practice": {
+                    "question": "What gives the evidence pillar more strength?",
+                    "first": "Repeating one source in three paragraphs",
+                    "second": "Showing how independent sources support a shared conclusion",
+                    "correctIndex": 1,
+                    "hint": "Check whether each source contributes a distinct reason."
+                  }
+                },
+                {
+                  "id": "thesis-keystone",
+                  "x": 50,
+                  "y": 19,
+                  "label": "Qualified thesis keystone",
+                  "description": "A specific, debatable, qualified thesis locks every body paragraph into one coherent line of reasoning.",
+                  "check": {
+                    "resourceRef": "arg-quiz",
+                    "itemKey": "qualified-thesis"
+                  },
+                  "explain": {
+                    "resourceRef": "arg-frames",
+                    "itemKey": "qualified-thesis"
+                  },
+                  "practice": {
+                    "question": "Which revision gives a thesis useful boundaries?",
+                    "first": "Specify the circumstances where the policy would work.",
+                    "second": "Claim the policy works everywhere without exception.",
+                    "correctIndex": 0,
+                    "hint": "Think about the limits of the supporting evidence."
+                  }
+                },
+                {
+                  "id": "rebuttal-buttress",
+                  "x": 74,
+                  "y": 58,
+                  "label": "Concession & rebuttal brace",
+                  "description": "Addressing the strongest opposing objection braces the whole arch against criticism and builds reader trust.",
+                  "check": {
+                    "resourceRef": "arg-quiz",
+                    "itemKey": "concession-trust"
+                  },
+                  "explain": {
+                    "resourceRef": "arg-frames",
+                    "itemKey": "straw-man-error"
+                  },
+                  "practice": {
+                    "question": "How does a well-supported rebuttal reinforce the thesis?",
+                    "first": "It makes every competing concern seem trivial.",
+                    "second": "It shows why the claim can stand despite a real objection.",
+                    "correctIndex": 1,
+                    "hint": "Ask what pressure the strongest objection puts on the argument."
+                  }
+                }
               ]
             },
             {
@@ -246,6 +364,68 @@
                   "position": "bottom-right",
                   "anchorX": 76,
                   "anchorY": 54
+                }
+              ],
+              "explore": {
+                "imageHash": "img-khb-47d46cbd",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "strawman-kick",
+                  "x": 26,
+                  "y": 56,
+                  "label": "Straw-man caricature",
+                  "description": "Knocking down an exaggerated, weak version of critics’ views makes observant readers distrust your argument.",
+                  "check": {
+                    "resourceRef": "arg-quiz",
+                    "itemKey": "straw-man-error"
+                  },
+                  "explain": {
+                    "resourceRef": "arg-frames",
+                    "itemKey": "straw-man-error"
+                  },
+                  "practice": {
+                    "question": "What is wrong with answering only a distorted objection?",
+                    "first": "The actual argument remains unanswered.",
+                    "second": "The response includes too many relevant details.",
+                    "correctIndex": 0,
+                    "hint": "Compare the critic’s reasoning with the version being attacked."
+                  },
+                  "reading": {
+                    "resourceRef": "arg-reading",
+                    "cue": "mock a silly version of their view",
+                    "glossaryRef": "arg-glossary",
+                    "term": "Straw Man"
+                  }
+                },
+                {
+                  "id": "steelman-knight",
+                  "x": 74,
+                  "y": 52,
+                  "label": "Steel-manned objection",
+                  "description": "Engaging the strongest, most reasonable opposing argument—with an honest concession—makes your rebuttal far more convincing.",
+                  "check": {
+                    "resourceRef": "arg-quiz",
+                    "itemKey": "straw-man-error"
+                  },
+                  "explain": {
+                    "resourceRef": "arg-frames",
+                    "itemKey": "straw-man-error"
+                  },
+                  "practice": {
+                    "question": "How can you check that you represented a critic fairly?",
+                    "first": "Remove the evidence that makes the objection strongest.",
+                    "second": "Ask whether the critic would recognize the position.",
+                    "correctIndex": 1,
+                    "hint": "Preserve the strongest grounds for disagreement."
+                  },
+                  "reading": {
+                    "resourceRef": "arg-reading",
+                    "cue": "Strong writers steel-man the opposing counterclaim",
+                    "glossaryRef": "arg-glossary",
+                    "term": "Counterclaim"
+                  }
                 }
               ]
             }
@@ -348,6 +528,62 @@
                   "anchorX": 91,
                   "anchorY": 56
                 }
+              ],
+              "explore": {
+                "imageHash": "img-8bb-da8b6475",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "summary-stack",
+                  "x": 24,
+                  "y": 52,
+                  "label": "Isolated summary stack",
+                  "description": "Putting one boxed source summary per paragraph leaves readers doing the work of connecting ideas.",
+                  "check": {
+                    "resourceRef": "arg-quiz",
+                    "itemKey": "multi-source-synth"
+                  },
+                  "explain": {
+                    "resourceRef": "arg-frames",
+                    "itemKey": "multi-source-synth"
+                  },
+                  "practice": {
+                    "question": "Three paragraphs each summarize a different study. What is still missing?",
+                    "first": "An additional summary with the same structure",
+                    "second": "A relationship among the findings",
+                    "correctIndex": 1,
+                    "hint": "Ask how one study changes your reading of the next."
+                  },
+                  "reading": {
+                    "resourceRef": "arg-reading",
+                    "cue": "Avoid stacking quotes",
+                    "glossaryRef": "arg-glossary",
+                    "term": "Synthesis"
+                  }
+                },
+                {
+                  "id": "braided-synthesis",
+                  "x": 74,
+                  "y": 50,
+                  "label": "Braided multi-source synthesis",
+                  "description": "True synthesis weaves multiple sources into direct conversation to power one original, cohesive claim.",
+                  "check": {
+                    "resourceRef": "arg-quiz",
+                    "itemKey": "multi-source-synth"
+                  },
+                  "explain": {
+                    "resourceRef": "arg-frames",
+                    "itemKey": "concession-trust"
+                  },
+                  "practice": {
+                    "question": "One study finds a benefit and another identifies a limit. What would synthesis do?",
+                    "first": "Use the limit to refine when the benefit is likely.",
+                    "second": "List both titles and move on.",
+                    "correctIndex": 0,
+                    "hint": "Make the two findings answer a shared question."
+                  }
+                }
               ]
             },
             {
@@ -379,6 +615,80 @@
                   "position": "top-right",
                   "anchorX": 79,
                   "anchorY": 45
+                }
+              ],
+              "explore": {
+                "imageHash": "img-dq7-93a5ebfe",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "fallacy-straw",
+                  "x": 17,
+                  "y": 50,
+                  "label": "Straw man vs. real objection",
+                  "description": "Cut distorted caricatures of opponents during revision and answer their actual strongest point.",
+                  "check": {
+                    "resourceRef": "arg-quiz",
+                    "itemKey": "straw-man-error"
+                  },
+                  "explain": {
+                    "resourceRef": "arg-frames",
+                    "itemKey": "straw-man-error"
+                  },
+                  "practice": {
+                    "question": "A draft assigns a silly motive to every critic. What is the first repair?",
+                    "first": "Make the joke more memorable.",
+                    "second": "Restate an actual objection with its evidence.",
+                    "correctIndex": 1,
+                    "hint": "Answer the position a critic actually holds."
+                  }
+                },
+                {
+                  "id": "fallacy-dilemma",
+                  "x": 50,
+                  "y": 50,
+                  "label": "False dilemma vs. middle door",
+                  "description": "Whenever a draft says \"either extreme A or disaster B,\" look for the practical green middle-ground option.",
+                  "check": {
+                    "resourceRef": "arg-quiz",
+                    "itemKey": "false-dilemma-trap"
+                  },
+                  "explain": {
+                    "resourceRef": "arg-frames",
+                    "itemKey": "false-dilemma-trap"
+                  },
+                  "practice": {
+                    "question": "What exposes a claim that only two extreme choices exist?",
+                    "first": "A workable middle option",
+                    "second": "A louder defense of one extreme",
+                    "correctIndex": 0,
+                    "hint": "Look for a way to combine or modify the proposals."
+                  },
+                  "reading": {
+                    "resourceRef": "arg-reading",
+                    "cue": "False Dilemma:",
+                    "glossaryRef": "arg-glossary",
+                    "term": "False Dilemma"
+                  }
+                },
+                {
+                  "id": "fallacy-cherry",
+                  "x": 83,
+                  "y": 50,
+                  "label": "Cherry-picking one outlier",
+                  "description": "Highlighting one red dot while ignoring dozens of blue data points weakens credibility—synthesize the fuller evidence.",
+                  "explain": {
+                    "resourceRef": "arg-frames",
+                    "itemKey": "concession-trust"
+                  },
+                  "practice": {
+                    "question": "What should happen before using the lone red dot as proof?",
+                    "first": "Compare it with the full distribution.",
+                    "second": "Crop out the points that disagree.",
+                    "correctIndex": 0,
+                    "hint": "Ask how representative the selected observation is."
+                  }
                 }
               ]
             }
@@ -632,7 +942,15 @@
               "Every person everywhere must compost all household waste right away with zero limits or exceptions."
             ],
             "correctAnswer": "Cities should pair curbside bins with apartment hubs, since multi-family access boosts waste diversion.",
-            "conceptLabel": "debatable and qualified thesis"
+            "conceptLabel": "debatable and qualified thesis",
+            "studyKey": "qualified-thesis",
+            "optionFeedback": [
+              "\"This essay will examine...\" is a topic announcement—not a debatable claim with a line of reasoning.",
+              "Defining what composting is states a settled background fact rather than a debatable policy thesis.",
+              "Spot on! It takes a specific, debatable stance (\"pair curbside bins with apartment hubs\") anchored by clear reasoning.",
+              "Absolutes like \"every person everywhere with zero exceptions\" are easy to disprove—strong theses qualify scope."
+            ],
+            "transferPrompt": "Revise this weak topic announcement into a debatable, qualified thesis: \"This essay will look at public library weekend hours.\""
           },
           {
             "type": "mcq",
@@ -644,7 +962,15 @@
               "Synthesis stacks long block quotes from different authors back-to-back without adding commentary"
             ],
             "correctAnswer": "Synthesis puts multiple sources in active conversation to advance the writer’s own line of reasoning",
-            "conceptLabel": "evidence synthesis vs source summary"
+            "conceptLabel": "evidence synthesis vs source summary",
+            "studyKey": "multi-source-synth",
+            "optionFeedback": [
+              "Exactly! Synthesis braids multiple sources into conversation—showing where they reinforce, qualify, or challenge each other to build YOUR argument.",
+              "Relying on only one source cannot synthesize perspectives across multiple texts.",
+              "Attribution and citations stay essential in synthesis so readers know whose evidence supports each point.",
+              "Stacking long block quotes without commentary is a classic summary dump—not active synthesis."
+            ],
+            "transferPrompt": "Source A shows smartphone bans lift average test scores by 4%, while Source B warns emergencies require parent contact. Write one sentence synthesizing both into a nuanced claim."
           },
           {
             "type": "mcq",
@@ -656,7 +982,15 @@
               "Cohesion (linking body paragraphs smoothly around a central claim)"
             ],
             "correctAnswer": "False dilemma (forcing two extremes while hiding middle-ground paths)",
-            "conceptLabel": "identifying false dilemma fallacy"
+            "conceptLabel": "identifying false dilemma fallacy",
+            "studyKey": "false-dilemma-trap",
+            "optionFeedback": [
+              "Concession acknowledges a real trade-off fairly—this columnist invents an extreme either/or ultimatum.",
+              "Spot on! Presenting only \"total permanent ban\" vs. \"sidewalk chaos\" commits a false dilemma by hiding options like speed caps or marked zones.",
+              "Steel-manning states an opponent’s strongest point respectfully, not an extreme caricature.",
+              "Cohesion connects paragraphs smoothly; this sentence breaks logic by erasing middle-ground solutions."
+            ],
+            "transferPrompt": "Name two realistic middle-ground city scooter policies that expose the false dilemma in \"ban all scooters or surrender our sidewalks.\""
           },
           {
             "type": "mcq",
@@ -668,7 +1002,15 @@
               "A cohesive transition connecting building costs to student summer learning loss"
             ],
             "correctAnswer": "A straw man that distorts real objections like cooling costs and summer childcare",
-            "conceptLabel": "straw man vs steel-manning"
+            "conceptLabel": "straw man vs steel-manning",
+            "studyKey": "straw-man-error",
+            "optionFeedback": [
+              "The writer is mocking critics rather than conceding anything to them.",
+              "Accusing opponents of \"hating seeing teenagers learn\" distorts their real concerns instead of steel-manning them.",
+              "Exactly! Replacing real budget, air-conditioning, and childcare objections with a cartoon motive is a straw man.",
+              "This sentence attacks motives rather than building a logical transition between costs and learning loss."
+            ],
+            "transferPrompt": "Rewrite that sentence as a steel-manned counterclaim acknowledging one genuine concern families or districts have about year-round calendars."
           },
           {
             "type": "mcq",
@@ -680,7 +1022,15 @@
               "Because a brief concession removes the need to cite outside evidence for your claim"
             ],
             "correctAnswer": "Because admitting real trade-offs builds trust before the rebuttal answers them",
-            "conceptLabel": "strategic role of concession"
+            "conceptLabel": "strategic role of concession",
+            "studyKey": "concession-trust",
+            "optionFeedback": [
+              "A brief concession does NOT abandon your thesis—it admits a real trade-off before your rebuttal shows why your claim still holds.",
+              "Yes! Admitting real limits shows intellectual honesty and earns skeptical readers’ trust right before your rebuttal answers the concern.",
+              "Strong argumentative essays take a clear, qualified position rather than refusing to decide.",
+              "Evidence is still essential—concession strengthens credibility alongside cited proof."
+            ],
+            "transferPrompt": "Draft a one-sentence concession + pivot (\"Although..., ...\") for an essay arguing that high schools should require a personal finance course."
           },
           {
             "type": "mcq",
@@ -692,7 +1042,15 @@
               "While bus-tier costs are real, district pilots show staggered routes offset them and lift attendance."
             ],
             "correctAnswer": "While bus-tier costs are real, district pilots show staggered routes offset them and lift attendance.",
-            "conceptLabel": "purposeful logical transitions"
+            "conceptLabel": "purposeful logical transitions",
+            "studyKey": "cohesive-transition",
+            "optionFeedback": [
+              "\"Also, another interesting fact...\" lists points loosely instead of showing how the new paragraph answers the prior cost objection.",
+              "Starting a mid-essay paragraph with \"First of all\" and generic bus trivia breaks the logical flow.",
+              "\"In conclusion\" claims the debate is over without actually bridging transit costs to staggered bus tiers.",
+              "Spot on! Echoing \"bus-tier costs\" and pivoting to \"staggered routes offset them\" creates tight logical cohesion."
+            ],
+            "transferPrompt": "Write a cohesive transition sentence linking a paragraph on cafeteria food waste to a paragraph proposing share-tables and composting bins."
           },
           {
             "type": "shortAnswer",
@@ -727,22 +1085,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "Although ____ raises valid concerns about ____, evidence from ____ demonstrates that ____—provided that ____."
+            "text": "Although ____ raises valid concerns about ____, evidence from ____ demonstrates that ____—provided that ____.",
+            "studyKey": "qualified-thesis"
           },
           {
-            "text": "Read together, Source A’s finding on ____ and Source B’s data on ____ converge to show ____."
+            "text": "Read together, Source A’s finding on ____ and Source B’s data on ____ converge to show ____.",
+            "studyKey": "multi-source-synth"
           },
           {
-            "text": "Where Source A emphasizes ____, Source B qualifies that conclusion by demonstrating ____, suggesting that ____."
+            "text": "Where Source A emphasizes ____, Source B qualifies that conclusion by demonstrating ____, suggesting that ____.",
+            "studyKey": "concession-trust"
           },
           {
-            "text": "The strongest objection to this policy is that ____; while that trade-off merits careful planning, ____."
+            "text": "The strongest objection to this policy is that ____; while that trade-off merits careful planning, ____.",
+            "studyKey": "straw-man-error"
           },
           {
-            "text": "Framing this debate strictly as \"either ____ or ____\" creates a false dilemma that overlooks a practical middle ground: ____."
+            "text": "Framing this debate strictly as \"either ____ or ____\" creates a false dilemma that overlooks a practical middle ground: ____.",
+            "studyKey": "false-dilemma-trap"
           },
           {
-            "text": "Building on the economic case above, an even more decisive consideration is ____, because ____."
+            "text": "Building on the economic case above, an even more decisive consideration is ____, because ____.",
+            "studyKey": "cohesive-transition"
           }
         ],
         "rubric": "| Criteria | 1 — One-Sided Summary | 3 — Developing Argument | 5 — Synthesized Academic Argument |\n|---|---|---|---|\n| Thesis & Qualification | Topic announcement or extreme absolute claim | Debatable claim lacking scope/qualification | Specific, debatable, appropriately qualified thesis anchoring reasoning |\n| Multi-Source Synthesis | Summarizes sources one by one without links | Combines two sources with light commentary | Weaves sources into active conversation driven by the writer’s analysis |\n| Counterclaim & Logic | Ignores opposition or uses straw man / false dilemma | Mentions counterview briefly without rebuttal | Steel-mans strongest objection, concedes honestly, rebuts with evidence, flows cohesively |"

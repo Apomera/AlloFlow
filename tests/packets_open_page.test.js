@@ -258,6 +258,51 @@ describe('choosing a file', () => {
 });
 
 describe('running the file', () => {
+  it('requires a fresh reading score choice, never keeps a place and releases the previous download on clear', async () => {
+    const a = require('../packet_hs_placement_builder.js').buildHtml({ loader: TH });
+    const lesson = a.lesson;
+    const key = 'alloflow-take-home:' + lesson.lessonId + ':' + lesson.revision;
+    const previous = JSON.stringify({ name: 'EARLIER7' });
+    const p = await openPage({ storage: { [key]: previous } });
+    p.$('progress-opt-in').click();
+    await p.choose(a.html);
+    expect(p.$('found-line').textContent).toContain('24 questions.');
+    expect(p.$('place-line').textContent).toContain('pause file');
+    expect(p.$('reading-score-option').hidden).toBe(false);
+    expect(p.$('reading-score').checked).toBe(false);
+    p.$('start').click();
+    expect(snapshotOf(p.frame().srcdoc)).toEqual({ kind: 'alloflow-packet-store', items: {}, udlSlow: false, playbackRate: 1, readingTurn: true, keepReadingScore: false });
+    const summary = (name) => ({ kind: 'alloflow-packet-progress', summary: { codeName: name,
+      title: 'Reading', given: 24, correct: 8, firstTry: 8, activities: ['hs_placement_item'], date: '2026-12-14' } });
+    p.post(summary('SUN9'));
+    p.post({ kind: 'alloflow-packet-store', key, value: '{"name":"SUN9"}' });
+    expect(p.kept()[key]).toBe(previous);
+    expect(JSON.stringify(p.kept())).not.toContain('SUN9');
+    p.post({ kind: 'alloflow-packet-save', name: 'reading-SUN9.json', type: 'application/json', text: '{}' });
+    expect(p.$('run-again').hidden).toBe(false);
+    p.post({ kind: 'alloflow-packet-store', key, value: null, clearReading: true });
+    expect(p.$('run-again').hidden).toBe(true);
+    expect(p.$('run-share').hidden).toBe(true);
+    expect(p.$('run-said').textContent).not.toContain('SUN9');
+    const n = p.saved.length;
+    p.$('run-again').click();
+    expect(p.saved).toHaveLength(n);
+    p.$('run-close').click();
+    expect(p.$('run-said').textContent).toContain('pause file');
+    p.$('run-close').click();
+    expect(p.$('reading-score').checked).toBe(false);
+    p.$('reading-score').click();
+    p.$('start').click();
+    expect(snapshotOf(p.frame().srcdoc).keepReadingScore).toBe(true);
+    p.post(summary('SUN8'));
+    expect(JSON.stringify(p.kept())).toContain('SUN8');
+    p.post({ kind: 'alloflow-packet-store', key, value: null, clearReading: true });
+    p.post(summary('SUN7'));
+    expect(JSON.stringify(p.kept())).not.toContain('SUN7');
+    expect(p.kept()[key]).toBe(previous);
+    expect(p.said).toEqual([]);
+  });
+
   it('in a sandboxed frame that takes the screen, with the data block in its head; Close puts the page back', async () => {
     const p = await openPage();
     await p.choose(WORDS_FILE);
@@ -269,7 +314,7 @@ describe('running the file', () => {
     expect(p.$('run').hidden).toBe(false);
     expect(p.$('run-title').textContent).toBe('Short a');
     expect(p.d.body.classList.contains('is-running')).toBe(true);
-    expect(snapshotOf(frame.srcdoc)).toEqual({ kind: 'alloflow-packet-store', items: {} });
+    expect(snapshotOf(frame.srcdoc)).toEqual({ kind: 'alloflow-packet-store', items: {}, udlSlow: false, playbackRate: 1 });
     // The file is otherwise the file: the block is the only change, and the file's own rule and script are as they were.
     expect(frame.srcdoc.replace(/<script type="application\/json" id="packet-store-snapshot">.*?<\/script>/, '')).toBe(WORDS_FILE);
     p.$('start').click();

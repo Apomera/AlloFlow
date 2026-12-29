@@ -93,6 +93,35 @@
             "label": "I explained an answer using lesson evidence",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "we-reading"
+          },
+          {
+            "resourceRef": "we-glossary"
+          },
+          {
+            "resourceRef": "we-anchor"
+          },
+          {
+            "resourceRef": "we-sort"
+          },
+          {
+            "resourceRef": "we-frames"
+          },
+          {
+            "resourceRef": "we-quiz"
+          },
+          {
+            "resourceRef": "we-memory"
+          },
+          {
+            "resourceRef": "we-faq"
+          },
+          {
+            "resourceRef": "we-challenge"
+          }
         ]
       },
       "meta": "4th Grade • Start Here"
@@ -126,7 +155,97 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square Grade 4 illustration. Clear 2D CARTOON with clean outlines, flat natural colors and minimal shading, simplified shapes, uncluttered composition. No photorealism, painterly textures, 3D or realistic people. No text, labels, letters, numerals, logos, category marks or watermark. Geological details must be plausible. No faces on objects or nature. Three clearly separated cartoon scenes side by side: root entering a cracked rock still in place; shallow water carrying small grains; a low pile of sand resting on a calm pool bottom. No text, letters, arrows or symbols.",
               "caption": "Weathering changes in place. Erosion moves material. Deposition leaves it behind.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1f4b-d8552b9d",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "breaking-in-place",
+                  "label": "Breaking in place",
+                  "description": "The root grows down a crack. A growing root can push the rock apart without carrying the pieces away.",
+                  "x": 17,
+                  "y": 44,
+                  "check": {
+                    "resourceRef": "we-quiz",
+                    "itemKey": "question-7a22ebe818"
+                  },
+                  "explain": {
+                    "resourceRef": "we-frames",
+                    "itemKey": "frame-daae52f480"
+                  },
+                  "reading": {
+                    "resourceRef": "we-reading",
+                    "cue": "Roots growing in cracks",
+                    "glossaryRef": "we-glossary",
+                    "term": "Weathering"
+                  },
+                  "practice": {
+                    "question": "What change would show weathering here?",
+                    "first": "A stream carries a piece away.",
+                    "second": "A crack widens around the root.",
+                    "correctIndex": 1,
+                    "hint": "Check whether the change happens where the rock started."
+                  }
+                },
+                {
+                  "id": "moving-grains",
+                  "label": "Moving grains",
+                  "description": "Loose pieces of rock travel with flowing water. Look for grains moving above the stream bed.",
+                  "x": 49,
+                  "y": 42,
+                  "check": {
+                    "resourceRef": "we-quiz",
+                    "itemKey": "question-1ed2b376d3"
+                  },
+                  "explain": {
+                    "resourceRef": "we-frames",
+                    "itemKey": "frame-da97a3db1d"
+                  },
+                  "reading": {
+                    "resourceRef": "we-reading",
+                    "cue": "carry loose grains",
+                    "glossaryRef": "we-glossary",
+                    "term": "Erosion"
+                  },
+                  "practice": {
+                    "question": "What evidence would show that a grain has moved?",
+                    "first": "It turns up farther downstream.",
+                    "second": "It stays wedged in the same crack.",
+                    "correctIndex": 0,
+                    "hint": "Compare the grain’s starting and ending places."
+                  }
+                },
+                {
+                  "id": "settling-out",
+                  "label": "Settling out",
+                  "description": "On the right, grains form a pile on the bottom. This can happen when flowing water slows.",
+                  "x": 83,
+                  "y": 67,
+                  "check": {
+                    "resourceRef": "we-quiz",
+                    "itemKey": "question-abeff855a6"
+                  },
+                  "explain": {
+                    "resourceRef": "we-frames",
+                    "itemKey": "frame-da97a3db1d"
+                  },
+                  "reading": {
+                    "resourceRef": "we-reading",
+                    "cue": "moving sediment settles",
+                    "glossaryRef": "we-glossary",
+                    "term": "Deposition"
+                  },
+                  "practice": {
+                    "question": "Which observation shows sediment being left behind?",
+                    "first": "A sand cloud moves along.",
+                    "second": "A pile of sand grows on the bottom.",
+                    "correctIndex": 1,
+                    "hint": "Look for grains that have stopped traveling with the water."
+                  }
+                }
+              ]
             },
             {
               "id": "we-lesson-2",
@@ -139,7 +258,69 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square Grade 4 illustration. Clear 2D CARTOON with clean outlines, flat natural colors and minimal shading, simplified shapes, uncluttered composition. No photorealism, painterly textures, 3D or realistic people. No text, labels, letters, numerals, logos, category marks or watermark. Geological details must be plausible. No faces on objects or nature. Two side-by-side close-ups of the same gray rock with a narrow crack: left liquid blue water inside crack on mild green ground; right translucent blue ice occupying the crack on frosty ground and crack slightly wider. No giant ice wedge, exploding rock or arrows.",
               "caption": "Repeated freezing and thawing can widen some cracks. Not every crack forms this way.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-13pz-9f44bbab",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "water-enters-a-gap",
+                  "label": "Water enters a gap",
+                  "description": "Liquid water has reached a narrow crack in the rock. It has room to freeze inside it.",
+                  "x": 30,
+                  "y": 39,
+                  "check": {
+                    "resourceRef": "we-quiz",
+                    "itemKey": "question-7a22ebe818"
+                  },
+                  "explain": {
+                    "resourceRef": "we-frames",
+                    "itemKey": "frame-daae52f480"
+                  },
+                  "reading": {
+                    "resourceRef": "we-reading",
+                    "cue": "Water can enter a crack",
+                    "glossaryRef": "we-glossary",
+                    "term": "Weathering"
+                  },
+                  "practice": {
+                    "question": "Where could ice push directly on both sides of the rock?",
+                    "first": "Inside the narrow crack",
+                    "second": "High above the rock in a cloud",
+                    "correctIndex": 0,
+                    "hint": "Find the water that touches both rock faces."
+                  }
+                },
+                {
+                  "id": "freezing-and-thawing",
+                  "label": "Freezing and thawing",
+                  "description": "The winter picture shows ice in the gap. Repeated freezing can help the crack grow wider.",
+                  "x": 78,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "we-quiz",
+                    "itemKey": "question-7a22ebe818"
+                  },
+                  "explain": {
+                    "resourceRef": "we-frames",
+                    "itemKey": "frame-daae52f480"
+                  },
+                  "reading": {
+                    "resourceRef": "we-reading",
+                    "cue": "freezing and thawing",
+                    "glossaryRef": "we-glossary",
+                    "term": "Evidence"
+                  },
+                  "practice": {
+                    "question": "What could you compare across several winters?",
+                    "first": "The width of the crack each year",
+                    "second": "The color of another hill",
+                    "correctIndex": 0,
+                    "hint": "Choose a measurement that tracks a change in one place."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -348,7 +529,69 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square Grade 4 illustration. Clear 2D CARTOON with clean outlines, flat natural colors and minimal shading, simplified shapes, uncluttered composition. No photorealism, painterly textures, 3D or realistic people. No text, labels, letters, numerals, logos, category marks or watermark. Geological details must be plausible. No faces on objects or nature. Two cartoon students aged nine at a classroom table: tan-skinned child with straight black hair and dark-brown-skinned child with braids. They inspect two identical soil trays propped at different slopes, each outlet above an empty cup. A same-sized unmarked water container beside each tray. No pouring yet, same soil depth, blank notebook. Each tray rests securely along its full length on a solid wooden inclined wedge support, with no floating tray ends. One wedge is gently sloped and the other steeper. The short outlets project beyond the support edges above empty collection cups. All supports rest firmly on the table.",
               "caption": "Set different slopes. Keep soil type, soil amount and water inputs alike.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-18mz-26cf90d1",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "change-the-slope",
+                  "label": "Change the slope",
+                  "description": "Both trays hold soil, but one tray tilts more. The students want to test the effect of that tilt.",
+                  "x": 71,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "we-quiz",
+                    "itemKey": "question-d721848e2b"
+                  },
+                  "explain": {
+                    "resourceRef": "we-frames",
+                    "itemKey": "frame-b6e83302f2"
+                  },
+                  "reading": {
+                    "resourceRef": "we-reading",
+                    "cue": "Set different slopes",
+                    "glossaryRef": "we-glossary",
+                    "term": "Slope"
+                  },
+                  "practice": {
+                    "question": "Which factor should differ in their comparison?",
+                    "first": "The steepness of the two slopes",
+                    "second": "The water in each pour",
+                    "correctIndex": 0,
+                    "hint": "Look for the difference in height between the ends of each tray."
+                  }
+                },
+                {
+                  "id": "catch-the-runoff",
+                  "label": "Catch the runoff",
+                  "description": "Cups collect what leaves each tray. A fair comparison needs the same way of pouring and collecting.",
+                  "x": 49,
+                  "y": 66,
+                  "check": {
+                    "resourceRef": "we-quiz",
+                    "itemKey": "question-d721848e2b"
+                  },
+                  "explain": {
+                    "resourceRef": "we-frames",
+                    "itemKey": "frame-b6e83302f2"
+                  },
+                  "reading": {
+                    "resourceRef": "we-reading",
+                    "cue": "equal water amounts",
+                    "glossaryRef": "we-glossary",
+                    "term": "Runoff"
+                  },
+                  "practice": {
+                    "question": "How should the students pour for both trays?",
+                    "first": "Use more water on the steeper tray",
+                    "second": "Use the same rate and amount",
+                    "correctIndex": 1,
+                    "hint": "Avoid giving one tray a second reason to lose more soil."
+                  }
+                }
+              ]
             },
             {
               "id": "we-lesson-6",
@@ -464,16 +707,20 @@
         "mode": "list",
         "items": [
           {
-            "text": "The rock changed in place when ____. That is ____."
+            "text": "The rock changed in place when ____. That is ____.",
+            "studyKey": "frame-daae52f480"
           },
           {
-            "text": "The material moved from ____ to ____. That shows ____."
+            "text": "The material moved from ____ to ____. That shows ____.",
+            "studyKey": "frame-da97a3db1d"
           },
           {
-            "text": "We changed ____, but kept ____ the same."
+            "text": "We changed ____, but kept ____ the same.",
+            "studyKey": "frame-b6e83302f2"
           },
           {
-            "text": "Our repeated results suggest ____. Our tray cannot show ____."
+            "text": "Our repeated results suggest ____. Our tray cannot show ____.",
+            "studyKey": "frame-12ccb4eb90"
           }
         ],
         "rubric": "| Look for | Check |\n|---|---|\n| Names the idea | Uses a lesson word correctly |\n| Gives support | Points to an observation or worked example |"
@@ -497,7 +744,8 @@
               "Mud settling in a quiet pool"
             ],
             "correctAnswer": "A root widening a rock crack",
-            "conceptLabel": "land processes"
+            "conceptLabel": "land processes",
+            "studyKey": "question-7a22ebe818"
           },
           {
             "type": "mcq",
@@ -509,7 +757,8 @@
               "Loose material moving elsewhere"
             ],
             "correctAnswer": "Loose material moving elsewhere",
-            "conceptLabel": "land processes"
+            "conceptLabel": "land processes",
+            "studyKey": "question-1ed2b376d3"
           },
           {
             "type": "mcq",
@@ -521,7 +770,8 @@
               "A stream carrying mud downhill"
             ],
             "correctAnswer": "Sand settling as water slows",
-            "conceptLabel": "land processes"
+            "conceptLabel": "land processes",
+            "studyKey": "question-abeff855a6"
           },
           {
             "type": "mcq",
@@ -533,7 +783,8 @@
               "The height of both tray ends"
             ],
             "correctAnswer": "Soil type and water input",
-            "conceptLabel": "fair models"
+            "conceptLabel": "fair models",
+            "studyKey": "question-d721848e2b"
           },
           {
             "type": "mcq",
@@ -545,7 +796,8 @@
               "It must have no water in it"
             ],
             "correctAnswer": "It leaves out parts of real hills",
-            "conceptLabel": "fair models"
+            "conceptLabel": "fair models",
+            "studyKey": "question-3e13a4c359"
           },
           {
             "type": "shortAnswer",
@@ -738,7 +990,41 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square Grade 4 illustration. Clear 2D CARTOON with clean outlines, flat natural colors and minimal shading, simplified shapes, uncluttered composition. No photorealism, painterly textures, 3D or realistic people. No text, labels, letters, numerals, logos, category marks or watermark. Geological details must be plausible. No faces on objects or nature. Two identical clear cups of equal water volume on a table, one light muddy brown and one darker muddy brown. A plain blank notebook and pencil beside them. No weighing scales, numbers, measurement marks, equals signs, or bars.",
               "caption": "Darker water alone is not an exact measurement of sediment mass.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-q3j-4f985b72",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "describe-the-evidence",
+                  "label": "Describe the evidence",
+                  "description": "The right cup looks darker. To know the exact amount of soil, you would need a measurement beyond color.",
+                  "x": 67,
+                  "y": 45,
+                  "check": {
+                    "resourceRef": "we-quiz",
+                    "itemKey": "question-3e13a4c359"
+                  },
+                  "explain": {
+                    "resourceRef": "we-frames",
+                    "itemKey": "frame-12ccb4eb90"
+                  },
+                  "reading": {
+                    "resourceRef": "we-reading",
+                    "cue": "color alone",
+                    "glossaryRef": "we-glossary",
+                    "term": "Evidence"
+                  },
+                  "practice": {
+                    "question": "Which note matches what you can see?",
+                    "first": "One cup has twice the soil.",
+                    "second": "The water in one cup looks darker.",
+                    "correctIndex": 1,
+                    "hint": "Ask whether you have a scale reading or only a picture."
+                  }
+                }
+              ]
             },
             {
               "id": "we-lesson-8",

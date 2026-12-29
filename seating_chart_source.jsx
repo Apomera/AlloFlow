@@ -840,6 +840,16 @@ function _useSeatingFocusTrap(rootRef, active, onEscape) {
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === 'function' && topTrap.root.contains(root))) return;
       if (event.key === 'Escape') {
         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
+        var openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && root.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          var sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         if (typeof onEscapeRef.current === 'function') onEscapeRef.current();
@@ -1039,8 +1049,9 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
   }, [onClose, stopSeatingSpeech]);
   const handleEscapeClose = React.useCallback(() => {
     if (typeof document !== 'undefined' && document.activeElement && typeof document.activeElement.closest === 'function' && document.activeElement.closest('[data-allo-reading-settings]')) return;
+    if (speakingRef.current) { stopSeatingSpeech(); return; }
     handleSeatingClose();
-  }, [handleSeatingClose]);
+  }, [handleSeatingClose, stopSeatingSpeech]);
   useEffect(() => {
     scMountedRef.current = true;
     const syncRs = () => {
@@ -1625,7 +1636,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
               <button type="button" onClick={() => createLayout('horseshoe')} className={btn + ' bg-indigo-50 text-indigo-700 hover:bg-indigo-100'}>∪ {tr('Horseshoe')}</button>
               <button type="button" onClick={() => createLayout('blank')} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200'}>{tr('Blank room')}</button>
             </div>
-            {!studentNames.length && <p className="text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-2">{tr('Tip: add students to the roster first so seats can be assigned.')}</p>}
+            {!studentNames.length && <p className="text-xs text-amber-900 bg-amber-50 rounded-lg px-3 py-2">{tr('Tip: add students to the roster first so seats can be assigned.')}</p>}
           </div>
         ) : (
           <React.Fragment>
@@ -2024,7 +2035,7 @@ function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToa
 
                   {/* Solve result */}
                   {lastSolve && (
-                    <div className={'rounded-lg px-2.5 py-2 text-xs ' + (lastSolve.violations.length ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800')}>
+                    <div className={'rounded-lg px-2.5 py-2 text-xs ' + (lastSolve.violations.length ? 'bg-amber-50 text-amber-900' : 'bg-emerald-50 text-emerald-900')}>
                       {lastSolve.violations.length
                         ? tr('{n} constraints could not be fully satisfied — they are marked in the list above.', { n: lastSolve.violations.length })
                         : '✓ ' + tr('All constraints satisfied.')}

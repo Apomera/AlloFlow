@@ -19,6 +19,20 @@
   var GAS_POST_CONTENT_TYPE = 'text/plain;charset=utf-8';
   var GAS_HTML_DIAGNOSTIC = 'Google Apps Script returned an HTML sign-in or error page instead of JSON. Verify the URL ends in /exec and redeploy the Web App with \'Execute as: Me\' and appropriate \'Who has access\' settings.';
   var GAS_DEV_URL_ERROR = 'Google Apps Script /dev test URLs require editor login and cannot be used by teachers or student Chromebooks. Deploy the Web App and paste the /exec URL instead.';
+  var DOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+  var APPS_SCRIPT_ENDPOINT_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/([A-Za-z0-9.-]+)\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
+
+  function getAllowedMailboxDomain(overrideDomain) {
+    if (overrideDomain != null) {
+      var ov = String(overrideDomain).trim().toLowerCase();
+      return DOMAIN_RE.test(ov) ? ov : '';
+    }
+    var doc = root && root.document;
+    if (!doc || typeof doc.querySelector !== 'function') return '';
+    var meta = doc.querySelector('meta[name="alloflow-mailbox-domain"]');
+    var val = meta ? String(meta.getAttribute('content') || '').trim().toLowerCase() : '';
+    return DOMAIN_RE.test(val) ? val : '';
+  }
 
   function looksLikeHtmlResponse(rawText, resp) {
     var ct = '';
@@ -68,7 +82,7 @@
     });
   }
 
-  function validateEndpoint(url) {
+  function validateEndpoint(url, options) {
     var raw = String(url || '').trim();
     if (!raw) return { ok: false, error: 'Endpoint URL is empty.' };
     var parsed;
@@ -80,7 +94,22 @@
     if (parsed.hostname.toLowerCase() === 'script.google.com' && /\/dev\/?$/i.test(parsed.pathname)) {
       return { ok: false, error: GAS_DEV_URL_ERROR };
     }
-    return { ok: true, origin: parsed.origin, url: raw.replace(/\/+$/, '') };
+    var cleanUrl = raw.replace(/\/+$/, '');
+    var opts = options || {};
+    var isAppsScript = parsed.hostname.toLowerCase() === 'script.google.com' || opts.mode === 'apps_script';
+    if (isAppsScript) {
+      var lock = getAllowedMailboxDomain(opts.allowedMailboxDomain);
+      if (lock) {
+        var m = APPS_SCRIPT_ENDPOINT_RE.exec(cleanUrl);
+        if (!m || String(m[1] || '').toLowerCase() !== lock) {
+          return {
+            ok: false,
+            error: 'This site only allows Google Apps Script endpoints under ' + lock + ' (/a/macros/' + lock + '/s/.../exec).',
+          };
+        }
+      }
+    }
+    return { ok: true, origin: parsed.origin, url: cleanUrl };
   }
 
   function isAppsScriptHost(url) {
@@ -130,7 +159,9 @@
 
   function createSyncClient(options) {
     var opts = options || {};
-    var storage = opts.storage || (typeof window !== 'undefined' && window.localStorage ? window.localStorage : null);
+    var storage = opts.storage || null;
+    if (!storage && typeof window !== 'undefined') { try { storage = window.localStorage; } catch (_) {} }
+    var fetchFn = opts.fetchFn || (typeof fetch === 'function' ? fetch : null);
     var config = null;
     var activeFlush = null;
     var rerunNeeded = false;
@@ -144,14 +175,27 @@
       return null;
     }
 
+    function validateForClient(endpointUrl, mode) {
+      return validateEndpoint(endpointUrl, {
+        allowedMailboxDomain: opts.allowedMailboxDomain,
+        mode: mode,
+      });
+    }
+
     function loadConfig() {
-      if (config) return config;
+      if (config) {
+        if (!validateForClient(config.endpointUrl, config.mode).ok) {
+          config = null;
+          return null;
+        }
+        return config;
+      }
       if (!storage) return null;
       try {
         var raw = storage.getItem(CONFIG_STORAGE_KEY);
         if (raw) {
           var parsed = safeParseJson(raw);
-          if (parsed && parsed.endpointUrl && validateEndpoint(parsed.endpointUrl).ok) {
+          if (parsed && parsed.endpointUrl && validateForClient(parsed.endpointUrl, parsed.mode).ok) {
             parsed.mode = resolveMode(parsed.endpointUrl, parsed.mode);
             config = parsed;
             return config;
@@ -167,7 +211,8 @@
         if (storage) { try { storage.removeItem(CONFIG_STORAGE_KEY); } catch (_) {} }
         return { ok: true, configured: false };
       }
-      var check = validateEndpoint(nextCfg.endpointUrl);
+      var mode = nextCfg.mode === 'apps_script' ? 'apps_script' : 'self_hosted';
+      var check = validateForClient(nextCfg.endpointUrl, mode);
       if (!check.ok) return { ok: false, error: check.error };
       config = {
         mode: resolveMode(check.url, nextCfg.mode),
@@ -189,21 +234,58 @@
       return Boolean(c && c.endpointUrl);
     }
 
+    // Apply the same filter to old retries, fresh writes and the wire body.
+    // Never mutate a learner's open backpack when preparing a district copy.
+    function transportValue(key, value) {
+      if (key === 'oralClips' || key === 'writingDrafts' || key === 'cerDrafts') return undefined;
+      if (key === 'dataUrl' && typeof value === 'string' && /^data:audio\//i.test(value)) return undefined;
+      return value;
+    }
+
+    // Match retries to a school and route. Never cache authorization tokens in the queue.
+    function destination(c) {
+      if (!c || !c.endpointUrl) return '';
+      var url = new URL(c.endpointUrl);
+      return JSON.stringify([c.mode, url.origin, url.pathname, c.schoolId || '', c.classId || '']);
+    }
+    var unreadable = false;
+    var inFlight = null, revision = 0, inFlightRevision;
+
     function readQueue() {
+      unreadable = false;
       if (!storage) return [];
       try {
-        var arr = safeParseJson(storage.getItem(QUEUE_STORAGE_KEY) || '[]');
-        return Array.isArray(arr) ? arr : [];
+        var raw = storage.getItem(QUEUE_STORAGE_KEY) || '[]';
+        var arr = safeParseJson(raw);
+        if (!Array.isArray(arr)) { unreadable = true; return []; }
+        var filtered = JSON.stringify(arr, transportValue);
+        if (filtered !== raw) {
+          arr = safeParseJson(filtered);
+          writeQueue(arr);
+        }
+        return arr;
       } catch (_) {
+        unreadable = true;
         return [];
       }
     }
 
     function writeQueue(items) {
-      if (!storage) return;
+      if (!storage) return false;
       try {
-        storage.setItem(QUEUE_STORAGE_KEY, JSON.stringify((items || []).slice(-MAX_QUEUE_SIZE)));
-      } catch (_) {}
+        storage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(items, transportValue));
+        return true;
+      } catch (_) { return false; }
+    }
+
+    function queueStatus() {
+      var dest = destination(loadConfig());
+      var list = readQueue();
+      return {
+        pending: list.filter(function (r) { return r && dest && r.destination === dest; }).length,
+        unassigned: list.filter(function (r) { return r && !r.destination; }).length,
+        unavailable: unreadable || !storage
+      };
     }
 
     function readQuarantine() {
@@ -244,23 +326,33 @@
 
     function enqueueSession(sessionObj, backpackObj) {
       if (!sessionObj || typeof sessionObj !== 'object') return { ok: false, error: 'Session object required.' };
+      var dest = destination(loadConfig());
+      if (!dest) return { ok: false, error: 'No school destination.' };
       var sid = String(sessionObj.sessionId || ('sess-' + Date.now()));
       enqueueSeqCounter += 1;
-      var q = readQueue().filter(function (entry) { return entry.sessionId !== sid; });
+      var q = readQueue().filter(function (entry) {
+        return !entry || entry.sessionId !== sid || entry.destination !== dest;
+      });
+      if (unreadable || q.length >= MAX_QUEUE_SIZE) return { ok: false, error: 'No room for another return.' };
       q.push({
         sessionId: sid,
         session: sessionObj,
         backpack: backpackObj || null,
         queuedAt: new Date().toISOString(),
         enqueueNonce: enqueueSeqCounter,
+        destination: dest,
         attempts: 0,
       });
-      writeQueue(q);
+      if (!writeQueue(q)) return { ok: false, error: 'Could not save this return on the device.' };
+      revision++;
       if (activeFlush) rerunNeeded = true;
       return { ok: true, sessionId: sid, queueLength: q.length };
     }
 
     function flushQueue() {
+      if (inFlight) {
+        return inFlightRevision === revision ? inFlight : inFlight.then(flushQueue);
+      }
       var c = loadConfig();
       var fn = getFetchFn();
       if (!c || !c.endpointUrl || !fn) {
@@ -275,6 +367,13 @@
       if (!initialQ.length) {
         return Promise.resolve({ ok: true, sent: 0, remaining: 0, quarantined: 0 });
       }
+      // Older unaddressed retries stay on this device. A new classroom link
+      // never authorizes sending a previous classroom's results.
+      var dest = destination(c);
+      var destRows = initialQ.filter(function (row) { return row && (!row.destination || row.destination === dest); });
+      if (!destRows.length) {
+        return Promise.resolve({ ok: !unreadable, sent: 0, remaining: 0, quarantined: 0 });
+      }
 
       var totalSent = 0;
       var totalQuarantined = 0;
@@ -284,7 +383,7 @@
       var MAX_FLUSH_PASSES = 4;
 
       function runSinglePass(onlyUnattempted) {
-        var snapshot = readQueue();
+        var snapshot = readQueue().filter(function (row) { return row && (!row.destination || row.destination === dest); });
         var batch = onlyUnattempted
           ? snapshot.filter(function (entry) { return !attemptedVersions[entryVersionKey(entry)]; })
           : snapshot.slice();
@@ -302,6 +401,7 @@
           var vKey = entryVersionKey(entry);
           attemptedVersions[vKey] = true;
           chain = chain.then(function () {
+            if (c !== loadConfig()) return;
             var isGas = c.mode === 'apps_script';
             var targetUrl = isGas ? c.endpointUrl : (c.endpointUrl + '/api/v1/sessions');
             var entryDomain = (entry.backpack && (entry.backpack.kind === 'alloflow-math-pathway-backpack' || entry.backpack.domain === 'math'))
@@ -338,7 +438,7 @@
             return Promise.resolve(fn(targetUrl, {
               method: 'POST',
               headers: headers,
-              body: JSON.stringify(bodyObj),
+              body: JSON.stringify(bodyObj, typeof transportValue === 'function' ? transportValue : undefined),
             })).then(function (resp) {
               if (!resp || !resp.ok) {
                 var statusNum = resp ? Number(resp.status) : 0;
@@ -348,9 +448,9 @@
               }
               if (isGas && (typeof resp.text === 'function' || typeof resp.json === 'function')) {
                 return readResponseJson(resp, true).then(function (data) {
-                  if (data && data.ok === false) {
+                  if (!data || data.ok === false || (data.sessionId && data.sessionId !== entry.sessionId)) {
                     var gasStatus = data && data.status ? Number(data.status) : 0;
-                    recordFailure(data.error || 'District Hub rejected the session.', isPermanentErrorStatus(gasStatus));
+                    recordFailure((data && data.error) || 'District Hub rejected the session.', isPermanentErrorStatus(gasStatus));
                   } else {
                     sentVersions.add(vKey);
                     totalSent += 1;
@@ -446,17 +546,19 @@
       var init = { method: verb, headers: headers };
 
       if (isGas) {
-        var gasRoute = (gasSpec && gasSpec.route) ? gasSpec.route : path;
-        var gasVerb = (gasSpec && gasSpec.method) ? String(gasSpec.method).toUpperCase() : verb;
+        var hasSpec = !!(gasSpec && typeof gasSpec === 'object' && ('route' in gasSpec || 'method' in gasSpec || 'body' in gasSpec || 'query' in gasSpec || 'noToken' in gasSpec));
+        var gasRoute = (hasSpec && gasSpec.route) ? gasSpec.route : path;
+        var gasVerb = (hasSpec && gasSpec.method) ? String(gasSpec.method).toUpperCase() : verb;
+        var gasQuery = hasSpec ? gasSpec.query : (gasSpec && typeof gasSpec === 'object' ? gasSpec : null);
         init.method = gasVerb;
         if (gasVerb === 'POST') {
           url = c.endpointUrl;
-          var postBody = buildAppsScriptPostBody(gasRoute, c.token, (gasSpec && gasSpec.body) != null ? gasSpec.body : payload);
+          var postBody = buildAppsScriptPostBody(gasRoute, c.token, (hasSpec && gasSpec.body != null) ? gasSpec.body : payload);
           headers['Content-Type'] = GAS_POST_CONTENT_TYPE;
           init.body = JSON.stringify(postBody);
         } else {
-          var gasToken = (gasSpec && gasSpec.noToken) ? '' : c.token;
-          url = buildAppsScriptUrl(c.endpointUrl, gasRoute, gasToken, gasSpec && gasSpec.query);
+          var gasToken = (hasSpec && gasSpec.noToken) ? '' : c.token;
+          url = buildAppsScriptUrl(c.endpointUrl, gasRoute, gasToken, gasQuery);
         }
       } else {
         url = c.endpointUrl + path;
@@ -537,7 +639,7 @@
         '/api/v1/dashboard/class/' + encodeURIComponent(classId),
         'GET',
         null,
-        { route: 'dashboard_class', query: { classId: classId } }
+        { route: 'dashboard_class', query: classId ? { classId: classId } : null }
       );
     }
 
@@ -698,6 +800,7 @@
       getConfig: loadConfig,
       readQueue: readQueue,
       readQuarantine: readQuarantine,
+      queueStatus: queueStatus,
       enqueueSession: enqueueSession,
       flushQueue: flushQueue,
       pullBackpack: pullBackpack,
@@ -725,6 +828,7 @@
     QUARANTINE_STORAGE_KEY: QUARANTINE_STORAGE_KEY,
     MAX_RETRY_ATTEMPTS: MAX_RETRY_ATTEMPTS,
     CONFIG_STORAGE_KEY: CONFIG_STORAGE_KEY,
+    getAllowedMailboxDomain: getAllowedMailboxDomain,
     validateEndpoint: validateEndpoint,
     createSyncClient: createSyncClient,
   };

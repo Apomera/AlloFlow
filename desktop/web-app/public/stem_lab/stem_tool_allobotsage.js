@@ -3654,6 +3654,34 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     }
   };
 
+  function AlloBotSageSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#2e1065', color: '#ede9fe', border: '1px solid #a78bfa', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#f5f3ff', color: '#5b21b6', border: '1px solid #7c3aed', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-allobotsage-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 12px', marginTop: 8, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-allobotsage-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
   window.StemLab.registerTool('alloBotSage', {
     themeMode: 'native',
     _engine: ALLOBOTSAGE_ENGINE,
@@ -7889,9 +7917,87 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       // Fallback
       return h('div', { className: 'text-center p-6 text-slate-600 text-sm' }, t('stem.allobotsage.loading_allobot_sage', 'Loading AlloBot Sage...'));
       })();
-      return (_absOut && typeof React.isValidElement === 'function' && React.isValidElement(_absOut))
+      var exportAlloBotSageSheetHtml = function() {
+        var esc = function(s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        };
+        var td = (ctx && ctx.toolData && typeof ctx.toolData === 'object' && !Array.isArray(ctx.toolData)) ? ctx.toolData : {};
+        var sd = (td.alloBotSage && typeof td.alloBotSage === 'object' && !Array.isArray(td.alloBotSage)) ? td.alloBotSage : {};
+        var phaseVal = (typeof sd.phase === 'string' && sd.phase) ? sd.phase : 'hub';
+        var diffVal = (typeof sd.difficulty === 'string' && sd.difficulty) ? sd.difficulty : 'apprentice';
+        var sectorVal = (typeof sd.selectedSector === 'string' && sd.selectedSector)
+          ? sd.selectedSector
+          : ((typeof sd.activeSector === 'string' && sd.activeSector) ? sd.activeSector : 'Hub Overview');
+        var sectorsObj = (sd.sectorsCleared && typeof sd.sectorsCleared === 'object' && !Array.isArray(sd.sectorsCleared)) ? sd.sectorsCleared : {};
+        var bossesObj = (sd.bossesDefeated && typeof sd.bossesDefeated === 'object' && !Array.isArray(sd.bossesDefeated)) ? sd.bossesDefeated : {};
+        var spellLvObj = (sd.spellLevels && typeof sd.spellLevels === 'object' && !Array.isArray(sd.spellLevels)) ? sd.spellLevels : {};
+        var maxSpellLv = Object.keys(spellLvObj).reduce(function(m, k) {
+          var v = Number(spellLvObj[k]);
+          return (isFinite(v) && v > m) ? v : m;
+        }, 0);
+        var expeditions = (typeof sd.expeditionsCompleted === 'number' && isFinite(sd.expeditionsCompleted)) ? sd.expeditionsCompleted : 0;
+        var casts = (typeof sd.totalCasts === 'number' && isFinite(sd.totalCasts)) ? sd.totalCasts : 0;
+        var essenceVal = (typeof sd.essence === 'number' && isFinite(sd.essence)) ? sd.essence : 0;
+        var metaRows = [
+          ['Active Screen / Phase', phaseVal],
+          ['Difficulty Tier', diffVal],
+          ['Active Sector Focus', sectorVal],
+          ['Expeditions Completed', String(expeditions)],
+          ['Sectors Cleared / Bosses Defeated', String(Object.keys(sectorsObj).length) + ' / 15 sectors \u00B7 ' + String(Object.keys(bossesObj).length) + ' / 15 bosses'],
+          ['Spell Mastery Telemetry', String(casts) + ' casts \u00B7 Highest spell LV ' + String(maxSpellLv) + ' \u00B7 ' + String(essenceVal) + ' essence']
+        ].map(function(r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>AlloBot Sage Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#5b21b6;margin:0 0 6px;}h2{color:#6d28d9;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f5f3ff;}.box{border:1.5px solid #7c3aed;border-radius:8px;padding:12px;background:#f5f3ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+          '<h1>AlloFlow AlloBot Sage Lab Sheet</h1>' +
+          '<p>Zero-PII printable offline STEAM mastery log \u00B7 Cross-domain retrieval practice, spell loadout planning, and expedition debrief.</p>' +
+          '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Expedition Mastery Loop</h2><table><thead><tr><th>Stage</th><th>Learning Focus</th></tr></thead><tbody>' +
+          '<tr><td><strong>1. Grimoire Unlock</strong></td><td>Master concepts in source STEAM labs to unlock new domain spells.</td></tr>' +
+          '<tr><td><strong>2. Loadout &amp; Cast</strong></td><td>Demonstrate concept recall accurately to power spells during encounters.</td></tr>' +
+          '<tr><td><strong>3. Debrief &amp; Repair</strong></td><td>Review missed prompts and explain the corrected reasoning in your own words.</td></tr>' +
+          '</tbody></table>' +
+          '<div class="box"><strong>Student Retrieval &amp; Strategy Reflection</strong>' +
+          '<p>1. Which STEAM spell or concept helped you most in this sector, and why did it work?<br>________________________________________________________________________</p>' +
+          '<p>2. Describe one challenge question you missed or had to rethink, and the rule that now makes sense:<br>________________________________________________________________________</p></div>' +
+          '</main></body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-allobotsage-lab-sheet.html';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+          var srMsg = t('stem.allobotsage.sr_sheet_exported', 'Exported printable zero-PII AlloBot Sage Lab Sheet (.html).');
+          if (typeof ctx.announceToSR === 'function') ctx.announceToSR(srMsg);
+          if (typeof ctx.addToast === 'function') ctx.addToast(t('stem.allobotsage.toast_sheet_exported', 'AlloBot Sage Lab Sheet (.html) downloaded'), 'success');
+        } catch (_) {}
+      };
+      var _absEl = (_absOut && typeof React.isValidElement === 'function' && React.isValidElement(_absOut))
         ? React.cloneElement(_absOut, { ref: _absRootRef })
         : _absOut;
+      return React.createElement(
+        React.Fragment,
+        null,
+        _absEl,
+        React.createElement(AlloBotSageSheetExportBar, {
+          React: React,
+          isDark: isDark,
+          isContrast: isContrast,
+          onExport: exportAlloBotSageSheetHtml,
+          ariaLabel: t('stem.allobotsage.export_lab_sheet_aria', 'Export printable zero-PII AlloBot Sage Lab Sheet HTML'),
+          label: '\uD83D\uDDA8\uFE0F ' + t('stem.allobotsage.export_lab_sheet', 'Lab Sheet (.html)')
+        })
+      );
     }
   });
 

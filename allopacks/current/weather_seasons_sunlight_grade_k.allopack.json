@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "wss-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "wss-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "wss-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "wss-visual-weather-seasons",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "wss-visual-sunlight-prep",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "wss-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "wss-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "wss-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "wss-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "wss-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "wss-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "wss-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -221,6 +267,64 @@
                   "anchorX": 84,
                   "anchorY": 54
                 }
+              ],
+              "explore": {
+                "imageHash": "img-fhj-7d387703",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "drops-and-puddles",
+                  "label": "Drops and puddles",
+                  "description": "Drops fall from the cloud. A puddle can grow on the ground.",
+                  "x": 38,
+                  "y": 53,
+                  "explain": {
+                    "resourceRef": "wss-frames",
+                    "itemKey": "frame-2f3b9fb9d2"
+                  },
+                  "reading": {
+                    "resourceRef": "wss-reading",
+                    "cue": "make puddles",
+                    "glossaryRef": "wss-glossary",
+                    "term": "Rainy"
+                  },
+                  "practice": {
+                    "question": "What weather makes this puddle grow?",
+                    "first": "A dry, sunny day",
+                    "second": "Rainy weather",
+                    "correctIndex": 1,
+                    "hint": "Find the drops falling onto the umbrella."
+                  }
+                },
+                {
+                  "id": "a-kite-in-the-air",
+                  "label": "A kite in the air",
+                  "description": "The moving air lifts the kite and bends the tree.",
+                  "x": 61,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "wss-quiz",
+                    "itemKey": "question-91c95c2685"
+                  },
+                  "explain": {
+                    "resourceRef": "wss-frames",
+                    "itemKey": "frame-2f3b9fb9d2"
+                  },
+                  "reading": {
+                    "resourceRef": "wss-reading",
+                    "cue": "flies kites",
+                    "glossaryRef": "wss-glossary",
+                    "term": "Windy"
+                  },
+                  "practice": {
+                    "question": "Which clue shows it is windy?",
+                    "first": "The sun is yellow.",
+                    "second": "The kite is flying.",
+                    "correctIndex": 1,
+                    "hint": "Look for something the moving air can push."
+                  }
+                }
               ]
             },
             {
@@ -258,6 +362,68 @@
                   "position": "bottom-right",
                   "anchorX": 86,
                   "anchorY": 54
+                }
+              ],
+              "explore": {
+                "imageHash": "img-n9z-aa7c6529",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "a-tree-in-summer",
+                  "label": "A tree in summer",
+                  "description": "The tree has lots of green leaves. The sun shines above it.",
+                  "x": 37,
+                  "y": 51,
+                  "check": {
+                    "resourceRef": "wss-quiz",
+                    "itemKey": "question-7e1ba4dd87"
+                  },
+                  "explain": {
+                    "resourceRef": "wss-frames",
+                    "itemKey": "frame-50c173d65c"
+                  },
+                  "reading": {
+                    "resourceRef": "wss-reading",
+                    "cue": "Long, bright, hot days",
+                    "glossaryRef": "wss-glossary",
+                    "term": "Seasons"
+                  },
+                  "practice": {
+                    "question": "Which tree comes just before the orange leaves?",
+                    "first": "The one with green leaves",
+                    "second": "The one with bare branches",
+                    "correctIndex": 0,
+                    "hint": "Start at the pink flowers and move right one tree at a time."
+                  }
+                },
+                {
+                  "id": "a-fall-tree",
+                  "label": "A fall tree",
+                  "description": "Leaves on this tree turn orange and drop to the ground.",
+                  "x": 62,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "wss-quiz",
+                    "itemKey": "question-7e1ba4dd87"
+                  },
+                  "explain": {
+                    "resourceRef": "wss-frames",
+                    "itemKey": "frame-50c173d65c"
+                  },
+                  "reading": {
+                    "resourceRef": "wss-reading",
+                    "cue": "colorful red",
+                    "glossaryRef": "wss-glossary",
+                    "term": "Seasons"
+                  },
+                  "practice": {
+                    "question": "Which season comes next in this picture?",
+                    "first": "Winter",
+                    "second": "Summer",
+                    "correctIndex": 0,
+                    "hint": "Find the bare tree just after the orange one."
+                  }
                 }
               ]
             }
@@ -376,6 +542,68 @@
                   "anchorX": 50,
                   "anchorY": 74
                 }
+              ],
+              "explore": {
+                "imageHash": "img-rt7-5dad4048",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "a-sunny-spot",
+                  "label": "A sunny spot",
+                  "description": "Sunlight shines on the slide on the left. The slide can get warm.",
+                  "x": 23,
+                  "y": 57,
+                  "check": {
+                    "resourceRef": "wss-quiz",
+                    "itemKey": "question-90731aaeb9"
+                  },
+                  "explain": {
+                    "resourceRef": "wss-frames",
+                    "itemKey": "frame-795efcef07"
+                  },
+                  "reading": {
+                    "resourceRef": "wss-reading",
+                    "cue": "shine straight onto",
+                    "glossaryRef": "wss-glossary",
+                    "term": "Sunlight"
+                  },
+                  "practice": {
+                    "question": "Which slide gets more direct sunlight?",
+                    "first": "The one under the tree",
+                    "second": "The one in the open",
+                    "correctIndex": 1,
+                    "hint": "Follow the yellow rays from the sun in the picture."
+                  }
+                },
+                {
+                  "id": "a-shady-spot",
+                  "label": "A shady spot",
+                  "description": "The leaves above the slide block sunlight. They make a shady place.",
+                  "x": 78,
+                  "y": 35,
+                  "check": {
+                    "resourceRef": "wss-quiz",
+                    "itemKey": "question-99f81fe9bd"
+                  },
+                  "explain": {
+                    "resourceRef": "wss-frames",
+                    "itemKey": "frame-c2d8fc6a37"
+                  },
+                  "reading": {
+                    "resourceRef": "wss-reading",
+                    "cue": "umbrella blocks",
+                    "glossaryRef": "wss-glossary",
+                    "term": "Shade"
+                  },
+                  "practice": {
+                    "question": "What makes shade over this slide?",
+                    "first": "The leaves",
+                    "second": "The sand",
+                    "correctIndex": 0,
+                    "hint": "Look above the slide for what is in the way of sunlight."
+                  }
+                }
               ]
             },
             {
@@ -407,6 +635,68 @@
                   "position": "top-right",
                   "anchorX": 82,
                   "anchorY": 46
+                }
+              ],
+              "explore": {
+                "imageHash": "img-jwn-0962a951",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "a-rainy-forecast",
+                  "label": "A rainy forecast",
+                  "description": "The middle group has boots and a raincoat. A forecast tells us what weather may come.",
+                  "x": 49,
+                  "y": 58,
+                  "check": {
+                    "resourceRef": "wss-quiz",
+                    "itemKey": "question-eddd66e200"
+                  },
+                  "explain": {
+                    "resourceRef": "wss-frames",
+                    "itemKey": "frame-757bc729fb"
+                  },
+                  "reading": {
+                    "resourceRef": "wss-reading",
+                    "cue": "pick the right coat",
+                    "glossaryRef": "wss-glossary",
+                    "term": "Weather Forecast"
+                  },
+                  "practice": {
+                    "question": "Which could keep your feet dry in a puddle?",
+                    "first": "Rain boots",
+                    "second": "A warm hat",
+                    "correctIndex": 0,
+                    "hint": "Look below the raindrops for something you wear on your feet."
+                  }
+                },
+                {
+                  "id": "a-snowy-day",
+                  "label": "A snowy day",
+                  "description": "A winter coat and mittens are next to snowflakes. They help you get ready for cold air.",
+                  "x": 79,
+                  "y": 37,
+                  "check": {
+                    "resourceRef": "wss-quiz",
+                    "itemKey": "question-eddd66e200"
+                  },
+                  "explain": {
+                    "resourceRef": "wss-frames",
+                    "itemKey": "frame-757bc729fb"
+                  },
+                  "reading": {
+                    "resourceRef": "wss-reading",
+                    "cue": "soft white snowflakes",
+                    "glossaryRef": "wss-glossary",
+                    "term": "Snowy"
+                  },
+                  "practice": {
+                    "question": "What could help keep your hands warm?",
+                    "first": "Sunglasses",
+                    "second": "Mittens",
+                    "correctIndex": 1,
+                    "hint": "Choose what covers your fingers."
+                  }
                 }
               ]
             }
@@ -655,7 +945,8 @@
               "Cup A in direct sun feels warmer because sun warms sand"
             ],
             "correctAnswer": "Cup A in direct sun feels warmer because sun warms sand",
-            "conceptLabel": "sunlight warms earth surfaces vs shade"
+            "conceptLabel": "sunlight warms earth surfaces vs shade",
+            "studyKey": "question-90731aaeb9"
           },
           {
             "type": "mcq",
@@ -667,7 +958,8 @@
               "It stops the four yearly seasons from changing outside"
             ],
             "correctAnswer": "It blocks direct sunlight and creates a cool shady spot",
-            "conceptLabel": "shade structures reduce sunlight warming"
+            "conceptLabel": "shade structures reduce sunlight warming",
+            "studyKey": "question-99f81fe9bd"
           },
           {
             "type": "mcq",
@@ -679,7 +971,8 @@
               "Summer season"
             ],
             "correctAnswer": "Fall (Autumn)",
-            "conceptLabel": "repeating pattern of the four seasons"
+            "conceptLabel": "repeating pattern of the four seasons",
+            "studyKey": "question-7e1ba4dd87"
           },
           {
             "type": "mcq",
@@ -691,7 +984,8 @@
               "Indoor weather"
             ],
             "correctAnswer": "Windy weather",
-            "conceptLabel": "observing windy weather clues"
+            "conceptLabel": "observing windy weather clues",
+            "studyKey": "question-91c95c2685"
           },
           {
             "type": "mcq",
@@ -703,7 +997,8 @@
               "So families dress right and stay safe if storms come"
             ],
             "correctAnswer": "So families dress right and stay safe if storms come",
-            "conceptLabel": "purpose of weather forecasting and safety"
+            "conceptLabel": "purpose of weather forecasting and safety",
+            "studyKey": "question-eddd66e200"
           },
           {
             "type": "mcq",
@@ -750,19 +1045,24 @@
         "mode": "list",
         "items": [
           {
-            "text": "Today the weather outside looks ____ and feels ____."
+            "text": "Today the weather outside looks ____ and feels ____.",
+            "studyKey": "frame-2f3b9fb9d2"
           },
           {
-            "text": "I know it is ____ (season) because I see ____."
+            "text": "I know it is ____ (season) because I see ____.",
+            "studyKey": "frame-50c173d65c"
           },
           {
-            "text": "The ground in direct sunlight feels ____, while the ground in the shade feels ____."
+            "text": "The ground in direct sunlight feels ____, while the ground in the shade feels ____.",
+            "studyKey": "frame-795efcef07"
           },
           {
-            "text": "My shade shelter blocks sunlight using ____ so the spot underneath stays ____."
+            "text": "My shade shelter blocks sunlight using ____ so the spot underneath stays ____.",
+            "studyKey": "frame-c2d8fc6a37"
           },
           {
-            "text": "Because the forecast says ____, we should wear ____ or stay safely ____."
+            "text": "Because the forecast says ____, we should wear ____ or stay safely ____.",
+            "studyKey": "frame-757bc729fb"
           }
         ],
         "rubric": "| Skill | 1 — Getting Started | 3 — Growing Weather Watcher | 5 — Super Weather Scientist |\n|---|---|---|---|\n| Weather & Seasons | Names 1 weather type | Describes daily weather and seasons | Describes daily weather, seasonal patterns, and forecast prep clearly |\n| Sunlight & Shade | Points to sun or tree | States that sun is warm and shade is cool | Explains how blocking sunlight cools surfaces and designs a working shade shelter |"

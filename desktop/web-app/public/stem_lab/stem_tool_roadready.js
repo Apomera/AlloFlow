@@ -119,6 +119,38 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (document.head) document.head.appendChild(st);
   })();
 
+  // ── Wave 22: Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7, 0 SSR bytes) ──
+  function __alloEnsureRoadReadyW22A11yCss() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-roadready-w22-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-roadready-w22-a11y-css';
+    var scopes = ['[data-stem-tool-shell="roadReady"]', '[data-rr-view]', '.rr-page', '.rr-drive-shell'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[data-rr-focusable],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.rr-dk,.rr-lt)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  __alloEnsureRoadReadyW22A11yCss();
+
   // Responsive driving layout. Fixed-position overlays used to pile into the
   // mirror row on phones and short landscape windows; the dock now contracts
   // below the windshield and secondary controls remain scroll-safe.
@@ -144,6 +176,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.rr-drive-shell .rr-more-touch{top:calc(12% + 6px)!important;bottom:auto!important;left:10px!important;right:10px!important;width:auto!important;max-height:max(96px,calc(88% - 360px))!important;overflow:auto}.rr-world-controls button{min-width:44px;min-height:44px}' +
       '@media(max-height:560px){.rr-touch-secondary{flex-direction:row!important;flex-wrap:wrap-reverse;align-items:flex-end;max-width:calc(100% - 262px)}.rr-drive-shell .rr-more-touch{max-height:max(64px,calc(88% - 222px))!important}}' +
       '@media(max-height:560px){.rr-drive-shell{height:calc(100dvh - 42px)!important;min-height:320px!important}.rr-drive-dock{bottom:calc(96px + env(safe-area-inset-bottom, 0px))!important}.rr-drive-more{bottom:calc(140px + env(safe-area-inset-bottom, 0px))!important;max-height:150px;overflow:auto}.rr-touch-pedals{flex-direction:row!important;align-items:center}.rr-world-controls{max-height:150px;overflow:auto}}' +
+      '[data-rr-inset="true"] .rr-drive-shell:not(:fullscreen),.rr-drive-shell[data-rr-inset="true"]:not(:fullscreen){min-height:260px!important;height:clamp(260px,var(--rr-drive-room,calc(100dvh - 56px)),calc(100dvh - 56px))!important}' +
       '.rr-hero-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;text-align:left}' +
       '.rr-hero-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#0f172a;border:1px solid #38bdf8;color:#7dd3fc;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}' +
       '.rr-hero-telemetry{display:flex;flex-wrap:wrap;gap:6px;align-items:center}' +
@@ -14509,6 +14542,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     tags: ['driving', 'physics', 'safety', 'life-skills', 'maine'],
 
     render: function(ctx) {
+      try { __alloEnsureRoadReadyW22A11yCss(); } catch (e) {}
 
       __alloRRCtx = ctx;
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
@@ -14526,7 +14560,36 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var _rrMountedRef = useRef(false);
       useEffect(function() {
         _rrMountedRef.current = true;
-        return function() { _rrMountedRef.current = false; };
+        function syncRrInset() {
+          if (typeof window === 'undefined' || !document.body) return;
+          var shell = document.querySelector('[data-stem-tool-shell="roadReady"]') || document.querySelector('[data-rr-view], .rr-drive-shell, .rr-page');
+          if (!shell) return;
+          var link = document.querySelector('[role=complementary] > a[href="/app/"]');
+          var note = link && link.parentElement;
+          if (!note) {
+            shell.removeAttribute('data-rr-inset');
+            shell.style.paddingBottom = '';
+            shell.style.removeProperty('--rr-drive-room');
+            return;
+          }
+          var noteRect = note.getBoundingClientRect();
+          var hPx = Math.max(64, Math.ceil(noteRect.height) + 24);
+          var driveEl = shell.querySelector('.rr-drive-shell') || (shell.classList && shell.classList.contains('rr-drive-shell') ? shell : null);
+          var topRef = driveEl ? Math.max(0, Math.min(220, Math.round(driveEl.getBoundingClientRect().top))) : 140;
+          var room = Math.max(260, Math.round(Math.min(window.innerHeight, noteRect.top) - topRef - 10));
+          shell.style.paddingBottom = hPx + 'px';
+          shell.style.setProperty('--rr-drive-room', room + 'px');
+          shell.setAttribute('data-rr-inset', 'true');
+        }
+        syncRrInset();
+        var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(syncRrInset) : null;
+        if (mo) mo.observe(document.body, { childList: true, subtree: true });
+        window.addEventListener('resize', syncRrInset);
+        return function() {
+          _rrMountedRef.current = false;
+          if (mo) mo.disconnect();
+          window.removeEventListener('resize', syncRrInset);
+        };
       }, []);
       var _rrRideshareReqSeqRef = useRef(0);
       // CountUp helper component: animates numbers from 0 → target over ~800ms.

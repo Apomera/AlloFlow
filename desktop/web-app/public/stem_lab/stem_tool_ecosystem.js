@@ -8953,6 +8953,11 @@ function EcoPairMeasurement(props) {
       var onHostStyle = isContrast ? { color: '#ffffff' } : undefined;
       var React = ctx.React;
       var h = React.createElement;
+      var ecoCvdState = React.useState(false), ecoCvdSafe = ecoCvdState[0], setEcoCvdSafe = ecoCvdState[1];
+      var ecoPreyStroke = ecoCvdSafe ? '#0072B2' : '#16a34a';
+      var ecoPredStroke = ecoCvdSafe ? '#D55E00' : '#dc2626';
+      var ecoCapStroke = ecoCvdSafe ? '#E69F00' : '#b45309';
+      var ecoCursorStroke = ecoCvdSafe ? '#CC79A7' : '#7c3aed';
       var ArrowLeft = ctx.icons.ArrowLeft;
       var setStemLabTool = ctx.setStemLabTool;
       var addToast = ctx.addToast;
@@ -10194,13 +10199,13 @@ function EcoPairMeasurement(props) {
             h('desc', { id: descId }, 'Shared vertical scale from zero to ' + Math.round(scenarioComparisonMaxY) + ' population-index units. At modeled time ' + (selectedIndex * ECO_MODEL_TIME_STEP).toFixed(1) + ', ' + record.scenario.prey.label + ' as prey are ' + Math.round(Number(selectedPoint.prey) || 0) + ' and ' + record.scenario.predator.label + ' as predators are ' + Math.round(Number(selectedPoint.pred) || 0) + '.'),
             grid,
             h('rect', { x: sp, y: sp, width: sw - 2 * sp, height: sh - 2 * sp, fill: 'none', stroke: '#64748b', strokeWidth: 1 }),
-            h('polyline', { points: preyPoints, fill: 'none', stroke: '#16a34a', strokeWidth: 2.5 }),
-            h('polyline', { points: predatorPoints, fill: 'none', stroke: '#dc2626', strokeWidth: 2.5, strokeDasharray: '6,4' }),
-            h('line', { x1: cursorX, y1: sp, x2: cursorX, y2: sh - sp, stroke: '#7c3aed', strokeWidth: 1.5, strokeDasharray: '3,3' }),
-            h('circle', { cx: cursorX, cy: sy(selectedPoint.prey), r: 4.5, fill: '#16a34a', stroke: '#fff', strokeWidth: 1.5 }),
-            h('rect', { x: cursorX - 4.5, y: sy(selectedPoint.pred) - 4.5, width: 9, height: 9, fill: '#dc2626', stroke: '#fff', strokeWidth: 1.5 }),
-            h('text', { x: sp, y: 18, fill: isContrast ? '#16a34a' : '#15803d', fontSize: 10, fontWeight: 'bold' }, record.scenario.prey.label + ' \u2014 prey solid'),
-            h('text', { x: sw - sp, y: 18, textAnchor: 'end', fill: '#dc2626', fontSize: 10, fontWeight: 'bold' }, record.scenario.predator.label + ' \u2014 predators dashed'),
+            h('polyline', { points: preyPoints, fill: 'none', stroke: ecoPreyStroke, strokeWidth: 2.5 }),
+            h('polyline', { points: predatorPoints, fill: 'none', stroke: ecoPredStroke, strokeWidth: 2.5, strokeDasharray: '6,4' }),
+            h('line', { x1: cursorX, y1: sp, x2: cursorX, y2: sh - sp, stroke: ecoCursorStroke, strokeWidth: 1.5, strokeDasharray: '3,3' }),
+            h('circle', { cx: cursorX, cy: sy(selectedPoint.prey), r: 4.5, fill: ecoPreyStroke, stroke: '#fff', strokeWidth: 1.5 }),
+            h('rect', { x: cursorX - 4.5, y: sy(selectedPoint.pred) - 4.5, width: 9, height: 9, fill: ecoPredStroke, stroke: '#fff', strokeWidth: 1.5 }),
+            h('text', { x: sp, y: 18, fill: ecoCvdSafe ? '#0072B2' : (isContrast ? '#16a34a' : '#15803d'), fontSize: 10, fontWeight: 'bold' }, (ecoCvdSafe ? '\u25CF ' : '') + record.scenario.prey.label + ' \u2014 prey solid'),
+            h('text', { x: sw - sp, y: 18, textAnchor: 'end', fill: ecoPredStroke, fontSize: 10, fontWeight: 'bold' }, (ecoCvdSafe ? '\u25A0 ' : '') + record.scenario.predator.label + ' \u2014 predators dashed'),
             h('text', { x: sw / 2, y: sh - 5, textAnchor: 'middle', fill: '#64748b', fontSize: 9 }, 'Modeled time'),
             h('text', { x: 9, y: sh / 2, textAnchor: 'middle', fill: '#64748b', fontSize: 9, transform: 'rotate(-90, 9, ' + (sh / 2) + ')' }, 'Population index')
           ),
@@ -10234,13 +10239,13 @@ function EcoPairMeasurement(props) {
           h('svg', { viewBox: '0 0 ' + rw + ' ' + rh, className: 'w-full', role: 'img', 'aria-label': __alloAriaFill(__alloT('stem.ecosystem.a11y_population_trajectory_at_shared_replay_step', '{label} population trajectory at shared replay step {replayCursor}'), { label: label, replayCursor: replayCursor }) },
             h('rect', { x: rp, y: rp, width: rw - 2 * rp, height: rh - 2 * rp, fill: 'none', stroke: '#94a3b8', strokeWidth: 1 }),
             h('line', { x1: rp, y1: rh - rp, x2: rw - rp, y2: rh - rp, stroke: '#64748b', strokeWidth: 1 }),
-            h('line', { x1: cursorX, y1: rp, x2: cursorX, y2: rh - rp, stroke: '#7c3aed', strokeWidth: 1.5 }),
-            h('polyline', { points: preyPoints, fill: 'none', stroke: '#16a34a', strokeWidth: 2.5 }),
-            h('polyline', { points: predatorPoints, fill: 'none', stroke: '#dc2626', strokeWidth: 2.5, strokeDasharray: '6,4' }),
-            h('circle', { cx: cursorX, cy: rsy(replay.point.prey), r: 4, fill: '#16a34a', stroke: '#fff', strokeWidth: 1 }),
-            h('rect', { x: cursorX - 4, y: rsy(replay.point.pred) - 4, width: 8, height: 8, fill: '#dc2626', stroke: '#fff', strokeWidth: 1 }),
-            h('text', { x: rp, y: 18, fill: '#16a34a', fontSize: 10, fontWeight: 'bold' }, 'Prey solid \u2014 ' + activeScenario.prey.label),
-            h('text', { x: rw - rp, y: 18, textAnchor: 'end', fill: '#dc2626', fontSize: 10, fontWeight: 'bold' }, 'Predator dashed \u2014 ' + activeScenario.predator.label),
+            h('line', { x1: cursorX, y1: rp, x2: cursorX, y2: rh - rp, stroke: ecoCursorStroke, strokeWidth: 1.5 }),
+            h('polyline', { points: preyPoints, fill: 'none', stroke: ecoPreyStroke, strokeWidth: 2.5 }),
+            h('polyline', { points: predatorPoints, fill: 'none', stroke: ecoPredStroke, strokeWidth: 2.5, strokeDasharray: '6,4' }),
+            h('circle', { cx: cursorX, cy: rsy(replay.point.prey), r: 4, fill: ecoPreyStroke, stroke: '#fff', strokeWidth: 1 }),
+            h('rect', { x: cursorX - 4, y: rsy(replay.point.pred) - 4, width: 8, height: 8, fill: ecoPredStroke, stroke: '#fff', strokeWidth: 1 }),
+            h('text', { x: rp, y: 18, fill: ecoPreyStroke, fontSize: 10, fontWeight: 'bold' }, (ecoCvdSafe ? '\u25CF ' : '') + 'Prey solid \u2014 ' + activeScenario.prey.label),
+            h('text', { x: rw - rp, y: 18, textAnchor: 'end', fill: ecoPredStroke, fontSize: 10, fontWeight: 'bold' }, (ecoCvdSafe ? '\u25A0 ' : '') + 'Predator dashed \u2014 ' + activeScenario.predator.label),
             h('text', { x: rw / 2, y: rh - 5, textAnchor: 'middle', fill: '#64748b', fontSize: 9 }, 'Modeled time')
           ),
           h('div', { className: 'text-[0.6875rem] text-slate-600' },
@@ -10326,25 +10331,25 @@ function EcoPairMeasurement(props) {
           h('line', { x1: pad, y1: H - pad, x2: W - pad, y2: H - pad, stroke: '#475569', strokeWidth: 1 }),
           // Carrying capacity dashed line — only when within the plotted range; the label is now
           // right-anchored INSIDE the plot (it used to overflow past the viewBox at x = W - pad + 2)
-          kVisible && h('line', { x1: pad, y1: carryY, x2: W - pad, y2: carryY, stroke: '#b45309', strokeWidth: 1.5, strokeDasharray: '6,4' }),
+          kVisible && h('line', { x1: pad, y1: carryY, x2: W - pad, y2: carryY, stroke: ecoCapStroke, strokeWidth: 1.5, strokeDasharray: '6,4' }),
           kVisible
-            ? h('text', { x: W - pad - 2, y: carryY - 4, textAnchor: 'end', fill: '#92400e', fontSize: 17, fontWeight: 'bold' }, 'K=' + carryingCapacity)
-            : h('text', { x: W - pad - 2, y: pad - 6, textAnchor: 'end', fill: '#92400e', fontSize: 17, fontWeight: 'bold' }, 'K=' + carryingCapacity + ' ↑'),
+            ? h('text', { x: W - pad - 2, y: carryY - 4, textAnchor: 'end', fill: ecoCvdSafe ? '#E69F00' : '#92400e', fontSize: 17, fontWeight: 'bold' }, 'K=' + carryingCapacity)
+            : h('text', { x: W - pad - 2, y: pad - 6, textAnchor: 'end', fill: ecoCvdSafe ? '#E69F00' : '#92400e', fontSize: 17, fontWeight: 'bold' }, 'K=' + carryingCapacity + ' ↑'),
           // Areas
           h('polygon', { points: preyAreaPts, fill: 'url(#eco-prey-grad)' }),
           h('polygon', { points: predAreaPts, fill: 'url(#eco-pred-grad)' }),
           // Lines: prey solid, predators dashed, so the two never depend on color alone.
-          h('polyline', { points: preyPts, fill: 'none', stroke: '#16a34a', strokeWidth: 2.5 }),
-          h('polyline', { points: predPts, fill: 'none', stroke: '#dc2626', strokeWidth: 2.5, strokeDasharray: '7 4' }),
-          h('line', { x1: popCursorX, y1: pad, x2: popCursorX, y2: H - pad, stroke: '#7c3aed', strokeWidth: 1.5, strokeDasharray: '3,3' }),
-          h('circle', { cx: popCursorX, cy: sy(popCursorPoint.prey), r: 4.5, fill: '#22c55e', stroke: '#fff', strokeWidth: 1.5 }),
-          h('rect', { x: popCursorX - 4.5, y: sy(popCursorPoint.pred) - 4.5, width: 9, height: 9, fill: '#ef4444', stroke: '#fff', strokeWidth: 1.5 }),
+          h('polyline', { points: preyPts, fill: 'none', stroke: ecoPreyStroke, strokeWidth: 2.5 }),
+          h('polyline', { points: predPts, fill: 'none', stroke: ecoPredStroke, strokeWidth: 2.5, strokeDasharray: '7 4' }),
+          h('line', { x1: popCursorX, y1: pad, x2: popCursorX, y2: H - pad, stroke: ecoCursorStroke, strokeWidth: 1.5, strokeDasharray: '3,3' }),
+          h('circle', { cx: popCursorX, cy: sy(popCursorPoint.prey), r: 4.5, fill: ecoCvdSafe ? '#0072B2' : '#22c55e', stroke: '#fff', strokeWidth: 1.5 }),
+          h('rect', { x: popCursorX - 4.5, y: sy(popCursorPoint.pred) - 4.5, width: 9, height: 9, fill: ecoCvdSafe ? '#D55E00' : '#ef4444', stroke: '#fff', strokeWidth: 1.5 }),
           // End dots
-          h('circle', { cx: sx(data.length - 1), cy: sy(lastData.prey), r: 4, fill: '#16a34a' }),
-          h('rect', { x: sx(data.length - 1) - 4, y: sy(lastData.pred) - 4, width: 8, height: 8, fill: '#dc2626' }),
+          h('circle', { cx: sx(data.length - 1), cy: sy(lastData.prey), r: 4, fill: ecoPreyStroke }),
+          h('rect', { x: sx(data.length - 1) - 4, y: sy(lastData.pred) - 4, width: 8, height: 8, fill: ecoPredStroke }),
           // End labels (rounded: the exact values are in the stats and CSV)
-          h('text', { x: sx(data.length - 1) + 6, y: sy(lastData.prey) + 5, fill: '#15803d', fontSize: 17, fontWeight: 'bold' }, Math.round(lastData.prey)),
-          h('text', { x: sx(data.length - 1) + 6, y: sy(lastData.pred) + 5, fill: '#b91c1c', fontSize: 17, fontWeight: 'bold' }, Math.round(lastData.pred)),
+          h('text', { x: sx(data.length - 1) + 6, y: sy(lastData.prey) + 5, fill: ecoCvdSafe ? '#0072B2' : '#15803d', fontSize: 17, fontWeight: 'bold' }, Math.round(lastData.prey)),
+          h('text', { x: sx(data.length - 1) + 6, y: sy(lastData.pred) + 5, fill: ecoCvdSafe ? '#D55E00' : '#b91c1c', fontSize: 17, fontWeight: 'bold' }, Math.round(lastData.pred)),
           // Axis labels
           h('text', { x: W / 2, y: H - 1, textAnchor: 'middle', fill: '#475569', fontSize: 17 }, __alloT('stem.ecosystem.axis_time_steps', 'Time Steps')),
           h('text', { x: 4, y: 15, textAnchor: 'start', fill: '#475569', fontSize: 17 }, __alloT('stem.ecosystem.axis_population', 'Population'))
@@ -13193,7 +13198,7 @@ function EcoPairMeasurement(props) {
         }
       };
 
-      return h('div', { className: 'space-y-3 pb-4', 'data-ecosystem-tool': 'true', 'data-ecosystem-profile': displayProfile },
+      return h('div', { className: 'space-y-3 pb-4', 'data-ecosystem-tool': 'true', 'data-ecosystem-profile': displayProfile, 'data-cvd-palette': ecoCvdSafe ? 'okabe-ito' : 'standard' },
         h('style', null,
           '.eco-header{flex-wrap:wrap}:root:not(.dark):not(.theme-dark):not(.theme-contrast) [data-ecosystem-tool],.theme-default [data-ecosystem-tool],.theme-light [data-ecosystem-tool]{--eco-choice-ink:#14532d;--eco-choice-soft:#166534}.dark [data-ecosystem-tool],.theme-dark [data-ecosystem-tool]{--eco-choice-ink:#86efac;--eco-choice-soft:#a7f3d0}[data-ecosystem-tool] #eco-live-telemetry .grid{gap:8px}[data-ecosystem-tool] #eco-live-telemetry .grid>div{padding:10px 4px;border-radius:8px}' +
           "\n[data-ecosystem-tool]{--eco-copy:#e2e8f0;--eco-prey:#86efac;--eco-pred:#fda4af;--eco-capacity:#fcd34d;--eco-axis:#94a3b8;min-width:0;width:100%;font-family:system-ui,sans-serif;line-height:1.5}\n.theme-default [data-ecosystem-tool],.theme-light [data-ecosystem-tool],.theme-dark [data-ecosystem-tool]{--eco-copy:#1e293b;--eco-prey:#166534;--eco-pred:#9f1239;--eco-capacity:#854d0e;--eco-axis:#64748b}\n.theme-contrast [data-ecosystem-tool]{--eco-copy:#ffff00;--eco-prey:#ffff00;--eco-pred:#fff;--eco-capacity:#67e8f9;--eco-axis:#fff}\n[data-ecosystem-tool] [class*=\"text-[0.625rem]\"],[data-ecosystem-tool] [class*=\"text-[0.6875rem]\"]{font-size:12px;line-height:1.5}\n[data-ecosystem-tool] button{min-height:44px}\n[data-ecosystem-tool] :is(button,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}\n[data-ecosystem-tool] :is(button,input,select,textarea,canvas):focus-visible{outline:3px solid var(--eco-prey);outline-offset:3px}\n.theme-contrast [data-ecosystem-tool] :is(button,input,select,textarea,canvas,summary):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}\n@media(prefers-reduced-motion:reduce){[data-ecosystem-tool] *,[data-ecosystem-tool] *::before,[data-ecosystem-tool] *::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}\n@media(forced-colors:active){[data-ecosystem-tool] :is(button,input,select,textarea,canvas,summary):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-ecosystem-tool] :is(button,input,select,textarea,summary,[role=\"progressbar\"]){border-color:ButtonText!important}}\n.eco-scene{height:420px;background:#0f172a;box-shadow:0 8px 24px #0f172a18}\n.eco-scene-caption{position:absolute;bottom:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 12px;background:#0f172a;color:#f8fafc;font-size:12px}\n.eco-scene-caption span{color:#f8fafc!important}\n.eco-scene-controls{flex-wrap:wrap}\n.eco-scene-controls input{min-width:60px}\n#eco-live-telemetry{padding:16px}\n#eco-live-telemetry .font-bold{font-variant-numeric:tabular-nums}\n#eco-live-graph-panel>div{flex-wrap:wrap}\n@media(max-width:600px){.eco-scene{height:360px}.eco-scene-caption span:last-child{display:none}[data-ecosystem-tool] [role=\"tablist\"] button{min-height:44px}.eco-scene-controls>div{min-width:160px}}\n" +
@@ -13217,8 +13222,44 @@ function EcoPairMeasurement(props) {
             'aria-label': __alloT('stem.ecosystem.back', 'Back')
           }, h(ArrowLeft, { size: 18, 'aria-hidden': 'true' }))) : null),
           h('span', { className: 'text-lg font-bold tracking-tight' }, activeScenario.emoji + ' ' + __alloT('stem.ecosystem.title', 'Ecosystem Simulator')),
+          h('button', {
+            type: 'button',
+            'data-cvd-toggle': '1',
+            'aria-pressed': ecoCvdSafe ? 'true' : 'false',
+            onClick: function() {
+              var nextCvd = !ecoCvdSafe;
+              setEcoCvdSafe(nextCvd);
+              if (typeof announceToSR === 'function') {
+                announceToSR(nextCvd
+                  ? __alloT('stem.ecosystem.cvd_on_sr', 'Okabe-Ito colorblind-safe multi-species population palette with line-dash and marker cues enabled.')
+                  : __alloT('stem.ecosystem.cvd_off_sr', 'Standard ecosystem population palette restored.'));
+              }
+            },
+            className: 'rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors',
+            style: ecoCvdSafe
+              ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9' }
+              : { background: '#ffffff', color: '#0f172a', borderColor: '#64748b' }
+          }, (ecoCvdSafe ? '\u2713 ' : '') + __alloT('stem.ecosystem.cvd_palette_btn', 'Colorblind Palette')),
           h('span', { className: 'ml-auto inline-flex items-center gap-1 px-2.5 py-0.5 text-[0.6875rem] font-bold bg-emerald-700 text-white rounded-full' }, h('span', { 'aria-hidden': 'true', className: 'h-1.5 w-1.5 rounded-full bg-white animate-pulse motion-reduce:animate-none' }), tab === 'foodweb' ? 'MODEL' : simPaused ? __alloT('stem.ecosystem.paused_caps', 'PAUSED') : __alloT('stem.ecosystem.live', 'LIVE')),
           h('span', { className: 'text-xs font-bold text-amber-800 ml-1', style: onHostStyle }, '\u2B50 ' + researchPoints + ' RP'),
+        ),
+        ecoCvdSafe && h('div', {
+          'data-ecosystem-cvd-legend': '1',
+          role: 'note',
+          'aria-label': __alloT('stem.ecosystem.cvd_legend_aria', 'Okabe-Ito multi-species population key with line-dash and marker cues'),
+          style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: '6px 10px', borderRadius: 10, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+        },
+          [
+            { k: 'prey', txt: '\u25CF ' + activeScenario.prey.label + ' (Prey \u2014 Solid)', bg: '#0072B2', fg: '#ffffff' },
+            { k: 'pred', txt: '\u25A0 ' + activeScenario.predator.label + ' (Predator \u2014 Dashed)', bg: '#D55E00', fg: '#ffffff' },
+            { k: 'prod', txt: '\u25B2 ' + activeScenario.producer.label + ' (Producer \u2014 Dash-Dot)', bg: '#009E73', fg: '#ffffff' },
+            { k: 'cap', txt: '\u25C6 Carrying Capacity K (Dotted)', bg: '#E69F00', fg: '#0f172a' }
+          ].map(function(item) {
+            return h('span', {
+              key: item.k,
+              style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+            }, item.txt);
+          })
         ),
 
         // ── Grade intro ──

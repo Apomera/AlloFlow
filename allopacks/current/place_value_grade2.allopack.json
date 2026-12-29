@@ -106,6 +106,44 @@
             "label": "I found a three-digit number at home and said what each digit is worth",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "tn-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "tn-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "tn-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "tn-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "tn-math",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "tn-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "tn-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "tn-faq",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "tn-challenge",
+            "instruction": 9
+          }
         ]
       },
       "meta": "2nd Grade • 4 goals • find a number at home"
@@ -153,7 +191,37 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square text-free educational AlloPack artwork. Layered paper and colored-pencil classroom manipulative study. Exactly ten straight gold straws side by side in a neat single row, tied together by one teal band across their middles. All ten separate top ends and bottom ends visible and countable. One bundle only. Warm ivory background, large legible central composition. Avoid photorealism, people, letters, numbers, watermark, labels and decorative clutter.",
               "caption": "Ten visible straws are held in one bundle. Count the straws, then treat the bundle as one ten. Bundle size refers to the count, not the width of the picture.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-njv-8c2d5be7",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "one-bundle",
+                  "label": "One bundle",
+                  "description": "Ten straws fit under this band. We can count the bundle as one ten.",
+                  "x": 48,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "tn-quiz",
+                    "itemKey": "question-3f7722e2b2"
+                  },
+                  "reading": {
+                    "resourceRef": "tn-reading",
+                    "cue": "count them again by tens",
+                    "glossaryRef": "tn-glossary",
+                    "term": "Bundle"
+                  },
+                  "practice": {
+                    "question": "How many straws are there in two full bundles like this?",
+                    "first": "12 straws",
+                    "second": "20 straws",
+                    "correctIndex": 1,
+                    "hint": "Count by tens as you touch each bundle."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -302,7 +370,85 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: 2 hundred flats, 4 ten rods and 5 single squares are arranged in place-value groups.",
               "caption": "Read left to right: 2 hundreds, 4 tens, 5 ones. Total 245. Each flat contains 100 small squares, each rod ten; the groups are spaced for clarity, not drawn at one shared scale.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-fb3-f08e3b13",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "two-hundreds",
+                  "label": "Two hundreds",
+                  "description": "Each blue square is a hundred. The two big squares make 200.",
+                  "x": 25,
+                  "y": 42,
+                  "check": {
+                    "resourceRef": "tn-quiz",
+                    "itemKey": "question-4079800d2c"
+                  },
+                  "reading": {
+                    "resourceRef": "tn-reading",
+                    "cue": "two bundles of one hundred",
+                    "glossaryRef": "tn-glossary",
+                    "term": "Hundreds"
+                  },
+                  "practice": {
+                    "question": "What is the first part of 245 in expanded form?",
+                    "first": "200",
+                    "second": "20",
+                    "correctIndex": 0,
+                    "hint": "Count the large squares by hundreds."
+                  }
+                },
+                {
+                  "id": "four-tens",
+                  "label": "Four tens",
+                  "description": "There are four green rods. Count them by tens to get 40.",
+                  "x": 54,
+                  "y": 55,
+                  "check": {
+                    "resourceRef": "tn-quiz",
+                    "itemKey": "question-5a2e82999b"
+                  },
+                  "reading": {
+                    "resourceRef": "tn-reading",
+                    "cue": "four bundles of ten",
+                    "glossaryRef": "tn-glossary",
+                    "term": "Tens"
+                  },
+                  "practice": {
+                    "question": "What happens if you take away one rod from 245?",
+                    "first": "You have 235",
+                    "second": "You have 244",
+                    "correctIndex": 0,
+                    "hint": "One whole rod has ten little parts."
+                  }
+                },
+                {
+                  "id": "five-ones",
+                  "label": "Five ones",
+                  "description": "The five little gold squares count one at a time.",
+                  "x": 84,
+                  "y": 54,
+                  "check": {
+                    "resourceRef": "tn-quiz",
+                    "itemKey": "question-5a2e82999b"
+                  },
+                  "reading": {
+                    "resourceRef": "tn-reading",
+                    "cue": "five single things",
+                    "glossaryRef": "tn-glossary",
+                    "term": "Ones"
+                  },
+                  "practice": {
+                    "question": "What would one more gold square make?",
+                    "first": "246",
+                    "second": "255",
+                    "correctIndex": 0,
+                    "hint": "Change just the ones digit in 245."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -394,7 +540,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: 3 hundred flats, 0 ten rods and 5 single squares are arranged in place-value groups.",
               "caption": "Read left to right: 3 hundreds, 0 tens, 5 ones. Total 305. Each flat contains 100 small squares, each rod ten; the groups are spaced for clarity, not drawn at one shared scale.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-ggn-3d2d02a9",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-space-for-tens",
+                  "label": "A space for tens",
+                  "description": "Look between the hundreds and ones. There are no tens rods here.",
+                  "x": 51,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "tn-quiz",
+                    "itemKey": "question-6c6ec47f39"
+                  },
+                  "reading": {
+                    "resourceRef": "tn-reading",
+                    "cue": "tens digit is zero",
+                    "glossaryRef": "tn-glossary",
+                    "term": "Zero"
+                  },
+                  "practice": {
+                    "question": "Which digit belongs in the middle of 305?",
+                    "first": "3",
+                    "second": "0",
+                    "correctIndex": 1,
+                    "hint": "Find the column where you would put a green rod."
+                  }
+                },
+                {
+                  "id": "keep-the-ones-in-place",
+                  "label": "Keep the ones in place",
+                  "description": "There are three hundreds and five ones. Writing 35 would show only three tens and five ones.",
+                  "x": 84,
+                  "y": 53,
+                  "check": {
+                    "resourceRef": "tn-quiz",
+                    "itemKey": "question-6c6ec47f39"
+                  },
+                  "reading": {
+                    "resourceRef": "tn-reading",
+                    "cue": "write 35",
+                    "glossaryRef": "tn-glossary",
+                    "term": "Value"
+                  },
+                  "practice": {
+                    "question": "What would a picture of 35 have instead of these three big squares?",
+                    "first": "Three tens rods",
+                    "second": "Three more ones",
+                    "correctIndex": 0,
+                    "hint": "Read the 3 in 35. Which place is it in?"
+                  }
+                }
+              ]
             },
             {
               "id": "tnx-lesson-6",
@@ -407,7 +607,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: Ten separate squares in two rows of five point to one rod containing ten squares.",
               "caption": "Ten ones can be regrouped as one ten. The pictures show before and after; do not count both pictures as one collection. The value stays ten.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-5xb-65389b83",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "ten-loose-squares",
+                  "label": "Ten loose squares",
+                  "description": "Two rows of five make ten little squares. They can trade places with one rod.",
+                  "x": 30,
+                  "y": 41,
+                  "check": {
+                    "resourceRef": "tn-quiz",
+                    "itemKey": "question-3f7722e2b2"
+                  },
+                  "reading": {
+                    "resourceRef": "tn-reading",
+                    "cue": "Trade ten ones",
+                    "glossaryRef": "tn-glossary",
+                    "term": "Regroup"
+                  },
+                  "practice": {
+                    "question": "How many ones will be left loose if you trade all ten?",
+                    "first": "1",
+                    "second": "0",
+                    "correctIndex": 1,
+                    "hint": "Find the ten ones again inside the new rod."
+                  }
+                },
+                {
+                  "id": "one-rod",
+                  "label": "One rod",
+                  "description": "A trade changes the way you show the number. It keeps the total the same.",
+                  "x": 77,
+                  "y": 45,
+                  "check": {
+                    "resourceRef": "tn-quiz",
+                    "itemKey": "question-3f7722e2b2"
+                  },
+                  "reading": {
+                    "resourceRef": "tn-reading",
+                    "cue": "Then you regroup",
+                    "glossaryRef": "tn-glossary",
+                    "term": "Regroup"
+                  },
+                  "practice": {
+                    "question": "If you break the rod into ten ones, what is their total value?",
+                    "first": "One",
+                    "second": "Ten",
+                    "correctIndex": 1,
+                    "hint": "Run your finger along the rod and count its small squares."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -680,10 +934,12 @@
             "answer": "70",
             "steps": [
               {
-                "explanation": "Find where the 7 sits. Counting from the right: 2 is ones, 7 is tens."
+                "explanation": "Find where the 7 sits. Counting from the right: 2 is ones, 7 is tens.",
+                "hint": "Read the places from right to left. Start with the ones."
               },
               {
-                "explanation": "Each ten is a bundle of ten, so 7 tens is 7 groups of ten."
+                "explanation": "Each ten is a bundle of ten, so 7 tens is 7 groups of ten.",
+                "hint": "What kind of bundle does the middle digit count? Count that many bundles."
               },
               {
                 "explanation": "Seven groups of ten is 70."
@@ -695,10 +951,12 @@
             "answer": "400 + 6",
             "steps": [
               {
-                "explanation": "The 4 is in the hundreds place, so it is worth 400."
+                "explanation": "The 4 is in the hundreds place, so it is worth 400.",
+                "hint": "Make a chart for hundreds, tens and ones. Put a digit in each place."
               },
               {
-                "explanation": "The 0 is in the tens place. There are no tens, so nothing is added there."
+                "explanation": "The 0 is in the tens place. There are no tens, so nothing is added there.",
+                "hint": "Read each place by its value. Join the values with plus signs. What does a zero add?"
               },
               {
                 "explanation": "The 6 is in the ones place, so it is worth 6. That gives 400 + 6."
@@ -710,10 +968,12 @@
             "answer": "65",
             "steps": [
               {
-                "explanation": "Add the ones first: 8 + 7 = 15."
+                "explanation": "Add the ones first: 8 + 7 = 15.",
+                "hint": "Line up the ones and tens. Start by putting the ones together."
               },
               {
-                "explanation": "Fifteen ones is more than ten, so regroup. Trade ten of those ones for one ten, leaving 5 ones."
+                "explanation": "Fifteen ones is more than ten, so regroup. Trade ten of those ones for one ten, leaving 5 ones.",
+                "hint": "Can you trade a group of ones for a new ten? Count that bundle with the other tens."
               },
               {
                 "explanation": "Now add the tens: 3 tens + 2 tens + the 1 ten you traded for = 6 tens."
@@ -728,10 +988,12 @@
             "answer": "591",
             "steps": [
               {
-                "explanation": "Start at the left. Both have 5 hundreds, so that does not decide it."
+                "explanation": "Start at the left. Both have 5 hundreds, so that does not decide it.",
+                "hint": "Line up the two numbers. Compare the hundreds first."
               },
               {
-                "explanation": "Step right to the tens: 1 ten against 9 tens."
+                "explanation": "Step right to the tens: 1 ten against 9 tens.",
+                "hint": "If a place is tied, move one place to the right. Stop at the first place that differs."
               },
               {
                 "explanation": "Nine tens is more than one ten, so 591 is bigger. The ones place never has to be checked."
@@ -743,10 +1005,12 @@
             "answer": "603",
             "steps": [
               {
-                "explanation": "Write the hundreds digit first: 6."
+                "explanation": "Write the hundreds digit first: 6.",
+                "hint": "Set out a box for hundreds, a box for tens and a box for ones."
               },
               {
-                "explanation": "There are no tens, but the place still has to be held open, so write 0."
+                "explanation": "There are no tens, but the place still has to be held open, so write 0.",
+                "hint": "Fill each box in order. Which digit holds the place when a box has no bundles?"
               },
               {
                 "explanation": "Write the ones digit last: 3. The number is 603, not 63."
@@ -774,7 +1038,8 @@
               "Nothing at all until you add it up"
             ],
             "correctAnswer": "Forty, because it sits in the tens place",
-            "conceptLabel": "a digit is worth its place"
+            "conceptLabel": "a digit is worth its place",
+            "studyKey": "question-5a2e82999b"
           },
           {
             "type": "mcq",
@@ -786,7 +1051,8 @@
               "It shows the number is meant to be an even one"
             ],
             "correctAnswer": "It holds the tens place open so 3 stays in hundreds",
-            "conceptLabel": "zero holds a place"
+            "conceptLabel": "zero holds a place",
+            "studyKey": "question-6c6ec47f39"
           },
           {
             "type": "mcq",
@@ -798,7 +1064,8 @@
               "To split a number into two smaller numbers"
             ],
             "correctAnswer": "To trade ten of one place for one of the next",
-            "conceptLabel": "regrouping is trading"
+            "conceptLabel": "regrouping is trading",
+            "studyKey": "question-3f7722e2b2"
           },
           {
             "type": "mcq",
@@ -822,7 +1089,8 @@
               "4 + 60"
             ],
             "correctAnswer": "400 + 6",
-            "conceptLabel": "a digit is worth its place"
+            "conceptLabel": "a digit is worth its place",
+            "studyKey": "question-4079800d2c"
           },
           {
             "type": "shortAnswer",

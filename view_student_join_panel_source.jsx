@@ -434,19 +434,54 @@ function StudentJoinPanel({
     }
   };
 
+  const handleJoinHeaderRovingKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const isRtl = typeof document !== 'undefined' && ((document.documentElement && document.documentElement.dir === 'rtl') || (event.currentTarget && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl'));
+    const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    if (event.key !== nextKey && event.key !== prevKey && event.key !== 'Home' && event.key !== 'End') return;
+    const items = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+    const idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === 'Home') items[0].focus();
+    else if (event.key === 'End') items[items.length - 1].focus();
+    else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+  };
+
+  const handleJoinPanelKeyDown = (event) => {
+    if (!isJoinPanelExpanded || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key !== 'Escape') return;
+    if (speakingJoinRef.current) {
+      event.preventDefault();
+      event.stopPropagation();
+      stopJoinSpeech();
+      return;
+    }
+    const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+    if (openDetails) {
+      event.preventDefault();
+      event.stopPropagation();
+      openDetails.open = false;
+      const summary = openDetails.querySelector('summary');
+      if (summary && typeof summary.focus === 'function') summary.focus();
+    }
+  };
+
   return (
     <div
       ref={panelRef}
       data-student-join-panel="true"
       data-help-key="student_join_panel"
       data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined}
+      onKeyDown={handleJoinPanelKeyDown}
       className={cx(styles.panel, 'no-print print:hidden rounded-3xl shadow-xl mb-4 shrink-0 animate-in slide-in-from-left-4 motion-reduce:animate-none duration-500 overflow-hidden transition-all motion-reduce:transition-none', isJoinPanelExpanded ? 'p-6' : 'p-2')}
       role="region"
       aria-labelledby={isJoinPanelExpanded ? titleId : collapsedTitleId}
     >
       {isJoinPanelExpanded ? (
         <div className="text-center relative">
-          <div className="flex items-center justify-end gap-1 mb-1">
+          <div data-student-join-header-actions="true" onKeyDown={handleJoinHeaderRovingKeyDown} className="flex items-center justify-end gap-1 mb-1">
             {rsReady && (
               <button
                 type="button"
@@ -479,10 +514,10 @@ function StudentJoinPanel({
             )}
             <button
               type="button"
-              aria-label={t('common.minimize')}
+              aria-label={tx('common.minimize', 'Minimize')}
               onClick={handleSetIsJoinPanelExpandedToFalse}
               className={cx('min-w-11 min-h-11 inline-flex items-center justify-center p-2 transition-colors motion-reduce:transition-none rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2', styles.muted, styles.hoverPanel, styles.focusOffset)}
-              title={t('common.minimize')}
+              title={tx('common.minimize', 'Minimize')}
             >
               <Minimize size={16} aria-hidden="true" />
             </button>
@@ -490,16 +525,16 @@ function StudentJoinPanel({
           <div className={cx('w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4', styles.icon)} aria-hidden="true">
             <Wifi size={32} />
           </div>
-          <h2 id={titleId} className={cx('text-xl font-black mb-2 tracking-tight', styles.title)}>{t('session.join_panel_title')}</h2>
-          <p id={instructionsId} className={cx('text-sm mb-6 font-medium', styles.text)}>{bt(t('session.join_instructions'))}</p>
+          <h2 id={titleId} className={cx('text-xl font-black mb-2 tracking-tight', styles.title)}>{tx('session.join_panel_title', 'Join Class Session')}</h2>
+          <p id={instructionsId} className={cx('text-sm mb-6 font-medium', styles.text)}>{bt(tx('session.join_instructions', 'Enter your 5-character class code.'))}</p>
           <form className="flex flex-col gap-3 max-w-xs mx-auto" onSubmit={handleJoinSubmit} aria-describedby={instructionsId}>
-            <label htmlFor={codeInputId} className="sr-only">{t('common.enter_join_code_input')}</label>
+            <label htmlFor={codeInputId} className="sr-only">{tx('common.enter_join_code_input', 'Enter class code')}</label>
             <div className="relative">
               <input
                 ref={codeInputRef}
                 id={codeInputId}
                 data-help-key="student_join_code_input"
-                aria-label={t('common.enter_join_code_input')}
+                aria-label={tx('common.enter_join_code_input', 'Enter class code')}
                 aria-describedby={instructionsId}
                 type="text"
                 value={joinCodeInput}
@@ -523,11 +558,13 @@ function StudentJoinPanel({
                     triggerJoin();
                   } else if (e.key === 'Escape') {
                     e.preventDefault();
-                    if (cleanJoinCode.length > 0) clearJoinCode();
+                    e.stopPropagation();
+                    if (speakingJoinRef.current) stopJoinSpeech();
+                    else if (cleanJoinCode.length > 0) clearJoinCode();
                     else if (typeof handleSetIsJoinPanelExpandedToFalse === 'function') handleSetIsJoinPanelExpandedToFalse();
                   }
                 }}
-                placeholder={t('session.code_placeholder')}
+                placeholder={tx('session.code_placeholder', 'ABCDE')}
                 maxLength={12}
                 autoComplete="one-time-code"
                 inputMode="text"
@@ -572,7 +609,7 @@ function StudentJoinPanel({
               aria-busy={isSubmitting || undefined}
               className={cx('w-full min-h-11 font-bold text-lg py-3 rounded-2xl transition-all motion-reduce:transition-none transform hover:scale-[1.02] active:scale-95 motion-reduce:transform-none disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2', styles.primary, styles.focusOffset)}
             >
-              {isSubmitting ? tx('session.joining', 'Joining…') : t('session.join_action')} <ArrowRight size={20} aria-hidden="true"/>
+              {isSubmitting ? tx('session.joining', 'Joining…') : tx('session.join_action', 'Join')} <ArrowRight size={20} className="rtl:rotate-180" aria-hidden="true"/>
             </button>
             <details data-help-key="student_join_host_id" className="text-start mt-1 rounded-xl">
               <summary className={cx('min-h-11 inline-flex items-center gap-1.5 cursor-pointer select-none text-xs font-bold px-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2', styles.muted, styles.hoverPanel, styles.focusOffset)}>
@@ -604,12 +641,12 @@ function StudentJoinPanel({
               <Wifi size={20} />
             </div>
             <div className="text-start">
-              <span id={collapsedTitleId} className={cx('block font-bold text-sm', styles.title)}>{t('session.join')}</span>
-              <span className={cx('block text-xs', styles.text)}>{bt(t('session.sync_desc'))}</span>
+              <span id={collapsedTitleId} className={cx('block font-bold text-sm', styles.title)}>{tx('session.join', 'Join Class')}</span>
+              <span className={cx('block text-xs', styles.text)}>{bt(tx('session.sync_desc', 'Enter a class code to join'))}</span>
             </div>
           </div>
           <div className={cx('p-2 rounded-full opacity-75 group-hover:opacity-100 group-focus:opacity-100 group-focus-within:opacity-100 transition-opacity motion-reduce:transition-none shadow-sm', styles.arrow)} aria-hidden="true">
-            <ArrowRight size={16} />
+            <ArrowRight size={16} className="rtl:rotate-180" />
           </div>
         </button>
       )}

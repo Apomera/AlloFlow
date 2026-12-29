@@ -28,6 +28,105 @@
   var PREVIEW_CHANNEL = 'alloflow-packets-preview';
   var LIVE_RESULTS_CHANNEL = 'alloflow-packets-results-live';
 
+  function prefersReducedMotion(win) {
+    var w = win || root;
+    try {
+      return !!(w && typeof w.matchMedia === 'function' && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+  function scrollIntoViewRespectingMotion(node, opts, win) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var w = win || (node.ownerDocument && node.ownerDocument.defaultView) || root;
+    var behavior = prefersReducedMotion(w) ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try { node.scrollIntoView({ behavior: behavior, block: block }); }
+    catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+  }
+  function isCvdPaletteActive(doc) {
+    var d = doc || (root && root.document) || (typeof document === 'object' ? document : null);
+    return !!(d && d.documentElement && d.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  }
+  function applyCvdPalette(doc, on) {
+    var d = doc || (root && root.document) || (typeof document === 'object' ? document : null);
+    var active = !!on;
+    if (d && d.documentElement) {
+      if (active) d.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else d.documentElement.removeAttribute('data-cvd-palette');
+    }
+    if (d && typeof d.querySelectorAll === 'function') {
+      Array.prototype.forEach.call(d.querySelectorAll('[data-cvd-toggle="1"]'), function (btn) {
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      Array.prototype.forEach.call(d.querySelectorAll('[data-readiness-bar="1"], [data-cvd-cue="handoff-followup"]'), function (el) {
+        if (active) el.setAttribute('data-cvd-palette', 'okabe-ito');
+        else el.removeAttribute('data-cvd-palette');
+      });
+    }
+    return active;
+  }
+  function ensureHandoffSrStatus(doc) {
+    var d = doc || (root && root.document) || (typeof document === 'object' ? document : null);
+    if (!d || !d.body || typeof d.getElementById !== 'function') return null;
+    var node = d.getElementById('packets-sr-status') || d.getElementById('handoff-sr-status');
+    if (!node) {
+      node = d.createElement('div');
+      node.id = 'handoff-sr-status';
+      node.className = 'sr-only';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      d.body.appendChild(node);
+    } else {
+      if (!node.getAttribute('role')) node.setAttribute('role', 'status');
+      if (!node.getAttribute('aria-live')) node.setAttribute('aria-live', 'polite');
+      if (!node.getAttribute('aria-atomic')) node.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+  function announceHandoff(doc, message) {
+    var node = ensureHandoffSrStatus(doc);
+    if (node) node.textContent = String(message == null ? '' : message);
+  }
+  function wireHandoffEscape(doc) {
+    var d = doc || (root && root.document) || (typeof document === 'object' ? document : null);
+    if (!d || !d.documentElement || typeof d.addEventListener !== 'function') return;
+    if (d.documentElement.getAttribute('data-handoff-escape-wired') === '1') return;
+    d.documentElement.setAttribute('data-handoff-escape-wired', '1');
+    d.addEventListener('keydown', function (ev) {
+      if (!ev || ev.defaultPrevented || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key !== 'Escape') return;
+      var held = d.querySelector('[data-qr-save-held="1"]');
+      if (held && held.parentNode) {
+        ev.preventDefault();
+        held.remove();
+        announceHandoff(d, 'Dismissed QR lock notice.');
+        return;
+      }
+      var errNote = d.querySelector('[data-handoff-error="1"]');
+      if (errNote && !errNote.hidden && errNote.parentNode) {
+        ev.preventDefault();
+        errNote.remove();
+        announceHandoff(d, 'Dismissed handoff notice.');
+        return;
+      }
+      var prob = d.getElementById('build-problem');
+      if (prob && !prob.hidden) {
+        ev.preventDefault();
+        prob.hidden = true;
+        announceHandoff(d, 'Dismissed build problem notice.');
+        return;
+      }
+      var warn = d.getElementById('size-warn');
+      if (warn && !warn.hidden) {
+        ev.preventDefault();
+        warn.hidden = true;
+        announceHandoff(d, 'Dismissed file size warning.');
+      }
+    });
+  }
+
   function prevent(event) {
     if (event && typeof event.preventDefault === 'function') event.preventDefault();
   }
@@ -118,6 +217,7 @@
     if (!/^packets[\w-]*\.html$/.test(target)) return Promise.reject(new Error('This page cannot hand the file over there.'));
     var suffix = typeof hash === 'string' && /^#[a-z0-9-]+$/i.test(hash) ? hash : HASH;
     return api.put(file).then(function () {
+      if (root && root.document) announceHandoff(root.document, 'Opening ' + target + ' with handed-off packet.');
       if (root.location) root.location.href = target + suffix;
       return true;
     });
@@ -154,6 +254,7 @@
   }
   function sendToPlaylist(file) {
     return api.putPlaylistStage(file).then(function () {
+      if (root && root.document) announceHandoff(root.document, 'Opening Unit Playlists with this packet.');
       if (root.location) root.location.href = 'packets-playlist.html' + PLAYLIST_HASH;
       return true;
     });
@@ -217,12 +318,15 @@
     btn.type = 'button';
     btn.className = opts.className || 'btn btn-text btn-small';
     btn.setAttribute('data-send-to-drive', '1');
+    btn.setAttribute('data-cvd-cue', 'handoff-drive');
     btn.textContent = opts.label || 'Send to Google Drive';
+    wireHandoffEscape(doc);
     btn.addEventListener('click', function () {
       var file = null;
       try { file = getFile(); } catch (_) { file = null; }
       if (!file || !file.bytes) return;
       btn.disabled = true;
+      announceHandoff(doc, 'Sending packet to Google Drive handoff.');
       api.sendToDrive(file).catch(function (err) {
         btn.disabled = false;
         reportHandoffError(doc, container, err, opts);
@@ -244,12 +348,15 @@
     btn.type = 'button';
     btn.className = opts.className || 'btn btn-small';
     btn.setAttribute('data-add-to-playlist', '1');
+    btn.setAttribute('data-cvd-cue', 'handoff-playlist');
     btn.textContent = opts.label || 'Add to Unit Playlist';
+    wireHandoffEscape(doc);
     btn.addEventListener('click', function () {
       var file = null;
       try { file = getFile(); } catch (_) { file = null; }
       if (!file || !file.bytes) return;
       btn.disabled = true;
+      announceHandoff(doc, 'Adding packet to Unit Playlist.');
       api.sendToPlaylist(file).catch(function (err) {
         btn.disabled = false;
         reportHandoffError(doc, container, err, opts);
@@ -278,6 +385,7 @@
     btn.type = 'button';
     btn.className = opts.className || 'btn btn-text btn-small';
     btn.setAttribute('data-classroom-import', '1');
+    btn.setAttribute('data-cvd-cue', 'handoff-classroom');
     btn.textContent = opts.label || 'Import from Google Classroom';
     var popup = null;
     var listening = false;
@@ -288,6 +396,10 @@
       var reply = function (ok, message) {
         try { popup.postMessage({ type: 'alloflow-classroom-roster-received', ok: ok, message: message }, win.location.origin); } catch (_) {}
       };
+      if (data.json.length > 512 * 1024) {
+        reply(false, 'That Classroom roster file is too large to import here.');
+        return;
+      }
       var parsed = null;
       try {
         parsed = JSON.parse(data.json, function (k, v) { return isUnsafeKey(k) ? undefined : v; });
@@ -300,7 +412,9 @@
         return;
       }
       onCodes(codes);
-      reply(true, 'Imported ' + codes.length + ' code name' + (codes.length === 1 ? '' : 's') + '.');
+      var importedMsg = 'Imported ' + codes.length + ' code name' + (codes.length === 1 ? '' : 's') + '.';
+      announceHandoff(doc, importedMsg);
+      reply(true, importedMsg);
     }
     btn.addEventListener('click', function () {
       if (!listening && typeof win.addEventListener === 'function') {
@@ -614,6 +728,313 @@
       return cloned;
     } catch (_) { return null; }
   }
+  // Results can open a fresh editor or carry the same inputs in a file.
+  // Never pass the analysis object, a learner-specific title or the shared
+  // draft slot. A second launch must not consume the first teacher's draft.
+  var followup = (function () {
+    var KEY = 'alloflow-packets-followup/1';
+    var pages = {
+      comprehension: 'packets-comprehension.html', math_practice: 'packets-math-practice.html',
+      word_sounds: 'packets-make.html', cbm_nwf: 'packets-make.html', vocab: 'packets-vocab.html'
+    };
+    var labels = {
+      comprehension: 'Guided Comprehension', math_practice: 'Math Facts',
+      word_sounds: 'Word Sounds', cbm_nwf: 'Word Sounds', vocab: 'Vocabulary'
+    };
+    var own = function (o, key) { return Object.prototype.hasOwnProperty.call(o, key); };
+    function supports(spec) {
+      var kind = spec && spec.draft && spec.draft.kind;
+      return typeof kind === 'string' && own(pages, kind) && (!spec.href || pages[kind] === spec.href);
+    }
+    function check(ok) {
+      if (!ok) throw new Error('Choose a complete follow-up draft saved from Results.');
+    }
+    function facts(list) {
+      check(Array.isArray(list) && list.length <= 30);
+      return list.map(function (token) {
+        var m = typeof token === 'string' && /^(\d{1,3})\s*([-+xX*/:\u2212\u00D7\u00F7])\s*(\d{1,3})$/.exec(token.trim());
+        check(m);
+        var a = Number(m[1]), b = Number(m[3]), op = m[2];
+        if (/[-\u2212]/.test(op)) check(a >= b);
+        if (/[xX*\u00D7]/.test(op)) check(a * b <= 9999);
+        if (/[\/:\u00F7]/.test(op)) check(b && a % b === 0);
+        return m[0];
+      });
+    }
+    function project(spec) {
+      check(supports(spec));
+      var source = spec.draft, d = { kind: source.kind };
+      function option(key, choices) {
+        if (source[key] == null || source[key] === '') return;
+        check(typeof source[key] === 'string' && choices.test(source[key]));
+        d[key] = source[key];
+      }
+      function flags(names) {
+        names.split(' ').forEach(function (key) {
+          if (!own(source, key)) return;
+          check(typeof source[key] === 'boolean');
+          d[key] = source[key];
+        });
+      }
+      if (source.homeLanguages) d.homeLanguages = sanitizeHomeLangs(source.homeLanguages);
+      flags('stationMode');
+      if (d.kind === 'comprehension') {
+        option('zone', /^(?:hilo|ms|hs|bridge|builder|advanced|all)$/);
+        option('genre', /^(?:informational|literary|argumentative|paired_synthesis|all)$/);
+        option('passageId', /^comp_[a-z0-9_]{1,90}$/);
+        option('mode', /^(?:practice|probe|check)$/);
+        option('form', /^(?:Form )?[A-Z0-9]{1,3}$/);
+        flags('allowReadAloudInCheck includeOrganizer includeReflect readAloud useAudioShards');
+        // Keep any proposed reading level editable. A score is not a teacher decision.
+      } else if (d.kind === 'math_practice') {
+        d.facts = facts(source.missedFacts && source.missedFacts.length ? source.missedFacts : source.facts);
+        d.reviewFacts = facts(source.reviewFacts || source.knownFacts || []);
+        check(d.facts.length && d.facts.length + d.reviewFacts.length <= 30);
+        option('method', /^(?:ccc|rehearsal)$/);
+        flags('teachMissed repeatMissed recallFirst openScript');
+      } else if (d.kind === 'cbm_nwf') {
+        option('activityHint', /^(?:mapping|blending)$/);
+        d.activities = (source.activities || []).filter(function (id) { return id === 'mapping' || id === 'blending'; });
+        if (source.words && source.words.length) {
+          var exercise = sanitizeDraft({ kind: 'word_sounds', words: source.words });
+          check(exercise && exercise.words.length <= 40);
+          d.words = exercise.words;
+        }
+        flags('openScript');
+      } else {
+        var clean = sanitizeDraft(source);
+        check(clean);
+        d.lang = clean.lang;
+        if (clean.bilingualGlossary) d.bilingualGlossary = clean.bilingualGlossary;
+        flags('openScript');
+        if (d.kind === 'word_sounds') {
+          check(clean.words.length <= 40);
+          d.words = clean.words;
+          d.activities = clean.activities;
+          d.pictures = {};
+          d.words.forEach(function (word) {
+            var key = word.toLowerCase();
+            if (own(clean.pictures, key)) d.pictures[key] = clean.pictures[key];
+          });
+          ['helpMode', 'helpPlan', 'dynamicFormat', 'sound', 'l1'].forEach(function (key) {
+            if (own(clean, key)) d[key] = clean[key];
+          });
+        } else {
+          check(clean.entries.length <= 40);
+          d.entries = clean.entries;
+          option('mode', /^(?:practice|check)$/);
+          flags('teachMissed repeatMissed previewWords readAloud allowReadAloudInCheck');
+        }
+      }
+      return { href: pages[d.kind], draft: d };
+    }
+    function encode(spec) {
+      var clean = project(spec), kind = clean.draft.kind;
+      var body = JSON.stringify({ kind: KEY, draft: clean.draft });
+      if (utf8ByteLength(body) > MAX_DRAFT_BYTES) throw new Error('This draft is too large. Choose fewer materials.');
+      return { kind: kind, name: 'Packets-follow-up-' + kind.replace(/_/g, '-') + '.json',
+        body: body, href: clean.href, openHref: clean.href + '#open-followup' };
+    }
+    function decode(body) {
+      check(typeof body === 'string' && body.length <= MAX_DRAFT_BYTES && utf8ByteLength(body) <= MAX_DRAFT_BYTES);
+      var data = safeJsonParse(body.replace(/^\uFEFF/, ''));
+      check(data && data.kind === KEY && data.draft);
+      return project({ draft: data.draft });
+    }
+    function save(doc, spec) {
+      var file = encode(spec);
+      if (!startDownload(doc, file.body, file.name, 'application/json')) {
+        throw new Error('The browser could not start the download. Your results are still open.');
+      }
+      return file;
+    }
+    function launch(spec) {
+      var file = encode(spec), tab;
+      try {
+        tab = root.open('', '_blank');
+        if (!tab || tab.closed) throw new Error();
+        tab.opener = null;
+        var payload = JSON.stringify({ at: Date.now(), body: file.body });
+        tab.sessionStorage.setItem(KEY, payload);
+        if (tab.sessionStorage.getItem(KEY) !== payload) throw new Error();
+        tab.location.replace(file.href + '#import-followup');
+      } catch (_) {
+        if (tab) {
+          try { tab.sessionStorage.removeItem(KEY); } catch (ignore) {}
+          try { tab.close(); } catch (ignore) {}
+        }
+        throw new Error('This browser could not open the follow-up. Your results are still here. Save the draft and open it in the editor.');
+      }
+      return true;
+    }
+    function take() {
+      var raw = root.sessionStorage.getItem(KEY);
+      root.sessionStorage.removeItem(KEY);
+      var transfer = raw && safeJsonParse(raw);
+      var age = transfer && Date.now() - transfer.at;
+      check(transfer && age >= 0 && age < LIFETIME_MS);
+      return decode(transfer.body);
+    }
+    function isEditor() {
+      return !!root.location && /^#(?:open|import)-followup$/.test(root.location.hash);
+    }
+    // A real link also works from an extracted folder or when script-opened
+    // tabs are blocked. There is no draft text, code or key in its URL.
+    function offer(doc, host, spec, say) {
+      if (!supports(spec)) return;
+      var kind = spec.draft.kind;
+      var row = doc.createElement('div');
+      row.className = 'row';
+      row.setAttribute('data-followup-files', kind);
+      var saveButton = doc.createElement('button');
+      saveButton.type = 'button';
+      saveButton.className = 'btn btn-small';
+      saveButton.textContent = 'Save follow-up draft';
+      saveButton.setAttribute('aria-label', 'Save follow-up draft for ' + labels[kind]);
+      var link = doc.createElement('a');
+      link.href = pages[kind] + '#open-followup';
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.className = 'btn btn-small';
+      link.textContent = 'Open draft';
+      link.setAttribute('aria-label', 'Open draft in ' + labels[kind]);
+      saveButton.addEventListener('click', function () {
+        try {
+          var file = save(doc, spec);
+          say('Look for ' + file.name + ' in Downloads. Choose Open draft in ' + labels[kind] + ' and select that file.');
+        } catch (error) { say(error.message); }
+      });
+      row.appendChild(saveButton);
+      row.appendChild(link);
+      host.appendChild(row);
+      return row;
+    }
+    // Only mounted on dedicated follow-up launches. Keep the ordinary editor
+    // out of reach until the single incoming file has been reviewed. No
+    // delayed file read or second import can overwrite edits in this tab.
+    function mount(doc, kind, apply, choose, incoming) {
+      var host = doc.getElementById('main') || doc.querySelector('main');
+      if (!host || !host.parentNode) return;
+      host.hidden = true;
+      host.inert = true;
+      var panel = doc.createElement('section');
+      panel.className = 'maker';
+      panel.setAttribute('aria-labelledby', 'followup-heading');
+      panel.setAttribute('data-cvd-cue', 'handoff-followup');
+      if (isCvdPaletteActive(doc)) panel.setAttribute('data-cvd-palette', 'okabe-ito');
+      host.parentNode.insertBefore(panel, host);
+      wireHandoffEscape(doc);
+      function add(tag, cls, text) {
+        var el = doc.createElement(tag);
+        el.className = cls;
+        el.textContent = text;
+        panel.appendChild(el);
+        return el;
+      }
+      var title = add('h2', '', labels[kind] + ' follow-up');
+      title.id = 'followup-heading';
+      title.tabIndex = -1;
+      var status = add('p', 'note', 'This draft opens separately. Your saved work will stay in your usual editor.');
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      status.setAttribute('aria-atomic', 'true');
+      var entry = add('label', '', 'Open draft');
+      var picker = doc.createElement('input');
+      picker.type = 'file';
+      picker.accept = '.json,application/json';
+      picker.setAttribute('data-followup-file', kind);
+      entry.appendChild(picker);
+      var review = add('div', 'sheet', '');
+      review.hidden = true;
+      var closed = false;
+      function onFollowupKeydown(ev) {
+        if (!ev || ev.defaultPrevented || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (ev.key !== 'Escape' || closed) return;
+        if (!review.hidden) {
+          ev.preventDefault();
+          review.hidden = true;
+          entry.hidden = false;
+          picker.disabled = false;
+          status.textContent = 'Follow-up preview dismissed. Choose a follow-up draft file when ready.';
+          announceHandoff(doc, status.textContent);
+          try { picker.focus(); } catch (_) {}
+        }
+      }
+      doc.addEventListener('keydown', onFollowupKeydown);
+      function problem(message) {
+        if (closed) return;
+        review.hidden = true;
+        entry.hidden = false;
+        picker.disabled = false;
+        status.textContent = message + ' Your saved work is unchanged.';
+        announceHandoff(doc, status.textContent);
+      }
+      function accept(draft) {
+        if (closed) return;
+        host.hidden = false;
+        host.inert = false;
+        try {
+          if (apply(draft) === false) throw new Error();
+        } catch (_) {
+          host.hidden = true;
+          host.inert = true;
+          problem('This editor could not use those materials. Check the draft and try again.');
+          return;
+        }
+        closed = true;
+        doc.removeEventListener('keydown', onFollowupKeydown);
+        entry.remove();
+        review.remove();
+        status.textContent = 'Only this tab has the new activity. Save a complete draft to keep your edits. Your previous browser draft is unchanged.';
+        announceHandoff(doc, labels[kind] + ' follow-up draft applied in this tab.');
+        title.focus();
+      }
+      function present(spec) {
+        if (closed) return;
+        if (spec.href !== pages[kind]) {
+          problem('That file belongs in ' + labels[spec.draft.kind] + '. Choose a ' + labels[kind] + ' draft here.');
+          return;
+        }
+        entry.hidden = true;
+        if (!choose) return accept(spec.draft);
+        review.textContent = '';
+        review.hidden = false;
+        announceHandoff(doc, labels[kind] + ' follow-up draft ready to review.');
+        choose(review, spec.draft, accept);
+      }
+      function read(text) {
+        try { present(decode(text)); }
+        catch (_) { problem('Choose a complete follow-up file saved from Results.'); }
+      }
+      picker.addEventListener('change', function () {
+        var file = picker.files && picker.files[0];
+        if (!file || picker.disabled || closed) return;
+        picker.value = '';
+        if (!file.size || file.size > MAX_DRAFT_BYTES) return problem('Choose a nonempty follow-up draft under 30 MB.');
+        picker.disabled = true;
+        function failed() { problem('This file could not be read. Choose the saved follow-up draft.'); }
+        try {
+          var reader = new root.FileReader();
+          reader.onload = function () { read(reader.result); };
+          reader.onerror = reader.onabort = failed;
+          reader.readAsText(file);
+        } catch (_) { failed(); }
+      });
+      title.focus();
+      function missing() {
+        problem('No follow-up was received. Go back to Results, choose Save follow-up draft, then choose the downloaded file here.');
+      }
+      if (incoming) {
+        entry.hidden = true;
+        Promise.resolve(incoming).then(present).catch(missing);
+      } else if (root.location.hash === '#import-followup') {
+        try { present(take()); } catch (_) { missing(); }
+      }
+    }
+    return { supports: supports, encode: encode, decode: decode, save: save, open: launch,
+      isEditor: isEditor, mount: mount, offer: offer };
+  })();
+
   function putDraft(draft) {
     if (!draft || typeof draft !== 'object' || Array.isArray(draft)) return Promise.reject(new Error('There is no draft to hand over.'));
     var rawJson;
@@ -1620,7 +2041,7 @@
       }
       if (why !== 'pending') {
         input.setAttribute('aria-invalid', 'true');
-        try { input.scrollIntoView({ block: 'center' }); } catch (_) {}
+        scrollIntoViewRespectingMotion(input, { block: 'center' }, doc.defaultView || root);
         try { input.focus(); } catch (_) {}
       }
     }, true);
@@ -1930,6 +2351,8 @@
     try { if (error && root.console && typeof root.console.error === 'function') root.console.error(error); } catch (_) {}
     if (text) text.textContent = said || BUILD_FAILED_SAID;
     if (!box) return;
+    box.setAttribute('data-cvd-cue', 'problem');
+    wireHandoffEscape(d);
     var old = box.querySelector('[data-build-problem-details="1"]');
     if (old) old.remove();
     if (detail && text && text.parentNode === box) {
@@ -1945,6 +2368,7 @@
       box.insertBefore(fold, text.nextSibling);
     }
     box.hidden = false;
+    announceHandoff(d, said || BUILD_FAILED_SAID);
   }
 
   // Called when a file was made: shows the large-file warning under the summary line when the file is at or over
@@ -1966,8 +2390,13 @@
       facts.parentNode.insertBefore(note, facts.nextSibling);
     }
     if (note) {
+      note.setAttribute('data-cvd-cue', 'warning');
       note.textContent = big ? LARGE_FILE_SAID : '';
       note.hidden = !big;
+      if (big) {
+        wireHandoffEscape(d);
+        announceHandoff(d, LARGE_FILE_SAID);
+      }
     }
     return big;
   }
@@ -2260,7 +2689,7 @@
         fold.open = true;
         sync();
         (open || input).focus();
-        if (fold.scrollIntoView) fold.scrollIntoView({ block: 'start' });
+        scrollIntoViewRespectingMotion(fold, { block: 'start' }, doc.defaultView || root);
       });
       jump.classList.add('btn-text');
       jump.setAttribute('aria-controls', fold.id);
@@ -3224,10 +3653,14 @@
       bar = doc.createElement('div');
       bar.className = 'readiness-bar';
       bar.setAttribute('data-readiness-bar', '1');
+      bar.setAttribute('data-cvd-cue', 'readiness-bar');
       bar.setAttribute('role', 'status');
+      bar.setAttribute('aria-live', 'polite');
       bar.setAttribute('aria-label', 'File readiness summary');
       anchorEl.parentNode.insertBefore(bar, anchorEl);
     }
+    if (isCvdPaletteActive(doc)) bar.setAttribute('data-cvd-palette', 'okabe-ito');
+    else bar.removeAttribute('data-cvd-palette');
     var cfg = info && typeof info === 'object' ? info : null;
     if (!cfg || cfg.hidden) {
       bar.textContent = '';
@@ -3259,6 +3692,7 @@
     chips.forEach(function (c) {
       var sp = doc.createElement('span');
       sp.className = 'readiness-chip' + (c.accent ? ' is-accent' : '');
+      sp.setAttribute('data-cvd-cue', c.accent ? 'readiness-accent' : 'readiness-info');
       sp.textContent = c.text;
       bar.appendChild(sp);
     });
@@ -4656,8 +5090,11 @@
 
   var api = { put: put, take: take, clear: clear, redirect: redirect, buildHashHref: buildHashHref, putPlaylistStage: putPlaylistStage, takePlaylistStage: takePlaylistStage, sendToPlaylist: sendToPlaylist, sendToDrive: sendToDrive, mountSendToDriveButton: mountSendToDriveButton, mountClassroomRosterButton: mountClassroomRosterButton, mountAddToPlaylistButton: mountAddToPlaylistButton, renderReadinessBar: renderReadinessBar, mountSummaryCopyButton: mountSummaryCopyButton, formatFamilySummaryLines: formatFamilySummaryLines, FAMILY_SUMMARY_COPY: FAMILY_SUMMARY_COPY, BILINGUAL_PRINT_DIRECTIONS: BILINGUAL_PRINT_DIRECTIONS, BILINGUAL_PRINT_DIRECTIONS_CSS: BILINGUAL_PRINT_DIRECTIONS_CSS, renderBilingualDirectionsHtml: renderBilingualDirectionsHtml, buildBundleReadme: buildBundleReadme, buildManipulativeDiScriptHtml: buildManipulativeDiScriptHtml, buildQuickNamingMathDiScriptHtml: buildQuickNamingMathDiScriptHtml, buildStemMathDiScriptHtml: buildStemMathDiScriptHtml, buildLifeSkillsMathDiScriptHtml: buildLifeSkillsMathDiScriptHtml, buildAacPartnerScriptHtml: buildAacPartnerScriptHtml, buildSelCoachingScriptHtml: buildSelCoachingScriptHtml, buildCompileDiScriptHtml: buildCompileDiScriptHtml, buildPackDiScriptHtml: buildPackDiScriptHtml, getBilingualFamilyDiCues: getBilingualFamilyDiCues, buildBilingualFamilyDiCueBlock: buildBilingualFamilyDiCueBlock, getDiGuides: getDiGuides, ensurePrintCards: ensurePrintCards, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, mountPipeRowEditor: mountPipeRowEditor, mountGlossaryEditor: mountGlossaryEditor, mountStarterGlossaryButton: mountStarterGlossaryButton, renderPaperGlossaryCard: renderPaperGlossaryCard, renderPaperGlossaryHtml: renderPaperGlossaryHtml, normalizePaperWorkedExamples: normalizePaperWorkedExamples, renderPaperWorkedExamplesCard: renderPaperWorkedExamplesCard, renderPaperWorkedExamplesHtml: renderPaperWorkedExamplesHtml, cleanStudentCodes: cleanStudentCodes, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PLAYLIST_HASH: PLAYLIST_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
     classList: classList, mountClassList: mountClassList, openReturnPractice: openReturnPractice,
-    takeLessonTab: takeLessonTab,
+    takeLessonTab: takeLessonTab, followup: followup,
     showBuildProblem: showBuildProblem, showSizeWarning: showSizeWarning, startDownload: startDownload, QR_SWITCH_LINKS_BOX: true,
+    prefersReducedMotion: prefersReducedMotion, scrollIntoViewRespectingMotion: scrollIntoViewRespectingMotion,
+    isCvdPaletteActive: isCvdPaletteActive, applyCvdPalette: applyCvdPalette,
+    announceHandoff: announceHandoff, wireHandoffEscape: wireHandoffEscape,
     LARGE_FILE_BYTES: LARGE_FILE_BYTES, LARGE_FILE_SAID: LARGE_FILE_SAID, CANNOT_SAVE_SAID: CANNOT_SAVE_SAID, BUILD_FAILED_SAID: BUILD_FAILED_SAID };
   root.AlloPacketHandoff = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

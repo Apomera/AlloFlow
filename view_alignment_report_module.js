@@ -3112,6 +3112,21 @@ function ComprehensiveBlock(p) {
     "aria-labelledby": "audit-findings-heading",
     className: "space-y-4"
   }, /*#__PURE__*/React.createElement("div", {
+    "data-audit-checks-list": "true",
+    onKeyDown: function (event) {
+      if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      var key = event.key;
+      if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'Home' && key !== 'End') return;
+      var summaries = Array.prototype.slice.call(event.currentTarget.querySelectorAll('details.allo-audit-check > summary'));
+      var idx = summaries.indexOf(document.activeElement);
+      if (summaries.length < 2 || idx === -1) return;
+      var nextIdx = key === 'Home' ? 0 : key === 'End' ? summaries.length - 1 : key === 'ArrowDown' ? (idx + 1) % summaries.length : (idx - 1 + summaries.length) % summaries.length;
+      event.preventDefault();
+      event.stopPropagation();
+      try {
+        summaries[nextIdx].focus();
+      } catch (_) {}
+    },
     className: AUDIT_CARD_CLASS
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-between gap-2 mb-2"
@@ -3559,6 +3574,25 @@ function AlignmentReportView(props) {
   // All-chrome empty state: follows the page language when its strings are translated.
   var emptyTranslated = typeof t === 'function' && typeof t('audit_report.unavailable_title') === 'string' && t('audit_report.unavailable_title') !== 'audit_report.unavailable_title';
   var auditResourceKey = String(generatedContent && generatedContent.id || '') + ':' + String(comprehensive && comprehensive.auditMetadata && comprehensive.auditMetadata.generatedAt || generatedContent && generatedContent.timestamp || '');
+  var handleReportKeyDown = function (event) {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    var activeEl = document.activeElement;
+    try {
+      if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return;
+    } catch (_) {}
+    var openDetails = activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]') || event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]');
+    if (openDetails && event.currentTarget.contains(openDetails)) {
+      event.preventDefault();
+      event.stopPropagation();
+      openDetails.open = false;
+      var summary = openDetails.querySelector(':scope > summary');
+      if (summary && typeof summary.focus === 'function') {
+        try {
+          summary.focus();
+        } catch (_) {}
+      }
+    }
+  };
   if (!comprehensive && reports.length > 0) {
     var legacyPass = reports.filter(_arIsStandardAligned).length;
     var legacyRevise = reports.filter(_arIsStandardGap).length;
@@ -3580,6 +3614,7 @@ function AlignmentReportView(props) {
     return /*#__PURE__*/React.createElement("section", {
       "data-help-key": "alignment_report_panel",
       "data-alignment-legacy-reports": "true",
+      onKeyDown: handleReportKeyDown,
       className: "curriculum-audit-report space-y-6 max-w-4xl mx-auto h-full overflow-y-auto p-6",
       role: "region",
       "aria-labelledby": "curriculum-audit-report-heading",
@@ -3618,6 +3653,7 @@ function AlignmentReportView(props) {
   }
   if (!comprehensive) return /*#__PURE__*/React.createElement("section", {
     "data-help-key": "alignment_report_panel",
+    onKeyDown: handleReportKeyDown,
     className: "curriculum-audit-report max-w-4xl mx-auto h-full overflow-y-auto p-6",
     role: "region",
     "aria-labelledby": "curriculum-audit-report-heading",
@@ -3636,6 +3672,7 @@ function AlignmentReportView(props) {
   }, atr('unavailable_body', 'This saved audit has no results in it. Regenerate the lesson audit to get all nine checks.'))));
   return /*#__PURE__*/React.createElement("section", {
     "data-help-key": "alignment_report_panel",
+    onKeyDown: handleReportKeyDown,
     className: "curriculum-audit-report space-y-4 max-w-4xl mx-auto h-full overflow-y-auto pe-2 pb-10 print:h-auto print:overflow-visible print:pr-0",
     role: "region",
     "aria-labelledby": "curriculum-audit-report-heading",

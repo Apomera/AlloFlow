@@ -1515,7 +1515,18 @@ var _lazyIcon = function (name) {
     var shortened = !!(scope && scope.contextTruncated);
     var audio = c.differentiation && c.differentiation.audioCoverage;
     var counted = ALL_DIMENSIONS_FOR_RENDER.filter(function (key) { return key !== 'culturalResponsiveness' && checkHasResults(c, key); });
-    return <section aria-labelledby="audit-findings-heading" className="space-y-4"><div className={AUDIT_CARD_CLASS}><div className="flex flex-wrap items-center justify-between gap-2 mb-2"><h2 id="audit-findings-heading" className="text-lg font-bold text-slate-900 m-0">{atr('findings_heading', 'All 9 checks')}</h2>{hasMixedChecks && <div role="group" data-alignment-filter="true" aria-label={atr('filter_status_aria', 'Filter checks by alignment status')} className="flex flex-wrap items-center gap-1.5 print:hidden">{[
+    return <section aria-labelledby="audit-findings-heading" className="space-y-4"><div data-audit-checks-list="true" onKeyDown={function (event) {
+      if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      var key = event.key;
+      if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'Home' && key !== 'End') return;
+      var summaries = Array.prototype.slice.call(event.currentTarget.querySelectorAll('details.allo-audit-check > summary'));
+      var idx = summaries.indexOf(document.activeElement);
+      if (summaries.length < 2 || idx === -1) return;
+      var nextIdx = key === 'Home' ? 0 : key === 'End' ? summaries.length - 1 : key === 'ArrowDown' ? (idx + 1) % summaries.length : (idx - 1 + summaries.length) % summaries.length;
+      event.preventDefault();
+      event.stopPropagation();
+      try { summaries[nextIdx].focus(); } catch (_) {}
+    }} className={AUDIT_CARD_CLASS}><div className="flex flex-wrap items-center justify-between gap-2 mb-2"><h2 id="audit-findings-heading" className="text-lg font-bold text-slate-900 m-0">{atr('findings_heading', 'All 9 checks')}</h2>{hasMixedChecks && <div role="group" data-alignment-filter="true" aria-label={atr('filter_status_aria', 'Filter checks by alignment status')} className="flex flex-wrap items-center gap-1.5 print:hidden">{[
       ['all', atr('filter_all', 'All'), dims.length],
       ['aligned', atr('filter_aligned', 'Aligned'), alignedCheckCount],
       ['gaps', atr('filter_gaps', 'Gaps'), gapCheckCount]
@@ -1811,6 +1822,20 @@ var _lazyIcon = function (name) {
     // All-chrome empty state: follows the page language when its strings are translated.
     var emptyTranslated = typeof t === 'function' && typeof t('audit_report.unavailable_title') === 'string' && t('audit_report.unavailable_title') !== 'audit_report.unavailable_title';
     var auditResourceKey = String((generatedContent && generatedContent.id) || '') + ':' + String((comprehensive && comprehensive.auditMetadata && comprehensive.auditMetadata.generatedAt) || (generatedContent && generatedContent.timestamp) || '');
+    var handleReportKeyDown = function (event) {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      var activeEl = document.activeElement;
+      try { if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return; } catch (_) {}
+      var openDetails = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]'))
+        || (event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]'));
+      if (openDetails && event.currentTarget.contains(openDetails)) {
+        event.preventDefault();
+        event.stopPropagation();
+        openDetails.open = false;
+        var summary = openDetails.querySelector(':scope > summary');
+        if (summary && typeof summary.focus === 'function') { try { summary.focus(); } catch (_) {} }
+      }
+    };
     if (!comprehensive && reports.length > 0) {
       var legacyPass = reports.filter(_arIsStandardAligned).length;
       var legacyRevise = reports.filter(_arIsStandardGap).length;
@@ -1827,10 +1852,10 @@ var _lazyIcon = function (name) {
         reports: reports,
         standardsReportCount: reports.length,
       });
-      return <section data-help-key="alignment_report_panel" data-alignment-legacy-reports="true" className="curriculum-audit-report space-y-6 max-w-4xl mx-auto h-full overflow-y-auto p-6" role="region" aria-labelledby="curriculum-audit-report-heading" tabIndex={0}><div className="flex flex-wrap items-center justify-between gap-3"><h1 id="curriculum-audit-report-heading" className="text-xl font-black text-slate-800 m-0">{atr('report_title', 'Lesson audit report')}</h1><CopyAlignmentBriefButton briefText={legacyBrief} resourceKey={auditResourceKey} addToast={props.addToast} announceToSR={props.announceToSR} /></div><div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 flex flex-wrap items-center justify-between gap-3"><span>{atr('legacy_notice', 'This audit was saved in an older format, so it only covers standards. Run it again to get all nine checks.')}</span>{typeof props.onRerunAudit === 'function' && <button type="button" onClick={props.onRerunAudit} disabled={!!props.isProcessing} className="min-h-11 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{atr('rerun_audit', 'Run the audit again')}</button>}</div><div className={AUDIT_CARD_CLASS}><h2 id="audit-standards-heading" className="text-lg font-bold text-slate-900 m-0 mb-2">{dimLabel('standards')}</h2><StandardsSection standards={legacyStandards} resourceKey={auditResourceKey} announceToSR={props.announceToSR} /><StandardsSection standards={legacyStandards} part="numbers" /></div></section>;
+      return <section data-help-key="alignment_report_panel" data-alignment-legacy-reports="true" onKeyDown={handleReportKeyDown} className="curriculum-audit-report space-y-6 max-w-4xl mx-auto h-full overflow-y-auto p-6" role="region" aria-labelledby="curriculum-audit-report-heading" tabIndex={0}><div className="flex flex-wrap items-center justify-between gap-3"><h1 id="curriculum-audit-report-heading" className="text-xl font-black text-slate-800 m-0">{atr('report_title', 'Lesson audit report')}</h1><CopyAlignmentBriefButton briefText={legacyBrief} resourceKey={auditResourceKey} addToast={props.addToast} announceToSR={props.announceToSR} /></div><div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 flex flex-wrap items-center justify-between gap-3"><span>{atr('legacy_notice', 'This audit was saved in an older format, so it only covers standards. Run it again to get all nine checks.')}</span>{typeof props.onRerunAudit === 'function' && <button type="button" onClick={props.onRerunAudit} disabled={!!props.isProcessing} className="min-h-11 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50">{atr('rerun_audit', 'Run the audit again')}</button>}</div><div className={AUDIT_CARD_CLASS}><h2 id="audit-standards-heading" className="text-lg font-bold text-slate-900 m-0 mb-2">{dimLabel('standards')}</h2><StandardsSection standards={legacyStandards} resourceKey={auditResourceKey} announceToSR={props.announceToSR} /><StandardsSection standards={legacyStandards} part="numbers" /></div></section>;
     }
-    if (!comprehensive) return <section data-help-key="alignment_report_panel" className="curriculum-audit-report max-w-4xl mx-auto h-full overflow-y-auto p-6" role="region" aria-labelledby="curriculum-audit-report-heading" tabIndex={0} lang={emptyTranslated ? undefined : 'en'}><h1 id="curriculum-audit-report-heading" className="text-xl font-black text-slate-800">{atr('report_title', 'Lesson audit report')}</h1><div role="status" className="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-4"><h2 className="font-bold text-slate-800">{atr('unavailable_title', 'Audit details are unavailable')}</h2><p className="mt-1 text-sm text-slate-700">{atr('unavailable_body', 'This saved audit has no results in it. Regenerate the lesson audit to get all nine checks.')}</p></div></section>;
-    return <section data-help-key="alignment_report_panel" className="curriculum-audit-report space-y-4 max-w-4xl mx-auto h-full overflow-y-auto pe-2 pb-10 print:h-auto print:overflow-visible print:pr-0" role="region" aria-labelledby="curriculum-audit-report-heading" tabIndex={0} lang={resolveAuditLanguageTag(comprehensive)}><h1 id="curriculum-audit-report-heading" className="sr-only">{atr('report_title', 'Lesson audit report')}</h1>{
+    if (!comprehensive) return <section data-help-key="alignment_report_panel" onKeyDown={handleReportKeyDown} className="curriculum-audit-report max-w-4xl mx-auto h-full overflow-y-auto p-6" role="region" aria-labelledby="curriculum-audit-report-heading" tabIndex={0} lang={emptyTranslated ? undefined : 'en'}><h1 id="curriculum-audit-report-heading" className="text-xl font-black text-slate-800">{atr('report_title', 'Lesson audit report')}</h1><div role="status" className="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-4"><h2 className="font-bold text-slate-800">{atr('unavailable_title', 'Audit details are unavailable')}</h2><p className="mt-1 text-sm text-slate-700">{atr('unavailable_body', 'This saved audit has no results in it. Regenerate the lesson audit to get all nine checks.')}</p></div></section>;
+    return <section data-help-key="alignment_report_panel" onKeyDown={handleReportKeyDown} className="curriculum-audit-report space-y-4 max-w-4xl mx-auto h-full overflow-y-auto pe-2 pb-10 print:h-auto print:overflow-visible print:pr-0" role="region" aria-labelledby="curriculum-audit-report-heading" tabIndex={0} lang={resolveAuditLanguageTag(comprehensive)}><h1 id="curriculum-audit-report-heading" className="sr-only">{atr('report_title', 'Lesson audit report')}</h1>{
       showAiNotice ? React.createElement(window.AlloAiSetupNotice, { t: t, kind: 'text' }) : null}{
       <AuditFreshnessNotice freshness={freshness} onRerunAudit={props.onRerunAudit} isProcessing={props.isProcessing} rerunScope={auditRerunScope(generatedContent, props.history)} />}{
       <FailedReviewsNotice comp={comprehensive} />}{

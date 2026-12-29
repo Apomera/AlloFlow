@@ -81,10 +81,10 @@ describe('Migration matched comparison viewing activity', () => {
       expect(action.hasAttribute('tabindex')).toBe(false); expect(action.hasAttribute('role')).toBe(false);
       expect(ui.node(node => node.props?.['data-study-matched'] === which).props.onKeyDown).toBeUndefined();
     }
-    expect(section.textContent).toContain('does not compare physical size');
-    expect(section.textContent).toContain('still pose is illustrative');
-    expect(section.textContent).toContain('does not establish a biological cause');
-    expect(section.textContent).toContain('revise My observation comparison');
+    expect(section.textContent).toContain('you cannot compare their real size');
+    expect(section.textContent).toContain('the same still wing pose');
+    expect(section.textContent).toContain('does not tell you the reason');
+    expect(section.textContent).toContain('change My observation comparison');
     expect(section.querySelectorAll('textarea,input')).toHaveLength(0);
     expect(ui.host.querySelectorAll('[aria-label="My observation comparison"]')).toHaveLength(1);
   });

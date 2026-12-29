@@ -108,6 +108,44 @@
             "label": "I explained how two systems work together in an imagined activity or lesson example",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "bs-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "bs-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "bs-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "bs-sort",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "bs-outline",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "bs-notes",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "bs-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "bs-memory",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "bs-challenge",
+            "instruction": 7
+          }
         ]
       },
       "meta": "6th Grade • 4 goals • systems interaction"
@@ -155,7 +193,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: An air-sac oval lies above a blood-vessel band; paired red spheres point down to blood and a three-sphere group points up toward air.",
               "caption": "An alveolus is above a capillary here. Oxygen (two red spheres) diffuses from air to blood; carbon dioxide (red-dark-red) moves from blood to air. Thin walls and molecules are enlarged. Air does not flow as bubbles through blood.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-8hb-4f772323",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "oxygen-crosses",
+                  "label": "Oxygen crosses",
+                  "description": "Find the paired spheres at the air sac. Oxygen can cross the thin wall and enter the blood below.",
+                  "x": 39,
+                  "y": 30,
+                  "check": {
+                    "resourceRef": "bs-quiz",
+                    "itemKey": "question-7943f784c6"
+                  },
+                  "reading": {
+                    "resourceRef": "bs-reading",
+                    "cue": "Oxygen passes through these walls",
+                    "glossaryRef": "bs-glossary",
+                    "term": "Oxygen"
+                  },
+                  "practice": {
+                    "question": "Which part of this journey takes oxygen from air into blood?",
+                    "first": "Crossing the air-sac wall",
+                    "second": "Traveling down the windpipe",
+                    "correctIndex": 0,
+                    "hint": "Follow the oxygen symbol until it changes from being in the air space to being inside a vessel."
+                  }
+                },
+                {
+                  "id": "a-return-trip",
+                  "label": "A return trip",
+                  "description": "The other arrow points toward the air space. Carbon dioxide leaves the blood here and can be breathed out.",
+                  "x": 65,
+                  "y": 63,
+                  "check": {
+                    "resourceRef": "bs-quiz",
+                    "itemKey": "question-7943f784c6"
+                  },
+                  "reading": {
+                    "resourceRef": "bs-reading",
+                    "cue": "Carbon dioxide moves the other way",
+                    "glossaryRef": "bs-glossary",
+                    "term": "Respiratory"
+                  },
+                  "practice": {
+                    "question": "Which direction would a carbon dioxide symbol travel at this wall?",
+                    "first": "From the air sac into blood",
+                    "second": "From blood into the air sac",
+                    "correctIndex": 1,
+                    "hint": "Trace the route a waste gas would need to take to leave in an exhaled breath."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -324,7 +416,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Small gold dots move from a tan gut space through a folded boundary toward a pink blood vessel.",
               "caption": "Digested nutrients such as glucose cross the small-intestine lining into blood. Folds increase absorbing area. Many dietary fats travel first through lymph before reaching blood; that route is omitted here.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-c8f-f0353169",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "food-to-fuel",
+                  "label": "Food to fuel",
+                  "description": "The dots show small nutrient particles passing through the folded wall of the small intestine. Imagine following a particle of glucose.",
+                  "x": 47,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "bs-quiz",
+                    "itemKey": "question-292daa08de"
+                  },
+                  "reading": {
+                    "resourceRef": "bs-reading",
+                    "cue": "Most nutrients enter the body",
+                    "glossaryRef": "bs-glossary",
+                    "term": "Digestive"
+                  },
+                  "practice": {
+                    "question": "Where did the glucose come from before reaching the wall?",
+                    "first": "Digested food",
+                    "second": "The air in a lung",
+                    "correctIndex": 0,
+                    "hint": "Use the shape of the folded intestine to help tell the two entry routes apart."
+                  }
+                },
+                {
+                  "id": "a-ride-in-the-blood",
+                  "label": "A ride in the blood",
+                  "description": "Glucose can travel in the blood to cells. Oxygen also travels in blood, but enters it at a different organ.",
+                  "x": 73,
+                  "y": 54,
+                  "check": {
+                    "resourceRef": "bs-quiz",
+                    "itemKey": "question-292daa08de"
+                  },
+                  "reading": {
+                    "resourceRef": "bs-reading",
+                    "cue": "Glucose enters blood",
+                    "glossaryRef": "bs-glossary",
+                    "term": "Nutrient"
+                  },
+                  "practice": {
+                    "question": "Which two places supply glucose and oxygen to the blood in this model?",
+                    "first": "Small intestine and lungs",
+                    "second": "Heart and blood vessels",
+                    "correctIndex": 0,
+                    "hint": "The pump and tubes move materials around. Trace each material back to where it entered the blood."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -850,7 +996,8 @@
               "The muscular system"
             ],
             "correctAnswer": "The respiratory system",
-            "conceptLabel": "respiratory function"
+            "conceptLabel": "respiratory function",
+            "studyKey": "question-7943f784c6"
           },
           {
             "type": "mcq",
@@ -862,7 +1009,8 @@
               "Oxygen crosses from lung air sacs into blood; glucose is absorbed from the small intestine into blood"
             ],
             "correctAnswer": "Oxygen crosses from lung air sacs into blood; glucose is absorbed from the small intestine into blood",
-            "conceptLabel": "circulatory teamwork"
+            "conceptLabel": "circulatory teamwork",
+            "studyKey": "question-292daa08de"
           },
           {
             "type": "mcq",
@@ -874,7 +1022,8 @@
               "The skeletal system"
             ],
             "correctAnswer": "The nervous system",
-            "conceptLabel": "nervous coordination"
+            "conceptLabel": "nervous coordination",
+            "studyKey": "question-904ce1b8c3"
           },
           {
             "type": "mcq",
@@ -886,7 +1035,8 @@
               "Because the systems compete with each other for the body's limited energy"
             ],
             "correctAnswer": "Because the systems constantly work together and hand materials to each other",
-            "conceptLabel": "systems interaction"
+            "conceptLabel": "systems interaction",
+            "studyKey": "question-fa8ff413a0"
           },
           {
             "type": "mcq",
@@ -898,7 +1048,8 @@
               "Your muscles need more oxygen, so respiratory and circulatory systems ramp up together"
             ],
             "correctAnswer": "Your muscles need more oxygen, so respiratory and circulatory systems ramp up together",
-            "conceptLabel": "systems interaction"
+            "conceptLabel": "systems interaction",
+            "studyKey": "question-067dfae9b6"
           },
           {
             "type": "shortAnswer",
@@ -1065,7 +1216,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Oxygen pairs and a sugar symbol move down from a blood vessel toward a cell; a carbon-dioxide symbol moves back upward.",
               "caption": "Blood delivers oxygen and nutrients to tissues; materials diffuse between capillaries and cells. Cells use glucose in cellular respiration and release carbon dioxide. Gold hexagon means sugar, not a molecular structure. Not every nutrient supplies energy.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-bmv-14881b5a",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "meeting-at-a-cell",
+                  "label": "Meeting at a cell",
+                  "description": "Follow the oxygen and sugar symbols into the cell. Both are used in aerobic cellular respiration to make ATP.",
+                  "x": 50,
+                  "y": 26,
+                  "check": {
+                    "resourceRef": "bs-quiz",
+                    "itemKey": "question-fa8ff413a0"
+                  },
+                  "reading": {
+                    "resourceRef": "bs-reading",
+                    "cue": "one process uses oxygen and glucose",
+                    "glossaryRef": "bs-glossary",
+                    "term": "System"
+                  },
+                  "practice": {
+                    "question": "Which pair is arriving for this process?",
+                    "first": "Oxygen and glucose",
+                    "second": "Oxygen and carbon dioxide",
+                    "correctIndex": 0,
+                    "hint": "Trace both arrows pointing into the cell. One carries a nutrient that came from food."
+                  }
+                },
+                {
+                  "id": "waste-leaves",
+                  "label": "Waste leaves",
+                  "description": "The arrow out of the cell shows carbon dioxide entering the bloodstream. The blood carries it toward the lungs.",
+                  "x": 73,
+                  "y": 46,
+                  "check": {
+                    "resourceRef": "bs-quiz",
+                    "itemKey": "question-fa8ff413a0"
+                  },
+                  "reading": {
+                    "resourceRef": "bs-reading",
+                    "cue": "It also makes carbon dioxide and water",
+                    "glossaryRef": "bs-glossary",
+                    "term": "Circulatory"
+                  },
+                  "practice": {
+                    "question": "Why is the carbon dioxide arrow reversed compared with the oxygen arrow?",
+                    "first": "The cell uses this gas instead of glucose.",
+                    "second": "The cell releases this gas during respiration.",
+                    "correctIndex": 1,
+                    "hint": "Identify a product of the process, then trace it from the cell into a vessel."
+                  }
+                }
+              ]
             },
             {
               "id": "bix-lesson-8",
@@ -1078,7 +1283,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Lung, heart, brain and muscle symbols connect through transport and regulation arrows.",
               "caption": "Systems interact continuously: lungs exchange gases, circulation transports materials, nervous pathways help regulate responses, and muscles use energy. Heart pacemaker cells initiate beats; nerves and hormones adjust the rate. Arrows show selected connections, not the entire body.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-edf-9b1d5359",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "pump-and-supply",
+                  "label": "Pump and supply",
+                  "description": "Breathing brings in air. A faster heartbeat can move more blood toward active muscles.",
+                  "x": 72,
+                  "y": 26,
+                  "check": {
+                    "resourceRef": "bs-quiz",
+                    "itemKey": "question-067dfae9b6"
+                  },
+                  "reading": {
+                    "resourceRef": "bs-reading",
+                    "cue": "breathing and heart rate often rise",
+                    "glossaryRef": "bs-glossary",
+                    "term": "Organ"
+                  },
+                  "practice": {
+                    "question": "Why can't a quicker heartbeat do the whole job of the lungs?",
+                    "first": "The heart uses up all the oxygen itself.",
+                    "second": "Pumping blood cannot take in fresh oxygen.",
+                    "correctIndex": 1,
+                    "hint": "Look at the two organs on the route. Which one has air sacs that bring oxygen into blood?"
+                  }
+                },
+                {
+                  "id": "signals-for-movement",
+                  "label": "Signals for movement",
+                  "description": "Nerve signals help coordinate muscle activity. Some quick responses can begin in spinal cord circuits.",
+                  "x": 44,
+                  "y": 68,
+                  "check": {
+                    "resourceRef": "bs-quiz",
+                    "itemKey": "question-904ce1b8c3"
+                  },
+                  "reading": {
+                    "resourceRef": "bs-reading",
+                    "cue": "Nerves send signals for movement",
+                    "glossaryRef": "bs-glossary",
+                    "term": "Nervous"
+                  },
+                  "practice": {
+                    "question": "What does the path from nerves to a muscle carry?",
+                    "first": "A load of glucose for the muscle",
+                    "second": "A signal for the muscle to respond",
+                    "correctIndex": 1,
+                    "hint": "Separate instructions for movement from materials delivered by blood."
+                  }
+                }
+              ]
             }
           ]
         }

@@ -8493,7 +8493,56 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                       React.createElement("button", { type: "button", className: "phys-preset-chip", disabled: presetLocked, onClick: function() { applyPhysPreset({ angle: 70, velocity: 28, launchHeight: 0, airResist: false, gravity: 9.8 }); } }, "🏹 " + __alloT('stem.physics.preset_high_arc', '70° High Arc')),
                       React.createElement("button", { type: "button", className: "phys-preset-chip", disabled: presetLocked, onClick: function() { applyPhysPreset({ angle: 0, velocity: 20, launchHeight: 15, airResist: false, gravity: 9.8 }); } }, "⛰️ " + __alloT('stem.physics.preset_cliff', 'Cliff Drop')),
                       React.createElement("button", { type: "button", className: "phys-preset-chip", disabled: presetLocked, onClick: function() { applyPhysPreset({ angle: 45, velocity: 18, launchHeight: 0, airResist: false, gravity: 1.62 }); } }, "🌙 " + __alloT('stem.physics.preset_moon', 'Moon g'))
-                    )
+                    ),
+                    React.createElement("button", {
+                      type: "button",
+                      "data-physics-export": "sheet",
+                      "aria-label": __alloT('stem.physics.export_sheet_aria', 'Export Physics Projectile Lab Sheet as printable HTML'),
+                      className: "phys-preset-chip",
+                      onClick: function() {
+                        var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+                        var angVal = (typeof d.angle === 'number' && isFinite(d.angle)) ? d.angle : 45;
+                        var velVal = (typeof d.velocity === 'number' && isFinite(d.velocity)) ? d.velocity : 25;
+                        var gVal = Number(d.gravity || 9.8);
+                        var h0Val = Number(d.launchHeight || 0);
+                        var rows = [
+                          ['Launch Angle (\u03B8)', angVal + '\u00B0'],
+                          ['Initial Speed (v\u2080)', velVal + ' m/s'],
+                          ['Gravity (g)', gVal.toFixed(2) + ' m/s\u00B2'],
+                          ['Launch Height (h\u2080)', h0Val.toFixed(1) + ' m'],
+                          ['Air Resistance', d.airResist ? 'Enabled (drag model)' : 'Vacuum (no drag)'],
+                          ['Completed Launches', String(d.launchCount || 0)]
+                        ].map(function(r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+                        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                          '<meta name="referrer" content="no-referrer"><title>Physics Projectile Lab Sheet</title>' +
+                          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0f766e;margin:0 0 6px;}h2{color:#115e59;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0fdfa;width:36%;}.box{border:1.5px solid #0d9488;border-radius:8px;padding:12px;background:#f0fdfa;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+                          '<h1>AlloFlow Physics Projectile Lab Sheet</h1><p>Zero-PII printable offline kinematics investigation sheet.</p>' +
+                          '<table><tbody>' + rows + '</tbody></table>' +
+                          '<h2>Trial Recording Table</h2><table><thead><tr><th>Trial</th><th>Angle (\u00B0)</th><th>Speed (m/s)</th><th>Max Height (m)</th><th>Range (m)</th></tr></thead><tbody>' +
+                          '<tr><td>1</td><td>' + esc(angVal) + '</td><td>' + esc(velVal) + '</td><td>________</td><td>________</td></tr>' +
+                          '<tr><td>2</td><td>________</td><td>________</td><td>________</td><td>________</td></tr>' +
+                          '<tr><td>3</td><td>________</td><td>________</td><td>________</td><td>________</td></tr>' +
+                          '</tbody></table>' +
+                          '<div class="box"><strong>Student Evidence Reflection</strong><p>1. Why does changing only one variable (angle, speed, gravity, or drag) produce stronger evidence than changing two at once?<br>________________________________________________________________________</p>' +
+                          '<p>2. How does air resistance alter horizontal velocity and apex symmetry compared with vacuum motion?<br>________________________________________________________________________</p></div></body></html>';
+                        try {
+                          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                            var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                            var u = URL.createObjectURL(blob);
+                            var a = document.createElement('a');
+                            a.href = u;
+                            a.download = 'physics-projectile-lab-sheet.html';
+                            document.body.appendChild(a);
+                            a.click();
+                            document.body.removeChild(a);
+                            setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                            if (typeof announceToSR === 'function') announceToSR(__alloT('stem.physics.sheet_exported_sr', 'Downloaded printable Physics Projectile Lab Sheet (.html).'));
+                            if (typeof addToast === 'function') addToast(__alloT('stem.physics.sheet_exported_toast', 'Physics Lab Sheet (.html) downloaded'), 'success');
+                          }
+                        } catch (_) {}
+                      }
+                    }, '\u2B07 ' + __alloT('stem.physics.export_sheet_btn', 'Export Lab Sheet (.html)'))
                   );
                 })(),
                 React.createElement("div", { className: "phys-launch-coach" },

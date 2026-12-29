@@ -218,8 +218,14 @@ describe('posttest, evidence, and privacy helpers', () => {
 
   it('marks complete sessions as sufficient and identifies missing phases', () => {
     const results = ['pretest', 'mediation', 'posttest'].flatMap((phase) =>
-      ['a', 'b', 'c'].map((itemId) => ({ phase, itemId }))
+      ['a', 'b', 'c'].map((itemId) => ({ phase, itemId, finalCorrect: true }))
     );
+    const missingScore = results.map(({ phase, itemId }) => ({ phase, itemId }));
+    expect(M.evidenceStatus({
+      sessionItemIds: ['a', 'b', 'c'],
+      posttestForm: 'matched-parallel',
+      itemResults: missingScore
+    })).toMatchObject({ complete: true, sufficient: false, unscoredItemCount: 9 });
     expect(M.evidenceStatus({
       sessionItemIds: ['a', 'b', 'c'],
       posttestForm: 'matched-parallel',

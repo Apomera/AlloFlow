@@ -5,7 +5,8 @@ import { loadTool, makeCtx, newStore, resetStemLab } from './helpers/stem_widget
 
 const THREE = createRequire(import.meta.url)('../vendor/three-r128/three.min.js');
 const flatten = node => !node || typeof node !== 'object' ? [] : (Array.isArray(node) ? node.flatMap(flatten) : [node, ...flatten(node.props?.children)]);
-const directions = { L: [-1, 0, 0], R: [1, 0, 0], A: [0, 0, 1], P: [0, 0, -1], S: [0, 1, 0], I: [0, -1, 0] };
+// Front is +Z and up is +Y, so the anatomical left side is +X.
+const directions = { L: [1, 0, 0], R: [-1, 0, 0], A: [0, 0, 1], P: [0, 0, -1], S: [0, 1, 0], I: [0, -1, 0] };
 let frames, nextFrame, activeState;
 
 beforeEach(() => {
@@ -31,11 +32,14 @@ function drawRequestedFrame() {
   pending.forEach(callback => callback(0));
 }
 
-async function mountScene({ deferred = false, compass = true } = {}) {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
-  mesh.name = 'Allen_precentral_gyrus_L';
+async function mountScene({ deferred = false, compass = true, meshes = [['Allen_precentral_gyrus_L', 0]] } = {}) {
   const root = new THREE.Group();
-  root.add(mesh);
+  for (const [name, x] of meshes) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    mesh.name = name;
+    mesh.position.x = x;
+    root.add(mesh);
+  }
   let load, fail;
   class Renderer {
     setClearColor() {}
@@ -120,11 +124,12 @@ describe('Brain Atlas orientation compass', () => {
   });
 
   it.each([
-    ['lateral', 'A', 'P', 'S', 'I', 'R', 'L'],
-    ['medial', 'P', 'A', 'S', 'I', 'L', 'R'],
-    ['front', 'L', 'R', 'S', 'I', 'A', 'P'],
-    ['top', 'L', 'R', 'P', 'A', 'S', 'I'],
-    ['bottom', 'L', 'R', 'A', 'P', 'I', 'S']
+    ['lateral', 'A', 'P', 'S', 'I', 'L', 'R'],
+    ['medial', 'P', 'A', 'S', 'I', 'R', 'L'],
+    ['front', 'R', 'L', 'S', 'I', 'A', 'P'],
+    ['back', 'L', 'R', 'S', 'I', 'P', 'A'],
+    ['top', 'R', 'L', 'P', 'A', 'S', 'I'],
+    ['bottom', 'R', 'L', 'A', 'P', 'I', 'S']
   ])('shows anatomical directions correctly in the %s preset', async (preset, left, right, top, bottom, near, far) => {
     const { state, stage } = await mountScene();
     state.setPreset(preset, false);
@@ -141,8 +146,8 @@ describe('Brain Atlas orientation compass', () => {
   });
 
   it.each([
-    ['diagonal', [1, 1, .05], ['L', 'I'], ['S', 'R']],
-    ['oblique', [2.8, 1.8, 3.1], ['L', 'P'], ['A', 'R']]
+    ['diagonal', [1, 1, .05], ['R', 'I'], ['S', 'L']],
+    ['oblique', [2.8, 1.8, 3.1], ['R', 'P'], ['A', 'L']]
   ])('keeps nearer labels readable at the %s collision found in browser QA', async (name, position, hidden, shown) => {
     const { state, stage } = await mountScene();
     state.camera.up.set(0, 1, 0);
@@ -250,6 +255,23 @@ describe('Brain Atlas orientation compass', () => {
     expect(frames.size).toBe(0);
   });
 
+  it('corrects the sides and the eight swapped names of the bundled file, and leaves other files alone', async () => {
+    const swapped = ['posteroventral_putamen', 'atrium_of_lateral_ventricle', 'paracingulate_gyrus', 'rostral_gyrus', 'frontomarginal_gyrus', 'perirhinal_gyrus_rostral_part_of_FuGt', 'frontal_pole', 'optic_radiation'];
+    // The file puts _L on the anatomical right (-X).
+    const meshes = [...swapped, 'putamen'].flatMap((name, i) => [[`Allen_${name}_L`, -2 - i], [`Allen_${name}_R`, 2 + i]]);
+    const { state } = await mountScene({ meshes });
+    const sideAndKey = original => { const mesh = state.meshes.find(item => item.name === original); return [mesh.userData.brainAtlas3D.structureKey, mesh.userData.brainAtlas3D.hemisphere]; };
+    expect(sideAndKey('Allen_putamen_L')).toEqual(['Allen_putamen_R', 'right']);
+    expect(sideAndKey('Allen_putamen_R')).toEqual(['Allen_putamen_L', 'left']);
+    expect(sideAndKey('Allen_frontal_pole_R')).toEqual(['Allen_optic_radiation_L', 'left']);
+    expect(sideAndKey('Allen_rostral_gyrus_L')).toEqual(['Allen_frontal_pole_R', 'right']);
+    for (const mesh of state.meshes) expect(mesh.userData.brainAtlas3D.hemisphere).toBe(mesh.position.x > 0 ? 'left' : 'right');
+    expect(new Set(state.meshes.map(mesh => mesh.userData.brainAtlas3D.structureKey)).size).toBe(18);
+    state.cleanup();
+    const other = await mountScene({ meshes: [['Allen_putamen_L', -2], ['Allen_putamen_R', 2]] });
+    expect(other.state.meshes.map(mesh => mesh.userData.brainAtlas3D.structureKey)).toEqual(['Allen_putamen_L', 'Allen_putamen_R']);
+  });
+
   it('still renders when a host has no compass markup', async () => {
     const { state } = await mountScene({ compass: false });
     expect(() => drawRequestedFrame()).not.toThrow();
@@ -258,7 +280,7 @@ describe('Brain Atlas orientation compass', () => {
   });
 
   it.each([
-    ['sagittal', 'x', 'L', 'R'],
+    ['sagittal', 'x', 'R', 'L'],
     ['coronal', 'z', 'P', 'A'],
     ['axial', 'y', 'I', 'S']
   ])('matches %s cutaway endpoint labels to the actual numeric clipping coordinates', async (axis, coordinate, start, end) => {

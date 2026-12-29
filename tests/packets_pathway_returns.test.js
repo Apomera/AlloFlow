@@ -39,12 +39,48 @@ async function page(file, hash, configure, scripts) {
   };
   w.URL.revokeObjectURL = () => {};
   w.HTMLAnchorElement.prototype.click = function () { files.push({ name: this.download, blob: blobs.get(this.href) }); };
+  const OPTIONAL_PATHWAY_SCRIPTS = new Set([
+    'word_sounds_take_home_loader.js',
+    'packets_results_reader.js',
+    'word_sounds_wordlist_en.js',
+    'packets_grammar_bank.js',
+    'packets_comp_passages.js',
+  ]);
+  const origHeadAppend = d.head.appendChild.bind(d.head);
+  d.head.appendChild = node => {
+    const out = origHeadAppend(node);
+    const src = node && node.tagName === 'SCRIPT' ? String(node.getAttribute('src') || '').split('?')[0] : '';
+    if (OPTIONAL_PATHWAY_SCRIPTS.has(src)) {
+      Promise.resolve().then(() => {
+        try { w.eval(read(src)); } catch (err) { if (typeof node.onerror === 'function') node.onerror(err); return; }
+        if (typeof node.onload === 'function') node.onload();
+      });
+    }
+    return out;
+  };
   if (configure) configure(w);
   for (const script of scripts || Array.from(d.querySelectorAll('script[src]'), s => s.getAttribute('src').split('?')[0])) {
     w.eval(read(script));
   }
   await tick();
   return { w, d, files, id: name => d.getElementById(name) };
+}
+
+// These tests isolate selection, cancellation and privacy. Clip quality and
+// coverage are exercised against the shipped banks in the recording tests.
+function lessonClips(w, steps) {
+  const { narration, buildPayload } = w.AlloPacketPathwayBuilder;
+  const bank = w.AlloPathwayPracticeAudio = {};
+  w.AlloPathwayRecordings = steps.map(s => w.AlloPacketPathwayBuilder.stepMedia(s).practiceFile);
+  for (const step of steps) {
+    const data = buildPayload({ currentStep: step, radius: 0 });
+    const clips = bank['lesson_' + String(step).padStart(2, '0')] = {};
+    for (const it of [...data.items, ...data.warmUpCards[step]]) {
+      if (it.pictureChoices) continue;
+      for (const part of narration.clips(it, true)) clips[narration.id(part)] = 'data:audio/mpeg;base64,AQE=';
+    }
+    clips['lines:Unrelated'] = 'data:audio/mpeg;base64,AwM=';
+  }
 }
 
 // The first Step 3 items are an authored short-vowel question and 14 + 18 on the number line.
@@ -152,7 +188,7 @@ for (const math of [false, true]) {
       select.selectedIndex = 1;
       select.dispatchEvent(new w.Event('change'));
       expect(heard.at(-1).voice.name).toBe('Other local');
-      expect(heard.at(-1).rate).toBe(0.85);
+      expect(heard.at(-1).rate).toBe(math ? 0.8 : 0.85);
       const count = heard.length;
       id(prefix + 'toggle-natural-voice').click();
       id(prefix + 'toggle-autoread').click();
@@ -188,7 +224,7 @@ for (const math of [false, true]) {
 
     it('never sends a prompt to the browser default when only remote or unidentified voices are offered', async () => {
       const speak = vi.fn();
-      const { id } = await page(file, '#step=3', win => {
+      const { id, d } = await page(file, '#step=3', win => {
         win.SpeechSynthesisUtterance = class {};
         win.speechSynthesis = { getVoices: () => [
           { name: 'Online', default: true, lang: 'en-US', localService: false },
@@ -196,7 +232,16 @@ for (const math of [false, true]) {
         ], cancel() {}, speak };
       });
       id(prefix + 'toggle-autoread').click();
-      expect(id(prefix + 'speech-status').textContent).toContain('Speech is unavailable');
+      if (!math) {
+        // Simulate the local archive being unavailable in this test document.
+        const primary = d.querySelector('script[src$="/lesson_03.js"]');
+        expect(primary).toBeTruthy();
+        primary.onerror();
+        await tick();
+        const extra = d.querySelector('script[src*="/support_"]');
+        if (extra) extra.onerror();
+      }
+      await until(() => expect(id(prefix + 'speech-status').textContent).toContain('Speech is unavailable'));
       expect(speak).not.toHaveBeenCalled();
     });
 
@@ -222,6 +267,7 @@ for (const math of [false, true]) {
       const sessions = [];
       for (const ext of ['json', 'csv']) {
         d.querySelector('[data-kiosk-export-all="' + ext + '"]').click();
+        await tick();
         const saved = files.at(-1);
         expect(saved.name.endsWith(ext)).toBe(true);
         const parsed = await reader.read(await saved.blob.text(), { name: saved.name });
@@ -524,10 +570,13 @@ describe('Reading supports with the full student page', () => {
     await until(() => expect(host.querySelector('.pw-stimulus')?.textContent).toBe('_oon'));
     expect(host.textContent).not.toMatch(/moon|\/m\//i);
     expect(host.querySelector('[data-pw-listen="letter"]')).toBeNull();
-    host.querySelector('[data-pw-listen="prompt"]').click();
+    expect(host.querySelector('[data-pw-listen="prompt"]').textContent).toContain('Listen to question');
+    host.querySelector('[data-pw-listen="word"]').click();
     await until(() => expect(played.at(-1)?.src).toBe('data:audio/mpeg;base64,AA=='));
     const miss = () => [...host.querySelectorAll('[data-pw-choice]')].find(b => b.textContent !== 'm').click();
     miss();
+    expect(host.querySelector('.pw-letter-model svg')).toBeTruthy();
+    expect(host.querySelector('.pw-letter-model').textContent).toContain('moon');
     expect(host.querySelector('[data-pw-listen="letter"]')).toBeTruthy();
     miss();
     expect(host.querySelector('.pw-stimulus').textContent).toContain('_at');
@@ -545,15 +594,34 @@ describe('Reading supports with the full student page', () => {
     const picture = word => host.querySelector('[data-picture-word="' + word + '"]');
     const bank = p.w.AlloPathwayPictureAudio;
     p.id('pw-remember-device').click();
-    if (p.id('pw-welcome-start')) p.id('pw-welcome-start').click();
     host.querySelector('[data-replay-picture="cat"]').click();
     await until(() => expect(played.at(-1)?.src === bank.words.cat).toBe(true));
     expect(picture('sun')).toBeTruthy();
     expect(host.querySelector('[data-branch-phase="guided"]')).toBeNull();
     const miss = () => host.querySelector('[data-picture-word]:not([data-picture-word="sun"])').click();
+    expect(host.textContent).not.toMatch(/\/[a-z]+\//i);
+    const firstWord = host.querySelector('[data-picture-word]:not([data-picture-word="sun"])').dataset.pictureWord;
+    const prior = played.at(-1);
     miss();
     expect(host.querySelector('[data-branch-phase="guided"]')).toBeTruthy();
+    expect(prior.paused).toBe(true);
+    expect([...host.querySelectorAll('[data-model-word]')].map(b => b.dataset.modelWord)).toEqual([firstWord, 'soap']);
+    await until(() => expect(played.at(-1)?.src === bank.lines['Listen to the first sound.']).toBe(true));
+    for (const uri of [bank.words[firstWord], bank.sounds[firstWord === 'cat' ? 'k' : firstWord[0]],
+      bank.lines['Now listen for this sound.'], bank.words.soap, bank.sounds.s]) {
+      played.at(-1).onended();
+      await until(() => expect(played.at(-1)?.src === uri).toBe(true));
+    }
+    const beforeTransfer = played.at(-1);
+    const keep = () => [...host.querySelectorAll('[data-picture-word]')].map(el => el.dataset.pictureWord);
+    const order = keep();
+    p.id('pw-toggle-audiofirst').click();
+    expect(beforeTransfer.paused).toBe(true);
+    p.id('pw-toggle-audiofirst').click();
+    expect(keep()).toEqual(order);
+    expect(host.querySelector('[data-branch-phase="guided"]')).not.toBeNull();
     miss();
+    expect(host.querySelector('[data-model-word="sand"]')).not.toBeNull();
     expect(host.querySelector('.pw-lesson-box').textContent).toContain('sand');
     expect(picture('sun')).toBeNull();
     expect(picture('sock')).toBeTruthy();
@@ -562,7 +630,7 @@ describe('Reading supports with the full student page', () => {
     expect(reported(p).responses.at(-1)).toBe('sock');
   });
 
-  it('resumes a Story Check from the student tools and reports listening only on the question played', async () => {
+  it('remembers listening on the exact question and keeps a narrated story separate from independent reading', async () => {
     const played = [];
     const p = await page('packets-pathway.html', '#step=14&zen=1', w => {
       audio(w, played);
@@ -595,17 +663,22 @@ describe('Reading supports with the full student page', () => {
     control('stop').click();
     expect(host.querySelector('.is-speaking')).toBeNull();
     choice(cap.questions[0].answer).click();
-    expect(reported(p)).toMatchObject({ firstTry: true, supports: { listen_requested: 1 } });
+    expect(reported(p)).toMatchObject({ firstTry: false, scored: false, supports: { listen_requested: 1, passage_audio: 1 } });
     expect(p.d.activeElement.textContent).toBe(cap.questions[1].prompt);
     host.querySelector('[data-story-back]').click();
     p.id('pw-open-capstone').click();
     expect(host.querySelector('.pw-story-question').textContent).toBe(cap.questions[1].prompt);
     choice(cap.questions[1].evidenceIndex).click();
-    expect(reported(p).firstTry).toBe(true);
+    expect(reported(p)).toMatchObject({ firstTry: false, scored: false, supports: { passage_audio: 1 } });
     expect(reported(p).supports.listen_requested).toBeUndefined();
     expect(host.querySelector('.pw-story-panel')).toBeNull();
     p.id('pw-zen-story').click();
     expect(host.querySelector('[data-capstone-step]').dataset.storyForm).toBe('B');
+    const second = p.w.AlloReadingPathwayGenerators.getCapstonesForStep(14)[1];
+    control('question').click();
+    choice(second.questions[0].answer).click();
+    expect(reported(p)).toMatchObject({ firstTry: true, scored: true, supports: { listen_requested: 1 } });
+    expect(reported(p).supports.passage_audio).toBeUndefined();
   });
 
   it('exports just the requested three steps and refuses incomplete or stale audio', async () => {
@@ -613,6 +686,7 @@ describe('Reading supports with the full student page', () => {
       for (let s = 12; s <= 15; ++s) w.eval(read('packets_pathway_book_audio/checks_' + s + '.js'));
       w.eval(read('packets_pathway_book_audio/steps_13_16.js'));
     });
+    lessonClips(p.w, [13, 14, 15]);
     const clips = p.w.AlloPathwayCheckAudio;
     const builder = p.w.AlloPacketPathwayBuilder;
     const opts = { checkAudio: clips, currentStep: 14, requireCheckAudio: true };
@@ -633,6 +707,8 @@ describe('Reading supports with the full student page', () => {
     expect(Object.keys(data.checkAudio)).toEqual(['13', '14', '15']);
     expect(data.checkAudio[14][line][0] === original[0]).toBe(true);
     expect(data.checkAudio[14]['Unrelated line']).toBeUndefined();
+    expect(Object.keys(data.practiceAudio).length).toBeGreaterThan(30);
+    expect(data.practiceAudio['lines:Unrelated']).toBeUndefined();
     expect(data.storyForms[14]).toHaveLength(3);
     expect(Object.keys(data.books)).toEqual(['13', '14', '15']);
     expect(data.books[14].pages[0].src === p.w.AlloPathwayBookAudio[13].books[14][0].src).toBe(true);
@@ -648,6 +724,7 @@ describe('Reading supports with the full student page', () => {
     const p = await page('packets-pathway.html', '#step=14', w => {
       for (let n = 13; n <= 15; ++n) w.eval(read('packets_pathway_book_audio/checks_' + n + '.js'));
     });
+    lessonClips(p.w, [13, 14, 15]);
     const field = p.id('pw-learner-code');
     const start = p.id('pw-download-window');
     start.click();
@@ -667,6 +744,7 @@ describe('Reading supports with the full student page', () => {
     const data = JSON.parse(file.match(/<script type="application\/json" id="pw-data">([\s\S]+?)<\/script>/)[1]);
     expect(data.learnerCode).toBe('OtherReader');
     expect(data.bookWords).toEqual({});
+    expect(data.practiceAudio).toEqual({});
     expect(data.checkAudio).toEqual({});
     expect(file).not.toMatch(/data:audio\/mpeg;base64,[A-Za-z0-9+/]{10}/);
   });
@@ -766,7 +844,7 @@ describe('student file imports through the real page scripts', () => {
     card.querySelector('.pw-alert-actions button').click();
     expect(p.d.activeElement.id).toBe('pw-builder-sheet');
     expect(p.id('pw-builder-sheet').textContent).toContain('Seedlings');
-    expect(p.d.querySelector('.pw-check-key').textContent).toContain('5 cm');
+    expect(p.d.querySelector('.pw-check-key.pw-no-print').textContent).toContain('5 cm');
     const record = card.querySelector('.pw-lesson-finish button');
     expect(record.disabled).toBe(true);
     p.id('pw-remember-device').click();
@@ -785,8 +863,12 @@ describe('student file imports through the real page scripts', () => {
     await until(() => expect(p.d.querySelector('[data-follow-up] button')).toBeTruthy());
     p.d.querySelector('[data-follow-up] button').click();
     expect(p.d.activeElement.id).toBe('pw-stage-heading');
-    p.d.querySelector('[data-pw-choice="' + q.answer + '"]').click();
+    const fresh = e.selectNextItem(saved, { reviewKey: check.key });
+    expect(fresh.id).not.toBe(q.id);
+    expect(fresh.skillCode).toBe(q.skillCode);
+    p.d.querySelector('[data-pw-choice="' + fresh.answer + '"]').click();
     expect(p.d.querySelector('[data-follow-up="independent"]').textContent).toContain('Independent on recheck');
+    expect(p.d.querySelector('[data-follow-up="independent"]').textContent).toContain(fresh.stimulus);
   });
 
   it('keeps three placement starts across reports and practice, then returns to the reader’s map', async () => {
@@ -803,19 +885,37 @@ describe('student file imports through the real page scripts', () => {
       sessionId: 'three-part-placement', lessonTitle: lesson.title, items: rows,
       packet: { id: lesson.lessonId, mode: 'check', measure: lesson.measure, version: lesson.revision },
       startedLocal: '2026-12-19T14:03:24', finishedLocal: '2026-12-19T14:04:29' };
+    if (!p.w.AlloWordSoundsTakeHome) p.w.eval(read('word_sounds_take_home_loader.js'));
     const loader = p.w.AlloWordSoundsTakeHome;
     const table = loader.resultsCsv(output);
     const csv = table.text({ method: 'sha256', value: loader.sha256(table.basis).hex });
     const { sessions } = await reader.read(csv, { name: 'check.csv' });
     const teacher = reader.secondaryLiteracyReport(sessions, 'Reader-Q').placement;
-    expect(teacher).toMatchObject({ wsTotal: 8, grTotal: 8, cpTotal: 8, catNudge: true,
-      tracks: { wordStudy: 'bridge', grammar: 'builder', comprehension: 'advanced' } });
+    expect(teacher).toMatchObject({ wsTotal: 8, grTotal: 8, cpTotal: 8, catNudge: false,
+      tracks: { wordStudy: 'check a new example', grammar: 'builder', comprehension: 'advanced' } });
+    const unassisted = sessions.map(s => ({ ...s, items: s.items.map(q => ({ ...q, supports: '' })) }));
+    expect(reader.secondaryLiteracyReport(unassisted, 'Reader-Q').placement).toMatchObject({
+      catNudge: true, tracks: { wordStudy: 'bridge', grammar: 'builder', comprehension: 'advanced' }
+    });
+    expect(require('../packets-my-progress.js').analyzePlacement(sessions).catNudge).toBe(false);
     expect(require('../packets-my-progress.js').analyzePlacement(sessions).strands.word_study)
       .toMatchObject({ correct: 3, total: 8, track: 'bridge', supported: 1 });
     importThroughPicker(p, 'pw', csv);
     await until(() => expect(p.id('pw-practice-round')).toBeTruthy());
     expect(p.id('pw-learner-code').value).toBe('Reader-Q');
-    expect(p.id('pw-step-select').value).toBe('8');
+    expect(p.id('pw-step-select').value).toBe('1');
+    const startCard = p.id('pw-level-word_study').closest('.pw-secondary-start');
+    expect(startCard.textContent).toContain('Choose with a teacher');
+    expect(startCard.textContent).toContain('Support recorded');
+    expect(p.d.querySelector('.pw-secondary-start').parentElement.textContent).not.toContain('Try Word Reading Check');
+    p.id('pw-practice-round').click();
+    expect(p.d.activeElement.id).toBe('pw-level-word_study');
+    for (const [key, level] of Object.entries({ word_study: 'bridge', grammar: 'builder', comprehension: 'advanced' })) {
+      p.id('pw-level-' + key).value = level;
+      const reason = p.id('pw-reason-' + key);
+      reason.value = 'sample';
+      reason.dispatchEvent(new p.w.Event('change'));
+    }
     p.id('pw-practice-round').click();
     const choose = code => {
       const item = require('../packets_pathway_powerup.js').POWERUP_ITEMS.find(it => it.skillCode === code);
@@ -832,7 +932,7 @@ describe('student file imports through the real page scripts', () => {
     p.id('pw-clause-check').click();
     expect(p.d.activeElement.textContent).toContain('Comprehension · Step 15');
     choose('pu_eval_argument');
-    expect(p.d.activeElement.textContent).toContain('Step 8');
+    expect(p.d.activeElement.textContent).toContain('Step 1');
     const level = p.id('pw-level-grammar');
     level.value = 'advanced';
     level.dispatchEvent(new p.w.Event('change'));

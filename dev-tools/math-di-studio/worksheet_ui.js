@@ -218,10 +218,10 @@ function preview(){
  if(paused)notes.push('Help hidden on '+paused+' · Edit several to restore');
  if(keyShown&&current.cards.some(c=>c.written))notes.push('Verify your written answers');
  el('status').textContent=notes.join(' · ');
- el('preview').innerHTML=SheetView.pages(current,keyShown,true);
+ setSafeDom(el('preview'),SheetView.pages(current,keyShown,true));
  el('preview').querySelectorAll('input').forEach(x=>x.tabIndex=-1);
  sheetNavigation.update();
- el('paper').innerHTML=versions.map(v=>SheetView.pages(v,keyShown)).join('');
+ setSafeDom(el('paper'),versions.map(v=>SheetView.pages(v,keyShown)).join(''));
 }
 function keepItem(i){
  generated.items[i][3]=!generated.items[i][3];update();

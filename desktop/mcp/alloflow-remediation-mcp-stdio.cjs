@@ -909,7 +909,7 @@ function atomicWriteJson(finalPath, value, mode = 0o600, documentPath = false) {
 }
 
 function checkpointEngineFiles() {
-  const files = [__filename, path.join(__dirname, 'agent_core_stdio_security.cjs'), path.join(__dirname, 'zip_writer.cjs'), path.join(__dirname, 'connector_version.cjs'), path.join(__dirname, 'remediation_headless_driver.cjs'), path.join(__dirname, 'driver_checkpoint_schema.cjs'), path.join(__dirname, 'driver_runtime_assets.cjs'), path.join(__dirname, 'driver_provider_transport.cjs'), path.join(__dirname, 'driver_html_transforms.cjs'), path.join(__dirname, 'mcp_artifact_resources.cjs'), path.join(__dirname, 'mcp_evidence_sanitizers.cjs'), path.join(__dirname, 'mcp_day2_tool_handlers.cjs'), path.join(__dirname, 'mcp_document_tool_handlers.cjs'), path.join(__dirname, 'remediation_chromium_pdf.cjs'), path.join(__dirname, 'remediation_acroform_overlay.cjs'), path.join(__dirname, 'remediation_batch_index.cjs'), path.join(__dirname, 'remediation_freshness.cjs'), path.join(__dirname, 'remediation_freshness.html'), path.join(__dirname, 'remediation_image_review.cjs'), path.join(__dirname, 'remediation_website_kit.cjs'), path.join(__dirname, 'remediation_website_kit.html'), path.join(__dirname, 'remediation_pdf_core.cjs'), path.join(__dirname, 'offline_export_shims.cjs'), path.join(__dirname, 'remediation_narration.cjs'), path.join(__dirname,'remediation_narration_plan.cjs'), path.join(__dirname,'remediation_gemini_tts.cjs'), path.join(__dirname,'remediation_comprehensive_qa.cjs'), path.join(__dirname,'multilingual_translation_kit.cjs'), path.join(__dirname,'messy_pdf_heuristics.cjs'), path.join(__dirname,'messy_pdf_auto_rescue.cjs'), path.join(__dirname,'ocr_routing_policy.cjs'), path.join(__dirname,'day2_intake_queue.cjs'), path.join(__dirname,'review_workbench_builder.cjs'), path.join(__dirname,'review_hotspot_analyzer.cjs'), path.join(__dirname,'decision_model_adapter.cjs'), path.join(__dirname,'cms_adapters.cjs'),path.join(__dirname,'remediation_fillable_form.cjs'),path.join(__dirname,'xlsx_ooxml_extractor.cjs'),path.join(__dirname,'site_pdf_monitor.cjs'),path.join(__dirname,'remediation_visual_fidelity.cjs'),path.join(__dirname,'mcp_tool_catalog.cjs'),path.join(__dirname,'cms_discovery_scanners.cjs'), path.join(__dirname,'accessibility_tree_speech_dryrun.cjs'), path.join(__dirname,'remediation_before_after.cjs'), path.join(__dirname,'remediation_bundle_export.cjs'), path.join(__dirname,'remediation_showcase_builder.cjs'), path.join(__dirname,'remediation_google_intake.cjs'), path.join(__dirname,'remediation_active_content_sanitizer.cjs'), path.join(__dirname,'accessible_html_edit.cjs'), path.join(__dirname,'fact_review_core.cjs'), path.join(__dirname,'scan_reading_corrections.cjs'), path.join(__dirname,'pdf_annotations.cjs'), path.join(__dirname,'remediation_verification.cjs'), path.join(__dirname,'remediation_epub_validation.cjs'), path.join(__dirname,'remediation_ace_worker.cjs'), path.join(__dirname,'remediation_epub_archive.cjs'), path.join(__dirname,'remediation_ace_browser.cjs'), path.join(__dirname,'remediation_ace_playwright_runner.cjs'), path.join(__dirname,'source_masthead_extractor.cjs')];
+  const files = [__filename, path.join(__dirname, 'agent_core_stdio_security.cjs'), path.join(__dirname, 'zip_writer.cjs'), path.join(__dirname, 'connector_version.cjs'), path.join(__dirname, 'remediation_headless_driver.cjs'), path.join(__dirname, 'driver_checkpoint_schema.cjs'), path.join(__dirname, 'driver_runtime_assets.cjs'), path.join(__dirname, 'driver_provider_transport.cjs'), path.join(__dirname, 'driver_html_transforms.cjs'), path.join(__dirname, 'mcp_artifact_resources.cjs'), path.join(__dirname, 'mcp_evidence_sanitizers.cjs'), path.join(__dirname, 'mcp_day2_tool_handlers.cjs'), path.join(__dirname, 'mcp_document_tool_handlers.cjs'), path.join(__dirname, 'remediation_chromium_pdf.cjs'), path.join(__dirname, 'remediation_acroform_overlay.cjs'), path.join(__dirname, 'remediation_batch_index.cjs'), path.join(__dirname, 'remediation_freshness.cjs'), path.join(__dirname, 'remediation_freshness.html'), path.join(__dirname, 'remediation_image_review.cjs'), path.join(__dirname, 'remediation_website_kit.cjs'), path.join(__dirname, 'remediation_website_kit.html'), path.join(__dirname, 'remediation_pdf_core.cjs'), path.join(__dirname, 'offline_export_shims.cjs'), path.join(__dirname, 'remediation_narration.cjs'), path.join(__dirname,'remediation_narration_plan.cjs'), path.join(__dirname,'remediation_gemini_tts.cjs'), path.join(__dirname,'remediation_comprehensive_qa.cjs'), path.join(__dirname,'multilingual_translation_kit.cjs'), path.join(__dirname,'messy_pdf_heuristics.cjs'), path.join(__dirname,'messy_pdf_auto_rescue.cjs'), path.join(__dirname,'ocr_routing_policy.cjs'), path.join(__dirname,'day2_intake_queue.cjs'), path.join(__dirname,'review_workbench_builder.cjs'), path.join(__dirname,'review_hotspot_analyzer.cjs'), path.join(__dirname,'decision_model_adapter.cjs'), path.join(__dirname,'cms_adapters.cjs'),path.join(__dirname,'remediation_fillable_form.cjs'),path.join(__dirname,'xlsx_ooxml_extractor.cjs'),path.join(__dirname,'site_pdf_monitor.cjs'),path.join(__dirname,'remediation_visual_fidelity.cjs'),path.join(__dirname,'mcp_tool_catalog.cjs'),path.join(__dirname,'cms_discovery_scanners.cjs'), path.join(__dirname,'accessibility_tree_speech_dryrun.cjs'), path.join(__dirname,'remediation_before_after.cjs'), path.join(__dirname,'remediation_bundle_export.cjs'), path.join(__dirname,'remediation_showcase_builder.cjs'), path.join(__dirname,'remediation_google_intake.cjs'), path.join(__dirname,'remediation_active_content_sanitizer.cjs'), path.join(__dirname,'accessible_html_edit.cjs'), path.join(__dirname,'fact_review_core.cjs'), path.join(__dirname,'scan_reading_corrections.cjs'), path.join(__dirname,'pdf_annotations.cjs'), path.join(__dirname,'remediation_verification.cjs'), path.join(__dirname,'remediation_epub_validation.cjs'), path.join(__dirname,'remediation_ace_worker.cjs'), path.join(__dirname,'remediation_epub_archive.cjs'), path.join(__dirname,'remediation_ace_browser.cjs'), path.join(__dirname,'remediation_ace_playwright_runner.cjs'), path.join(__dirname,'source_masthead_extractor.cjs'), path.join(__dirname, 'remediation_seek.cjs'), path.join(__dirname, 'remediation_reading_source.cjs'), path.join(__dirname, 'remediation_spoken_codes.cjs'), path.join(__dirname, 'remediation_delivery_files.cjs'), path.join(__dirname, 'remediation_delivery_qa.cjs'), path.join(__dirname, 'remediation_review_evidence.cjs')];
   const nodeExportersFile = path.join(__dirname, 'remediation_node_exporters.cjs');
   if (fs.existsSync(nodeExportersFile)) files.push(nodeExportersFile);
   for (const name of Driver.MODULE_FILES) files.push(path.join(Driver.ASSETS_ROOT, name));
@@ -5977,12 +5977,14 @@ const TOOL_HANDLERS = {
       const repoValidator = path.join(__dirname, '..', '..', 'dev-tools', 'validate_showcase_package.cjs');
       if (fs.existsSync(bundledValidator)) validatorMod = require(bundledValidator);
       else if (fs.existsSync(repoValidator)) validatorMod = require(repoValidator);
+      const delivery = require('./remediation_delivery_qa.cjs').deliverySummary(outputDir);
       if (validatorMod && typeof validatorMod.validateShowcasePackage === 'function') {
         const auditRes = validatorMod.validateShowcasePackage({ dir: outputDir });
         showcasePackageAudit = {
-          ok: Boolean(auditRes && auditRes.ok),
-          blockerCount: Array.isArray(auditRes && auditRes.blockers) ? auditRes.blockers.length : 0,
-          warningCount: Array.isArray(auditRes && auditRes.warnings) ? auditRes.warnings.length : 0,
+          delivery,
+          ok: Boolean(auditRes && auditRes.ok) && Boolean(delivery.ok),
+          blockerCount: (Array.isArray(auditRes && auditRes.blockers) ? auditRes.blockers.length : 0) + (delivery.totals ? delivery.totals.errors : 0),
+          warningCount: (Array.isArray(auditRes && auditRes.warnings) ? auditRes.warnings.length : 0) + (delivery.totals ? delivery.totals.review : 0),
           blockers: Array.isArray(auditRes && auditRes.blockers) ? auditRes.blockers.slice(0, 20) : [],
           warnings: Array.isArray(auditRes && auditRes.warnings) ? auditRes.warnings.slice(0, 20) : [],
           summary: (auditRes && auditRes.summary) || {},
@@ -5991,10 +5993,11 @@ const TOOL_HANDLERS = {
         };
       } else {
         showcasePackageAudit = {
-          ok: false,
-          blockerCount: 1,
-          warningCount: 0,
-          blockers: ['validate_showcase_package.cjs is unavailable in this installation'],
+          delivery,
+          ok: Boolean(delivery.ok),
+          blockerCount: delivery.totals ? delivery.totals.errors : 0,
+          warningCount: delivery.totals ? delivery.totals.review : 0,
+          blockers: [],
           warnings: [],
           summary: {},
           advisoryOnly: true,
@@ -6002,8 +6005,14 @@ const TOOL_HANDLERS = {
         };
       }
     }
-    const s = built.summary;
+    // Always compare the selected input tree. An index written elsewhere
+    // can have an independent set of hosting checks.
+    const deliveryCheck = (dirPath === outputDir && showcasePackageAudit?.delivery) ||
+      require('./remediation_delivery_qa.cjs').deliverySummary(dirPath);
+    const s = { ...built.summary, deliveryCheck };
     const cautions = [];
+    if (!deliveryCheck.ok) cautions.push('document checks found ' + deliveryCheck.totals.errors + ' blocking issue(s)');
+    else if (deliveryCheck.totals.review) cautions.push('review ' + deliveryCheck.totals.review + ' document findings');
     if (built.websiteKit && !built.websiteKit.availableDocuments) cautions.push('no eligible website versions yet');
     if (s.needsReviewCount > 0) cautions.push(s.needsReviewCount + ' document(s) flagged Needs Review');
     if (built.jsonFilesFound > 0) cautions.push(built.jsonFilesFound + ' internal .json file(s) still present');
@@ -6037,6 +6046,7 @@ const TOOL_HANDLERS = {
       needsReview: Boolean(d.needsReview),
     }));
     return Object.assign(rest, {
+      summary:s,
       ...(showcasePortal ? { showcasePortal } : {}),
       ...(showcasePackageAudit ? { showcasePackageAudit } : {}),
       documentQaSummary,

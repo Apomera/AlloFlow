@@ -110,6 +110,44 @@ const renderAgain = (props) => act(() => root.render(React.createElement(UDLGuid
 const click = (button) => act(() => button.click());
 
 describe('Allobot command options in the native modal', () => {
+
+  it('shows one opaque review on a cold start, without the lesson builder pushing its choices away', () => {
+    const commandReview = {
+      requestId: 'request-current', params: { detail: 'brief' },
+      fields: {
+        detail: { label: 'Detail', values: ['brief','expanded'], onlyWhenSet: true },
+        grade: { label: 'Grade', values: ['3rd Grade'], onlyWhenSet: true }
+      }
+    };
+    const props = makeProps({ chatStyles: {}, udlMessages: [operation({
+      commandOptions: undefined, commandReview, choices: [
+        { label: 'Do it', value: '__allo_do' }, { label: 'Just chat', value: '__allo_skip' }
+      ]
+    })] });
+    mount(props);
+    const panel = host.querySelector('#udl-guide-panel');
+    expect(panel.classList.contains('bg-white')).toBe(true);
+    expect(panel.dataset.guideAction).toBe('true');
+    expect(panel.querySelector('[data-help-key="chat_autofill"]')).toBeNull();
+    expect(card().querySelector('select[name="grade"]')).toBeNull();
+    const selector = card().querySelector('select[name="detail"]');
+    expect(selector.value).toBe('brief');
+    expect(namedButton('Apply details')).toBeUndefined();
+    expect(panel.querySelector('[role="log"]').textContent).not.toContain('Choose what to do next.');
+    act(() => {
+      selector.value = 'expanded';
+      selector.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(namedButton('Do it').disabled).toBe(true);
+    click(namedButton('Apply details'));
+    expect(props.handleSendUDLMessage).toHaveBeenCalledWith({
+      action: 'command-params', requestId: 'request-current', params: { detail: 'expanded' }
+    });
+    renderAgain({ ...props, udlMessages: [] });
+    expect(panel.hasAttribute('data-guide-action')).toBe(false);
+    expect(panel.querySelector('[data-help-key="chat_autofill"]')).toBeTruthy();
+  });
+
   it('shows one suggested action and four alternatives, each with a direct button label', () => {
     mount(makeProps({ udlMessages: [operation()] }));
     expect(optionButtons().map(button => button.textContent)).toEqual(['Action 1', 'Action 2', 'Action 3', 'Action 4', 'Action 5']);

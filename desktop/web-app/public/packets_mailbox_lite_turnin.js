@@ -803,7 +803,9 @@
       if (!files || !files.length) return;
       var url;
       var a = d.createElement('a');
-      a.download = 'packets-lite-returns-' + new Date().toISOString().slice(0, 10) + '.zip';
+      var nowD = new Date();
+      var localDay = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
+      a.download = 'packets-lite-returns-' + localDay + '.zip';
       a.hidden = true;
       var okD = false;
       try {
@@ -1739,6 +1741,9 @@
       var destPage = openTarget === true ? 'packets-results.html' : (typeof openTarget === 'string' ? openTarget : '');
       var destLabel = destPage === 'packets-district-console.html' ? 'Classroom Console' : 'Add up results';
       try {
+        if (format === 'csv' && (!root.AlloWordSoundsTakeHome || !root.AlloWordSoundsTakeHome.resultsCsv) && typeof opts.ensureCsvLoader === 'function') {
+          await opts.ensureCsvLoader();
+        }
         var file = stationFile(opts.domain, group, format);
         if (destPage) {
           try {

@@ -107,7 +107,7 @@ describe('Aquaculture blue-mussel health station', () => {
   });
 
   async function openMusselStation() {
-    const musselButton = findButton(host, 'Mussel Deep');
+    const musselButton = findButton(host, 'Mussel Health Station');
     expect(musselButton).toBeTruthy();
     await click(musselButton);
     expect(host.querySelector('#aq-mussel-health-heading').textContent).toBe('Mussel health station');
@@ -140,7 +140,7 @@ describe('Aquaculture blue-mussel health station', () => {
     expect(lowFood.factors.some((factor) => factor.status === 'critical')).toBe(false);
     expect(heatwave.factors.find((factor) => factor.id === 'temperature').unit).toBe('°C');
     expect(heatwave.factors.find((factor) => factor.id === 'chlorophyll').unit).toBe('µg/L');
-    expect(heatwave.modelVersion).toBe('2026.08');
+    expect(heatwave.modelVersion).toBe('2026.12');
     expect(JSON.stringify(heatwave)).not.toMatch(/\?C|\?g\/L|model\?s/);
   });
 
@@ -216,9 +216,9 @@ describe('Aquaculture blue-mussel health station', () => {
     const heatCrop = helpers.missionScenarioProbeReading('heat-slack', 'crop', 'guided-2d', false);
     expect(helpers.fieldMissionScenario('unknown').id).toBe('training');
     const currentCases = [
-      { id: 'training', expected: { phase: 'flood', x: 0, z: -.05 }, direction: /up-river.*landing.*lease/i, effect: /assists inbound travel.*resists the return leg/i, displacement: { x: 0, z: -.4 } },
-      { id: 'freshet', expected: { phase: 'ebb', x: .03, z: .09 }, direction: /down-river.*landing.*eastward cross-channel set/i, effect: /opposes inbound travel.*steering corrections/i, displacement: { x: .24, z: .72 } },
-      { id: 'heat-slack', expected: { phase: 'slack', x: .003, z: .008 }, direction: /near-slack.*outward residual set/i, effect: /little assistance.*very little flushing/i, displacement: { x: .024, z: .064 } },
+      { id: 'training', expected: { phase: 'flood', x: 0, z: -.05 }, direction: /up the river.*landing.*lease/i, effect: /helps you on the way out.*slows you on the way home/i, displacement: { x: 0, z: -.4 } },
+      { id: 'freshet', expected: { phase: 'ebb', x: .03, z: .09 }, direction: /down the river.*landing.*to the east/i, effect: /slows you on the way to the lease.*start your turns early/i, displacement: { x: .24, z: .72 } },
+      { id: 'heat-slack', expected: { phase: 'slack', x: .003, z: .008 }, direction: /hardly moves/i, effect: /hardly helps or slows.*little new water/i, displacement: { x: .024, z: .064 } },
     ];
     const describedCurrents = currentCases.map((currentCase) => {
       const current = helpers.describeMissionCurrent(currentCase.id);
@@ -236,9 +236,9 @@ describe('Aquaculture blue-mussel health station', () => {
     expect(describedCurrents[0].magnitude).toBeLessThan(describedCurrents[1].magnitude);
     expect(trainingSurface).toMatchObject({ depth: 'surface', DO: '8.45', salinity: '28.4' });
     expect(freshetSurface).toMatchObject({ depth: 'surface', salinity: '13.5' });
-    expect(freshetSurface.warnings.join(' ')).toContain('Salinity low');
+    expect(freshetSurface.warnings.join(' ')).toContain('Salinity is low');
     expect(heatCrop).toMatchObject({ depth: 'crop', temp: '22.9', DO: '3.85' });
-    expect(heatCrop.warnings.join(' ')).toContain('Dissolved oxygen low');
+    expect(heatCrop.warnings.join(' ')).toContain('Dissolved oxygen is low');
     expect(helpers.describeMissionDepthComparison(freshetSurface, freshetCrop)).toContain('11.3 PSU higher in salinity');
     expect(helpers.recommendedMissionDecisionId('freshet', freshetSurface, freshetCrop)).toBe('resample-after-mixing');
     expect(helpers.evaluateMissionDecision('freshet', freshetSurface, freshetCrop, 'declare-closure')).toMatchObject({
@@ -297,7 +297,7 @@ describe('Aquaculture blue-mussel health station', () => {
     expect(missionSummary).toMatchObject({
       scenarioId: 'freshet',
       scenarioName: 'After-rain freshet',
-      tide: 'Ebbing after rain',
+      tide: 'Falling tide after rain',
       decisionId: 'resample-after-mixing',
       decisionRecommended: true,
       recommendedDecisionId: 'resample-after-mixing',
@@ -307,7 +307,7 @@ describe('Aquaculture blue-mussel health station', () => {
     const mappedCrop = helpers.missionReadingToMusselReadings(missionSummary.cropDepthReading, {});
     expect(comparison.metrics.find((metric) => metric.id === 'oxygen').delta).toBe(-2.8);
     expect(mappedCrop).toMatchObject({ temperature: 13.2, oxygen: 5.4, fouling: 12, attachment: 92 });
-    const groups = [{ id: 'species', label: 'Species', tabs: [{ id: 'musseldeep', label: 'Mussel Deep' }] }];
+    const groups = [{ id: 'species', label: 'Species', tabs: [{ id: 'musseldeep', label: 'Mussel Health Station' }] }];
     const portfolio = helpers.buildLearningPortfolio({
       musselHealthWorkspace: workspace,
       completedMissions: {
@@ -352,8 +352,8 @@ describe('Aquaculture blue-mussel health station', () => {
     expect(host.querySelector('.aq-mussel-culture-figure svg title').textContent).toContain('culture journey');
     expect(host.querySelector('.aq-mussel-evidence-figure svg title').textContent).toContain('field evidence ladder');
     expect(host.querySelector('.aq-mussel-visual-guide summary').textContent).toContain('two more diagrams');
-    expect(findButton(host, 'Open 3D + guided mission')).toBeTruthy();
-    expect(host.querySelectorAll('.aq-mussel-health-station [aria-live="polite"]')).toHaveLength(1);
+    expect(findButton(host, 'Open 3D and guided mission')).toBeTruthy();
+    expect(host.querySelectorAll('.aq-mussel-health-station [aria-live], .aq-mussel-health-station [role="status"]')).toHaveLength(0);
     expect(host.querySelectorAll('.aq-mussel-controls input[type="range"]')).toHaveLength(7);
     expect(host.querySelectorAll('.aq-mussel-controls input[type="number"]')).toHaveLength(7);
     expect(host.querySelector('#aq-mussel-oxygen').getAttribute('aria-valuetext')).toContain('hidden until reveal');
@@ -362,22 +362,25 @@ describe('Aquaculture blue-mussel health station', () => {
     expect(controls.compareDocumentPosition(revealStep) & window.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     const presets = Array.from(host.querySelectorAll('.aq-mussel-preset'));
-    expect(presets).toHaveLength(5);
+    expect(presets).toHaveLength(7);
+    // The buttons must not name the answer before the learner has read the signals.
+    presets.forEach((button) => expect(button.textContent).not.toMatch(/balanced|heatwave|freshet|fouling|low-food|sensor|chain/i));
     expect(presets.every((button) => button.getAttribute('role') === 'radio')).toBe(true);
-    expect(presets.find((button) => button.textContent.includes('Balanced')).getAttribute('aria-checked')).toBe('true');
-    expect(presets.map((button) => button.tabIndex)).toEqual([0, -1, -1, -1, -1]);
+    expect(presets.find((button) => button.textContent.includes('Lease A')).getAttribute('aria-checked')).toBe('true');
+    expect(presets.map((button) => button.tabIndex)).toEqual([0, -1, -1, -1, -1, -1, -1]);
     expect(findButton(host, 'Reveal model').disabled).toBe(true);
 
     await keyDown(presets[0], 'ArrowRight');
-    expect(presets.find((button) => button.textContent.includes('Heatwave')).getAttribute('aria-checked')).toBe('true');
-    expect(presets.map((button) => button.tabIndex)).toEqual([-1, 0, -1, -1, -1]);
-    expect(host.querySelector('#aq-mussel-case-heading').textContent).toBe('Heatwave + slack tide');
+    expect(presets.find((button) => button.textContent.includes('Lease B')).getAttribute('aria-checked')).toBe('true');
+    expect(presets.map((button) => button.tabIndex)).toEqual([-1, 0, -1, -1, -1, -1, -1]);
+    expect(host.querySelector('#aq-mussel-case-heading').textContent).toBe('Lease B · August 9, slack tide, no wind');
 
     await change(host.querySelector('#aq-mussel-prediction'), 'temperature');
     expect(steps.querySelector('[aria-current="step"]').textContent).toContain('3 · Inspect');
     await click(findButton(host, 'Reveal model'));
-    expect(steps.querySelector('[aria-current="step"]').textContent).toContain('5 · Explain + save');
+    expect(steps.querySelector('[aria-current="step"]').textContent).toContain('5 · Explain and save');
     expect(revealStep.textContent).toContain('Model revealed');
+    expect(host.querySelector('#aq-mussel-case-heading').textContent).toBe('Lease B: Heatwave and slack tide');
     expect(findButton(host, 'Reveal again')).toBeUndefined();
     expect(host.querySelectorAll('.aq-mussel-factor-table tbody tr')).toHaveLength(7);
     expect(host.querySelector('.aq-mussel-assessment').textContent).toContain('Act and verify');
@@ -407,7 +410,7 @@ describe('Aquaculture blue-mussel health station', () => {
     expect(storageSpy.mock.calls.length).toBeGreaterThan(writesBeforeTyping);
     expect(JSON.parse(window.localStorage.getItem('aquacultureLab.state.v1')).musselHealthWorkspace.observation).toBe(draft);
 
-    await click(findButton(host, 'Heatwave + slack tide'));
+    await click(findButton(host, 'Lease B'));
     expect(JSON.parse(window.localStorage.getItem('aquacultureLab.state.v1')).musselHealthWorkspace.observation).toBe(draft);
     await click(findButton(host, 'Reset signals'));
     const resetState = JSON.parse(window.localStorage.getItem('aquacultureLab.state.v1')).musselHealthWorkspace;
@@ -424,21 +427,21 @@ describe('Aquaculture blue-mussel health station', () => {
     expect(host.querySelector('.aq-mussel-culture-figure svg desc').textContent).toContain('collecting spat');
     expect(host.querySelector('.aq-mussel-evidence-figure svg desc').textContent).toContain('crop-depth repetition');
 
-    await click(findButton(host, 'Open 3D + guided mission'));
+    await click(findButton(host, 'Open 3D and guided mission'));
     expect(host.querySelector('.aq-guided-mission')).toBeTruthy();
-    await click(findButton(host, 'Start guided 2D mission'));
+    await click(findButton(host, 'Start the 2D trip'));
     expect(host.textContent).toContain('Compare surface and crop-depth samples');
-    expect(host.textContent).toContain('paired depth samples');
+    expect(host.textContent).toContain('two water samples');
   });
 
   it('replays an after-rain field day and preserves its guided evidence', async () => {
     await openMusselStation();
-    await click(findButton(host, 'Open 3D + guided mission'));
+    await click(findButton(host, 'Open 3D and guided mission'));
 
     const briefing = host.querySelector('.aq-field-mission-briefing');
     expect(briefing).toBeTruthy();
     expect(briefing.querySelector('svg title').textContent).toBe('Clear-water training sampling and current diagram');
-    expect(briefing.querySelector('svg desc').textContent).toContain('two probe depths');
+    expect(briefing.querySelector('svg desc').textContent).toContain('the two depths to measure');
     let choices = Array.from(briefing.querySelectorAll('.aq-field-scenario-choice'));
     expect(choices).toHaveLength(3);
     expect(choices.map((choice) => choice.getAttribute('role'))).toEqual(['radio', 'radio', 'radio']);
@@ -447,14 +450,14 @@ describe('Aquaculture blue-mussel health station', () => {
     await keyDown(choices[0], 'ArrowRight');
     choices = Array.from(briefing.querySelectorAll('.aq-field-scenario-choice'));
     expect(choices.find((choice) => choice.textContent.includes('After-rain freshet')).getAttribute('aria-checked')).toBe('true');
-    expect(briefing.textContent).toContain('Stronger outward flow');
-    expect(briefing.textContent).toContain('Does the salinity signal persist at crop depth');
+    expect(briefing.textContent).toContain('Strong current going out');
+    expect(briefing.textContent).toContain('Is the water also less salty down beside the crop');
     expect(JSON.parse(window.localStorage.getItem('aquacultureLab.state.v1')).missionScenarioId).toBe('freshet');
 
-    await click(findButton(host, 'Start guided 2D mission'));
+    await click(findButton(host, 'Start the 2D trip'));
     expect(Array.from(briefing.querySelectorAll('.aq-field-scenario-choice')).every((choice) => choice.disabled)).toBe(true);
-    for (const label of ['Depart the landing', 'Keep red nun to starboard', 'Follow the marked channel']) await click(findButton(host, label));
-    for (let count = 1; count <= 5; count += 1) await click(findButton(host, 'Deploy seeded dropper ' + count + ' of 5'));
+    for (const label of ['Depart the landing', 'on your right (starboard)', 'Follow the marked channel']) await click(findButton(host, label));
+    for (let count = 1; count <= 5; count += 1) await click(findButton(host, 'Hang seeded dropper ' + count + ' of 5'));
     await click(findButton(host, 'Take surface sample'));
     await click(findButton(host, 'Take crop-depth sample'));
 
@@ -462,23 +465,28 @@ describe('Aquaculture blue-mussel health station', () => {
     expect(paired.querySelector('caption').textContent).toContain('After-rain freshet');
     expect(paired.textContent).toContain('13.5 PSU');
     expect(paired.textContent).toContain('24.8 PSU');
-    expect(paired.textContent).toContain('11.3 PSU higher in salinity');
+    expect(paired.textContent).not.toContain('11.3 PSU higher in salinity');
+    expect(host.querySelector('.aq-guided-decision-panel')).toBeNull();
+    await click(host.querySelector('.aq-guided-marks input[value="salinity"]'));
+    await click(findButton(host, 'Check what I marked'));
+    expect(host.textContent).toContain('Not quite. Compare each number with its range again. Outside the range: Salinity, pH.');
+    expect(host.querySelector('.aq-guided-sample-comparison').textContent).toContain('11.3 PSU higher in salinity');
 
     let checkpoint = host.querySelector('.aq-guided-decision-panel');
     expect(checkpoint).toBeTruthy();
-    expect(checkpoint.querySelector('h3').textContent).toContain('Choose the best next verification');
-    expect(checkpoint.textContent).toContain('surface is much fresher than crop depth');
+    expect(checkpoint.querySelector('h3').textContent).toContain('Choose the best next step');
+    expect(checkpoint.textContent).toContain('the surface is much less salty than the water beside the crop');
     expect(checkpoint.textContent).toContain('Surface (12.4\u00B0C, 13.5 PSU, DO 8.35 mg/L, pH 7.72)');
-    expect(checkpoint.textContent).toContain('Salinity low');
-    expect(checkpoint.textContent).toContain('pH low');
-    expect(findButton(host, 'Return and secure the vessel')).toBeFalsy();
+    expect(checkpoint.textContent).toContain('Salinity is low');
+    expect(checkpoint.textContent).toContain('pH is low');
+    expect(findButton(host, 'Return to the landing')).toBeFalsy();
 
     await click(checkpoint.querySelector('input[value="declare-closure"]'));
-    await click(findButton(checkpoint, 'Check verification response'));
+    await click(findButton(checkpoint, 'Check my answer'));
     checkpoint = host.querySelector('.aq-guided-decision-panel');
-    expect(checkpoint.querySelector('[role="status"]').textContent).toContain('only current authority notices determine an official closure');
-    expect(checkpoint.querySelector('[role="status"]').textContent).toContain('try another response');
-    expect(findButton(host, 'Return and secure the vessel')).toBeFalsy();
+    expect(checkpoint.querySelector('[id$="-feedback"]').textContent).toContain('Only the state can close an area or open it again');
+    expect(checkpoint.querySelector('[id$="-feedback"]').textContent).toContain('try another answer');
+    expect(findButton(host, 'Return to the landing')).toBeFalsy();
 
     const checkpointAxe = await axe.run(checkpoint, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },
@@ -487,32 +495,35 @@ describe('Aquaculture blue-mussel health station', () => {
     expect(checkpointAxe.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')).toEqual([]);
 
     await click(checkpoint.querySelector('input[value="resample-after-mixing"]'));
-    await click(findButton(checkpoint, 'Check verification response'));
+    await click(findButton(checkpoint, 'Check my answer'));
     const decisionResult = host.querySelector('.aq-guided-decision-result');
-    expect(decisionResult.textContent).toContain('Verification plan recorded');
-    expect(decisionResult.textContent).toContain('Flag the depth gradient and resample both depths as the tide mixes');
-    expect(findButton(host, 'Return and secure the vessel')).toBeTruthy();
+    expect(decisionResult.textContent).toContain('Your plan is saved');
+    expect(decisionResult.textContent).toContain('Note the big difference, and measure both depths again as the tide mixes the water');
+    expect(findButton(host, 'Return to the landing')).toBeTruthy();
 
-    await click(findButton(host, 'Return and secure the vessel'));
+    await click(findButton(host, 'Return to the landing'));
+    await click(findButton(host, 'on your right (starboard)'));
+    expect(host.textContent).toContain('You are going the other way now, so the sides swap.');
+    await click(findButton(host, 'on your left (port)'));
     await change(host.querySelector('#aq-guided-reflection'), 'I kept red to starboard, stayed in the channel, and compared the freshet at both sample depths.');
     await click(findButton(host, 'Save mission evidence'));
     const mission = JSON.parse(window.localStorage.getItem('aquacultureLab.state.v1')).completedMissions['mission-1'];
     expect(mission.summary).toMatchObject({
       scenarioId: 'freshet',
       scenarioName: 'After-rain freshet',
-      tide: 'Ebbing after rain',
+      tide: 'Falling tide after rain',
       surfaceReading: { salinity: '13.5' },
       cropDepthReading: { salinity: '24.8' },
       decisionId: 'resample-after-mixing',
-      decisionLabel: 'Flag the depth gradient and resample both depths as the tide mixes',
-      decisionOutcome: 'This tests whether the freshet signal persists before the crew changes farm practice.',
+      decisionLabel: 'Note the big difference, and measure both depths again as the tide mixes the water',
+      decisionOutcome: 'You find out whether the fresh water reaches the crop before you change anything on the farm.',
       decisionRecommended: true,
       recommendedDecisionId: 'resample-after-mixing',
-      recommendedDecisionLabel: 'Flag the depth gradient and resample both depths as the tide mixes',
+      recommendedDecisionLabel: 'Note the big difference, and measure both depths again as the tide mixes the water',
       decisionAttempts: 2,
     });
     expect(mission.choice).toContain('After-rain freshet');
-    expect(mission.choice).toContain('verification plan: Flag the depth gradient and resample both depths as the tide mixes');
+    expect(mission.choice).toContain('next step: Note the big difference, and measure both depths again as the tide mixes the water');
 
     await click(findButton(host, 'Choose another condition'));
     expect(Array.from(briefing.querySelectorAll('.aq-field-scenario-choice')).every((choice) => !choice.disabled)).toBe(true);
@@ -525,7 +536,7 @@ describe('Aquaculture blue-mussel health station', () => {
 
   it('saves versioned evidence, reloads readings, and supports undo with distinct labels', async () => {
     await openMusselStation();
-    await click(findButton(host, 'Heatwave + slack tide'));
+    await click(findButton(host, 'Lease B'));
     await predictAndReveal('oxygen');
 
     const observation = host.querySelector('#aq-mussel-observation');
@@ -541,7 +552,7 @@ describe('Aquaculture blue-mussel health station', () => {
       status: 'Act and verify',
       limitingFactor: 'Dissolved oxygen',
       prioritySignal: 'Dissolved oxygen',
-      modelVersion: '2026.08',
+      modelVersion: '2026.12',
       scenarioId: 'heatwave',
       prediction: 'oxygen',
     });
@@ -554,11 +565,12 @@ describe('Aquaculture blue-mussel health station', () => {
 
     await change(host.querySelector('#aq-mussel-oxygen-number'), '8.8');
     expect(host.querySelector('#aq-mussel-oxygen').value).toBe('8.8');
-    expect(host.querySelector('#aq-mussel-case-heading').textContent).toBe('Heatwave + slack tide · adjusted');
+    expect(host.querySelector('#aq-mussel-case-heading').textContent).toMatch(/^Lease B.* · adjusted$/);
     expect(host.querySelector('#aq-mussel-case-heading').nextElementSibling.textContent).toContain('changed at least one reading');
     await click(findButton(host, 'Load this check'));
     expect(host.querySelector('#aq-mussel-oxygen').value).toBe('3.6');
-    expect(host.querySelector('#aq-mussel-case-heading').textContent).toBe('Heatwave + slack tide');
+    expect(host.querySelector('#aq-mussel-case-heading').textContent).toMatch(/^Lease B/);
+    expect(host.querySelector('#aq-mussel-case-heading').textContent).not.toContain('adjusted');
     expect(host.querySelector('#aq-mussel-observation').value).toBe(explanation);
 
     await click(Array.from(host.querySelectorAll('button')).find((button) => button.textContent === 'Remove'));
@@ -594,7 +606,7 @@ describe('Aquaculture blue-mussel health station', () => {
 
   it('has no serious or critical accessibility findings after reveal', async () => {
     await openMusselStation();
-    await click(findButton(host, 'Heatwave + slack tide'));
+    await click(findButton(host, 'Lease B'));
     await predictAndReveal('oxygen');
     host.querySelector('.aq-mussel-visual-guide').open = true;
 

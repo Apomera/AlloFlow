@@ -108,11 +108,20 @@ describe('Symbol Studio scanning runtime accessibility', () => {
     const lastControl = controls[controls.length - 1];
     lastControl.focus();
     act(() => lastControl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab', bubbles: true })));
+    // The surface is a switch target in the focus loop. A keyboard user must
+    // be able to get back to Space/Enter selection in either direction.
+    expect(document.activeElement).toBe(dialog);
+    act(() => dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab', shiftKey: true, bubbles: true })));
+    expect(document.activeElement).toBe(lastControl);
+    act(() => lastControl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab', bubbles: true })));
+    expect(document.activeElement).toBe(dialog);
+    act(() => dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab', bubbles: true })));
     expect(document.activeElement).toBe(firstControl);
 
     act(() => firstControl.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })));
     expect(onCallTTS).not.toHaveBeenCalled();
-    dialog.focus();
+    act(() => firstControl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab', shiftKey: true, bubbles: true })));
+    expect(document.activeElement).toBe(dialog);
     act(() => dialog.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true })));
     await flushTimer();
     expect(onCallTTS).toHaveBeenCalledWith(

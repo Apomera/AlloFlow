@@ -11,6 +11,9 @@
 // The 2026-12-18 Release commit (46de136cda) wrapped two reference cards in <details>
 // disclosures; it sits on top of 2026-12-13, so undo it first.
 const edits = require('../fixtures/cephalopod-post-merge-visual-fixes.json');
+// 2026-12-26: dive sites, body patterns and swimming momentum (requested by the owner).
+const diveSitesRound = require('../fixtures/cephalopod-2026-12-26-dive-sites.json');
+const DIVE_SITES_MARKER = 'var CephalopodDive = (function () {';
 const detailsCardsRound = require('../fixtures/cephalopod-2026-12-18-details-cards.json');
 const DETAILS_CARDS_MARKER = 'data-cephalopod-remarkable';
 const catchLoggingRound = require('../fixtures/cephalopod-2026-12-13-catch-logging.json');
@@ -34,6 +37,7 @@ function reverseEdits(text, list, name) {
 function restorePostMergeVisualSource(source) {
   const crlf = source.includes('\r\n');
   let restored = source.replace(/\r\n/g, '\n');
+  if (restored.includes(DIVE_SITES_MARKER)) restored = reverseEdits(restored, diveSitesRound, 'Dive-sites');
   if (restored.includes(DETAILS_CARDS_MARKER)) restored = reverseEdits(restored, detailsCardsRound, 'Details-cards');
   if (restored.includes(CATCH_LOGGING_MARKER)) restored = reverseEdits(restored, catchLoggingRound, 'Catch-logging');
   if (restored.includes(SINCE_NOV07_MARKER)) restored = reverseEdits(restored, sinceNov07Round, 'Since-11-07');

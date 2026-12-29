@@ -3356,6 +3356,28 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
   var _questT = null;
   function questTranslator() { return typeof _questT === 'function' ? _questT : function(key, fallback) { return fallback; }; }
 
+  function _ucEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _UnitConvertPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-unitconvert-export': 'sheet',
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      className: 'min-h-[2.75rem] rounded-full border border-cyan-300/50 bg-cyan-950/70 px-3 py-1 text-xs font-bold text-cyan-100 hover:bg-cyan-900',
+      style: p.style
+    }, p.label);
+  }
+
   window.StemLab.registerTool('unitConvert', {
     icon: '⇄',
     label: 'Unit Converter',
@@ -7195,7 +7217,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           h('path', { d: 'M8 24 L28 24 M24 21 L28 24 L24 27 M12 21 L8 24 L12 27', fill: 'none', stroke: isContrast ? '#00ff00' : '#fbbf24', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' })
         );
         return h('div', { className: 'max-w-5xl mx-auto outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-1', onKeyDown: handleKey, tabIndex: -1, 'data-unitconvert-root': true, 'data-uc-theme': isDarkUI ? 'dark' : undefined,
-          style: isDarkUI ? { background: '#0f172a', color: '#e2e8f0', colorScheme: 'dark', borderRadius: 12, padding: 10 } : undefined },
+          style: isDarkUI ? { background: '#0f172a', color: '#e2e8f0', colorScheme: 'dark', borderRadius: 12, padding: 10 } : { background: '#f8fafc', color: '#0f172a', borderRadius: 12, padding: 10 } },
 
           h('style', null, css),
 
@@ -7221,7 +7243,68 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                     h('span', { className: 'sr-only' }, chip.label + ': '), chip.value);
                 })),
               earnedCount > 0 && h('button', { type: 'button', 'aria-expanded': !!showBadges, onClick: function() { upd('showBadges', !showBadges); }, className: 'min-h-[2.75rem] rounded-full border border-amber-300/40 bg-amber-300/15 px-2.5 py-1 text-[0.625rem] font-bold text-amber-100', style: isContrast ? { background: '#000000', borderColor: '#ffff00', color: '#ffff00' } : undefined }, fill(t('stem.unitconvert.badges_button', '🏅 Badges {n}/{total}'), { n: earnedCount, total: BADGES.length })),
-              aiOK && h('button', { type: 'button', onClick: askTutor, 'aria-label': tutorLoading ? t('stem.unitconvert.tutor_thinking', 'AI Tutor thinking') : t('stem.unitconvert.ask_ai_tutor', 'Ask AI Tutor'), 'aria-busy': !!tutorLoading, className: 'min-h-[2.75rem] rounded-full border border-violet-300/40 bg-violet-300/15 px-2.5 py-1 text-[0.625rem] font-bold text-violet-100', style: isContrast ? { background: '#000000', borderColor: '#ffff00', color: '#ffff00' } : undefined }, t('stem.unitconvert.ai', '🧠 AI'))
+              aiOK && h('button', { type: 'button', onClick: askTutor, 'aria-label': tutorLoading ? t('stem.unitconvert.tutor_thinking', 'AI Tutor thinking') : t('stem.unitconvert.ask_ai_tutor', 'Ask AI Tutor'), 'aria-busy': !!tutorLoading, className: 'min-h-[2.75rem] rounded-full border border-violet-300/40 bg-violet-300/15 px-2.5 py-1 text-[0.625rem] font-bold text-violet-100', style: isContrast ? { background: '#000000', borderColor: '#ffff00', color: '#ffff00' } : undefined }, t('stem.unitconvert.ai', '🧠 AI')),
+              h(_UnitConvertPrintSheetBtn, {
+                React: React,
+                style: isContrast ? { minHeight: 44, background: '#000000', borderColor: '#ffff00', color: '#ffff00' } : { minHeight: 44 },
+                label: t('stem.unitconvert.print_sheet_btn', '🖨️ Lab Sheet'),
+                ariaLabel: t('stem.unitconvert.print_sheet_aria', 'Download printable Unit Converter lab sheet (.html)'),
+                onExport: function () {
+                  var activeCatName = String((cat && cat.name) || d.category || 'Length');
+                  var fromU = String(d.fromUnit || 'm');
+                  var toU = String(d.toUnit || 'cm');
+                  var rawVal = d.value != null ? String(d.value) : '1';
+                  var rows = [
+                    ['Active Activity Tab', String(TAB_LABELS[tab] || tab || 'Convert')],
+                    ['Measurement Category', activeCatName],
+                    ['Current Conversion Pair', rawVal + ' ' + fromU + ' \u2192 ' + toU],
+                    ['Grade Band Path', String(PATH_BAND_NAME[pathBand] || pathBand || 'All grades')],
+                    ['Practice Record', String(d.quizCorrect || 0) + ' correct / ' + String(d.quizTotal || 0) + ' answered \u00B7 Best streak: ' + String(d.bestStreak || 0)],
+                    ['Badges Earned', earnedCount + '/' + BADGES.length]
+                  ];
+                  var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+                    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+                    + '<meta name="referrer" content="no-referrer">\n'
+                    + '<title>Unit Converter \u2014 Printable Lab Sheet</title>\n<style>'
+                    + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'
+                    + '.sheet{max-width:820px;margin:0 auto}.hdr{border-bottom:3px solid #0891b2;padding-bottom:12px;margin-bottom:16px}'
+                    + '.badge{display:inline-block;font-size:12px;font-weight:700;background:#ecfeff;color:#155e75;border:1px solid #67e8f9;padding:2px 8px;border-radius:999px}'
+                    + '.pii{margin-top:10px;font-size:13px;color:#334155}table{width:100%;border-collapse:collapse;margin:14px 0}'
+                    + 'th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:14px}th{background:#f8fafc;width:36%}'
+                    + '.prompt{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:10px 0}.line{border-bottom:1px solid #94a3b8;height:24px}'
+                    + ':focus-visible{outline:3px solid #0891b2;outline-offset:2px}'
+                    + '@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}'
+                    + '@media (forced-colors: active){body,.badge,th,td,.prompt{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}'
+                    + '@media print{body{padding:0}.sheet{max-width:none}}'
+                    + '</style>\n</head>\n<body><main class="sheet">\n'
+                    + '<header class="hdr"><span class="badge">Zero-PII Offline Printable Lab Sheet</span>'
+                    + '<h1>Unit Converter \u2014 Printable Lab Sheet</h1>'
+                    + '<p class="pii">Student: ________________________ &nbsp; Name: ________________________ &nbsp; Date: ____________ &nbsp; Class: ________</p></header>\n'
+                    + '<section><h2>Metrology Workspace Snapshot</h2><table><tbody>'
+                    + rows.map(function (r) { return '<tr><th scope="row">' + _ucEscHtml(r[0]) + '</th><td>' + _ucEscHtml(r[1]) + '</td></tr>'; }).join('')
+                    + '</tbody></table></section>\n'
+                    + '<section><h2>Dimensional Analysis &amp; Reasonableness Prompts</h2>'
+                    + '<div class="prompt"><strong>1. Estimate Before Computing:</strong> When converting ' + _ucEscHtml(rawVal + ' ' + fromU) + ' to ' + _ucEscHtml(toU) + ', should the numeric value get larger or smaller? Explain why.<div class="line"></div><div class="line"></div></div>'
+                    + '<div class="prompt"><strong>2. Unit-Factor Setup:</strong> Write the conversion ratio with units so the starting unit cancels cleanly.<div class="line"></div><div class="line"></div></div>'
+                    + '<div class="prompt"><strong>3. Benchmark Check:</strong> Compare your result to an everyday physical reference in ' + _ucEscHtml(activeCatName) + '.<div class="line"></div><div class="line"></div></div>'
+                    + '</section>\n</main></body>\n</html>\n';
+                  try {
+                    if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                      var url = URL.createObjectURL(blob);
+                      var a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'alloflow-unitconvert-lab-sheet.html';
+                      a.rel = 'noopener noreferrer';
+                      if (document.body) document.body.appendChild(a);
+                      a.click();
+                      if (a.parentNode) a.parentNode.removeChild(a);
+                      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                      say(t('stem.unitconvert.print_sheet_sr', 'Downloaded printable Unit Converter lab sheet.'));
+                    }
+                  } catch (_) {}
+                }
+              })
             )
           ),
 

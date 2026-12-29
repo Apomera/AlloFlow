@@ -5,6 +5,7 @@ import path from 'node:path';
 import { JSDOM } from 'jsdom';
 
 const ROOT = process.cwd();
+const menuCount = 54 + Number(fs.existsSync(path.join(ROOT, 'packets-math-pathway.html')));
 
 describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compact Maze Picker', () => {
   // 2026-12-10: the 4 categories became 6 subjects, the same subject names the front door (packets.html) uses for its folds.
@@ -45,6 +46,8 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
     expect(menuPages).toContain('packets-geom-teach.html');
     expect(menuPages).toContain('packets-data-teach.html');
     expect(menuPages.length).toBe(56);
+    expect(menuPages).toContain('packets-reading-plan.html');
+    expect(menuPages.length).toBe(menuCount);
     // The front door's subject folds carry the same names (Reading & sounds has no fold: all of its tools are goals in the picker;
     // Results is the front door's own Results section).
     const door = new JSDOM(fs.readFileSync(path.join(ROOT, 'packets.html'), 'utf8')).window.document;
@@ -64,7 +67,7 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
     // The subject labels were aria-hidden, which left a screen reader 22 links in one unbroken list. Each subject is now a
     // role="group" named by its own label; the links are the ones that were there.
     const check = (doc, file) => {
-      const groups = [...doc.querySelector('details.top-menu > nav').children];
+      const groups = [...doc.querySelector('details.top-menu > nav').children].filter((node) => !node.classList.contains('top-menu-search-wrap'));
       expect(groups.length, file).toBeGreaterThanOrEqual(5);
       for (const group of groups) {
         expect(group.matches('div.top-menu-group[role="group"]'), file).toBe(true);
@@ -87,7 +90,7 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
     }
     // 2026-12-18: 44 with the 17 teacher/DI pages (26 -> 43) plus Wordwright's Cottage (43 -> 44).
     // 2026-12-22: +3 High School Reading student makers (44 -> 47); +1 student My Reading Progress tracker (packets-my-progress.html: 47 -> 48); +1 Guided Reading Pathway (packets-pathway.html: 48 -> 49).
-    expect(pages).toBe(56);
+    expect(pages).toBe(menuCount);
     // What a visitor gets once the page has run: all six groups, built the same way, with the page's own link marked.
     const dom = new JSDOM(fs.readFileSync(path.join(ROOT, 'packets-vocab.html'), 'utf8'), { runScripts: 'outside-only', url: 'https://packets.test/site/packets-vocab.html' });
     dom.window.eval(fs.readFileSync(path.join(ROOT, 'packets-page.js'), 'utf8'));
@@ -114,7 +117,7 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
     const html = fs.readFileSync(path.join(ROOT, 'packets-results.html'), 'utf8');
     const doc = new JSDOM(html).window.document;
     const primaryBtns = [...doc.querySelectorAll('#take > .take-row > button')].map((b) => b.id);
-    expect(primaryBtns).toEqual(['print-group', 'print-learner', 'copy-summary', 'save-csv']);
+    expect(primaryBtns).toEqual(['print-group', 'print-learner', 'copy-summary', 'save-csv', 'save-ic-csv']);
 
     const moreFold = doc.getElementById('take-more-exports');
     expect(moreFold).toBeTruthy();

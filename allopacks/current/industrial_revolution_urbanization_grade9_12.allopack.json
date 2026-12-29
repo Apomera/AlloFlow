@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "ind-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ind-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "ind-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "ind-visual-shift",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ind-visual-reform",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ind-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "ind-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "ind-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "ind-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "ind-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ind-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ind-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,68 @@
                   "anchorX": 64,
                   "anchorY": 36
                 }
+              ],
+              "explore": {
+                "imageHash": "img-1alz-9bd03e10",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "cottage-wheel",
+                  "x": 26,
+                  "y": 56,
+                  "label": "Home cottage industry",
+                  "description": "Before factories, families spun yarn by hand at home on flexible schedules tied to daylight and seasons.",
+                  "check": {
+                    "resourceRef": "ind-quiz",
+                    "itemKey": "cottage-vs-factory"
+                  },
+                  "explain": {
+                    "resourceRef": "ind-frames",
+                    "itemKey": "cottage-vs-factory"
+                  },
+                  "practice": {
+                    "question": "Who had more direct control over the pace in this cottage scene?",
+                    "first": "A mill supervisor timing a shift",
+                    "second": "The household spinning yarn",
+                    "correctIndex": 1,
+                    "hint": "Look at where the wheel is and who operates it."
+                  },
+                  "reading": {
+                    "resourceRef": "ind-reading",
+                    "cue": "Before mechanization",
+                    "glossaryRef": "ind-glossary",
+                    "term": "Mechanization"
+                  }
+                },
+                {
+                  "id": "factory-looms",
+                  "x": 74,
+                  "y": 52,
+                  "label": "Steam-powered factory floor",
+                  "description": "Centralized brick mills packed belt-driven power looms under a wall clock, enforcing strict shift schedules.",
+                  "check": {
+                    "resourceRef": "ind-quiz",
+                    "itemKey": "cottage-vs-factory"
+                  },
+                  "explain": {
+                    "resourceRef": "ind-frames",
+                    "itemKey": "cottage-vs-factory"
+                  },
+                  "practice": {
+                    "question": "What would make mill workers coordinate their pace?",
+                    "first": "Machines driven together on a shift",
+                    "second": "Each worker choosing a separate home schedule",
+                    "correctIndex": 0,
+                    "hint": "Trace the belts between the looms."
+                  },
+                  "reading": {
+                    "resourceRef": "ind-reading",
+                    "cue": "tools like the spinning jenny",
+                    "glossaryRef": "ind-glossary",
+                    "term": "Steam Engine"
+                  }
+                }
               ]
             },
             {
@@ -252,6 +360,102 @@
                   "position": "bottom-right",
                   "anchorX": 87,
                   "anchorY": 56
+                }
+              ],
+              "explore": {
+                "imageHash": "img-kfr-f8844dd5",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "coal-iron",
+                  "x": 12,
+                  "y": 54,
+                  "label": "Accessible coal & iron",
+                  "description": "Shallow coal seams near iron ore fueled Watt’s steam engines, iron machinery, and railroads.",
+                  "check": {
+                    "resourceRef": "ind-quiz",
+                    "itemKey": "steam-location"
+                  },
+                  "explain": {
+                    "resourceRef": "ind-frames",
+                    "itemKey": "steam-location"
+                  },
+                  "practice": {
+                    "question": "Why did nearby coal matter to a steam-powered mill?",
+                    "first": "It replaced the yarn used in weaving.",
+                    "second": "It supplied fuel for the engine.",
+                    "correctIndex": 1,
+                    "hint": "Follow the energy source from mine to machine."
+                  },
+                  "reading": {
+                    "resourceRef": "ind-reading",
+                    "cue": "Rich coal seams near the surface"
+                  }
+                },
+                {
+                  "id": "ports-trade",
+                  "x": 37,
+                  "y": 45,
+                  "label": "Canals, ports & Atlantic trade",
+                  "description": "Waterways and merchant ships linked British mills to overseas markets and imported raw cotton from the Americas.",
+                  "check": {
+                    "resourceRef": "ind-quiz",
+                    "itemKey": "atlantic-cotton"
+                  },
+                  "practice": {
+                    "question": "Which question would reveal a connection beyond the British mill?",
+                    "first": "What color were the mill’s bricks?",
+                    "second": "Where did the cotton come from and who produced it?",
+                    "correctIndex": 1,
+                    "hint": "Trace the ship’s route back to the source of raw material."
+                  }
+                },
+                {
+                  "id": "enclosed-farms",
+                  "x": 63,
+                  "y": 54,
+                  "label": "Enclosed commercial farms",
+                  "description": "Consolidating common fields raised food yields while displacing rural workers toward urban factories.",
+                  "check": {
+                    "resourceRef": "ind-quiz",
+                    "itemKey": "enclosure-shift"
+                  },
+                  "explain": {
+                    "resourceRef": "ind-frames",
+                    "itemKey": "enclosure-shift"
+                  },
+                  "practice": {
+                    "question": "How could loss of access to shared land affect the factory workforce?",
+                    "first": "Some households sought wages in towns.",
+                    "second": "All rural workers became landowners.",
+                    "correctIndex": 0,
+                    "hint": "Consider how a family might replace income from common land."
+                  },
+                  "reading": {
+                    "resourceRef": "ind-reading",
+                    "cue": "fencing shared village fields",
+                    "glossaryRef": "ind-glossary",
+                    "term": "Enclosure"
+                  }
+                },
+                {
+                  "id": "capital-patents",
+                  "x": 88,
+                  "y": 45,
+                  "label": "Capital & patent incentives",
+                  "description": "Banks, trade profits, and patent protection funded engineers building costly steam engines and power looms.",
+                  "explain": {
+                    "resourceRef": "ind-frames",
+                    "itemKey": "enclosure-shift"
+                  },
+                  "practice": {
+                    "question": "What did access to capital allow a mill owner to do?",
+                    "first": "Pay for machines before sales covered the cost",
+                    "second": "Operate steam engines without fuel",
+                    "correctIndex": 0,
+                    "hint": "Equipment had to be purchased before it could produce goods."
+                  }
                 }
               ]
             }
@@ -362,6 +566,62 @@
                   "anchorX": 60,
                   "anchorY": 74
                 }
+              ],
+              "explore": {
+                "imageHash": "img-vi7-7d26712d",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "smoky-tenements",
+                  "x": 26,
+                  "y": 54,
+                  "label": "Unplanned mill-town alley",
+                  "description": "Coal smoke, crowded tenements, and shared open wells fueled cholera and typhus outbreaks.",
+                  "check": {
+                    "resourceRef": "ind-quiz",
+                    "itemKey": "urban-disease"
+                  },
+                  "explain": {
+                    "resourceRef": "ind-frames",
+                    "itemKey": "urban-disease"
+                  },
+                  "practice": {
+                    "question": "Which feature most directly raised the risk of waterborne disease?",
+                    "first": "Drinking water contaminated by waste",
+                    "second": "Smoke shading the rooftops",
+                    "correctIndex": 0,
+                    "hint": "Trace the path from waste to what residents drank."
+                  },
+                  "reading": {
+                    "resourceRef": "ind-reading",
+                    "cue": "Millions moved from farms",
+                    "glossaryRef": "ind-glossary",
+                    "term": "Urbanization"
+                  }
+                },
+                {
+                  "id": "reformed-city",
+                  "x": 74,
+                  "y": 54,
+                  "label": "Sanitation & school reform",
+                  "description": "Piped clean drinking water, trees, safer housing, and neighborhood schools dramatically lowered urban death rates.",
+                  "check": {
+                    "resourceRef": "ind-quiz",
+                    "itemKey": "urban-disease"
+                  },
+                  "explain": {
+                    "resourceRef": "ind-frames",
+                    "itemKey": "reform-channels"
+                  },
+                  "practice": {
+                    "question": "Which change aimed to interrupt that waterborne route?",
+                    "first": "Install faster textile looms.",
+                    "second": "Separate clean water supplies from sewage.",
+                    "correctIndex": 1,
+                    "hint": "Compare household water sources in the two scenes."
+                  }
+                }
               ]
             },
             {
@@ -393,6 +653,90 @@
                   "position": "top-right",
                   "anchorX": 81,
                   "anchorY": 46
+                }
+              ],
+              "explore": {
+                "imageHash": "img-qc3-b095598e",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "labor-unions",
+                  "x": 20,
+                  "y": 50,
+                  "label": "Worker labor unions",
+                  "description": "Workers organized collectively to bargain for shorter hours, safer mills, and fair wages.",
+                  "check": {
+                    "resourceRef": "ind-quiz",
+                    "itemKey": "reform-channels"
+                  },
+                  "explain": {
+                    "resourceRef": "ind-frames",
+                    "itemKey": "reform-channels"
+                  },
+                  "practice": {
+                    "question": "How did collective bargaining change workers’ approach to a dispute?",
+                    "first": "Each worker had to negotiate alone.",
+                    "second": "Workers negotiated together over conditions.",
+                    "correctIndex": 1,
+                    "hint": "Look for the group acting with a shared demand."
+                  },
+                  "reading": {
+                    "resourceRef": "ind-reading",
+                    "cue": "Workers formed a labor union",
+                    "glossaryRef": "ind-glossary",
+                    "term": "Labor Union"
+                  }
+                },
+                {
+                  "id": "factory-acts",
+                  "x": 52,
+                  "y": 50,
+                  "label": "Factory Acts & machine guards",
+                  "description": "Parliamentary laws restricted child labor, shortened shifts, and mandated safety guards over exposed gears.",
+                  "check": {
+                    "resourceRef": "ind-quiz",
+                    "itemKey": "reform-channels"
+                  },
+                  "explain": {
+                    "resourceRef": "ind-frames",
+                    "itemKey": "atlantic-cotton"
+                  },
+                  "practice": {
+                    "question": "What made a law limiting children’s hours different from a request to a factory owner?",
+                    "first": "It depended only on voluntary agreement.",
+                    "second": "It established an enforceable limit.",
+                    "correctIndex": 1,
+                    "hint": "Identify who had authority to set the rule."
+                  }
+                },
+                {
+                  "id": "water-schooling",
+                  "x": 82,
+                  "y": 50,
+                  "label": "Clean water & public schools",
+                  "description": "Municipal water pumps and compulsory schooling improved public health and moved children from factories to classrooms.",
+                  "check": {
+                    "resourceRef": "ind-quiz",
+                    "itemKey": "reform-channels"
+                  },
+                  "explain": {
+                    "resourceRef": "ind-frames",
+                    "itemKey": "reform-channels"
+                  },
+                  "practice": {
+                    "question": "What links new water systems with wider access to schooling?",
+                    "first": "Both required organized public action.",
+                    "second": "Both resulted from faster machines alone.",
+                    "correctIndex": 0,
+                    "hint": "Think about who could build and maintain a service across a town."
+                  },
+                  "reading": {
+                    "resourceRef": "ind-reading",
+                    "cue": "Cities built clean water pipes",
+                    "glossaryRef": "ind-glossary",
+                    "term": "Social Reform"
+                  }
                 }
               ]
             }
@@ -646,7 +990,15 @@
               "It ran exclusively on wind power along coastal cliffs"
             ],
             "correctAnswer": "It allowed mills to operate near coalfields, cities, and ports instead of only beside fast rivers",
-            "conceptLabel": "steam engine geographic impact"
+            "conceptLabel": "steam engine geographic impact",
+            "studyKey": "steam-location",
+            "optionFeedback": [
+              "Exactly! Coal-fired steam freed factories from rushing rural rivers so mills could cluster near coalfields, cities, and ports.",
+              "Steam engines actually INCREASED demand for coal, iron, and skilled mechanics.",
+              "Steam power accelerated centralized mills rather than returning spinning to rural cottages.",
+              "Watt’s engine burned coal to heat water into pressurized steam—not coastal wind."
+            ],
+            "transferPrompt": "Once steam power freed factories from riverside waterwheels, how did steam locomotives further speed up the growth of industrial cities?"
           },
           {
             "type": "mcq",
@@ -658,7 +1010,15 @@
               "It guaranteed free cottages and lifetime pensions to displaced village weavers"
             ],
             "correctAnswer": "It boosted commercial farm output while displacing rural tenants who sought urban wage work",
-            "conceptLabel": "enclosure movement and urban labor supply"
+            "conceptLabel": "enclosure movement and urban labor supply",
+            "studyKey": "enclosure-shift",
+            "optionFeedback": [
+              "Enclosure expanded private commercial estates rather than outlawing private ownership.",
+              "Spot on! Consolidating common lands raised farm output to feed cities while pushing displaced rural workers toward urban wage jobs.",
+              "Railroads emerged decades later—enclosure changed rural land tenure and labor availability first.",
+              "Displaced cottagers lost access to shared commons and had to seek wages rather than receiving pensions."
+            ],
+            "transferPrompt": "How did Britain’s enclosure movement solve TWO bottlenecks of early industrialization at the exact same time (food AND labor)?"
           },
           {
             "type": "mcq",
@@ -670,7 +1030,15 @@
               "Textile output shrank sharply while handmade cloth prices doubled across Europe"
             ],
             "correctAnswer": "Workers moved from flexible home hand-production to centralized, clock-timed powered machinery",
-            "conceptLabel": "cottage industry vs factory system"
+            "conceptLabel": "cottage industry vs factory system",
+            "studyKey": "cottage-vs-factory",
+            "optionFeedback": [
+              "Yes! Factories replaced flexible, home-paced hand work with centralized buildings, powered looms, and strict clock shifts.",
+              "Industrialization moved IN THE OPPOSITE direction—from hand looms to powered iron machinery.",
+              "Factories intensified division of labor so workers repeated narrow specialized steps at machine speed.",
+              "Mechanized mills dramatically increased textile output and drove cloth prices down."
+            ],
+            "transferPrompt": "Why did factory owners hang prominent wall clocks and blow shift whistles when cottage weavers had never worked by an employer’s bell?"
           },
           {
             "type": "mcq",
@@ -682,7 +1050,15 @@
               "Railroads replaced ocean shipping completely by the year 1790"
             ],
             "correctAnswer": "British mills relied heavily on imported raw cotton—much of it grown by enslaved labor in the Americas",
-            "conceptLabel": "global trade and raw materials context"
+            "conceptLabel": "global trade and raw materials context",
+            "studyKey": "atlantic-cotton",
+            "optionFeedback": [
+              "Britain’s cool climate could not grow cotton—its booming textile mills depended entirely on imported raw fiber.",
+              "Exactly! British industrialization was deeply entangled with Atlantic trade and raw cotton produced by enslaved labor in the Americas.",
+              "Industrial growth expanded overseas merchant shipping to import raw materials and export manufactured cloth.",
+              "Ocean shipping expanded alongside railroads to move cotton, coal, and finished textiles worldwide."
+            ],
+            "transferPrompt": "Why do historians warn against studying Britain’s Industrial Revolution as an isolated island story separate from Atlantic trade?"
           },
           {
             "type": "mcq",
@@ -694,7 +1070,15 @@
               "Because industrial cities prohibited physicians from practicing inside city walls"
             ],
             "correctAnswer": "Because explosive population growth outpaced clean water pipes, sewers, and safe housing",
-            "conceptLabel": "urbanization and public health crisis"
+            "conceptLabel": "urbanization and public health crisis",
+            "studyKey": "urban-disease",
+            "optionFeedback": [
+              "Cholera spreads through contaminated drinking water—not bacteria emitted by burning coal.",
+              "The epidemics were driven by overcrowded housing and sewage contaminating local wells, not a vegetable boycott.",
+              "Yes! Rapidly expanding mill towns grew far faster than clean water pipes, sewers, and safe tenement housing.",
+              "Doctors worked in industrial cities (like John Snow mapping London’s Broad Street pump)—infrastructure lagged behind population."
+            ],
+            "transferPrompt": "How did mapping cholera outbreaks around shared neighborhood wells lead cities to invest in piped clean water and underground sewers?"
           },
           {
             "type": "mcq",
@@ -706,7 +1090,15 @@
               "Worker union organizing paired with legislative Factory Acts and compulsory public schooling"
             ],
             "correctAnswer": "Worker union organizing paired with legislative Factory Acts and compulsory public schooling",
-            "conceptLabel": "labor unions and legislative reform"
+            "conceptLabel": "labor unions and legislative reform",
+            "studyKey": "reform-channels",
+            "optionFeedback": [
+              "Reforms moved in the opposite direction—adding inspections and expanding schooling to move children out of hazardous mills.",
+              "Reforms shortened extreme shifts and funded urban sanitation rather than lengthening 18-hour days.",
+              "Railroads and canals remained vital—reforms targeted labor conditions, schooling, and public health.",
+              "Spot on! Collective union organizing, parliamentary Factory Acts with inspections, and compulsory schools gradually curbed abuses."
+            ],
+            "transferPrompt": "Why were Factory Acts much less effective BEFORE lawmakers funded independent government factory inspectors?"
           },
           {
             "type": "shortAnswer",
@@ -741,22 +1133,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "Rather than a single cause, Britain industrialized first because ____ interacted with ____ to make mechanized production profitable."
+            "text": "Rather than a single cause, Britain industrialized first because ____ interacted with ____ to make mechanized production profitable.",
+            "studyKey": "enclosure-shift"
           },
           {
-            "text": "Compared with cottage industry, the factory system reshaped workers’ daily lives by replacing ____ with ____."
+            "text": "Compared with cottage industry, the factory system reshaped workers’ daily lives by replacing ____ with ____.",
+            "studyKey": "cottage-vs-factory"
           },
           {
-            "text": "James Watt’s steam engine and iron railroads accelerated economic integration because ____."
+            "text": "James Watt’s steam engine and iron railroads accelerated economic integration because ____.",
+            "studyKey": "steam-location"
           },
           {
-            "text": "While mass production lowered the cost of ____, unplanned urbanization simultaneously worsened ____."
+            "text": "While mass production lowered the cost of ____, unplanned urbanization simultaneously worsened ____.",
+            "studyKey": "urban-disease"
           },
           {
-            "text": "Evidence from parliamentary inquiries into child labor pushed lawmakers to pass ____, shifting government’s role toward ____."
+            "text": "Evidence from parliamentary inquiries into child labor pushed lawmakers to pass ____, shifting government’s role toward ____.",
+            "studyKey": "atlantic-cotton"
           },
           {
-            "text": "Collective action by labor unions and public-health engineers demonstrates that industrial abuses were ____ rather than inevitable."
+            "text": "Collective action by labor unions and public-health engineers demonstrates that industrial abuses were ____ rather than inevitable.",
+            "studyKey": "reform-channels"
           }
         ],
         "rubric": "| Criteria | 1 — Single-Cause Summary | 3 — Descriptive Overview | 5 — Nuanced Historical Analysis |\n|---|---|---|---|\n| Multi-Causal Context | Names only one invention (e.g., \"steam engine\") | Lists multiple causes without showing links | Explains how geography, enclosure, capital, and global trade interacted |\n| Economic & Human Trade-Offs | Presents industrialization as purely good or purely bad | Notes both output gains and harsh conditions | Weighs rising affordability against clock discipline, child labor, and urban health |\n| Reform Agency | Treats working-class people as passive victims | Mentions laws or unions briefly | Connects labor organizing, Factory Acts, sanitation, and schooling to lasting change |"

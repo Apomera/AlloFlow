@@ -99,18 +99,20 @@ const LANG_HINT_NAMES = Object.freeze({
   he: 'Hebrew', ur: 'Urdu', zh: 'Chinese',
 });
 
-function buildSpeechRequestBody({ text, model, voice, style, languageHint }) {
-  const textPart = { type: 'text', text };
+function buildSpeechRequestBody(opts = {}) {
+  const { text, model, voice, style, languageHint, containsStudentRecords } = opts;
+  if (containsStudentRecords === true) throw Error('Student records require local narration');
+  const { spokenCodes, languageInfo } = require('./remediation_spoken_codes.cjs');
+  const speech = spokenCodes(text, languageHint);
   // Gemini 3.8 Interactions API speech_metadata accepts `style` (not `language_code`).
   // Fold languageHint cleanly into `style` when provided so multilingual pronunciation stays guided.
   const baseStyle = String(style || '').trim();
   const langCode = String(languageHint || '').trim().toLowerCase().split(/[-_]/)[0];
-  const langLabel = langCode ? (LANG_HINT_NAMES[langCode] || languageHint) : '';
-  const mergedStyle = baseStyle && langLabel
-    ? `${baseStyle}; spoken clearly in ${langLabel}`
-    : (baseStyle || (langLabel ? `clear natural speech in ${langLabel}` : ''));
-  if (mergedStyle) {
-    textPart.annotations = [{ type: 'speech_metadata', style: mergedStyle }];
+  const langLabel = languageInfo(languageHint).name || (langCode ? (LANG_HINT_NAMES[langCode] || languageHint) : '');
+  const direction = [langLabel, baseStyle, speech.direction].filter(Boolean).join('. ');
+  const textPart = { type: 'text', text: speech.text };
+  if (direction) {
+    textPart.annotations = [{ type: 'speech_metadata', style: direction }];
   }
   return {
     model,

@@ -152,12 +152,26 @@ function _ensureStudentInteractionA11yCss() {
   const style = document.createElement("style");
   style.id = STUDENT_INTERACTION_A11Y_CSS_ID;
   const R = '[data-student-interaction="true"]';
+  const S = '[data-help-key="student_submit_modal"][aria-modal="true"]';
   const D = ':is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"])';
   const HC = ':is(.theme-contrast,[data-theme="high-contrast"],[data-reading-theme="highContrast"])';
   const RT = ':is(html, body *)[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])';
   const prim = ":is(.bg-indigo-600,.bg-indigo-700,.bg-emerald-600,.bg-amber-600)";
   const surf = ":is(.bg-white,.bg-slate-50,.bg-blue-50,.bg-orange-50,.bg-yellow-50,.bg-green-50,.bg-amber-50,.bg-rose-50,.bg-indigo-100,.bg-slate-200)";
   style.textContent = [
+    `body:has(${S}) [data-allobot-control-surface="true"][data-allobot-control-live="false"] { display:none !important; }`,
+    `body:has(${S}) [data-save-chip="confirmed"] { clip-path:inset(50%); }`,
+    `${S} { overflow-wrap:anywhere; overscroll-behavior:contain; }`,
+    `${S} [data-submit-selects] { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr)); }`,
+    `${S} [data-submit-selects] select { min-width:0; width:100%; }`,
+    `${S} [data-submit-categories] { display:grid; column-gap:1.25rem; grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr)); }`,
+    `${S} [data-help-key="submit_confirm_btn"] { padding-inline:10px; white-space:normal; }`,
+    `${S} [data-help-key="submit_confirm_btn"] svg { flex:none; }`,
+    `@media (max-width:480px), (max-height:720px) {
+            ${S} [data-submit-icon] { display:none; }
+            ${S} > .mb-6 { margin-bottom:12px; }
+            ${S} .p-4, ${S} .p-3 { padding:10px; }
+        }`,
     `${R} :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }`,
     `${R} :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }`,
     `.theme-contrast ${R} :focus-visible, ${HC} ${R} :focus-visible, ${R}[data-reading-theme="highContrast"] :focus-visible, ${R} [role="dialog"][data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }`,
@@ -736,7 +750,7 @@ function StudentReadingActions({
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, isSpeaking ? "\u23F9" : "\u{1F50A}")
   ));
 }
-const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = [], currentNickname = "", submissionMethod = "download", submissionContext = "file" }) => {
+const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = [], currentNickname = "", submissionMethod = "download", submissionContext = "file", writingSummary }) => {
   const langCtx = useContext(typeof window !== "undefined" && window.AlloLanguageContext || LanguageContext || StudentInteractionLangFallbackContext) || {};
   const t = typeof langCtx.t === "function" ? langCtx.t : (k) => k;
   const themeContext = useContext(typeof window !== "undefined" && window.AlloThemeContext || StudentInteractionThemeFallbackContext);
@@ -967,11 +981,12 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
       else if (item.type === "adventure") stats2.adventures++;
       else if (item.type === "simplified") stats2.readings++;
       else if (item.type === "sentence-frames") stats2.scaffolds++;
+      else if (item.type) stats2.other = (stats2.other || 0) + 1;
     });
     return stats2;
   };
   const stats = getSummaryStats();
-  const totalSummaryItems = stats.quizzes + stats.readings + stats.adventures + stats.scaffolds;
+  const totalSummaryItems = stats.quizzes + stats.readings + stats.adventures + stats.scaffolds + (stats.other || 0);
   const sayCount = (key, count, fallback) => {
     try {
       const v = key ? t(key, { count }) : "";
@@ -981,26 +996,27 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
     }
   };
   const framesLabel = say("modals.submit_frames", "Writing supports");
-  const getSummaryString = () => {
-    const parts = [];
-    if (stats.quizzes > 0) {
-      const key = stats.quizzes === 1 ? "modals.summary_details.quiz" : "modals.summary_details.quizzes";
-      parts.push(sayCount(key, stats.quizzes, `${stats.quizzes} ${stats.quizzes === 1 ? "quiz" : "quizzes"}`));
-    }
-    if (stats.adventures > 0) {
-      const key = stats.adventures === 1 ? "modals.summary_details.adventure" : "modals.summary_details.adventures";
-      parts.push(sayCount(key, stats.adventures, `${stats.adventures} ${stats.adventures === 1 ? "adventure" : "adventures"}`));
-    }
-    if (stats.readings > 0) {
-      const key = stats.readings === 1 ? "modals.summary_details.reading" : "modals.summary_details.readings";
-      parts.push(sayCount(key, stats.readings, `${stats.readings} ${stats.readings === 1 ? "reading" : "readings"}`));
-    }
-    if (stats.scaffolds > 0) {
-      parts.push(`${framesLabel} (${stats.scaffolds})`);
-    }
-    if (parts.length === 0) return say("modals.summary_details.empty", "No completed activities yet");
-    return parts.join(", ");
-  };
+  const otherLabel = say("scaffolds.review_materials", "Other materials");
+  const summaryRows = [
+    ["quizzes", CheckSquare, () => sayCount(
+      stats.quizzes === 1 ? "modals.summary_details.quiz" : "modals.summary_details.quizzes",
+      stats.quizzes,
+      `${stats.quizzes} ${stats.quizzes === 1 ? "quiz" : "quizzes"}`
+    )],
+    ["readings", BookOpen, () => sayCount(
+      stats.readings === 1 ? "modals.summary_details.reading" : "modals.summary_details.readings",
+      stats.readings,
+      `${stats.readings} ${stats.readings === 1 ? "reading" : "readings"}`
+    )],
+    ["adventures", MapIcon, () => sayCount(
+      stats.adventures === 1 ? "modals.summary_details.adventure" : "modals.summary_details.adventures",
+      stats.adventures,
+      `${stats.adventures} ${stats.adventures === 1 ? "adventure" : "adventures"}`
+    )],
+    ["scaffolds", Quote, () => `${framesLabel} (${stats.scaffolds})`],
+    ["other", null, () => `${otherLabel} (${stats.other})`]
+  ].filter(([key]) => stats[key]).map(([key, Icon, format]) => ({ key, Icon, label: format() }));
+  const getSummaryString = () => summaryRows.map((row) => row.label).join(", ") || say("scaffolds.review_empty_summary", "Other activities may also be included.");
   const mailboxDelivery = submissionMethod === "mailbox";
   const submitLabel = mailboxDelivery ? say("modals.submit_drive", "Submit to teacher's Drive") : say("modals.download_submission", "Download submission file");
   const submitHint = mailboxDelivery ? say("modals.submit_hint_mailbox", "Your work goes to your teacher's private class mailbox in Google Drive as a JSON file. If delivery fails, a backup file downloads instead.") : submissionContext === "standard-live" ? say("modals.submit_hint_live", "Live answers sync during class. Download your complete work and send the file to your teacher or upload it to your class website.") : say("modals.submit_hint_file", "Download your work and send the file to your teacher or upload it to your class website.");
@@ -1205,7 +1221,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
       },
       /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })
     )),
-    /* @__PURE__ */ React.createElement("div", { className: "text-center mb-6 relative" }, /* @__PURE__ */ React.createElement("div", { className: cx("w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4", styles.iconBubble), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Send, { size: 32, className: "ms-1" })), /* @__PURE__ */ React.createElement("h2", { id: titleId, className: cx("text-2xl font-black mb-1", styles.title) }, receipt ? receiptTitle : say("modals.submit_title", "Submit Work")), /* @__PURE__ */ React.createElement("p", { id: descId, className: cx("text-sm font-medium", styles.text) }, bt(receipt ? receiptBody : say("modals.submit_review", "Check your codename and work summary before turning it in.")))),
+    /* @__PURE__ */ React.createElement("div", { className: "text-center mb-6 relative" }, /* @__PURE__ */ React.createElement("div", { "data-submit-icon": "", className: cx("w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4", styles.iconBubble), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Send, { size: 32, className: "ms-1" })), /* @__PURE__ */ React.createElement("h2", { id: titleId, className: cx("text-2xl font-black mb-1", styles.title) }, receipt ? receiptTitle : say("modals.submit_title", "Submit Work")), /* @__PURE__ */ React.createElement("p", { id: descId, className: cx("text-sm font-medium", styles.text) }, bt(receipt ? receiptBody : say("modals.submit_review", "Check your codename and work summary before turning it in.")))),
     receipt ? /* @__PURE__ */ React.createElement("div", { "data-submit-receipt": receipt.delivery }, /* @__PURE__ */ React.createElement("div", { role: "status", className: cx("rounded-xl p-4 mb-6 text-center", styles.panelSoft) }, /* @__PURE__ */ React.createElement(
       "div",
       {
@@ -1216,7 +1232,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
       /* @__PURE__ */ React.createElement("span", null, receipt.delivery === "mailbox" ? say("modals.submit_receipt_status_sent", "Delivered") : receipt.delivery === "backup" ? say("modals.submit_receipt_status_backup", "Backup file saved") : say("modals.submit_receipt_status_file", "Saved on device"))
     ), /* @__PURE__ */ React.createElement("div", { className: cx("text-xs font-bold uppercase tracking-wider mb-1", styles.muted) }, say("modals.submit_receipt_as", "Codename")), /* @__PURE__ */ React.createElement("div", { className: cx("text-xl font-black tracking-tight break-words", styles.title) }, receipt.name), /* @__PURE__ */ React.createElement("div", { className: cx("text-sm font-medium mt-2", styles.text) }, receipt.time)), /* @__PURE__ */ React.createElement("button", { type: "button", ref: receiptDoneRef, onClick: () => {
       if (typeof onClose === "function") onClose();
-    }, "data-submit-receipt-done": "", className: cx("w-full min-h-11 font-bold py-3 rounded-xl transition-all motion-reduce:transition-none active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500", styles.primary, styles.focusOffset) }, say("modals.submit_receipt_done", "Done"))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "mb-6" }, /* @__PURE__ */ React.createElement("p", { className: cx("block text-xs font-bold uppercase tracking-wider mb-2 text-center", styles.muted) }, nameLabel), /* @__PURE__ */ React.createElement("div", { className: cx("p-4 rounded-xl", styles.panelSoft) }, pickingName && /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 mb-3" }, /* @__PURE__ */ React.createElement(
+    }, "data-submit-receipt-done": "", className: cx("w-full min-h-11 font-bold py-3 rounded-xl transition-all motion-reduce:transition-none active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500", styles.primary, styles.focusOffset) }, say("modals.submit_receipt_done", "Done"))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "mb-6" }, /* @__PURE__ */ React.createElement("p", { className: cx("block text-xs font-bold uppercase tracking-wider mb-2 text-center", styles.muted) }, nameLabel), /* @__PURE__ */ React.createElement("div", { className: cx("p-4 rounded-xl", styles.panelSoft) }, pickingName && /* @__PURE__ */ React.createElement("div", { "data-submit-selects": "", className: "gap-2 mb-3" }, /* @__PURE__ */ React.createElement(
       "select",
       {
         value: selectedAdj,
@@ -1236,7 +1252,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
         "data-help-key": "entry_animal"
       },
       animals.map((anim, i) => /* @__PURE__ */ React.createElement("option", { key: i, value: anim }, anim))
-    )), /* @__PURE__ */ React.createElement("div", { className: cx("flex items-center justify-between p-3 rounded-xl shadow-sm", styles.panel) }, /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", dir: "auto", className: cx("min-w-0 text-xl font-black tracking-tight break-words me-2", styles.title) }, selectedAdj, " ", selectedAnimal), pickingName ? /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("div", { className: cx("flex flex-wrap items-center justify-between gap-1 p-3 rounded-xl shadow-sm", styles.panel) }, /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", dir: "auto", className: cx("min-w-0 text-xl font-black tracking-tight break-words me-2", styles.title) }, selectedAdj, " ", selectedAnimal), pickingName ? /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -1247,7 +1263,10 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
         "data-help-key": "entry_randomize_btn"
       },
       /* @__PURE__ */ React.createElement(RefreshCw, { size: 18, "aria-hidden": "true" })
-    ) : /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setChangingName(true), "data-submit-change-codename": "", className: cx("min-h-11 px-3 rounded-lg text-sm font-bold underline shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500", styles.secondary, styles.focusOffset) }, say("modals.submit_change_codename", "Change"))))), /* @__PURE__ */ React.createElement("div", { role: "group", className: cx("rounded-xl p-4 mb-6", styles.panelSoft), "aria-labelledby": summaryId }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-3 border-b pb-2" }, /* @__PURE__ */ React.createElement("h3", { id: summaryId, className: cx("text-xs font-bold uppercase tracking-widest", styles.muted) }, say("modals.work_summary", "Work Summary")), /* @__PURE__ */ React.createElement("span", { "data-submit-total-count": String(totalSummaryItems), className: cx("px-2.5 py-0.5 rounded-full text-xs font-bold border", styles.stat) }, totalSummaryItems, " ", totalSummaryItems === 1 ? say("modals.summary_item_singular", "item") : say("modals.summary_item_plural", "items"))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: cx("flex items-center gap-2 text-sm", styles.text) }, /* @__PURE__ */ React.createElement(CheckSquare, { size: 16, className: "text-teal-600", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, stats.quizzes), " ", say("modals.summary_quizzes", "Quizzes")), /* @__PURE__ */ React.createElement("div", { className: cx("flex items-center gap-2 text-sm", styles.text) }, /* @__PURE__ */ React.createElement(BookOpen, { size: 16, className: "text-green-600", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, stats.readings), " ", say("modals.summary_readings", "Readings")), /* @__PURE__ */ React.createElement("div", { className: cx("flex items-center gap-2 text-sm", styles.text) }, /* @__PURE__ */ React.createElement(MapIcon, { size: 16, className: "text-purple-600", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, stats.adventures), " ", say("modals.summary_adventures", "Adventures")), /* @__PURE__ */ React.createElement("div", { className: cx("flex items-center gap-2 text-sm", styles.text) }, /* @__PURE__ */ React.createElement(Quote, { size: 16, className: "text-rose-600", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, stats.scaffolds), " ", framesLabel)), /* @__PURE__ */ React.createElement("div", { className: cx("text-xs italic text-center mt-2 pt-2 border-t", styles.muted) }, '"', getSummaryString(), '"')), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3" }, submitError && /* @__PURE__ */ React.createElement("p", { role: "alert", className: cx("rounded-xl border px-3 py-2 text-xs font-bold text-center", styles.needsWork) }, submitError), /* @__PURE__ */ React.createElement(
+    ) : /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setChangingName(true), "data-submit-change-codename": "", className: cx("min-h-11 px-3 rounded-lg text-sm font-bold underline shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500", styles.secondary, styles.focusOffset) }, say("modals.submit_change_codename", "Change"))))), /* @__PURE__ */ React.createElement("div", { role: "group", className: cx("rounded-xl p-4 mb-6", styles.panelSoft), "aria-labelledby": summaryId }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 mb-3 border-b pb-2" }, /* @__PURE__ */ React.createElement("h3", { id: summaryId, className: cx("text-xs font-bold uppercase tracking-widest", styles.muted) }, say("modals.work_summary", "Work Summary")), /* @__PURE__ */ React.createElement("span", { "data-submit-total-count": String(totalSummaryItems), className: cx("px-2.5 py-0.5 rounded-full text-xs font-bold border", styles.stat) }, totalSummaryItems, " ", totalSummaryItems === 1 ? say("modals.summary_item_singular", "item") : say("modals.summary_item_plural", "items"))), /* @__PURE__ */ React.createElement("div", { "data-submit-categories": "", className: "grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3" }, summaryRows.map(({ key, label, Icon }) => /* @__PURE__ */ React.createElement("div", { key, className: cx("min-w-0 flex items-center gap-1.5 text-sm", styles.text) }, Icon ? /* @__PURE__ */ React.createElement(Icon, { size: 16, className: "shrink-0", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement("svg", { "aria-hidden": "true", width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", className: "shrink-0" }, /* @__PURE__ */ React.createElement("path", { d: "M3 7V5h7l2 2h9v13H3Z M3 11h18", strokeLinejoin: "round" })), /* @__PURE__ */ React.createElement("bdi", { dir: "auto", className: "min-w-0 font-semibold" }, label)))), Array.isArray(writingSummary) && writingSummary.length ? /* @__PURE__ */ React.createElement("details", { "data-writing-summary": "", className: cx("mt-3 border-t pt-2 text-sm", styles.text), style: { overflowWrap: "anywhere" } }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer content-center font-bold" }, say("scaffolds.review_included", "Writing in this submission")), /* @__PURE__ */ React.createElement("p", { className: "mb-2" }, say("scaffolds.review_all", "This includes unfinished drafts, even if you haven\u2019t marked them for review.")), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, writingSummary.map((row) => /* @__PURE__ */ React.createElement("li", { key: row.id, className: "border-s-2 border-indigo-400 ps-2" }, /* @__PURE__ */ React.createElement("bdi", { className: "block font-semibold" }, row.title || framesLabel), /* @__PURE__ */ React.createElement("bdi", null, say(
+      row.paragraph ? "scaffolds.blanks_progress" : "scaffolds.prompts_progress",
+      row.paragraph ? "{filled} / {total} blanks filled" : "{filled} / {total} prompts started"
+    ).replace("{filled}", String(row.answered)).replace("{total}", String(row.total))), row.ready && /* @__PURE__ */ React.createElement("strong", { className: "block" }, say("scaffolds.review_ready", "Ready for review")))))) : !totalSummaryItems ? /* @__PURE__ */ React.createElement("p", { className: cx("text-sm", styles.muted) }, getSummaryString()) : null), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3" }, submitError && /* @__PURE__ */ React.createElement("p", { role: "alert", className: cx("rounded-xl border px-3 py-2 text-xs font-bold text-center", styles.needsWork) }, submitError), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",

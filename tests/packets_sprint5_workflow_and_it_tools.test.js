@@ -56,7 +56,9 @@ describe('Sprint 5: Class <-> Results <-> Drive handoff bridges', () => {
     expect(staticDoc.getElementById('send-csv-drive')?.tagName).toBe('BUTTON');
     expect(staticDoc.getElementById('send-docx-drive')?.tagName).toBe('BUTTON');
     // Zero unexpected links inside <main> (XSS-hardening invariant in packets_results_page.test.js)
-    expect(staticDoc.querySelectorAll('main a:not(.nav-new-tab):not(#scan-more-qr)').length).toBe(0);
+    const extraLinks = staticDoc.querySelectorAll('main a:not(.nav-new-tab):not(#scan-more-qr)');
+    expect([...extraLinks].map(a => [a.id, a.getAttribute('href')]))
+      .toEqual([['results-reading-plan', 'packets-reading-plan.html']]);
 
     // Run page in jsdom with mocked showDirectoryPicker + AlloPacketHandoff.redirect
     const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://packets.test/site/packets-results.html' });

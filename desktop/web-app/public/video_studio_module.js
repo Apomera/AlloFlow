@@ -283,6 +283,8 @@
       hasLocalizations: !!m.hasLocalizations,
       localizationCount: Math.max(0, Math.min(99, Math.round(Number(m.localizationCount) || 0))),
       hasVisualOverlays: !!m.hasVisualOverlays,
+      hasChromaKey: !!m.hasChromaKey,
+      classroomTemplateId: String(m.classroomTemplateId || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 40) || null,
       hasAudioEdits: !!m.hasAudioEdits,
       audioEditsApplyToSource: m.audioEditsApplyToSource === true,
       muteSpanCount: Math.max(0, Math.min(999, Math.round(Number(m.muteSpanCount) || 0))),
@@ -3011,6 +3013,700 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     if (!checked.refused) checked.guidance = guidance;
     return checked;
   }
+
+  // ── 12 PPS Vital-Document Languages (100% offline, Arabic RTL) ────────────
+  var VS_PPS_VITAL_LANGUAGES = [
+    {
+      code: 'en', englishName: 'English', nativeName: 'English', dir: 'ltr', isRtl: false,
+      storyTitle: 'Our Family & Community Story',
+      welcomePrompt: 'Welcome! Today we are sharing a story from our family and community.',
+      traditionPrompt: 'Describe a favorite tradition, celebration, recipe, or neighborhood memory.',
+      artifactPrompt: 'Show a photo, drawing, or keepsake and explain why it matters to us.',
+      closingPrompt: 'Thank you for watching and celebrating our community together!'
+    },
+    {
+      code: 'es', englishName: 'Spanish', nativeName: 'Español', dir: 'ltr', isRtl: false,
+      storyTitle: 'Nuestra Historia Familiar y Comunitaria',
+      welcomePrompt: '¡Bienvenidos! Hoy compartimos una historia de nuestra familia y comunidad.',
+      traditionPrompt: 'Describe una tradición favorita, receta o recuerdo especial de tu familia.',
+      artifactPrompt: 'Muestra una foto, dibujo u objeto especial y explica por qué es importante.',
+      closingPrompt: '¡Gracias por ver y celebrar nuestra comunidad juntos!'
+    },
+    {
+      code: 'fr', englishName: 'French', nativeName: 'Français', dir: 'ltr', isRtl: false,
+      storyTitle: 'Notre Histoire de Famille et de Communauté',
+      welcomePrompt: 'Bienvenue ! Aujourd’hui, nous partageons une histoire de notre famille et de notre communauté.',
+      traditionPrompt: 'Décrivez une tradition préférée, une recette ou un souvenir spécial.',
+      artifactPrompt: 'Montrez une photo, un dessin ou un objet précieux et expliquez son importance.',
+      closingPrompt: 'Merci d’avoir regardé et célébré notre communauté ensemble !'
+    },
+    {
+      code: 'pt', englishName: 'Portuguese', nativeName: 'Português', dir: 'ltr', isRtl: false,
+      storyTitle: 'Nossa História de Família e Comunidade',
+      welcomePrompt: 'Bem-vindos! Hoje compartilhamos uma história da nossa família e comunidade.',
+      traditionPrompt: 'Descreva uma tradição favorita, receita ou lembrança especial da família.',
+      artifactPrompt: 'Mostre uma foto, desenho ou lembrança e explique por que é importante.',
+      closingPrompt: 'Obrigado por assistir e celebrar nossa comunidade juntos!'
+    },
+    {
+      code: 'ar', englishName: 'Arabic', nativeName: 'العربية', dir: 'rtl', isRtl: true,
+      storyTitle: 'قصة عائلتنا ومجتمعنا',
+      welcomePrompt: 'أهلاً بكم! نشارك اليوم قصة من عائلتنا ومجتمعنا.',
+      traditionPrompt: 'صف تقليداً مفضلاً أو وصفة أو ذكرى خاصة من العائلة.',
+      artifactPrompt: 'اعرض صورة أو رسماً أو تذكاراً واشرح لماذا هو مهم لنا.',
+      closingPrompt: 'شكراً لمشاهدتكم والاحتفال بمجتمعنا معاً!'
+    },
+    {
+      code: 'so', englishName: 'Somali', nativeName: 'Soomaali', dir: 'ltr', isRtl: false,
+      storyTitle: 'Sheekada Qoyskeenna iyo Bulshadeenna',
+      welcomePrompt: 'Soo dhowow! Maanta waxaan la wadaagaynaa sheeko ka timid qoyskeenna iyo bulshadeenna.',
+      traditionPrompt: 'Sharax dhaqan la jecel yahay, cunto dhaqameed, ama xusuus qaas ah.',
+      artifactPrompt: 'Tus sawir, farshaxan, ama shay xusuus leh oo sharax sababta uu muhiim u yahay.',
+      closingPrompt: 'Waad ku mahadsan tihiin daawashada iyo u dabbaaldegga bulshadeenna!'
+    },
+    {
+      code: 'ln', englishName: 'Lingala', nativeName: 'Lingála', dir: 'ltr', isRtl: false,
+      storyTitle: 'Lisolo ya Libota mpe Lisanga na Biso',
+      welcomePrompt: 'Boyei malamu! Lelo tozali kokabola lisolo ya libota mpe lisanga na biso.',
+      traditionPrompt: 'Lobela momeseno moko ya kitoko, bilei, to likambo ya libota na yo.',
+      artifactPrompt: 'Lakisa fɔtɔ, mayemi, to eloko moko ya motuya mpe limbola ntina na yango.',
+      closingPrompt: 'Matondi mingi mpo na kotala mpe kosepela na lisanga na biso elongo!'
+    },
+    {
+      code: 'rw', englishName: 'Kinyarwanda', nativeName: 'Ikinyarwanda', dir: 'ltr', isRtl: false,
+      storyTitle: 'Inkuru y’Umuryango n’Umudugudu Wacu',
+      welcomePrompt: 'Murakaza neza! Uyu munsi turasangira inkuru y’umuryango n’umudugudu wacu.',
+      traditionPrompt: 'Sobanura umuco ukunda, ifunguro gakondo, cyangwa urwibutso rw’umuryango.',
+      artifactPrompt: 'Erekana ifoto, igishushanyo, cyangwa ikimenyetso usobanure agaciro kacyo.',
+      closingPrompt: 'Murakoze kureba no kwishimira umuryango mugari wacu hamwe!'
+    },
+    {
+      code: 'vi', englishName: 'Vietnamese', nativeName: 'Tiếng Việt', dir: 'ltr', isRtl: false,
+      storyTitle: 'Câu Chuyện Gia Đình và Cộng Đồng Của Chúng Tôi',
+      welcomePrompt: 'Chào mừng! Hôm nay chúng tôi chia sẻ một câu chuyện từ gia đình và cộng đồng.',
+      traditionPrompt: 'Kể về một truyền thống yêu thích, món ăn, hoặc kỷ niệm đáng nhớ của gia đình.',
+      artifactPrompt: 'Giới thiệu một bức ảnh, tranh vẽ hoặc kỷ vật và giải thích ý nghĩa của nó.',
+      closingPrompt: 'Cảm ơn các bạn đã theo dõi và cùng tôn vinh cộng đồng của chúng ta!'
+    },
+    {
+      code: 'zh', englishName: 'Chinese (Simplified)', nativeName: '中文', dir: 'ltr', isRtl: false,
+      storyTitle: '我们的家庭与社区故事',
+      welcomePrompt: '欢迎观看！今天我们分享一个来自家庭和社区的故事。',
+      traditionPrompt: '介绍一个你最喜欢的家庭传统、美食或难忘回忆。',
+      artifactPrompt: '展示一张照片、画作或纪念品，并说明它为什么重要。',
+      closingPrompt: '感谢观看，与我们一起庆祝多元社区！'
+    },
+    {
+      code: 'km', englishName: 'Khmer', nativeName: 'ភាសាខ្មែរ', dir: 'ltr', isRtl: false,
+      storyTitle: 'រឿងរ៉ាវគ្រួសារ និងសហគមន៍របស់យើង',
+      welcomePrompt: 'សូមស្វាគមន៍! ថ្ងៃនេះយើងចែករំលែករឿងរ៉ាវពីគ្រួសារ និងសហគមន៍របស់យើង។',
+      traditionPrompt: 'រៀបរាប់អំពីប្រពៃណី ម្ហូបអាហារ ឬអនុស្សាវរីយ៍ពិសេសរបស់គ្រួសារ។',
+      artifactPrompt: 'បង្ហាញរូបថត គំនូរ ឬវត្ថុអនុស្សាវរីយ៍ ហើយពន្យល់ពីសារៈសំខាន់របស់វា។',
+      closingPrompt: 'សូមអរគុណសម្រាប់ការទស្សនា និងអបអរសាទរសហគមន៍របស់យើងជាមួយគ្នា!'
+    },
+    {
+      code: 'uk', englishName: 'Ukrainian', nativeName: 'Українська', dir: 'ltr', isRtl: false,
+      storyTitle: 'Історія нашої родини та громади',
+      welcomePrompt: 'Вітаємо! Сьогодні ми ділимося історією нашої родини та громади.',
+      traditionPrompt: 'Розкажіть про улюблену сімейну традицію, страву або особливий спогад.',
+      artifactPrompt: 'Покажіть фото, малюнок або пам’ятну річ і поясніть, чому вона важлива.',
+      closingPrompt: 'Дякуємо за перегляд і спільне святкування нашої громади!'
+    }
+  ];
+
+  function vsGetPpsLanguage(code) {
+    var raw = String(code || '').trim().toLowerCase();
+    for (var i = 0; i < VS_PPS_VITAL_LANGUAGES.length; i++) {
+      var item = VS_PPS_VITAL_LANGUAGES[i];
+      if (item.code === raw || item.englishName.toLowerCase() === raw || item.nativeName.toLowerCase() === raw) {
+        return Object.assign({}, item);
+      }
+    }
+    return Object.assign({}, VS_PPS_VITAL_LANGUAGES[0]);
+  }
+
+  // ── Client-Side Green-Screen Chroma Key (100% offline canvas RGBA) ─────────
+  var VS_CHROMA_DEFAULTS = {
+    enabled: false,
+    keyColor: '#00b140',
+    similarity: 38,
+    smoothness: 12,
+    spillSuppression: 60,
+    backdrop: 'transparent'
+  };
+
+  var VS_CHROMA_BACKDROPS = [
+    {
+      id: 'transparent',
+      label: 'Transparent',
+      cssBackground: 'repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 16px 16px',
+      description: 'Transparent alpha matte for clean compositing.'
+    },
+    {
+      id: 'classroom-board',
+      label: 'Classroom Chalkboard',
+      cssBackground: 'linear-gradient(160deg, #1b4332 0%, #143b2a 55%, #0d281c 100%)',
+      description: 'Classic classroom chalkboard gradient with subtle chalk tray rim.'
+    },
+    {
+      id: 'newsroom-studio',
+      label: 'Newsroom Studio',
+      cssBackground: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #0c4a6e 100%)',
+      description: 'Broadcast anchor desk backdrop with studio horizon stripes.'
+    },
+    {
+      id: 'maine-coast-gradient',
+      label: 'Maine Coast Gradient',
+      cssBackground: 'linear-gradient(180deg, #0c4a6e 0%, #0284c7 46%, #f59e0b 68%, #1e3a5f 100%)',
+      description: 'Warm Maine coastline sunrise horizon over deep ocean blue.'
+    },
+    {
+      id: 'science-lab-grid',
+      label: 'Science Lab Grid',
+      cssBackground: 'linear-gradient(180deg, #0b192c 0%, #132a46 100%)',
+      description: 'STEM lab blueprint backdrop with crisp coordinate grid lines.'
+    }
+  ];
+
+  function vsParseHexColor(hex) {
+    var raw = String(hex || '').trim().replace(/^#/, '');
+    if (/^[0-9a-f]{3}$/i.test(raw)) {
+      raw = raw[0] + raw[0] + raw[1] + raw[1] + raw[2] + raw[2];
+    }
+    if (!/^[0-9a-f]{6}$/i.test(raw)) {
+      return { r: 0, g: 177, b: 64, hex: '#00b140' };
+    }
+    var n = parseInt(raw, 16);
+    return {
+      r: (n >> 16) & 255,
+      g: (n >> 8) & 255,
+      b: n & 255,
+      hex: '#' + raw.toLowerCase()
+    };
+  }
+
+  function vsSanitizeChromaKey(raw) {
+    var src = raw && typeof raw === 'object' ? raw : {};
+    var clamp = function (v, lo, hi, dflt) {
+      var n = Number(v);
+      if (!isFinite(n)) return dflt;
+      return Math.max(lo, Math.min(hi, Math.round(n)));
+    };
+    var parsed = vsParseHexColor(src.keyColor || VS_CHROMA_DEFAULTS.keyColor);
+    var backdropId = String(src.backdrop || VS_CHROMA_DEFAULTS.backdrop).trim().toLowerCase();
+    var validBackdrop = VS_CHROMA_BACKDROPS.some(function (b) { return b.id === backdropId; });
+    return {
+      enabled: src.enabled === true,
+      keyColor: parsed.hex,
+      similarity: clamp(src.similarity, 0, 100, VS_CHROMA_DEFAULTS.similarity),
+      smoothness: clamp(src.smoothness, 0, 50, VS_CHROMA_DEFAULTS.smoothness),
+      spillSuppression: clamp(src.spillSuppression, 0, 100, VS_CHROMA_DEFAULTS.spillSuppression),
+      backdrop: validBackdrop ? backdropId : VS_CHROMA_DEFAULTS.backdrop
+    };
+  }
+
+  // Deterministic local RGBA pixel chroma keyer (YCbCr chroma distance + smooth
+  // alpha ramp + channel despill). Mutates imageData.data in place and returns
+  // imageData. Runs when opts.enabled !== false so unit tests can invoke it directly.
+  function applyChromaKeyToImageData(imageData, opts) {
+    if (!imageData || !imageData.data || typeof imageData.data.length !== 'number') return imageData;
+    var rawOpts = opts && typeof opts === 'object' ? opts : {};
+    if (rawOpts.enabled === false) return imageData;
+    var cfg = vsSanitizeChromaKey(Object.assign({}, rawOpts, { enabled: true }));
+    var key = vsParseHexColor(cfg.keyColor);
+    var kr = key.r, kg = key.g, kb = key.b;
+    // ITU-R BT.601 chroma coordinates (centered around 0) + luma guard
+    var kY  = 0.299 * kr + 0.587 * kg + 0.114 * kb;
+    var kCb = -0.168736 * kr - 0.331264 * kg + 0.5 * kb;
+    var kCr = 0.5 * kr - 0.418688 * kg - 0.081312 * kb;
+    var threshold = (cfg.similarity / 100) * 180;
+    var feather = (cfg.smoothness / 50) * 90;
+    var spillStrength = cfg.spillSuppression / 100;
+    var dominant = (kg >= kr && kg >= kb) ? 'g' : ((kb >= kr && kb >= kg) ? 'b' : 'r');
+    var data = imageData.data;
+    var len = data.length;
+    for (var i = 0; i + 3 < len; i += 4) {
+      var a = data[i + 3];
+      if (a === 0) continue;
+      var r = data[i];
+      var g = data[i + 1];
+      var b = data[i + 2];
+      var pY  = 0.299 * r + 0.587 * g + 0.114 * b;
+      var pCb = -0.168736 * r - 0.331264 * g + 0.5 * b;
+      var pCr = 0.5 * r - 0.418688 * g - 0.081312 * b;
+      var dCb = pCb - kCb;
+      var dCr = pCr - kCr;
+      var chromaDist = Math.sqrt(dCb * dCb + dCr * dCr);
+      var dist = chromaDist + Math.abs(pY - kY) * 0.15;
+      var alphaFactor = 1;
+      if (dist <= threshold) {
+        alphaFactor = 0;
+      } else if (feather > 0 && dist < threshold + feather) {
+        alphaFactor = (dist - threshold) / feather;
+      }
+      if (alphaFactor <= 0) {
+        data[i + 3] = 0;
+        continue;
+      }
+      if (alphaFactor < 1) {
+        data[i + 3] = Math.max(0, Math.min(255, Math.round(a * alphaFactor)));
+      }
+      if (spillStrength > 0) {
+        var edgeWeight = alphaFactor < 1 ? 1 : Math.max(0, 1 - Math.max(0, dist - threshold) / 140);
+        if (edgeWeight > 0) {
+          var excess = 0;
+          if (dominant === 'g') {
+            excess = g - (r + b) * 0.5;
+            if (excess > 0) data[i + 1] = Math.max(0, Math.min(255, Math.round(g - excess * spillStrength * edgeWeight)));
+          } else if (dominant === 'b') {
+            excess = b - (r + g) * 0.5;
+            if (excess > 0) data[i + 2] = Math.max(0, Math.min(255, Math.round(b - excess * spillStrength * edgeWeight)));
+          } else {
+            excess = r - (g + b) * 0.5;
+            if (excess > 0) data[i] = Math.max(0, Math.min(255, Math.round(r - excess * spillStrength * edgeWeight)));
+          }
+        }
+      }
+    }
+    return imageData;
+  }
+
+  function vsDrawChromaBackdrop(ctx, w, h, backdropKey) {
+    if (!ctx) return;
+    var key = String(backdropKey || 'transparent').trim().toLowerCase();
+    ctx.save();
+    if (key === 'transparent') {
+      ctx.clearRect(0, 0, w, h);
+      ctx.restore();
+      return;
+    }
+    if (key === 'classroom-board') {
+      var cg = ctx.createLinearGradient(0, 0, w, h);
+      cg.addColorStop(0, '#1b4332');
+      cg.addColorStop(0.55, '#143b2a');
+      cg.addColorStop(1, '#0d281c');
+      ctx.fillStyle = cg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.06)';
+      ctx.fillRect(w * 0.04, h * 0.06, w * 0.92, h * 0.82);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(0, h * 0.92, w, h * 0.08);
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(0, h * 0.915, w, Math.max(2, h * 0.008));
+    } else if (key === 'newsroom-studio') {
+      var ng = ctx.createLinearGradient(0, 0, w, h);
+      ng.addColorStop(0, '#0f172a');
+      ng.addColorStop(0.52, '#1e3a8a');
+      ng.addColorStop(1, '#0c4a6e');
+      ctx.fillStyle = ng;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+      for (var sy = Math.round(h * 0.15); sy < h * 0.78; sy += Math.max(18, Math.round(h * 0.09))) {
+        ctx.fillRect(0, sy, w, Math.max(2, Math.round(h * 0.006)));
+      }
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(0, h * 0.84, w, Math.max(4, h * 0.012));
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.fillRect(0, h * 0.852, w, h * 0.148);
+    } else if (key === 'maine-coast-gradient') {
+      var mg = ctx.createLinearGradient(0, 0, 0, h);
+      mg.addColorStop(0, '#0c4a6e');
+      mg.addColorStop(0.45, '#0284c7');
+      mg.addColorStop(0.66, '#f59e0b');
+      mg.addColorStop(0.72, '#1e3a5f');
+      mg.addColorStop(1, '#0f2942');
+      ctx.fillStyle = mg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.fillRect(0, h * 0.71, w, Math.max(2, h * 0.006));
+    } else if (key === 'science-lab-grid') {
+      var sg = ctx.createLinearGradient(0, 0, 0, h);
+      sg.addColorStop(0, '#0b192c');
+      sg.addColorStop(1, '#132a46');
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+      ctx.lineWidth = Math.max(1, Math.round(w / 960));
+      var step = Math.max(24, Math.round(w / 24));
+      for (var gx = 0; gx <= w; gx += step) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (var gy = 0; gy <= h; gy += step) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.restore();
+  }
+
+  // ── 5 K–12 Classroom Project Starter Templates (100% offline, zero URLs) ──
+  var VS_CLASSROOM_TEMPLATES = [
+    {
+      id: 'book-trailer',
+      title: 'Book Trailer (60 sec)',
+      shortLabel: 'Book Trailer',
+      durationSec: 60,
+      gradeBand: 'Grades 3–12',
+      subject: 'ELA / Reading',
+      description: '4 structured storyboard scenes with editable student caption prompts to pitch a book without spoiling the ending.',
+      offlineOnly: true,
+      titleCardStyle: 'bold-contrast',
+      captionStyle: 'clean-card',
+      backdropPreset: 'classroom-board',
+      scenes: [
+        {
+          id: 'bt-1', kind: 'title', title: 'Hook Title Card', startSec: 0, endSec: 10, durationSec: 10,
+          insertType: 'title_card', layout: 'center-card', theme: 'blue',
+          prompt: 'Open with a bold hook question or quote that grabs attention.',
+          captionPrompt: 'What would you do if everything changed in one afternoon? [Book Title] by [Author].'
+        },
+        {
+          id: 'bt-2', kind: 'clip', title: 'Conflict & Character Beat', startSec: 10, endSec: 30, durationSec: 20,
+          insertType: 'callout', layout: 'lower-banner', theme: 'amber',
+          prompt: 'Introduce the protagonist and central problem without giving away the ending.',
+          captionPrompt: 'Meet [Character], who wants [Goal], until [Central Conflict] gets in the way.'
+        },
+        {
+          id: 'bt-3', kind: 'callout', title: 'Visual Teaser', startSec: 30, endSec: 50, durationSec: 20,
+          insertType: 'pause_prompt', layout: 'lower-banner', theme: 'pink',
+          prompt: 'Hold up a prop, illustration, or dramatic scene clue to build suspense.',
+          captionPrompt: 'Look closely at this clue from Chapter [Number] — will [Character] make the right choice?'
+        },
+        {
+          id: 'bt-4', kind: 'closing', title: '"Read This Book" Closing Card', startSec: 50, endSec: 60, durationSec: 10,
+          insertType: 'title_card', layout: 'center-card', theme: 'green',
+          prompt: 'End with a clear recommendation and where classmates can borrow the book.',
+          captionPrompt: 'Read [Book Title] by [Author] — check it out from our classroom or school library!'
+        }
+      ]
+    },
+    {
+      id: 'science-lab-report',
+      title: 'Science Lab Report (90 sec)',
+      shortLabel: 'Science Lab Report',
+      durationSec: 90,
+      gradeBand: 'Grades 4–12',
+      subject: 'STEM / NGSS CER',
+      description: '4 Claim-Evidence-Reasoning (CER) lab scenes guiding students from testable question through conclusion.',
+      offlineOnly: true,
+      titleCardStyle: 'clean-classroom',
+      captionStyle: 'clean-card',
+      backdropPreset: 'science-lab-grid',
+      scenes: [
+        {
+          id: 'sl-1', kind: 'title', title: 'Testable Question & Hypothesis', startSec: 0, endSec: 20, durationSec: 20,
+          insertType: 'title_card', layout: 'center-card', theme: 'blue',
+          prompt: 'State your testable question and if/then/because prediction.',
+          captionPrompt: 'Question: How does [Independent Variable] affect [Dependent Variable]? Hypothesis: If..., then... because...'
+        },
+        {
+          id: 'sl-2', kind: 'clip', title: 'Materials & Setup', startSec: 20, endSec: 40, durationSec: 20,
+          insertType: 'callout', layout: 'lower-banner', theme: 'slate',
+          prompt: 'Show your lab setup, safety gear, and controlled variables.',
+          captionPrompt: 'Materials: [List tools]. We kept [Control Variables] the same across every trial.'
+        },
+        {
+          id: 'sl-3', kind: 'callout', title: 'Data / Observation Clip', startSec: 40, endSec: 68, durationSec: 28,
+          insertType: 'callout', layout: 'lower-banner', theme: 'green',
+          prompt: 'Record the experiment in action and share exact measurements with units.',
+          captionPrompt: 'Observation & Data: Across trials 1–3, we measured [Value + Units] and noticed [Pattern].'
+        },
+        {
+          id: 'sl-4', kind: 'closing', title: 'Claim-Evidence-Reasoning Conclusion', startSec: 68, endSec: 90, durationSec: 22,
+          insertType: 'pause_prompt', layout: 'center-card', theme: 'amber',
+          prompt: 'Connect your evidence back to the scientific principle.',
+          captionPrompt: 'Claim: [Answer]. Evidence: [Data]. Reasoning: This happened because [Science Concept].'
+        }
+      ]
+    },
+    {
+      id: 'student-newscast',
+      title: '60-Second Student Newscast',
+      shortLabel: 'Student Newscast',
+      durationSec: 60,
+      gradeBand: 'Grades K–12',
+      subject: 'Media Literacy / Civics',
+      description: 'Anchor desk intro, lower-third headline banner, field report beat, and sign-off — pairs seamlessly with Newsroom green-screen.',
+      offlineOnly: true,
+      titleCardStyle: 'tutorial-step',
+      captionStyle: 'lower-third',
+      backdropPreset: 'newsroom-studio',
+      scenes: [
+        {
+          id: 'sn-1', kind: 'title', title: 'Anchor Desk Intro', startSec: 0, endSec: 12, durationSec: 12,
+          insertType: 'title_card', layout: 'center-card', theme: 'blue',
+          prompt: 'Greet viewers from the anchor desk and preview today’s top story.',
+          captionPrompt: 'Good morning, [School Name]! Welcome to our 60-second student newscast.'
+        },
+        {
+          id: 'sn-2', kind: 'callout', title: 'Lower-Third Headline Banner', startSec: 12, endSec: 28, durationSec: 16,
+          insertType: 'callout', layout: 'lower-banner', theme: 'amber',
+          prompt: 'Deliver the headline with Who, What, Where, and When.',
+          captionPrompt: 'HEADLINE: [School Event or Community Story] — happening [Date/Location].'
+        },
+        {
+          id: 'sn-3', kind: 'clip', title: 'Field Report Beat', startSec: 28, endSec: 50, durationSec: 22,
+          insertType: 'callout', layout: 'lower-banner', theme: 'green',
+          prompt: 'Cut to a reporter or interview clip with one verified fact or quote.',
+          captionPrompt: 'Reporting from [Location]: Here is what students shared about [Topic].'
+        },
+        {
+          id: 'sn-4', kind: 'closing', title: 'Sign-Off', startSec: 50, endSec: 60, durationSec: 10,
+          insertType: 'title_card', layout: 'center-card', theme: 'slate',
+          prompt: 'Wrap up with next week’s reminder and a friendly sign-off.',
+          captionPrompt: 'That is our 60-second update — thanks for watching, and have a great day!'
+        }
+      ]
+    },
+    {
+      id: 'historical-mini-doc',
+      title: 'Historical Mini-Documentary (2 min)',
+      shortLabel: 'Historical Mini-Doc',
+      durationSec: 120,
+      gradeBand: 'Grades 5–12',
+      subject: 'Social Studies / History',
+      description: '4 documentary chapters featuring era context, primary source callout, turning point voiceover prompt, and sources & credits.',
+      offlineOnly: true,
+      titleCardStyle: 'calm-family',
+      captionStyle: 'open-subtitle',
+      backdropPreset: 'maine-coast-gradient',
+      scenes: [
+        {
+          id: 'hd-1', kind: 'title', title: 'Title & Era Context', startSec: 0, endSec: 25, durationSec: 25,
+          insertType: 'title_card', layout: 'center-card', theme: 'slate',
+          prompt: 'Introduce the event, time period, and geographic setting.',
+          captionPrompt: '[Topic Title] ([Years]): Understanding the historical era and why this moment mattered.'
+        },
+        {
+          id: 'hd-2', kind: 'callout', title: 'Primary Source Callout', startSec: 25, endSec: 60, durationSec: 35,
+          insertType: 'callout', layout: 'lower-banner', theme: 'amber',
+          prompt: 'Highlight a direct quote, map, letter, or photograph from the time period.',
+          captionPrompt: 'Primary Source: "[Short Quote]" — [Creator, Year]. Notice how this reflects daily life.'
+        },
+        {
+          id: 'hd-3', kind: 'clip', title: 'Turning Point / Voiceover Prompt', startSec: 60, endSec: 100, durationSec: 40,
+          insertType: 'pause_prompt', layout: 'lower-banner', theme: 'blue',
+          prompt: 'Voiceover prompt: Explain the turning point and multiple historical perspectives.',
+          captionPrompt: 'Turning Point: After [Key Event], communities experienced [Change] with lasting impact.'
+        },
+        {
+          id: 'hd-4', kind: 'closing', title: 'Sources & Credits', startSec: 100, endSec: 120, durationSec: 20,
+          insertType: 'title_card', layout: 'center-card', theme: 'green',
+          prompt: 'Cite every primary source, archive, and student collaborator.',
+          captionPrompt: 'Sources & Credits: [Archive / Library Citation] · Created by [Student Names].'
+        }
+      ]
+    },
+    {
+      id: 'bilingual-family-story',
+      title: 'Bilingual Family & Community Story',
+      shortLabel: 'Bilingual Family Story',
+      durationSec: 90,
+      gradeBand: 'Grades K–12 & Families',
+      subject: 'Multilingual / Community',
+      description: 'Dual-language title and caption track supporting all 12 PPS vital-document languages (with automatic RTL layout for Arabic).',
+      offlineOnly: true,
+      titleCardStyle: 'calm-family',
+      captionStyle: 'clean-card',
+      backdropPreset: 'maine-coast-gradient',
+      supportsBilingual: true,
+      scenes: [
+        {
+          id: 'bf-1', kind: 'title', title: 'Dual-Language Welcome & Title', startSec: 0, endSec: 18, durationSec: 18,
+          insertType: 'title_card', layout: 'center-card', theme: 'blue',
+          prompt: 'Greet viewers in English and your home language.',
+          captionPrompt: 'Welcome! Today we are sharing a story from our family and community.'
+        },
+        {
+          id: 'bf-2', kind: 'clip', title: 'Family Tradition or Community Moment', startSec: 18, endSec: 45, durationSec: 27,
+          insertType: 'callout', layout: 'lower-banner', theme: 'green',
+          prompt: 'Share a story about a favorite tradition, celebration, or neighborhood memory.',
+          captionPrompt: 'Describe a favorite tradition, celebration, recipe, or neighborhood memory.'
+        },
+        {
+          id: 'bf-3', kind: 'callout', title: 'Shared Voices & Cultural Artifact', startSec: 45, endSec: 72, durationSec: 27,
+          insertType: 'pause_prompt', layout: 'lower-banner', theme: 'amber',
+          prompt: 'Show a photo, drawing, or keepsake and explain its meaning in both languages.',
+          captionPrompt: 'Show a photo, drawing, or keepsake and explain why it matters to us.'
+        },
+        {
+          id: 'bf-4', kind: 'closing', title: 'Bilingual Thank-You & Reflection', startSec: 72, endSec: 90, durationSec: 18,
+          insertType: 'title_card', layout: 'center-card', theme: 'pink',
+          prompt: 'Close with gratitude in both English and your selected PPS family language.',
+          captionPrompt: 'Thank you for watching and celebrating our community together!'
+        }
+      ]
+    }
+  ];
+
+  function vsListClassroomTemplates() {
+    return VS_CLASSROOM_TEMPLATES.map(function (tpl) {
+      return Object.assign({}, tpl, {
+        scenes: tpl.scenes.map(function (sc) { return Object.assign({}, sc); })
+      });
+    });
+  }
+
+  function vsGetClassroomTemplate(id) {
+    var key = String(id || '').trim().toLowerCase();
+    for (var i = 0; i < VS_CLASSROOM_TEMPLATES.length; i++) {
+      if (VS_CLASSROOM_TEMPLATES[i].id === key) {
+        var tpl = VS_CLASSROOM_TEMPLATES[i];
+        return Object.assign({}, tpl, {
+          scenes: tpl.scenes.map(function (sc) { return Object.assign({}, sc); })
+        });
+      }
+    }
+    return null;
+  }
+
+  function vsBuildClassroomStarterProject(templateId, opts) {
+    var tpl = vsGetClassroomTemplate(templateId) || vsGetClassroomTemplate('book-trailer');
+    var options = opts && typeof opts === 'object' ? opts : {};
+    var isBilingual = tpl.id === 'bilingual-family-story';
+    var lang = vsGetPpsLanguage(isBilingual ? (options.language || 'es') : 'en');
+    var customTitle = String(options.title || '').trim().slice(0, 120);
+    var secondaryPrompts = [lang.welcomePrompt, lang.traditionPrompt, lang.artifactPrompt, lang.closingPrompt];
+    var scenes = tpl.scenes.map(function (sc, idx) {
+      var item = Object.assign({}, sc);
+      if (isBilingual) {
+        item.primaryCaption = sc.captionPrompt;
+        item.secondaryCaption = secondaryPrompts[idx] || lang.welcomePrompt;
+        item.secondaryLang = lang.code;
+        item.secondaryDir = lang.dir;
+        item.captionPrompt = lang.code === 'en'
+          ? sc.captionPrompt
+          : (sc.captionPrompt + ' / ' + item.secondaryCaption);
+      } else {
+        item.primaryCaption = sc.captionPrompt;
+        item.secondaryLang = 'en';
+        item.secondaryDir = 'ltr';
+      }
+      return item;
+    });
+    var projectTitle = customTitle || (isBilingual && lang.code !== 'en'
+      ? (lang.storyTitle + ' — ' + tpl.title)
+      : tpl.title);
+    var captions = scenes.map(function (sc) {
+      return {
+        start: sc.startSec,
+        end: sc.endSec,
+        text: sc.captionPrompt,
+        primaryText: sc.primaryCaption,
+        secondaryText: sc.secondaryCaption || '',
+        lang: sc.secondaryLang || 'en',
+        dir: sc.secondaryDir || 'ltr'
+      };
+    });
+    var chapters = scenes.map(function (sc) {
+      return { start: sc.startSec, title: sc.title };
+    });
+    var rawInserts = scenes.map(function (sc, idx) {
+      return {
+        id: tpl.id + '_ins_' + (idx + 1),
+        type: sc.insertType || 'title_card',
+        start: sc.startSec,
+        duration: Math.min(8, Math.max(2, Math.round(sc.durationSec * 0.4))),
+        text: isBilingual && idx === 0 && lang.code !== 'en' ? (sc.title + ' · ' + lang.storyTitle) : sc.title,
+        note: sc.prompt,
+        theme: sc.theme || 'blue',
+        layout: sc.layout || 'center-card',
+        source: 'classroom_template'
+      };
+    });
+    var inserts = vsSanitizeTeachingInserts(rawInserts, tpl.durationSec);
+    var scenePlanItems = scenes.map(function (sc, idx) {
+      return {
+        id: 'tpl_' + tpl.id + '_' + (idx + 1),
+        type: 'card',
+        cardType: sc.kind === 'callout' || sc.insertType === 'pause_prompt' ? 'pause' : 'title',
+        text: isBilingual && idx === 0 && lang.code !== 'en' ? (lang.storyTitle + ' (' + lang.nativeName + ')') : sc.title,
+        prompt: sc.prompt,
+        captionPrompt: sc.captionPrompt,
+        duration: Math.max(2, Math.min(12, Math.round(sc.durationSec / 4) || 3)),
+        transition: idx === 0 ? 'cut' : 'dissolve'
+      };
+    });
+    var localizations = [];
+    if (isBilingual) {
+      var locDraft = vsSanitizeLocalizedDraft({
+        id: 'loc_' + lang.code,
+        language: lang.englishName,
+        code: lang.code,
+        dir: lang.dir,
+        captions: scenes.map(function (sc) {
+          return { start: sc.startSec, end: sc.endSec, text: sc.secondaryCaption || sc.captionPrompt };
+        }),
+        chapters: scenes.map(function (sc, idx) {
+          return { start: sc.startSec, title: idx === 0 ? lang.storyTitle : sc.title };
+        }),
+        inserts: inserts.map(function (ins, idx) {
+          return Object.assign({}, ins, { text: idx === 0 ? lang.storyTitle : ins.text, note: secondaryPrompts[idx] || ins.note });
+        })
+      }, tpl.durationSec);
+      locDraft.code = lang.code;
+      locDraft.nativeName = lang.nativeName;
+      locDraft.dir = lang.dir;
+      locDraft.isRtl = lang.isRtl;
+      localizations.push(locDraft);
+    }
+    var chromaKey = vsSanitizeChromaKey({
+      enabled: false,
+      keyColor: VS_CHROMA_DEFAULTS.keyColor,
+      similarity: VS_CHROMA_DEFAULTS.similarity,
+      smoothness: VS_CHROMA_DEFAULTS.smoothness,
+      spillSuppression: VS_CHROMA_DEFAULTS.spillSuppression,
+      backdrop: tpl.backdropPreset || 'transparent'
+    });
+    return {
+      version: 1,
+      offlineOnly: true,
+      templateId: tpl.id,
+      title: projectTitle,
+      durationSec: tpl.durationSec,
+      gradeBand: tpl.gradeBand,
+      subject: tpl.subject,
+      description: tpl.description,
+      language: lang,
+      dir: lang.dir,
+      bilingualTrack: isBilingual ? {
+        primaryLang: 'en',
+        secondaryLang: lang.code,
+        secondaryNativeName: lang.nativeName,
+        secondaryEnglishName: lang.englishName,
+        secondaryDir: lang.dir,
+        isRtl: lang.isRtl,
+        dualTitle: { primary: 'Our Family & Community Story', secondary: lang.storyTitle, dir: lang.dir },
+        supportedLanguages: VS_PPS_VITAL_LANGUAGES.map(function (l) {
+          return { code: l.code, englishName: l.englishName, nativeName: l.nativeName, dir: l.dir, isRtl: l.isRtl };
+        })
+      } : null,
+      scenes: scenes,
+      scenePlan: {
+        version: 1,
+        templateId: tpl.id,
+        title: projectTitle,
+        items: scenePlanItems
+      },
+      captions: captions,
+      vtt: vsBuildVtt(captions),
+      chapters: chapters,
+      inserts: inserts,
+      localizations: localizations,
+      chromaKey: chromaKey,
+      exportSettings: {
+        titleInput: projectTitle.slice(0, 120),
+        titleCardChk: true,
+        titleCardStyle: tpl.titleCardStyle || 'clean-classroom',
+        closingCardChk: true,
+        closingCardText: (scenes[scenes.length - 1] && scenes[scenes.length - 1].title) || 'Thanks for watching',
+        capMode: 'vtt',
+        captionStyle: tpl.captionStyle || 'clean-card'
+      }
+    };
+  }
   // [VS_SHARED_END]
 
   // Module-only (NOT part of the shared block): normalize an allostudio-video
@@ -3191,7 +3887,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     return normalizedPosture;
   }
 
-  var VS_HELPERS = { vsBuildStudioTakeRecord: vsBuildStudioTakeRecord, vsFormatTimestamp: vsFormatTimestamp, vsBuildVtt: vsBuildVtt, vsParseVtt: vsParseVtt, vsComputeSegments: vsComputeSegments, vsPatchWebmDuration: vsPatchWebmDuration, vsMakePackReference: vsMakePackReference, vsMediaLicenseProfile: vsMediaLicenseProfile, vsNormalizeMediaCredit: vsNormalizeMediaCredit, vsSanitizeMediaCredits: vsSanitizeMediaCredits, vsBuildMediaCredits: vsBuildMediaCredits, vsBuildMediaCreditsCard: vsBuildMediaCreditsCard, vsMediaSearchTargets: vsMediaSearchTargets, vsBuildPermissionAudit: vsBuildPermissionAudit, vsCrc32: vsCrc32, vsBuildZip: vsBuildZip, vsReadZip: vsReadZip, vsZoomState: vsZoomState, vsNormalizeMuteSpans: vsNormalizeMuteSpans, vsGainAt: vsGainAt, vsSanitizeMusicBed: vsSanitizeMusicBed, vsMusicGainAt: vsMusicGainAt, vsAudioPolishPreset: vsAudioPolishPreset, vsApplyAudioPolishPreset: vsApplyAudioPolishPreset, vsBuildAudioEditManifest: vsBuildAudioEditManifest, vsBuildProjectBundleReadme: vsBuildProjectBundleReadme, vsBuildProjectImportSummary: vsBuildProjectImportSummary, vsOverlayFrameState: vsOverlayFrameState, vsBuildResourceCues: vsBuildResourceCues, vsDetectFillerSpans: vsDetectFillerSpans, vsTranscriptWordAutoSelect: vsTranscriptWordAutoSelect, vsBuildTranscriptCleanupQueue: vsBuildTranscriptCleanupQueue, vsTranscriptSelectionRange: vsTranscriptSelectionRange, vsBuildTranscriptEditDecision: vsBuildTranscriptEditDecision, vsSanitizeTranscriptEdits: vsSanitizeTranscriptEdits, vsBuildTranscriptEditText: vsBuildTranscriptEditText, vsTranscriptWordsFromCues: vsTranscriptWordsFromCues, vsSanitizeTranscriptWords: vsSanitizeTranscriptWords, vsTranscriptWordsForTake: vsTranscriptWordsForTake, vsCaptionCuesFromTranscriptWords: vsCaptionCuesFromTranscriptWords, vsTranscriptWordSelectionRanges: vsTranscriptWordSelectionRanges, vsBuildRippleKeepSegments: vsBuildRippleKeepSegments, vsSanitizeAiSuggestions: vsSanitizeAiSuggestions, vsComputePeaks: vsComputePeaks, vsSanitizeNarrationCues: vsSanitizeNarrationCues, vsParsePronunciationGlossary: vsParsePronunciationGlossary, vsApplyPronunciationGlossary: vsApplyPronunciationGlossary, vsScriptTextToNarrationCues: vsScriptTextToNarrationCues, vsSanitizeVisualDescriptions: vsSanitizeVisualDescriptions, vsSanitizeLessonPlan: vsSanitizeLessonPlan, vsSanitizeLocalizedDraft: vsSanitizeLocalizedDraft, vsAnalyzeLocalizationDraft: vsAnalyzeLocalizationDraft, vsAnalyzeCaptionQuality: vsAnalyzeCaptionQuality, vsBuildFinishChecklist: vsBuildFinishChecklist, vsBuildExportReadinessSummary: vsBuildExportReadinessSummary, vsPickNextFinishItem: vsPickNextFinishItem, vsBuildTranscriptResource: vsBuildTranscriptResource, vsBuildStudentFamilyShareNote: vsBuildStudentFamilyShareNote, vsCleanCaptionText: vsCleanCaptionText, vsPolishCaptions: vsPolishCaptions, vsCaptionStylePreset: vsCaptionStylePreset, vsCaptionDisplayOptions: vsCaptionDisplayOptions, vsResolveCaptionStyle: vsResolveCaptionStyle, vsTitleCardPreset: vsTitleCardPreset, vsPipFramePreset: vsPipFramePreset, vsInsertCardLayout: vsInsertCardLayout, vsCaptionPreviewLines: vsCaptionPreviewLines, vsBuildChapters: vsBuildChapters, vsSanitizeTeachingInserts: vsSanitizeTeachingInserts, vsPcmToWav: vsPcmToWav, vsMuxWebm: vsMuxWebm, vsValidateDemoCapture: vsValidateDemoCapture, vsBuildDemoPreflight: vsBuildDemoPreflight, vsDemoContinuationPlan: vsDemoContinuationPlan, vsAnalyzeDemoTakeQuality: vsAnalyzeDemoTakeQuality, vsScheduleDemoNarrationClip: vsScheduleDemoNarrationClip, vsBuildDemoCaptionCues: vsBuildDemoCaptionCues, vsSanitizeDemoAudit: vsSanitizeDemoAudit, vsSanitizeCoachAdvice: vsSanitizeCoachAdvice, vsSanitizeCoachChat: vsSanitizeCoachChat, vsBuildCoachChatPrompt: vsBuildCoachChatPrompt, openCoachWindow: vsOpenCoachWindow, coachUrlWithBridge: coachUrlWithBridge, vsIsKnownBridgeWindow: vsIsKnownBridgeWindow };
+  var VS_HELPERS = { vsBuildStudioTakeRecord: vsBuildStudioTakeRecord, vsFormatTimestamp: vsFormatTimestamp, vsBuildVtt: vsBuildVtt, vsParseVtt: vsParseVtt, vsComputeSegments: vsComputeSegments, vsPatchWebmDuration: vsPatchWebmDuration, vsMakePackReference: vsMakePackReference, vsMediaLicenseProfile: vsMediaLicenseProfile, vsNormalizeMediaCredit: vsNormalizeMediaCredit, vsSanitizeMediaCredits: vsSanitizeMediaCredits, vsBuildMediaCredits: vsBuildMediaCredits, vsBuildMediaCreditsCard: vsBuildMediaCreditsCard, vsMediaSearchTargets: vsMediaSearchTargets, vsBuildPermissionAudit: vsBuildPermissionAudit, vsCrc32: vsCrc32, vsBuildZip: vsBuildZip, vsReadZip: vsReadZip, vsZoomState: vsZoomState, vsNormalizeMuteSpans: vsNormalizeMuteSpans, vsGainAt: vsGainAt, vsSanitizeMusicBed: vsSanitizeMusicBed, vsMusicGainAt: vsMusicGainAt, vsAudioPolishPreset: vsAudioPolishPreset, vsApplyAudioPolishPreset: vsApplyAudioPolishPreset, vsBuildAudioEditManifest: vsBuildAudioEditManifest, vsBuildProjectBundleReadme: vsBuildProjectBundleReadme, vsBuildProjectImportSummary: vsBuildProjectImportSummary, vsOverlayFrameState: vsOverlayFrameState, vsBuildResourceCues: vsBuildResourceCues, vsDetectFillerSpans: vsDetectFillerSpans, vsTranscriptWordAutoSelect: vsTranscriptWordAutoSelect, vsBuildTranscriptCleanupQueue: vsBuildTranscriptCleanupQueue, vsTranscriptSelectionRange: vsTranscriptSelectionRange, vsBuildTranscriptEditDecision: vsBuildTranscriptEditDecision, vsSanitizeTranscriptEdits: vsSanitizeTranscriptEdits, vsBuildTranscriptEditText: vsBuildTranscriptEditText, vsTranscriptWordsFromCues: vsTranscriptWordsFromCues, vsSanitizeTranscriptWords: vsSanitizeTranscriptWords, vsTranscriptWordsForTake: vsTranscriptWordsForTake, vsCaptionCuesFromTranscriptWords: vsCaptionCuesFromTranscriptWords, vsTranscriptWordSelectionRanges: vsTranscriptWordSelectionRanges, vsBuildRippleKeepSegments: vsBuildRippleKeepSegments, vsSanitizeAiSuggestions: vsSanitizeAiSuggestions, vsComputePeaks: vsComputePeaks, vsSanitizeNarrationCues: vsSanitizeNarrationCues, vsParsePronunciationGlossary: vsParsePronunciationGlossary, vsApplyPronunciationGlossary: vsApplyPronunciationGlossary, vsScriptTextToNarrationCues: vsScriptTextToNarrationCues, vsSanitizeVisualDescriptions: vsSanitizeVisualDescriptions, vsSanitizeLessonPlan: vsSanitizeLessonPlan, vsSanitizeLocalizedDraft: vsSanitizeLocalizedDraft, vsAnalyzeLocalizationDraft: vsAnalyzeLocalizationDraft, vsAnalyzeCaptionQuality: vsAnalyzeCaptionQuality, vsBuildFinishChecklist: vsBuildFinishChecklist, vsBuildExportReadinessSummary: vsBuildExportReadinessSummary, vsPickNextFinishItem: vsPickNextFinishItem, vsBuildTranscriptResource: vsBuildTranscriptResource, vsBuildStudentFamilyShareNote: vsBuildStudentFamilyShareNote, vsCleanCaptionText: vsCleanCaptionText, vsPolishCaptions: vsPolishCaptions, vsCaptionStylePreset: vsCaptionStylePreset, vsCaptionDisplayOptions: vsCaptionDisplayOptions, vsResolveCaptionStyle: vsResolveCaptionStyle, vsTitleCardPreset: vsTitleCardPreset, vsPipFramePreset: vsPipFramePreset, vsInsertCardLayout: vsInsertCardLayout, vsCaptionPreviewLines: vsCaptionPreviewLines, vsBuildChapters: vsBuildChapters, vsSanitizeTeachingInserts: vsSanitizeTeachingInserts, vsPcmToWav: vsPcmToWav, vsMuxWebm: vsMuxWebm, vsValidateDemoCapture: vsValidateDemoCapture, vsBuildDemoPreflight: vsBuildDemoPreflight, vsDemoContinuationPlan: vsDemoContinuationPlan, vsAnalyzeDemoTakeQuality: vsAnalyzeDemoTakeQuality, vsScheduleDemoNarrationClip: vsScheduleDemoNarrationClip, vsBuildDemoCaptionCues: vsBuildDemoCaptionCues, vsSanitizeDemoAudit: vsSanitizeDemoAudit, vsSanitizeCoachAdvice: vsSanitizeCoachAdvice, vsSanitizeCoachChat: vsSanitizeCoachChat, vsBuildCoachChatPrompt: vsBuildCoachChatPrompt, openCoachWindow: vsOpenCoachWindow, coachUrlWithBridge: coachUrlWithBridge, vsIsKnownBridgeWindow: vsIsKnownBridgeWindow, VS_PPS_VITAL_LANGUAGES: VS_PPS_VITAL_LANGUAGES, VS_CLASSROOM_TEMPLATES: VS_CLASSROOM_TEMPLATES, VS_CHROMA_BACKDROPS: VS_CHROMA_BACKDROPS, VS_CHROMA_DEFAULTS: VS_CHROMA_DEFAULTS, vsGetPpsLanguage: vsGetPpsLanguage, vsListClassroomTemplates: vsListClassroomTemplates, vsGetClassroomTemplate: vsGetClassroomTemplate, vsBuildClassroomStarterProject: vsBuildClassroomStarterProject, vsParseHexColor: vsParseHexColor, vsSanitizeChromaKey: vsSanitizeChromaKey, applyChromaKeyToImageData: applyChromaKeyToImageData, vsDrawChromaBackdrop: vsDrawChromaBackdrop };
   VS_HELPERS.setCoachPosture = vsSetCoachPosture;
   if (typeof module !== 'undefined' && module.exports) module.exports = VS_HELPERS;
   if (typeof window === 'undefined') return;
@@ -4777,11 +5473,15 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     } catch (_) {}
   })();
 
-  function studioUrlWithBridge(token) {
+  function studioUrlWithBridge(token, templateOpts) {
     try {
       var u = new URL(STUDIO_URL, window.location.href);
       if (window.location && window.location.origin && window.location.origin !== 'null') {
         u.searchParams.set('allo_origin', window.location.origin);
+      }
+      if (templateOpts && templateOpts.templateId && vsGetClassroomTemplate(templateOpts.templateId)) {
+        u.searchParams.set('classroom_template', templateOpts.templateId);
+        if (templateOpts.language) u.searchParams.set('classroom_lang', vsGetPpsLanguage(templateOpts.language).code);
       }
       // Fragment, not query: see coachUrlWithBridge. A secret in the request
       // line reaches the CDN and its logs; a fragment never leaves the browser.
@@ -4805,8 +5505,23 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     };
   }
 
-  function announce(msg) {
+  function ensureVideoStudioLiveRegion() {
+    if (typeof document === 'undefined' || !document.body || typeof document.getElementById !== 'function') return null;
     var el = document.getElementById('allo-live-video-studio');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'allo-live-video-studio';
+      el.setAttribute('aria-live', 'polite');
+      el.setAttribute('aria-atomic', 'true');
+      el.setAttribute('role', 'status');
+      el.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0';
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function announce(msg) {
+    var el = ensureVideoStudioLiveRegion();
     if (el) el.textContent = msg;
   }
 
@@ -4938,6 +5653,16 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     var _st = useState('closed'); var studioState = _st[0], setStudioState = _st[1]; // closed | opening | open | blocked
     var _vd = useState([]); var videos = _vd[0], setVideos = _vd[1];
     var _pr = useState(null); var pendingRemoval = _pr[0], setPendingRemoval = _pr[1];
+    var _ct = useState('book-trailer'); var selectedTemplateId = _ct[0], setSelectedTemplateId = _ct[1];
+    var _bl = useState('es'); var bilingualLangCode = _bl[0], setBilingualLangCode = _bl[1];
+    var _lt = useState(null); var loadedTemplateProject = _lt[0], setLoadedTemplateProject = _lt[1];
+    var _ls = useState(''); var liveStatusText = _ls[0], setLiveStatusText = _ls[1];
+    var announceStatus = useCallback(function (msg) {
+      var text = String(msg || '').trim();
+      if (!text) return;
+      announce(text);
+      setLiveStatusText(text);
+    }, []);
     var studioWinRef = useRef(null);
     var bridgeTokenRef = useRef(null);
     var watchdogTimerRef = useRef(null);
@@ -4949,10 +5674,77 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     var removalCancelRef = useRef(null);
     var removalReturnFocusRef = useRef(null);
     var cancelRemovalRef = useRef(null);
-    onCloseRef.current = onClose;
-    cancelRemovalRef.current = function () { setPendingRemoval(null); };
+    onCloseRef.current = function () {
+      try {
+        var rootEl = rootRef.current;
+        if (rootEl && rootEl.querySelectorAll) {
+          Array.prototype.forEach.call(rootEl.querySelectorAll('video'), function (vid) {
+            if (!vid.paused && typeof vid.pause === 'function') {
+              try { vid.pause(); } catch (_) {}
+            }
+          });
+        }
+      } catch (_) {}
+      announceStatus(T('video_studio.closed_sr', 'Video Studio closed.'));
+      onClose();
+    };
+    cancelRemovalRef.current = function () {
+      setPendingRemoval(null);
+      announceStatus(T('video_studio.remove_cancelled_sr', 'Cancelled video removal.'));
+    };
     useVideoStudioDialogFocus(rootRef, true, closeButtonRef, onCloseRef, returnFocusRef);
     useVideoStudioDialogFocus(removalDialogRef, !!pendingRemoval, removalCancelRef, cancelRemovalRef, removalReturnFocusRef);
+
+    // Keyboard shortcuts: Space / K toggles play/pause on the active or first gallery video
+    // when the user is not typing in an input, textarea, select, or contentEditable control.
+    useEffect(function () {
+      if (typeof document === 'undefined') return undefined;
+      function isTypingEl(el) {
+        if (!el || el.nodeType !== 1) return false;
+        var tag = String(el.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        return Boolean(el.isContentEditable || (typeof el.getAttribute === 'function' && el.getAttribute('contenteditable') === 'true'));
+      }
+      function isInteractiveControl(el) {
+        if (!el || el.nodeType !== 1) return false;
+        var tag = String(el.tagName || '').toUpperCase();
+        if (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY') return true;
+        var role = typeof el.getAttribute === 'function' ? el.getAttribute('role') : '';
+        return role === 'button' || role === 'link' || role === 'menuitem';
+      }
+      function onPlaybackShortcut(ev) {
+        if (!ev || ev.defaultPrevented || ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229) return;
+        if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (pendingRemoval) return;
+        var key = ev.key;
+        var isSpace = key === ' ' || key === 'Spacebar' || ev.code === 'Space';
+        var isK = key === 'k' || key === 'K';
+        if (!isSpace && !isK) return;
+        var target = ev.target || document.activeElement;
+        if (isTypingEl(target) || isTypingEl(document.activeElement)) return;
+        if (isSpace && (isInteractiveControl(target) || isInteractiveControl(document.activeElement))) return;
+        var dialog = rootRef.current;
+        if (!dialog || !dialog.querySelectorAll) return;
+        var vids = Array.prototype.slice.call(dialog.querySelectorAll('video'));
+        if (!vids.length) return;
+        var activeVid = (target && target.tagName === 'VIDEO') ? target : (vids.find(function (v) { return !v.paused; }) || vids[0]);
+        if (!activeVid) return;
+        ev.preventDefault();
+        var title = activeVid.getAttribute('aria-label') || T('video_studio.untitled', 'video');
+        if (activeVid.paused) {
+          try {
+            var p = typeof activeVid.play === 'function' ? activeVid.play() : null;
+            if (p && typeof p.catch === 'function') p.catch(function () {});
+          } catch (_) {}
+          announceStatus(T('video_studio.playing_sr', 'Playing {title}.', { title: title }));
+        } else {
+          try { if (typeof activeVid.pause === 'function') activeVid.pause(); } catch (_) {}
+          announceStatus(T('video_studio.paused_sr', 'Paused {title}.', { title: title }));
+        }
+      }
+      document.addEventListener('keydown', onPlaybackShortcut);
+      return function () { document.removeEventListener('keydown', onPlaybackShortcut); };
+    }, [pendingRemoval, announceStatus]);
 
     function postToStudio(win, msg) {
       try {
@@ -5064,7 +5856,8 @@ function vsPcmToWav(pcmBytes, sampleRate) {
 
 
 
-    var openStudio = useCallback(function () {
+    var openStudio = useCallback(function (templateOpts) {
+      var tplArg = (templateOpts && typeof templateOpts === 'object' && typeof templateOpts.templateId === 'string') ? templateOpts : null;
       // Prefer the module-scope handle as well as this mount's: window.open()
       // reuses the 'alloflow-video-studio' NAME, so re-opening while a studio
       // window is alive would NAVIGATE it — destroying an in-progress recording
@@ -5076,6 +5869,9 @@ function vsPcmToWav(pcmBytes, sampleRate) {
         studioWinRef.current = existing;
         vsTakeStore.studioWin = existing;
         if (!bridgeTokenRef.current && vsTakeStore.token) bridgeTokenRef.current = vsTakeStore.token;
+        if (tplArg) {
+          postToStudio(existing, { type: 'allostudio-load-template', templateId: tplArg.templateId, language: tplArg.language || 'en' });
+        }
         try { existing.focus(); } catch (_) {}
         return;
       }
@@ -5090,7 +5886,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
         : randomBridgeToken();
       bridgeTokenRef.current = bridgeToken;
       vsTakeStore.setToken(bridgeToken);
-      try { w = window.open(studioUrlWithBridge(bridgeToken), 'alloflow-video-studio', 'width=1320,height=860'); } catch (_) { w = null; }
+      try { w = window.open(studioUrlWithBridge(bridgeToken, tplArg), 'alloflow-video-studio', 'width=1320,height=860'); } catch (_) { w = null; }
       if (!w) {
         bridgeTokenRef.current = null;
         // Same shared-token hazard as the mint above, in reverse: clearing it
@@ -5118,6 +5914,17 @@ function vsPcmToWav(pcmBytes, sampleRate) {
         });
       }, 15000);
     }, []);
+
+    var loadClassroomTemplate = useCallback(function (templateId, langCode, launchWindow) {
+      var proj = vsBuildClassroomStarterProject(templateId, { language: langCode });
+      setSelectedTemplateId(proj.templateId);
+      if (proj.templateId === 'bilingual-family-story' && proj.language) setBilingualLangCode(proj.language.code);
+      setLoadedTemplateProject(proj);
+      announce(T('video_studio.template_loaded_sr', 'Loaded classroom template: ' + proj.title));
+      if (launchWindow) {
+        openStudio({ templateId: proj.templateId, language: proj.language ? proj.language.code : 'en' });
+      }
+    }, [openStudio]);
 
     function requestRemoveTake(v, trigger) {
       removalReturnFocusRef.current = trigger || document.activeElement;
@@ -5425,6 +6232,15 @@ function vsPcmToWav(pcmBytes, sampleRate) {
             'aria-label': T('video_studio.close', 'Close Video Studio panel')
           }, '×')
         ),
+        // Inline polite status live region inside the modal dialog (WCAG 4.1.3)
+        h('div', {
+          role: 'status',
+          'aria-live': 'polite',
+          'aria-atomic': 'true',
+          'data-video-studio-status': 'true',
+          className: 'sr-only',
+          style: { position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px', overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 }
+        }, liveStatusText || statusLine),
         // Body
         h('div', { className: 'p-5 overflow-y-auto flex-1' },
           h('div', { className: 'rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 mb-4' },
@@ -5432,6 +6248,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
             h('div', { className: 'flex flex-wrap items-center gap-2' },
               h('button', { type: 'button',
                 onClick: openStudio,
+                'aria-label': studioState === 'open' ? T('video_studio.focus_btn', 'Focus the Studio window') : T('video_studio.open_btn_aria', 'Open the Studio window'),
                 className: 'min-h-11 px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 text-sm',
                 'data-help-key': 'video_studio_open_button'
               }, studioState === 'open' ? T('video_studio.focus_btn', 'Focus the Studio window') : T('video_studio.open_btn', '🎬 Open the Studio window')),
@@ -5439,6 +6256,87 @@ function vsPcmToWav(pcmBytes, sampleRate) {
             ),
             h('p', { className: 'text-xs text-slate-600 mt-3' }, T('video_studio.privacy_note', 'Local by default: recording, editing, and captioning run in your browser. Optional AI tools may send reviewed text, prompts, or sampled frame sheets through AlloFlow; before recording, close anything with student data and prefer sharing one tab.'))
           ),
+          // Classroom Templates (100% offline K-12 starter projects)
+          (function () {
+            var activeProject = loadedTemplateProject || vsBuildClassroomStarterProject(selectedTemplateId, { language: bilingualLangCode });
+            var activeLang = activeProject.language || vsGetPpsLanguage('en');
+            return h('section', {
+              className: 'rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 mb-4',
+              'aria-labelledby': 'video-studio-classroom-templates-heading'
+            },
+              h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
+                h('div', null,
+                  h('h3', { id: 'video-studio-classroom-templates-heading', className: 'font-bold text-slate-800 text-sm' },
+                    T('video_studio.classroom_templates_title', 'Classroom Templates')),
+                  h('p', { className: 'text-xs text-slate-600' },
+                    T('video_studio.classroom_templates_desc', '5 K–12 starter projects with structured scenes, editable caption prompts, and local green-screen presets — 100% offline.'))
+                ),
+                h('div', { className: 'flex items-center gap-2' },
+                  h('label', { htmlFor: 'vs-classroom-lang', className: 'text-xs font-semibold text-slate-700' },
+                    T('video_studio.bilingual_lang_label', 'Bilingual language')),
+                  h('select', {
+                    id: 'vs-classroom-lang',
+                    value: bilingualLangCode,
+                    onChange: function (e) {
+                      var nextCode = e.target.value;
+                      setBilingualLangCode(nextCode);
+                      if (selectedTemplateId === 'bilingual-family-story') {
+                        setLoadedTemplateProject(vsBuildClassroomStarterProject('bilingual-family-story', { language: nextCode }));
+                      }
+                    },
+                    className: 'text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white text-slate-800'
+                  }, VS_PPS_VITAL_LANGUAGES.map(function (langItem) {
+                    return h('option', { key: langItem.code, value: langItem.code },
+                      langItem.nativeName + ' — ' + langItem.englishName + (langItem.isRtl ? ' (RTL)' : ''));
+                  }))
+                )
+              ),
+              h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mb-3', role: 'group', 'aria-label': T('video_studio.classroom_templates_group', 'Classroom project starter templates') },
+                VS_CLASSROOM_TEMPLATES.map(function (tpl) {
+                  var isActive = selectedTemplateId === tpl.id;
+                  return h('button', {
+                    key: tpl.id,
+                    type: 'button',
+                    'aria-pressed': isActive ? 'true' : 'false',
+                    'data-classroom-template': tpl.id,
+                    onClick: function () { loadClassroomTemplate(tpl.id, bilingualLangCode, false); },
+                    className: 'text-left rounded-lg border p-2.5 transition-colors ' + (isActive
+                      ? 'border-emerald-600 bg-white ring-2 ring-emerald-200'
+                      : 'border-slate-200 bg-white/80 hover:border-emerald-400')
+                  },
+                    h('div', { className: 'font-semibold text-xs text-slate-800' }, tpl.title),
+                    h('div', { className: 'text-[11px] text-slate-600 mt-0.5' }, tpl.gradeBand + ' · ' + tpl.scenes.length + ' scenes · ' + tpl.durationSec + 's')
+                  );
+                })
+              ),
+              h('div', {
+                className: 'rounded-lg border border-slate-200 bg-white p-3',
+                dir: activeProject.templateId === 'bilingual-family-story' ? activeLang.dir : 'ltr',
+                lang: activeProject.templateId === 'bilingual-family-story' ? activeLang.code : 'en'
+              },
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
+                  h('div', null,
+                    h('div', { className: 'font-semibold text-xs text-slate-800' }, activeProject.title),
+                    h('div', { className: 'text-[11px] text-slate-600' }, activeProject.description)
+                  ),
+                  h('button', {
+                    type: 'button',
+                    'aria-label': T('video_studio.load_in_studio', 'Load starter in Studio window') + ': ' + activeProject.title,
+                    onClick: function () { loadClassroomTemplate(activeProject.templateId, bilingualLangCode, true); },
+                    className: 'px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 shrink-0'
+                  }, T('video_studio.load_in_studio', 'Load starter in Studio window'))
+                ),
+                h('ol', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-700' },
+                  activeProject.scenes.map(function (sc, idx) {
+                    return h('li', { key: sc.id, className: 'rounded border border-slate-200 bg-slate-50 px-2 py-1.5' },
+                      h('div', { className: 'font-semibold text-slate-800' }, (idx + 1) + '. ' + sc.title + ' (' + sc.durationSec + 's)'),
+                      h('div', { className: 'text-slate-600' }, sc.captionPrompt)
+                    );
+                  })
+                )
+              )
+            );
+          })(),
           // Cinematic Studio lives HERE now (its hub card was removed 2026-07-02):
           // it is the prompt-craft companion for NotebookLM and other AI video
           // GENERATORS, while this panel records/edits real footage.
@@ -5447,6 +6345,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
               T('video_studio.cinematic_hint', 'Generating a video with AI instead of recording one? Cinematic Studio helps you craft and debug prompts for NotebookLM Video Overviews and other AI video generators — and caption their output.')),
             h('button', { type: 'button',
               onClick: function () { try { propsRef.current.onOpenCinematicStudio(); } catch (_) {} },
+              'aria-label': T('video_studio.cinematic_open_aria', 'Cinematic Studio'),
               className: 'min-h-11 px-3 py-2 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 shrink-0',
               'data-help-key': 'video_studio_cinematic_entry'
             }, T('video_studio.cinematic_open', '🎬 Cinematic Studio'))
@@ -5482,44 +6381,53 @@ function vsPcmToWav(pcmBytes, sampleRate) {
                     ),
                     h('div', { className: 'flex flex-wrap gap-2' },
                       h('button', { type: 'button',
+                        'aria-label': T('video_studio.download_video_aria', 'Video file: {title}', { title: v.title }),
                         onClick: function () { downloadBlob(v.blob, ((v.title || 'teacher_video').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'teacher_video') + extFor(v.blob && v.blob.type)); },
                         className: 'px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold hover:bg-slate-700'
                       }, T('video_studio.download_video', '⬇ Video file')),
                       v.vtt && h('button', { type: 'button',
+                        'aria-label': T('video_studio.download_vtt_aria', 'Captions (.vtt): {title}', { title: v.title }),
                         onClick: function () { downloadBlob(new Blob([v.vtt], { type: 'text/vtt;charset=utf-8' }), ((v.title || 'teacher_video').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'teacher_video') + '.vtt'); },
                         className: 'px-3 py-1.5 rounded-lg bg-slate-600 text-white text-xs font-semibold hover:bg-slate-500'
                       }, T('video_studio.download_vtt', '⬇ Captions (.vtt)')),
                       h('button', { type: 'button',
+                        'aria-label': T('video_studio.access_packet_aria', 'Accessibility packet: {title}', { title: v.title }),
                         onClick: function () { downloadAccessPacket(v); },
                         className: 'px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800',
                         title: T('video_studio.access_packet_title', 'Downloads transcript, captions when available, and metadata for accessibility review.')
                       }, T('video_studio.access_packet', 'Accessibility packet')),
                       h('button', { type: 'button',
+                        'aria-label': T('video_studio.student_packet_aria', 'Student/family packet: {title}', { title: v.title }),
                         onClick: function () { downloadAccessPacket(v, { audience: 'student_family' }); },
                         className: 'px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800',
                         title: T('video_studio.student_packet_title', 'Downloads a student/family-friendly packet with transcript, captions, chapters, and a plain sharing note.')
                       }, T('video_studio.student_packet', 'Student/family packet')),
                       v.vtt && h('button', { type: 'button',
+                        'aria-label': T('video_studio.transcript_to_source_aria', 'Send transcript to Source: {title}', { title: v.title }),
                         onClick: function () { sendTranscriptResource(v); },
                         className: 'px-3 py-1.5 rounded-lg border border-emerald-300 text-emerald-700 text-xs font-semibold hover:bg-emerald-50',
                         title: T('video_studio.transcript_to_source_title', 'Loads the video transcript into AlloFlow Source so existing quiz and support tools can use it.')
                       }, T('video_studio.transcript_to_source', 'Send transcript to Source')),
                       h('button', { type: 'button',
+                        'aria-label': T('video_studio.download_bundle_aria', 'Bundle (.allopack): {title}', { title: v.title }),
                         onClick: function () { downloadBundle(v); },
                         className: 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700',
                         title: T('video_studio.bundle_title', 'One shareable file (.allopack zip) holding the video, its captions, and the metadata reference. Drop it into the Studio to re-edit.')
                       }, T('video_studio.download_bundle', '📦 Bundle (.allopack)')),
                       h('button', { type: 'button',
+                        'aria-label': T('video_studio.ref_history_aria', 'Save to Resource History: {title}', { title: v.title }),
                         onClick: function () { sendRefToHistory(v); },
                         className: 'px-3 py-1.5 rounded-lg bg-violet-700 text-white text-xs font-semibold hover:bg-violet-600',
                         title: T('video_studio.ref_history_title', 'Saves a small video card (title, duration, thumbnail, checksum, hosted link if set — never the video bytes) into Resource History so it travels with packs.')
                       }, T('video_studio.ref_history', '🎞 Save to Resource History')),
                       h('button', { type: 'button',
+                        'aria-label': T('video_studio.copy_ref_aria', 'Copy pack reference: {title}', { title: v.title }),
                         onClick: function () { copyPackRef(v); },
                         className: 'px-3 py-1.5 rounded-lg border border-indigo-300 text-indigo-700 text-xs font-semibold hover:bg-indigo-50',
                         title: T('video_studio.ref_title', 'Copies a small JSON reference (title, duration, checksum, thumbnail) — never the video bytes — for embedding in a resource pack.')
                       }, T('video_studio.copy_ref', '📎 Copy pack reference')),
                       h('button', { type: 'button',
+                        'aria-label': T('video_studio.remove_aria', 'Remove {title}', { title: v.title }),
                         onClick: function (event) { requestRemoveTake(v, event.currentTarget); },
                         className: 'px-3 py-1.5 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50',
                         title: T('video_studio.remove_title', 'Removes this video from the gallery and this device. Files you already downloaded or bundled are not affected.')
@@ -5569,6 +6477,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     );
   }
 
+  VideoStudio.ensureLiveRegion = ensureVideoStudioLiveRegion;
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.VideoStudio = Object.assign(VideoStudio, VS_HELPERS);
   console.log('[CDN] VideoStudio module loaded (v1.0.0)');

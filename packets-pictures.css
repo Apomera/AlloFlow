@@ -73,7 +73,7 @@
 .studio-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.75rem; }
 .studio-head h2 { margin: 0; font-size: 1.25rem; }
 .studio-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; }
-.studio-tabs button[aria-selected="true"] { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+.studio-tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent, #ffffff); border-color: var(--accent); }
 .studio-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
 .studio-panel[hidden] { display: none; }
 .studio-canvas { display: block; width: 100%; max-width: 22.5rem; height: auto; aspect-ratio: 1 / 1; background: #ffffff; border: 2px solid var(--line-strong); border-radius: 8px; }
@@ -119,7 +119,20 @@
   }
 }
 
-:is(:root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"], :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark) :is(.source, .pic) {
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) :is(.source, .pic, .mine-wall-bar) {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) .saved {
+    background: var(--accent-soft);
+    color: var(--ink);
+    border-color: var(--accent);
+  }
+}
+
+:is(:root[data-udl-warm="1"], :root[data-theme="warm"], :root[data-reading-theme="warm"], :root[data-theme="sepia"], :root[data-reading-theme="sepia"], :root[data-theme="dim"], :root[data-reading-theme="dim"], :root[data-theme="dark"], :root[data-reading-theme="dark"], html.dark, html.theme-dark) :is(.source, .pic) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
@@ -136,17 +149,17 @@
   outline-offset: 2px;
 }
 
-:is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) :is(.source, .saved, .pic, .mine-wall-bar) {
+:is(:root[data-udl-hc="1"], :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) :is(.source, .saved, .pic, .mine-wall-bar, .homograph-badge) {
   background: var(--surface);
   color: var(--ink);
   border: 2px solid var(--line-strong);
 }
 
-:is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) .pic.is-busy {
+:is(:root[data-udl-hc="1"], :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) .pic.is-busy {
   opacity: 1;
 }
 
-:is(:root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) [data-packets-pictures-root] :is(button, a, input, select, summary):focus-visible {
+:is(:root[data-udl-hc="1"], :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast) [data-packets-pictures-root] :is(button, a, input, select, summary):focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
@@ -170,4 +183,9 @@
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
+}
+@media print {
+  header.top, footer, .no-print, .actions, details.proof { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  [data-packets-pictures-root] .card, [data-packets-pictures-root] figure { background: #fff !important; color: #000 !important; border-color: #000 !important; break-inside: avoid; }
 }

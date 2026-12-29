@@ -609,7 +609,7 @@
     { id: 'broadcast-channel', name: 'BroadcastChannel', re: /\bBroadcastChannel\b/g, cls: LOOK, why: 'Talks to other pages of the same site open in this browser. A packet uses it only to tell another copy of itself, open in another tab, that it is open.' },
     // Listens for messages from another window or frame; only the preview jump listener gated by navToken is omitted in scanSource.
     { id: 'message-listener', name: 'A message listener (onmessage or addEventListener("message"))', re: /\bonmessage\s*=|\baddEventListener\s*\(\s*['"`]message['"`]/g, cls: UNEXPECTED,
-      why: 'Listens for messages sent from another window or frame. A packet listens only for the preview jump command when its storage is refused and a matching token is present.' },
+      why: 'Listens for messages sent from another window or frame. A preview jump requires a matching parent and token, with storage refused or a reading preview in a frame with an opaque origin.' },
   ];
   // Why the channel between two copies of one file is expected (rules broadcast-channel and post-message).
   var TAB_WHY = 'When the same file is open in two tabs or windows of this browser, the copies tell each other, so only one goes on and keeps the student\'s place, and a check open in both is noted in its results. The channel is named after the file\'s own storage name and reaches only pages of the same site in this browser on this device. It needs no connection.';
@@ -720,7 +720,9 @@
         // The bridge of the "Open a practice file or check" page (takeHomeShell, linked() in the take-home loader): one call, in the code.
         else if (a.bridge && place === 'the code' && /\bparent\.$/.test(before)) {
           f.cls = EXPECTED;
-          f.why = 'Opened on the "Open a practice file or check" page, the file runs in a frame of that page with no storage of its own. It then hands its place and its results files to that page, which keeps them and saves them on this device. It does this only in a frame whose storage is refused, after that page has put its block (packet-store-snapshot) in the file. The file cannot see which page holds the frame. It needs no connection.';
+          f.why = a.readingTurn
+            ? 'In a sandboxed frame, the reading file can pass a finished result to its parent launcher. It can also signal a cleared turn. It does not ask the launcher to retain a place.'
+            : 'Opened on the "Open a practice file or check" page, the file runs in a frame of that page with no storage of its own. It then hands its place and its results files to that page, which keeps them and saves them on this device. It does this only in a frame whose storage is refused, after that page has put its block (packet-store-snapshot) in the file. The file cannot see which page holds the frame. It needs no connection.';
         }
       } else if (f.id === 'broadcast-channel') {
         if (a.tabBus && place === 'the code') { f.cls = EXPECTED; f.why = TAB_WHY; }
@@ -812,6 +814,13 @@
     return !!bytes && bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4B
       && ((bytes[2] === 0x03 && bytes[3] === 0x04) || (bytes[2] === 0x05 && bytes[3] === 0x06));
   }
+  function teacherPrivateData(head, text) {
+    if (!/^\s*\{/.test(head)) return null;
+    if (/(alloflow-packets-class-review|packets-learning-review|packets-rti-locked|alloflow-teacher-draft)\//.test(head)) {
+      return { kind: 'teacher_private', why: 'This is a private teacher file, not a student practice file. Close it and return it to your teacher.' };
+    }
+    return null;
+  }
   function isResultsJson(head, text) {
     return /^\s*[{[]/.test(head) && (text.indexOf('alloflow-take-home-result') >= 0 || text.indexOf('alloflow-packet-results-bundle') >= 0);
   }
@@ -846,7 +855,7 @@
     var learnerCode = domain === 'bundle'
       ? ''
       : show(parsed.learnerCode || parsed.learner || parsed.learnerName || '', 60);
-    var maxStep = domain === 'math' ? 17 : 16;
+    var maxStep = domain === 'math' ? 20 : 16;
     var rawStep = Math.round(Number(parsed.currentStep) || 0);
     var currentStep = (domain !== 'bundle' && rawStep >= 1 && rawStep <= maxStep) ? rawStep : 0;
     var count = 0;
@@ -864,6 +873,101 @@
       currentStep: currentStep,
       count: count,
     };
+  }
+  // A pause is data to select inside the matching activity. In particular,
+  // pasted writing that mentions a result format must not route it to a teacher.
+  function parseJsonSafe(raw) {
+    return JSON.parse(raw, function (k, v) {
+      return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+    });
+  }
+  function readingData(head, text) {
+    if (!/^\s*\{/.test(head) || !/(alloflow-reading-pause|packets-reading-return)\//.test(head) || text.length > 2097152) return null;
+    try {
+      var row = parseJsonSafe(text);
+      if (/^alloflow-reading-pause\/[12]$/.test(row.kind)) {
+        return { kind: 'reading_pause', why: 'This is a private reading pause. Open the matching practice HTML, enter your code and choose Continue from a pause file. Keep the JSON private.' };
+      }
+      if (/^alloflow-reading-pause\//.test(row.kind)) {
+        return { kind: 'reading_pause', why: 'Keep this private pause file. Ask your teacher for a matching, updated reading activity before reopening it.' };
+      }
+      if (row.kind === 'packets-reading-return/2' && row.assignment && row.answers) {
+        if (row.state === 'partial') return { kind: 'reading_partial', why: 'This is an unfinished Your turn sample. Open the matching Your turn HTML, enter your code and choose Continue unfinished work. A teacher can review this sample if you share it. It does not count as complete.' };
+        if (row.state === 'complete') return { kind: 'reading_return', why: 'This is a Your turn return. Give it to your teacher for Returns in the matching reading plan.' };
+      }
+    } catch (_) {}
+    return null;
+  }
+  // These standalone student pages have a different document structure from
+  // a Packet. Accept only the shipped player scripts and their own data slots.
+  // Exclude the variable page header from the Guided Reading code comparison
+  // only after checking it against the actual page. Keep older files readable.
+  var READING_PLAYERS = {
+    task: ['410e170044e4b88a2c67f702ccb03272be0ae91baff7cb016e97dae316db5518',
+      'e6ede4288e7b7b9df235b4c6c1d9f0469c1c91fc47ed18229bd31039791b19c6'],
+    guided: ['9f81636ec9f8e7f152bf9c3f20db2c7def689ac1377af2d59672886e296ac7a1',
+      '9bc32eb22fd5c79424a4d9e8031348752b5498bc6e7a1dc9a5e8f40e81a4435c',
+      '9a2449beb09c933bb369ad0d6393ad0c402cf96d79ed121449b7c5dadf006cea']
+  };
+  function standaloneReading(text, markup, scripts) {
+    var guided = scripts.some(function (tag) { return tag.attrs.id === 'pw-data'; });
+    if (!guided && !scripts.some(function (tag) { return tag.attrs.id === 'task'; })) return null;
+    var bad = { kind: 'reading_unknown', why: 'This reading file is incomplete, changed or made with a different player. Keep the original. Ask your teacher for the matching activity or an updated opener.' };
+    var names = guided ? ['pw-data', 'pw-place'] : ['task'];
+    if (markup.odd.length || scripts.length !== names.length + 1 || !/<\/script>\s*<\/body>\s*<\/html>\s*$/i.test(text)) return bad;
+    var policy = '', seen = Object.create(null);
+    for (var t = 0; t < markup.tags.length; t++) {
+      var tag = markup.tags[t], attrs = tag.attrs;
+      if (tag.closing) continue;
+      if (!/^(html|head|meta|title|style|body|template|svg|path|main|header|section|nav|p|h1|h2|h3|div|span|small|button|label|input|details|summary|textarea|select|option|script)$/.test(tag.name) ||
+          Object.keys(attrs).some(function (k) { return /^(on|src|href|action|formaction|xlink:|style$)/i.test(k); })) return bad;
+      if (attrs.id && seen[attrs.id]) return bad;
+      if (attrs.id) seen[attrs.id] = true;
+      if (tag.name === 'meta' && attrs['http-equiv']) {
+        if (policy || attrs['http-equiv'] !== 'Content-Security-Policy' || seen['pw-data'] || seen.task) return bad;
+        policy = attrs.content;
+      }
+    }
+    try {
+      var raw = function (slot) { return text.slice(slot.textFrom, slot.textTo).replace(/\r\n?/g, '\n'); };
+      if (!names.every(function (name, i) {
+        return scripts[i].attrs.id === name && scripts[i].attrs.type === 'application/json' && Object.keys(scripts[i].attrs).length === 2;
+      })) return bad;
+      var run = scripts[names.length];
+      if (Object.keys(run.attrs).length) return bad;
+      var program = raw(run), player = program, hash = sha256OfText(program);
+      var data = parseJsonSafe(raw(scripts[0])), place = guided ? parseJsonSafe(raw(scripts[1])) : null;
+      var kind = guided ? (place ? 'guided_continue' : 'guided') : 'your_turn';
+      var label = guided ? (place ? 'Guided Reading · Continue' : 'Guided Reading') : 'Your turn · Reading sample';
+      var pinned = false;
+      if (guided) {
+        if (data.format !== 'alloflow-pathway-window/1' || !Array.isArray(data.windowSteps) || !data.windowSteps.includes(data.startStep) ||
+            !Array.isArray(data.items) || !data.items.length || !seen['pw-stage'] || !seen['pw-pause']) return bad;
+        if (place !== null && !(place && (place.protection === 'alloflow-student-lock/1'
+          ? place.kind === 'alloflow-guided-pause/2' && typeof place.work === 'string' && place.passwordKey && place.recoveryKey && place.salt
+          : !place.protection && (place.kind == null || place.kind === 'alloflow-guided-pause/2') && place.state &&
+            data.windowSteps.includes(place.state.step) && place.state.learner === data.learnerCode && Array.isArray(place.state.history)))) return bad;
+        var match = /^\(function pathwaySession\(\)\{\n"use strict";\nvar header = (.+);\n/.exec(program);
+        if (!match) return bad;
+        var header = parseJsonSafe(match[1]);
+        player = program.replace(/^var header = .*;$/m, 'var header = "";');
+        if (data.programHash) {
+          if (data.programHash !== hash.base64) return bad;
+          pinned = true;
+          header = header.replace("script-src 'unsafe-inline'", "script-src 'sha256-" + hash.base64 + "'");
+        }
+        if (text.slice(0, scripts[0].at).replace(/\r\n?/g, '\n') !== header + '\n') return bad;
+      } else if (data.kind !== 'packets-reading-return/2' || data.rule !== 'teacher-observation/2' ||
+          !data.assignment || !data.body || !Array.isArray(data.body.directions) || !seen.resume || !seen.finish || !seen.partial) return bad;
+      var key = sha256OfText(player).hex;
+      if (READING_PLAYERS[guided ? 'guided' : 'task'].indexOf(key) < 0) return bad;
+      var scriptSource = pinned ? "'sha256-" + hash.base64 + "'" : "'unsafe-inline'";
+      var expected = "default-src 'none'; script-src " + scriptSource + "; style-src 'unsafe-inline'; " +
+        (guided ? "img-src data:; media-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'" :
+          "connect-src 'none'; base-uri 'none'; form-action 'none'");
+      if (policy !== expected) return bad;
+      return { kind: kind, readingPage: { label: label, pinned: pinned, script: hash, policy: policy } };
+    } catch (_) { return bad; }
   }
   function readParts(input) {
     var out = { ok: false, refused: '', kind: 'not_packet', manifest: null, manifestError: false, lesson: null, generator: '', about: emptyAbout() };
@@ -890,13 +994,22 @@
       if (bpMeta.count) out.backpackCount = bpMeta.count;
       return out;
     }
+    var pause = readingData(head, text);
+    if (pause) return Object.assign(out, pause);
+    var priv = teacherPrivateData(head, text);
+    if (priv) return Object.assign(out, priv);
     if (isResultsJson(head, text) || (head.indexOf('alloflow-packet-result/1') >= 0 && head.indexOf('<') < 0)) { out.kind = 'results'; return out; }
     if (text.indexOf('<') < 0) { out.kind = 'not_html'; return out; }
-    var starts = readMarkup(text).tags.filter(function (tag) { return !tag.closing; });
+    var markup = readMarkup(text);
+    var starts = markup.tags.filter(function (tag) { return !tag.closing; });
     var attr = function (tag, name) { return name in tag.attrs ? String(tag.attrs[name]) : ''; };
     var scripts = starts.filter(function (tag) { return tag.name === 'script'; });
     out.generator = show(starts.filter(function (tag) { return tag.name === 'meta' && attr(tag, 'name').trim().toLowerCase() === 'generator'; }).map(function (tag) { return attr(tag, 'content'); })[0] || '', 120);
     var manifestTag = scripts.filter(function (tag) { return attr(tag, 'id') === MANIFEST_ID; })[0];
+    if (!manifestTag) {
+      var standalone = standaloneReading(text, markup, scripts);
+      if (standalone) return Object.assign(out, standalone, { ok: !!standalone.readingPage });
+    }
     var inline = scripts.filter(function (tag) { return tag !== manifestTag && !('src' in tag.attrs) && !/json/i.test(attr(tag, 'type')); })[0];
     if (manifestTag) {
       var manifest = null;
@@ -953,6 +1066,10 @@
       if (bpVerify.backpackDomain === 'math') return notPacket('This looks like a Guided Math Pathway backpack file, not a single practice file. Open it in Guided Math Pathway.');
       return notPacket('This looks like a Guided Reading Pathway backpack file, not a single practice file. Open it in Guided Reading Pathway.');
     }
+    var pause = readingData(head, text);
+    if (pause) { report.kind = pause.kind; return notPacket(pause.why); }
+    var privInfo = teacherPrivateData(head, text);
+    if (privInfo) return notPacket(privInfo.why);
     if (isResultsJson(head, text)) return notPacket('This looks like a results file, not a packet. The page named Add up results reads results files.');
     if (head.indexOf('alloflow-packet-result/1') >= 0 && head.indexOf('<') < 0) return notPacket('This looks like a results file, not a packet. The page named Add up results reads results files.');
     if (text.indexOf('<') < 0) return notPacket('This is not an AlloFlow packet: it is not a web page file.');
@@ -967,6 +1084,27 @@
     var policyTags = metas.filter(function (tag) { return equivOf(tag) === 'content-security-policy'; });
     var generator = metas.filter(function (tag) { return word(tag, 'name') === 'generator'; }).map(function (tag) { return attr(tag, 'content'); })[0] || '';
     var manifestTags = scripts.filter(function (tag) { return attr(tag, 'id') === MANIFEST_ID; });
+    if (!manifestTags.length) {
+      var standalone = standaloneReading(text, markup, scripts);
+      if (standalone) {
+        report.kind = standalone.kind;
+        var page = standalone.readingPage;
+        if (!page) return notPacket(standalone.why);
+        report.kindLine = page.label + ' · Standalone student file';
+        report.result = page.pinned ? 'closed' : 'look';
+        report.headline = page.pinned ? 'The offline reading player matches this release.' : 'This reading page uses a known player without a script pin. Open only a copy you trust.';
+        report.policy = { found: true, count: 1, text: page.policy, directives: [], facts: policyFacts(readPolicy(page.policy)) };
+        Object.assign(report.script, { count: 1, sha256: page.script.hex, base64: page.script.base64, inPolicy: page.pinned ? page.script.hex : '',
+          note: 'The program matches a supported offline reading player. The lesson and saved work are separate data blocks.' });
+        report.plain.about.push(report.kindLine);
+        report.plain.reach.push('This page declares an offline policy. It has no class mailbox.');
+        report.plain.keeps.push('The running activity keeps work in this tab. Downloads remain on the device until removed.');
+        report.plain.saves.push(standalone.kind === 'your_turn' ? 'A student can share a partial or completed sample with the teacher. A partial sample is unfinished.' :
+          'The Continue copy carries private work. Send only the finished results file to the teacher.');
+        if (!page.pinned) report.plain.look.push('Use the current student opener to run the recognized program in an isolated frame.');
+        return report;
+      }
+    }
     var JS_TYPE = /^(?:|module|(?:text|application)\/(?:x-)?(?:javascript|ecmascript)|text\/(?:jscript|livescript|javascript1\.[0-5]))$/;
     var runs = function (tag) { return JS_TYPE.test(word(tag, 'type')); };
     var inline = scripts.filter(function (tag) { return runs(tag) && !('src' in tag.attrs); });
@@ -1180,11 +1318,12 @@
           && /\bwin\.parent\.postMessage\(\s*message\s*,\s*targetOrigin\s*\)/.test(scriptText))
       );
     var navListener = bridge
-      && /\bvar\s+navGate\s*=\s*false\s*;\s*try\s*\{\s*readPlace\(\)\s*;\s*\}\s*catch\s*\(\s*_\s*\)\s*\{\s*navGate\s*=\s*true\s*;\s*\}\s*var\s+navToken\s*=\s*navGate\s*&&\s*linked\(\)\s*&&\s*link\.nav\s*\?\s*link\.nav\s*:\s*['"]['"]\s*;/.test(codeOnly)
+      && /\bvar\s+navGate\s*=\s*(?:false|readingFile\s*&&\s*win\.parent\s*!==\s*win\s*&&\s*win\.origin\s*===\s*'null')\s*;\s*try\s*\{\s*readPlace\(\)\s*;\s*\}\s*catch\s*\(\s*_\s*\)\s*\{\s*navGate\s*=\s*true\s*;\s*\}\s*var\s+navToken\s*=\s*navGate\s*&&\s*linked\(\)\s*&&\s*link\.nav\s*\?\s*link\.nav\s*:\s*['"]['"]\s*;/.test(codeOnly)
       && (codeOnly.match(/\bnavToken\s*=(?!=)/g) || []).length === 1;
     var goDeeperRe = new RegExp('^https:' + '//alloflow\\.dev/[a-z0-9/-]+$', 'i');
     var goDeeperUrl = isObject(L.goDeeper) && typeof L.goDeeper.url === 'string' && goDeeperRe.test(L.goDeeper.url) ? L.goDeeper.url : '';
-    var scanned = scanSource(text, { where: where, mailbox: mailbox, closed: closed, older: older, pinned: pinned, builds: pinFact.builds, speech: speech, studentMic: studentMic, bridge: bridge, tabBus: tabBus, navListener: navListener, goDeeperUrl: goDeeperUrl });
+    var scanned = scanSource(text, { where: where, mailbox: mailbox, closed: closed, older: older, pinned: pinned, builds: pinFact.builds, speech: speech, studentMic: studentMic, bridge: bridge, tabBus: tabBus, navListener: navListener,
+      readingTurn: /\bkit\.readingEdition\s*=/.test(scriptText) && /alloflow-reading-pause\/[12]\b/.test(scriptText), goDeeperUrl: goDeeperUrl });
     var inCode = function (id) { return scanned.filter(function (f) { return f.id === id && f.where === 'the code'; }); };
     var any = function (ids) { return scanned.some(function (f) { return ids.indexOf(f.id) >= 0; }); };
 
@@ -1216,7 +1355,24 @@
       var stores = Array.isArray(m.stores) ? m.stores.filter(isObject) : [];
       var store = stores[0] || {};
       var storeSays = stores.length ? 'it keeps ' + count(stores.length, 'item') + ' in ' + show(store.where, 40) + ', named ' + show(store.key, 200) + '.' : 'nothing about what it keeps.';
-      if (!stores.length) claim('stores', 'what it keeps on the device', storeSays, storageCalls.length ? 'The code uses the browser\'s storage in ' + count(storageCalls.length, 'place') + '.' : 'The code does not use the browser\'s storage.', storageCalls.length ? DIFFERS : CANNOT, LOOK);
+      if (stores.length === 1 && store.where === 'tab memory') {
+        // A declaration alone cannot hide a persistent-storage call. Keep
+        // unknown storage, cookies and a contradictory description visible.
+        var persistent = storageCalls.length > 0 || any(['other-storage', 'cookie']);
+        var hasPause = !!(lesson && /\bkit\.readingEdition\s*=/.test(scriptText) &&
+          /alloflow-reading-pause\/[12]\b/.test(scriptText) && savesFile);
+        claim('stores', 'what it keeps on the device', 'it keeps work in the open tab. Downloaded files stay on the device.',
+          persistent ? 'The scan found a browser storage or cookie operation.' :
+            hasPause ? 'The scan found a pause file action and no calls to browser storage or cookies.' :
+              'The scan found no browser storage calls. Check how this file keeps work.',
+          persistent ? DIFFERS : hasPause ? AGREE : CANNOT);
+        if (!persistent && hasPause) {
+          storageFacts.name = '';
+          storageFacts.clean = true;
+          storageFacts.stated = false;
+          report.data.storageName = '';
+        }
+      } else if (!stores.length) claim('stores', 'what it keeps on the device', storeSays, storageCalls.length ? 'The code uses the browser\'s storage in ' + count(storageCalls.length, 'place') + '.' : 'The code does not use the browser\'s storage.', storageCalls.length ? DIFFERS : CANNOT, LOOK);
       else if (stores.length !== 1 || store.where !== 'localStorage') claim('stores', 'what it keeps on the device', storeSays, 'A packet keeps one item, in localStorage.', CANNOT);
       else if (!lesson || !keyStated) claim('stores', 'what it keeps on the device', storeSays, 'This page could not find where the code sets the name it stores under.', CANNOT);
       else if (!storageClean) claim('stores', 'what it keeps on the device', storeSays, 'The code also uses storage in another way (see the scan).', DIFFERS);
@@ -1585,7 +1741,10 @@
     if (expectedMic) {
       plain.keeps.push('Optional student voice recordings stay in this tab in memory only; they are not saved to browser storage or sent anywhere.');
     }
-    plain.keeps.push('A scan cannot see what a saved item holds. The guide for school IT shows where to look at it in the browser, and how to clear it.');
+    var readingTurn = storeRow && storeRow.verdict === AGREE && held && held.where === 'tab memory';
+    if (readingTurn) {
+      plain.keeps.push('A pause file contains responses in plain text. Keep downloads private. Clearing a tab leaves the downloaded files in place.');
+    } else plain.keeps.push('A scan cannot see what a saved item holds. The guide for school IT shows where to look at it in the browser, and how to clear it.');
 
     var savesRow = claims.filter(function (row) { return row.id === 'saves'; })[0];
     if (savesRow) {
@@ -1594,8 +1753,9 @@
     } else plain.saves.push(savesFile ? 'Its code makes files on the device with the browser\'s own save, which needs no connection.' : 'This page found no code that makes a file.');
     if (scanned.some(function (f) { return f.id === 'clipboard' && f.cls === EXPECTED; })) plain.saves.push('It can also put the results on the clipboard when the student presses the copy button.');
     if (tabBus && scanned.some(function (f) { return f.id === 'broadcast-channel' && f.cls === EXPECTED; })) plain.keeps.push('If the same file is open in two tabs or windows of this browser, the copies tell each other, so only one of them goes on and keeps the student\'s place. These messages stay in this browser on this device.');
-    if (scanned.some(function (f) { return f.id === 'post-message' && f.cls === EXPECTED && /\bparent\b|"Open a practice file/.test(f.why); })) plain.saves.push('Opened on the "Open a practice file or check" page (for phones and tablets), it hands its place and its results files to that page, which keeps them and saves them on this device. Opened any other way, it keeps its own place and saves its own files.');
+    if (!readingTurn && scanned.some(function (f) { return f.id === 'post-message' && f.cls === EXPECTED && /\bparent\b|"Open a practice file/.test(f.why); })) plain.saves.push('Opened on the "Open a practice file or check" page (for phones and tablets), it hands its place and its results files to that page, which keeps them and saves them on this device. Opened any other way, it keeps its own place and saves its own files.');
     if (mailbox) plain.saves.push('It can also send the results to the class mailbox. ' + (isObject(m.network) && m.network.when ? 'It says this happens ' + show(m.network.when, 120) + '. ' : '') + 'A scan cannot tell when code runs. The network tab of the browser can.');
+    else if (closed && readingTurn) plain.saves.push('The activity itself uses no network. Open can save a finished result, keep a score if selected for this turn or send finished work to a linked teacher room. A private pause file stays separate.');
     else if (closed) plain.saves.push('It sends nothing. A results file leaves the device only when a person passes it on.');
     if (typeof m.integrity === 'string') plain.saves.push('It says: ' + show(m.integrity, 300));
 

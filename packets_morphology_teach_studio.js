@@ -10,6 +10,74 @@
 
   var FIRMUP_KEY = 'alloflow-morph-teach-firmup/1';
   var MAX_WORDS = 16;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var OKABE_ITO = {
+    blue: '#0072B2',
+    orange: '#E69F00',
+    vermillion: '#D55E00',
+    green: '#009E73',
+    sky: '#56B4E9',
+    purple: '#CC79A7'
+  };
+
+  function isCvdActive(doc, opts) {
+    if (opts && typeof opts.cvdPalette === 'boolean') return opts.cvdPalette;
+    return !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  }
+
+  function prefersReducedMotion(win) {
+    try {
+      return !!(win && typeof win.matchMedia === 'function' && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(win, node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion(win) ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  function svgEl(doc, tag, attrs, text) {
+    var el = doc.createElementNS(SVG_NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+    if (text != null) el.textContent = String(text);
+    return el;
+  }
+
+  function buildMorphCvdLegendSvg(doc) {
+    var svg = svgEl(doc, 'svg', {
+      viewBox: '0 0 470 34',
+      width: '100%',
+      height: '34',
+      preserveAspectRatio: 'xMinYMid meet',
+      role: 'img',
+      'aria-label': 'Okabe-Ito colorblind-safe morphology cue key: prefix dashed orange, root solid green, suffix dotted blue, syllable scoop purple arc',
+      'class': 'mt-cvd-svg',
+      'data-cvd-palette': 'okabe-ito'
+    });
+    var parts = [
+      { x: 4, fill: '#FFF8E1', stroke: OKABE_ITO.orange, dash: '4 2', sym: 'P-', label: 'Prefix' },
+      { x: 112, fill: '#E6F7F2', stroke: OKABE_ITO.green, dash: '', sym: 'R', label: 'Root / Base' },
+      { x: 242, fill: '#E6F4FA', stroke: OKABE_ITO.blue, dash: '2 2', sym: '-S', label: 'Suffix' }
+    ];
+    parts.forEach(function (p) {
+      var attrs = { x: p.x, y: 5, width: 24, height: 22, rx: 4, fill: p.fill, stroke: p.stroke, 'stroke-width': 2.2 };
+      if (p.dash) attrs['stroke-dasharray'] = p.dash;
+      svg.appendChild(svgEl(doc, 'rect', attrs));
+      svg.appendChild(svgEl(doc, 'text', { x: p.x + 12, y: 20, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: '#111111' }, p.sym));
+      svg.appendChild(svgEl(doc, 'text', { x: p.x + 30, y: 20, 'font-size': 12, 'font-weight': 700, fill: '#111111' }, p.label));
+    });
+    svg.appendChild(svgEl(doc, 'path', { d: 'M348 22 Q364 32 380 22', fill: 'none', stroke: OKABE_ITO.purple, 'stroke-width': 2.6, 'stroke-dasharray': '5 2' }));
+    svg.appendChild(svgEl(doc, 'text', { x: 386, y: 20, 'font-size': 12, 'font-weight': 700, fill: '#111111' }, 'Syllables'));
+    return svg;
+  }
 
   var MORPHEME_GLOSSARY = {
     // Prefixes
@@ -253,46 +321,87 @@
     return out;
   }
 
+  var FIRMUP = CORE.createFirmUpQueueHelpers({
+    storeKey: FIRMUP_KEY,
+    kind: FIRMUP_KEY,
+    mode: 'items',
+    defaultMoveOnDays: 2,
+    keyOf: function (entry) {
+      return cleanStr(entry && (entry.key || entry.word || ''), 64).toLowerCase();
+    },
+    normalizeEntry: function (r, k, normalizeDays) {
+      if (!r || typeof r !== 'object' || !r.word) return null;
+      var word = cleanStr(r.word, 48);
+      if (!word) return null;
+      var key = cleanStr(r.key || k || word, 64).toLowerCase();
+      var rawDays = Array.isArray(r.firstTryDays) && r.firstTryDays.length ? r.firstTryDays : (Array.isArray(r.gotDays) ? r.gotDays : []);
+      var days = normalizeDays(rawDays).slice(0, 5);
+      return {
+        key: key,
+        record: {
+          word: word,
+          line: cleanStr(r.line || word, 260),
+          active: r.active !== false && days.length < 2,
+          firstTryDays: days,
+          gotDays: days.slice(),
+          lastDay: cleanStr(r.lastDay || (days.length ? days[days.length - 1] : ''), 24)
+        }
+      };
+    },
+    formatQueued: function (entry, day) {
+      var word = cleanStr(entry && entry.word || '', 48);
+      var line = cleanStr(
+        (entry && entry.line) ||
+        ((entry && entry.breakdown ? entry.breakdown + ' | ' + (entry.meaning || '') + ' | ' + (entry.example || '') : word)),
+        260
+      );
+      return { word: word, line: line, active: true, firstTryDays: [], gotDays: [], lastDay: day };
+    },
+    toActiveEntry: function (r) {
+      return r;
+    }
+  });
+
   function normalizeFirmUpStore(raw) {
     var parsed = typeof raw === 'string' ? safeParseJson(raw) : raw;
-    var items = (parsed && parsed.items && typeof parsed.items === 'object' && !Array.isArray(parsed.items)) ? parsed.items : {};
-    var clean = {};
-    Object.keys(items).forEach(function (k) {
-      var r = items[k];
-      if (!r || typeof r !== 'object' || !r.word) return;
-      clean[k] = {
-        word: cleanStr(r.word, 48),
-        line: cleanStr(r.line || r.word, 260),
-        active: r.active !== false,
-        gotDays: Array.isArray(r.gotDays) ? r.gotDays.slice(0, 5) : [],
-        lastDay: cleanStr(r.lastDay || '', 24)
-      };
+    var norm = FIRMUP.normalizeFirmUpStore(parsed);
+    norm.version = 1;
+    return norm;
+  }
+
+  function applyOutcomesToFirmUp(store, outcomes, opts) {
+    var o = opts || {};
+    var day = o.day || todayIso();
+    var next = FIRMUP.applyOutcomesToFirmUp(normalizeFirmUpStore(store), outcomes, { day: day, moveOnDays: o.moveOnDays });
+    Object.keys(next.items || {}).forEach(function (k) {
+      var r = next.items[k];
+      if (!r || typeof r !== 'object') return;
+      var days = Array.isArray(r.firstTryDays) ? r.firstTryDays.slice(0, 5) : [];
+      r.gotDays = days.slice();
+      if (!r.lastDay || days.indexOf(day) >= 0) r.lastDay = day;
+      if (days.length >= (next.moveOnDays || 2)) r.active = false;
     });
-    return { kind: FIRMUP_KEY, version: 1, items: clean };
+    next.version = 1;
+    return next;
+  }
+
+  function loadFirmUpStore(storage) {
+    var norm = FIRMUP.loadFirmUpStore(storage);
+    norm.version = 1;
+    return norm;
+  }
+
+  function saveFirmUpStore(storage, store) {
+    return FIRMUP.saveFirmUpStore(storage, normalizeFirmUpStore(store));
   }
 
   function recordFirmUpResult(store, entry, gotIt, isoDay) {
-    var s = normalizeFirmUpStore(store);
-    var day = isoDay || todayIso();
-    var k = entry.key;
-    var line = entry.breakdown + ' | ' + entry.meaning + ' | ' + entry.example;
-    if (!gotIt) {
-      s.items[k] = { word: entry.word, line: line, active: true, gotDays: [], lastDay: day };
-      return s;
-    }
-    if (s.items[k] && s.items[k].active) {
-      var days = s.items[k].gotDays.slice();
-      if (days.indexOf(day) < 0) days.push(day);
-      s.items[k].gotDays = days;
-      s.items[k].lastDay = day;
-      if (days.length >= 2) s.items[k].active = false;
-    }
-    return s;
+    if (!entry || !entry.word) return normalizeFirmUpStore(store);
+    return applyOutcomesToFirmUp(store, [{ entry: entry, firstTryGotIt: !!gotIt }], { day: isoDay || todayIso() });
   }
 
   function activeFirmUpEntries(store) {
-    var s = normalizeFirmUpStore(store);
-    return Object.keys(s.items).map(function (k) { return s.items[k]; }).filter(function (r) { return r && r.active; });
+    return FIRMUP.activeFirmUpEntries(normalizeFirmUpStore(store));
   }
 
   function mergeFirmUpStores(currentStore, incomingStore) {
@@ -308,6 +417,7 @@
           word: base.items[k].word,
           line: base.items[k].line || inItem.line,
           active: mergedDays.length >= 2 ? false : (base.items[k].active || inItem.active),
+          firstTryDays: mergedDays.slice(),
           gotDays: mergedDays,
           lastDay: (inItem.lastDay || '') > (base.items[k].lastDay || '') ? inItem.lastDay : base.items[k].lastDay
         };
@@ -508,24 +618,41 @@
     var list = Array.isArray(entries) ? entries : [];
     var o = opts || {};
     var title = cleanStr(o.title || 'Multisyllabic Words & Morphology Matrix', 110);
+    var useCvd = !!o.cvdPalette;
     var rows = list.map(function (e, idx) {
       var partBadges = e.parts.map(function (p) {
-        return '<span class="tag tag-' + escHtml(p.role) + '">' + escHtml(p.text) + ' <small>(' + escHtml(p.meaning) + ')</small></span>';
+        var roleTag = p.role === 'prefix' ? '[PRE] ' : (p.role === 'suffix' ? '[SUF] ' : '[ROOT] ');
+        return '<span class="tag tag-' + escHtml(p.role) + '">' + (useCvd ? escHtml(roleTag) : '') + escHtml(p.text) + ' <small>(' + escHtml(p.meaning) + ')</small></span>';
       }).join(' + ');
       return '<tr><td class="num">' + (idx + 1) + '</td><td><strong>' + escHtml(e.word) + '</strong><br><span class="sub">' + escHtml(e.syllableText) + '</span></td>' +
         '<td>' + partBadges + '</td><td>' + escHtml(e.meaning) + '<br><em class="sub">' + escHtml(e.example) + '</em></td></tr>';
     }).join('\n');
+    var cvdCss = useCvd
+      ? ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7}' +
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px}' +
+        ':root[data-cvd-palette="okabe-ito"] th{background:#E6F4FA;border-color:#0072B2;color:#003B5C}' +
+        ':root[data-cvd-palette="okabe-ito"] .tag-prefix{background:#FFF8E1;border:2px dashed #E69F00;color:#111}' +
+        ':root[data-cvd-palette="okabe-ito"] .tag-root{background:#E6F7F2;border:2px solid #009E73;color:#004D38}' +
+        ':root[data-cvd-palette="okabe-ito"] .tag-suffix{background:#E6F4FA;border:2px dotted #0072B2;color:#003B5C}' +
+        ':root[data-cvd-palette="okabe-ito"] .num{color:#D55E00}'
+      : '';
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
-      '<style>@page{size:letter;margin:12mm}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:16px auto;max-width:780px;line-height:1.4}' +
+      '<style>:root{color-scheme:light}@page{size:letter;margin:12mm}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;margin:16px auto;max-width:780px;line-height:1.4}' +
       'h1{font-size:1.35rem;margin:0 0 4px}.meta{font-size:.88rem;color:#333;margin:0 0 12px}' +
       'table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:7px 8px;text-align:left;vertical-align:top;font-size:.9rem}' +
       'th{background:#eef3f1}.num{width:2.2rem;text-align:center;font-weight:700}.sub{font-size:.82rem;color:#333}' +
       '.tag{display:inline-block;padding:2px 6px;border-radius:6px;border:1px solid #333;font-weight:700;margin:1px 0}' +
-      '.tag-prefix{background:#fef3c7}.tag-root{background:#d1fae5}.tag-suffix{background:#e0e7ff}@media print{body{margin:0}}</style>\n' +
+      '.tag-prefix{background:#fef3c7}.tag-root{background:#d1fae5}.tag-suffix{background:#e0e7ff}' +
+      ':focus-visible{outline:3px solid #124e45;outline-offset:2px}' +
+      cvdCss +
+      '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors: active){body,table,th,td,article,section,div,span{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
+      '@media (forced-colors:active){:focus-visible{outline:3px solid Highlight;outline-offset:2px}}' +
+      '@media print{body{margin:0;color:#000;background:#fff}.tag-prefix,.tag-root,.tag-suffix{background:#fff;border:1px solid #000;color:#000}th,td,article,section,div{border-color:#000;background:#fff;color:#000}}</style>\n' +
       '</head>\n<body>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name:</strong> ______________________ &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso(o.now)) + ' &nbsp;|&nbsp; Peel prefix &amp; suffix → blend syllables → read &amp; explain.</p>\n' +
@@ -551,6 +678,63 @@
     var perLearner = {};
     var firmUpStore = normalizeFirmUpStore(null);
     var firmUpCtrl = null;
+    var cvdPalette = isCvdActive(doc);
+
+    function ensureSrStatus() {
+      var node = $('mt-sr-status');
+      if (!node && doc && doc.body) {
+        node = doc.createElement('div');
+        node.id = 'mt-sr-status';
+        node.className = 'sr-only';
+        node.setAttribute('role', 'status');
+        node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+        doc.body.appendChild(node);
+      }
+      return node;
+    }
+
+    function announce(msg) {
+      var sr = ensureSrStatus();
+      if (sr) sr.textContent = msg == null ? '' : String(msg);
+    }
+
+    function applyCvdPalette(on) {
+      cvdPalette = !!on;
+      if (doc && doc.documentElement) {
+        if (cvdPalette) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('mt-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+        btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      }
+    }
+
+    function mountCvdToggle() {
+      if ($('mt-cvd-toggle')) return $('mt-cvd-toggle');
+      var host = ($('mt-board-toggle') && $('mt-board-toggle').parentNode) || $('mt-setup');
+      if (!host) return null;
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn';
+      btn.id = 'mt-cvd-toggle';
+      btn.setAttribute('data-cvd-toggle', '1');
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      btn.addEventListener('click', function () {
+        applyCvdPalette(!cvdPalette);
+        if (session && !session.isDone()) renderLive();
+        announce(cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+      });
+      host.appendChild(btn);
+      applyCvdPalette(cvdPalette);
+      return btn;
+    }
+
+    ensureSrStatus();
+    mountCvdToggle();
 
     var bankSets = (win && win.AlloMorphologyBank && Array.isArray(win.AlloMorphologyBank.WORD_SETS))
       ? win.AlloMorphologyBank.WORD_SETS.map(function (s) {
@@ -612,7 +796,10 @@
     }
 
     presetSel.addEventListener('change', function () {
-      if (presetSel.value !== '__custom__') applyPreset(presetSel.value);
+      if (presetSel.value !== '__custom__') {
+        applyPreset(presetSel.value);
+        announce('Loaded preset: ' + activeTitle + '.');
+      }
     });
     $('mt-words').addEventListener('input', function () {
       presetSel.value = '__custom__';
@@ -645,6 +832,7 @@
           updateWordsHint();
         }
         if ($('mt-gen-status')) $('mt-gen-status').textContent = 'Built: ' + (res.summary || 'Custom morphology set loaded.');
+        announce('Built custom morphology set: ' + (res.summary || 'loaded') + '.');
       };
       $('mt-gen-build').addEventListener('click', function () { mtGenSeed = 20261218; runMorphGen(false); });
       $('mt-gen-next').addEventListener('click', function () { runMorphGen(true); });
@@ -732,6 +920,8 @@
     function renderMorphemeTiles(entry, showMeanings) {
       var row = $('mt-tile-row');
       row.replaceChildren();
+      if (cvdPalette) row.setAttribute('data-cvd-palette', 'okabe-ito');
+      else row.removeAttribute('data-cvd-palette');
       entry.parts.forEach(function (part, idx) {
         if (idx > 0) {
           var plus = doc.createElement('span');
@@ -742,6 +932,8 @@
         }
         var tile = doc.createElement('div');
         tile.className = 'mt-tile mt-tile-' + part.role;
+        tile.setAttribute('data-cvd-role', part.role);
+        if (cvdPalette) tile.setAttribute('data-cvd-palette', 'okabe-ito');
         var roleEl = doc.createElement('span');
         roleEl.className = 'mt-tile-role';
         roleEl.textContent = part.role;
@@ -758,6 +950,18 @@
         }
         row.appendChild(tile);
       });
+      var cvdCue = $('mt-cvd-cue');
+      if (!cvdCue && row && row.parentNode) {
+        cvdCue = doc.createElement('div');
+        cvdCue.id = 'mt-cvd-cue';
+        cvdCue.className = 'mt-cvd-cue';
+        row.parentNode.insertBefore(cvdCue, row.nextSibling);
+      }
+      if (cvdCue) {
+        cvdCue.replaceChildren();
+        cvdCue.hidden = !cvdPalette;
+        if (cvdPalette) cvdCue.appendChild(buildMorphCvdLegendSvg(doc));
+      }
     }
 
     function renderGroupChips() {
@@ -827,9 +1031,11 @@
       lastSummary = session ? session.summary() : null;
       $('mt-live').hidden = true;
       $('mt-done').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('mt-done'), { block: 'start' });
       var doneTitle = $('mt-done-title');
       if (doneTitle && typeof doneTitle.focus === 'function') { doneTitle.tabIndex = -1; try { doneTitle.focus(); } catch (_) {} }
       if (!lastSummary) return;
+      announce('Morphology lesson complete. Checked ' + lastSummary.totalItems + ' word(s).');
 
       $('mt-done-lead').textContent = 'Completed ' + lastSummary.totalItems + ' word check(s) (' + lastSummary.gotCount + ' Got it, ' + lastSummary.notYetCount + ' Not yet) for ' + lastSummary.learners.join(', ') + '.';
       var stats = $('mt-done-stats');
@@ -905,8 +1111,10 @@
       $('mt-done').hidden = true;
       $('mt-live').hidden = false;
       renderLive();
+      scrollIntoViewRespectingMotion(win, $('mt-live'), { block: 'start' });
       var liveTitle = $('mt-live-title');
       if (liveTitle && typeof liveTitle.focus === 'function') { liveTitle.tabIndex = -1; try { liveTitle.focus(); } catch (_) {} }
+      announce('Started live morphology lesson: ' + activeTitle + '.');
     }
 
     $('mt-start').addEventListener('click', function () {
@@ -947,23 +1155,25 @@
       if (!$('mt-remember-firmup') || !$('mt-remember-firmup').checked) return;
       firmUpStore = recordFirmUpResult(firmUpStore, entry, gotIt);
       if (firmUpCtrl) firmUpCtrl.setStore(firmUpStore, true);
-      else {
-        try { if (win.localStorage) win.localStorage.setItem(FIRMUP_KEY, JSON.stringify(firmUpStore)); } catch (_) {}
-      }
+      else saveFirmUpStore(win && win.localStorage, firmUpStore);
     }
 
     $('mt-toggle-scaffold').addEventListener('click', function () {
       showScaffold = !showScaffold;
       renderLive();
+      announce(showScaffold ? 'Syllables and morpheme hints shown.' : 'Syllables and morpheme hints hidden.');
     });
     $('mt-reveal-btn').addEventListener('click', function () {
       revealed = !revealed;
       renderLive();
+      var cur = session && session.current();
+      announce(revealed && cur ? ('Revealed meaning for ' + cur.entry.word + ': ' + cur.entry.meaning) : 'Meaning hidden.');
     });
     $('mt-next-step').addEventListener('click', function () {
       if (!session) return;
-      session.advancePhase();
+      var nextPh = session.advancePhase();
       renderLive();
+      announce('Moved to ' + (nextPh === 'blend' ? 'Step 2: Blend syllables and meanings.' : 'Step 3: Read and explain.'));
     });
     $('mt-got-it').addEventListener('click', function () {
       if (!session) return;
@@ -973,6 +1183,7 @@
       showScaffold = false; revealed = false; perLearner = {};
       $('mt-fix-box').hidden = true;
       renderLive();
+      if (session && !session.isDone()) announce('Marked Got it.');
     });
     $('mt-not-yet').addEventListener('click', function () {
       if (!session) return;
@@ -985,12 +1196,14 @@
       }
       showScaffold = false; revealed = false; perLearner = {};
       renderLive();
+      announce('Marked Not yet. Scheduled delayed return after 2 words.');
     });
     $('mt-undo').addEventListener('click', function () {
       if (session && session.undo()) {
         showScaffold = false; revealed = false; perLearner = {};
         $('mt-fix-box').hidden = true;
         renderLive();
+        announce('Undid last mark.');
       }
     });
     $('mt-finish-early').addEventListener('click', finishSession);
@@ -1010,23 +1223,74 @@
     $('mt-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('mt-board-mode');
       $('mt-board-toggle').setAttribute('aria-pressed', String(on));
+      announce(on ? 'Board mode turned on.' : 'Board mode turned off.');
     });
     if ($('mt-text-size')) {
       $('mt-text-size').addEventListener('click', function () {
         var on = doc.body.classList.toggle('mt-text-lg');
         $('mt-text-size').setAttribute('aria-pressed', String(on));
         $('mt-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
+        announce(on ? 'Larger text turned on.' : 'Normal text restored.');
       });
     }
 
+    function navigateControlGroup(tgt, key) {
+      if (!tgt || typeof tgt.closest !== 'function') return false;
+      var group = tgt.closest('.mt-board-tools, .mt-controls, #mt-group-chips');
+      if (!group || typeof group.querySelectorAll !== 'function') return false;
+      var items = Array.prototype.filter.call(group.querySelectorAll('button, a[href]'), function (el) {
+        return el && !el.hidden && !el.disabled && !el.closest('[hidden]');
+      });
+      var idx = items.indexOf(tgt);
+      if (idx < 0 || items.length < 2) return false;
+      var nextIdx = idx;
+      if (key === 'arrowright') nextIdx = (idx + 1) % items.length;
+      else if (key === 'arrowleft') nextIdx = (idx - 1 + items.length) % items.length;
+      else if (key === 'home') nextIdx = 0;
+      else if (key === 'end') nextIdx = items.length - 1;
+      else return false;
+      if (items[nextIdx] && typeof items[nextIdx].focus === 'function') items[nextIdx].focus();
+      return true;
+    }
+
     doc.addEventListener('keydown', function (ev) {
-      if ($('mt-live').hidden || !session) return;
       if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       var tgt = ev.target;
       var tag = tgt && tgt.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
-      if (k === 'escape' && doc.body.classList.contains('mt-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'mt-board-toggle' }); }
+
+      if (k === 'escape') {
+        if (!$('mt-live').hidden && doc.body.classList.contains('mt-board-mode')) {
+          ev.preventDefault();
+          CORE.wireBoardEscapeFocus(doc, { toggleId: 'mt-board-toggle' });
+          announce('Board mode turned off.');
+          return;
+        }
+        var openDetails = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || doc.querySelector('details[open]');
+        if (openDetails) {
+          ev.preventDefault();
+          openDetails.open = false;
+          var sumEl = openDetails.querySelector('summary');
+          if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+          announce('Closed panel.');
+          return;
+        }
+        return;
+      }
+
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+
+      if (k === 'arrowright' || k === 'arrowleft' || k === 'home' || k === 'end') {
+        if (navigateControlGroup(tgt, k)) { ev.preventDefault(); return; }
+      }
+
+      if (!CORE.isSingleKeyDisabled(doc) && k === 'c' && $('mt-cvd-toggle')) {
+        ev.preventDefault();
+        $('mt-cvd-toggle').click();
+        return;
+      }
+
+      if ($('mt-live').hidden || !session) return;
       if (CORE.isSingleKeyDisabled(doc)) return;
       if (k === 'a' && $('mt-text-size')) { ev.preventDefault(); $('mt-text-size').click(); }
       else if (k === 'b') { ev.preventDefault(); $('mt-board-toggle').click(); }
@@ -1045,8 +1309,9 @@
     function saveMatrixSheet(entries, statusEl) {
       if (!entries.length) return;
       var name = 'Packets-morphology-matrix-' + todayIso() + '.html';
-      downloadBlob(doc, win, name, buildPrintableMatrixHtml(entries, { title: activeTitle }), 'text/html;charset=utf-8');
+      downloadBlob(doc, win, name, buildPrintableMatrixHtml(entries, { title: activeTitle, cvdPalette: cvdPalette }), 'text/html;charset=utf-8');
       if (statusEl) statusEl.textContent = 'Downloaded ' + name + ' (print-ready morpheme matrix).';
+      announce('Downloaded printable morphology matrix ' + name + '.');
     }
     $('mt-print-sheet').addEventListener('click', function () { saveMatrixSheet(parseMorphemeLines($('mt-words').value), $('mt-setup-status')); });
     $('mt-done-print-sheet').addEventListener('click', function () { saveMatrixSheet(activeEntries, $('mt-done-status')); });
@@ -1057,15 +1322,12 @@
       var name = 'Packets-morphology-results-' + todayIso() + '.csv';
       downloadBlob(doc, win, name, currentCsv(), 'text/csv;charset=utf-8');
       $('mt-done-status').textContent = 'Saved ' + name + ' (readable by Add up results).';
+      announce('Saved morphology results CSV ' + name + '.');
     });
     $('mt-open-results').addEventListener('click', function () {
       if (!lastSummary) return;
       var csv = currentCsv(), name = 'Packets-morphology-results-' + todayIso() + '.csv';
-      if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.redirect === 'function') {
-        var bytes = new (win.TextEncoder || TextEncoder)().encode(csv);
-        win.AlloPacketHandoff.redirect({ name: name, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) }, 'packets-results.html', '#import-results')
-          .catch(function () { downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8'); });
-      } else downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8');
+      CORE.sendCsvToAddUpResults(doc, win, { csv: csv, name: name, statusEl: $('mt-done-status') });
     });
     $('mt-send-drive').addEventListener('click', function () {
       if (!lastSummary) return;
@@ -1210,6 +1472,7 @@
 
   var api = {
     FIRMUP_KEY: FIRMUP_KEY,
+    STORE_KEY: FIRMUP_KEY,
     MORPHEME_GLOSSARY: MORPHEME_GLOSSARY,
     PRESETS: PRESETS,
     parseLearnerCodes: parseLearnerCodes,
@@ -1217,6 +1480,9 @@
     analyzeMorphemeLine: analyzeMorphemeLine,
     parseMorphemeLines: parseMorphemeLines,
     normalizeFirmUpStore: normalizeFirmUpStore,
+    applyOutcomesToFirmUp: applyOutcomesToFirmUp,
+    loadFirmUpStore: loadFirmUpStore,
+    saveFirmUpStore: saveFirmUpStore,
     mergeFirmUpStores: mergeFirmUpStores,
     exportFirmUpStoreJson: exportFirmUpStoreJson,
     recordFirmUpResult: recordFirmUpResult,

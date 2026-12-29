@@ -4012,6 +4012,27 @@
     }
   };
 
+  function _wfEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _WheelAndFirePrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-wheelandfire-export': 'sheet',
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      style: { minHeight: 44, padding: '6px 12px', borderRadius: 10, border: '1px solid #b45309', background: '#fffbeb', color: '#78350f', fontSize: 12, fontWeight: 700, cursor: 'pointer', marginLeft: 'auto' }
+    }, p.label);
+  }
+
   if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function') {
   window.StemLab.registerTool('wheelAndFire', {
     icon: '🏺',
@@ -7373,7 +7394,63 @@
         h('div', { className: 'wf-strip' },
           h('span', null, activeBodyProfile.name, ' · ', stageLabel(vessel.stage)),
           h('span', null, vessel.heightCm.toFixed(1), ' cm'),
-          h('span', null, __alloT('stem.wheelandfire.pill_stability', 'Stability'), ' ', percent(stats.stability))),
+          h('span', null, __alloT('stem.wheelandfire.pill_stability', 'Stability'), ' ', percent(stats.stability)),
+          h(_WheelAndFirePrintSheetBtn, {
+            React: React,
+            label: __alloT('stem.wheelandfire.print_sheet_btn', '\uD83D\uDDA8\uFE0F Lab Sheet'),
+            ariaLabel: __alloT('stem.wheelandfire.print_sheet_aria', 'Download printable Wheel and Fire Pottery Lab sheet (.html)'),
+            onExport: function () {
+              var rows = [
+                ['Active View & Studio Mode', String(view || 'shape') + ' \u00B7 ' + String(experienceMode || 'studio')],
+                ['Clay Body & Ceramic Stage', String(activeBodyProfile.name || 'Stoneware') + ' \u00B7 ' + String(stageLabel(vessel.stage))],
+                ['Forming Method & Speed', method === 'wheel' ? ('Wheel throwing (' + Math.round(rpm) + ' RPM)') : ('Hand-building coil (' + coilJointProfile.jointCount + ' tracked seams)')],
+                ['Vessel Dimensions & Volume', vessel.heightCm.toFixed(1) + ' cm tall \u00B7 ' + Math.round(stats.capacityMl) + ' mL \u00B7 Min wall ' + stats.minWallCm.toFixed(2) + ' cm'],
+                ['Stability, Uniformity & Moisture', Math.round(stats.stability) + '% stability \u00B7 ' + Math.round(stats.uniformity) + '% uniformity \u00B7 ' + Math.round(vessel.moisture * 100) + '% moisture'],
+                ['Typical Maturity Temperature', '~' + String(activeBodyProfile.maturity || 1220) + '\u00B0C']
+              ];
+              var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+                + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+                + '<meta name="referrer" content="no-referrer">\n'
+                + '<title>Wheel &amp; Fire: Pottery Lab \u2014 Printable Lab Sheet</title>\n<style>'
+                + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'
+                + '.sheet{max-width:820px;margin:0 auto}.hdr{border-bottom:3px solid #b45309;padding-bottom:12px;margin-bottom:16px}'
+                + '.badge{display:inline-block;font-size:12px;font-weight:700;background:#fffbeb;color:#92400e;border:1px solid #fcd34d;padding:2px 8px;border-radius:999px}'
+                + '.pii{margin-top:10px;font-size:13px;color:#334155}table{width:100%;border-collapse:collapse;margin:14px 0}'
+                + 'th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:14px}th{background:#f8fafc;width:36%}'
+                + '.prompt{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:10px 0}.line{border-bottom:1px solid #94a3b8;height:24px}'
+                + ':focus-visible{outline:3px solid #b45309;outline-offset:2px}'
+                + '@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}'
+                + '@media (forced-colors: active){body,.badge,th,td,.prompt{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}'
+                + '@media print{body{padding:0}.sheet{max-width:none}}'
+                + '</style>\n</head>\n<body><main class="sheet">\n'
+                + '<header class="hdr"><span class="badge">Zero-PII Offline Printable Lab Sheet</span>'
+                + '<h1>Wheel &amp; Fire: Pottery Lab \u2014 Printable Lab Sheet</h1>'
+                + '<p class="pii">Student: ________________________ &nbsp; Name: ________________________ &nbsp; Date: ____________ &nbsp; Class: ________</p></header>\n'
+                + '<section><h2>Ceramic Forming &amp; Kiln Telemetry</h2><table><tbody>'
+                + rows.map(function (r) { return '<tr><th scope="row">' + _wfEscHtml(r[0]) + '</th><td>' + _wfEscHtml(r[1]) + '</td></tr>'; }).join('')
+                + '</tbody></table></section>\n'
+                + '<section><h2>Material Science &amp; Craft Reflection Prompts</h2>'
+                + '<div class="prompt"><strong>1. Volume Conservation &amp; Wall Stability:</strong> How did raising the walls of your ' + _wfEscHtml(String(activeBodyProfile.name || 'clay')) + ' vessel affect wall thickness (' + _wfEscHtml(stats.minWallCm.toFixed(2)) + ' cm) and collapse risk?<div class="line"></div><div class="line"></div></div>'
+                + '<div class="prompt"><strong>2. Moisture, Shrinkage &amp; Heatwork:</strong> Why must clay dry evenly before firing to ~' + _wfEscHtml(String(activeBodyProfile.maturity || 1220)) + '&deg;C, and what defects occur if ramp speed is too fast?<div class="line"></div><div class="line"></div></div>'
+                + '<div class="prompt"><strong>3. Cultural Pottery Comparison:</strong> Compare one forming or firing technique from a studied pottery tradition with your studio vessel.<div class="line"></div><div class="line"></div></div>'
+                + '</section>\n</main></body>\n</html>\n';
+              try {
+                if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                  var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                  var url = URL.createObjectURL(blob);
+                  var a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'alloflow-wheelandfire-lab-sheet.html';
+                  a.rel = 'noopener noreferrer';
+                  if (document.body) document.body.appendChild(a);
+                  a.click();
+                  if (a.parentNode) a.parentNode.removeChild(a);
+                  setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                  if (typeof ctx.announceToSR === 'function') ctx.announceToSR(__alloT('stem.wheelandfire.print_sheet_sr', 'Downloaded printable Wheel and Fire Pottery Lab sheet.'));
+                }
+              } catch (_) {}
+            }
+          })),
         !data.studioOptions && vessel.collapsed ? h('div', { className: 'wf-warning', role: 'alert' },
           __alloT('stem.wheelandfire.ux_collapsed', 'The form collapsed. Undo the last move and try less pressure.'),
           copyArray(data.history).length ? h('button', { type: 'button', onClick: undo }, __alloT('stem.wheelandfire.ux_restore', 'Undo the collapse')) : null) : null,

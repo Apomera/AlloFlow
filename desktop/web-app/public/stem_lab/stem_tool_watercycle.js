@@ -8157,6 +8157,12 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     render:function(ctx){
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       var React=ctx.React; var h=React.createElement;
+      var _wcReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
+      var _wcDispCur = _wcReactInt && ((_wcReactInt.ReactCurrentDispatcher && _wcReactInt.ReactCurrentDispatcher.current) || _wcReactInt.H);
+      var _wcHasDisp = !!(_wcDispCur && typeof _wcDispCur.useState === 'function' && _wcDispCur.useState !== _wcDispCur.useEffect);
+      var _wcCvdState = _wcHasDisp ? React.useState(false) : [false, null];
+      var wcCvdSafe = !!(_wcCvdState[0] || (ctx.toolData && ctx.toolData.waterCycle && ctx.toolData.waterCycle._cvdPalette));
+      var setWcCvdSafe = _wcCvdState[1];
       var labToolData=ctx.toolData; var setLabToolData=ctx.setToolData;
       var setStemLabTool=ctx.setStemLabTool;
       var toolSnapshots=ctx.toolSnapshots; var setToolSnapshots=ctx.setToolSnapshots;
@@ -42246,6 +42252,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               className: "wc-explorer-root max-w-3xl mx-auto animate-in fade-in duration-200 " + (isDark ? "dark text-slate-100" : "text-slate-800"),
               "data-visual-contrast": String(!!isContrast),
               "data-wc-focus-mode": String(wcFocusMode),
+              "data-cvd-palette": wcCvdSafe ? "okabe-ito" : "standard",
               role: "region",
               "aria-label": t('stem.watercycle.water_cycle_keyboard_shortcuts_1_throu', "Water Cycle. Keyboard shortcuts: 1 through 6 select a stage, G starts or stops the Guided Walkthrough, J toggles Journey mode, R U P choose your journey path, Escape exits Focus Canvas mode."),
               "aria-keyshortcuts": "1 2 3 4 5 6 G J R U P Escape",
@@ -42268,11 +42275,11 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
                 React.createElement("div", { className: "wc-studio-emblem", "aria-hidden": "true" },
                   React.createElement("svg", { width: 32, height: 32, viewBox: "0 0 44 44", "aria-hidden": "true" },
-                    React.createElement("circle", { cx: 22, cy: 22, r: 19, fill: "none", stroke: isContrast ? "#ffff00" : "#0284c7", strokeWidth: 1.8, strokeDasharray: "5 3" }),
-                    React.createElement("circle", { cx: 31, cy: 13, r: 4.5, fill: isContrast ? "#ffff00" : "#f59e0b" }),
-                    React.createElement("path", { d: "M12 20 C12 16 16 14 19 15 C21 13 26 14 27 17 C29 17 31 19 30 22 L13 22 C11 22 10 21 12 20 Z", fill: isContrast ? "#ffff00" : "#38bdf8" }),
-                    React.createElement("path", { d: "M16 26 L16 31 M22 25 L22 31 M28 26 L28 31", stroke: isContrast ? "#ffff00" : "#0284c7", strokeWidth: 2, strokeLinecap: "round" }),
-                    React.createElement("path", { d: "M9 34 Q16 31 22 34 T35 34", fill: "none", stroke: isContrast ? "#ffff00" : "#0ea5e9", strokeWidth: 2.2, strokeLinecap: "round" })
+                    React.createElement("circle", { cx: 22, cy: 22, r: 19, fill: "none", stroke: isContrast ? "#ffff00" : (wcCvdSafe ? "#0072B2" : "#0284c7"), strokeWidth: 1.8, strokeDasharray: "5 3" }),
+                    React.createElement("circle", { cx: 31, cy: 13, r: 4.5, fill: isContrast ? "#ffff00" : (wcCvdSafe ? "#E69F00" : "#f59e0b") }),
+                    React.createElement("path", { d: "M12 20 C12 16 16 14 19 15 C21 13 26 14 27 17 C29 17 31 19 30 22 L13 22 C11 22 10 21 12 20 Z", fill: isContrast ? "#ffff00" : (wcCvdSafe ? "#56B4E9" : "#38bdf8") }),
+                    React.createElement("path", { d: "M16 26 L16 31 M22 25 L22 31 M28 26 L28 31", stroke: isContrast ? "#ffff00" : (wcCvdSafe ? "#0072B2" : "#0284c7"), strokeWidth: 2, strokeLinecap: "round" }),
+                    React.createElement("path", { d: "M9 34 Q16 31 22 34 T35 34", fill: "none", stroke: isContrast ? "#ffff00" : (wcCvdSafe ? "#009E73" : "#0ea5e9"), strokeWidth: 2.2, strokeLinecap: "round" })
                   )
                 ),
 
@@ -42287,7 +42294,45 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     color: isHeaderSurfaceDark ? "#facc15" : "#075985",
                     borderColor: isHeaderSurfaceDark ? "#facc15" : "#bae6fd"
                   }
-                }, "ANIMATED")
+                }, "ANIMATED"),
+                React.createElement("button", {
+                  type: "button",
+                  "data-cvd-toggle": "1",
+                  "aria-pressed": wcCvdSafe ? "true" : "false",
+                  onClick: function() {
+                    var nextCvd = !wcCvdSafe;
+                    if (typeof setWcCvdSafe === 'function') setWcCvdSafe(nextCvd);
+                    upd('_cvdPalette', nextCvd);
+                    if (typeof announceToSR === 'function') {
+                      announceToSR(nextCvd
+                        ? 'Okabe-Ito colorblind-safe hydrologic flux and reservoir palette with dash and symbol cues enabled.'
+                        : 'Standard water cycle palette restored.');
+                    }
+                  },
+                  className: "ml-auto rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors",
+                  style: wcCvdSafe
+                    ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9', minHeight: 36 }
+                    : { background: isHeaderSurfaceDark ? '#0f172a' : '#ffffff', color: isHeaderSurfaceDark ? '#f8fafc' : '#0f172a', borderColor: isHeaderSurfaceDark ? '#94a3b8' : '#64748b', minHeight: 36 }
+                }, (wcCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette')
+              ),
+              wcCvdSafe && React.createElement("div", {
+                "data-watercycle-cvd-legend": "1",
+                role: "note",
+                "aria-label": 'Okabe-Ito water cycle flux arrows and reservoir states key with dash and symbol cues',
+                style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8, padding: '6px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+              },
+                [
+                  { k: 'evap', txt: '\u2191 Evaporation / Vapor (Dashed Arrow)', bg: '#E69F00', fg: '#0f172a' },
+                  { k: 'cond', txt: '\u25CF Condensation / Cloud (Dotted Ring)', bg: '#56B4E9', fg: '#0f172a' },
+                  { k: 'prec', txt: '\u25BC Precipitation (Solid Arrow)', bg: '#0072B2', fg: '#ffffff' },
+                  { k: 'run', txt: '\u25C6 Runoff & Ocean Reservoir (Solid Fill)', bg: '#009E73', fg: '#ffffff' },
+                  { k: 'inf', txt: '\u25A0 Groundwater / Infiltration (Dash-Dot)', bg: '#CC79A7', fg: '#0f172a' }
+                ].map(function(item) {
+                  return React.createElement("span", {
+                    key: item.k,
+                    style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.45)' }
+                  }, item.txt);
+                })
               ),
 
               // Round 4: readings, the cycle strip and the scenario presets sit behind one disclosure

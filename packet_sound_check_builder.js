@@ -989,6 +989,14 @@
     { code: 'rw', name: 'Kinyarwanda', nativeName: 'Ikinyarwanda', dir: 'ltr' },
     { code: 'rn', name: 'Kirundi', nativeName: 'Ikirundi', dir: 'ltr' },
     { code: 'ps', name: 'Pashto', nativeName: 'پښتو', dir: 'rtl' },
+    { code: 'uk', name: 'Ukrainian', nativeName: 'Українська', dir: 'ltr' },
+    { code: 'ru', name: 'Russian', nativeName: 'Русский', dir: 'ltr' },
+    { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', dir: 'ltr' },
+    { code: 'bn', name: 'Bengali', nativeName: 'বাংলা', dir: 'ltr' },
+    { code: 'ur', name: 'Urdu', nativeName: 'اردو', dir: 'rtl' },
+    { code: 'ne', name: 'Nepali', nativeName: 'नेपाली', dir: 'ltr' },
+    { code: 'ko', name: 'Korean', nativeName: '한국어', dir: 'ltr' },
+    { code: 'tl', name: 'Tagalog / Filipino', nativeName: 'Tagalog', dir: 'ltr' },
   ]);
 
   var SC_BI_PACKS = {
@@ -1006,6 +1014,14 @@
     rw: { code: 'rw', nativeName: 'Ikinyarwanda', dir: 'ltr', setupNote: 'Itegure. Hitamo izina ryawe ry\'ibanga, maze ukande kuri Tangira. Amajwi n\'amagambo biguma mu Cyongereza.', runNote: 'Umva cyangwa usome ikibazo cy\'amajwi mu Cyongereza, maze uhitemo igisubizo cyiza kurusha ibindi.', doneNote: 'Warangije! Bika uko wakoze cyangwa ereka mwarimu kode ya QR ifunze.', engOnly: 'Icyongereza gusa' },
     rn: { code: 'rn', nativeName: 'Ikirundi', dir: 'ltr', setupNote: 'Itegure. Hitamwo izina ryawe ry\'ibanga, maze ufyonde kuri Tangura. Amajwi n\'amajambo biguma mu Congereza.', runNote: 'Umviriza canke usome ikibazo c\'amajwi mu Congereza, maze uhitemo inyishu nziza kuruta izindi.', doneNote: 'Warangije! Bika uko wakoze canke ereka umwigisha kode ya QR ifunze.', engOnly: 'Icongereza gusa' },
     ps: { code: 'ps', nativeName: '\u067e\u069a\u062a\u0648', dir: 'rtl', setupNote: '\u0686\u0645\u062a\u0648 \u0634\u0626. \u062e\u067e\u0644 \u067e\u067c \u0646\u0648\u0645 \u063a\u0648\u0631\u0647 \u06a9\u0693\u0626 \u0627\u0648 \u062f \u00ab\u067e\u06cc\u0644\u00bb \u062a\u06bc\u06cd \u0648\u0648\u0647\u0626. \u063a\u0696\u0648\u0646\u0647 \u0627\u0648 \u06a9\u0644\u0645\u06d0 \u067e\u0647 \u0627\u0646\u06ab\u0644\u06cc\u0633\u064a \u0698\u0628\u0647 \u067e\u0627\u062a\u06d0 \u06a9\u06d0\u0696\u064a.', runNote: '\u062f \u063a\u0696\u0648\u0646\u0648 \u0627\u0646\u06ab\u0644\u06cc\u0633\u064a \u067e\u0648\u069a\u062a\u0646\u0647 \u0648\u0627\u0648\u0631\u0626 \u06cc\u0627 \u0648\u0644\u0648\u0644\u0626 \u0627\u0648 \u062a\u0631 \u067c\u0648\u0644\u0648 \u069a\u0647 \u0681\u0648\u0627\u0628 \u063a\u0648\u0631\u0647 \u06a9\u0693\u0626.', doneNote: '\u067e\u0627\u06cc \u062a\u0647 \u0648\u0631\u0633\u06d0\u062f! \u062e\u067e\u0644\u06d0 \u067e\u0627\u06cc\u0644\u06d0 \u062e\u0648\u0646\u062f\u064a \u06a9\u0693\u0626 \u06cc\u0627 \u062a\u0693\u0644\u06cc QR \u06a9\u0648\u0689 \u069a\u0648\u0648\u0646\u06a9\u064a \u062a\u0647 \u0648\u069a\u0627\u06cc\u0627\u0633\u062a.', engOnly: '\u06cc\u0648\u0627\u0632\u06d0 \u0627\u0646\u06ab\u0644\u06cc\u0633\u064a' },
+    uk: { code: 'uk', nativeName: 'Українська', dir: 'ltr', setupNote: 'Приготуйтеся. Оберіть своє кодове ім’я та натисніть Почати. Звуки й слова залишаються англійською.', runNote: 'Послухайте або прочитайте запитання про звуки англійської та виберіть найкращу відповідь.', doneNote: 'Готово! Збережіть результати або покажіть запечатаний QR-код учителю.', engOnly: 'Лише англійською' },
+    ru: { code: 'ru', nativeName: 'Русский', dir: 'ltr', setupNote: 'Приготовьтесь. Выберите своё кодовое имя и нажмите «Начать». Звуки и слова остаются на английском.', runNote: 'Прослушайте или прочитайте вопрос о звуках английского языка и выберите лучший ответ.', doneNote: 'Готово! Сохраните результаты или покажите учителю защищённый QR-код.', engOnly: 'Только английский' },
+    hi: { code: 'hi', nativeName: 'हिन्दी', dir: 'ltr', setupNote: 'तैयार हो जाएँ। अपना कोड नाम चुनें और शुरू करें दबाएँ। ध्वनियाँ और शब्द अंग्रेज़ी में ही रहते हैं।', runNote: 'अंग्रेज़ी ध्वनि प्रश्न सुनें या पढ़ें और सबसे सही उत्तर चुनें।', doneNote: 'पूरा हुआ! परिणाम सहेजें या शिक्षक को सील किया गया QR कोड दिखाएँ।', engOnly: 'केवल अंग्रेज़ी' },
+    bn: { code: 'bn', nativeName: 'বাংলা', dir: 'ltr', setupNote: 'প্রস্তুত হোন। আপনার কোড নাম বেছে নিন এবং শুরু করুন চাপুন। ধ্বনি এবং শব্দগুলো ইংরেজিতেই থাকে।', runNote: 'ইংরেজি ধ্বনির প্রশ্নটি শুনুন বা পড়ুন এবং সেরা উত্তরটি বেছে নিন।', doneNote: 'সম্পন্ন! ফলাফল সংরক্ষণ করুন বা শিক্ষককে সিল করা QR কোড দেখান।', engOnly: 'শুধু ইংরেজি' },
+    ur: { code: 'ur', nativeName: 'اردو', dir: 'rtl', setupNote: 'تیار ہو جائیں۔ اپنا کوڈ نام منتخب کریں اور شروع کریں دبائیں۔ آوازیں اور الفاظ انگریزی میں ہی رہتے ہیں۔', runNote: 'انگریزی آوازوں کا سوال سنیں یا پڑھیں اور بہترین جواب منتخب کریں۔', doneNote: 'مکمل! نتائج محفوظ کریں یا استاد کو محفوظ QR کوڈ دکھائیں۔', engOnly: 'صرف انگریزی' },
+    ne: { code: 'ne', nativeName: 'नेपाली', dir: 'ltr', setupNote: 'तयार हुनुहोस्। आफ्नो कोड नाम छान्नुहोस् र सुरु गर्नुहोस् थिच्नुहोस्। ध्वनि र शब्दहरू अङ्ग्रेजीमै रहन्छन्।', runNote: 'अङ्ग्रेजी ध्वनिको प्रश्न सुन्नुहोस् वा पढ्नुहोस् र सबैभन्दा राम्रो उत्तर छान्नुहोस्।', doneNote: 'सकियो! नतिजा सुरक्षित गर्नुहोस् वा शिक्षकलाई सिल गरिएको QR कोड देखाउनुहोस्।', engOnly: 'अङ्ग्रेजी मात्र' },
+    ko: { code: 'ko', nativeName: '한국어', dir: 'ltr', setupNote: '준비하세요. 코드 이름을 고르고 시작을 누르세요. 소리와 단어는 영어로 유지됩니다.', runNote: '영어 소리 문제를 듣거나 읽고 가장 알맞은 답을 고르세요.', doneNote: '완료했습니다! 결과를 저장하거나 선생님께 봉인된 QR 코드를 보여 주세요.', engOnly: '영어만 보기' },
+    tl: { code: 'tl', nativeName: 'Tagalog', dir: 'ltr', setupNote: 'Maghanda. Piliin ang iyong code name at pindutin ang Magsimula. Nananatiling nasa Ingles ang mga tunog at salita.', runNote: 'Pakinggan o basahin ang tanong tungkol sa tunog sa Ingles at piliin ang pinakamahusay na sagot.', doneNote: 'Tapos na! I-save ang resulta o ipakita sa guro ang selyadong QR code.', engOnly: 'Ingles lamang' },
   };
 
   function bilingualPack(lang) {

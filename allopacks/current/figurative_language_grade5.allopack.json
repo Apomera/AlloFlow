@@ -106,6 +106,48 @@
             "label": "I wrote my own metaphor and explained its connection",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "fl-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "fl-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "fl-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "fl-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "fl-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "fl-frames",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "fl-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "fl-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "fl-challenge",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "fl-outline",
+            "instruction": 10
+          }
         ]
       },
       "meta": "5th Grade • 4 goals • writing-focused"
@@ -140,7 +182,69 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Asset type: square AlloPack lesson illustration. A front-loading washing machine with a swirl of colored fabric clearly visible through its circular glass door. Isolated appliance with generous cream margins, no humans. Hand-cut felt applique with visible stitched edges, simple and tactile. Text-free: no writing, letters, numbers, logos or watermark. Focus on the stated lesson objects; do not add students, decorative badges, explanatory arrows or captions. Keep the subject complete and easy to identify at small size.",
               "caption": "In the invented sentence, Marisol’s stomach is a washing machine on spin cycle. The appliance represents a churning nervous feeling; her stomach is not literally a machine.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-10vr-bc818e43",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-spinning-stomach",
+                  "label": "A spinning stomach",
+                  "description": "The turning clothes suggest the way Marisol feels before school. Consider which detail connects the two experiences.",
+                  "x": 52,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "fl-quiz",
+                    "itemKey": "question-3538f923a3"
+                  },
+                  "explain": {
+                    "resourceRef": "fl-frames",
+                    "itemKey": "frame-684ea387e4"
+                  },
+                  "reading": {
+                    "resourceRef": "fl-reading",
+                    "cue": "a churning, nervous feeling",
+                    "glossaryRef": "fl-glossary",
+                    "term": "Figurative"
+                  },
+                  "practice": {
+                    "question": "What does Marisol share with the spinning machine?",
+                    "first": "A load of wet clothes",
+                    "second": "A churning feeling",
+                    "correctIndex": 1,
+                    "hint": "Choose the detail that a person could feel in a nervous moment."
+                  }
+                },
+                {
+                  "id": "turn-a-metaphor-into-a-simile",
+                  "label": "Turn a metaphor into a simile",
+                  "description": "The dial suggests a spin cycle. A writer can keep that image and change the way the comparison is made.",
+                  "x": 50,
+                  "y": 14,
+                  "check": {
+                    "resourceRef": "fl-quiz",
+                    "itemKey": "question-2c246d9ad6"
+                  },
+                  "explain": {
+                    "resourceRef": "fl-frames",
+                    "itemKey": "frame-19fd74ee27"
+                  },
+                  "reading": {
+                    "resourceRef": "fl-reading",
+                    "cue": "stomach was a washing machine",
+                    "glossaryRef": "fl-glossary",
+                    "term": "Metaphor"
+                  },
+                  "practice": {
+                    "question": "Which version makes a simile?",
+                    "first": "“Her stomach was a washer on spin.”",
+                    "second": "“Her stomach felt like a washer on spin.”",
+                    "correctIndex": 1,
+                    "hint": "Look for the word that compares two unlike things without calling them the same thing."
+                  }
+                }
+              ]
             },
             {
               "id": "flx-lesson-2",
@@ -296,7 +400,69 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Asset type: square AlloPack lesson illustration. A deliberately personified alarm clock with two small arms planted on its hips, eyebrows and a clearly annoyed expressive face. Round blank clock body without a dial, numerals, hour marks or clock hands. Alarm bells on top. Educational personification example, in felt applique with stitched edges on cream background. Text-free: no writing, letters, numbers, logos or watermark. Focus on the stated lesson objects; do not add students, decorative badges, explanatory arrows or captions. Keep the subject complete and easy to identify at small size.",
               "caption": "“The alarm clock scolded me for oversleeping” gives an object a human intention. This deliberately impossible picture supports personification, not how a clock works.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-zsb-204fb167",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-scolding-face",
+                  "label": "A scolding face",
+                  "description": "The frown gives an alarm clock an expression. Words can give an object a human intention in the same way.",
+                  "x": 51,
+                  "y": 45,
+                  "check": {
+                    "resourceRef": "fl-quiz",
+                    "itemKey": "question-2b4eff1d5c"
+                  },
+                  "explain": {
+                    "resourceRef": "fl-frames",
+                    "itemKey": "frame-97e90ce156"
+                  },
+                  "reading": {
+                    "resourceRef": "fl-reading",
+                    "cue": "a human purpose",
+                    "glossaryRef": "fl-glossary",
+                    "term": "Personification"
+                  },
+                  "practice": {
+                    "question": "Which line gives the alarm a human purpose?",
+                    "first": "“It rang at seven.”",
+                    "second": "“It begged me to get up.”",
+                    "correctIndex": 1,
+                    "hint": "What can a person choose to do that a real clock cannot decide to do?"
+                  }
+                },
+                {
+                  "id": "the-sound-itself",
+                  "label": "The sound itself",
+                  "description": "A real bell can ring. A writer can tell exactly what the bell did without giving it a feeling.",
+                  "x": 29,
+                  "y": 20,
+                  "check": {
+                    "resourceRef": "fl-quiz",
+                    "itemKey": "question-7480a5c911"
+                  },
+                  "explain": {
+                    "resourceRef": "fl-frames",
+                    "itemKey": "frame-97e90ce156"
+                  },
+                  "reading": {
+                    "resourceRef": "fl-reading",
+                    "cue": "A clock can make noise",
+                    "glossaryRef": "fl-glossary",
+                    "term": "Literal"
+                  },
+                  "practice": {
+                    "question": "Which line makes a literal report?",
+                    "first": "“The bell rang twice.”",
+                    "second": "“The bell was furious.”",
+                    "correctIndex": 0,
+                    "hint": "Could someone check the statement by counting the sounds?"
+                  }
+                }
+              ]
             },
             {
               "id": "flx-lesson-4",
@@ -433,6 +599,68 @@
                   "position": "center-right",
                   "anchorX": 70,
                   "anchorY": 65
+                }
+              ],
+              "explore": {
+                "imageHash": "img-c9r-4b0a60ca",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "words-someone-used",
+                  "label": "Words someone used",
+                  "description": "Let the first speech bubble stand for “break the ice.” In Marisol's story, a joke begins a social exchange.",
+                  "x": 30,
+                  "y": 39,
+                  "check": {
+                    "resourceRef": "fl-quiz",
+                    "itemKey": "question-ee92f64e1b"
+                  },
+                  "explain": {
+                    "resourceRef": "fl-frames",
+                    "itemKey": "frame-a34f94447c"
+                  },
+                  "reading": {
+                    "resourceRef": "fl-reading",
+                    "cue": "Marisol tells a joke",
+                    "glossaryRef": "fl-glossary",
+                    "term": "Idiom"
+                  },
+                  "practice": {
+                    "question": "What scene detail helps explain the phrase?",
+                    "first": "The temperature drops below freezing.",
+                    "second": "Marisol uses a joke to put people at ease.",
+                    "correctIndex": 1,
+                    "hint": "Which detail is actually in the story? Think about what a joke can do in a new group."
+                  }
+                },
+                {
+                  "id": "words-a-listener-understands",
+                  "label": "Words a listener understands",
+                  "description": "Fill the next bubble with the idea in plain language. A listener may be meeting this expression for the first time.",
+                  "x": 70,
+                  "y": 65,
+                  "check": {
+                    "resourceRef": "fl-quiz",
+                    "itemKey": "question-ee92f64e1b"
+                  },
+                  "explain": {
+                    "resourceRef": "fl-frames",
+                    "itemKey": "frame-a34f94447c"
+                  },
+                  "reading": {
+                    "resourceRef": "fl-reading",
+                    "cue": "Idioms can differ across languages",
+                    "glossaryRef": "fl-glossary",
+                    "term": "Idiom"
+                  },
+                  "practice": {
+                    "question": "How could Marisol explain the joke's purpose?",
+                    "first": "“I wanted people to feel comfortable.”",
+                    "second": "“I needed smaller pieces of frozen water.”",
+                    "correctIndex": 0,
+                    "hint": "Use the social setting to decide what changed when people heard the joke."
+                  }
                 }
               ]
             },
@@ -678,7 +906,70 @@
               "altSource": "vision",
               "altHash": "img-527-aec12b3a",
               "decorative": false,
-              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response."
+              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response.",
+              "type": "image",
+              "explore": {
+                "imageHash": "img-527-aec12b3a",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "two-different-places",
+                  "label": "Two different places",
+                  "description": "Imagine the circles stand for a school hall and a stadium. A simile can compare how loud the two places sound.",
+                  "x": 32,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "fl-quiz",
+                    "itemKey": "question-2c246d9ad6"
+                  },
+                  "explain": {
+                    "resourceRef": "fl-frames",
+                    "itemKey": "frame-30d5b7ef6f"
+                  },
+                  "reading": {
+                    "resourceRef": "fl-reading",
+                    "cue": "uses like or as to compare",
+                    "glossaryRef": "fl-glossary",
+                    "term": "Simile"
+                  },
+                  "practice": {
+                    "question": "Which sentence really compares sounds?",
+                    "first": "“The hall was as loud as a stadium.”",
+                    "second": "“I like the noise at a stadium.”",
+                    "correctIndex": 0,
+                    "hint": "The word “like” can mean enjoy. Look for a shared quality between two places."
+                  }
+                },
+                {
+                  "id": "find-the-shared-feature",
+                  "label": "Find the shared feature",
+                  "description": "The overlap stands for one quality both things share. A metaphor can use that quality to help a reader picture school.",
+                  "x": 50,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "fl-quiz",
+                    "itemKey": "question-2c246d9ad6"
+                  },
+                  "explain": {
+                    "resourceRef": "fl-frames",
+                    "itemKey": "frame-41f40159ed"
+                  },
+                  "reading": {
+                    "resourceRef": "fl-reading",
+                    "cue": "the noise and bustle",
+                    "glossaryRef": "fl-glossary",
+                    "term": "Compare"
+                  },
+                  "practice": {
+                    "question": "If you call a busy hallway a river, what could the two share?",
+                    "first": "A steady flow of movement",
+                    "second": "A supply of fresh water",
+                    "correctIndex": 0,
+                    "hint": "Mentally replace the water with people. What movement could you still see?"
+                  }
+                }
+              ]
             },
             {
               "id": "fl-memory-visual-reference-3",
@@ -865,7 +1156,8 @@
               "Personification: the house is given a human intention"
             ],
             "correctAnswer": "Personification: the house is given a human intention",
-            "conceptLabel": "identify personification"
+            "conceptLabel": "identify personification",
+            "studyKey": "question-2b4eff1d5c"
           },
           {
             "type": "mcq",
@@ -877,7 +1169,8 @@
               "A metaphor is longer than a simile"
             ],
             "correctAnswer": "A simile uses like or as; a metaphor states the comparison directly",
-            "conceptLabel": "simile vs metaphor"
+            "conceptLabel": "simile vs metaphor",
+            "studyKey": "question-2c246d9ad6"
           },
           {
             "type": "mcq",
@@ -889,7 +1182,8 @@
               "She spins in circles when she wakes up"
             ],
             "correctAnswer": "She is loud, fast, and leaves a mess behind her",
-            "conceptLabel": "interpret metaphor meaning"
+            "conceptLabel": "interpret metaphor meaning",
+            "studyKey": "question-3538f923a3"
           },
           {
             "type": "mcq",
@@ -901,7 +1195,8 @@
               "Its words always name things that no longer exist"
             ],
             "correctAnswer": "Its meaning may differ from what each word suggests",
-            "conceptLabel": "idiom meaning"
+            "conceptLabel": "idiom meaning",
+            "studyKey": "question-ee92f64e1b"
           },
           {
             "type": "mcq",
@@ -913,7 +1208,8 @@
               "The cold scolded my fingers as I walked outside"
             ],
             "correctAnswer": "The air measured 41 degrees Fahrenheit last night",
-            "conceptLabel": "literal vs figurative"
+            "conceptLabel": "literal vs figurative",
+            "studyKey": "question-7480a5c911"
           },
           {
             "type": "shortAnswer",
@@ -948,25 +1244,31 @@
         "mode": "list",
         "items": [
           {
-            "text": "The classroom was as ____ as ____."
+            "text": "The classroom was as ____ as ____.",
+            "studyKey": "frame-30d5b7ef6f"
           },
           {
-            "text": "When I am nervous, my ____ feels like ____."
+            "text": "When I am nervous, my ____ feels like ____.",
+            "studyKey": "frame-684ea387e4"
           },
           {
-            "text": "The ____ complained or made a wish about ____. Give something nonhuman a clear human intention."
+            "text": "The ____ complained or made a wish about ____. Give something nonhuman a clear human intention.",
+            "studyKey": "frame-97e90ce156"
           },
           {
             "text": "I have told you ____ times! (hyperbole)"
           },
           {
-            "text": "My favorite place is ____ — it IS ____. (metaphor, no like or as)"
+            "text": "My favorite place is ____ — it IS ____. (metaphor, no like or as)",
+            "studyKey": "frame-19fd74ee27"
           },
           {
-            "text": "An idiom my family uses is ____, and it really means ____."
+            "text": "An idiom my family uses is ____, and it really means ____.",
+            "studyKey": "frame-a34f94447c"
           },
           {
-            "text": "Original challenge: School is ____. (a metaphor you create and can explain)"
+            "text": "Original challenge: School is ____. (a metaphor you create and can explain)",
+            "studyKey": "frame-41f40159ed"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Developing | 5 — Deliberate writer |\n|---|---|---|---|\n| Accuracy | Device is unclear | Device works in context | Explains the device and intended meaning |\n| Choice | Repeats an example without explanation | Creates a fitting example | Chooses language for purpose and audience |\n| Clarity | Meaning is hard to follow | Meaning can be explained | Tests with a reader and revises confusing wording |"

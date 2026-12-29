@@ -912,11 +912,13 @@ Current question:
       ...(evidence ? { evidence } : {}),
       isActionable,
     }]);
+    _announceUdlChatResponse('Response ready: ' + String(finalText).replace(/[*_`#>\[\]]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 140));
     return { ok: true };
   } catch (error) {
     if (typeof warnLog === 'function') warnLog('Allobot reply failed', { code: error?.code === 'managed-ai-blocked' ? 'managed-ai-blocked' : 'request-failed' });
     setUdlMessages(prev => [...prev, { role: 'model', type: 'chat-error', retryText: userText,
       text: error?.code === 'managed-ai-blocked' ? 'This AI connection is not allowed by the managed deployment. Contact your administrator or select an approved connection.' : _chatText(t, 'chat_guide.reply_failed', 'I could not get a response. Your question is kept; retry when you are ready.') }]);
+    _announceUdlChatResponse(_chatText(t, 'chat_guide.reply_failed', 'I could not get a response. Your question is kept; retry when you are ready.'));
     return { ok: false };
   }
 };
@@ -2933,6 +2935,189 @@ Return ONLY JSON.`;
     }
 };
 
+function _ensureUdlChatA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return null;
+  var existing = document.getElementById('allo-udl-chat-a11y-css');
+  if (existing) return existing;
+  var style = document.createElement('style');
+  style.id = 'allo-udl-chat-a11y-css';
+  var scopes = ['#udl-guide-panel', '[data-udl-guide-dock]', '[data-udl-chat-root]'];
+  var focusSel = scopes.map(function (s) { return s + ' :focus-visible'; }).join(', ');
+  var motionSel = scopes.map(function (s) { return s + ', ' + s + ' *, ' + s + ' *::before, ' + s + ' *::after'; }).join(', ');
+  style.textContent =
+    '.allo-udl-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}' +
+    focusSel + '{outline:2px solid #4f46e5 !important;outline-offset:2px !important}' +
+    '@media (forced-colors: active){' + focusSel + '{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '@media (prefers-reduced-motion: reduce){' + motionSel + '{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+  return style;
+}
+
+function _ensureUdlChatStatusRegion() {
+  if (typeof document === 'undefined' || !document.body || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return null;
+  var panel = document.getElementById('udl-guide-panel') || document.querySelector('[data-udl-chat-root]') || document.querySelector('[data-udl-guide-dock]');
+  if (panel && typeof panel.querySelector === 'function') {
+    var transcript = panel.querySelector('[data-udl-chat-transcript], [role="log"]');
+    if (transcript) {
+      if (!transcript.getAttribute('role')) transcript.setAttribute('role', 'log');
+      if (!transcript.getAttribute('aria-live')) transcript.setAttribute('aria-live', 'polite');
+    }
+  }
+  var region = document.getElementById('allo-udl-chat-status-log');
+  if (!region) {
+    region = document.createElement('div');
+    region.id = 'allo-udl-chat-status-log';
+    region.className = 'allo-udl-sr-only';
+    region.setAttribute('role', 'log');
+    region.setAttribute('aria-live', 'polite');
+    region.setAttribute('aria-atomic', 'false');
+    region.setAttribute('aria-relevant', 'additions text');
+    region.setAttribute('data-udl-chat-status', 'true');
+  }
+  var targetParent = panel || document.body;
+  if (region.parentNode !== targetParent) {
+    try { targetParent.appendChild(region); } catch (_) {}
+  }
+  return region;
+}
+
+function _announceUdlChatResponse(text) {
+  var message = typeof text === 'string' ? text.replace(/\s+/g, ' ').trim() : '';
+  if (!message) return;
+  try {
+    var region = _ensureUdlChatStatusRegion();
+    if (region) {
+      region.textContent = '';
+      region.textContent = message;
+    }
+  } catch (_) {}
+  try {
+    if (typeof window !== 'undefined' && typeof window.alloAnnounce === 'function') window.alloAnnounce(message);
+  } catch (_) {}
+}
+
+function _isUdlChatTypingTarget(el) {
+  if (!el || el.nodeType !== 1) return false;
+  var tag = String(el.tagName || '').toUpperCase();
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  return Boolean(el.isContentEditable || (typeof el.getAttribute === 'function' && el.getAttribute('contenteditable') === 'true'));
+}
+
+function _isUdlChatNodeVisible(el) {
+  if (!el || el.nodeType !== 1) return false;
+  if (el.hidden) return false;
+  if (typeof el.closest === 'function' && el.closest('[hidden]')) return false;
+  return true;
+}
+
+function _findUdlChatRoot() {
+  if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return null;
+  var candidates = [
+    document.getElementById('udl-guide-panel'),
+    document.querySelector('[data-udl-chat-root]'),
+    document.querySelector('[data-udl-guide-dock]')
+  ];
+  for (var i = 0; i < candidates.length; i++) {
+    if (_isUdlChatNodeVisible(candidates[i])) return candidates[i];
+  }
+  return null;
+}
+
+function _findUdlChatComposer(root) {
+  var scope = root || _findUdlChatRoot();
+  if (!scope || typeof scope.querySelector !== 'function') return null;
+  var composer = scope.querySelector('[data-help-key="chat_input"], [data-udl-chat-input], textarea, input[type="text"], input:not([type])');
+  return (_isUdlChatNodeVisible(composer) && !composer.disabled) ? composer : null;
+}
+
+function _handleUdlChatKeyDown(e) {
+  if (!e || e.defaultPrevented || e.isComposing || e.keyCode === 229) return false;
+  if (typeof document === 'undefined') return false;
+  var root = _findUdlChatRoot();
+  var target = e.target && e.target.nodeType === 1 ? e.target : null;
+  var activeEl = document.activeElement && document.activeElement.nodeType === 1 ? document.activeElement : null;
+
+  // Ctrl+Enter / Cmd+Enter: send current chat message when focus is in UDL chat.
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key === 'Enter') {
+    var inChat = Boolean(
+      (root && ((target && root.contains(target)) || (activeEl && root.contains(activeEl)))) ||
+      (target && typeof target.matches === 'function' && target.matches('[data-help-key="chat_input"], [data-udl-chat-input]'))
+    );
+    if (!inChat) return false;
+    var sendScope = root || document;
+    var sendBtn = typeof sendScope.querySelector === 'function'
+      ? sendScope.querySelector('[data-help-key="chat_send"], [data-udl-chat-send]')
+      : null;
+    if (sendBtn && !sendBtn.disabled && typeof sendBtn.click === 'function') {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      sendBtn.click();
+      _announceUdlChatResponse('Message sent.');
+      return true;
+    }
+    return false;
+  }
+
+  // Escape: stop active chat response/plan or close UDL chat panel.
+  if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (!root) return false;
+    var focusEl = target || activeEl;
+    if (focusEl && typeof focusEl.closest === 'function') {
+      var foreignDialog = focusEl.closest('[role="alertdialog"], [role="dialog"]');
+      if (foreignDialog && foreignDialog !== root && !root.contains(foreignDialog)) return false;
+    }
+    var stopBtn = typeof root.querySelector === 'function'
+      ? root.querySelector('[data-udl-chat-stop], [data-allo-chat-stop]')
+      : null;
+    if (stopBtn && _isUdlChatNodeVisible(stopBtn) && !stopBtn.disabled && typeof stopBtn.click === 'function') {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      stopBtn.click();
+      _announceUdlChatResponse('Chat response stopped.');
+      return true;
+    }
+    var closeBtn = typeof root.querySelector === 'function'
+      ? root.querySelector('[data-help-key="chat_close"], [data-udl-chat-close]')
+      : null;
+    if (closeBtn && _isUdlChatNodeVisible(closeBtn) && !closeBtn.disabled && typeof closeBtn.click === 'function') {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      closeBtn.click();
+      _announceUdlChatResponse('Chat panel closed.');
+      return true;
+    }
+    return false;
+  }
+
+  // '/' (when not typing in an input, textarea, select, or contentEditable): focus chat composer.
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (_isUdlChatTypingTarget(target) || _isUdlChatTypingTarget(activeEl)) return false;
+    var composer = _findUdlChatComposer(root);
+    if (composer && typeof composer.focus === 'function') {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      composer.focus();
+      _announceUdlChatResponse('Chat composer focused.');
+      return true;
+    }
+    return false;
+  }
+
+  return false;
+}
+
+function _installUdlChatKeyboardShortcuts() {
+  if (typeof window === 'undefined' || typeof document === 'undefined' || typeof document.addEventListener !== 'function') return false;
+  if (window.__alloUdlChatKeyHandler) {
+    try { document.removeEventListener('keydown', window.__alloUdlChatKeyHandler); } catch (_) {}
+  }
+  window.__alloUdlChatKeyHandler = _handleUdlChatKeyDown;
+  document.addEventListener('keydown', _handleUdlChatKeyDown);
+  return true;
+}
+
+try {
+  _ensureUdlChatA11yCss();
+  _ensureUdlChatStatusRegion();
+  _installUdlChatKeyboardShortcuts();
+} catch (_) {}
+
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.UdlChat = {
   supportsReviewedBlueprintExecution: true,
@@ -2947,6 +3132,11 @@ window.AlloModules.UdlChat = {
   evidence: AllobotEvidence,
   generateStandardChatResponse: _generateStandardChatResponse,
   modifyBlueprintWithAI: _modifyBlueprintWithAI,
+  ensureA11yCss: _ensureUdlChatA11yCss,
+  ensureStatusRegion: _ensureUdlChatStatusRegion,
+  announceResponse: _announceUdlChatResponse,
+  installKeyboardShortcuts: _installUdlChatKeyboardShortcuts,
+  handleKeyDown: _handleUdlChatKeyDown,
 };
 
 
@@ -3117,6 +3307,10 @@ function _isLessonRevisionMessage(manualText, deps) { if (deps && typeof deps.t 
   if (manualText && typeof manualText === 'object') return /^lesson-revision-/.test(manualText.action || '');
   const raw = String(manualText == null ? deps.udlInput || '' : manualText).trim();
   const session = deps._pendingBotCmdRef && _lessonRevisionConversations.get(deps._pendingBotCmdRef);
+  // Preserve an ongoing review. A fresh request for native settings
+  // belongs to the same confirmation flow as other AlloBot commands.
+  if ((!session || session.mode === 'closed' || _latestBotOperationId(deps.udlMessages) !== session.id) &&
+      _lessonRevisionStartRequest(raw) && window.AlloModules?.AlloCommands?.detectAdjustmentRequest?.(raw,deps._alloCmdCtx?.())) return false;
   return !!_lessonRevisionStartRequest(raw) || !!(session && session.mode !== 'closed'
     && _latestBotOperationId(deps.udlMessages) === session.id && _lessonRevisionFollowupIntent(raw, session));
 }
@@ -3173,6 +3367,7 @@ async function _handleLessonRevisionMessage(manualText, deps) { if (deps && type
       needsFollowupChoice: !!session.needsFollowupChoice, answer: session.answer || '',
       reviewToken: session.reviewToken || '', undoToken: session.undoToken || '', pendingToken: session.pendingToken || '',
       changedCount: session.changedCount || 0, resourceIds: session.appliedResourceIds || [],
+      canSuggestLesson: !!ctx.canSuggestLesson && typeof ctx.startAdjustmentPlan === 'function',
       canUndo: !!session.undoId, canSave: !!ctx.canSaveTeacherProject && typeof ctx.openProjectSave === 'function',
       canPreview: typeof ctx.openLessonRevisionPreview === 'function' } });
   const publish = (text, initial = false) => {
@@ -3246,6 +3441,16 @@ async function _handleLessonRevisionMessage(manualText, deps) { if (deps && type
     discard(true); session.mode = 'closed'; session.busy = false; session.undoId = null; session.undoToken = null;
     deps.setIsChatProcessing?.(false);
     publish('The lesson or authoring role changed. Open Revise existing lesson again to work on the current material.');
+    return true;
+  }
+  if (action.action === 'lesson-revision-suggest') {
+    if (session.mode !== 'select' || session.busy || ctx.generationBusy || !ctx.canSuggestLesson) return true;
+    const selected = Array.isArray(action.resourceIds) ? [...new Set(action.resourceIds)] : [];
+    if (!selected.length || selected.some(id=>!session.resources.some(row=>row.supported && row.id === id))) return true;
+    if (!ctx.startAdjustmentPlan?.('access', selected, [])) {
+      session.error = _chatText(deps.t,'resource_nav.adjust.no_suggestion','Open a saved teacher resource to see suggestions.');
+      publish('');
+    }
     return true;
   }
   if (action.action === 'lesson-revision-cancel') {
@@ -3542,7 +3747,9 @@ async function planAndSendUdlMessage(manualText, deps) { if (deps && typeof deps
           (explanation ? '**' + (pending.label || pending.commandId) + '**\n\n' + explanation : '') || _chatText(t, 'chat_guide.cmd_confirm_prompt', 'It looks like you want to **{label}**. Run that, or keep chatting?', { label: pending.label || pending.commandId })),
         ...(multiple ? { commandOptions: options.map(option => ({ commandId: option.commandId, label: option.label, reason: option.reason, effect: option.effect })) } : {}),
         commandReview: { requestId: pending.id, params: pending.params || {}, fields: Object.fromEntries((contract.params || []).map(key => [key, (contract.paramSchema || {})[key] || { type: 'string', label: key }])) },
-        choices: [ ...(multiple ? [] : [{ label: _chatText(t, 'chat_guide.cmd_confirm_do', 'Do it'), value: '__allo_do' }]),
+        choices: [ ...(multiple ? [] : [{ label: ['suggest_lesson_adjustments','suggest_resource_adjustments'].includes(pending.commandId)
+          ? _chatText(t,'resource_nav.adjust.review_choices','Review suggestions')
+          : _chatText(t, 'chat_guide.cmd_confirm_do', 'Do it'), value: '__allo_do' }]),
           { label: _chatText(t, 'chat_guide.cmd_confirm_skip', 'Just chat'), value: '__allo_skip' } ] };
     };
     const summaryForAction = (ctx, commandId, params = {}) => {
@@ -3865,7 +4072,7 @@ async function planAndSendUdlMessage(manualText, deps) { if (deps && typeof deps
         if (!visible) { _pendingBotCmdRef.current = null; return; }
         if (!_sameBotCommandScope(clarifying.scope, _captureBotCommandScope(ctx, deps))) { refreshCommandOffer(clarifying, ctx); return; }
         _pendingBotCmdRef.current = null;
-        setUdlInput('');
+        if (manualText == null) setUdlInput('');
         closeOperation(clarifying, _chatText(t, 'chat_guide.action_goal_chosen', 'Goal selected: {label}', { label: selected.label }));
         if (selected.id === 'advice') { await answerQuestion(clarifying.originalText); return; }
         const request = selected.id === 'lesson' ? 'help me build a lesson' : 'support this reading';
@@ -3934,7 +4141,7 @@ async function planAndSendUdlMessage(manualText, deps) { if (deps && typeof deps
           _pending.suggestions = [_selectedOption];
         }
         _pendingBotCmdRef.current = null;
-        setUdlInput('');
+        if (manualText == null) setUdlInput('');
         if (_isDo && _AC && typeof _AC.runCommandById === 'function') {
           await runReviewedCommand(_pending, _acceptCtx);
           return;

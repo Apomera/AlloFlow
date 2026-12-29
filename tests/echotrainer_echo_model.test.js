@@ -418,7 +418,7 @@ describe('Echo Navigator first screen (server render of the real tool)', () => {
     const echo = { left: { px: 410, ms: 239, gain: 0.09, strength: 'faint' }, ahead: { px: 320, ms: 187, gain: 0.11, strength: 'medium' }, right: null, a: -1.57, t: 1 };
     const shown = render({ disclaimerDismissed: true, tutStep: 4, lastEcho: echo });
     expect(shown).toContain('data-echotrainer-readout="shown"');
-    expect(shown).toContain('Ahead: echo after 187 ms, medium. Left: echo after 239 ms, faint. Right: no echo.');
+    expect(shown).toContain('In front: echo after 187 ms, medium. Left: echo after 239 ms, faint. Right: no echo.');
     expect(shown).toContain('A longer wait means the surface is farther away.');
     // with three.js present the 3D stage (and its corner map) is what renders
     box.THREE = {};

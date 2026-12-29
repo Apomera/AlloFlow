@@ -106,6 +106,41 @@
             "label": "I found the hidden magnet in the Magnetism Lab Field Walk",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "mg-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "mg-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "mg-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "mg-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "mg-frames",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "mg-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "mg-memory",
+            "instruction": 8,
+            "revisitBefore": "mg-directions"
+          },
+          {
+            "resourceRef": "mg-challenge",
+            "instruction": 9
+          }
         ]
       },
       "meta": "6th-7th Grade • 4 goals • pairs with the STEM Magnetism Lab"
@@ -153,7 +188,69 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: Two bar magnets have teal ends facing each other; arrows above them point outward.",
               "caption": "The facing poles are both south in this model, so they repel. Two facing north poles also repel. Hold bar magnets aligned to compare the facing poles.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-3vn-2ac9f3d7",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "matching-ends-face",
+                  "label": "Matching ends face",
+                  "description": "The two facing ends have the same color in this model. They represent like poles held in line.",
+                  "x": 32,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "mg-quiz",
+                    "itemKey": "question-9c21582aaa"
+                  },
+                  "explain": {
+                    "resourceRef": "mg-frames",
+                    "itemKey": "frame-356f7c175b"
+                  },
+                  "reading": {
+                    "resourceRef": "mg-reading",
+                    "cue": "like facing poles repel",
+                    "glossaryRef": "mg-glossary",
+                    "term": "Repel"
+                  },
+                  "practice": {
+                    "question": "Which change would turn this push into a pull?",
+                    "first": "Turn just one bar end for end.",
+                    "second": "Turn both bars end for end.",
+                    "correctIndex": 0,
+                    "hint": "Track the colors facing across the gap after each change. Do they still match?"
+                  }
+                },
+                {
+                  "id": "a-force-across-a-gap",
+                  "label": "A force across a gap",
+                  "description": "The arrows point away from each other while the bars are still apart. They represent the forces on the magnets.",
+                  "x": 67,
+                  "y": 34,
+                  "check": {
+                    "resourceRef": "mg-quiz",
+                    "itemKey": "question-9c21582aaa"
+                  },
+                  "explain": {
+                    "resourceRef": "mg-frames",
+                    "itemKey": "frame-1721017ab9"
+                  },
+                  "reading": {
+                    "resourceRef": "mg-reading",
+                    "cue": "a force acting across a gap",
+                    "glossaryRef": "mg-glossary",
+                    "term": "Force"
+                  },
+                  "practice": {
+                    "question": "What does the empty space between the two bars show?",
+                    "first": "The force can act without contact.",
+                    "second": "No force acts until the bars touch.",
+                    "correctIndex": 0,
+                    "hint": "Use the direction of the arrows and the visible gap as two separate clues."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -299,7 +396,69 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: One two-colored bar appears above two shorter bars; each shorter bar again has both a coral and a teal half.",
               "caption": "In this idealized thought experiment, dividing a bar magnet gives two smaller magnets, each with north and south poles. The arrows show before and after. Do not cut or break magnets.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-5xr-732251b9",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "imagine-a-division",
+                  "label": "Imagine a division",
+                  "description": "This is a drawing to reason about. Imagine a dividing line across the middle of the upper bar.",
+                  "x": 49,
+                  "y": 28,
+                  "check": {
+                    "resourceRef": "mg-quiz",
+                    "itemKey": "question-7e31998a62"
+                  },
+                  "explain": {
+                    "resourceRef": "mg-frames",
+                    "itemKey": "frame-a37f162409"
+                  },
+                  "reading": {
+                    "resourceRef": "mg-reading",
+                    "cue": "Imagine dividing a bar magnet",
+                    "glossaryRef": "mg-glossary",
+                    "term": "Magnet"
+                  },
+                  "practice": {
+                    "question": "What prediction fits the two pictures below the arrows?",
+                    "first": "Each bar gets just one of the poles.",
+                    "second": "Each bar has two opposite poles.",
+                    "correctIndex": 1,
+                    "hint": "Follow the two arrows. Count the colors on each smaller bar."
+                  }
+                },
+                {
+                  "id": "check-the-smaller-bars",
+                  "label": "Check the smaller bars",
+                  "description": "Each smaller bar has a red end and a teal end. The new faces at the imagined division are poles too.",
+                  "x": 73,
+                  "y": 67,
+                  "check": {
+                    "resourceRef": "mg-quiz",
+                    "itemKey": "question-7e31998a62"
+                  },
+                  "explain": {
+                    "resourceRef": "mg-frames",
+                    "itemKey": "frame-a37f162409"
+                  },
+                  "reading": {
+                    "resourceRef": "mg-reading",
+                    "cue": "Each piece becomes a smaller magnet",
+                    "glossaryRef": "mg-glossary",
+                    "term": "Pole"
+                  },
+                  "practice": {
+                    "question": "If the two smaller bars are lined up as shown, which ends face across the gap?",
+                    "first": "Two unlike poles",
+                    "second": "Two identical poles",
+                    "correctIndex": 0,
+                    "hint": "Compare the inner ends of the two small bars rather than the two outside ends."
+                  }
+                }
+              ]
             },
             {
               "id": "mi-lesson-4",
@@ -312,7 +471,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: Two curved paths run above and below a coral-and-teal bar, with rightward arrows outside and a leftward arrow inside it.",
               "caption": "Coral is north and teal is south. Magnetic field direction outside a bar magnet runs from north to south; inside, it returns from south to north. Lines model a continuous field, not physical threads. This is a schematic, not a measured field map.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-j3r-2669c4b8",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-field-line",
+                  "label": "A field line",
+                  "description": "Trace the outside arrow from the red end toward the teal end. A line models field direction at points along the path.",
+                  "x": 50,
+                  "y": 17,
+                  "explain": {
+                    "resourceRef": "mg-frames",
+                    "itemKey": "frame-1721017ab9"
+                  },
+                  "reading": {
+                    "resourceRef": "mg-reading",
+                    "cue": "a model of direction and relative strength",
+                    "glossaryRef": "mg-glossary",
+                    "term": "Field"
+                  },
+                  "practice": {
+                    "question": "What would a tiny arrow at one spot on this line describe?",
+                    "first": "A thread connecting the poles",
+                    "second": "The direction of the field at that spot",
+                    "correctIndex": 1,
+                    "hint": "The curve is part of the model. What information does its arrow add?"
+                  }
+                },
+                {
+                  "id": "a-complete-loop",
+                  "label": "A complete loop",
+                  "description": "The interior arrow points back through the bar. Follow the line all the way around the loop.",
+                  "x": 52,
+                  "y": 50,
+                  "explain": {
+                    "resourceRef": "mg-frames",
+                    "itemKey": "frame-1721017ab9"
+                  },
+                  "reading": {
+                    "resourceRef": "mg-reading",
+                    "cue": "inside it returns from south to north",
+                    "glossaryRef": "mg-glossary",
+                    "term": "Pole"
+                  },
+                  "practice": {
+                    "question": "In this model, which direction does the field run inside the bar?",
+                    "first": "North to south",
+                    "second": "South to north",
+                    "correctIndex": 1,
+                    "hint": "Compare the arrow on the bar with the arrow above it. The return path closes the loop."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -430,7 +643,69 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: The switch is open above a coil and gray core; a paperclip rests well below the core.",
               "caption": "Opening the switch stops the coil current. The paperclip is shown released after it falls. A real core may retain some magnetism, so test release instead of assuming every object drops immediately. No current arrow is shown in this open circuit.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-flv-fc8a5f45",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "open-switch",
+                  "label": "Open switch",
+                  "description": "The break in the drawing represents an open circuit. The coil no longer carries the current that produced its field.",
+                  "x": 49,
+                  "y": 21,
+                  "check": {
+                    "resourceRef": "mg-quiz",
+                    "itemKey": "question-cb400128ae"
+                  },
+                  "explain": {
+                    "resourceRef": "mg-frames",
+                    "itemKey": "frame-4de13e83fe"
+                  },
+                  "reading": {
+                    "resourceRef": "mg-reading",
+                    "cue": "Opening the circuit stops the coil current",
+                    "glossaryRef": "mg-glossary",
+                    "term": "Current"
+                  },
+                  "practice": {
+                    "question": "Which change does the open switch cause directly?",
+                    "first": "The iron core disappears.",
+                    "second": "The current in the coil stops.",
+                    "correctIndex": 1,
+                    "hint": "Follow the path of the wire. What can no longer continue through the gap?"
+                  }
+                },
+                {
+                  "id": "what-the-clip-shows",
+                  "label": "What the clip shows",
+                  "description": "The drawing shows a released clip. A real iron core may keep some magnetism after current stops.",
+                  "x": 54,
+                  "y": 84,
+                  "check": {
+                    "resourceRef": "mg-quiz",
+                    "itemKey": "question-cb400128ae"
+                  },
+                  "explain": {
+                    "resourceRef": "mg-frames",
+                    "itemKey": "frame-4de13e83fe"
+                  },
+                  "reading": {
+                    "resourceRef": "mg-reading",
+                    "cue": "residual magnetism or tangled objects",
+                    "glossaryRef": "mg-glossary",
+                    "term": "Core"
+                  },
+                  "practice": {
+                    "question": "Why would a designer still check whether a clip releases?",
+                    "first": "Some magnetism may remain in the core.",
+                    "second": "Opening a switch always doubles the field.",
+                    "correctIndex": 0,
+                    "hint": "Separate the coil's field from any magnetism the material retains."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -744,19 +1019,23 @@
         "mode": "list",
         "items": [
           {
-            "text": "When I brought two ____ poles together they ____, because like poles ____ and opposite poles ____."
+            "text": "When I brought two ____ poles together they ____, because like poles ____ and opposite poles ____.",
+            "studyKey": "frame-356f7c175b"
           },
           {
             "text": "The ____ stuck strongly to the magnet. The ____ did not stick in this test. This tells me ____, but does not identify the exact material."
           },
           {
-            "text": "I could feel the push before the magnets touched, which shows a magnet's ____ reaches through empty space."
+            "text": "I could feel the push before the magnets touched, which shows a magnet's ____ reaches through empty space.",
+            "studyKey": "frame-1721017ab9"
           },
           {
-            "text": "In the thought experiment, dividing a bar magnet gives ____, each with ____. We do not cut or break magnets."
+            "text": "In the thought experiment, dividing a bar magnet gives ____, each with ____. We do not cut or break magnets.",
+            "studyKey": "frame-a37f162409"
           },
           {
-            "text": "An ____ uses current in a coil. When the current stops, the coil-produced field ____, but the core may ____."
+            "text": "An ____ uses current in a coil. When the current stops, the coil-produced field ____, but the core may ____.",
+            "studyKey": "frame-4de13e83fe"
           },
           {
             "text": "My prediction, said out loud, was ____. When I tested it, ____. So ____."
@@ -782,7 +1061,8 @@
               "One pole flips to become a south pole"
             ],
             "correctAnswer": "They push each other apart",
-            "conceptLabel": "pole interaction"
+            "conceptLabel": "pole interaction",
+            "studyKey": "question-9c21582aaa"
           },
           {
             "type": "mcq",
@@ -794,7 +1074,8 @@
               "Two complete magnets, each with a north and a south pole"
             ],
             "correctAnswer": "Two complete magnets, each with a north and a south pole",
-            "conceptLabel": "no monopoles"
+            "conceptLabel": "no monopoles",
+            "studyKey": "question-7e31998a62"
           },
           {
             "type": "mcq",
@@ -830,7 +1111,8 @@
               "It can be switched off and on"
             ],
             "correctAnswer": "It can be switched off and on",
-            "conceptLabel": "electromagnet advantage"
+            "conceptLabel": "electromagnet advantage",
+            "studyKey": "question-cb400128ae"
           },
           {
             "type": "shortAnswer",

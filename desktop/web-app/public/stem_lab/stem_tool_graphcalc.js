@@ -18,6 +18,37 @@
     document.head.appendChild(st);
   })();
 
+  // ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-graphcalc-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-graphcalc-forced-colors-css';
+    var scopes = ['[data-stem-tool-shell="graphCalc"]', '.graphcalc-shell'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.graphcalc-main-panel,.graphcalc-left-sidebar,.graphcalc-right-sidebar)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
   // ── Accessibility live region (WCAG 4.1.3) ──
   (function() {
     if (document.getElementById('allo-live-graphcalc')) return;
@@ -3303,6 +3334,49 @@
                 h('option', { value: 'engineer' }, __alloT('stem.graphcalc.engineer_2', '\uD83D\uDD35 Engineer')), h('option', { value: 'researcher' }, __alloT('stem.graphcalc.researcher_2', '\uD83D\uDFE3 Researcher'))
               ),
               h('button', { type: 'button', onClick: takeSnapshot, 'aria-label': __alloT('stem.graphcalc.take_snapshot', 'Take snapshot'), style: { background: 'rgba(251,191,36,0.2)', border: '1px solid rgba(251,191,36,0.55)', borderRadius: '6px', padding: '4px 8px', color: '#fde68a', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer' } }, '\uD83D\uDCF8'),
+              h('button', {
+                type: 'button',
+                'data-graphcalc-export': 'study-sheet',
+                'aria-label': __alloT('stem.graphcalc.export_study_sheet_aria', 'Export Graphing Calculator Study Sheet as printable HTML'),
+                onClick: function() {
+                  var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+                  var fnRows = (Array.isArray(gaRows) && gaRows.length ? gaRows : []).map(function(row, idx) {
+                    var exprStr = (row && (row.expr || row.expression)) ? String(row.expr || row.expression) : ('f' + (idx + 1) + '(x)');
+                    return '<tr><td><strong>y' + (idx + 1) + '</strong></td><td><code>' + esc(exprStr) + '</code></td></tr>';
+                  }).join('') || '<tr><td colspan="2">No active functions plotted yet. Enter an equation like y = x^2 - 4 to analyze its graph.</td></tr>';
+                  var metaRows = [
+                    ['Difficulty Tier', tierInfo && tierInfo.name ? tierInfo.name : String(tier || 'explorer')],
+                    ['Viewing Window', 'x in [' + win.xmin + ', ' + win.xmax + '], y in [' + win.ymin + ', ' + win.ymax + ']'],
+                    ['Active Curves', String(Array.isArray(gaRows) ? gaRows.length : 0)],
+                    ['Current Trace', traceSummary || 'Trace x = 0']
+                  ].map(function(r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+                  var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                    '<meta name="referrer" content="no-referrer"><title>Graphing Calculator Study Sheet &amp; Worked Steps</title>' +
+                    '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#3730a3;margin:0 0 6px;}h2{color:#312e81;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}code{font-family:ui-monospace,Consolas,monospace;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+                    '<h1>AlloFlow Graphing Calculator Study Sheet &amp; Worked Steps</h1><p>Zero-PII printable offline math study sheet.</p>' +
+                    '<table><tbody>' + metaRows + '</tbody></table>' +
+                    '<h2>Plotted Functions</h2><table><thead><tr><th>Curve</th><th>Expression</th></tr></thead><tbody>' + fnRows + '</tbody></table>' +
+                    '<div class="box"><strong>Worked Steps &amp; Verification</strong><p>1. Identify the x-intercepts (zeros) and y-intercept from your equation and confirm them on the graph:<br>________________________________________________________________________</p>' +
+                    '<p>2. Describe how changing a parameter (slope, shift, or amplitude) transforms the curve:<br>________________________________________________________________________</p></div></body></html>';
+                  try {
+                    if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                      var u = URL.createObjectURL(blob);
+                      var a = document.createElement('a');
+                      a.href = u;
+                      a.download = 'graphcalc-study-sheet.html';
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                      setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                      if (typeof announceToSR === 'function') announceToSR(__alloT('stem.graphcalc.study_sheet_exported_sr', 'Downloaded printable Graphing Calculator Study Sheet (.html).'));
+                      if (typeof addToast === 'function') addToast(__alloT('stem.graphcalc.study_sheet_exported_toast', 'Study Sheet (.html) downloaded'), 'success');
+                    }
+                  } catch (_) {}
+                },
+                style: { background: 'rgba(56,189,248,0.22)', border: '1px solid rgba(125,211,252,0.65)', borderRadius: '6px', padding: '5px 9px', color: '#e0f2fe', fontSize: '0.75rem', fontWeight: 'bold', cursor: 'pointer', minHeight: '36px' }
+              }, '\u2B07 ' + __alloT('stem.graphcalc.export_study_sheet', 'Export Study Sheet (.html)')),
               badges.length > 0 ? h('span', { className: 'graphcalc-header-pill', style: { background: 'rgba(167,139,250,0.22)', border: '1px solid rgba(196,181,253,0.45)', color: '#ede9fe', padding: '3px 8px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 'bold' } }, '\uD83C\uDFC5 ' + badges.length) : null
             )
           ),

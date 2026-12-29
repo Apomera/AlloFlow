@@ -366,7 +366,7 @@ function AdminHubDriveBackup({ tt, addToast }) {
           : tt('adminhub.drive_not_yet', 'no backup saved yet')}
         {autoNote ? ' · ' + autoNote : ''}
       </p>
-      <div className="flex gap-2 shrink-0">
+      <div className="flex flex-wrap gap-2 shrink-0 max-w-full">
         <button type="button" data-help-key="adminhub_drive_save_now" disabled={busy}
           onClick={async () => {
             setBusy(true);
@@ -621,8 +621,20 @@ function AdminHubPanel(props) {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
         event.preventDefault();
         event.stopPropagation();
+        if (speakingRef.current) {
+          stopAhSpeech();
+          return;
+        }
+        const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+          return;
+        }
         stopAhSpeech();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
@@ -811,7 +823,22 @@ function AdminHubPanel(props) {
             <h2 id="adminhub-title" className="text-xl font-bold text-slate-800 flex items-center gap-2"><span aria-hidden="true">🏛️</span> {tt('adminhub.title', 'Leadership Hub')}</h2>
             <p id="adminhub-subtitle" className="text-sm text-slate-600 mt-1">{bt(tt('adminhub.subtitle', 'Tools for principals, coaches, and student-services leaders'))}</p>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div data-admin-hub-header-actions="true" onKeyDown={(e) => {
+            if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+            const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden], [inert]'));
+            const cur = btns.indexOf(e.target);
+            if (cur < 0 || btns.length < 2) return;
+            let rtl = false;
+            try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+            let next = cur;
+            if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = btns.length - 1;
+            else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+            else next = (cur - 1 + btns.length) % btns.length;
+            e.preventDefault();
+            btns[next]?.focus();
+          }} className="flex items-center gap-1.5 shrink-0">
             {canOpenAhReadingSettings && (
               <button type="button" data-admin-hub-reading-settings="true" data-help-key="adminhub_reading_settings" aria-haspopup="dialog" onClick={openAhReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors motion-reduce:transition-none"><span aria-hidden="true">Aa</span></button>
             )}
@@ -820,7 +847,22 @@ function AdminHubPanel(props) {
           </div>
         </div>
         <div className="mb-4 flex flex-col gap-2" data-testid="adminhub-filter-bar" data-help-key="adminhub_filter_bar">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tt('adminhub.filter_categories', 'Filter leadership tools by focus area')}>
+          <div data-admin-hub-categories="true" onKeyDown={(e) => {
+            if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+            const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden], [inert]'));
+            const cur = btns.indexOf(e.target);
+            if (cur < 0 || btns.length < 2) return;
+            let rtl = false;
+            try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+            let next = cur;
+            if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = btns.length - 1;
+            else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+            else next = (cur - 1 + btns.length) % btns.length;
+            e.preventDefault();
+            btns[next]?.focus();
+          }} className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tt('adminhub.filter_categories', 'Filter leadership tools by focus area')}>
             {TOOL_CATEGORIES.map((cat) => {
               const active = toolCategory === cat.id;
               return (
@@ -900,11 +942,11 @@ function AdminHubPanel(props) {
                 }
                 openHubTool(tool.id);
               }}
-              className={'flex items-start gap-3 p-4 bg-gradient-to-br border rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-500 text-left ' + tool.accent}>
-              <span className="text-3xl mt-1" aria-hidden="true">{tool.icon}</span>
-              <span className="block">
-                <span className={'block font-bold ' + tool.titleCls}>{tool.title}</span>
-                <span className={'block text-xs mt-1 ' + tool.descCls}>{bt(tool.desc)}</span>
+              className={'min-w-0 flex items-start gap-3 p-4 bg-gradient-to-br border rounded-xl hover:shadow-lg hover:scale-[1.02] transition-all motion-reduce:transform-none motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-500 text-start ' + tool.accent}>
+              <span className="text-3xl mt-1 shrink-0" aria-hidden="true">{tool.icon}</span>
+              <span className="block min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
+                <span className={'block font-bold break-words ' + tool.titleCls}>{tool.title}</span>
+                <span className={'block text-xs mt-1 break-words ' + tool.descCls}>{bt(tool.desc)}</span>
                 {isMaineCase && typeof window.__alloOpenMaineSldPractice !== 'function' && <span className="block text-xs font-semibold mt-2">{tt('adminhub.opens_in_new_tab', 'Opens in a new tab ↗')}</span>}
               </span>
             </Card>;
@@ -927,7 +969,7 @@ function AdminHubPanel(props) {
               </div>
               <p className="text-xs text-slate-600 mt-0.5">{bt(tt('adminhub.backup_desc', 'Everything above lives only in this browser. Download one file with all of it, and restore on a new device or after a wipe.'))}</p>
             </div>
-            <div className="flex gap-2 shrink-0">
+            <div className="flex flex-wrap gap-2 shrink-0 max-w-full">
               <button type="button" data-help-key="adminhub_backup_export"
                 onClick={() => {
                   try {

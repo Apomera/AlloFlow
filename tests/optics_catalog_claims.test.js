@@ -76,9 +76,9 @@ describe('Optics catalogue claims — the tab promises no more than it holds', (
   it('the derived count matches what the panel reports', () => {
     const dbTotal = total('OPTICAL_PHENOMENA_DB', 'OPTICAL_PHENOMENA_DB_MORE');
     expect(dbTotal).toBeGreaterThan(0);
-    // The panel prints `OPTICAL_PHENOMENA_DB.length + ' entries'`, and the
+    // The panel fills `{total} entries` from OPTICAL_PHENOMENA_DB.length, and the
     // tooltip now reads the same array, so the two cannot disagree.
-    expect(SRC).toContain("OPTICAL_PHENOMENA_DB.length + ' entries · '");
+    expect(SRC).toMatch(/'\{total\} entries · \{total2\} match filter'\), \{ total: OPTICAL_PHENOMENA_DB\.length, /);
   });
 
   it('the Calculators tab lists exactly as many calculators as it claims', () => {

@@ -471,6 +471,33 @@ const useQuickStartDialogFocus = (ref, isOpen, onEscape) => {
       if (event.key === 'Escape') {
         if (_qsIsImeComposing(event)) return;
         if (_qsHasModifier(event)) return;
+        try {
+          if (event.target?.matches?.('select:open')) return;
+        } catch (_) {}
+        const activeSpeechBtn = dialog.querySelector('[data-quickstart-listen="true"][aria-pressed="true"]');
+        if (activeSpeechBtn) {
+          event.preventDefault();
+          event.stopPropagation();
+          activeSpeechBtn.click();
+          return;
+        }
+        const openDetails = event.target?.closest?.('details[open]');
+        if (openDetails && dialog.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          openDetails.querySelector(':scope > summary')?.focus({
+            preventScroll: true
+          });
+          return;
+        }
+        const helpCloseBtn = dialog.querySelector('[data-quickstart-help-close="true"]');
+        if (helpCloseBtn) {
+          event.preventDefault();
+          event.stopPropagation();
+          helpCloseBtn.click();
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         escapeRef.current();
@@ -1495,48 +1522,67 @@ const QuickStartWizard = React.memo(({
     });
   };
   const grades = [{
-    label: t('grades_short.k'),
+    label: t('grades_short.k') || 'K',
     value: 'Kindergarten'
   }, {
-    label: t('grades_short.g1'),
+    label: t('grades_short.g1') || '1st',
     value: '1st Grade'
   }, {
-    label: t('grades_short.g2'),
+    label: t('grades_short.g2') || '2nd',
     value: '2nd Grade'
   }, {
-    label: t('grades_short.g3'),
+    label: t('grades_short.g3') || '3rd',
     value: '3rd Grade'
   }, {
-    label: t('grades_short.g4'),
+    label: t('grades_short.g4') || '4th',
     value: '4th Grade'
   }, {
-    label: t('grades_short.g5'),
+    label: t('grades_short.g5') || '5th',
     value: '5th Grade'
   }, {
-    label: t('grades_short.g6'),
+    label: t('grades_short.g6') || '6th',
     value: '6th Grade'
   }, {
-    label: t('grades_short.g7'),
+    label: t('grades_short.g7') || '7th',
     value: '7th Grade'
   }, {
-    label: t('grades_short.g8'),
+    label: t('grades_short.g8') || '8th',
     value: '8th Grade'
   }, {
-    label: t('grades_short.g9'),
+    label: t('grades_short.g9') || '9th',
     value: '9th Grade'
   }, {
-    label: t('grades_short.g10'),
+    label: t('grades_short.g10') || '10th',
     value: '10th Grade'
   }, {
-    label: t('grades_short.g11'),
+    label: t('grades_short.g11') || '11th',
     value: '11th Grade'
   }, {
-    label: t('grades_short.g12'),
+    label: t('grades_short.g12') || '12th',
     value: '12th Grade'
   }, {
-    label: t('grades_short.college'),
+    label: t('grades_short.college') || 'College',
     value: 'College'
   }];
+  const handleQsRovingKeyDown = (e, cols) => {
+    if (e.defaultPrevented || _qsIsImeComposing(e) || _qsHasModifier(e)) return;
+    const isGrid = typeof cols === 'number' && cols > 1;
+    const keys = isGrid ? ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'] : ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+    if (!keys.includes(e.key)) return;
+    const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && b.getAttribute('aria-hidden') !== 'true' && !b.closest('[hidden], [inert]'));
+    const cur = btns.indexOf(e.target);
+    if (cur < 0 || btns.length < 2) return;
+    let rtl = false;
+    try {
+      rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    } catch (_) {
+      rtl = false;
+    }
+    let nextIdx = cur;
+    if (e.key === 'Home') nextIdx = 0;else if (e.key === 'End') nextIdx = btns.length - 1;else if (isGrid && e.key === 'ArrowDown') nextIdx = Math.min(btns.length - 1, cur + cols);else if (isGrid && e.key === 'ArrowUp') nextIdx = Math.max(0, cur - cols);else if (e.key === 'ArrowRight' && !rtl || e.key === 'ArrowLeft' && rtl) nextIdx = (cur + 1) % btns.length;else nextIdx = (cur - 1 + btns.length) % btns.length;
+    e.preventDefault();
+    btns[nextIdx]?.focus();
+  };
   return /*#__PURE__*/React.createElement("div", {
     ref: wizardRef,
     tabIndex: -1,
@@ -1578,14 +1624,16 @@ const QuickStartWizard = React.memo(({
     "aria-hidden": "true",
     className: `h-1.5 w-5 rounded-full transition-colors motion-reduce:transition-none ${step >= s ? 'bg-indigo-600' : 'bg-slate-200'}`
   })))), /*#__PURE__*/React.createElement("div", {
+    "data-quickstart-header-actions": "true",
+    onKeyDown: e => handleQsRovingKeyDown(e),
     className: "flex items-center gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
-    "aria-label": t('common.skip'),
+    "aria-label": t('common.skip') || 'Skip',
     "data-help-ignore": "true",
     onClick: handleSkip,
     className: "inline-flex min-h-6 items-center px-1 text-xs font-bold text-slate-600 hover:text-indigo-600 transition-colors motion-reduce:transition-none uppercase tracking-wider"
-  }, t('common.skip')), canOpenQsReadingSettings && /*#__PURE__*/React.createElement("button", {
+  }, t('common.skip') || 'Skip'), canOpenQsReadingSettings && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-quickstart-reading-settings": "true",
     "data-help-key": "quickstart_reading_settings",
@@ -1608,30 +1656,36 @@ const QuickStartWizard = React.memo(({
     "data-help-ignore": "true",
     onClick: handleClose,
     className: "min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:bg-slate-100 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none",
-    "aria-label": t('common.close_wizard')
+    "aria-label": t('common.close_wizard') || 'Close Quick Start'
   }, /*#__PURE__*/React.createElement(X, {
     size: 24,
     "aria-hidden": "true"
   })))), isHelpMode && wizardStepHelp[step] && /*#__PURE__*/React.createElement("div", {
+    "data-quickstart-help-banner": "true",
     className: "mx-8 mt-4 mb-0 p-4 bg-indigo-50 border border-indigo-200 rounded-xl animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-start gap-3"
   }, /*#__PURE__*/React.createElement(HelpCircle, {
     size: 18,
-    className: "text-indigo-700 mt-0.5 shrink-0"
+    className: "text-indigo-700 mt-0.5 shrink-0",
+    "aria-hidden": "true"
   }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
     className: "font-bold text-sm text-indigo-800"
   }, wizardStepHelp[step].title), /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-indigo-700 mt-1 leading-relaxed"
   }, bt(wizardStepHelp[step].text)), /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-indigo-700 mt-2 italic"
-  }, "💡 ", wt('wizard.help_click_element', 'Click any element below for a detailed explanation'))), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "💡 "), wt('wizard.help_click_element', 'Click any element below for a detailed explanation'))), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    "aria-label": t('common.close'),
+    "data-quickstart-help-close": "true",
+    "aria-label": t('common.close') || 'Close',
     onClick: () => setIsHelpMode(false),
     className: "text-indigo-700 hover:text-indigo-900 shrink-0 min-w-6 min-h-6 inline-flex items-center justify-center"
   }, /*#__PURE__*/React.createElement(X, {
-    size: 14
+    size: 14,
+    "aria-hidden": "true"
   })))), /*#__PURE__*/React.createElement("div", {
     className: "p-4 sm:p-8 overflow-y-auto custom-scrollbar"
   }, step === 1 && /*#__PURE__*/React.createElement("div", {
@@ -1642,8 +1696,10 @@ const QuickStartWizard = React.memo(({
   }, t('wizard.global_context')), /*#__PURE__*/React.createElement("p", {
     className: "text-slate-600 mb-4 text-sm"
   }, bt(t('wizard.grade_helper'))), /*#__PURE__*/React.createElement("div", {
+    "data-quickstart-grade-grid": "true",
     role: "group",
     "aria-labelledby": "quickstart-grade-label",
+    onKeyDown: e => handleQsRovingKeyDown(e, typeof window !== 'undefined' && window.innerWidth < 640 ? 2 : 4),
     className: "grid grid-cols-2 sm:grid-cols-4 gap-3"
   }, grades.map(g => /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -1665,18 +1721,18 @@ const QuickStartWizard = React.memo(({
     className: "flex flex-col sm:flex-row gap-2"
   }, !isIndependentMode && /*#__PURE__*/React.createElement("input", {
     dir: "auto",
-    "aria-label": t('common.enter_region'),
+    "aria-label": t('common.enter_region') || 'State or region',
     type: "text",
     value: region,
     onChange: e => setRegion(e.target.value),
     "data-help-key": "wizard_region_input",
-    placeholder: t('standards.region_placeholder'),
+    placeholder: t('standards.region_placeholder') || 'State or region',
     className: "w-full sm:w-1/3 text-base p-3 border-2 border-indigo-100 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 transition-all motion-reduce:transition-none"
   }), /*#__PURE__*/React.createElement("div", {
     className: "flex-grow flex gap-2"
   }, /*#__PURE__*/React.createElement("input", {
     dir: "auto",
-    "aria-label": t('common.enter_learning_goal'),
+    "aria-label": t('common.enter_learning_goal') || 'Learning goal or topic',
     type: "text",
     value: learningGoal,
     onChange: e => setLearningGoal(e.target.value),
@@ -1685,7 +1741,7 @@ const QuickStartWizard = React.memo(({
     },
     className: "w-full text-base p-3 border-2 border-indigo-100 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 transition-all motion-reduce:transition-none",
     "data-help-key": "wizard_growth_goal_input",
-    placeholder: isIndependentMode ? t('wizard.independent_learning_goal') : t('wizard.learning_goal_placeholder')
+    placeholder: isIndependentMode ? t('wizard.independent_learning_goal') || 'What would you like to learn?' : t('wizard.learning_goal_placeholder') || 'Enter a learning goal or topic'
   }), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-help-key": "wizard_find_standard_btn",
@@ -1701,7 +1757,7 @@ const QuickStartWizard = React.memo(({
   }) : /*#__PURE__*/React.createElement(Search, {
     size: 20,
     "aria-hidden": "true"
-  }), t('wizard.find_button'))))), suggestedStandards.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }), t('wizard.find_button') || 'Find')))), suggestedStandards.length > 0 && /*#__PURE__*/React.createElement("div", {
     ref: standardsListRef,
     className: "space-y-2 animate-in motion-reduce:animate-none slide-in-from-top-2"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1709,7 +1765,7 @@ const QuickStartWizard = React.memo(({
     className: "block text-sm font-bold text-slate-700"
   }, t('wizard.standards_selection_label')), suggestedStandards.some(std => std && std.webVerified === false) && /*#__PURE__*/React.createElement("p", {
     role: "status",
-    className: "flex items-start gap-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5"
+    className: "flex items-start gap-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2.5"
   }, /*#__PURE__*/React.createElement(AlertTriangle, {
     size: 14,
     className: "mt-0.5 shrink-0",
@@ -2394,8 +2450,10 @@ const QuickStartWizard = React.memo(({
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-xs text-slate-600"
   }, t('standards.mode_label') || 'Selection mode'), /*#__PURE__*/React.createElement("div", {
+    "data-quickstart-std-mode": "true",
     role: "group",
     "aria-labelledby": "quickstart-standard-mode-label",
+    onKeyDown: e => handleQsRovingKeyDown(e),
     className: "flex self-start bg-white rounded-md border border-slate-400 p-0.5 shadow-sm sm:self-auto"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -3067,29 +3125,32 @@ const QuickStartWizard = React.memo(({
       onClick: () => onComplete(localData),
       disabled: wizImporting || localData.sourceMode === 'generate' && (aiOff || localData.documentsOnly && (!wizOwnSourceCount || wizSourceLoading || !!wizSourceReadError)),
       className: "bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 flex items-center gap-2 disabled:opacity-50"
-    }, t('common.finish'), " ", /*#__PURE__*/React.createElement(CheckCircle2, {
-      size: 18
+    }, t('common.finish') || 'Finish', " ", /*#__PURE__*/React.createElement(CheckCircle2, {
+      size: 18,
+      "aria-hidden": "true"
     })))));
   })()), step < 4 && /*#__PURE__*/React.createElement("div", {
     className: "p-6 border-t border-slate-100 bg-slate-50 flex justify-between items-center shrink-0"
   }, step > 1 ? /*#__PURE__*/React.createElement("button", {
     type: "button",
-    "aria-label": t('common.back'),
+    "aria-label": t('common.back') || 'Back',
     onClick: () => setStep(s => s - 1),
     disabled: wizImporting,
     className: "min-h-11 text-slate-600 hover:text-slate-900 font-bold text-sm px-4 py-2 flex items-center gap-2 transition-colors motion-reduce:transition-none"
   }, /*#__PURE__*/React.createElement(ArrowDown, {
     className: "rotate-90",
-    size: 16
-  }), " ", t('common.back')) : /*#__PURE__*/React.createElement("div", null), step === 1 && /*#__PURE__*/React.createElement("button", {
+    size: 16,
+    "aria-hidden": "true"
+  }), " ", t('common.back') || 'Back') : /*#__PURE__*/React.createElement("div", null), step === 1 && /*#__PURE__*/React.createElement("button", {
     type: "button",
-    "aria-label": t('common.next'),
+    "aria-label": t('common.next') || 'Next',
     "data-help-key": "wizard_next_grade_btn",
     onClick: handleNext,
     disabled: !localData.grade,
     className: "bg-indigo-600 hover:bg-indigo-700 text-white text-lg font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-indigo-500/30 transition-all motion-reduce:transition-none flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 motion-reduce:active:scale-100"
-  }, t('common.next'), " ", /*#__PURE__*/React.createElement(ArrowRight, {
-    size: 20
+  }, t('common.next') || 'Next', " ", /*#__PURE__*/React.createElement(ArrowRight, {
+    size: 20,
+    "aria-hidden": "true"
   })))));
 });
 window.AlloModules = window.AlloModules || {};

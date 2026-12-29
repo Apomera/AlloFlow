@@ -565,7 +565,8 @@
     return '\uFEFF' + lines.join('\r\n') + '\r\n';
   }
 
-  function buildSubPlanHtml(plan) {
+  function buildSubPlanHtml(plan, opts) {
+    var o = opts || {};
     var p = buildPlanObject(plan || {});
     var totalMin = p.steps.reduce(function (acc, s) { return acc + (s.minutes || 0); }, 0);
     var rows = p.steps.map(function (s, idx) {
@@ -579,18 +580,19 @@
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(p.title) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:20px auto;max-width:780px;line-height:1.45}' +
+      '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;margin:20px auto;max-width:780px;line-height:1.45}' +
       'h1{font-size:1.35rem;margin:0 0 4px}.meta{font-size:.9rem;color:#333;margin:0 0 12px}' +
       '.box{border:1px solid #124e45;border-radius:8px;padding:10px 12px;background:#eef6f3;margin-bottom:14px}' +
       'table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:8px;text-align:left;vertical-align:top}' +
       'th{background:#eef3f1}.num,.chk{width:2.5rem;text-align:center;font-weight:700}.min{width:4.5rem;font-weight:700;white-space:nowrap}' +
-      '.sub{font-size:.86rem;color:#333}@media print{body{margin:10px}}</style>\n' +
+      '.sub{font-size:.86rem;color:#333}@media (forced-colors:active){.box,th,td{border-color:CanvasText}}' +
+      '@media print{body{margin:10px;color:#000;background:#fff}.meta,.sub{color:#000}.box,th{background:#fff;color:#000}.box,th,td{border-color:#000}}</style>\n' +
       '</head>\n<body>\n' +
       '<h1>' + escHtml(p.title) + '</h1>\n' +
-      '<p class="meta"><strong>Total time:</strong> ' + totalMin + ' min &nbsp;|&nbsp; <strong>Group code names:</strong> ' + escHtml(p.learners.join(', ')) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + '</p>\n' +
+      '<p class="meta"><strong>Total time:</strong> ' + totalMin + ' min &nbsp;|&nbsp; <strong>Group code names:</strong> ' + escHtml(p.learners.join(', ')) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso(o.now)) + '</p>\n' +
       (p.words.length ? '<div class="box"><strong>Focus words for this block:</strong> ' + escHtml(p.words.join(', ')) + '</div>\n' : '') +
       (p.problems.length ? '<div class="box"><strong>Focus math problems for this block:</strong> ' + escHtml(p.problems.join(', ')) + '</div>\n' : '') +
-      '<table><thead><tr><th class="num">#</th><th class="min">Time</th><th>Routine &amp; Studio</th><th>Teaching Focus / Notes</th><th class="chk">Done</th></tr></thead><tbody>\n' +
+      '<table><thead><tr><th scope="col" class="num">#</th><th scope="col" class="min">Time</th><th scope="col">Routine &amp; Studio</th><th scope="col">Teaching Focus / Notes</th><th scope="col" class="chk">Done</th></tr></thead><tbody>\n' +
       rows + '\n</tbody></table>\n' +
       '<p class="meta">AlloFlow Packets · Offline sub-ready small-group plan · Zero scripts · Zero AI · Code names only.</p>\n' +
       '</body>\n</html>\n';
@@ -619,17 +621,18 @@
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>MTSS Intervention Log Receipt — ' + escHtml(title) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:20px auto;max-width:780px;line-height:1.45}' +
+      '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;margin:20px auto;max-width:780px;line-height:1.45}' +
       'h1{font-size:1.35rem;margin:0 0 4px}.meta{font-size:.9rem;color:#333;margin:0 0 12px}' +
       '.box{border:1px solid #124e45;border-radius:8px;padding:9px 12px;background:#eef6f3;margin-bottom:12px;font-size:.92rem}' +
       'table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:8px;text-align:left;vertical-align:top}' +
       'th{background:#eef3f1}.num,.min,.chk{text-align:center;font-weight:700;white-space:nowrap}.sub{font-size:.84rem;color:#333}' +
-      '@media print{body{margin:10px}}</style>\n' +
+      '@media (forced-colors:active){.box,th,td{border-color:CanvasText}}' +
+      '@media print{body{margin:10px;color:#000;background:#fff}.meta,.sub{color:#000}.box,th{background:#fff;color:#000}.box,th,td{border-color:#000}}</style>\n' +
       '</head>\n<body>\n' +
       '<h1>MTSS / RTI Small-Group Intervention Log</h1>\n' +
       '<p class="meta"><strong>Block:</strong> ' + escHtml(title) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso(sum.finishedAt)) + ' &nbsp;|&nbsp; <strong>Group code names:</strong> ' + escHtml(learners.join(', ')) + '</p>\n' +
       '<div class="box"><strong>Steps completed:</strong> ' + completed + ' of ' + steps.length + ' &nbsp;|&nbsp; <strong>Planned time:</strong> ' + plannedMin + ' min &nbsp;|&nbsp; <strong>Recorded timer:</strong> ' + escHtml(formatMmSs(actualSec)) + (words.length ? (' &nbsp;|&nbsp; <strong>Focus words:</strong> ' + escHtml(words.join(', '))) : '') + '</div>\n' +
-      '<table><thead><tr><th class="num">#</th><th>Routine &amp; Studio</th><th class="min">Planned</th><th class="min">Actual</th><th class="chk">Status</th></tr></thead><tbody>\n' +
+      '<table><thead><tr><th scope="col" class="num">#</th><th scope="col">Routine &amp; Studio</th><th scope="col" class="min">Planned</th><th scope="col" class="min">Actual</th><th scope="col" class="chk">Status</th></tr></thead><tbody>\n' +
       rows + '\n</tbody></table>\n' +
       '<p class="meta">Facilitator initials: _________ &nbsp;&nbsp; Follow-up notes: ____________________________________________________</p>\n' +
       '<p class="meta">AlloFlow Packets · Offline MTSS Intervention Log Receipt · Zero scripts · Zero AI · Code names only.</p>\n' +
@@ -839,7 +842,7 @@
     var csvText = buildBlockLogCsv(sum, { now: o.now });
     var receiptHtml = buildBlockReceiptHtml(sum);
     var receiptDocx = buildBlockReceiptDocx(sum, { docxLib: o.docxLib, now: o.now });
-    var subPlanHtml = buildSubPlanHtml(sum);
+    var subPlanHtml = buildSubPlanHtml(sum, { now: sum.finishedAt || o.now });
     var planJson = JSON.stringify(buildPlanObject(sum), null, 2) + '\n';
     var readme = [
       'AlloFlow Packets — MTSS / RTI Small-Group Evidence Packet',
@@ -912,20 +915,21 @@
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>AlloFlow Packets — K–8 On-Screen Teaching Studios Directory</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:16px auto;max-width:780px;line-height:1.38}' +
+      '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;margin:16px auto;max-width:780px;line-height:1.38}' +
       'h1{font-size:1.3rem;margin:0 0 4px}.meta{font-size:.86rem;color:#333;margin:0 0 10px}' +
       '.keys{border:1.5px solid #124e45;border-radius:8px;padding:8px 12px;background:#eef6f3;margin-bottom:12px;font-size:.88rem}' +
       'table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:6px 8px;text-align:left;vertical-align:top;font-size:.88rem}' +
       'th{background:#eef3f1}.band{white-space:nowrap;font-weight:700}code{font-family:ui-monospace,Consolas,monospace;font-size:.82rem}' +
-      '@media print{body{margin:8px}}</style>\n' +
+      '@media (forced-colors:active){.keys,th,td{border-color:CanvasText}}' +
+      '@media print{body{margin:8px;color:#000;background:#fff}.meta{color:#000}.keys,th{background:#fff;color:#000}.keys,th,td{border-color:#000}}</style>\n' +
       '</head>\n<body>\n' +
       '<h1>AlloFlow Packets — K–8 On-Screen Teaching Studios Directory</h1>\n' +
       '<p class="meta">Zero AI · Zero student accounts · Offline strict CSP · Code names only · Generated ' + escHtml(todayIso(o.now)) + '</p>\n' +
       '<div class="keys"><strong>Universal Studio Keyboard Shortcuts:</strong> <code>Space</code> next step &nbsp;|&nbsp; <code>V</code> toggle visual scaffold &nbsp;|&nbsp; <code>R</code> reveal answer &nbsp;|&nbsp; <code>G</code> Got it · <code>N</code> Not yet &nbsp;|&nbsp; <code>Z</code> undo last mark &nbsp;|&nbsp; <code>B</code>/<code>Esc</code> Board mode</div>\n' +
-      '<table><thead><tr><th>Band</th><th>Studio &amp; Page</th><th>Explicit Visual Routine</th></tr></thead><tbody>\n' +
+      '<table><thead><tr><th scope="col">Band</th><th scope="col">Studio &amp; Page</th><th scope="col">Explicit Visual Routine</th></tr></thead><tbody>\n' +
       rows + '\n</tbody></table>\n' +
       '<p class="meta">All ' + FIRMUP_SOURCES.length + ' studios connect to <code>packets-lesson-block.html</code> (' + FIRMUP_SOURCES.length + '-studio Firm-Up Radar, Family Practice Notes &amp; 1-click Google Form / Paper Quiz Builder).</p>\n' +
-      '<p class="meta">Companion visual math hubs: <strong>Visual Math Lessons (20)</strong> (<code>packets-math-routines.html</code>) &amp; <strong>Math Intervention Studio</strong> (<code>packets-math-studio.html</code>) — worked steps, interactive mats, multi-version worksheets, and small-group checks.</p>\n' +
+      '<p class="meta">Companion visual math hubs: <strong>Visual Math Lessons (20)</strong> (<code>packets-math-routines.html</code>) &amp; <strong>Math Intervention Studio</strong> (<code>packets-math-studio.html</code>) — worked steps, interactive mats, multi-version worksheets, small-group checks, blank group records, and large-print extra practice.</p>\n' +
       '</body>\n</html>\n';
   }
 
@@ -956,6 +960,7 @@
   }
 
   var FIRMUP_SOURCES = [
+    { key: 'alloflow-sound-teach-firmup/1', studio: 'phonics', label: 'Sound Teaching Studio', mode: 'items' },
     { key: 'alloflow-chain-teach-firmup/1', studio: 'chain', label: 'Word Chaining Studio', mode: 'items' },
     { key: 'alloflow-spelling-teach-firmup/1', studio: 'spelling', label: 'Spelling & Dictation Studio', mode: 'items' },
     { key: 'alloflow-morph-teach-firmup/1', studio: 'morphology', label: 'Morphology & Multisyllabic Studio', mode: 'items' },
@@ -2040,6 +2045,7 @@
     $('lb-finish-early').addEventListener('click', function () { if (state) finishBlock(); });
     $('lb-cancel').addEventListener('click', function () {
       stopTimer(); doc.body.classList.remove('lb-board-mode');
+      if ($('lb-board-toggle')) $('lb-board-toggle').setAttribute('aria-pressed', 'false');
       $('lb-live').hidden = true; $('lb-setup').hidden = false;
     });
     $('lb-run-again').addEventListener('click', function () {
@@ -2097,6 +2103,32 @@
         ).catch(function () { downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8'); });
       } else downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8');
     });
+    if ($('lb-open-rti')) {
+      $('lb-open-rti').addEventListener('click', function () {
+        if (!lastSummary) return;
+        var payload = buildRtiHandoffPayload(lastSummary);
+        var learners = Array.isArray(lastSummary.learners) ? lastSummary.learners : [];
+        var fallbackHref = 'packets-rti.html' + (learners.length ? ('#learners=' + encodeURIComponent(learners.join(','))) : '');
+        if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.put === 'function') {
+          try {
+            var Enc = (win && typeof win.TextEncoder === 'function' && win.TextEncoder) || (typeof TextEncoder === 'function' ? TextEncoder : null);
+            if (Enc) {
+              var bytes = new Enc().encode(JSON.stringify(payload));
+              var buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+              win.AlloPacketHandoff.put({ name: 'lesson-block-rti-handoff.json', bytes: buf }).then(function () {
+                $('lb-done-status').textContent = 'Opening RTI Studies with ' + learners.length + ' learner code' + (learners.length === 1 ? '' : 's') + '.';
+                if (win.location) win.location.href = 'packets-rti.html#handoff=' + encodeURIComponent(payload.id);
+              }, function () {
+                if (win.location) win.location.href = fallbackHref;
+              });
+              return;
+            }
+          } catch (_) {}
+        }
+        $('lb-done-status').textContent = 'Opening RTI Studies.';
+        if (win.location) win.location.href = fallbackHref;
+      });
+    }
     var isOfflineOnly = !!(
       (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.isOfflineOnlyDoc === 'function' && win.AlloPacketHandoff.isOfflineOnlyDoc(doc)) ||
       (doc && typeof doc.querySelector === 'function' && doc.querySelector('meta[name="alloflow-offline-only"][content="1"]'))
@@ -2117,6 +2149,61 @@
         ).catch(function () { downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8'); });
       } else downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8');
     });
+  }
+
+  function buildRtiHandoffPayload(summary) {
+    var sum = summary || {};
+    var learners = Array.isArray(sum.learners) && sum.learners.length ? sum.learners : ['SmallGroup'];
+    var steps = Array.isArray(sum.steps) ? sum.steps : [];
+    var title = cleanStr(sum.title || 'Small-Group Lesson Block', 120);
+    var focusWords = Array.isArray(sum.words) ? sum.words.slice(0, 20) : [];
+    var completedSteps = steps.filter(function (s) { return s && s.completed; }).length;
+    var totalSec = steps.reduce(function (acc, s) { return acc + (Number(s && s.elapsedSec) || 0); }, 0);
+    var id = 'lb-' + todayIso().replace(/-/g, '') + '-' + Math.floor(Date.now() % 1000000);
+    var hasMath = steps.some(function (s) {
+      var st = String((s && s.studio) || '');
+      return /^(math|place_value|area_model|time|balance|number_line|word_problem|fractions)$/.test(st);
+    });
+    var measure = hasMath ? 'math_facts' : 'orf_wcpm';
+    var focusNote = steps.map(function (s) { return cleanStr((s && s.label) || '', 48); }).filter(Boolean).join(' · ') || title;
+    if (focusWords.length) focusNote += ' | Focus: ' + focusWords.slice(0, 8).join(', ');
+    var students = learners.map(function (code) {
+      return {
+        code: code,
+        learner: code,
+        tier: 2,
+        summary: completedSteps + '/' + steps.length + ' steps (' + Math.max(1, Math.round(totalSec / 60)) + ' min)',
+        focus: focusNote,
+        measure: measure
+      };
+    });
+    var sessions = learners.map(function (code, idx) {
+      return {
+        sessionId: id + '-s' + (idx + 1),
+        learner: code,
+        title: title,
+        completedSteps: completedSteps,
+        totalSteps: steps.length,
+        durationSec: Math.max(1, totalSec),
+        focusWords: focusWords
+      };
+    });
+    return {
+      kind: 'rti-triage-handoff',
+      id: id,
+      createdAt: new Date().toISOString(),
+      source: 'lesson-block',
+      title: title,
+      notes: focusNote,
+      triage: {
+        summary: { totalStudents: students.length, tier1: 0, tier2: students.length, tier3: 0 },
+        students: students,
+        suggestedGroups: [
+          { id: id + '-grp', name: title, members: learners.slice(), focus: focusNote, measure: measure }
+        ]
+      },
+      sessions: sessions
+    };
   }
 
   var api = {
@@ -2140,6 +2227,7 @@
     exportAllFirmUpQueues: exportAllFirmUpQueues,
     importAllFirmUpQueues: importAllFirmUpQueues,
     buildBlockLogCsv: buildBlockLogCsv,
+    buildRtiHandoffPayload: buildRtiHandoffPayload,
     buildSubPlanHtml: buildSubPlanHtml,
     buildSubPlanDocx: buildSubPlanDocx,
     buildBlockReceiptHtml: buildBlockReceiptHtml,

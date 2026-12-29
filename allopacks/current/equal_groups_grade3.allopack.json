@@ -104,6 +104,44 @@
             "label": "I found equal groups somewhere real and drew them",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "eq-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "eq-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "eq-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "eq-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "eq-math",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "eq-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "eq-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "eq-faq",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "eq-challenge",
+            "instruction": 9
+          }
         ]
       },
       "meta": "3rd Grade • 4 goals • find equal groups in the real world"
@@ -138,7 +176,61 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Four equal cracker groups",
               "caption": "Four groups of three crackers contain twelve crackers.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-5an-93f7c2e6",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "count-one-plate",
+                  "label": "Count one plate",
+                  "description": "Each little plate holds three crackers. The group size stays the same.",
+                  "x": 22,
+                  "y": 32,
+                  "check": {
+                    "resourceRef": "eq-quiz",
+                    "itemKey": "question-57ec73927c"
+                  },
+                  "reading": {
+                    "resourceRef": "eq-reading",
+                    "cue": "how many are in each group",
+                    "glossaryRef": "eq-glossary",
+                    "term": "Group"
+                  },
+                  "practice": {
+                    "question": "Which number tells how many crackers are on each plate in 4 × 3?",
+                    "first": "4",
+                    "second": "3",
+                    "correctIndex": 1,
+                    "hint": "Put your finger on one plate and count just its crackers."
+                  }
+                },
+                {
+                  "id": "count-all-the-plates",
+                  "label": "Count all the plates",
+                  "description": "The last plate makes four groups. Add three once for each plate.",
+                  "x": 22,
+                  "y": 59,
+                  "check": {
+                    "resourceRef": "eq-quiz",
+                    "itemKey": "question-57ec73927c"
+                  },
+                  "reading": {
+                    "resourceRef": "eq-reading",
+                    "cue": "is called the product",
+                    "glossaryRef": "eq-glossary",
+                    "term": "Product"
+                  },
+                  "practice": {
+                    "question": "What is the product of four groups of three?",
+                    "first": "12",
+                    "second": "7",
+                    "correctIndex": 0,
+                    "hint": "Say the running total as you move from plate to plate, starting with 3, then 6."
+                  }
+                }
+              ]
             },
             {
               "id": "eq-lesson-2",
@@ -151,7 +243,61 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Unequal cracker groups",
               "caption": "The groups differ. Add 2 + 5 + 1 to find eight crackers.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-4ar-4ac6ed60",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "check-the-middle",
+                  "label": "Check the middle",
+                  "description": "The middle plate has five crackers. The outside plates have fewer.",
+                  "x": 50,
+                  "y": 37,
+                  "check": {
+                    "resourceRef": "eq-quiz",
+                    "itemKey": "question-956246d6c1"
+                  },
+                  "reading": {
+                    "resourceRef": "eq-reading",
+                    "cue": "The groups have to be equal",
+                    "glossaryRef": "eq-glossary",
+                    "term": "Equal"
+                  },
+                  "practice": {
+                    "question": "Could you count these as three groups of five?",
+                    "first": "Yes, because there are three plates.",
+                    "second": "No, the groups have different sizes.",
+                    "correctIndex": 1,
+                    "hint": "Count the crackers on each outside plate. Does either count match the middle one?"
+                  }
+                },
+                {
+                  "id": "add-unequal-groups",
+                  "label": "Add unequal groups",
+                  "description": "One plate holds just one cracker. You can still find how many there are altogether.",
+                  "x": 78,
+                  "y": 37,
+                  "check": {
+                    "resourceRef": "eq-quiz",
+                    "itemKey": "question-4d6f0d7ecd"
+                  },
+                  "reading": {
+                    "resourceRef": "eq-reading",
+                    "cue": "one has 5, and one has 1",
+                    "glossaryRef": "eq-glossary",
+                    "term": "Total"
+                  },
+                  "practice": {
+                    "question": "Which sum matches all three plates?",
+                    "first": "2 + 5 + 1",
+                    "second": "2 + 2 + 2",
+                    "correctIndex": 0,
+                    "hint": "Read each plate once, from left to right. Let each count be an addend."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -300,7 +446,61 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Transposed equal totals",
               "caption": "Turning an array swaps rows and columns without changing the total.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-6e7-597d8a0f",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "count-across",
+                  "label": "Count across",
+                  "description": "The first array has three rows. Slide a finger across the top row to count the dots in it.",
+                  "x": 29,
+                  "y": 35,
+                  "check": {
+                    "resourceRef": "eq-quiz",
+                    "itemKey": "question-4da7c41f78"
+                  },
+                  "reading": {
+                    "resourceRef": "eq-reading",
+                    "cue": "lined up in rows and columns",
+                    "glossaryRef": "eq-glossary",
+                    "term": "Row"
+                  },
+                  "practice": {
+                    "question": "How many dots are in one row of the first array?",
+                    "first": "4",
+                    "second": "3",
+                    "correctIndex": 0,
+                    "hint": "Keep your finger at the same height as you count across."
+                  }
+                },
+                {
+                  "id": "turn-the-array",
+                  "label": "Turn the array",
+                  "description": "The second array has four rows of three. It uses the same dots in a different direction.",
+                  "x": 72,
+                  "y": 47,
+                  "check": {
+                    "resourceRef": "eq-quiz",
+                    "itemKey": "question-bf9ee543a6"
+                  },
+                  "reading": {
+                    "resourceRef": "eq-reading",
+                    "cue": "Nothing was added or taken away",
+                    "glossaryRef": "eq-glossary",
+                    "term": "Array"
+                  },
+                  "practice": {
+                    "question": "Why is the total still 12?",
+                    "first": "An extra dot came with each new row.",
+                    "second": "Only the arrangement changed.",
+                    "correctIndex": 1,
+                    "hint": "Imagine turning the first card. Do any dots arrive or leave?"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -392,7 +592,61 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Ten groups minus one group",
               "caption": "10 x 6 is 60. Remove the highlighted group of six: 9 x 6 is 54.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-f9f-4608ad60",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "take-away-a-row",
+                  "label": "Take away a row",
+                  "description": "Each row has six dots. The dashed box shows the one row to remove from ten rows.",
+                  "x": 47,
+                  "y": 69,
+                  "check": {
+                    "resourceRef": "eq-quiz",
+                    "itemKey": "question-875b194416"
+                  },
+                  "reading": {
+                    "resourceRef": "eq-reading",
+                    "cue": "Nine groups is one group less",
+                    "glossaryRef": "eq-glossary",
+                    "term": "Factor"
+                  },
+                  "practice": {
+                    "question": "Which fact gives the number of dots in the nine rows that remain?",
+                    "first": "60 − 6",
+                    "second": "60 − 1",
+                    "correctIndex": 0,
+                    "hint": "Removing one row takes out all the dots in that row."
+                  }
+                },
+                {
+                  "id": "try-a-new-group-size",
+                  "label": "Try a new group size",
+                  "description": "Imagine covering two dots in every row. That leaves four dots in each of ten rows.",
+                  "x": 46,
+                  "y": 24,
+                  "check": {
+                    "resourceRef": "eq-quiz",
+                    "itemKey": "question-875b194416"
+                  },
+                  "reading": {
+                    "resourceRef": "eq-reading",
+                    "cue": "leaned on a fact you had",
+                    "glossaryRef": "eq-glossary",
+                    "term": "Multiply"
+                  },
+                  "practice": {
+                    "question": "How could you use 10 × 4 to find 9 × 4?",
+                    "first": "Start with 40 and subtract 9.",
+                    "second": "Start with 40 and subtract 4.",
+                    "correctIndex": 1,
+                    "hint": "The number of dots in one row has changed. Count how many a whole row now holds."
+                  }
+                }
+              ]
             },
             {
               "id": "eq-lesson-6",
@@ -689,10 +943,12 @@
             "answer": "24 markers",
             "steps": [
               {
-                "explanation": "Check that the groups are equal. Every table has 6, so they are."
+                "explanation": "Check that the groups are equal. Every table has 6, so they are.",
+                "hint": "Draw a circle for each table. Put the same number of dots in each circle."
               },
               {
-                "explanation": "Say it in words: four groups of six. That is 4 x 6."
+                "explanation": "Say it in words: four groups of six. That is 4 x 6.",
+                "hint": "Count the groups and the markers in one group. What multiplication matches the picture?"
               },
               {
                 "explanation": "4 x 6 = 24. There are 24 markers."
@@ -704,10 +960,12 @@
             "answer": "24 chairs",
             "steps": [
               {
-                "explanation": "Rows and columns that match means this is an array."
+                "explanation": "Rows and columns that match means this is an array.",
+                "hint": "Draw the chairs in one row. Copy that row for the rest of the classroom."
               },
               {
-                "explanation": "Three groups of eight is 3 x 8."
+                "explanation": "Three groups of eight is 3 x 8.",
+                "hint": "Skip-count by the number of chairs in a row. Make one jump for each row."
               },
               {
                 "explanation": "3 x 8 = 24. And turning it sideways would give 8 x 3, which is also 24."
@@ -719,10 +977,12 @@
             "answer": "35",
             "steps": [
               {
-                "explanation": "Picture the array for 5 x 7 and turn it on its side."
+                "explanation": "Picture the array for 5 x 7 and turn it on its side.",
+                "hint": "Make a dot array for the fact you already know."
               },
               {
-                "explanation": "Turning it does not add or remove anything, so the total stays put."
+                "explanation": "Turning it does not add or remove anything, so the total stays put.",
+                "hint": "Turn the page sideways. What changed about the rows and columns? Did any dots move on or off the page?"
               },
               {
                 "explanation": "So 7 x 5 = 35, the same answer you already had."
@@ -734,10 +994,12 @@
             "answer": "24 juice boxes",
             "steps": [
               {
-                "explanation": "Every pack holds the same amount, so the groups are equal."
+                "explanation": "Every pack holds the same amount, so the groups are equal.",
+                "hint": "Draw a little bag for each pack. Label one bag with the number of boxes inside."
               },
               {
-                "explanation": "Six groups of four is 6 x 4."
+                "explanation": "Six groups of four is 6 x 4.",
+                "hint": "Count by the number in a pack. Tap a bag each time you count."
               },
               {
                 "explanation": "6 x 4 = 24. You have 24 juice boxes."
@@ -749,10 +1011,12 @@
             "answer": "54",
             "steps": [
               {
-                "explanation": "Tens are easy: 10 x 6 = 60."
+                "explanation": "Tens are easy: 10 x 6 = 60.",
+                "hint": "Can you start with a nearby fact that is easy to remember?"
               },
               {
-                "explanation": "Nine groups is one group fewer than ten groups, and one group here is 6."
+                "explanation": "Nine groups is one group fewer than ten groups, and one group here is 6.",
+                "hint": "Try a row of dots for each group. Start with ten groups, then cover the extra group."
               },
               {
                 "explanation": "So take that group away: 60 - 6 = 54. So 9 x 6 = 54."
@@ -764,10 +1028,12 @@
             "answer": "8 crackers, and no, you cannot multiply",
             "steps": [
               {
-                "explanation": "Check the groups first. They hold 2, 5 and 1, so they are not equal."
+                "explanation": "Check the groups first. They hold 2, 5 and 1, so they are not equal.",
+                "hint": "Sketch the plates and put the right number of dots on each one."
               },
               {
-                "explanation": "With unequal groups there is no how-many-in-each-group to multiply by."
+                "explanation": "With unequal groups there is no how-many-in-each-group to multiply by.",
+                "hint": "Is there a single number of crackers on every plate? Show how you could count each cracker once."
               },
               {
                 "explanation": "So add instead: 2 + 5 + 1 = 8 crackers."
@@ -795,7 +1061,8 @@
               "Five and three side by side"
             ],
             "correctAnswer": "Five groups of three",
-            "conceptLabel": "reading the times sign"
+            "conceptLabel": "reading the times sign",
+            "studyKey": "question-57ec73927c"
           },
           {
             "type": "mcq",
@@ -807,7 +1074,8 @@
               "The answer has to be even"
             ],
             "correctAnswer": "The groups have to be equal",
-            "conceptLabel": "the one rule"
+            "conceptLabel": "the one rule",
+            "studyKey": "question-956246d6c1"
           },
           {
             "type": "mcq",
@@ -819,7 +1087,8 @@
               "The number left over"
             ],
             "correctAnswer": "A line going across",
-            "conceptLabel": "arrays"
+            "conceptLabel": "arrays",
+            "studyKey": "question-4da7c41f78"
           },
           {
             "type": "mcq",
@@ -831,7 +1100,8 @@
               "42"
             ],
             "correctAnswer": "42",
-            "conceptLabel": "the free second fact"
+            "conceptLabel": "the free second fact",
+            "studyKey": "question-bf9ee543a6"
           },
           {
             "type": "mcq",
@@ -843,7 +1113,8 @@
               "Multiply 3 x 11"
             ],
             "correctAnswer": "Add 3 + 6 + 2",
-            "conceptLabel": "the one rule"
+            "conceptLabel": "the one rule",
+            "studyKey": "question-4d6f0d7ecd"
           },
           {
             "type": "mcq",
@@ -855,7 +1126,8 @@
               "Find 5 x 4 and then double the answer"
             ],
             "correctAnswer": "Find 10 x 4, then take one group of 4 away",
-            "conceptLabel": "leaning on a known fact"
+            "conceptLabel": "leaning on a known fact",
+            "studyKey": "question-875b194416"
           },
           {
             "type": "shortAnswer",

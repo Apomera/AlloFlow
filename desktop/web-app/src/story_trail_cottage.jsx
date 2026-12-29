@@ -199,19 +199,19 @@ function formatReactUdlLabels(du) {
 
 function formatReactListeningLabel(api, ltId, customPassage, customPassages) {
   if (!ltId) return '';
-  if (ltId === 'read-all' || ltId === 'read-early' || ltId === 'read-growing' || ltId === 'read-fluent' || ltId === 'custom-all' || ltId === 'math-all' || ltId === 'math-combine' || ltId === 'math-change' || ltId === 'math-compare' || ltId === 'math-equal' || ltId === 'sentence-all' || (typeof ltId === 'string' && ltId.indexOf('custom-read') === 0)) {
+  if (ltId === 'read-all' || ltId === 'read-early' || ltId === 'read-growing' || ltId === 'read-fluent' || ltId === 'custom-all' || ltId === 'math-all' || ltId === 'math-combine' || ltId === 'math-change' || ltId === 'math-compare' || ltId === 'math-equal' || ltId === 'math-multistep' || ltId === 'sentence-all' || ltId === 'sentence-evidence' || (typeof ltId === 'string' && ltId.indexOf('custom-read') === 0)) {
     if (api && typeof api.listeningBundleLabel === 'function') {
       const lbl = api.listeningBundleLabel(ltId, customPassage, customPassages);
       if (lbl) return lbl;
     }
     const cList = Array.isArray(customPassages) && customPassages.length ? customPassages : (customPassage ? [customPassage] : []);
     if (ltId === 'read-all') {
-      if (cList.length > 1) return `All 9 animated passages + ${cList.length} Custom`;
-      return cList.length ? 'All 9 animated passages + custom' : 'All 9 animated passages';
+      if (cList.length > 1) return `All 30 animated passages + ${cList.length} Custom`;
+      return cList.length ? 'All 30 animated passages + custom' : 'All 30 animated passages';
     }
-    if (ltId === 'read-early') return 'Early animated passages (3 · Gr 1–2)';
-    if (ltId === 'read-growing') return 'Growing animated passages (3 · Gr 3–5)';
-    if (ltId === 'read-fluent') return 'Fluent animated passages (3 · Gr 4–6)';
+    if (ltId === 'read-early') return 'Early animated passages (10 · Gr 1–2)';
+    if (ltId === 'read-growing') return 'Growing animated passages (10 · Gr 3–5)';
+    if (ltId === 'read-fluent') return 'Fluent animated passages (10 · Gr 4–6)';
     if (ltId === 'custom-all') {
       if (cList.length === 1) return `Custom passage: ${cList[0].title}`;
       return cList.length > 1 ? `All ${cList.length} saved custom passages` : 'All saved custom passages';
@@ -347,19 +347,19 @@ export function WordwrightCottagePanel({
         const liveCfg = ctrlRef.current && typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
         if (ctrlRef.current) setExportSummary(buildReactExportSummary(api, ctrlRef.current));
         if (id === 'read-all') {
-          setNotice('Added all 9 animated passages (Early + Growing + Fluent) to the next student file.');
+          setNotice('Added all 30 animated passages (Early + Growing + Fluent) to the next student file.');
           return;
         }
         if (id === 'read-early') {
-          setNotice('Added Early animated passages (3 · Gr 1–2) to the next student file.');
+          setNotice('Added Early animated passages (10 · Gr 1–2) to the next student file.');
           return;
         }
         if (id === 'read-growing') {
-          setNotice('Added Growing animated passages (3 · Gr 3–5) to the next student file.');
+          setNotice('Added Growing animated passages (10 · Gr 3–5) to the next student file.');
           return;
         }
         if (id === 'read-fluent') {
-          setNotice('Added Fluent animated passages (3 · Gr 4–6) to the next student file.');
+          setNotice('Added Fluent animated passages (10 · Gr 4–6) to the next student file.');
           return;
         }
         if (id === 'custom-all') {
@@ -513,6 +513,19 @@ export function WordwrightCottagePanel({
     }
   };
 
+  const handleBilingualNote = () => {
+    const api = typeof window !== 'undefined' ? window.AlloPacketStoryTrail : null;
+    if (!api || typeof api.buildBilingualCaregiverNoteHtml !== 'function' || !ctrlRef.current || typeof document === 'undefined') return;
+    try {
+      const runObj = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+      const state = typeof ctrlRef.current.getCottageState === 'function' ? ctrlRef.current.getCottageState() : null;
+      const html = api.buildBilingualCaregiverNoteHtml(runObj, state);
+      triggerDownload('AlloFlow-bilingual-family-note.html', html, 'text/html;charset=utf-8', 'Downloaded printable Bilingual EN/ES Family Note.', 'Bilingual family note download unavailable in this browser.');
+    } catch (_) {
+      setNotice('Bilingual family note download unavailable in this browser.');
+    }
+  };
+
   const handleWeekStrip = () => {
     if (!ctrlRef.current || typeof ctrlRef.current.getWeekStripHtml !== 'function' || typeof document === 'undefined') return;
     try {
@@ -611,7 +624,7 @@ export function WordwrightCottagePanel({
         : ((initialConfig && Array.isArray(initialConfig.customPassages) && initialConfig.customPassages.length) ? initialConfig.customPassages : []);
       const cp = (liveCfg && liveCfg.customPassage) || (initialConfig && initialConfig.customPassage) || undefined;
       const rawId = String((liveCfg && liveCfg.listening) || (initialConfig && initialConfig.listening) || '');
-      const isBundle = rawId === 'read-all' || rawId === 'read-early' || rawId === 'read-growing' || rawId === 'read-fluent' || rawId === 'math-all' || rawId === 'math-combine' || rawId === 'math-change' || rawId === 'math-compare' || rawId === 'math-equal' || rawId === 'sentence-all' || (rawId === 'custom-all' && (cpList.length > 0 || Boolean(cp)));
+      const isBundle = rawId === 'read-all' || rawId === 'read-early' || rawId === 'read-growing' || rawId === 'read-fluent' || rawId === 'math-all' || rawId === 'math-combine' || rawId === 'math-change' || rawId === 'math-compare' || rawId === 'math-equal' || rawId === 'math-multistep' || rawId === 'sentence-all' || rawId === 'sentence-evidence' || (rawId === 'custom-all' && (cpList.length > 0 || Boolean(cp)));
       const bundleId = isBundle ? rawId : 'read-all';
       const packFn = typeof api.buildPrintableListeningPackHtml === 'function' ? api.buildPrintableListeningPackHtml : api.buildPrintableAnthologyHtml;
       const html = packFn(bundleId, document, {
@@ -620,7 +633,7 @@ export function WordwrightCottagePanel({
         customPassages: cpList.length ? cpList : undefined
       });
       if (!html) return;
-      const filePrefix = bundleId.startsWith('math-') ? 'AlloFlow-math-pack-' : (bundleId === 'sentence-all' ? 'AlloFlow-sentence-pack-' : 'AlloFlow-reading-pack-');
+      const filePrefix = bundleId.startsWith('math-') ? 'AlloFlow-math-pack-' : (bundleId.startsWith('sentence-') ? 'AlloFlow-sentence-pack-' : 'AlloFlow-reading-pack-');
       triggerDownload(`${filePrefix}${bundleId}.html`, html, 'text/html;charset=utf-8', 'Downloaded printable classroom pack (.html).', 'Classroom pack download unavailable in this browser.');
     } catch (_) {
       setNotice('Reading pack download unavailable in this browser.');
@@ -688,6 +701,24 @@ export function WordwrightCottagePanel({
       triggerDownload('AlloFlow-3in1-station-pack.html', html, 'text/html;charset=utf-8', 'Downloaded 3-in-1 Study Station Packet (.html).', '3-in-1 station pack download unavailable in this browser.');
     } catch (_) {
       setNotice('3-in-1 station pack download unavailable in this browser.');
+    }
+  };
+
+  const handlePrintZine = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildPrintableZineHtml !== 'function') return;
+    try {
+      const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+      const cp = (liveCfg && liveCfg.customPassage) || (initialConfig && initialConfig.customPassage) || undefined;
+      const rawId = String((liveCfg && liveCfg.listening) || (initialConfig && initialConfig.listening) || '');
+      const task = (rawId && typeof api.listeningTask === 'function' && api.listeningTask(rawId, cp)) || (typeof api.listeningTask === 'function' ? api.listeningTask('read1') : null);
+      if (!task || task.kind !== 'read') return;
+      const html = api.buildPrintableZineHtml(task, document);
+      if (!html) return;
+      triggerDownload(`AlloFlow-pocket-zine-${task.id || 'story'}.html`, html, 'text/html;charset=utf-8', 'Downloaded 4-panel Family Read-Together pocket mini-book (.html).', 'Pocket mini-book download unavailable in this browser.');
+    } catch (_) {
+      setNotice('Pocket mini-book download unavailable in this browser.');
     }
   };
 
@@ -838,6 +869,11 @@ export function WordwrightCottagePanel({
             <button type="button" className="st-btn" onClick={handleFamilyCard}>
               Print Family Card (.html)
             </button>
+            {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildBilingualCaregiverNoteHtml === 'function' ? (
+              <button type="button" className="st-btn" data-st-export-bilingual-note="1" onClick={handleBilingualNote}>
+                Print Bilingual EN/ES Family Note (.html)
+              </button>
+            ) : null}
             <button type="button" className="st-btn" onClick={handleWeekStrip}>
               Print 5-Day Week Strip (.html)
             </button>
@@ -850,6 +886,11 @@ export function WordwrightCottagePanel({
             {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintablePassageHtml === 'function' ? (
               <button type="button" className="st-btn" data-st-print-passage="1" onClick={handlePrintPassage}>
                 Print passage sheet (.html)
+              </button>
+            ) : null}
+            {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintableZineHtml === 'function' ? (
+              <button type="button" className="st-btn" data-st-print-zine="1" onClick={handlePrintZine}>
+                Print pocket mini-book (.html)
               </button>
             ) : null}
             {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintableAnthologyHtml === 'function' ? (

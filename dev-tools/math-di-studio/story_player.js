@@ -85,14 +85,14 @@ function drawPractice(){
  StudioAudio.stop();
  StudioBilingual.mount();
  el('live').textContent='';
- el('top').innerHTML='<small>Story lab · Practice</small><h1>'+ (phase==='summary'?'Look back':phase==='pause'?'Switch tasks':storyPhases[step])+'</h1>'+storyProgress(step);
- if(phase==='summary')el('view').innerHTML=practiceSummary();
- else if(phase==='pause')el('view').innerHTML='<section><h2 tabindex="-1">'+storyGap+'</h2><p>Take your time. Then read a different story.</p>'+button('Ready for the last story','sp-again',true)+'</section>';
+ setSafeDom(el('top'),'<small>Story lab · Practice</small><h1>'+ (phase==='summary'?'Look back':phase==='pause'?'Switch tasks':storyPhases[step])+'</h1>'+storyProgress(step));
+ if(phase==='summary')setSafeDom(el('view'),practiceSummary());
+ else if(phase==='pause')setSafeDom(el('view'),'<section><h2 tabindex="-1">'+storyGap+'</h2><p>Take your time. Then read a different story.</p>'+button('Ready for the last story','sp-again',true)+'</section>');
  else{
   const c=data.cards[step];
   const support=hint&&phase!=='goal'||step===1&&!first&&phase==='number';
-  el('view').innerHTML='<div class="grid story-grid"><article class="story-card"><div class="studio-audio-bar">'+StudioAudio.button('story-lines','Listen to story')+'</div><div id="story-prompt">'+storyText(c)+'</div>'+
-   (support?storyDiagram(c):'')+'</article><aside>'+practiceOptions(c)+'</aside></div>';
+  setSafeDom(el('view'),'<div class="grid story-grid"><article class="story-card"><div class="studio-audio-bar">'+StudioAudio.button('story-lines','Listen to story')+'</div><div id="story-prompt">'+storyText(c)+'</div>'+
+   (support?storyDiagram(c):'')+'</article><aside>'+practiceOptions(c)+'</aside></div>');
  }
  const field=el('story-number');
  if(field){

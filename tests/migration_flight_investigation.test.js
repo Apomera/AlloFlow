@@ -82,7 +82,7 @@ describe('Migration 3D flight investigation', () => {
     ui.draw();
     predictAndCapture(ui);
     expect(ui.state.flightInvestigation.baseline).toEqual({ speciesId: 'canada_goose', season: 'fall', wind: -4, formationMode: 'natural', formation: 'v', groundSpeed: 31, benefit: 22 });
-    ui.control('Along-route wind in meters per second. Negative is headwind and positive is tailwind.', '8');
+    ui.control('Wind along the route. Left is wind in the animal’s face. Right is wind from behind.', '8');
     expect(ui.comparison()).toBe('controlled');
     expect(ui.draw()).toContain('+27 mph');
     ui.action('record').props.onClick();
@@ -117,7 +117,7 @@ describe('Migration 3D flight investigation', () => {
     ui.draw();
     predictAndCapture(ui);
     ui.control('3D migration focus species', 'snow_goose');
-    ui.control('Along-route wind in meters per second. Negative is headwind and positive is tailwind.', '10');
+    ui.control('Wind along the route. Left is wind in the animal’s face. Right is wind from behind.', '10');
     ui.control('Migration season and direction', 'spring');
     expect(ui.comparison()).toBe('confounded');
     expect(ui.draw()).toContain('Changed conditions: species, season, wind');
@@ -131,7 +131,7 @@ describe('Migration 3D flight investigation', () => {
     ui.draw();
     predictAndCapture(ui);
     expect(ui.state.flightInvestigation.baseline).toMatchObject({ formation: 'v', groundSpeed: 0, benefit: 0 });
-    ui.control('Along-route wind in meters per second. Negative is headwind and positive is tailwind.', '0');
+    ui.control('Wind along the route. Left is wind in the animal’s face. Right is wind from behind.', '0');
     ui.action('record').props.onClick();
     expect(ui.state.flightInvestigation.trials[0].snapshot).toMatchObject({ groundSpeed: 12, benefit: 0 });
   });

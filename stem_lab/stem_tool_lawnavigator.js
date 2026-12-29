@@ -44,6 +44,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
 
   var CDN_BASE = 'https://alloflow-cdn.pages.dev/';
 
+  (function injectLawNavA11yCss() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-lawnav-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-lawnav-a11y-css';
+    st.textContent = '[data-stem-tool-shell="lawNavigator"] :is(button,a,input,select,summary,[tabindex]):focus-visible{outline:3px solid #6366f1;outline-offset:2px}@media (forced-colors:active){[data-stem-tool-shell="lawNavigator"] :is(button,a,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}';
+    document.head.appendChild(st);
+  })();
+
   // Same asset-resolution contract as the Data Lab companion: bundled desktop
   // resolves relative, Allo-hosted/localhost resolve from origin, everything
   // else (Gemini Canvas) falls back to the CDN.
@@ -1104,6 +1112,34 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
     window.__alloLawNavigatorPure = _LAW_NAV_PURE_EXPORT;
   }
 
+  function LawNavigatorSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#1e1b4b', color: '#e0e7ff', border: '1px solid #818cf8', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#eef2ff', color: '#3730a3', border: '1px solid #4f46e5', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-lawnavigator-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 12px', marginTop: 8, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-lawnavigator-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
   window.StemLab.registerTool('lawNavigator', {
     themeMode: 'native',
     icon: '⚖️',
@@ -1154,10 +1190,23 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
       var aiReqRef = React.useRef(0);
       React.useEffect(function() {
         mountedRef.current = true;
+        var onKey = function(e) {
+          if (e.metaKey || e.ctrlKey || e.altKey) return;
+          var tag = e.target && e.target.tagName;
+          var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+          if (e.key === '/' && !typing) {
+            var qEl = typeof document !== 'undefined' ? document.getElementById('lawnav-q') : null;
+            if (qEl && typeof qEl.focus === 'function') { e.preventDefault(); qEl.focus(); }
+          } else if (e.key === 'Escape') {
+            setOpenDef(function(cur) { return cur ? null : cur; });
+          }
+        };
+        if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('keydown', onKey);
         return function() {
           mountedRef.current = false;
           liveReqRef.current += 1;
           aiReqRef.current += 1;
+          if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('keydown', onKey);
           try { if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
           try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
         };
@@ -1732,6 +1781,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
 
       var frameStyle = { color: pal.text, background: pal.bg, borderRadius: 16 };
 
+      var _lnViewEl = (function() {
       // ── Load failure: say so, render nothing else ─────────────────────────
       if (loadErr && !manifest) {
         return h('div', { className: 'max-w-3xl mx-auto p-4', style: frameStyle },
@@ -2307,6 +2357,72 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
             ai.text) : null
         ) : null,
         disclaimer
+      );
+      })();
+      var exportLawNavigatorSheetHtml = function() {
+        var esc = function(s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        };
+        var activeDocVal = (typeof d.doc === 'string' && d.doc) ? d.doc : ((typeof d.docSlug === 'string' && d.docSlug) ? d.docSlug : 'IDEA Part B / Section 504');
+        var secVal = activeSection || 'None selected yet';
+        var comparedVal = (typeof d.comparedTopic === 'string' && d.comparedTopic) ? d.comparedTopic : 'Not yet compared';
+        var queryVal = (typeof query === 'string' && query.trim()) ? query.trim() : ((typeof d.query === 'string' && d.query.trim()) ? d.query.trim() : 'None');
+        var metaRows = [
+          ['Active View', String(view || 'home')],
+          ['Active Statutory / Regulatory Corpus', activeDocVal],
+          ['Active Section Citation', secVal],
+          ['Compared Federal vs. State Topic', comparedVal],
+          ['Active Search Query', queryVal],
+          ['Reading Progress', String(viewedCount) + ' sections read \u00B7 ' + String(savedCitesCount) + ' saved citations']
+        ].map(function(r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Education Law Navigator Study Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#3730a3;margin:0 0 6px;}h2{color:#4338ca;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+          '<h1>AlloFlow Education Law Navigator Lab Sheet</h1>' +
+          '<p>Zero-PII printable offline primary-text study organizer \u00B7 Always verify exact wording against the official published regulation text.</p>' +
+          '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Primary-Source Legal Reading Protocol</h2><table><thead><tr><th>Step</th><th>Verification Check</th></tr></thead><tbody>' +
+          '<tr><td><strong>1. Exact Citation</strong></td><td>Record title, part, and section number (e.g., 34 CFR \u00A7 300.xxx) plus effective date stamp.</td></tr>' +
+          '<tr><td><strong>2. Defined Terms</strong></td><td>Check how the regulation itself defines key terms rather than relying on everyday usage.</td></tr>' +
+          '<tr><td><strong>3. Federal Floor &amp; State Rules</strong></td><td>State rules may add protections above the federal baseline but may not reduce federal rights.</td></tr>' +
+          '</tbody></table>' +
+          '<div class="box"><strong>Student Primary-Text Analysis Reflection</strong>' +
+          '<p>1. Record one exact citation you examined and note which defined term shaped its meaning:<br>________________________________________________________________________</p>' +
+          '<p>2. When comparing federal and state rules on a topic, what stayed identical and what differed?<br>________________________________________________________________________</p></div>' +
+          '</main></body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-lawnavigator-lab-sheet.html';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+          var srMsg = __alloT('stem.lawNav.sr_sheet_exported', 'Exported printable zero-PII Education Law Navigator Lab Sheet (.html).');
+          if (typeof announceToSR === 'function') announceToSR(srMsg);
+          if (typeof ctx.addToast === 'function') ctx.addToast(__alloT('stem.lawNav.toast_sheet_exported', 'Law Navigator Lab Sheet (.html) downloaded'), 'success');
+        } catch (_) {}
+      };
+      return h(
+        React.Fragment,
+        null,
+        _lnViewEl,
+        h(LawNavigatorSheetExportBar, {
+          React: React,
+          isDark: isDark,
+          isContrast: isContrast,
+          onExport: exportLawNavigatorSheetHtml,
+          ariaLabel: __alloT('stem.lawNav.export_lab_sheet_aria', 'Export printable zero-PII Education Law Navigator Lab Sheet HTML'),
+          label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.lawNav.export_lab_sheet', 'Lab Sheet (.html)')
+        })
       );
     }
   });

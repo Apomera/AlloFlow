@@ -97,6 +97,45 @@
             "label": "I took care of one shared thing this week without being asked, and I can say what it was",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "crepair-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "crepair-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "crepair-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "crepair-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "crepair-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "crepair-frames",
+            "instruction": 7,
+            "revisitBefore": "crepair-directions"
+          },
+          {
+            "resourceRef": "crepair-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "crepair-challenge",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "crepair-faq",
+            "instruction": 10
+          }
         ]
       },
       "meta": "6th-8th Grade • Crew slot • 3 goals"
@@ -144,7 +183,69 @@
                   "anchorY": 46
                 }
               ],
-              "prompt": "Abstract cut-paper conceptual reference: A speaker, unplugged coiled cable, paintbrush and blank cards sit together on a shared shelf."
+              "prompt": "Abstract cut-paper conceptual reference: A speaker, unplugged coiled cable, paintbrush and blank cards sit together on a shared shelf.",
+              "explore": {
+                "imageHash": "img-sx3-432187f2",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-shared-speaker",
+                  "label": "A shared speaker",
+                  "description": "Think about the next class that plans to use the speaker. One damaged case can change someone else's plans.",
+                  "x": 18,
+                  "y": 53,
+                  "check": {
+                    "resourceRef": "crepair-quiz",
+                    "itemKey": "question-bb72a0d73e"
+                  },
+                  "explain": {
+                    "resourceRef": "crepair-frames",
+                    "itemKey": "frame-bd1a14b07b"
+                  },
+                  "reading": {
+                    "resourceRef": "crepair-reading",
+                    "cue": "The Crew was affected",
+                    "glossaryRef": "crepair-glossary",
+                    "term": "Resource"
+                  },
+                  "practice": {
+                    "question": "Who might need the speaker later this week?",
+                    "first": "Only the one holding the speaker",
+                    "second": "The group that plans to present on Friday",
+                    "correctIndex": 1,
+                    "hint": "Trace who will need the same equipment next."
+                  }
+                },
+                {
+                  "id": "the-owners-voice",
+                  "label": "The owner's voice",
+                  "description": "The cable stands for a second case in the reading. A person whose charger went missing can say what would help them.",
+                  "x": 44,
+                  "y": 56,
+                  "check": {
+                    "resourceRef": "crepair-quiz",
+                    "itemKey": "question-71023a9557"
+                  },
+                  "explain": {
+                    "resourceRef": "crepair-frames",
+                    "itemKey": "frame-efc5f4017d"
+                  },
+                  "reading": {
+                    "resourceRef": "crepair-reading",
+                    "cue": "you can say what you need",
+                    "glossaryRef": "crepair-glossary",
+                    "term": "Affected"
+                  },
+                  "practice": {
+                    "question": "What could make a replacement plan more useful to the owner?",
+                    "first": "Ask when they need the charger.",
+                    "second": "Guess when they might need it.",
+                    "correctIndex": 0,
+                    "hint": "Whose routine changed when the charger was lost? Start with that person's account."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -394,6 +495,124 @@
                   "anchorX": 80,
                   "anchorY": 19
                 }
+              ],
+              "explore": {
+                "imageHash": "img-1f0f-e651e284",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "name-the-event",
+                  "label": "Name the event",
+                  "description": "Use the question mark to remember the first step. State what happened as clearly as possible.",
+                  "x": 23,
+                  "y": 14,
+                  "check": {
+                    "resourceRef": "crepair-quiz",
+                    "itemKey": "question-bcebaca5d0"
+                  },
+                  "explain": {
+                    "resourceRef": "crepair-frames",
+                    "itemKey": "frame-c74086e0e0"
+                  },
+                  "reading": {
+                    "resourceRef": "crepair-reading",
+                    "cue": "Jonah explains it fell off a desk",
+                    "glossaryRef": "crepair-glossary",
+                    "term": "Harm"
+                  },
+                  "practice": {
+                    "question": "Which statement could everyone use as a starting fact?",
+                    "first": "“People never respect anything here.”",
+                    "second": "“The case cracked after a fall.”",
+                    "correctIndex": 1,
+                    "hint": "Find the specific event instead of a judgment about a group."
+                  }
+                },
+                {
+                  "id": "own-a-part",
+                  "label": "Own a part",
+                  "description": "The speech bubble can stand for Jonah explaining his own role without blaming someone else.",
+                  "x": 42,
+                  "y": 12,
+                  "check": {
+                    "resourceRef": "crepair-quiz",
+                    "itemKey": "question-895a1d40ec"
+                  },
+                  "explain": {
+                    "resourceRef": "crepair-frames",
+                    "itemKey": "frame-f53e693707"
+                  },
+                  "reading": {
+                    "resourceRef": "crepair-reading",
+                    "cue": "say what part was yours",
+                    "glossaryRef": "crepair-glossary",
+                    "term": "Responsibility"
+                  },
+                  "practice": {
+                    "question": "Which line takes responsibility for one part of the event?",
+                    "first": "“Everyone borrows it sometimes.”",
+                    "second": "“I had the speaker when it fell.”",
+                    "correctIndex": 1,
+                    "hint": "Listen for a statement about this person's role in this incident."
+                  }
+                },
+                {
+                  "id": "identify-a-need",
+                  "label": "Identify a need",
+                  "description": "The heart invites the group to consider what the people affected need. Here the group has a deadline.",
+                  "x": 63,
+                  "y": 13,
+                  "check": {
+                    "resourceRef": "crepair-quiz",
+                    "itemKey": "question-bcebaca5d0"
+                  },
+                  "explain": {
+                    "resourceRef": "crepair-frames",
+                    "itemKey": "frame-bd1a14b07b"
+                  },
+                  "reading": {
+                    "resourceRef": "crepair-reading",
+                    "cue": "They need it to work for Friday",
+                    "glossaryRef": "crepair-glossary",
+                    "term": "Restorative"
+                  },
+                  "practice": {
+                    "question": "Which question would help plan for the group?",
+                    "first": "“What do you need for Friday?”",
+                    "second": "“How long should a penalty last?”",
+                    "correctIndex": 0,
+                    "hint": "Which question helps the presentation go ahead?"
+                  }
+                },
+                {
+                  "id": "agree-on-a-next-step",
+                  "label": "Agree on a next step",
+                  "description": "The wrench stands for a plan with an adult. Jonah reports the damage and leaves the speaker unused for inspection.",
+                  "x": 80,
+                  "y": 16,
+                  "check": {
+                    "resourceRef": "crepair-quiz",
+                    "itemKey": "question-895a1d40ec"
+                  },
+                  "explain": {
+                    "resourceRef": "crepair-frames",
+                    "itemKey": "frame-4e81ca9e30"
+                  },
+                  "reading": {
+                    "resourceRef": "crepair-reading",
+                    "cue": "a repair or replacement plan",
+                    "glossaryRef": "crepair-glossary",
+                    "term": "Repair"
+                  },
+                  "practice": {
+                    "question": "After apologizing, how can Jonah help the group prepare?",
+                    "first": "Plan a backup with the teacher.",
+                    "second": "Assume the apology solves everything.",
+                    "correctIndex": 0,
+                    "hint": "Think about what the group can use while an adult checks the device."
+                  }
+                }
               ]
             }
           ]
@@ -550,7 +769,8 @@
               "Decides who is allowed to borrow the Crew's shared things"
             ],
             "correctAnswer": "Takes care of something that belongs to everyone",
-            "conceptLabel": "stewardship"
+            "conceptLabel": "stewardship",
+            "studyKey": "question-bb72a0d73e"
           },
           {
             "type": "mcq",
@@ -562,7 +782,8 @@
               "Punishment is for adults, and a restorative approach is for students"
             ],
             "correctAnswer": "Restorative asks who was affected and how to make it right",
-            "conceptLabel": "restorative approach"
+            "conceptLabel": "restorative approach",
+            "studyKey": "question-bcebaca5d0"
           },
           {
             "type": "mcq",
@@ -574,7 +795,8 @@
               "Say what you need, such as the charger back or a heads-up"
             ],
             "correctAnswer": "Say what you need, such as the charger back or a heads-up",
-            "conceptLabel": "affected person names needs"
+            "conceptLabel": "affected person names needs",
+            "studyKey": "question-71023a9557"
           },
           {
             "type": "mcq",
@@ -586,7 +808,8 @@
               "Nothing is missing, because an apology is a complete repair"
             ],
             "correctAnswer": "Fixing it, because he has not helped the Crew yet",
-            "conceptLabel": "apology is first move"
+            "conceptLabel": "apology is first move",
+            "studyKey": "question-895a1d40ec"
           },
           {
             "type": "mcq",
@@ -598,7 +821,8 @@
               "Because it is a private job for one person in each Crew"
             ],
             "correctAnswer": "Because it is done so that most of the time nothing needs repairing",
-            "conceptLabel": "stewardship prevents harm"
+            "conceptLabel": "stewardship prevents harm",
+            "studyKey": "question-a9fc24c4b0"
           },
           {
             "type": "shortAnswer",
@@ -624,22 +848,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "What happened was ____. (Name it, no excuses.)"
+            "text": "What happened was ____. (Name it, no excuses.)",
+            "studyKey": "frame-c74086e0e0"
           },
           {
-            "text": "The part that was mine was ____. (Own it.)"
+            "text": "The part that was mine was ____. (Own it.)",
+            "studyKey": "frame-f53e693707"
           },
           {
-            "text": "The people affected were ____, and they need ____."
+            "text": "The people affected were ____, and they need ____.",
+            "studyKey": "frame-bd1a14b07b"
           },
           {
-            "text": "To make it right I will ____ by ____. (Fix it.)"
+            "text": "To make it right I will ____ by ____. (Fix it.)",
+            "studyKey": "frame-4e81ca9e30"
           },
           {
-            "text": "Next time I will ____ so it does not happen again."
+            "text": "Next time I will ____ so it does not happen again.",
+            "studyKey": "frame-1dcee9d64c"
           },
           {
-            "text": "If I was the one affected, I would need ____."
+            "text": "If I was the one affected, I would need ____.",
+            "studyKey": "frame-efc5f4017d"
           }
         ],
         "rubric": "| Criteria | 1 - Starting | 3 - Getting There | 5 - Crew Ready |\n|---|---|---|---|\n| Name it | Blames or excuses | Says what happened | Says what happened plainly, with no excuse attached |\n| Own it | Says \"mistakes happen\" | Names a part that was mine | Names exactly which part was mine and which was not |\n| Fix it | Apology only | Offers a fix | Offers a fix that helps the affected person, with a time |\n"
@@ -710,6 +940,40 @@
                   "position": "top-right",
                   "anchorX": 65,
                   "anchorY": 58
+                }
+              ],
+              "explore": {
+                "imageHash": "img-10rb-282a4829",
+                "aspectRatio": 1.7751479289940828
+              },
+              "explorePoints": [
+                {
+                  "id": "a-habit-before-leaving",
+                  "label": "A habit before leaving",
+                  "description": "The cart gives shared materials a place to return to. An end-of-class check helps the next group get started.",
+                  "x": 63,
+                  "y": 57,
+                  "check": {
+                    "resourceRef": "crepair-quiz",
+                    "itemKey": "question-a9fc24c4b0"
+                  },
+                  "explain": {
+                    "resourceRef": "crepair-frames",
+                    "itemKey": "frame-1dcee9d64c"
+                  },
+                  "reading": {
+                    "resourceRef": "crepair-reading",
+                    "cue": "checking the cart before Crew ends",
+                    "glossaryRef": "crepair-glossary",
+                    "term": "Steward"
+                  },
+                  "practice": {
+                    "question": "Which routine could catch a missing item early?",
+                    "first": "Wait until the next project starts.",
+                    "second": "Check the cart before Crew ends.",
+                    "correctIndex": 1,
+                    "hint": "Look for a time when the borrower is still there to help find the item."
+                  }
                 }
               ]
             }

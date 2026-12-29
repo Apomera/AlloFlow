@@ -278,7 +278,7 @@ describe('colour pipeline source contract', () => {
   it('routes block and character colours through the sRGB-to-linear conversion', () => {
     expect(src).toContain('var color = geometryWorldSrgbColor(THREE, getBlockColor(type));');
     expect(src).toContain('color: geometryWorldSrgbColor(THREE, npcColor)');
-    expect(src).toContain('color: geometryWorldSrgbColor(THREE, 0xFFDBB4)');
+    expect(src).toContain('color: geometryWorldSrgbColor(THREE, skinTone)');
   });
 
   it('tags every painted block texture as sRGB', () => {
@@ -511,6 +511,10 @@ describe('colour pipeline source contract', () => {
     // still allowed to wrap on a narrow screen rather than overflowing
     expect(bar).toContain("maxWidth: 'calc(100% - 24px)'");
     expect(bar).toContain("flexWrap: 'wrap'");
+    // it wraps to two rows beside the Free Build dock, so messages above it follow its real height
+    expect(bar).toContain('ref: geometryActionBarRef');
+    expect(src).toContain("workspace.style.setProperty('--gw-action-bar-height', height + 'px')");
+    expect(src).toContain('.gw-feedback-stack{position:absolute;bottom:calc(186px + max(0px,var(--gw-action-bar-height,46px) - 46px))');
   });
 
   it('rings the crosshair so it reads over bright grass as well as night', () => {

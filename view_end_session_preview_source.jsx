@@ -170,6 +170,21 @@ function EndSessionPreview({
       if (!dialog.isConnected || !isTopTrap()) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
+        const activeEl = document.activeElement;
+        try { if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return; } catch (_) {}
+        const openDetails = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]'))
+          || (event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]'));
+        if (openDetails && dialog.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+          openDetails.open = false;
+          const summary = openDetails.querySelector(':scope > summary');
+          if (summary && typeof summary.focus === 'function') {
+            try { summary.focus({ preventScroll: true }); } catch (_) {}
+          }
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         const latest = endPreviewStateRef.current;
@@ -286,15 +301,64 @@ function EndSessionPreview({
     { id: 'extend', label: tx('end_session.note_chip_extend', '+ Ready to extend'), snippet: tx('end_session.note_snippet_extend', 'Ready for extension challenge: ') },
     { id: 'vocab', label: tx('end_session.note_chip_vocab', '+ Revisit key terms'), snippet: tx('end_session.note_snippet_vocab', 'Revisit key vocabulary with: ') },
   ];
+  const noteSelectionRef = React.useRef({ start: null, end: null });
+  const captureNoteSelection = (el) => {
+    if (!el || typeof el.selectionStart !== 'number' || typeof el.selectionEnd !== 'number') return;
+    noteSelectionRef.current = { start: el.selectionStart, end: el.selectionEnd };
+  };
   const appendNoteStarter = snippet => {
     if (typeof setEndSessionNote !== 'function') return;
     const base = String(endSessionNote || '');
-    const joined = base.trim() ? (base.trimEnd() + '\n' + snippet) : snippet;
-    setEndSessionNote(joined.slice(0, 500));
-    try {
-      const box = effectiveDialogRef.current?.querySelector('#end-session-note');
-      if (box && typeof box.focus === 'function') box.focus();
-    } catch (_) {}
+    const saved = noteSelectionRef.current || {};
+    let nextValue;
+    let nextCaret;
+    const hasMidSelection = typeof saved.start === 'number' && typeof saved.end === 'number'
+      && saved.start >= 0 && saved.end <= base.length
+      && (saved.start !== saved.end || (saved.start > 0 && saved.start < base.length));
+    if (hasMidSelection) {
+      const before = base.slice(0, saved.start);
+      const after = base.slice(saved.end);
+      const needsLeadSpace = before.length > 0 && !/\s$/.test(before) && !/^\s/.test(snippet);
+      const insertText = (needsLeadSpace ? ' ' : '') + snippet;
+      nextValue = (before + insertText + after).slice(0, 500);
+      nextCaret = Math.min(nextValue.length, before.length + insertText.length);
+    } else {
+      const prefix = base.trim() ? (base.trimEnd() + '\n') : '';
+      nextValue = (prefix + snippet).slice(0, 500);
+      nextCaret = Math.min(nextValue.length, prefix.length + snippet.length);
+    }
+    setEndSessionNote(nextValue);
+    noteSelectionRef.current = { start: nextCaret, end: nextCaret };
+    Promise.resolve().then(() => {
+      try {
+        const box = effectiveDialogRef.current?.querySelector('#end-session-note');
+        if (box && typeof box.focus === 'function') {
+          box.focus();
+          if (typeof box.setSelectionRange === 'function') box.setSelectionRange(nextCaret, nextCaret);
+        }
+      } catch (_) {}
+    });
+  };
+  const handleNoteChipsKeyDown = (event) => {
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key;
+    if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+    const group = event.currentTarget;
+    if (!group) return;
+    const buttons = Array.from(group.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true');
+    if (buttons.length < 2) return;
+    const idx = buttons.indexOf(document.activeElement);
+    if (idx === -1) return;
+    const isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(group).direction === 'rtl')
+      || (typeof document !== 'undefined' && document.documentElement?.dir === 'rtl');
+    let nextIdx = idx;
+    if (key === 'Home') nextIdx = 0;
+    else if (key === 'End') nextIdx = buttons.length - 1;
+    else if (key === 'ArrowRight') nextIdx = isRtl ? (idx - 1 + buttons.length) % buttons.length : (idx + 1) % buttons.length;
+    else if (key === 'ArrowLeft') nextIdx = isRtl ? (idx + 1) % buttons.length : (idx - 1 + buttons.length) % buttons.length;
+    event.preventDefault();
+    event.stopPropagation();
+    try { buttons[nextIdx].focus(); } catch (_) {}
   };
   const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
   const bt = str => (bionicOn && typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function' && typeof str === 'string') ? window.__alloBionicReact(str) : str;
@@ -423,9 +487,9 @@ function EndSessionPreview({
         <h2 id="end-session-summary-title" className="text-xl font-black text-slate-800">{tx('end_session.title', 'End session')}</h2>
         <p id="end-session-summary-description" className="text-sm text-slate-600 mt-1">{bt(tx('end_session.review_summary', 'Review the privacy-limited roster summary before temporary live-session data is deleted.'))}</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 my-4">
-          <div className="rounded-xl bg-emerald-50 p-3 text-center"><div className="text-2xl font-black text-emerald-700">{formatCount(Object.keys(summary.participants || {}).length)}</div><div className="text-xs font-bold text-emerald-800">{tx('end_session.roster_matched', 'Roster matched')}</div></div>
-          <div className="rounded-xl bg-amber-50 p-3 text-center"><div className="text-2xl font-black text-amber-700">{formatCount((summary.absentCodenames || []).length)}</div><div className="text-xs font-bold text-amber-800">{tx('end_session.not_present', 'Not present')}</div></div>
-          <div className="rounded-xl bg-rose-50 p-3 text-center"><div className="text-2xl font-black text-rose-700">{formatCount((summary.unmatchedCodenames || []).length)}</div><div className="text-xs font-bold text-rose-800">{tx('end_session.unmatched', 'Unmatched')}</div></div>
+          <div className="rounded-xl bg-emerald-50 p-3 text-center"><div className="text-2xl font-black text-emerald-900">{formatCount(Object.keys(summary.participants || {}).length)}</div><div className="text-xs font-bold text-emerald-900">{tx('end_session.roster_matched', 'Roster matched')}</div></div>
+          <div className="rounded-xl bg-amber-50 p-3 text-center"><div className="text-2xl font-black text-amber-900">{formatCount((summary.absentCodenames || []).length)}</div><div className="text-xs font-bold text-amber-900">{tx('end_session.not_present', 'Not present')}</div></div>
+          <div className="rounded-xl bg-rose-50 p-3 text-center"><div className="text-2xl font-black text-rose-900">{formatCount((summary.unmatchedCodenames || []).length)}</div><div className="text-xs font-bold text-rose-900">{tx('end_session.unmatched', 'Unmatched')}</div></div>
         </div>
         {summary.organizerActivity && (() => {
           const organizer = summary.organizerActivity;
@@ -570,23 +634,23 @@ function EndSessionPreview({
         </div>
         <label className="block text-xs font-bold text-slate-700 mb-1" htmlFor="end-session-note">{tx('end_session.optional_codename_note', 'Optional codename-only teacher note')}</label>
         {typeof setEndSessionNote === 'function' && (
-          <div data-end-session-note-chips="true" className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label={tx('end_session.note_starters_aria', 'Quick codename-only note starters')}>
+          <div data-end-session-note-chips="true" onKeyDown={handleNoteChipsKeyDown} className="mb-2 flex flex-wrap gap-1.5" role="group" aria-label={tx('end_session.note_starters_aria', 'Quick codename-only note starters')}>
             {noteStarters.map(starter => (
               <button
                 key={starter.id}
                 type="button"
                 data-end-session-note-chip={starter.id}
                 onClick={() => appendNoteStarter(starter.snippet)}
-                className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-900 focus-visible:ring-2 focus-visible:ring-indigo-600"
+                className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-900 focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none"
               >
                 {starter.label}
               </button>
             ))}
           </div>
         )}
-        <textarea id="end-session-note" aria-describedby="end-session-note-privacy" value={endSessionNote} maxLength={500} onChange={event => { if (typeof setEndSessionNote === 'function') setEndSessionNote(event.target.value.slice(0, 500)); }} rows={3} placeholder={tx('end_session.teacher_note_placeholder', 'Example: Azure Fox may benefit from a fractions review')} className="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none" />
+        <textarea id="end-session-note" aria-describedby="end-session-note-privacy" value={endSessionNote} maxLength={500} onChange={event => { captureNoteSelection(event.target); if (typeof setEndSessionNote === 'function') setEndSessionNote(event.target.value.slice(0, 500)); }} onSelect={event => captureNoteSelection(event.target)} onKeyUp={event => captureNoteSelection(event.target)} onClick={event => captureNoteSelection(event.target)} onBlur={event => captureNoteSelection(event.target)} rows={3} placeholder={tx('end_session.teacher_note_placeholder', 'Example: Azure Fox may benefit from a fractions review')} className="w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none" />
         <div className="flex items-start justify-between gap-3 text-xs text-slate-600"><span id="end-session-note-privacy">{tx('end_session.note_privacy_guidance', 'Use codenames only. This note is stored with the roster summary and included in roster backups.')}</span><span className="shrink-0">{endSessionNote.length}/500</span></div>
-        {!rosterKey && <p className="mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">{tx('end_session.roster_required_notice', 'Create or import a class roster to save longitudinal summaries. You can still end this session normally.')}</p>}
+        {!rosterKey && <p className="mt-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2">{tx('end_session.roster_required_notice', 'Create or import a class roster to save longitudinal summaries. You can still end this session normally.')}</p>}
         <div className="flex flex-col sm:flex-row gap-2 mt-5 justify-end">
           <button type="button" disabled={endSessionPreview.busy || !!endSessionPreview.followUpBusy} onClick={() => { if (typeof onKeepSessionOpen === 'function') onKeepSessionOpen(); }} className="min-h-11 px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50">{tx('end_session.keep_open', 'Keep session open')}</button>
           {endSessionPreview.deliveryGuard ? (

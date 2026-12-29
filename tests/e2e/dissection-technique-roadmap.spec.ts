@@ -98,6 +98,8 @@ async function readable(page: Page, available: number, large = false) {
 }
 async function focused(control: Locator) {
   await expect(control).toBeFocused();
+  // The focus ring eases in, so read it once it has settled.
+  await control.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished.catch(() => undefined))));
   const s = await control.evaluate(node => { const box = node.getBoundingClientRect(), style = getComputedStyle(node), width = parseFloat(style.outlineWidth), offset = parseFloat(style.outlineOffset); return { width, style: style.outlineStyle, offset, inset: width + offset <= 0 && box.width > 2 * Math.abs(width + offset) && box.height > 2 * Math.abs(width + offset) }; });
   expect(s.width).toBeGreaterThanOrEqual(3); expect(s.style).toBe('solid'); expect(s.offset).toBeLessThan(0); expect(s.inset).toBe(true);
 }

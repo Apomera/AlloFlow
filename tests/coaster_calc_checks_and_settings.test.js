@@ -249,7 +249,7 @@ function loadTemplate() {
 }
 const PRIMARY = ['clab-btnRun', 'clab-btnRide', 'clab-btnCam', 'clab-btnVR', 'clab-btnResetDesign', 'clab-btnGuide'];
 const SECONDARY = ['clab-rideTopic', 'clab-rideGrade', 'clab-rideTimer', 'clab-rideAiSubject', 'clab-seatSel', 'clab-btnView',
-  'clab-trackViz', 'clab-btnVectors', 'clab-btnSceneFocus', 'clab-visualTheme', 'clab-btnFx', 'clab-btnSound', 'clab-btnComfort', 'clab-btnFric'];
+  'clab-trackViz', 'clab-btnVectors', 'clab-btnSceneFocus', 'clab-visualTheme', 'clab-btnFx', 'clab-btnSound', 'clab-btnComfort', 'clab-btnFric', 'clab-btnCaptions'];
 
 function mountBar(store = memoryStore()) {
   const t = loadTemplate();

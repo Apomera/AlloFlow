@@ -815,6 +815,247 @@ window.StemLab = window.StemLab || {
       return [];
     }
 
+    // ── Area Maze (after the area mazes of puzzle maker Naoki Inaba). Rectangles
+    // stand in a staircase, and two that touch share one whole side. A few lengths
+    // and areas are printed; the rest, and then the "?", follow one link at a time.
+    // Level 4 has a shared side that is not a whole number: compare the areas instead.
+    // A maze is rebuilt from its level and number, so a class can open the same one.
+    //   lines[i]  { o: 'w'|'h', n, d, rects, given }  one length, shared by its rects
+    //   rects[i]  { w, h, area, given }               line numbers and the printed area
+    //   totals[i] { o, a, b, v }                      two neighbouring lengths together
+    //   steps[i]  { q, kind, r, ... }                 the chain, in the order it can be found
+    // A quantity is named 'L3' (line 3) or 'A2' (area of rectangle 2). ──
+    var MAZE_LEVELS = [1, 2, 3, 4], MAZE_MAX = 9999;
+    var MAZE_PLANS = {
+      1: [['div', 'side'], ['div', 'side'], ['div', 'area']],
+      2: [['div', 'div', 'side'], ['div', 'div', 'area'], ['div', 'div', 'div', 'side']],
+      3: [['div', 'sub', 'side'], ['div', 'sub', 'own'], ['div', 'div', 'sub', 'side'], ['div', 'sub', 'div', 'side']],
+      4: [['scale', 'end'], ['scale', 'side'], ['div', 'scale', 'end'], ['div', 'scale', 'side'], ['scale', 'div', 'area']]
+    };
+    function mazeTry(L, rand) {
+      var hi = L === 1 ? 9 : L === 2 ? 10 : 12, plan = MAZE_PLANS[L][rint(rand, 0, MAZE_PLANS[L].length - 1)];
+      var m = { lines: [], rects: [], totals: [], steps: [], flip: rand() < 0.5, goal: null };
+      function other(o) { return o === 'w' ? 'h' : 'w'; }
+      function line(o, n, d) { m.lines.push({ o: o, n: n, d: d || 1, rects: [], given: false }); return m.lines.length - 1; }
+      function rect(known) { m.rects.push({ w: null, h: null, area: null, given: false }); var r = m.rects.length - 1; use(r, known); return r; }
+      function use(r, li) { m.rects[r][m.lines[li].o] = li; m.lines[li].rects.push(r); }
+      function areaOf(r) { var w = m.lines[m.rects[r].w], t = m.lines[m.rects[r].h]; return w.n * t.n / (w.d * t.d); }
+      function give(r) { m.rects[r].area = areaOf(r); m.rects[r].given = true; }
+      var kn = line(rand() < 0.5 ? 'w' : 'h', rint(rand, 2, hi)), cur = rect(kn), li;
+      m.lines[kn].given = true;
+      for (var i = 0; i < plan.length; i++) {
+        var kind = plan[i], o = other(m.lines[kn].o), k;
+        if (kind === 'div' || kind === 'side') {
+          li = line(o, rint(rand, 2, hi)); use(cur, li); give(cur);
+          m.steps.push({ q: 'L' + li, kind: 'div', r: cur, s: kn });
+          if (kind === 'side') { m.goal = 'L' + li; break; }
+          if (plan[i + 1] === 'sub') continue;
+          kn = li; cur = rect(kn);
+        } else if (kind === 'sub') {
+          // The next rectangle stands in line with this one: same shared side, and the two lengths are given together.
+          var nx = rect(kn), l2 = line(o, rint(rand, 2, hi)); use(nx, l2);
+          m.totals.push({ o: o, a: li, b: l2, v: m.lines[li].n + m.lines[l2].n });
+          m.steps.push({ q: 'L' + l2, kind: 'sub', r: nx, from: cur, s: li, t: m.totals.length - 1 });
+          cur = nx; li = l2;
+          if (plan[i + 1] !== 'own') { kn = l2; cur = rect(kn); }
+        } else if (kind === 'own' || kind === 'area') {
+          if (kind === 'area') { li = line(o, rint(rand, 2, hi)); m.lines[li].given = true; use(cur, li); }
+          m.rects[cur].area = areaOf(cur);
+          m.goal = 'A' + cur;
+          m.steps.push({ q: m.goal, kind: 'mul', r: cur });
+        } else if (kind === 'scale') {
+          var p = m.lines[kn].n, grow = rand() < 0.6; k = rint(rand, 2, 3);
+          if (!grow && p % k) return null;
+          var q = grow ? p * k : p / k, base = grow ? p : q, a1 = rint(rand, base * 2 + 1, base * 9);
+          if (a1 % base === 0 || q < 2 || q > 24) return null;
+          // Sides p and q, areas in the same ratio, and a shared side a1/base that is not whole.
+          var g = gcd(a1, base), sh = line(o, a1 / g, base / g); use(cur, sh); give(cur);
+          var r2 = rect(sh), l3 = line(m.lines[kn].o, q); use(r2, l3); give(r2);
+          m.steps.push({ q: 'L' + l3, kind: 'scale', r: r2, from: cur, s: kn, share: sh, k: k, grow: grow });
+          kn = l3; cur = r2;
+          if (plan[i + 1] === 'end') { m.goal = 'L' + l3; break; }
+          cur = rect(kn);
+        }
+      }
+      // Different lengths keep the picture honest and the named mistakes clear.
+      var vals = m.lines.map(function(l) { return l.n / l.d; });
+      if (vals.some(function(v, x) { return vals.indexOf(v) !== x; })) return null;
+      if (m.rects.some(function(r) { return r.area != null && (r.area > 144 || r.area < 6); })) return null;
+      return m;
+    }
+    function mazeGen(level, num) {
+      var L = clampInt(level, 1, 4, 1), N = clampInt(num, 1, MAZE_MAX, 1), rand = seeded(L * 100003 + N * 7919), m = null;
+      while (!m) m = mazeTry(L, rand);
+      m.level = L; m.num = N; m.key = 'maze:' + L + ':' + N;
+      return m;
+    }
+    function mazeVal(m, q) {
+      var i = Number(String(q).slice(1));
+      if (String(q).charAt(0) === 'A') return { n: m.rects[i].area, d: 1 };
+      return { n: m.lines[i].n, d: m.lines[i].d };
+    }
+    function mazeGiven(m, q) { var i = Number(String(q).slice(1)); return String(q).charAt(0) === 'A' ? m.rects[i].given : m.lines[i].given; }
+    // Everything a student can work out: each length that is not printed, and the "?".
+    function mazeBlanks(m) {
+      var out = [];
+      m.lines.forEach(function(l, i) { if (!l.given) out.push('L' + i); });
+      if (m.goal.charAt(0) === 'A') out.push(m.goal);
+      return out;
+    }
+    function mazeKnows(m, notes, q) { return mazeGiven(m, q) || !!(notes && notes[q]); }
+    // What a step needs first, e.g. the shared side before a division.
+    function mazeNeeds(m, st) {
+      if (st.kind === 'mul') return ['L' + m.rects[st.r].w, 'L' + m.rects[st.r].h];
+      return ['L' + st.s];
+    }
+    function mazeMissing(m, notes, st) { return mazeNeeds(m, st).filter(function(q) { return !mazeKnows(m, notes, q); }); }
+    // The shared side of a level-4 pair is on no step (it is never needed), but it can still be worked out.
+    function mazeStepFor(m, q) {
+      var hit = m.steps.filter(function(st) { return st.q === q; })[0];
+      if (hit) return hit;
+      var li = Number(String(q).slice(1)), sc = m.steps.filter(function(st) { return st.kind === 'scale' && st.share === li; })[0];
+      return sc ? { q: q, kind: 'div', r: sc.from, s: sc.s, extra: true } : null;
+    }
+    // The next link in the chain that is not found yet and can be found now.
+    function mazeNext(m, notes) {
+      return m.steps.filter(function(st) { return !mazeKnows(m, notes, st.q) && !mazeMissing(m, notes, st).length; })[0] || null;
+    }
+    function mazeParse(text) {
+      if (typeof text !== 'string' && typeof text !== 'number') return null;
+      if (String(text).length > 64) return null;
+      var s = String(text).trim().replace(/\s*(square\s+)?(cm|centimet(er|re)s?)\s*(²|\^?2)?\.?$/i, '');
+      var f = parseFrac(s);
+      return f && Number.isSafeInteger(f.num) && Number.isSafeInteger(f.den) && f.den > 0 ? f : null;
+    }
+    // Grades one blank and names the mistake. A number the student has not found yet is never given away.
+    function mazeCheck(m, notes, q, text) {
+      var st = mazeStepFor(m, q), f = mazeParse(text);
+      if (!st) return { ok: false, code: 'maze_other', v: {} };
+      if (!f || !f.den) return { ok: false, code: 'not_number', v: {} };
+      var want = mazeVal(m, q);
+      if (fracEq(f, want.n, want.d)) return { ok: true, code: 'ok', v: {} };
+      var x = f.num / f.den, v = { x: mixedStr(f.num, f.den), st: st }, r = m.rects[st.r];
+      function out(code, more) { return { ok: false, code: code, v: Object.assign(v, more || {}) }; }
+      if (st.kind !== 'mul' && m.rects.some(function(z) { return z.given && z.area === x; }) && (st.kind === 'scale' || x === r.area)) return out('maze_area_as_side');
+      if (st.kind === 'sub' && x === m.totals[st.t].v) return out('maze_total');
+      var miss = mazeMissing(m, notes, st);
+      if (miss.length) return out('maze_not_ready', { need: miss[0] });
+      if (st.kind === 'mul') {
+        var a = m.lines[r.w].n, b = m.lines[r.h].n;
+        v.a = a; v.b = b;
+        if (x === a + b) return out('maze_added_sides');
+        if (x === 2 * (a + b)) return out('maze_perimeter');
+        if (x === a || x === b) return out('maze_one_side');
+        return out('maze_area_check');
+      }
+      var s = m.lines[st.s].n; v.s = s;
+      if (st.kind === 'sub') {
+        var T = m.totals[st.t].v; v.T = T;
+        if (x === s) return out('maze_known_side');
+        if (x === T + s) return out('maze_added_total');
+        v.sum = fmt(x + s);
+        return out(x + s > T ? 'maze_total_big' : 'maze_total_small');
+      }
+      if (st.kind === 'scale') {
+        var A1 = m.rects[st.from].area, A2 = r.area;
+        v.A1 = A1; v.A2 = A2; v.k = st.k;
+        if (x === s) return out('maze_same_side');
+        if (x === s + (A2 - A1)) return out('maze_added_diff');
+        if (x === (st.grow ? s / st.k : s * st.k)) return out('maze_wrong_way');
+        return out('maze_scale_check');
+      }
+      v.A = r.area;
+      if (x === s) return out('maze_known_side');
+      if (x === r.area - s) return out('maze_subtracted');
+      if (x === r.area * s) return out('maze_multiplied');
+      v.p = mixedStr(f.num * s, f.den);
+      return out(x * s > r.area ? 'maze_too_long' : 'maze_too_short');
+    }
+    // Where every rectangle stands: a shared height puts the next one beside, a shared width puts it below.
+    function mazeLayout(m, pxW, pxH) {
+      var out = [];
+      m.rects.forEach(function(r, i) {
+        var w = pxW(m.lines[r.w] ? m.lines[r.w].n / m.lines[r.w].d : 4), t = pxH(m.lines[r.h] ? m.lines[r.h].n / m.lines[r.h].d : 4), x = 0, y = 0;
+        if (i) { var pv = out[i - 1]; if (m.rects[i - 1].h === r.h) { x = pv.x + pv.w; y = pv.y; } else { x = pv.x; y = pv.y + pv.h; } }
+        out.push({ x: x, y: y, w: w, h: t });
+      });
+      return out;
+    }
+
+    // ── Pen Builder (3.MD.8, 4.MD.3). A fence goes round a rectangle of grass. The same fence can
+    // hold very different areas, and the same area can need very different fences.
+    //   'match' this fence and this area     'most' all of this fence, the most grass
+    //   'least' this area, the least fence   'wall' as 'most', but a barn wall is one of the sides
+    // w runs along the wall and d away from it, in whole meters. ──
+    var PEN_KINDS = ['match', 'most', 'least', 'wall'], PEN_MAX = 9999, PEN_FIELD = 20;
+    var PEN_AREAS = [12, 16, 18, 20, 24, 28, 30, 32, 36, 40, 42, 48, 54, 56, 60, 64, 72];
+    function penFence(p, w, d) { return p.kind === 'wall' ? w + 2 * d : 2 * (w + d); }
+    function penGen(level, num) {
+      var L = clampInt(level, 1, 4, 1), N = clampInt(num, 1, PEN_MAX, 1), rand = seeded(L * 200003 + N * 6007), p = { level: L, num: N, kind: PEN_KINDS[L - 1], fence: null, area: null, field: PEN_FIELD, deep: 0 };
+      if (p.kind === 'match') {
+        // The two numbers differ, so reading one for the other can be named.
+        do { var w = rint(rand, 4, 12), d = rint(rand, 2, w); p.fence = 2 * (w + d); p.area = w * d; } while (p.fence === p.area);
+        p.field = 14;
+      } else if (p.kind === 'most') { var half = rint(rand, 8, 20); p.fence = 2 * half; p.field = half - 1; }
+      else if (p.kind === 'least') p.area = PEN_AREAS[rint(rand, 0, PEN_AREAS.length - 1)];
+      else { p.fence = 4 * rint(rand, 3, 9); p.deep = Math.min(PEN_FIELD, p.fence / 2 - 1); }
+      p.deep = p.deep || p.field;
+      p.key = 'pen:' + p.kind + ':' + (p.fence || 0) + ':' + (p.area || 0);
+      return p;
+    }
+    // Every pen that keeps the rule, thin ones first. Without a wall, a pen and the same pen turned count once.
+    function penList(p) {
+      var out = [];
+      for (var w = PEN_FIELD; w >= 1; w--) for (var d = 1; d <= PEN_FIELD; d++) {
+        if (p.kind !== 'wall' && d > w) continue;
+        if (p.fence != null ? penFence(p, w, d) !== p.fence : w * d !== p.area) continue;
+        out.push({ w: w, d: d, area: w * d, fence: penFence(p, w, d) });
+      }
+      return out;
+    }
+    function penBest(p) {
+      return penList(p).reduce(function(b, x) {
+        if (p.kind === 'match') return x.area === p.area ? x : b;
+        return !b || (p.kind === 'least' ? x.fence < b.fence : x.area > b.area) ? x : b;
+      }, null);
+    }
+    function penFits(p, w, d) { return p.kind === 'least' ? w * d === p.area : penFence(p, w, d) === p.fence; }
+    // claim: the student says this pen is the answer. Without it, a pen is only measured.
+    function penJudge(p, w, d, claim) {
+      var area = w * d, fence = penFence(p, w, d), v = { w: w, d: d, s: w + d, area: area, fence: fence, F: p.fence, A: p.area };
+      function out(code) { return { ok: false, code: code, v: v }; }
+      if (p.kind === 'match') {
+        if (area === p.area && fence === p.fence) return { ok: true, v: v };
+        if (area === p.fence && fence === p.area) return out('pen_swapped');
+        if (w + d === p.fence) return out('pen_half');
+        if (area === p.area) return out('pen_fence_off');
+        if (fence === p.fence) return out('pen_area_off');
+        return out('pen_both_off');
+      }
+      if (p.kind === 'least') {
+        if (area !== p.area) return out(fence === p.area ? 'pen_fence_as_area' : 'pen_wrong_area');
+      } else if (fence !== p.fence) {
+        if (p.kind === 'wall' && 2 * (w + d) === p.fence) return out('pen_wall_four');
+        if (w + d === p.fence) return out(p.kind === 'wall' ? 'pen_wall_two' : 'pen_half');
+        v.n = Math.abs(p.fence - fence);
+        return out(fence < p.fence ? 'pen_left_over' : 'pen_too_much');
+      }
+      if (!claim) return { ok: true, measured: true, v: v };
+      var best = penBest(p);
+      if (p.kind === 'least' ? fence === best.fence : area === best.area) return { ok: true, v: v };
+      if (p.kind === 'wall' && Math.abs(w - d) <= 2) return out('pen_wall_square');
+      return out(p.kind === 'least' ? 'pen_not_least' : 'pen_not_most');
+    }
+    // What the notebook is for: which shape wins? A wrong conclusion gets a pen that shows it is wrong.
+    function penIdeas(p) { return p.kind === 'wall' ? ['square', 'wide', 'deep', 'same'] : ['thin', 'square', 'same']; }
+    function penIdeaRight(p) { return p.kind === 'wall' ? 'wide' : 'square'; }
+    function penCounter(p, idea) {
+      var all = penList(p), best = penBest(p);
+      if (idea === 'square') return all.slice().sort(function(a, b) { return Math.abs(a.w - a.d) - Math.abs(b.w - b.d); })[0];
+      if (idea === 'deep') return all.filter(function(x) { return x.d > x.w; })[0] || all[all.length - 1];
+      return all.filter(function(x) { return x !== best; })[0];
+    }
+
     return {
       gcd: gcd, fmt: fmt, clampInt: clampInt, decimalsOf: decimalsOf, placeParts: placeParts, partsOf: partsOf, boxModel: boxModel, product: product, boxCount: boxCount,
       defaultCuts: defaultCuts, cleanCuts: cleanCuts, cutModel: cutModel, moveCut: moveCut, scaledOf: scaled,
@@ -828,7 +1069,11 @@ window.StemLab = window.StemLab || {
       facGenSigned: facGenSigned, facTiles: facTiles, facCheckSigned: facCheckSigned, facSolutionsSigned: facSolutionsSigned, sgn: sgn,
       REMAINDER_KINDS: REMAINDER_KINDS, remainderAnswer: remainderAnswer, diagnoseRemainder: diagnoseRemainder, divScale: divScale,
       genStory: genStory, storyAs: storyAs, STORY_KINDS: STORY_KINDS, STORY_ALL: STORY_ALL, STORY_COUNT: STORY_COUNT,
-      WORD_COUNT: WORD_COUNT
+      WORD_COUNT: WORD_COUNT,
+      MAZE_LEVELS: MAZE_LEVELS, MAZE_MAX: MAZE_MAX, mazeGen: mazeGen, mazeVal: mazeVal, mazeGiven: mazeGiven, mazeBlanks: mazeBlanks, mazeKnows: mazeKnows, mazeMissing: mazeMissing,
+      mazeStepFor: mazeStepFor, mazeNext: mazeNext, mazeParse: mazeParse, mazeCheck: mazeCheck, mazeLayout: mazeLayout,
+      PEN_KINDS: PEN_KINDS, PEN_MAX: PEN_MAX, penGen: penGen, penFence: penFence, penList: penList, penBest: penBest, penFits: penFits, penJudge: penJudge,
+      penIdeas: penIdeas, penIdeaRight: penIdeaRight, penCounter: penCounter
     };
   })();
 
@@ -1039,6 +1284,40 @@ window.StemLab = window.StemLab || {
       w_multiplied: { category: 'operation_choice', title: 'Multiplied instead of dividing', whyNot: 'You are given the total area and one side; multiplying them treats the total as if it were a second side.', nextStep: 'Divide the total area by the known side to find the missing side.' },
       w_subtracted: { category: 'operation_choice', title: 'Subtracted once instead of dividing', whyNot: 'Subtracting one group removes only a single row; division finds how many equal groups fit in all.', nextStep: 'Take away equal groups repeatedly until the full area is partitioned.' },
       w_div_side: { category: 'operation_choice', title: 'Repeated the given side', whyNot: 'That number is the side already provided in the problem, not the missing side you need to find.', nextStep: 'Divide the total area by that known side to find the other side.' },
+      maze_area_as_side: { category: 'area_length_confusion', title: 'Used an area as a side length', whyNot: 'An area counts the squares inside a rectangle; a side is a length along its edge, so the two numbers cannot trade places.', nextStep: 'Ask which length, times the side you know, makes that area.' },
+      maze_total: { category: 'part_whole_length', title: 'Used the whole length for one part', whyNot: 'The outside line measures two rectangles together, so one rectangle alone must be shorter.', nextStep: 'Take the part you know away from the whole length.' },
+      maze_added_total: { category: 'part_whole_length', title: 'Added a part to the whole length', whyNot: 'The whole length already includes both rectangles, so adding a part counts it twice.', nextStep: 'Take the part you know away from the whole length.' },
+      maze_total_big: { category: 'part_whole_length', title: 'The two parts are longer than the whole', whyNot: 'Your length and the one you know come to more than the line that measures both.', nextStep: 'Find what must be added to the part you know to reach the whole.' },
+      maze_total_small: { category: 'part_whole_length', title: 'The two parts are shorter than the whole', whyNot: 'Your length and the one you know do not reach the line that measures both.', nextStep: 'Find what must be added to the part you know to reach the whole.' },
+      maze_not_ready: { category: 'missing_link', title: 'Skipped a link in the chain', whyNot: 'This blank depends on a length that is still unknown, so it cannot be found yet.', nextStep: 'Start at a rectangle with a known area and a known side, then follow the shared side.' },
+      maze_added_sides: { category: 'operation_choice', title: 'Added the sides instead of multiplying', whyNot: 'Adding two sides gives a length, not the number of squares that fill the rectangle.', nextStep: 'Multiply the two sides to count the squares.' },
+      maze_perimeter: { category: 'perimeter_for_area', title: 'Found the distance around', whyNot: 'The perimeter measures the edge of the rectangle; the area counts the squares inside.', nextStep: 'Multiply the two sides.' },
+      maze_one_side: { category: 'operation_choice', title: 'Gave one side as the area', whyNot: 'One side is a length. The area needs both sides.', nextStep: 'Multiply the two sides.' },
+      maze_known_side: { category: 'operation_choice', title: 'Repeated the known side', whyNot: 'That length is already on the picture; the question asks for the other side.', nextStep: 'Divide the area by the side you know.' },
+      maze_area_check: { category: 'arithmetic_slip', title: 'Multiplication slip', whyNot: 'The two sides are right, but their product is not the number you typed.', nextStep: 'Split one side into friendly parts and multiply again.' },
+      maze_same_side: { category: 'additive_for_multiplicative', title: 'Gave both rectangles the same side', whyNot: 'They share one side, but their areas are different, so the other sides must be different too.', nextStep: 'Compare the two areas, then compare the sides in the same way.' },
+      maze_added_diff: { category: 'additive_for_multiplicative', title: 'Compared the areas by adding', whyNot: 'With a shared side, the areas and the other sides grow by the same number of times, not by the same amount.', nextStep: 'Ask how many times as big one area is as the other.' },
+      maze_wrong_way: { category: 'additive_for_multiplicative', title: 'Scaled the side in the wrong direction', whyNot: 'With a shared side, the rectangle with the larger area has the longer side.', nextStep: 'Decide which rectangle is larger before you multiply or divide.' },
+      maze_scale_check: { category: 'additive_for_multiplicative', title: 'Compared the two areas wrongly', whyNot: 'The sides must compare in the same way as the areas, because the rectangles share a side.', nextStep: 'Work out how many times as big the larger area is.' },
+      maze_subtracted: { category: 'operation_choice', title: 'Subtracted instead of dividing', whyNot: 'Area is side times side, so taking a side away from it does not leave the other side.', nextStep: 'Divide the area by the side you know.' },
+      maze_multiplied: { category: 'operation_choice', title: 'Multiplied instead of dividing', whyNot: 'The area is already side times side; multiplying again makes a much larger number.', nextStep: 'Divide the area by the side you know.' },
+      maze_too_long: { category: 'arithmetic_slip', title: 'The side is too long', whyNot: 'Your side times the side you know makes more than the area.', nextStep: 'Check by multiplying, then try a shorter side.' },
+      maze_too_short: { category: 'arithmetic_slip', title: 'The side is too short', whyNot: 'Your side times the side you know makes less than the area.', nextStep: 'Check by multiplying, then try a longer side.' },
+      pen_swapped: { category: 'perimeter_vs_area', title: 'Traded the fence and the grass', whyNot: 'The two numbers are the right ones but in each other\'s place: the fence goes around the pen, and the grass fills it.', nextStep: 'Add the four sides to get the fence, and multiply two sides to get the grass.' },
+      pen_half: { category: 'perimeter_two_sides', title: 'Counted only two of the four sides', whyNot: 'One width and one length are only half of the way around a rectangle.', nextStep: 'Add all four sides, or double the sum of the width and the length.' },
+      pen_fence_off: { category: 'perimeter_vs_area', title: 'Right area, wrong perimeter', whyNot: 'Rectangles with the same area can have different perimeters.', nextStep: 'Keep the area and try a different pair of sides that multiply to it.' },
+      pen_area_off: { category: 'perimeter_vs_area', title: 'Right perimeter, wrong area', whyNot: 'Rectangles with the same perimeter can have different areas.', nextStep: 'Keep the sum of the two sides and move 1 m from one side to the other.' },
+      pen_both_off: { category: 'perimeter_vs_area', title: 'Neither number matches yet', whyNot: 'Changing one side changes the fence and the grass together, but by different amounts.', nextStep: 'Get the fence right first, then adjust the shape.' },
+      pen_fence_as_area: { category: 'perimeter_vs_area', title: 'Matched the fence instead of the grass', whyNot: 'The number in the rule is the area inside, not the distance around.', nextStep: 'Multiply the two sides to get the grass.' },
+      pen_wrong_area: { category: 'perimeter_vs_area', title: 'The area does not fit the rule', whyNot: 'The two sides do not multiply to the area that was asked for.', nextStep: 'List pairs of numbers that multiply to the area.' },
+      pen_left_over: { category: 'constraint_missed', title: 'Some fence is left over', whyNot: 'The pen uses less fence than there is, so a bigger pen is still possible.', nextStep: 'Make one side longer until all of the fence is used.' },
+      pen_too_much: { category: 'constraint_missed', title: 'Used more fence than there is', whyNot: 'The sides add up to more than the fence that was given.', nextStep: 'Make one side shorter.' },
+      pen_wall_four: { category: 'constraint_missed', title: 'Put fence along the wall too', whyNot: 'The barn wall already closes one side, so that side needs no fence.', nextStep: 'Add only the side across from the wall and the two ends.' },
+      pen_wall_two: { category: 'perimeter_two_sides', title: 'Counted only one of the two ends', whyNot: 'The pen has two ends that stick out from the wall, and both need fence.', nextStep: 'Add the side along the wall and both ends.' },
+      pen_not_most: { category: 'optimum_unproven', title: 'Stopped before the largest area', whyNot: 'The pen fits the rule, but another shape with the same fence holds more.', nextStep: 'Change the shape a little in each direction and compare the areas.' },
+      pen_not_least: { category: 'optimum_unproven', title: 'Stopped before the shortest fence', whyNot: 'The pen fits the rule, but another shape with the same area needs less fence.', nextStep: 'Try the other pairs of sides and compare the fences.' },
+      pen_wall_square: { category: 'overgeneralized_rule', title: 'Used the square rule with a free side', whyNot: 'A square is best when all four sides need fence. Here one side is free.', nextStep: 'Make the side along the wall longer and compare the areas.' },
+      pen_idea: { category: 'optimum_unproven', title: 'The conclusion does not match the measurements', whyNot: 'Two pens in the table show the opposite.', nextStep: 'Read down one column of the table while the shape changes.' },
       not_number: { category: 'invalid_input', title: 'Enter a valid numeric answer', whyNot: 'The area model needs a valid number, fraction, or coefficient to compare against the rectangle.', nextStep: 'Type your answer using digits (or numerator/denominator for fractions) and try again.' }
     };
 
@@ -1192,6 +1471,18 @@ window.StemLab = window.StemLab || {
         return __alloOneWord(lines.join(' '));
       }
 
+      if (mode === 'maze' || /area maze|shared side/.test(ql)) {
+        lines.push('In an area maze, two rectangles that touch share one whole side. Start at a rectangle where you know the area and one side, and divide to find its other side.');
+        lines.push('That side also belongs to the next rectangle, so you can take one more step. If a shared side is not a whole number, compare the two areas instead: twice the area means twice the side.');
+        return __alloOneWord(lines.join(' '));
+      }
+
+      if (mode === 'pen') {
+        lines.push('The fence is the distance around the pen, so add all of its fenced sides. The grass is the area inside, so multiply the two sides.');
+        lines.push('The two do not change together. Keep one of them fixed, change the shape a little, and compare the pens in your notebook.');
+        return __alloOneWord(lines.join(' '));
+      }
+
       if (mode === 'division' || /divid|quotient|remainder|chunk/.test(ql)) {
         var dn = isFinite(Number(st.divN)) ? Number(st.divN) : (ch && isFinite(Number(ch.n)) ? Number(ch.n) : 372);
         var dd = isFinite(Number(st.divD)) ? Number(st.divD) : (ch && isFinite(Number(ch.d || ch.a)) ? Number(ch.d || ch.a) : 6);
@@ -1307,12 +1598,12 @@ window.StemLab = window.StemLab || {
   })();
   if (typeof window !== 'undefined') window.AreaModelPure = AreaModelPure;
 
-  var MODES = ['basic', 'distributive', 'multidigit', 'algorithm', 'division', 'fraction', 'grid100', 'algebra', 'word'];
+  var MODES = ['basic', 'distributive', 'multidigit', 'algorithm', 'division', 'fraction', 'grid100', 'algebra', 'word', 'maze', 'pen'];
   var CHALLENGE_MODES = ['basic', 'distributive', 'multidigit', 'fraction', 'grid100', 'algebra', 'word'];
   var BANDS = ['g3', 'g4', 'g5', 'g6'];
   // The core tabs of each grade level, in teaching order. They come first in the
   // tab row; every other tab follows under "More".
-  var BAND_MODES = { g3: ['basic', 'distributive', 'word'], g4: ['multidigit', 'algorithm', 'division', 'word'], g5: ['multidigit', 'grid100', 'fraction', 'word'], g6: ['algebra', 'grid100', 'word'] };
+  var BAND_MODES = { g3: ['basic', 'distributive', 'word', 'pen'], g4: ['multidigit', 'algorithm', 'division', 'word', 'pen'], g5: ['multidigit', 'grid100', 'fraction', 'word'], g6: ['algebra', 'grid100', 'word'] };
   function tabOrderFor(band) {
     var core = BAND_MODES[band] || BAND_MODES.g4;
     return core.concat(MODES.filter(function(m) { return core.indexOf(m) < 0; }));
@@ -1413,6 +1704,23 @@ window.StemLab = window.StemLab || {
         ];
       }
     };
+  function AreaModelSheetExportBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-areamodel-export': 'sheet',
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      style: Object.assign({}, p.btnStyle, { minHeight: 44 })
+    }, p.label);
+  }
+
   window.StemLab.registerTool('areamodel', {
     icon: '🟧', label: 'Area Model',
     desc: 'Multiplication as area: arrays, the distributive property, partial products with whole numbers and decimals, fraction side lengths, algebra tiles and a bridge to the standard algorithm.',
@@ -1422,7 +1730,9 @@ window.StemLab = window.StemLab || {
       { id: 'solve_5', get label() { return __alloT('stem.areamodel.quest_solve5', 'Solve 5 area challenges'); }, icon: '🟧', check: function(d) { return ((d.score && d.score.correct) || 0) >= 5; }, progress: function(d) { return qfill(__alloT('stem.areamodel.quest_solve5_progress', '{n}/5 solved'), { n: (d.score && d.score.correct) || 0 }); } },
       { id: 'all_modes', get label() { return __alloT('stem.areamodel.quest_all_modes', 'Try challenges in all 4 modes'); }, icon: '🌈', check: function(d) { return Object.keys(d.challengeTypesUsed || {}).length >= 4; }, progress: function(d) { return qfill(__alloT('stem.areamodel.quest_all_modes_progress', '{n}/4 modes'), { n: Object.keys(d.challengeTypesUsed || {}).length }); } },
       { id: 'streak_5', get label() { return __alloT('stem.areamodel.quest_streak5', 'Reach a streak of 5'); }, icon: '🔥', check: function(d) { return (d.bestStreak || 0) >= 5; }, progress: function(d) { return qfill(__alloT('stem.areamodel.quest_streak5_progress', 'best {n}/5'), { n: d.bestStreak || 0 }); } },
-      { id: 'word_3', get label() { return __alloT('stem.areamodel.quest_word3', 'Solve 3 word problems'); }, icon: '📝', check: function(d) { return (d.wordSolved || 0) >= 3; }, progress: function(d) { return qfill(__alloT('stem.areamodel.quest_word3_progress', '{n}/3 word problems'), { n: d.wordSolved || 0 }); } }
+      { id: 'word_3', get label() { return __alloT('stem.areamodel.quest_word3', 'Solve 3 word problems'); }, icon: '📝', check: function(d) { return (d.wordSolved || 0) >= 3; }, progress: function(d) { return qfill(__alloT('stem.areamodel.quest_word3_progress', '{n}/3 word problems'), { n: d.wordSolved || 0 }); } },
+      { id: 'maze_3', get label() { return __alloT('stem.areamodel.quest_maze3', 'Solve 3 area mazes'); }, icon: '🌀', check: function(d) { return (d.mazeSolved || 0) >= 3; }, progress: function(d) { return qfill(__alloT('stem.areamodel.quest_maze3_progress', '{n}/3 mazes'), { n: d.mazeSolved || 0 }); } },
+      { id: 'pen_3', get label() { return __alloT('stem.areamodel.quest_pen3', 'Solve 3 pen puzzles'); }, icon: '🐑', check: function(d) { return (d.penSolved || 0) >= 3; }, progress: function(d) { return qfill(__alloT('stem.areamodel.quest_pen3_progress', '{n}/3 pen puzzles'), { n: d.penSolved || 0 }); } }
     ],
     _core: CORE,
     _engine: AreaModelPure,
@@ -1670,6 +1980,8 @@ window.StemLab = window.StemLab || {
       // Path ticks that name a kind count only that kind: a percent of a percent, and a decimal or fraction story.
       var percentSolved = _a.percentSolved || 0;
       var decFracStorySolved = _a.decFracStorySolved || 0;
+      var mazeSolved = _a.mazeSolved || 0;
+      var penSolved = _a.penSolved || 0;
       var wordKind = CORE.STORY_ALL.indexOf(_a.wordKind) >= 0 ? _a.wordKind : 'any';
       var muted = !!_a.muted;
       var showSkipCount = _a.showSkipCount !== false;
@@ -1756,9 +2068,11 @@ window.StemLab = window.StemLab || {
         fraction: t('stem.areamodel.fraction_tab', 'Fraction Sides'),
         grid100: t('stem.areamodel.grid100_tab', 'Hundred Grid'),
         algebra: t('stem.areamodel.algebra_tab', 'Algebra Tiles'),
-        word: t('stem.areamodel.word_problems', 'Word Problems')
+        word: t('stem.areamodel.word_problems', 'Word Problems'),
+        maze: t('stem.areamodel.maze_tab', 'Area Maze'),
+        pen: t('stem.areamodel.pen_tab', 'Pen Builder')
       };
-      var MODE_ICONS = { basic: '🟧', distributive: '✂️', multidigit: '📊', algorithm: '🧮', division: '➗', fraction: '½', grid100: '💯', algebra: '🧩', word: '📝' };
+      var MODE_ICONS = { basic: '🟧', distributive: '✂️', multidigit: '📊', algorithm: '🧮', division: '➗', fraction: '½', grid100: '💯', algebra: '🧩', word: '📝', maze: '🌀', pen: '🐑' };
       // Student-facing level names carry no standard codes; the teacher panel keeps them.
       var BAND_NAMES = {
         g3: t('stem.areamodel.band_g3', 'Grade 3: arrays and facts'),
@@ -2012,6 +2326,39 @@ window.StemLab = window.StemLab || {
           case 'fac_s_net_x': return fill(t('stem.areamodel.m_fac_s_net_x', 'Your corner is right. Your x tiles are {pos} positive and {neg} negative. Each positive and negative pair is a zero pair that cancels, so they come to {net}, and the expression has {B}. Try another pair that multiplies to {C}.'), v);
           case 'fac_s_units': return fill(t('stem.areamodel.m_fac_s_units', 'Your x tiles come to {B}, which is right, but the corner holds {u} unit tiles and the expression has {C}. The two side numbers must multiply to {C}.'), v);
           case 'fac_s_both': return fill(t('stem.areamodel.m_fac_s_both', 'Neither the x tiles nor the unit tiles match yet. Start with the corner: the two side numbers must multiply to {C}, sign included.'), v);
+          case 'maze_area_as_side': return fill(t('stem.areamodel.m_maze_area_as_side', '{x} is an area. It counts the squares inside a rectangle, but a side is a length. Which length goes with the side you know to make that area?'), v);
+          case 'maze_total': return fill(t('stem.areamodel.m_maze_total', '{x} cm is two rectangles measured together. You need only one of them.'), v);
+          case 'maze_not_ready': return fill(t('stem.areamodel.m_maze_not_ready', 'Not yet. There is a step before this one: first find the {need}.'), v);
+          case 'maze_added_sides': return t('stem.areamodel.m_maze_added_sides', 'You added the two sides. To count the squares inside, multiply them.');
+          case 'maze_perimeter': return fill(t('stem.areamodel.m_maze_perimeter', 'That is the distance around {R}. Area counts the squares inside, so multiply the two sides.'), v);
+          case 'maze_one_side': return fill(t('stem.areamodel.m_maze_one_side', 'That is one side of {R}. Multiply its two sides to get the area.'), v);
+          case 'maze_area_check': return fill(t('stem.areamodel.m_maze_area_check', 'The sides of {R} are {a} and {b}. Check your multiplication.'), v);
+          case 'maze_known_side': return fill(t('stem.areamodel.m_maze_known_side', '{x} is the side you already know. The question asks for the other one.'), v);
+          case 'maze_added_total': return fill(t('stem.areamodel.m_maze_added_total', 'You added. {T} is already the two together, so take away the part you know.'), v);
+          case 'maze_total_big': return fill(t('stem.areamodel.m_maze_total_big', 'Check it: {s} + {x} = {sum}. That is more than {T}, the two together.'), v);
+          case 'maze_total_small': return fill(t('stem.areamodel.m_maze_total_small', 'Check it: {s} + {x} = {sum}. That is less than {T}, the two together.'), v);
+          case 'maze_same_side': return fill(t('stem.areamodel.m_maze_same_side', '{F} and {R} share one side, but their areas are different. So their other sides must be different too.'), v);
+          case 'maze_added_diff': return t('stem.areamodel.m_maze_added_diff', 'You added the difference between the areas to a side. Compare by times instead: how many times as big is the larger area?');
+          case 'maze_wrong_way': return fill(t('stem.areamodel.m_maze_wrong_way', 'Check the direction. {F} has area {A1} and {R} has area {A2}. The larger area needs the longer side.'), v);
+          case 'maze_scale_check': return fill(t('stem.areamodel.m_maze_scale_check', 'Not yet. How many times as big is the larger area, comparing {A1} and {A2}? The sides compare in the same way.'), v);
+          case 'maze_subtracted': return t('stem.areamodel.m_maze_subtracted', 'You subtracted. Area is side times side, so divide the area by the side you know.');
+          case 'maze_multiplied': return t('stem.areamodel.m_maze_multiplied', 'You multiplied the area by a side. The area is already side times side, so divide to find the missing side.');
+          case 'maze_too_long': return fill(t('stem.areamodel.m_maze_too_long', 'Check it: {s} × {x} = {p}, but the area of {R} is {A}. Your side is too long.'), v);
+          case 'maze_too_short': return fill(t('stem.areamodel.m_maze_too_short', 'Check it: {s} × {x} = {p}, but the area of {R} is {A}. Your side is too short.'), v);
+          case 'pen_swapped': return fill(t('stem.areamodel.m_pen_swapped', 'You have the right two numbers, but they are swapped. This pen has {fence} m of fence and {area} m² of grass. The fence goes around; the grass is inside.'), v);
+          case 'pen_half': return fill(t('stem.areamodel.m_pen_half', '{w} + {d} = {s}, but that is only two sides. A pen has four sides, so this one uses {fence} m of fence.'), v);
+          case 'pen_fence_off': return fill(t('stem.areamodel.m_pen_fence_off', 'The grass is right: {w} × {d} = {area}. But this pen uses {fence} m of fence, not {F}. Which other sides also make {A}?'), v);
+          case 'pen_area_off': return fill(t('stem.areamodel.m_pen_area_off', 'The fence is right: {fence} m. But the pen holds {area} m² of grass, not {A}. Keep the same fence and change the shape.'), v);
+          case 'pen_both_off': return fill(t('stem.areamodel.m_pen_both_off', 'This pen uses {fence} m of fence and holds {area} m² of grass. Neither number matches yet. Get the fence right first.'), v);
+          case 'pen_fence_as_area': return fill(t('stem.areamodel.m_pen_fence_as_area', 'The fence is {fence} m long, but the rule is about the grass. This pen holds {area} m², not {A}.'), v);
+          case 'pen_wrong_area': return fill(t('stem.areamodel.m_pen_wrong_area', 'This pen holds {w} × {d} = {area} m² of grass. It must hold {A}.'), v);
+          case 'pen_left_over': return fill(t('stem.areamodel.m_pen_left_over', 'This pen uses {fence} m of fence. That leaves {n} m. Use all {F} m.'), v);
+          case 'pen_too_much': return fill(t('stem.areamodel.m_pen_too_much', 'This pen needs {fence} m of fence. That is {n} m more than you have.'), v);
+          case 'pen_wall_four': return fill(t('stem.areamodel.m_pen_wall_four', 'You counted fence along the wall too. The barn closes that side for free, so this pen uses only {fence} m.'), v);
+          case 'pen_wall_two': return fill(t('stem.areamodel.m_pen_wall_two', '{w} + {d} = {s}, but the pen has two ends, not one. It needs {w} + {d} + {d} = {fence} m of fence.'), v);
+          case 'pen_not_most': return fill(t('stem.areamodel.m_pen_not_most', 'This pen fits the rule and holds {area} m² of grass, but another pen with the same fence holds more. Change the shape a little and measure again.'), v);
+          case 'pen_not_least': return fill(t('stem.areamodel.m_pen_not_least', 'This pen fits the rule and needs {fence} m of fence, but another pen with the same grass needs less. Try another pair of sides.'), v);
+          case 'pen_wall_square': return fill(t('stem.areamodel.m_pen_wall_square', 'Close to a square is best when all four sides need fence. Here one side is free. What happens to the {area} m² when the side along the wall gets longer?'), v);
           case 'step_generic': return t('stem.areamodel.m_step_generic', 'Not yet. Look back at the model and recheck this step.');
           default: return t('stem.areamodel.m_generic', 'Not yet. Look back at the model and try again.');
         }
@@ -2068,6 +2415,23 @@ window.StemLab = window.StemLab || {
           case 'fac_s_same_sign_wrong': return t('stem.areamodel.mn_fac_s_same_sign', 'Same signs, but the wrong ones');
           case 'fac_s_net_x': return t('stem.areamodel.mn_fac_s_net_x', 'Zero pairs: net x tiles do not match');
           case 'fac_s_units': case 'fac_s_both': return t('stem.areamodel.mn_fac_s_units', 'Corner tiles do not match');
+          case 'maze_area_as_side': return t('stem.areamodel.mn_maze_area_as_side', 'Used an area as a length');
+          case 'maze_total': case 'maze_total_big': case 'maze_total_small': case 'maze_added_total': return t('stem.areamodel.mn_maze_total', 'Part and whole length mixed up');
+          case 'maze_not_ready': return t('stem.areamodel.mn_maze_not_ready', 'Skipped a step in the chain');
+          case 'maze_added_sides': return t('stem.areamodel.mn_added', 'Added instead of multiplied');
+          case 'maze_perimeter': return t('stem.areamodel.mn_perimeter', 'Found the perimeter');
+          case 'maze_one_side': case 'maze_known_side': return t('stem.areamodel.mn_w_div_side', 'Gave the known side');
+          case 'maze_same_side': case 'maze_added_diff': return t('stem.areamodel.mn_maze_added_diff', 'Compared areas by adding, not by times');
+          case 'maze_wrong_way': case 'maze_scale_check': return t('stem.areamodel.mn_maze_scale', 'Compared the two areas wrongly');
+          case 'maze_subtracted': return t('stem.areamodel.mn_w_add_sub', 'Added or subtracted instead of divided');
+          case 'maze_multiplied': return t('stem.areamodel.mn_w_multiplied', 'Multiplied instead of divided');
+          case 'pen_swapped': case 'pen_fence_as_area': return t('stem.areamodel.mn_pen_swapped', 'Mixed up area and perimeter');
+          case 'pen_half': case 'pen_wall_two': return t('stem.areamodel.mn_pen_half', 'Left out a side of the perimeter');
+          case 'pen_fence_off': case 'pen_area_off': case 'pen_both_off': case 'pen_wrong_area': return t('stem.areamodel.mn_pen_one', 'Matched one of area and perimeter, not both');
+          case 'pen_left_over': case 'pen_too_much': case 'pen_wall_four': return t('stem.areamodel.mn_pen_fence', 'Fence does not add up');
+          case 'pen_not_most': case 'pen_not_least': case 'pen_idea': return t('stem.areamodel.mn_pen_best', 'Stopped before the best rectangle');
+          case 'pen_wall_square': return t('stem.areamodel.mn_pen_wall', 'Used the square rule beside a wall');
+          case 'maze_area_check': case 'maze_too_long': case 'maze_too_short': return t('stem.areamodel.mn_maze_fact', 'Multiplication or division slip');
           case 'not_number': case 'frac_not_fraction': case 'alg_not_number': case 'div_chunk_not_number': case 'div_area_not_number': case 'div_left_not_number': case 'div_q_not_number': case 'ld_not_digit': return t('stem.areamodel.mn_not_number', 'Not a number');
           default: return t('stem.areamodel.mn_other', 'Other');
         }
@@ -2143,13 +2507,15 @@ window.StemLab = window.StemLab || {
         { id: 'wordPro', xp: true, icon: '📝', name: t('stem.areamodel.word_wizard', 'Word Wizard'), desc: t('stem.areamodel.solve_5_word_problems', 'Solve 5 word problems'), check: function(u) { return u.wordSolved >= 5; } },
         { id: 'divisionPro', xp: true, icon: '➗', name: t('stem.areamodel.fair_share', 'Fair Share'), desc: t('stem.areamodel.solve_5_divisions', 'Finish 5 divisions with partial quotients, no steps shown'), check: function(u) { return u.divisionSolved >= 5; } },
         { id: 'factorPro', xp: true, icon: '🧱', name: t('stem.areamodel.factor_finder', 'Factor Finder'), desc: t('stem.areamodel.solve_5_factorings', 'Factor 5 expressions into tile rectangles'), check: function(u) { return u.factorSolved >= 5; } },
-        { id: 'gridPro', xp: true, icon: '💯', name: t('stem.areamodel.hundredths_hero', 'Hundredths Hero'), desc: t('stem.areamodel.solve_5_grid', 'Solve 5 hundred-grid challenges'), check: function(u) { return u.grid100Solved >= 5; } }
+        { id: 'gridPro', xp: true, icon: '💯', name: t('stem.areamodel.hundredths_hero', 'Hundredths Hero'), desc: t('stem.areamodel.solve_5_grid', 'Solve 5 hundred-grid challenges'), check: function(u) { return u.grid100Solved >= 5; } },
+        { id: 'penPro', xp: true, icon: '🐑', name: t('stem.areamodel.pen_planner', 'Pen Planner'), desc: t('stem.areamodel.solve_5_pens', 'Solve 5 pen puzzles without having the answer shown'), check: function(u) { return u.penSolved >= 5; } },
+        { id: 'mazePro', xp: true, icon: '🌀', name: t('stem.areamodel.maze_solver', 'Maze Solver'), desc: t('stem.areamodel.solve_5_mazes', 'Solve 5 area mazes with no steps shown'), check: function(u) { return u.mazeSolved >= 5; } }
       ];
       function badgeState(over) {
         return Object.assign({
           correct: score.correct, streak: streak, basicSolved: basicSolved, distSolved: distSolved, multiSolved: multiSolved, wordSolved: wordSolved,
           fractionSidesSolved: fractionSidesSolved, algebraSolved: algebraSolved, algorithmSolved: algorithmSolved,
-          divisionSolved: divisionSolved, factorSolved: factorSolved, grid100Solved: grid100Solved,
+          divisionSolved: divisionSolved, factorSolved: factorSolved, grid100Solved: grid100Solved, mazeSolved: mazeSolved, penSolved: penSolved,
           usedCommutative: !!_a.usedCommutative, aiAsked: _a.aiAsked || 0
         }, over || {});
       }
@@ -2494,6 +2860,8 @@ window.StemLab = window.StemLab || {
         if (viewMode === 'word' && isStory(challenge)) facts = 'working on this word problem: "' + questionFor(challenge) + '".' + (hideProducts ? noTell : ' (Answer: ' + answerText(challenge) + '.)');
         else if (viewMode === 'division') facts = 'dividing ' + divN + ' by ' + divD + ' with partial quotients on an open area model.' + (divPhase === 'done' ? ' (Quotient ' + divReplayed.sum + ', remainder ' + divLeft + '.)' : noTell);
         else if (viewMode === 'algebra' && algMode === 'factor') facts = 'factoring ' + facPolyText + ' by arranging algebra tiles into a rectangle.' + (facDone ? '' : noTell);
+        else if (viewMode === 'maze') facts = 'solving an area maze of rectangles that share whole sides. ' + activeA + ' ' + activeB + (mzDone ? '' : noTell);
+        else if (viewMode === 'pen') facts = 'building rectangular pens to compare fence (perimeter) with grass (area). ' + activeA + (pnDone ? '' : noTell);
         else facts = hideProducts
           ? 'working with factors ' + activeA + ' and ' + activeB + '. They are solving it now: do not tell them the product or any partial product; ask guiding questions instead.'
           : 'working with factors ' + activeA + ' and ' + activeB + ' (product ' + activeProductText + ').';
@@ -4200,6 +4568,539 @@ window.StemLab = window.StemLab || {
               h('button', { type: 'button', onClick: newFacProblem, 'data-fac-new': true, style: btnStyle(facDone ? 'primary' : 'secondary') }, t('stem.areamodel.fac_new', 'New expression')))));
       };
 
+      // ═══ VIEW: PEN BUILDER (area and perimeter do not move together; 3.MD.8, 4.MD.3) ═══
+      var pen = null, pn = {}, pnW = 3, pnD = 2, pnLog = [], pnHints = 0, pnTries = 0;
+      if (viewMode === 'pen') {
+        pn = _a.pen && typeof _a.pen === 'object' && !Array.isArray(_a.pen) ? _a.pen : {};
+        pen = CORE.penGen(CORE.PEN_KINDS[pn.level - 1] ? pn.level : { g3: 1, g4: 2, g5: 3, g6: 4 }[band] || 1, pn.num);
+        if (pn.key !== pen.key) pn = { key: pen.key };
+        pnW = CORE.clampInt(pn.w, 1, pen.field, 3); pnD = CORE.clampInt(pn.d, 1, pen.deep, 2);
+        (Array.isArray(pn.log) ? pn.log : []).slice(-24).forEach(function(r) {
+          if (!Array.isArray(r) || !(r[0] >= 1 && r[0] <= pen.field && r[1] >= 1 && r[1] <= pen.deep)) return;
+          pnLog.push([Math.round(r[0]), Math.round(r[1])]);
+        });
+        pnHints = CORE.clampInt(pn.hints, 0, 3, 0); pnTries = CORE.clampInt(pn.tries, 0, 99, 0);
+      }
+      var pnIdeas = pen ? CORE.penIdeas(pen) : [], pnGuess = pnIdeas.indexOf(pn.guess) >= 0 ? pn.guess : null;
+      var pnAsks = !!pen && pen.kind !== 'match', pnDone = pn.done === true, pnFound = pnDone || pn.found === true, pnReady = !pnAsks || !!pnGuess || pnFound;
+      function pnVars(more) { return Object.assign({ F: pen.fence, A: pen.area, s: pen.fence / 2 }, more || {}); }
+      function pnGoal() {
+        if (pen.kind === 'match') return fill(t('stem.areamodel.pen_goal_match', 'Make a pen with exactly {F} m of fence around it and {A} m² of grass inside.'), pnVars());
+        if (pen.kind === 'most') return fill(t('stem.areamodel.pen_goal_most', 'Use all {F} m of fence. Find the pen that holds the most grass.'), pnVars());
+        if (pen.kind === 'least') return fill(t('stem.areamodel.pen_goal_least', 'Make a pen with exactly {A} m² of grass. Find the one that needs the least fence.'), pnVars());
+        return fill(t('stem.areamodel.pen_goal_wall', 'The barn wall is one side, so the fence covers only the other three. Use all {F} m of fence. Find the pen that holds the most grass.'), pnVars());
+      }
+      function pnIdea(id) {
+        return { thin: t('stem.areamodel.pen_i_thin', 'Long and thin'), square: t('stem.areamodel.pen_i_square', 'Square, or close to it'), same: t('stem.areamodel.pen_i_same', 'The shape makes no difference'),
+          wide: t('stem.areamodel.pen_i_wide', 'Longer along the wall'), deep: t('stem.areamodel.pen_i_deep', 'Longer away from the wall') }[id];
+      }
+      function pnSize(x) { return fill(t('stem.areamodel.pen_size', '{w} by {d}'), x); }
+      function pnMeasure(w, d) { return fill(t('stem.areamodel.pen_measured', '{w} by {d}: {fence} m of fence and {area} m² of grass.'), { w: w, d: d, fence: CORE.penFence(pen, w, d), area: w * d }); }
+      function setPen(p, top) { upd(Object.assign({ pen: Object.assign({}, pn, { level: pen.level, num: pen.num, key: pen.key, w: pnW, d: pnD, log: pnLog }, p) }, top || {})); }
+      function openPen(level) {
+        var p, tries = 0;
+        do { p = CORE.penGen(level, Math.floor(Math.random() * CORE.PEN_MAX) + 1); } while (p.key === pen.key && ++tries < 40);
+        sfxNewChallenge();
+        upd({ pen: { level: p.level, num: p.num, key: p.key } });
+        say(t('stem.areamodel.pen_sr_new', 'A new pen puzzle is open.'));
+      }
+      function sizePen(w, d) {
+        w = CORE.clampInt(w, 1, pen.field, pnW); d = CORE.clampInt(d, 1, pen.deep, pnD);
+        if (pnFound || !pnReady || (w === pnW && d === pnD)) return;
+        setPen({ w: w, d: d, code: null, note: null });
+        say(pnSize({ w: w, d: d }));
+      }
+      function pnLogged() {
+        var same = function(r) { return r[0] === pnW && r[1] === pnD; };
+        return pnLog.filter(function(r) { return !same(r); }).concat([[pnW, pnD]]).slice(-24);
+      }
+      function pnFinish(patch, top, shown) {
+        var credit = !shown && !creditedBefore(pen.key);
+        if (credit) { addCredit(top, pen.key); top.penSolved = penSolved + 1; }
+        setPen(Object.assign({ done: true, found: true, code: null, note: null, credited: credit, shown: !!shown }, patch), top);
+        if (credit) { awardXP('areamodel', 5, t('stem.areamodel.xp_pen', 'Solved a pen puzzle')); checkBadges(badgeState({ penSolved: penSolved + 1 })); }
+        focusSoon('[data-pen-done]');
+      }
+      function tryPen(claim) {
+        if (pnFound || !pnReady) return;
+        var res = CORE.penJudge(pen, pnW, pnD, claim), log = pnLogged(), line = pnMeasure(pnW, pnD);
+        if (res.ok && res.measured) { sfxClick(); setPen({ log: log, code: null, note: 'ok' }); say(line); return; }
+        if (res.ok) {
+          sfxCorrect();
+          if (!pnAsks) { say(line + ' ' + t('stem.areamodel.pen_sr_match', 'Both numbers match.')); pnFinish({ log: log }, {}); return; }
+          setPen({ log: log, found: true, code: null, note: null });
+          say(line + ' ' + t('stem.areamodel.pen_sr_found', 'That is the best pen. One question is left.'));
+          focusSoon('[data-pen-conclude]');
+          return;
+        }
+        sfxWrong();
+        setPen({ log: log, tries: pnTries + 1, code: res.code, v: res.v, note: null }, pnTries === 0 ? { missedLog: logMiss({ mode: 'pen', ptext: pnGoal() }, res.code) } : null);
+        say(line + ' ' + mistakeText(res.code, res.v));
+      }
+      function concludePen(id) {
+        if (!pnFound || pnDone) return;
+        if (id === CORE.penIdeaRight(pen)) { sfxCorrect(); say(t('stem.areamodel.pen_sr_done', 'Yes. The notebook shows it.')); pnFinish({ said: id }, {}); return; }
+        sfxWrong();
+        setPen({ said: id, wrongSaid: (pn.wrongSaid || 0) + 1 }, pn.wrongSaid ? null : { missedLog: logMiss({ mode: 'pen', ptext: pnGoal() }, 'pen_idea') });
+        say(pnCounterText(id));
+      }
+      function pnCounterText(id) {
+        var x = CORE.penCounter(pen, id), b = CORE.penBest(pen), v = { a: pnSize(x), b: pnSize(b), fa: x.fence, fb: b.fence, ga: x.area, gb: b.area, F: pen.fence, A: pen.area };
+        return fill(pen.kind === 'least' ? t('stem.areamodel.pen_c_least', 'Compare two pens that each hold {A} m² of grass: {a} needs {fa} m of fence, but {b} needs {fb} m.')
+          : t('stem.areamodel.pen_c_most', 'Compare two pens that each use {F} m of fence: {a} holds {ga} m² of grass, but {b} holds {gb} m².'), v);
+      }
+      function showPen() {
+        if (!allowReveal || pnTries < 2 || pnDone) return;
+        var b = CORE.penBest(pen), top = { revealsUsed: (_a.revealsUsed || 0) + 1, missedLog: logMiss({ mode: 'pen', ptext: pnGoal() }, 'revealed') };
+        say(pnMeasure(b.w, b.d));
+        pnFinish({ w: b.w, d: b.d }, top, true);
+      }
+      function pnHintText(rung) {
+        var v = pnVars();
+        if (pen.kind === 'match') return fill([t('stem.areamodel.pen_h_match_1', 'The fence goes along all four sides. Half of it covers one width and one length.'),
+          t('stem.areamodel.pen_h_match_2', 'So the width and the length add up to {s}.'), t('stem.areamodel.pen_h_match_3', 'Look for two numbers that add up to {s} and multiply to {A}.')][rung - 1], v);
+        if (pen.kind === 'most') return fill([t('stem.areamodel.pen_h_most_1', 'Half of the fence covers one width and one length, so together they measure {s} m.'),
+          t('stem.areamodel.pen_h_most_2', 'Keep that sum. Take 1 m from the longer side, give it to the shorter side, and measure again. Does the grass grow or shrink?'),
+          t('stem.areamodel.pen_h_most_3', 'Put pens in the notebook from long and thin to nearly square, and read down the grass column.')][rung - 1], v);
+        if (pen.kind === 'least') return fill([t('stem.areamodel.pen_h_least_1', 'Find two numbers that multiply to {A}. Those are the sides of one pen.'),
+          t('stem.areamodel.pen_h_least_2', 'Find another pair that multiplies to {A}, and measure that pen too.'),
+          t('stem.areamodel.pen_h_least_3', 'Compare a pair that is far apart with a pair that is close together. Which one needs less fence?')][rung - 1], v);
+        return fill([t('stem.areamodel.pen_h_wall_1', 'The fence covers one side along the wall and two ends: width + depth + depth = {F}.'),
+          t('stem.areamodel.pen_h_wall_2', 'Each time the pen gets 1 m deeper, both ends grow, so the side along the wall loses 2 m.'),
+          t('stem.areamodel.pen_h_wall_3', 'Start with a depth of 1 m and make it deeper step by step. The grass goes up, and then it comes down again.')][rung - 1], v);
+      }
+      function pnWhy() {
+        var all = CORE.penList(pen), b = CORE.penBest(pen), few = pen.kind === 'wall' ? all : all.slice(-4);
+        var chain = few.map(function(x) { return fill(pen.kind === 'least' ? t('stem.areamodel.pen_chain_fence', '{w} by {d} needs {fence} m') : t('stem.areamodel.pen_chain_area', '{w} by {d} holds {area} m²'), x); }).join(', ');
+        if (pen.kind === 'match') return fill(t('stem.areamodel.pen_w_match', 'Many pens use {F} m of fence, but they do not hold the same grass: {chain}. The distance around does not tell you the area.'), { F: pen.fence, chain: chain });
+        if (pen.kind === 'most') return fill(t('stem.areamodel.pen_w_most', 'With the same fence, the pen holds more as its two sides get closer in length: {chain}.'), { chain: chain }) + (b.w !== b.d ? ' ' + t('stem.areamodel.pen_w_odd', 'With whole meters, the sides cannot be exactly equal here.') : '');
+        if (pen.kind === 'least') return fill(t('stem.areamodel.pen_w_least', 'With the same grass inside, the pen needs less fence as its two sides get closer in length: {chain}.'), { chain: chain });
+        return fill(t('stem.areamodel.pen_w_wall', 'The wall is a free side, so the square is no longer the best. In the best pen, half of the fence runs along the wall and half goes into the two ends: {w} = {d} + {d}.'), b);
+      }
+      function penSvg() {
+        var n = pen.field, nd = pen.deep, big = n > 14, u = big ? 18 : 24, fs = big ? 20 : 16, L = big ? 58 : 46, T = pen.kind === 'wall' ? 48 : 36, W = L + n * u + 14, H = T + nd * u + 14, w = pnW * u, d = pnD * u, i, j;
+        var grid = [], posts = [], grass = [], wall = pen.kind === 'wall', ink = C.stroke;
+        for (i = 0; i <= n; i++) {
+          grid.push(h('line', { key: 'v' + i, x1: L + i * u, x2: L + i * u, y1: T, y2: T + nd * u, stroke: C.cellBorder, strokeOpacity: 0.28, strokeWidth: 1 }));
+          if (i <= nd) grid.push(h('line', { key: 'h' + i, y1: T + i * u, y2: T + i * u, x1: L, x2: L + n * u, stroke: C.cellBorder, strokeOpacity: 0.28, strokeWidth: 1 }));
+        }
+        for (i = 0; i < pnW; i++) for (j = 0; j < pnD; j++) grass.push(h('rect', { key: i + '-' + j, x: L + i * u + 0.75, y: T + j * u + 0.75, width: u - 1.5, height: u - 1.5, fill: isContrast ? '#000000' : (i + j) % 2 ? '#86efac' : '#bbf7d0', stroke: isContrast ? '#66ff99' : '#15803d', strokeWidth: 0.8 }));
+        // One rail for each meter of fence, so the fence can be counted as well as worked out.
+        function rail(key, x1, y1, x2, y2) { posts.push(h('line', { key: key, 'data-pen-rail': true, x1: x1, y1: y1, x2: x2, y2: y2, stroke: isContrast ? '#ffff00' : isDark ? '#fbbf24' : '#92400e', strokeWidth: 5, strokeLinecap: 'butt', strokeDasharray: (u - 3) + ' 3' })); }
+        for (i = 0; i < pnW; i++) { if (!wall) rail('t' + i, L + i * u + 1.5, T, L + (i + 1) * u, T); rail('b' + i, L + i * u + 1.5, T + d, L + (i + 1) * u, T + d); }
+        for (j = 0; j < pnD; j++) { rail('l' + j, L, T + j * u + 1.5, L, T + (j + 1) * u); rail('r' + j, L + w, T + j * u + 1.5, L + w, T + (j + 1) * u); }
+        function at(e) {
+          var svg = e.currentTarget.ownerSVGElement || e.currentTarget, r = svg.getBoundingClientRect();
+          if (!r.width) return;
+          sizePen(Math.round(((e.clientX - r.left) * W / r.width - L) / u), Math.round(((e.clientY - r.top) * H / r.height - T) / u));
+        }
+        var free = !pnFound && pnReady;
+        return h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-labelledby': 'am-pen-title', 'data-pen-svg': pen.key, style: { width: '100%', maxWidth: 470, display: 'block', margin: '0 auto', background: C.svgBg, borderRadius: 10 } },
+          h('title', { id: 'am-pen-title' }, fill(wall ? t('stem.areamodel.pen_svg_wall', 'A pen on a grid of 1 m squares, {w} m along the barn wall and {d} m deep.') : t('stem.areamodel.pen_svg', 'A pen on a grid of 1 m squares, {w} m wide and {d} m long.'), { w: pnW, d: pnD })),
+          grid, grass, posts,
+          wall && h('g', { 'data-pen-wall': true },
+            h('rect', { x: L - 8, y: T - 16, width: n * u + 16, height: 15, fill: isContrast ? '#000000' : '#b45353', stroke: ink, strokeWidth: 1.5 }),
+            Array.from({ length: Math.floor((n * u + 8) / 22) }, function(_, k) { return h('line', { key: k, x1: L + 8 + k * 22, x2: L + 8 + k * 22, y1: T - 16, y2: T - 1, stroke: '#ffffff', strokeOpacity: 0.65, strokeWidth: 1.2 }); })),
+          h('text', { x: L + w / 2, y: wall ? T - 24 : T - 11, textAnchor: 'middle', fontSize: fs, fontWeight: 900, fill: ink }, fill(t('stem.areamodel.pen_m', '{n} m'), { n: pnW })),
+          h('text', { x: L - 9, y: T + d / 2 + 6, textAnchor: 'end', fontSize: fs, fontWeight: 900, fill: ink }, fill(t('stem.areamodel.pen_m', '{n} m'), { n: pnD })),
+          pnDone && Array.from({ length: Math.min(5, 1 + Math.floor(pnW * pnD / 14)) }, function(_, k) {
+            return h('text', { key: 's' + k, 'aria-hidden': 'true', x: L + ((k * 7 + 3) % pnW + 0.5) * u, y: T + ((k * 5 + 1) % pnD + 0.5) * u + 6, textAnchor: 'middle', fontSize: 17 }, '🐑');
+          }),
+          free && h('g', { 'data-pen-handle': true, 'aria-hidden': 'true', style: { cursor: 'nwse-resize', touchAction: 'none' },
+            onPointerDown: function(e) { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} },
+            onPointerMove: function(e) { var on = false; try { on = e.currentTarget.hasPointerCapture(e.pointerId); } catch (err) {} if (on) at(e); } },
+            h('circle', { cx: L + w, cy: T + d, r: 24, fill: 'transparent' }),
+            h('circle', { cx: L + w, cy: T + d, r: 9, fill: isContrast ? '#ffff00' : C.btn, stroke: C.svgBg, strokeWidth: 2.5 })));
+      }
+      // Width against grass (or fence). Before the end it holds only the pens the student measured.
+      function penGraph() {
+        var isLeast = pen.kind === 'least', all = CORE.penList(pen), seen = {};
+        function key(x) { return x.w + 'x' + x.d; }
+        pnLog.forEach(function(r) { if (CORE.penFits(pen, r[0], r[1])) seen[r[0] + 'x' + r[1]] = { w: r[0], d: r[1], area: r[0] * r[1], fence: CORE.penFence(pen, r[0], r[1]) }; });
+        var mine = Object.keys(seen).map(function(k) { return seen[k]; });
+        if (mine.length < 2 && !pnDone) return null;
+        var full = pen.kind === 'wall' ? all : all.concat(all.filter(function(x) { return x.w !== x.d; }).map(function(x) { return { w: x.d, d: x.w, area: x.area, fence: x.fence }; })), b = CORE.penBest(pen);
+        function val(x) { return isLeast ? x.fence : x.area; }
+        var hi = Math.max.apply(null, full.map(val)), step = hi > 60 ? 20 : hi > 24 ? 10 : 5, top = Math.ceil(hi / step) * step, W = 330, H = 200, L = 44, B = 40, xm = PEN_X(full);
+        function PEN_X(list) { return Math.max.apply(null, list.map(function(x) { return x.w; })) + 1; }
+        function px(v) { return L + v / xm * (W - L - 12); }
+        function py(v) { return H - B - v / top * (H - B - 14); }
+        var shown = pnDone ? full : mine, ys = [], xs = [];
+        for (var y = 0; y <= top; y += step) ys.push(y);
+        for (var x = 0; x <= xm; x += xm > 12 ? 4 : 2) xs.push(x);
+        var name = isLeast ? t('stem.areamodel.pen_g_least', 'Fence for each width, when every pen holds the same grass') : t('stem.areamodel.pen_g_most', 'Grass for each width, when every pen uses the same fence');
+        return h('figure', { style: { margin: 0 }, 'data-pen-graph': shown.length },
+          h('figcaption', { style: { fontSize: 13, fontWeight: 800, color: C.ink, margin: '0 0 4px' } }, name),
+          h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': name + ': ' + shown.slice().sort(function(p, q) { return p.w - q.w; }).map(function(p) { return pnMeasure(p.w, p.d); }).join(' '), style: { width: '100%', maxWidth: 420, display: 'block', background: C.svgBg, borderRadius: 8 } },
+            ys.map(function(v) { return h('g', { key: 'y' + v }, h('line', { x1: L, x2: W - 12, y1: py(v), y2: py(v), stroke: C.stroke, strokeOpacity: v ? 0.18 : 0.8 }), h('text', { x: L - 6, y: py(v) + 4, textAnchor: 'end', fontSize: 12, fill: C.stroke }, v)); }),
+            xs.map(function(v) { return h('text', { key: 'x' + v, x: px(v), y: H - B + 15, textAnchor: 'middle', fontSize: 12, fill: C.stroke }, v); }),
+            h('text', { x: L + (W - L) / 2, y: H - 7, textAnchor: 'middle', fontSize: 12, fontWeight: 700, fill: C.stroke }, pen.kind === 'wall' ? t('stem.areamodel.pen_g_x_wall', 'Meters along the wall') : t('stem.areamodel.pen_g_x', 'Width in meters')),
+            h('text', { x: 11, y: (H - B) / 2 + 6, textAnchor: 'middle', fontSize: 12, fontWeight: 700, fill: C.stroke, transform: 'rotate(-90 11 ' + ((H - B) / 2 + 6) + ')' }, isLeast ? t('stem.areamodel.pen_fence', 'Fence (m)') : t('stem.areamodel.pen_grass', 'Grass (m²)')),
+            shown.map(function(p) {
+              var own = !!seen[key(p)], best = pnDone && pen.kind !== 'match' && val(p) === val(b);
+              return h('circle', { key: key(p), cx: px(p.w), cy: py(val(p)), r: best ? 7 : 5, fill: own || best ? (isContrast ? '#ffff00' : best ? '#15803d' : '#b45309') : 'none', stroke: C.stroke, strokeWidth: best ? 2.4 : 1.6 });
+            })),
+          pnDone && h('p', { style: { fontSize: 12, color: C.sub, margin: '4px 0 0' } }, t('stem.areamodel.pen_g_key', 'Filled dots are pens you measured, or the best one. Open dots are the rest.')));
+      }
+      function penChoice(label, value, onPick, attrs) {
+        return h('div', Object.assign({ role: 'group', 'aria-label': label, style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 } }, attrs || {}), pnIdeas.map(function(id) {
+          return h('button', { type: 'button', key: id, 'aria-pressed': value === id, 'data-pen-idea': id, onClick: function() { onPick(id); }, style: Object.assign(presetChipStyle(value === id), { minHeight: 44, fontSize: 13 }) }, pnIdea(id));
+        }));
+      }
+      var PEN_LEVEL_NAMES = {
+        1: t('stem.areamodel.pen_l1', '1: Match both numbers'), 2: t('stem.areamodel.pen_l2', '2: Most grass'),
+        3: t('stem.areamodel.pen_l3', '3: Least fence'), 4: t('stem.areamodel.pen_l4', '4: Use the barn wall')
+      };
+      var renderPen = function() {
+        var wall = pen.kind === 'wall', aiKey = pen.key, rows = pnLog.slice().sort(function(a, b) { return a[0] - b[0] || a[1] - b[1]; });
+        function stepper(name, value, axis) {
+          function go(by) { return function() { sizePen(axis === 'w' ? pnW + by : pnW, axis === 'd' ? pnD + by : pnD); }; }
+          function b(by, text, aria, off) { return h('button', { type: 'button', 'aria-label': fill(aria, { name: name }), 'aria-disabled': off ? 'true' : undefined, 'data-pen-step': axis + (by > 0 ? '+' : '-'), onClick: go(by), style: Object.assign(btnStyle('secondary', off), { minHeight: 44, minWidth: 44, fontSize: 20 }) }, text); }
+          return h('div', { role: 'group', 'aria-label': name, style: { display: 'flex', alignItems: 'center', gap: 6 } },
+            h('span', { style: { fontSize: 14, fontWeight: 800, color: C.ink, minWidth: 112 } }, name),
+            b(-1, '−', t('stem.areamodel.pen_less', '{name}: 1 m less'), value <= 1),
+            h('span', { 'data-pen-size': axis, style: { minWidth: 48, textAlign: 'center', fontSize: 16, fontWeight: 900, color: C.ink } }, fill(t('stem.areamodel.pen_m', '{n} m'), { n: value })),
+            b(1, '+', t('stem.areamodel.pen_more', '{name}: 1 m more'), value >= (axis === 'd' ? pen.deep : pen.field)));
+        }
+        var question = pen.kind === 'least' ? t('stem.areamodel.pen_q_least', 'Which shape of pen needs the least fence?') : wall ? t('stem.areamodel.pen_q_wall', 'With one side free, which shape of pen holds the most grass?') : t('stem.areamodel.pen_q_most', 'Which shape of pen holds the most grass?');
+        var cellS = { padding: '5px 8px', borderBottom: '1px solid ' + C.border, textAlign: 'center', fontSize: 14 };
+        return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 }, 'data-pen': pen.key },
+          h('div', { style: Object.assign({}, cardStyle, { display: 'flex', flexDirection: 'column', gap: 8 }) },
+            h('div', { role: 'group', 'aria-label': t('stem.areamodel.pen_level_label', 'Pen puzzle level'), style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+              CORE.PEN_KINDS.map(function(_, i) {
+                var on = pen.level === i + 1;
+                return h('button', { type: 'button', key: i, 'aria-pressed': on, 'data-pen-level': i + 1, onClick: function() { if (!on) openPen(i + 1); }, style: Object.assign(presetChipStyle(on), { minHeight: 44 }) }, PEN_LEVEL_NAMES[i + 1]);
+              })),
+            h('p', { 'data-pen-goal': true, style: { margin: 0, fontSize: 16, fontWeight: 800, color: C.ink, lineHeight: 1.4 } }, pnGoal()),
+            h('p', { style: { margin: 0, fontSize: 13, color: C.sub } }, fill(t('stem.areamodel.pen_solved_n', 'Pen puzzles solved: {n}.'), { n: penSolved }))),
+          pnAsks && !pnGuess && !pnFound && h('div', { 'data-pen-guess': true, style: noteStyle('info') },
+            h('p', { style: { margin: 0, fontWeight: 800 } }, t('stem.areamodel.pen_guess', 'First, make a guess. It earns no points and costs none.')),
+            h('p', { style: { margin: '4px 0 0' } }, question),
+            penChoice(question, null, function(id) { sfxClick(); setPen({ guess: id }); say(t('stem.areamodel.pen_sr_guess', 'Guess saved. Now build pens to test it.')); focusSoon('[data-pen-step="w+"]'); })),
+          pnReady && h('div', { style: Object.assign({}, cardStyle, { background: C.bg, display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'flex-start' }) },
+            h('div', { style: { flex: '1 1 300px', minWidth: 0 } },
+              penSvg(),
+              !pnFound && h('p', { style: { fontSize: 12, color: C.sub, margin: '6px 0 0' } }, t('stem.areamodel.pen_drag', 'Drag the round corner, or use the buttons. Each square is 1 m by 1 m, and each piece of fence is 1 m long.'))),
+            h('div', { style: { flex: '1 1 280px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 } },
+              !pnFound && stepper(wall ? t('stem.areamodel.pen_along', 'Along the wall') : t('stem.areamodel.pen_width', 'Width'), pnW, 'w'),
+              !pnFound && stepper(wall ? t('stem.areamodel.pen_depth', 'Depth') : t('stem.areamodel.pen_length', 'Length'), pnD, 'd'),
+              !pnFound && h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
+                h('button', { type: 'button', 'data-pen-measure': true, onClick: function() { tryPen(false); }, style: Object.assign(btnStyle(pnAsks ? 'secondary' : 'primary'), { minHeight: 44 }) }, t('stem.areamodel.pen_measure', 'Measure this pen')),
+                pnAsks && h('button', { type: 'button', 'data-pen-claim': true, onClick: function() { tryPen(true); }, style: btnStyle('primary') }, pen.kind === 'least' ? t('stem.areamodel.pen_claim_least', 'This one needs the least') : t('stem.areamodel.pen_claim_most', 'This one holds the most'))),
+              !pnFound && pn.note === 'ok' && h('p', { 'data-pen-note': 'ok', style: Object.assign({ margin: 0 }, noteStyle('info')) }, pnMeasure(pnW, pnD) + ' ' + t('stem.areamodel.pen_kept', 'It fits the rule. It is in your notebook.')),
+              !pnFound && pn.code && h('p', { 'data-pen-code': pn.code, style: Object.assign({ margin: 0 }, noteStyle('bad')) }, mistakeText(pn.code, pn.v && typeof pn.v === 'object' ? pn.v : {})),
+              !pnFound && hintLadder(pnHints, pnHintText, { 'data-pen-hints': pnHints }),
+              !pnFound && renderAIHint(aiKey),
+              pnFound && !pnDone && h('div', { 'data-pen-conclude': true, tabIndex: -1, style: noteStyle('info') },
+                h('p', { style: { margin: 0, fontWeight: 900, fontSize: 15 } }, pnMeasure(pnW, pnD) + ' ' + t('stem.areamodel.pen_is_best', 'No other pen does better.')),
+                h('p', { style: { margin: '6px 0 0' } }, t('stem.areamodel.pen_conclude', 'Now read your notebook.') + ' ' + question),
+                penChoice(question, pn.said, concludePen),
+                pn.said && pnIdeas.indexOf(pn.said) >= 0 && h('p', { 'data-pen-counter': pn.said, style: { margin: '8px 0 0', color: C.bad } }, pnCounterText(pn.said))),
+              pnDone && h('div', { 'data-pen-done': pn.shown ? 'shown' : 'solved', tabIndex: -1, style: noteStyle('ok') },
+                h('p', { style: { margin: 0, fontSize: 15, fontWeight: 900 } }, pnMeasure(pnW, pnD)),
+                h('p', { style: { margin: '4px 0 0' } }, pnWhy()),
+                pnGuess && h('p', { style: { margin: '4px 0 0' }, 'data-pen-guess-back': pnGuess === CORE.penIdeaRight(pen) }, fill(pnGuess === CORE.penIdeaRight(pen) ? t('stem.areamodel.pen_guess_right', 'Your guess was “{g}”, and your pens agree.') : t('stem.areamodel.pen_guess_other', 'Your guess was “{g}”. Your pens showed something else, and that is what testing is for.'), { g: pnIdea(pnGuess) })),
+                pn.shown && h('p', { style: { margin: '4px 0 0' } }, t('stem.areamodel.pen_shown_note', 'This pen was shown, so it earns no points.')),
+                !pn.shown && !pn.credited && h('p', { style: { margin: '4px 0 0' } }, t('stem.areamodel.pen_again_note', 'You already earned points for this puzzle.'))),
+              rows.length > 0 && h('div', { style: { overflowX: 'auto' } },
+                h('table', { 'data-pen-notebook': rows.length, style: { borderCollapse: 'collapse', width: '100%', color: C.ink } },
+                  h('caption', { style: { textAlign: 'start', fontSize: 14, fontWeight: 900, color: C.ink, paddingBottom: 4 } }, t('stem.areamodel.pen_notebook', 'Your notebook')),
+                  h('thead', null, h('tr', null, [wall ? t('stem.areamodel.pen_along', 'Along the wall') : t('stem.areamodel.pen_width', 'Width'), wall ? t('stem.areamodel.pen_depth', 'Depth') : t('stem.areamodel.pen_length', 'Length'), t('stem.areamodel.pen_fence', 'Fence (m)'), t('stem.areamodel.pen_grass', 'Grass (m²)'), t('stem.areamodel.pen_rule', 'Fits the rule?')].map(function(x, i) { return h('th', { key: i, scope: 'col', style: Object.assign({}, cellS, { fontSize: 12, fontWeight: 800, color: C.sub }) }, x); }))),
+                  h('tbody', null, rows.map(function(r) {
+                    var fits = pen.kind === 'match' ? CORE.penJudge(pen, r[0], r[1]).ok : CORE.penFits(pen, r[0], r[1]), now = r[0] === pnW && r[1] === pnD;
+                    return h('tr', { key: r.join('x'), 'data-pen-row': r.join('x'), style: { fontWeight: now ? 900 : 600, background: now ? C.card2 : undefined } },
+                      [r[0], r[1], CORE.penFence(pen, r[0], r[1]), r[0] * r[1], fits ? '✓ ' + t('stem.areamodel.pen_yes', 'Yes') : t('stem.areamodel.pen_no', 'No')].map(function(x, i) { return h('td', { key: i, style: cellS }, x); }));
+                  })))),
+              penGraph(),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
+                !pnFound && hintButton(pnHints, function() { setPen({ hints: pnHints + 1 }, { hintsUsed: (_a.hintsUsed || 0) + 1 }); say(pnHintText(pnHints + 1)); }, { 'data-pen-hint': true }),
+                !pnFound && pnTries >= 2 && aiHintButton(aiKey, function() { var b = CORE.penBest(pen); requestAIHint(aiKey, pnGoal(), pnSize({ w: pnW, d: pnD }), pnSize(b), pnTries, pnHintText(Math.min(3, pnHints + 1))); }),
+                !pnFound && pnTries >= 2 && allowReveal && h('button', { type: 'button', 'data-pen-show': true, onClick: showPen, style: btnStyle('secondary') }, t('stem.areamodel.pen_show', 'Show the answer (no points)')),
+                h('button', { type: 'button', 'data-pen-new': true, onClick: function() { openPen(pen.level); }, style: btnStyle(pnDone ? 'primary' : 'secondary') }, t('stem.areamodel.pen_new', 'New pen puzzle')),
+                pnDone && pen.level < 4 && h('button', { type: 'button', 'data-pen-up': true, onClick: function() { openPen(pen.level + 1); }, style: btnStyle('secondary') }, fill(t('stem.areamodel.pen_up', 'Try level {n}'), { n: pen.level + 1 }))),
+              !pnFound && pnTries >= 2 && !allowReveal && h('p', { style: { fontSize: 12, color: C.sub, margin: 0 } }, t('stem.areamodel.reveals_off', 'Your teacher turned off answer reveals. Use the hints and keep going.')))));
+      };
+
+      // ═══ VIEW: AREA MAZE (missing sides and areas along shared sides; 3.OA.4, 4.MD.3, 6.RP.1) ═══
+      var maze = null, mz = {}, mzNotes = {}, mzShown = {}, mzBlanks = [], mzDone = false, mzNext = null, mzHints = 0, mzSel = null;
+      if (viewMode === 'maze') {
+        mz = _a.maze && typeof _a.maze === 'object' && !Array.isArray(_a.maze) ? _a.maze : {};
+        maze = CORE.mazeGen(CORE.MAZE_LEVELS.indexOf(mz.level) >= 0 ? mz.level : { g3: 1, g4: 2, g5: 3, g6: 4 }[band] || 1, mz.num);
+        // Work saved for another maze (a new level, an old save) never carries over.
+        if (mz.key !== maze.key) mz = { key: maze.key };
+        mzBlanks = CORE.mazeBlanks(maze);
+        mzBlanks.forEach(function(q) { if (mz.notes && mz.notes[q] === true) mzNotes[q] = true; if (mz.shown && mz.shown[q] === true) mzShown[q] = true; });
+        mzDone = !!mzNotes[maze.goal];
+        mzNext = mzDone ? null : CORE.mazeNext(maze, mzNotes);
+        mzHints = mzNext && mz.hintFor === mzNext.q ? CORE.clampInt(mz.hints, 0, 3, 0) : 0;
+        mzSel = mzBlanks.indexOf(mz.sel) >= 0 && !mzNotes[mz.sel] ? mz.sel : maze.goal;
+      }
+      function mzRect(i) { return 'ABCDEFGH'.charAt(i); }
+      function mzList(rs) {
+        var n = rs.map(mzRect);
+        if (n.length === 1) return n[0];
+        return n.length === 2 ? fill(t('stem.areamodel.maze_and2', '{a} and {b}'), { a: n[0], b: n[1] }) : fill(t('stem.areamodel.maze_and3', '{a}, {b} and {c}'), { a: n[0], b: n[1], c: n[2] });
+      }
+      function mzName(q) {
+        var i = Number(q.slice(1));
+        if (q.charAt(0) === 'A') return fill(t('stem.areamodel.maze_area_of', 'area of {r}'), { r: mzRect(i) });
+        var l = maze.lines[i];
+        return fill(l.o === 'w' ? t('stem.areamodel.maze_width_of', 'width of {r}') : t('stem.areamodel.maze_height_of', 'height of {r}'), { r: mzList(l.rects) });
+      }
+      function mzCap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+      function mzNumText(q) { var v = CORE.mazeVal(maze, q); return CORE.mixedStr(v.n, v.d); }
+      function mzUnit(q, n) { return fill(q.charAt(0) === 'A' ? t('stem.areamodel.maze_cm2', '{n} cm²') : t('stem.areamodel.maze_cm', '{n} cm'), { n: n == null ? mzNumText(q) : n }); }
+      function mzVars(st) {
+        var r = maze.rects[st.r], v = { R: mzRect(st.r), v: mzNumText(st.q) };
+        if (st.kind === 'mul') { v.a = mzNumText('L' + r.w); v.b = mzNumText('L' + r.h); return v; }
+        v.s = mzNumText('L' + st.s);
+        if (st.kind === 'div') v.A = String(r.area);
+        if (st.from != null) v.F = mzRect(st.from);
+        if (st.kind === 'sub') v.T = String(maze.totals[st.t].v);
+        if (st.kind === 'scale') { v.A1 = String(maze.rects[st.from].area); v.A2 = String(r.area); v.k = String(st.k); }
+        return v;
+      }
+      // Hints follow the next link that can be found now, so they never point at a step whose numbers are still missing.
+      function mzHintText(rung) {
+        var st = mzNext; if (!st) return '';
+        var v = mzVars(st);
+        if (st.kind === 'mul') {
+          if (rung === 1) return fill(t('stem.areamodel.maze_h_mul_1', 'You know both sides of {R} now.'), v);
+          if (rung === 2) return fill(t('stem.areamodel.maze_h_mul_2', '{R} is {a} cm wide and {b} cm high. How many square centimeters fill it?'), v);
+          return fill(t('stem.areamodel.maze_h_mul_3', 'Area is side times side: {a} × {b}.'), v);
+        }
+        if (st.kind === 'sub') {
+          if (rung === 1) return t('stem.areamodel.maze_h_sub_1', 'Look at the long line outside the shape. It measures two rectangles together.');
+          if (rung === 2) return fill(t('stem.areamodel.maze_h_sub_2', '{F} and {R} together measure {T} cm, and {F} is {s} cm of that.'), v);
+          return fill(t('stem.areamodel.maze_h_sub_3', 'Fill in the missing part: {s} + ? = {T}.'), v);
+        }
+        if (st.kind === 'scale') {
+          if (rung === 1) return fill(t('stem.areamodel.maze_h_scale_1', 'Look at {F} and {R}. They share a whole side. You can solve this without finding how long that side is.'), v);
+          if (rung === 2) return fill(t('stem.areamodel.maze_h_scale_2', 'Compare the areas, {A1} and {A2}. How many times as big is the larger one?'), v);
+          return fill(st.grow ? t('stem.areamodel.maze_h_scale_3g', '{R} has {k} times the area of {F}. With the same shared side, its other side must be {k} times as long as {s}.')
+            : t('stem.areamodel.maze_h_scale_3s', '{F} has {k} times the area of {R}. With the same shared side, {s} must be {k} times as long as the side you want.'), v);
+        }
+        if (rung === 1) return t('stem.areamodel.maze_h_div_1', 'Look for a rectangle where you know the area and one side.');
+        if (rung === 2) return fill(t('stem.areamodel.maze_h_div_2', 'Look at {R}. Its area is {A} and one side is {s}.'), v);
+        return fill(t('stem.areamodel.maze_h_div_3', 'Side times side makes the area: {s} × ? = {A}.'), v);
+      }
+      // One line of the solution. Shown only for links the student has found (or asked to see).
+      function mzWhy(st) {
+        var v = mzVars(st); v.name = mzName(st.q);
+        if (st.kind === 'mul') return fill(t('stem.areamodel.maze_w_mul', '{R} is {a} by {b}, and {a} × {b} = {v}, so the {name} is {v} cm².'), v);
+        if (st.kind === 'sub') return fill(t('stem.areamodel.maze_w_sub', '{F} and {R} together measure {T} cm, and {T} − {s} = {v}, so the {name} is {v} cm.'), v);
+        if (st.kind === 'scale') return fill(st.grow ? t('stem.areamodel.maze_w_scale_g', '{A2} is {k} times {A1}, and {F} and {R} share a side. {s} × {k} = {v}, so the {name} is {v} cm.')
+          : t('stem.areamodel.maze_w_scale_s', '{A1} is {k} times {A2}, and {F} and {R} share a side. {s} ÷ {k} = {v}, so the {name} is {v} cm.'), v);
+        return fill(t('stem.areamodel.maze_w_div', '{R} has an area of {A} cm² and one side is {s} cm. {A} ÷ {s} = {v}, so the {name} is {v} cm.'), v);
+      }
+      function mzClues() {
+        var out = [];
+        for (var i = 1; i < maze.rects.length; i++) {
+          var beside = maze.rects[i].h === maze.rects[i - 1].h;
+          out.push(fill(beside ? t('stem.areamodel.maze_c_beside', '{a} and {b} are side by side. They have the same height.') : t('stem.areamodel.maze_c_below', '{b} is below {a}. They have the same width.'), { a: mzRect(i - 1), b: mzRect(i) }));
+        }
+        maze.lines.forEach(function(l, i) { if (l.given) out.push(fill(t('stem.areamodel.maze_c_fact', 'The {name} is {v}.'), { name: mzName('L' + i), v: mzUnit('L' + i) })); });
+        maze.rects.forEach(function(r, i) { if (r.given) out.push(fill(t('stem.areamodel.maze_c_fact', 'The {name} is {v}.'), { name: mzName('A' + i), v: mzUnit('A' + i) })); });
+        maze.totals.forEach(function(tt) {
+          out.push(fill(tt.o === 'w' ? t('stem.areamodel.maze_c_total_w', 'Together, {r} are {v} cm wide.') : t('stem.areamodel.maze_c_total_h', 'Together, {r} are {v} cm high.'), { r: mzList([maze.lines[tt.a].rects[0], maze.lines[tt.b].rects[0]]), v: tt.v }));
+        });
+        return out;
+      }
+      function setMaze(p, top) { upd(Object.assign({ maze: Object.assign({}, mz, { level: maze.level, num: maze.num, key: maze.key, notes: mzNotes, shown: mzShown }, p) }, top || {})); }
+      function openMaze(level, num) {
+        var n = num;
+        while (n == null || (num == null && n === maze.num)) n = Math.floor(Math.random() * CORE.MAZE_MAX) + 1;
+        var m = CORE.mazeGen(level, n);
+        sfxNewChallenge();
+        upd({ maze: { level: m.level, num: m.num, key: m.key } });
+        say(fill(t('stem.areamodel.maze_sr_new', 'Maze {l}-{n} is open, with {k} rectangles.'), { l: m.level, n: m.num, k: m.rects.length }));
+      }
+      function pickMaze(q) { if (mzDone || mzNotes[q] || CORE.mazeGiven(maze, q)) return; sfxClick(); setMaze({ sel: q, code: null, draft: '' }); focusSoon('#am-maze-input'); }
+      function mzFinish(notes, shown, patch, top) {
+        var clean = !Object.keys(shown).length, credit = clean && !creditedBefore(maze.key);
+        if (credit) { addCredit(top, maze.key); top.mazeSolved = mazeSolved + 1; }
+        setMaze(Object.assign({ notes: notes, shown: shown, draft: '', code: null, credited: credit }, patch), top);
+        if (credit) {
+          awardXP('areamodel', 5, t('stem.areamodel.xp_maze', 'Solved an area maze'));
+          checkBadges(badgeState({ mazeSolved: mazeSolved + 1 }));
+        }
+        focusSoon('[data-maze-done]');
+      }
+      var mazeCheckPending = false;
+      function checkMaze() {
+        if (mzDone || mazeCheckPending) return;
+        mazeCheckPending = true;
+        var q = mzSel, res = CORE.mazeCheck(maze, mzNotes, q, mz.draft);
+        if (res.ok) {
+          var notes = Object.assign({}, mzNotes); notes[q] = true;
+          sfxCorrect();
+          if (q === maze.goal) {
+            say(fill(t('stem.areamodel.maze_sr_solved', 'Maze solved. The {name} is {v}.'), { name: mzName(q), v: mzUnit(q) }));
+            mzFinish(notes, mzShown, {}, {});
+            return;
+          }
+          setMaze({ notes: notes, sel: maze.goal, draft: '', code: null });
+          say(fill(t('stem.areamodel.maze_sr_found', 'Yes. The {name} is {v}. It is written on the picture.'), { name: mzName(q), v: mzUnit(q) }));
+          focusSoon('#am-maze-input');
+          return;
+        }
+        var tries = (mz.tries || 0) + 1, v = {};
+        Object.keys(res.v).forEach(function(k) { if (k !== 'st') v[k] = res.v[k]; });
+        if (res.v.st) v.R = mzRect(res.v.st.r);
+        if (res.v.st && res.v.st.from != null) v.F = mzRect(res.v.st.from);
+        if (v.need) v.need = mzName(v.need);
+        setMaze({ tries: tries, code: res.code, v: v }, tries === 1 ? { missedLog: logMiss({ mode: 'maze', ptext: fill(t('stem.areamodel.maze_log', 'Maze {l}-{n}: {name}'), { l: maze.level, n: maze.num, name: mzName(q) }) }, res.code) } : null);
+        sfxWrong();
+        say(mistakeText(res.code, v));
+      }
+      function showMazeStep() {
+        if (!allowReveal || !mzNext || (mz.tries || 0) < 2) return;
+        var st = mzNext, notes = Object.assign({}, mzNotes), shown = Object.assign({}, mzShown);
+        notes[st.q] = true; shown[st.q] = true;
+        var top = { revealsUsed: (_a.revealsUsed || 0) + 1 };
+        if (!Object.keys(mzShown).length) top.missedLog = logMiss({ mode: 'maze', ptext: fill(t('stem.areamodel.maze_log', 'Maze {l}-{n}: {name}'), { l: maze.level, n: maze.num, name: mzName(st.q) }) }, 'revealed');
+        say(mzWhy(st));
+        if (st.q === maze.goal) { mzFinish(notes, shown, {}, top); return; }
+        setMaze({ notes: notes, shown: shown, sel: maze.goal, draft: '', code: null }, top);
+        focusSoon('#am-maze-input');
+      }
+      function mazeSvg(desc) {
+        var box = CORE.mazeLayout(maze, function(v) { return 40 + 26 * Math.sqrt(v); }, function(v) { return 30 + 17 * Math.sqrt(v); });
+        var flip = maze.flip, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, base = [], marks = [], labels = [];
+        if (flip) box = box.map(function(b) { return { x: -(b.x + b.w), y: b.y, w: b.w, h: b.h }; });
+        function grow(x, y, w, t2) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + t2); }
+        var picked = !mzDone && mzSel;
+        // A printed length is plain text; a blank is a dashed box to fill; a found one is a solid box.
+        function pill(q, cx, cy) {
+          var known = CORE.mazeKnows(maze, mzNotes, q), given = CORE.mazeGiven(maze, q), isGoal = q === maze.goal, sel = q === picked;
+          var txt = known ? mzUnit(q) : isGoal ? '?' : '', w = Math.max(38, txt.length * 9 + 14);
+          grow(cx - w / 2 - 3, cy - 16, w + 6, 32);
+          return h('g', { key: 'p' + q, 'data-maze-pill': q, 'data-maze-state': given ? 'given' : known ? 'found' : 'blank', onClick: known ? undefined : function() { pickMaze(q); }, style: known ? undefined : { cursor: 'pointer' } },
+            !given && h('rect', { x: cx - w / 2, y: cy - 13, width: w, height: 26, rx: 7, fill: known ? C.okBg : C.svgBg, stroke: known ? C.ok : sel ? C.accent : C.stroke, strokeWidth: sel ? 3.5 : 1.8, strokeDasharray: known ? undefined : '5 3' }),
+            txt && h('text', { x: cx, y: cy + 5.5, textAnchor: 'middle', fontSize: isGoal && !known ? 19 : 15.5, fontWeight: 900, fill: known && !given ? C.ok : isGoal && !given ? C.accent : C.stroke }, txt));
+        }
+        function pillW(q) { var known = CORE.mazeKnows(maze, mzNotes, q); return Math.max(38, (known ? mzUnit(q).length : 1) * 9 + 14); }
+        box.forEach(function(b, i) {
+          grow(b.x, b.y, b.w, b.h);
+          var q = 'A' + i, r = maze.rects[i], ink = isContrast ? '#ffffff' : '#0f172a';
+          base.push(h('rect', { key: 'r' + i, 'data-maze-rect': mzRect(i), x: b.x, y: b.y, width: b.w, height: b.h, fill: isContrast ? '#000000' : FILLS[i % FILLS.length], stroke: C.stroke, strokeWidth: 2.2 }));
+          base.push(h('text', { key: 'n' + i, x: b.x + 8, y: b.y + 17, fontSize: 13, fontWeight: 900, fill: ink }, mzRect(i)));
+          if (r.given) base.push(h('text', { key: 'a' + i, x: b.x + b.w / 2, y: b.y + b.h / 2 + 8, textAnchor: 'middle', fontSize: 16, fontWeight: 900, fill: ink }, mzUnit(q)));
+          else if (q === maze.goal) labels.push(pill(q, b.x + b.w / 2, b.y + b.h / 2 + 3));
+          if (picked === q) marks.push(h('rect', { key: 'm' + q, x: b.x + 4, y: b.y + 4, width: b.w - 8, height: b.h - 8, fill: 'none', stroke: C.accent, strokeWidth: 4 }));
+        });
+        maze.lines.forEach(function(l, i) {
+          var q = 'L' + i, b = box[l.rects[0]], cx, cy;
+          if (l.o === 'w') { cx = b.x + b.w / 2; cy = b.y - 21; }
+          else { var off = 8 + pillW(q) / 2; cx = flip ? b.x + b.w + off : b.x - off; cy = b.y + b.h / 2; }
+          labels.push(pill(q, cx, cy));
+          // The picked length is drawn thick on every edge that has it, so a shared side reads as one length.
+          if (picked === q) l.rects.forEach(function(ri) {
+            var z = box[ri];
+            (l.o === 'w' ? [[z.x, z.y, z.x + z.w, z.y], [z.x, z.y + z.h, z.x + z.w, z.y + z.h]] : [[z.x, z.y, z.x, z.y + z.h], [z.x + z.w, z.y, z.x + z.w, z.y + z.h]]).forEach(function(e, j) {
+              marks.push(h('line', { key: 'm' + ri + '-' + j, 'data-maze-edge': q, x1: e[0], y1: e[1], x2: e[2], y2: e[3], stroke: C.accent, strokeWidth: 6, strokeLinecap: 'round' }));
+            });
+          });
+        });
+        maze.totals.forEach(function(tt, i) {
+          var a = box[maze.lines[tt.a].rects[0]], b = box[maze.lines[tt.b].rects[0]], txt = fill(t('stem.areamodel.maze_cm', '{n} cm'), { n: tt.v }), w = txt.length * 9 + 12, p, tx, ty;
+          if (tt.o === 'w') {
+            var lo = Math.min(a.x, b.x), hi2 = Math.max(a.x + a.w, b.x + b.w), yy = a.y - 54;
+            p = 'M' + lo + ' ' + (yy + 7) + 'V' + (yy - 7) + 'M' + lo + ' ' + yy + 'H' + hi2 + 'M' + hi2 + ' ' + (yy + 7) + 'V' + (yy - 7); tx = (lo + hi2) / 2; ty = yy;
+          } else {
+            var wide = Math.max(pillW('L' + tt.a), pillW('L' + tt.b)), xx = flip ? a.x + a.w + wide + 8 + w / 2 : a.x - wide - 8 - w / 2, yb = b.y + b.h;
+            p = 'M' + (xx - 7) + ' ' + a.y + 'H' + (xx + 7) + 'M' + xx + ' ' + a.y + 'V' + yb + 'M' + (xx - 7) + ' ' + yb + 'H' + (xx + 7); tx = xx; ty = (a.y + yb) / 2;
+          }
+          grow(tx - w / 2, ty - 14, w, 28);
+          labels.push(h('g', { key: 'tt' + i, 'data-maze-total': tt.v },
+            h('path', { d: p, stroke: C.stroke, strokeWidth: 2, fill: 'none' }),
+            h('rect', { x: tx - w / 2, y: ty - 12, width: w, height: 24, fill: C.svgBg }),
+            h('text', { x: tx, y: ty + 5.5, textAnchor: 'middle', fontSize: 15.5, fontWeight: 900, fill: C.stroke }, txt)));
+        });
+        var W = x1 - x0 + 20, H = y1 - y0 + 20;
+        return h('svg', { viewBox: [x0 - 10, y0 - 10, W, H].map(function(v) { return Math.round(v * 10) / 10; }).join(' '), role: 'img', 'aria-labelledby': 'am-maze-title am-maze-desc', 'data-maze-svg': maze.key,
+          style: { width: '100%', maxWidth: Math.round(W * 1.3), maxHeight: 460, display: 'block', margin: '0 auto', background: C.svgBg, borderRadius: 10 } },
+          h('title', { id: 'am-maze-title' }, fill(t('stem.areamodel.maze_svg_title', 'Area maze with {n} rectangles'), { n: maze.rects.length })),
+          h('desc', { id: 'am-maze-desc' }, desc), base, marks, labels);
+      }
+      var MAZE_LEVEL_NAMES = {
+        1: t('stem.areamodel.maze_l1', '1: Share a side'), 2: t('stem.areamodel.maze_l2', '2: Longer chains'),
+        3: t('stem.areamodel.maze_l3', '3: Two lengths in one'), 4: t('stem.areamodel.maze_l4', '4: Skip the fraction')
+      };
+      var renderMaze = function() {
+        var clues = mzClues(), goalName = mzName(maze.goal), aiKey = maze.key, tries = mz.tries || 0;
+        var found = mzBlanks.filter(function(q) { return mzNotes[q]; });
+        var desc = clues.join(' ') + ' ' + fill(t('stem.areamodel.maze_goal', 'Find the {name}.'), { name: goalName })
+          + (found.length ? ' ' + found.map(function(q) { return fill(t('stem.areamodel.maze_c_found', 'Found: the {name} is {v}.'), { name: mzName(q), v: mzUnit(q) }); }).join(' ') : '');
+        var trail = found.map(function(q) { return CORE.mazeStepFor(maze, q); });
+        var spare = maze.steps.filter(function(st) { return st.kind === 'scale' && !mzNotes['L' + st.share]; })[0];
+        return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 }, 'data-maze': maze.key },
+          h('div', { style: Object.assign({}, cardStyle, { display: 'flex', flexDirection: 'column', gap: 8 }) },
+            h('div', { role: 'group', 'aria-label': t('stem.areamodel.maze_level_label', 'Maze level'), style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+              CORE.MAZE_LEVELS.map(function(l) {
+                var on = maze.level === l;
+                return h('button', { type: 'button', key: l, 'aria-pressed': on, 'data-maze-level': l, onClick: function() { if (!on) openMaze(l); }, style: Object.assign(presetChipStyle(on), { minHeight: 44 }) }, MAZE_LEVEL_NAMES[l]);
+              })),
+            h('p', { style: { margin: 0, fontSize: 13, color: C.sub } }, fill(t('stem.areamodel.maze_id', 'Maze {l}-{n}.'), { l: maze.level, n: maze.num }) + ' ' + fill(t('stem.areamodel.maze_solved_n', 'Mazes solved: {n}.'), { n: mazeSolved }))),
+          h('div', { style: Object.assign({}, cardStyle, { background: C.bg, display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'flex-start' }) },
+            h('div', { style: { flex: '1 1 300px', minWidth: 0 } },
+              mazeSvg(desc),
+              h('p', { style: { fontSize: 12, color: C.sub, margin: '6px 0 0' } }, t('stem.areamodel.maze_scale_note', 'Not drawn to scale. Use the numbers, not a ruler.')),
+              h('details', { 'data-maze-clues': true, style: { marginTop: 4 } },
+                h('summary', { style: { cursor: 'pointer', fontSize: 13, fontWeight: 700, color: C.ink, minHeight: 28 } }, t('stem.areamodel.maze_clues', 'The clues in words')),
+                h('ul', { style: { margin: '4px 0 0', paddingInlineStart: 20, listStyle: 'disc', fontSize: 13, color: C.ink, lineHeight: 1.5 } }, clues.map(function(c, i) { return h('li', { key: i }, c); })))),
+            h('div', { style: { flex: '1 1 280px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 } },
+              !mzDone && h('div', null,
+                h('h4', { id: 'am-maze-pick', style: { fontSize: 14, fontWeight: 900, color: C.ink, margin: '0 0 6px' } }, t('stem.areamodel.maze_pick', 'Which blank can you work out?')),
+                h('div', { role: 'group', 'aria-labelledby': 'am-maze-pick', style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+                  mzBlanks.map(function(q) {
+                    if (mzNotes[q]) return h('span', { key: q, 'data-maze-found': q, style: { display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '5px 12px', borderRadius: 999, border: '1px solid ' + C.ok, background: C.okBg, color: C.ok, fontSize: 13, fontWeight: 800 } }, '✓ ' + mzCap(mzName(q)) + ': ' + mzUnit(q));
+                    return h('button', { type: 'button', key: q, 'aria-pressed': mzSel === q, 'data-maze-blank': q, onClick: function() { pickMaze(q); }, style: Object.assign(presetChipStyle(mzSel === q), { minHeight: 44, fontSize: 13 }) }, (q === maze.goal ? '? ' : '') + mzCap(mzName(q)));
+                  }))),
+              !mzDone && h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 } },
+                h('label', { htmlFor: 'am-maze-input', style: { fontSize: 15, fontWeight: 800, color: C.ink } }, fill(t('stem.areamodel.maze_input_label', 'The {name} is'), { name: mzName(mzSel) })),
+                h('input', { id: 'am-maze-input', type: 'text', inputMode: 'text', maxLength: 64, autoComplete: 'off', value: mz.draft == null ? '' : String(mz.draft),
+                  'aria-invalid': mz.code ? 'true' : undefined, 'aria-describedby': mz.code ? 'am-maze-note' : undefined,
+                  onChange: function(e) { setMaze({ draft: e.target.value }); },
+                  onKeyDown: function(e) { if (e.key === 'Enter') { e.preventDefault(); checkMaze(); } },
+                  style: Object.assign({}, inputStyle, { width: 92, minHeight: 44, textAlign: 'center' }) }),
+                h('span', { style: { fontSize: 15, fontWeight: 800, color: C.ink } }, mzSel.charAt(0) === 'A' ? t('stem.areamodel.maze_unit_cm2', 'cm²') : t('stem.areamodel.maze_unit_cm', 'cm')),
+                h('button', { type: 'button', 'data-maze-check': true, onClick: checkMaze, style: btnStyle('primary') }, t('stem.areamodel.check', 'Check'))),
+              !mzDone && mz.code && h('p', { id: 'am-maze-note', 'data-maze-code': mz.code, style: Object.assign({ margin: 0 }, noteStyle('bad')) }, mistakeText(mz.code, mz.v || {})),
+              !mzDone && hintLadder(mzHints, mzHintText, { 'data-maze-hints': mzHints }),
+              !mzDone && renderAIHint(aiKey),
+              trail.length > 0 && h('div', null,
+                h('h4', { style: { fontSize: 14, fontWeight: 900, color: C.ink, margin: '0 0 4px' } }, mzDone ? t('stem.areamodel.maze_trail_done', 'The way through') : t('stem.areamodel.maze_trail', 'Your way so far')),
+                h('ol', { 'data-maze-trail': trail.length, style: { margin: 0, paddingInlineStart: 22, listStyle: 'decimal', fontSize: 13, color: C.ink, lineHeight: 1.5 } }, trail.map(function(st) {
+                  return h('li', { key: st.q }, mzWhy(st), mzShown[st.q] ? h('span', { style: { color: C.sub, fontWeight: 700 } }, ' ' + t('stem.areamodel.maze_was_shown', '(shown)')) : null);
+                }))),
+              mzDone && h('div', { 'data-maze-done': Object.keys(mzShown).length ? 'shown' : 'solved', tabIndex: -1, style: noteStyle('ok') },
+                h('p', { style: { margin: 0, fontSize: 15, fontWeight: 900 } }, fill(t('stem.areamodel.maze_done', 'The {name} is {v}.'), { name: goalName, v: mzUnit(maze.goal) })),
+                spare && h('p', { style: { margin: '4px 0 0' } }, fill(t('stem.areamodel.maze_spare', 'You never needed the {name}. It is {v}, not a whole number.'), { name: mzName('L' + spare.share), v: mzUnit('L' + spare.share) })),
+                Object.keys(mzShown).length > 0 && h('p', { style: { margin: '4px 0 0' } }, t('stem.areamodel.maze_shown_note', 'Some steps were shown, so this maze earns no points.')),
+                !Object.keys(mzShown).length && !mz.credited && h('p', { style: { margin: '4px 0 0' } }, t('stem.areamodel.maze_again_note', 'You already earned points for this maze.'))),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
+                !mzDone && hintButton(mzHints, function() { setMaze({ hints: mzHints + 1, hintFor: mzNext && mzNext.q }, { hintsUsed: (_a.hintsUsed || 0) + 1 }); say(mzHintText(mzHints + 1)); }, { 'data-maze-hint': true }),
+                !mzDone && tries >= 2 && aiHintButton(aiKey, function() {
+                  // Only the parsed math answer goes to the hint provider. Keep free text local.
+                  var parsed = CORE.mazeParse(mz.draft);
+                  var attempt = parsed ? CORE.mixedStr(parsed.num, parsed.den) : '';
+                  requestAIHint(aiKey, clues.join(' ') + ' ' + fill(t('stem.areamodel.maze_goal', 'Find the {name}.'), { name: mzName(mzSel) }), attempt, mzUnit(mzSel), tries, mzHintText(Math.min(3, mzHints + 1)));
+                }),
+                !mzDone && tries >= 2 && allowReveal && h('button', { type: 'button', 'data-maze-show': true, onClick: showMazeStep, style: btnStyle('secondary') }, t('stem.areamodel.maze_show', 'Show the next step (no points)')),
+                h('button', { type: 'button', 'data-maze-new': true, onClick: function() { openMaze(maze.level); }, style: btnStyle(mzDone ? 'primary' : 'secondary') }, t('stem.areamodel.maze_new', 'New maze')),
+                mzDone && maze.level < 4 && h('button', { type: 'button', 'data-maze-up': true, onClick: function() { openMaze(maze.level + 1); }, style: btnStyle('secondary') }, fill(t('stem.areamodel.maze_up', 'Try level {n}'), { n: maze.level + 1 }))),
+              !mzDone && tries >= 2 && !allowReveal && h('p', { style: { fontSize: 12, color: C.sub, margin: 0 } }, t('stem.areamodel.reveals_off', 'Your teacher turned off answer reveals. Use the hints and keep going.')))),
+          h('details', { style: cardStyle, 'data-maze-share': true },
+            h('summary', { style: { cursor: 'pointer', fontSize: 13, fontWeight: 700, color: C.ink, minHeight: 28 } }, t('stem.areamodel.maze_share', 'Open the same maze as someone else')),
+            h('p', { style: { fontSize: 13, color: C.ink, margin: '4px 0 8px' } }, fill(t('stem.areamodel.maze_share_how', 'Every maze has a number. Pick the same level, then type a number from 1 to {n}. This one is {k}.'), { n: CORE.MAZE_MAX, k: maze.num })),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' } },
+              h('label', { htmlFor: 'am-maze-num', style: { fontSize: 13, fontWeight: 800, color: C.ink } }, t('stem.areamodel.maze_num_label', 'Maze number')),
+              h('input', { id: 'am-maze-num', type: 'text', inputMode: 'numeric', autoComplete: 'off', value: _a.mazeNumDraft == null ? '' : String(_a.mazeNumDraft), onChange: function(e) { upd({ mazeNumDraft: e.target.value.replace(/\D/g, '').slice(0, 4) }); },
+                style: Object.assign({}, inputStyle, { width: 90, minHeight: 44, textAlign: 'center' }) }),
+              h('button', { type: 'button', 'data-maze-open': true, disabled: !(Number(_a.mazeNumDraft) >= 1), onClick: function() { var n = Number(_a.mazeNumDraft); if (!(n >= 1)) return; openMaze(maze.level, n); upd({ mazeNumDraft: '' }); }, style: Object.assign(btnStyle('secondary', !(Number(_a.mazeNumDraft) >= 1)), { minHeight: 44 }) }, t('stem.areamodel.maze_open', 'Open')))));
+      };
+
       // ═══ VIEW: ALGEBRA TILES (6.EE.3, A-APR.1) ═══
       var renderAlgebra = function() {
         var lockMode = chOpen && chHere && challenge.mode === 'algebra';
@@ -4557,7 +5458,7 @@ window.StemLab = window.StemLab || {
 
       // ═══ CHALLENGE CARD ═══
       var renderChallenge = function() {
-        if ((viewMode === 'algorithm' || viewMode === 'division') && !challenge) return null;
+        if ((viewMode === 'algorithm' || viewMode === 'division' || viewMode === 'maze' || viewMode === 'pen') && !challenge) return null;
         var startButtons = [
           { m: 'basic', aria: t('stem.areamodel.grid_challenge', 'Grid Challenge'), text: t('stem.areamodel.grid_challenge_2', '🟧 Grid Challenge') },
           { m: 'distributive', aria: t('stem.areamodel.distributive_2', 'Distributive'), text: t('stem.areamodel.distributive_3', '✂️ Distributive') },
@@ -4670,7 +5571,13 @@ window.StemLab = window.StemLab || {
 
       // ═══ ACTIVE FACTORS (hero line, tutor) ═══
       var heroText;
-      if (viewMode === 'multidigit') {
+      if (viewMode === 'pen') {
+        activeA = pnGoal(); activeB = pnSize({ w: pnW, d: pnD }); activeProductText = pnDone ? pnMeasure(pnW, pnD) : '?';
+        heroText = pnDone ? pnMeasure(pnW, pnD) : pnGoal();
+      } else if (viewMode === 'maze') {
+        activeA = mzClues().join(' '); activeB = fill(t('stem.areamodel.maze_goal', 'Find the {name}.'), { name: mzName(maze.goal) }); activeProductText = mzDone ? mzUnit(maze.goal) : '?';
+        heroText = mzDone ? mzCap(mzName(maze.goal)) + ' = ' + activeProductText : activeB;
+      } else if (viewMode === 'multidigit') {
         activeA = chHere ? challenge.a : multiDims.a; activeB = chHere ? challenge.b : multiDims.b;
         activeProductText = fmt(CORE.product(activeA, activeB));
         heroText = fmt(activeA) + ' × ' + fmt(activeB) + ' = ' + (hideProducts ? '?' : activeProductText);
@@ -4727,7 +5634,9 @@ window.StemLab = window.StemLab || {
         grid100: { title: t('stem.areamodel.grid100_title', 'Hundred Grid — tenths times tenths, and percents of percents'), start: t('stem.areamodel.start_grid100', 'Shade columns for the first number and rows for the second. The squares shaded both ways are the product.'), hint: t('stem.areamodel.grid100_about', 'A 10 by 10 grid is one whole, so each column is a tenth and each small square is a hundredth, or 1%. Shade columns for one number and rows for the other: the squares shaded both ways are the product, a part of a part. Common Core 5.NBT.7, 6.RP.3c.') },
         fraction: { title: t('stem.areamodel.fraction_title', 'Fraction Sides — tile a rectangle with unit-fraction squares'), start: t('stem.areamodel.start_fraction', 'Choose the side lengths. Count the tiles inside the rectangle and the tiles that fill one unit square.'), hint: t('stem.areamodel.fraction_about', 'Tiling with tiles 1/b by 1/d shows that the area of an a/b by c/d rectangle is (a × c)/(b × d), the same as multiplying the side lengths. Common Core 5.NF.4b.') },
         algebra: { title: t('stem.areamodel.algebra_title', 'Algebra Tiles — the same rectangle, with x'), start: t('stem.areamodel.start_algebra', 'Choose each side. Find the four boxes, then combine the x boxes. Try x = 10 to see a two-digit multiplication.'), hint: t('stem.areamodel.algebra_about', 'The area model works for expressions: (x + a)(x + b) = x² + ax + bx + ab, because each of the four boxes is one side part times the other. Common Core 6.EE.3, 7.EE.1, HSA-APR.A.1.') },
-        word: { title: t('stem.areamodel.word_problems_multiplication_in_the_wo', 'Word Problems — multiplication in the world'), start: t('stem.areamodel.start_word', 'Choose a word problem, use the model, then enter and check your answer.'), hint: t('stem.areamodel.a_garden_with_4_rows_of_6_plants_a_the', 'A garden with 4 rows of 6 plants. A theater with 8 rows of 12 seats. Every multiplication fact lives inside a real-world rectangle. Common Core 3.OA.3, 4.OA.2.') }
+        word: { title: t('stem.areamodel.word_problems_multiplication_in_the_wo', 'Word Problems — multiplication in the world'), start: t('stem.areamodel.start_word', 'Choose a word problem, use the model, then enter and check your answer.'), hint: t('stem.areamodel.a_garden_with_4_rows_of_6_plants_a_the', 'A garden with 4 rows of 6 plants. A theater with 8 rows of 12 seats. Every multiplication fact lives inside a real-world rectangle. Common Core 3.OA.3, 4.OA.2.') },
+        pen: { title: t('stem.areamodel.pen_title', 'Pen Builder — what the fence tells you, and what it does not'), start: t('stem.areamodel.start_pen', 'The fence goes around the pen and the grass fills it. Build a pen, measure it, change its shape, and watch how the two numbers move.'), hint: t('stem.areamodel.pen_about', 'The distance around a rectangle is its perimeter, and the space inside is its area. Rectangles with the same perimeter can have different areas, and rectangles with the same area can have different perimeters. Common Core 3.MD.8, 4.MD.3.') },
+        maze: { title: t('stem.areamodel.maze_title', 'Area Maze — one shared side leads to the next'), start: t('stem.areamodel.start_maze', 'Two rectangles that touch share one whole side. Start where you know an area and a side, and work your way to the ? one side at a time.'), hint: t('stem.areamodel.maze_about', 'Area is side times side, so the area divided by one side gives the other side. That side also belongs to the next rectangle. At level 4 a shared side is not a whole number, but you can compare the two areas instead. This puzzle is based on the area mazes of the puzzle maker Naoki Inaba.') }
       };
       var meta = MODE_META[viewMode];
 
@@ -5124,6 +6033,51 @@ window.StemLab = window.StemLab || {
       var heroBtnStyle = isContrast
         ? Object.assign(btnStyle('secondary'), { minWidth: 40, minHeight: 40, borderColor: '#ffff00', color: '#ffff00', background: '#000000' })
         : { background: 'rgba(15,23,42,0.44)', color: '#ffffff', border: '1px solid rgba(254,243,199,0.38)', borderRadius: 10, minWidth: 40, minHeight: 40, padding: '6px 11px', fontWeight: 800, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4 };
+      var exportAreaModelSheetHtml = function() {
+        var esc = function(s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        };
+        var product = rows * cols;
+        var metaRows = [
+          ['Active Mode', String(viewMode || 'basic')],
+          ['Grade Band', String((BAND_NAMES && BAND_NAMES[band]) || band || '3\u20135')],
+          ['Array Dimensions', String(rows) + ' rows \u00D7 ' + String(cols) + ' columns'],
+          ['Total Area (Product)', String(product) + ' square units'],
+          ['Commutative Check', String(rows) + ' \u00D7 ' + String(cols) + ' = ' + String(cols) + ' \u00D7 ' + String(rows) + ' = ' + String(product)],
+          ['Challenges Solved', String(score ? score.correct : 0) + ' / ' + String(score ? score.total : 0) + (bestStreak > 0 ? (' (Best streak: ' + String(bestStreak) + ')') : '')]
+        ].map(function(r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Area Model Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#9a3412;margin:0 0 6px;}h2{color:#b45309;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fff7ed;}.box{border:1.5px solid #ea580c;border-radius:8px;padding:12px;background:#fff7ed;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+          '<h1>AlloFlow Area Model Lab Sheet</h1><p>Zero-PII printable offline mathematics lab sheet \u00B7 Array decomposition, partial products, distributive property, and algebraic area models.</p>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Key Properties Reference</h2><table><thead><tr><th>Property</th><th>Area Model Meaning</th></tr></thead><tbody>' +
+          '<tr><td><strong>Commutative (a \u00D7 b = b \u00D7 a)</strong></td><td>Rotating the rectangle swaps rows and columns without changing total square units.</td></tr>' +
+          '<tr><td><strong>Distributive (a \u00D7 (b + c) = ab + ac)</strong></td><td>Splitting a rectangle into two partial rectangles adds their partial products to the same total area.</td></tr>' +
+          '</tbody></table>' +
+          '<div class="box"><strong>Student Math Reflection</strong>' +
+          '<p>1. Show two different ways to split ' + esc(String(rows)) + ' \u00D7 ' + esc(String(cols)) + ' into smaller partial products:<br>________________________________________________________________________</p>' +
+          '<p>2. Explain how an area model connects multi-digit multiplication to the standard algorithm:<br>________________________________________________________________________</p></div>' +
+          '</body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-areamodel-lab-sheet.html';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+          say(t('stem.areamodel.sr_sheet_exported', 'Exported printable zero-PII Area Model Lab Sheet (.html).'));
+          if (typeof addToast === 'function') addToast(t('stem.areamodel.toast_sheet_exported', 'Area Model Lab Sheet (.html) downloaded'), 'success');
+        } catch (_) {}
+      };
       return h('div', { 'data-areamodel-root': 'true', 'data-areamodel-theme': _amThemeName, 'data-areamodel-reduce-motion': reduceMotion ? 'true' : undefined, className: 'w-full max-w-7xl mx-auto',
           style: { display: 'flex', flexDirection: 'column', gap: 12, padding: 12, background: C.bg, color: C.ink, borderRadius: 16, minWidth: 0 } },
         // Bespoke Area Model Studio Workbench Hero Header
@@ -5166,11 +6120,18 @@ window.StemLab = window.StemLab || {
                 sfxClick();
                 upd({ dims: { rows: 4, cols: 6 }, highlight: { rows: 0, cols: 0 }, challenge: null, answer: '', ansParts: { A: '', B: '', C: '' }, feedback: null, swapped: false, splitAt: 3,
                   multiDims: { a: 23, b: 14 }, multiDraft: null, dimsDraft: null, wordCtxIdx: 0, wordDims: { a: 4, b: 6 }, streak: 0, viewMode: visibleModes[0], pred: null, predDraft: '', gridFocus: null,
-                  div: null, fac: null, g100: null, algMode: 'multiply', aiHint: null, cuts: null, partialSelection: null });
+                  div: null, fac: null, g100: null, algMode: 'multiply', aiHint: null, cuts: null, partialSelection: null, maze: null, mazeNumDraft: '', pen: null });
                 say(t('stem.areamodel.reset_done', 'Area model reset to its starting values.'));
               },
               'aria-label': t('stem.areamodel.reset_everything', 'Reset everything'), title: t('stem.areamodel.reset_all_dimensions_and_challenges', 'Reset all dimensions and challenges'),
-              style: heroBtnStyle }, t('stem.areamodel.reset', '↺ Reset')))),
+              style: heroBtnStyle }, t('stem.areamodel.reset', '↺ Reset')),
+            h(AreaModelSheetExportBtn, {
+              React: React,
+              btnStyle: heroBtnStyle,
+              onExport: exportAreaModelSheetHtml,
+              ariaLabel: t('stem.areamodel.export_lab_sheet_aria', 'Export printable zero-PII Area Model Lab Sheet HTML'),
+              label: '\uD83D\uDDA8\uFE0F ' + t('stem.areamodel.export_lab_sheet', 'Lab Sheet (.html)')
+            }))),
 
         // Settings (level, predict first) wait behind one disclosure; related tools sit beside it.
         h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-start' } },
@@ -5294,6 +6255,8 @@ window.StemLab = window.StemLab || {
           viewMode === 'grid100' && renderGrid100(),
           viewMode === 'algebra' && renderAlgebra(),
           viewMode === 'word' && renderWordProblem(),
+          viewMode === 'maze' && renderMaze(),
+          viewMode === 'pen' && renderPen(),
 
           viewMode === 'basic' && !hideProducts && h('div', { style: Object.assign({}, cardStyle, { textAlign: 'center' }) },
             h('div', { style: { fontSize: 20, fontWeight: 800, color: C.ink } }, rows + ' × ' + cols + ' = ', h('span', { style: { fontSize: 28, color: C.accent } }, rows * cols))),

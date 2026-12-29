@@ -85,7 +85,11 @@ function buildFirstWaveModule(key, sourceOverride) {
     ? fs.readFileSync(path.join(ROOT, config.source), 'utf8')
     : String(sourceOverride);
   const readiness = key === 'HostHandlers' ? fs.readFileSync(path.join(ROOT, 'word_sounds_readiness_contract.js'), 'utf8') + '\n' : '';
-  const source = readiness + (key === 'ColdPathSurfaces' ? fs.readFileSync(path.join(ROOT, 'allobot_search_settings.jsx'), 'utf8') + '\n' : '') + sourceBody;
+  const adjustments = key === 'ResourceContext'
+    ? ['resource_adjustment_helpers.js', 'resource_adjustment_source.jsx', 'lesson_adjustments_source.jsx', 'lesson_study_helpers.js',
+       'lesson_navigation_helpers.js', 'lesson_navigation_source.jsx'].map(file => '\n' + fs.readFileSync(path.join(ROOT, file), 'utf8')).join('')
+    : '';
+  const source = readiness + (key === 'ColdPathSurfaces' ? fs.readFileSync(path.join(ROOT, 'allobot_search_settings.jsx'), 'utf8') + '\n' : '') + sourceBody + adjustments;
   const compiled = babel.transformSync(source, {
     plugins: ['@babel/plugin-transform-react-jsx'],
     configFile: false,

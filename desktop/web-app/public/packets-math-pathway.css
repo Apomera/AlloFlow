@@ -2311,3 +2311,79 @@ body.pw-high-contrast .mpw-strategy-chip {
 body.pw-high-contrast .mpw-strategy-strip-title {
   color: #ffff00;
 }
+
+/* === Merged Staging 4-Theme (Dark/Warm/HC) & RTL Parity === */
+.pw-bilingual-note[dir="rtl"] {
+  text-align: start;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) body:not(.pw-high-contrast) :is(.mpw-unit-pill.is-done, .mpw-hs-node.is-mastered, .mpw-plotter-readout.is-good) {
+    background: #0f2e22;
+    color: #a7f3d0;
+    border-color: #34d399;
+  }
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) body:not(.pw-high-contrast) .mpw-hs-node.is-mastered .mpw-hs-node-meta {
+    color: #a7f3d0;
+  }
+}
+:root[data-udl-warm="1"] body:not(.pw-high-contrast) :is(.mpw-unit-pill.is-done, .mpw-hs-node.is-mastered, .mpw-plotter-readout.is-good) {
+  background: #eef3e2;
+  color: #244d1d;
+  border-color: #3f6212;
+}
+:root[data-udl-hc="1"] :is(.mpw-unit-pill.is-done, .mpw-hs-node.is-mastered, .mpw-plotter-readout.is-good),
+body.pw-high-contrast :is(.mpw-unit-pill.is-done, .mpw-hs-node.is-mastered, .mpw-plotter-readout.is-good) {
+  background: #000000;
+  color: #ffff00;
+  border-color: #ffff00;
+}
+:root[data-udl-hc="1"] .mpw-hs-node.is-mastered .mpw-hs-node-meta,
+body.pw-high-contrast .mpw-hs-node.is-mastered .mpw-hs-node-meta {
+  color: #ffff00;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mpw-manip-host, .mpw-manip-host *, .mpw-hs-stage, .mpw-hs-stage *, .mpw-plotter-card, .mpw-plotter-card *, .mpw-unit-pill, .mpw-hint-drawer, .mpw-hint-drawer * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  .mpw-manip-host, .mpw-phase-banner, .mpw-mini-lesson, .mpw-hs-stage, .mpw-hs-node, .mpw-hs-meter, .mpw-hint-drawer, .mpw-hint-stage, .mpw-plotter-card, .mpw-plotter-canvas-wrap, .b10-col, .fb-strip, .nl-stage, .bal-stage, .clk-stage, .am-stage, .am-box {
+    border: 2px solid CanvasText;
+  }
+}
+@media print {
+  header.top,
+  footer,
+  .pw-no-print,
+  #mpw-teacher-drawer-banner,
+  #mpw-start-section,
+  #mpw-hs-rti-panel,
+  #mpw-roster-kiosk,
+  #mpw-zen-bar,
+  #mpw-stage-section,
+  #mpw-strategy-wall-drawer,
+  #mpw-map-section,
+  #mpw-strands-section,
+  #mpw-teacher-tools {
+    display: none !important;
+  }
+  body { background: #ffffff !important; color: #000000 !important; }
+  .pw-builder-sheet {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .pw-cert-frame {
+    border: 2px solid #000000 !important;
+    break-inside: avoid;
+  }
+  .pw-batch-builder-page + .pw-batch-builder-page {
+    break-before: page;
+    page-break-before: always;
+  }
+}

@@ -332,6 +332,20 @@ function ProjectSettingsDialogFocusManager(props) {
       var activeEl = document.activeElement;
       if (activeEl && activeEl !== document.body && activeEl !== document.documentElement && !root.contains(activeEl)) return;
       if (event.key === 'Escape' && !event.ctrlKey && !event.metaKey && !event.altKey && typeof onCloseRef.current === 'function') {
+        if (document.querySelector('[data-allo-reading-settings]')) return;
+        try { if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return; } catch (_) {}
+        var openDetails = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]'))
+          || (event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]'));
+        if (openDetails && root.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+          openDetails.open = false;
+          try { openDetails.dispatchEvent(new Event('toggle')); } catch (_) {}
+          var summary = openDetails.querySelector(':scope > summary');
+          if (summary && typeof summary.focus === 'function') { try { summary.focus(); } catch (_) {} }
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         onCloseRef.current();
@@ -793,12 +807,14 @@ function ProjectSettingsView(props) {
     }
   ];
 
+  const [backdropDownRef] = React.useState(() => ({ current: false }));
   return (
     <div
       role="presentation"
       data-project-settings="true"
       className="no-print print:hidden fixed inset-0 z-[300] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm animate-in fade-in duration-200 motion-reduce:animate-none sm:p-6"
-      onMouseDown={(event) => { if (event.target === event.currentTarget) handleSetIsProjectSettingsOpenToFalse(); }}
+      onMouseDown={(event) => { backdropDownRef.current = (event.target === event.currentTarget); }}
+      onClick={(event) => { const ok = backdropDownRef.current; backdropDownRef.current = false; if (ok && event.target === event.currentTarget) handleSetIsProjectSettingsOpenToFalse(); }}
     >
       <ProjectSettingsDialogFocusManager dialogId="project-settings-dialog" onClose={handleSetIsProjectSettingsOpenToFalse} />
       <section
@@ -853,7 +869,20 @@ function ProjectSettingsView(props) {
             <legend className="text-xs font-black uppercase tracking-wider text-slate-600">
               {tx('project_settings.starting_point', 'Starting point')}
             </legend>
-            <div className="mt-3 grid gap-2 sm:grid-cols-3" role="group" aria-label={tx('project_settings.starting_point', 'Starting point')}>
+            <div data-project-settings-presets="true" className="mt-3 grid gap-2 sm:grid-cols-3" role="group" aria-label={tx('project_settings.starting_point', 'Starting point')} onKeyDown={(event) => {
+              if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+              var key = event.key;
+              if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+              var btns = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+              var idx = btns.indexOf(document.activeElement);
+              if (btns.length < 2 || idx === -1) return;
+              var isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl')
+                || (typeof document !== 'undefined' && document.documentElement?.dir === 'rtl');
+              var nextIdx = key === 'Home' ? 0 : key === 'End' ? btns.length - 1 : key === 'ArrowRight' ? (isRtl ? (idx - 1 + btns.length) % btns.length : (idx + 1) % btns.length) : (isRtl ? (idx + 1) % btns.length : (idx - 1 + btns.length) % btns.length);
+              event.preventDefault();
+              event.stopPropagation();
+              try { btns[nextIdx].focus(); } catch (_) {}
+            }}>
               {presetOptions.map((preset) => {
                 var selected = presetMatches(preset.id);
                 return (
@@ -1026,19 +1055,19 @@ function ProjectSettingsView(props) {
               <section aria-labelledby="project-settings-progression-heading">
                 <h4 id="project-settings-progression-heading" className="text-xs font-black uppercase tracking-wider text-slate-600">{tx('project_settings.progression', 'Progression and XP')}</h4>
                 <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                  <label className="text-sm font-bold text-slate-800">
+                  <label htmlFor="proj-unlock-xp" className="text-sm font-bold text-slate-800">
                     <span className="flex items-center gap-2"><MapIcon size={16} className="text-emerald-600" aria-hidden="true"/> {tx('project_settings.unlock_xp', "Global XP to Unlock Adventure")}</span>
-                    <input data-help-key="settings_unlock_xp" type="number" min="0" max="100000" step="100" disabled={!canEditTeacherSettings} value={studentProjectSettings.adventureUnlockXP ?? 0} onChange={(event) => { var parsed = parseInt(event.target.value, 10); updateSetting('adventureUnlockXP', Number.isNaN(parsed) ? 0 : Math.min(100000, Math.max(0, parsed))); }} className="mt-1 min-h-11 w-full rounded-lg border-2 border-slate-200 px-3 py-2 text-sm disabled:opacity-60 focus-visible:outline-none focus-visible:border-indigo-600 focus-visible:ring-4 focus-visible:ring-indigo-600/20"/>
+                    <input id="proj-unlock-xp" aria-label={tx('project_settings.unlock_xp', "Global XP to Unlock Adventure")} data-help-key="settings_unlock_xp" type="number" min="0" max="100000" step="100" disabled={!canEditTeacherSettings} value={studentProjectSettings.adventureUnlockXP ?? 0} onChange={(event) => { var parsed = parseInt(event.target.value, 10); updateSetting('adventureUnlockXP', Number.isNaN(parsed) ? 0 : Math.min(100000, Math.max(0, parsed))); }} className="mt-1 min-h-11 w-full rounded-lg border-2 border-slate-200 px-3 py-2 text-sm disabled:opacity-60 focus-visible:outline-none focus-visible:border-indigo-600 focus-visible:ring-4 focus-visible:ring-indigo-600/20"/>
                     <span className="mt-1 block text-xs font-normal leading-relaxed text-slate-600">{tx('project_settings.unlock_xp_desc', "Require XP from other activities (e.g. Matching, Quiz) to start.")}</span>
                   </label>
-                  <label className="text-sm font-bold text-slate-800">
+                  <label htmlFor="proj-base-xp" className="text-sm font-bold text-slate-800">
                     <span className="flex items-center gap-2"><Trophy size={16} className="text-blue-600" aria-hidden="true"/> {tx('project_settings.base_xp', "Base XP Per Level")}</span>
-                    <input data-help-key="settings_base_xp" type="number" min="10" max="10000" step="10" disabled={!canEditTeacherSettings} value={studentProjectSettings.baseXP ?? 100} onChange={(event) => { var parsed = parseInt(event.target.value, 10); updateSetting('baseXP', Number.isNaN(parsed) ? 100 : Math.min(10000, Math.max(10, parsed))); }} className="mt-1 min-h-11 w-full rounded-lg border-2 border-slate-200 px-3 py-2 text-sm disabled:opacity-60 focus-visible:outline-none focus-visible:border-indigo-600 focus-visible:ring-4 focus-visible:ring-indigo-600/20"/>
+                    <input id="proj-base-xp" aria-label={tx('project_settings.base_xp', "Base XP Per Level")} data-help-key="settings_base_xp" type="number" min="10" max="10000" step="10" disabled={!canEditTeacherSettings} value={studentProjectSettings.baseXP ?? 100} onChange={(event) => { var parsed = parseInt(event.target.value, 10); updateSetting('baseXP', Number.isNaN(parsed) ? 100 : Math.min(10000, Math.max(10, parsed))); }} className="mt-1 min-h-11 w-full rounded-lg border-2 border-slate-200 px-3 py-2 text-sm disabled:opacity-60 focus-visible:outline-none focus-visible:border-indigo-600 focus-visible:ring-4 focus-visible:ring-indigo-600/20"/>
                     <span className="mt-1 block text-xs font-normal leading-relaxed text-slate-600">{tx('project_settings.base_xp_desc', "Sets the difficulty curve. (Default: 100 XP)")}</span>
                   </label>
-                  <label className="text-sm font-bold text-slate-800">
+                  <label htmlFor="proj-adventure-xp" className="text-sm font-bold text-slate-800">
                     <span className="flex items-center gap-2"><Trophy size={16} className="text-amber-600" aria-hidden="true"/> {tx('project_settings.storybook_xp', "Adventure XP to Unlock Storybook")}</span>
-                    <input data-help-key="settings_adventure_xp" type="number" min="0" max="100000" step="100" disabled={!canEditTeacherSettings} value={studentProjectSettings.adventureMinXP ?? 0} onChange={(event) => { var parsed = parseInt(event.target.value, 10); updateSetting('adventureMinXP', Number.isNaN(parsed) ? 0 : Math.min(100000, Math.max(0, parsed))); }} className="mt-1 min-h-11 w-full rounded-lg border-2 border-slate-200 px-3 py-2 text-sm disabled:opacity-60 focus-visible:outline-none focus-visible:border-indigo-600 focus-visible:ring-4 focus-visible:ring-indigo-600/20"/>
+                    <input id="proj-adventure-xp" aria-label={tx('project_settings.storybook_xp', "Adventure XP to Unlock Storybook")} data-help-key="settings_adventure_xp" type="number" min="0" max="100000" step="100" disabled={!canEditTeacherSettings} value={studentProjectSettings.adventureMinXP ?? 0} onChange={(event) => { var parsed = parseInt(event.target.value, 10); updateSetting('adventureMinXP', Number.isNaN(parsed) ? 0 : Math.min(100000, Math.max(0, parsed))); }} className="mt-1 min-h-11 w-full rounded-lg border-2 border-slate-200 px-3 py-2 text-sm disabled:opacity-60 focus-visible:outline-none focus-visible:border-indigo-600 focus-visible:ring-4 focus-visible:ring-indigo-600/20"/>
                     <span className="mt-1 block text-xs font-normal leading-relaxed text-slate-600">{tx('project_settings.storybook_xp_desc', "XP earned *inside* the Adventure required to export.")}</span>
                   </label>
                 </div>

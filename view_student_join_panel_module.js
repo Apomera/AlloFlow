@@ -484,6 +484,38 @@ function StudentJoinPanel({
       }
     }
   };
+  const handleJoinHeaderRovingKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const isRtl = typeof document !== "undefined" && (document.documentElement && document.documentElement.dir === "rtl" || event.currentTarget && typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(event.currentTarget).direction === "rtl");
+    const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+    if (event.key !== nextKey && event.key !== prevKey && event.key !== "Home" && event.key !== "End") return;
+    const items = Array.from(event.currentTarget.querySelectorAll("button:not([disabled])"));
+    const idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === "Home") items[0].focus();
+    else if (event.key === "End") items[items.length - 1].focus();
+    else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+  };
+  const handleJoinPanelKeyDown = (event) => {
+    if (!isJoinPanelExpanded || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key !== "Escape") return;
+    if (speakingJoinRef.current) {
+      event.preventDefault();
+      event.stopPropagation();
+      stopJoinSpeech();
+      return;
+    }
+    const openDetails = event.target && typeof event.target.closest === "function" ? event.target.closest("details[open]") : null;
+    if (openDetails) {
+      event.preventDefault();
+      event.stopPropagation();
+      openDetails.open = false;
+      const summary = openDetails.querySelector("summary");
+      if (summary && typeof summary.focus === "function") summary.focus();
+    }
+  };
   return /* @__PURE__ */ React.createElement(
     "div",
     {
@@ -491,11 +523,12 @@ function StudentJoinPanel({
       "data-student-join-panel": "true",
       "data-help-key": "student_join_panel",
       "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0,
+      onKeyDown: handleJoinPanelKeyDown,
       className: cx(styles.panel, "no-print print:hidden rounded-3xl shadow-xl mb-4 shrink-0 animate-in slide-in-from-left-4 motion-reduce:animate-none duration-500 overflow-hidden transition-all motion-reduce:transition-none", isJoinPanelExpanded ? "p-6" : "p-2"),
       role: "region",
       "aria-labelledby": isJoinPanelExpanded ? titleId : collapsedTitleId
     },
-    isJoinPanelExpanded ? /* @__PURE__ */ React.createElement("div", { className: "text-center relative" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-end gap-1 mb-1" }, rsReady && /* @__PURE__ */ React.createElement(
+    isJoinPanelExpanded ? /* @__PURE__ */ React.createElement("div", { className: "text-center relative" }, /* @__PURE__ */ React.createElement("div", { "data-student-join-header-actions": "true", onKeyDown: handleJoinHeaderRovingKeyDown, className: "flex items-center justify-end gap-1 mb-1" }, rsReady && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -527,19 +560,19 @@ function StudentJoinPanel({
       "button",
       {
         type: "button",
-        "aria-label": t("common.minimize"),
+        "aria-label": tx("common.minimize", "Minimize"),
         onClick: handleSetIsJoinPanelExpandedToFalse,
         className: cx("min-w-11 min-h-11 inline-flex items-center justify-center p-2 transition-colors motion-reduce:transition-none rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2", styles.muted, styles.hoverPanel, styles.focusOffset),
-        title: t("common.minimize")
+        title: tx("common.minimize", "Minimize")
       },
       /* @__PURE__ */ React.createElement(Minimize, { size: 16, "aria-hidden": "true" })
-    )), /* @__PURE__ */ React.createElement("div", { className: cx("w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4", styles.icon), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Wifi, { size: 32 })), /* @__PURE__ */ React.createElement("h2", { id: titleId, className: cx("text-xl font-black mb-2 tracking-tight", styles.title) }, t("session.join_panel_title")), /* @__PURE__ */ React.createElement("p", { id: instructionsId, className: cx("text-sm mb-6 font-medium", styles.text) }, bt(t("session.join_instructions"))), /* @__PURE__ */ React.createElement("form", { className: "flex flex-col gap-3 max-w-xs mx-auto", onSubmit: handleJoinSubmit, "aria-describedby": instructionsId }, /* @__PURE__ */ React.createElement("label", { htmlFor: codeInputId, className: "sr-only" }, t("common.enter_join_code_input")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement(
+    )), /* @__PURE__ */ React.createElement("div", { className: cx("w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4", styles.icon), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Wifi, { size: 32 })), /* @__PURE__ */ React.createElement("h2", { id: titleId, className: cx("text-xl font-black mb-2 tracking-tight", styles.title) }, tx("session.join_panel_title", "Join Class Session")), /* @__PURE__ */ React.createElement("p", { id: instructionsId, className: cx("text-sm mb-6 font-medium", styles.text) }, bt(tx("session.join_instructions", "Enter your 5-character class code."))), /* @__PURE__ */ React.createElement("form", { className: "flex flex-col gap-3 max-w-xs mx-auto", onSubmit: handleJoinSubmit, "aria-describedby": instructionsId }, /* @__PURE__ */ React.createElement("label", { htmlFor: codeInputId, className: "sr-only" }, tx("common.enter_join_code_input", "Enter class code")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         ref: codeInputRef,
         id: codeInputId,
         "data-help-key": "student_join_code_input",
-        "aria-label": t("common.enter_join_code_input"),
+        "aria-label": tx("common.enter_join_code_input", "Enter class code"),
         "aria-describedby": instructionsId,
         type: "text",
         value: joinCodeInput,
@@ -564,11 +597,13 @@ function StudentJoinPanel({
             triggerJoin();
           } else if (e.key === "Escape") {
             e.preventDefault();
-            if (cleanJoinCode.length > 0) clearJoinCode();
+            e.stopPropagation();
+            if (speakingJoinRef.current) stopJoinSpeech();
+            else if (cleanJoinCode.length > 0) clearJoinCode();
             else if (typeof handleSetIsJoinPanelExpandedToFalse === "function") handleSetIsJoinPanelExpandedToFalse();
           }
         },
-        placeholder: t("session.code_placeholder"),
+        placeholder: tx("session.code_placeholder", "ABCDE"),
         maxLength: 12,
         autoComplete: "one-time-code",
         inputMode: "text",
@@ -599,9 +634,9 @@ function StudentJoinPanel({
         "aria-busy": isSubmitting || void 0,
         className: cx("w-full min-h-11 font-bold text-lg py-3 rounded-2xl transition-all motion-reduce:transition-none transform hover:scale-[1.02] active:scale-95 motion-reduce:transform-none disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2", styles.primary, styles.focusOffset)
       },
-      isSubmitting ? tx("session.joining", "Joining\u2026") : t("session.join_action"),
+      isSubmitting ? tx("session.joining", "Joining\u2026") : tx("session.join_action", "Join"),
       " ",
-      /* @__PURE__ */ React.createElement(ArrowRight, { size: 20, "aria-hidden": "true" })
+      /* @__PURE__ */ React.createElement(ArrowRight, { size: 20, className: "rtl:rotate-180", "aria-hidden": "true" })
     ), /* @__PURE__ */ React.createElement("details", { "data-help-key": "student_join_host_id", className: "text-start mt-1 rounded-xl" }, /* @__PURE__ */ React.createElement("summary", { className: cx("min-h-11 inline-flex items-center gap-1.5 cursor-pointer select-none text-xs font-bold px-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2", styles.muted, styles.hoverPanel, styles.focusOffset) }, tx("session.advanced_host_options", "Advanced: Custom class server")), /* @__PURE__ */ React.createElement("div", { className: "pt-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: hostInputId, className: cx("block text-xs font-bold mb-1 uppercase tracking-wider", styles.muted) }, t("session.host_id_optional")), /* @__PURE__ */ React.createElement(
       "input",
       {
@@ -620,8 +655,8 @@ function StudentJoinPanel({
         onClick: handleSetIsJoinPanelExpandedToTrue,
         className: cx("w-full min-h-11 flex items-center justify-between p-2 rounded-2xl transition-colors motion-reduce:transition-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2", styles.hoverPanel, styles.focusOffset)
       },
-      /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: cx("w-10 h-10 rounded-full flex items-center justify-center group-hover:scale-110 motion-reduce:transform-none transition-transform motion-reduce:transition-none", styles.icon), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Wifi, { size: 20 })), /* @__PURE__ */ React.createElement("div", { className: "text-start" }, /* @__PURE__ */ React.createElement("span", { id: collapsedTitleId, className: cx("block font-bold text-sm", styles.title) }, t("session.join")), /* @__PURE__ */ React.createElement("span", { className: cx("block text-xs", styles.text) }, bt(t("session.sync_desc"))))),
-      /* @__PURE__ */ React.createElement("div", { className: cx("p-2 rounded-full opacity-75 group-hover:opacity-100 group-focus:opacity-100 group-focus-within:opacity-100 transition-opacity motion-reduce:transition-none shadow-sm", styles.arrow), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(ArrowRight, { size: 16 }))
+      /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: cx("w-10 h-10 rounded-full flex items-center justify-center group-hover:scale-110 motion-reduce:transform-none transition-transform motion-reduce:transition-none", styles.icon), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Wifi, { size: 20 })), /* @__PURE__ */ React.createElement("div", { className: "text-start" }, /* @__PURE__ */ React.createElement("span", { id: collapsedTitleId, className: cx("block font-bold text-sm", styles.title) }, tx("session.join", "Join Class")), /* @__PURE__ */ React.createElement("span", { className: cx("block text-xs", styles.text) }, bt(tx("session.sync_desc", "Enter a class code to join"))))),
+      /* @__PURE__ */ React.createElement("div", { className: cx("p-2 rounded-full opacity-75 group-hover:opacity-100 group-focus:opacity-100 group-focus-within:opacity-100 transition-opacity motion-reduce:transition-none shadow-sm", styles.arrow), "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, className: "rtl:rotate-180" }))
     )
   );
 }

@@ -118,7 +118,7 @@ describe('Start here path', () => {
 
   it('grade 7 opens on its core tabs: proportional first, the detective mission first', async () => {
     const app = await mount({ _ratioLab: { pathExpanded: true } }, { gradeLevel: '7th Grade' });
-    expect(stepIds()).toEqual(['detective', 'percentChange', 'scaleDrawings', 'recipes']);
+    expect(stepIds()).toEqual(['detective', 'percentChange', 'scaleDrawings', 'recipes', 'gearTurns']);
     expect(modeTabs()).toEqual(['proportional', 'percent', 'numberLine', 'ratioTable', 'unitRates']);
     expect($('[aria-label="Learning mode"] [role="tab"][aria-selected="true"]').id).toBe('ratio-tab-proportional');
     // 2026-11-04: missions sit behind their own tab.
@@ -138,7 +138,7 @@ describe('Start here path', () => {
 
   it('grade 8: slope as a rate first', async () => {
     const app = await mount({ _ratioLab: { pathExpanded: true } }, { gradeLevel: '8th Grade' });
-    expect(stepIds()).toEqual(['slopeRate', 'compareSlopes', 'kFromGraph', 'detectiveReview']);
+    expect(stepIds()).toEqual(['slopeRate', 'compareSlopes', 'kFromGraph', 'rateRace', 'detectiveReview']);
     await click($('[data-ratio-path-go="slopeRate"]'));
     const s = app.state();
     expect(s.mode).toBe('proportional');
@@ -169,9 +169,9 @@ describe('Start here path', () => {
   });
 
   it('says so when the whole path is done', async () => {
-    await mount({ _ratioLab: { kindStats: { slope: { correct: 1 }, compareSlopes: { correct: 1 }, kFromGraph: { correct: 3 } }, missionsDone: { 'detective:9': true } } }, { gradeLevel: '8th Grade' });
+    await mount({ _ratioLab: { kindStats: { slope: { correct: 1 }, compareSlopes: { correct: 1 }, kFromGraph: { correct: 3 } }, missionsDone: { 'detective:9': true, 'race:4': true } } }, { gradeLevel: '8th Grade' });
     expect($('[data-ratio-path-complete]').textContent).toContain('Path complete!');
-    expect($('[data-ratio-path-progress]').textContent).toBe('4 of 4 steps done');
+    expect($('[data-ratio-path-progress]').textContent).toBe('5 of 5 steps done');
   });
 });
 

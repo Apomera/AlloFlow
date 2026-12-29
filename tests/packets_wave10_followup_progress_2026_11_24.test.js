@@ -236,6 +236,8 @@ function openResultsPage(options = {}) {
     w.eval(read(src));
   }
   if (!options.stubHandoff && w.AlloPacketHandoff) {
+    // Exercise the redirectDraft contract directly in JSDOM (where window.open tab handoff cannot open a real tab).
+    w.AlloPacketHandoff.followup = null;
     w.AlloPacketHandoff.redirectDraft = (draft, href, openNewTab) => {
       if (options.rejectDraft) return Promise.reject(new Error('Storage unavailable.'));
       const clean = handoff.sanitizeDraft(draft);
@@ -313,7 +315,12 @@ describe('Wave 1A static CSP, security, a11y, US spelling, and site-build invari
       expect(js, jsFile).not.toMatch(/\bfetch\b|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\beval\s*\(|new\s+Function|\bimport\s*\(|\.\s*cookie\b|getUserMedia|serviceWorker|RTCPeerConnection|indexedDB|\.src\s*=|window\.open|location\s*\.\s*(?:href|assign|replace)|postMessage|importScripts/);
       expect(js, jsFile).not.toMatch(/\bAI\b/);
       expect(js, jsFile).not.toContain('AlloFlow Packets');
-      for (const quoted of js.match(/'[\w./-]+\.(?:json|html|js|css|svg)'/g) || []) {
+      // These two filenames are outputs generated inside the ZIP. An occurrence
+      // anywhere outside the exact archive calls still has to resolve on disk.
+      const references = js
+        .replace("zip.add('00_Class_MTSS_Mastery_Brief.html', toBytes(briefHtml))", '')
+        .replace("zip.add(two(added) + '_' + slug + '_mtss_progress.html', toBytes(mtssHtml))", '');
+      for (const quoted of references.match(/(['"])[\w./-]+\.(?:json|html|js|css|svg)\1/g) || []) {
         expect(existsSync(quoted.slice(1, -1)), jsFile + ' -> ' + quoted).toBe(true);
       }
     }
@@ -328,13 +335,13 @@ describe('Wave 1A static CSP, security, a11y, US spelling, and site-build invari
         expect(/^on|^style$/i.test(attr.name), node.tagName + ' ' + attr.name).toBe(false);
       }
     }
-    // 2026-12-14: since 12-13 (47369aed58) the page also loads packets_station_bilingual.js and says ten files (packets_results_page.test.js).
+    // Check the public file list as well as the order of dependencies.
     expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src')))
-      .toEqual(['packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets-results.js']);
+      .toEqual(['packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets_iep_family.js', 'packets_plaafp.js', 'packets-results.js']);
     const proofLoaded = [...doc.querySelectorAll('details.proof li')].find((li) => li.textContent.startsWith('This page loads'));
-    expect(proofLoaded.textContent).toContain('This page loads eleven files, all from this site');
+    expect(proofLoaded.textContent).toContain('This page loads fourteen files, all from this site');
     expect([...proofLoaded.querySelectorAll('code')].map((c) => c.textContent))
-      .toEqual(['packets.css', 'packets-results.css', 'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets-results.js']);
+      .toEqual(['packets.css', 'packets-results.css', 'packets-evidence.css', 'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets_iep_family.js', 'packets_plaafp.js', 'packets-results.js']);
 
     // CSS invariants: no :root/custom props, no hex before @media print, valid vars from packets.css, forced-colors + @media print.
     const css = read('packets-results.css');

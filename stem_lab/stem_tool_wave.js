@@ -20,6 +20,37 @@ window.StemLab = window.StemLab || {
     document.head.appendChild(st);
   })();
 
+  // ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-wave-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-wave-forced-colors-css';
+    var scopes = ['[data-stem-tool-shell="wave"]', '[data-wave-tool]'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,[data-wave-hero])') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
   // WCAG 1.4.3 high contrast & dark-remap -900/-950 ink parity (stem-tool-shell-contrast sets #1e293b on .bg-*-50)
   (function() {
     if (typeof document === 'undefined' || !document.head) return;
@@ -3011,6 +3042,12 @@ window.StemLab = window.StemLab || {
       // Aliases — maps ctx properties to original variable names
       var React = ctx.React;
       var h = React.createElement;
+      var _wvReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
+      var _wvDispCur = _wvReactInt && ((_wvReactInt.ReactCurrentDispatcher && _wvReactInt.ReactCurrentDispatcher.current) || _wvReactInt.H);
+      var _wvHasDisp = !!(_wvDispCur && typeof _wvDispCur.useState === 'function' && _wvDispCur.useState !== _wvDispCur.useEffect);
+      var _wvCvdState = _wvHasDisp ? React.useState(false) : [false, null];
+      var waveCvdSafe = !!(_wvCvdState[0] || (ctx.toolData && ctx.toolData.wave && ctx.toolData.wave._cvdPalette));
+      var setWaveCvdSafe = _wvCvdState[1];
       var labToolData = ctx.toolData;
       var setLabToolData = ctx.setToolData;
       var setStemLabTool = ctx.setStemLabTool;
@@ -7475,7 +7512,7 @@ window.StemLab = window.StemLab || {
 
 
 
-          return React.createElement("div", { 'data-wave-tool': 'true', className: "max-w-6xl mx-auto animate-in fade-in duration-200", style: { position: 'relative' } },
+          return React.createElement("div", { 'data-wave-tool': 'true', 'data-cvd-palette': waveCvdSafe ? 'okabe-ito' : 'standard', className: "max-w-6xl mx-auto animate-in fade-in duration-200", style: { position: 'relative' } },
 
             // First-run 3-step tour (self-contained; localStorage-persisted)
             (function () {
@@ -7523,16 +7560,16 @@ window.StemLab = window.StemLab || {
               var wavEmblemSvg = React.createElement("svg", { width: 48, height: 48, viewBox: "0 0 64 64", className: "shrink-0", 'aria-hidden': 'true', focusable: 'false' },
                 React.createElement("rect", { x: 2, y: 2, width: 60, height: 60, rx: 14, fill: isContrast ? '#000000' : 'rgba(4,12,24,0.74)', stroke: isContrast ? '#00ff00' : 'rgba(56,189,248,0.55)', strokeWidth: 1.5 }),
                 React.createElement("line", { x1: 10, y1: 32, x2: 54, y2: 32, stroke: isContrast ? '#ffffff' : 'rgba(148,163,184,0.45)', strokeWidth: 1.2, strokeDasharray: "3 3" }),
-                React.createElement("path", { d: "M10 32 Q21 10 32 32 T54 32", fill: "none", stroke: isContrast ? '#00ffff' : '#38bdf8', strokeWidth: 2.8, strokeLinecap: 'round' }),
-                React.createElement("path", { d: "M10 32 Q21 54 32 32 T54 32", fill: "none", stroke: isContrast ? '#ffff00' : '#fbbf24', strokeWidth: 1.8, strokeDasharray: "4 3" }),
-                React.createElement("circle", { cx: 10, cy: 32, r: 2.5, fill: '#67e8f9' }),
-                React.createElement("circle", { cx: 32, cy: 32, r: 2.8, fill: '#fbbf24' }),
-                React.createElement("circle", { cx: 54, cy: 32, r: 2.5, fill: '#67e8f9' })
+                React.createElement("path", { d: "M10 32 Q21 10 32 32 T54 32", fill: "none", stroke: isContrast ? '#00ffff' : (waveCvdSafe ? '#0072B2' : '#38bdf8'), strokeWidth: 2.8, strokeLinecap: 'round' }),
+                React.createElement("path", { d: "M10 32 Q21 54 32 32 T54 32", fill: "none", stroke: isContrast ? '#ffff00' : (waveCvdSafe ? '#E69F00' : '#fbbf24'), strokeWidth: 1.8, strokeDasharray: "4 3" }),
+                React.createElement("circle", { cx: 10, cy: 32, r: 2.5, fill: waveCvdSafe ? '#56B4E9' : '#67e8f9' }),
+                React.createElement("circle", { cx: 32, cy: 32, r: 2.8, fill: waveCvdSafe ? '#D55E00' : '#fbbf24' }),
+                React.createElement("circle", { cx: 54, cy: 32, r: 2.5, fill: waveCvdSafe ? '#56B4E9' : '#67e8f9' })
               );
               var wavMiniScopeSvg = React.createElement("svg", { width: 76, height: 48, viewBox: "0 0 76 48", className: "shrink-0", 'aria-hidden': 'true', focusable: 'false' },
-                React.createElement("rect", { x: 1, y: 1, width: 74, height: 46, rx: 8, fill: isContrast ? '#000000' : '#020617', stroke: isContrast ? '#ffff00' : 'rgba(56,189,248,0.35)', strokeWidth: 1 }),
+                React.createElement("rect", { x: 1, y: 1, width: 74, height: 46, rx: 8, fill: isContrast ? '#000000' : '#020617', stroke: isContrast ? '#ffff00' : (waveCvdSafe ? '#56B4E9' : 'rgba(56,189,248,0.35)'), strokeWidth: 1 }),
                 React.createElement("line", { x1: 6, y1: 24, x2: 70, y2: 24, stroke: 'rgba(148,163,184,0.3)', strokeWidth: 1 }),
-                React.createElement("path", { d: scopePts.join(' '), fill: "none", stroke: isContrast ? '#00ff00' : '#22d3ee', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' })
+                React.createElement("path", { d: scopePts.join(' '), fill: "none", stroke: isContrast ? '#00ff00' : (waveCvdSafe ? '#56B4E9' : '#22d3ee'), strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' })
               );
               var applyWavePreset = function(patch) {
                 updPatch(function(cur) {
@@ -7559,11 +7596,48 @@ window.StemLab = window.StemLab || {
                         React.createElement("div", { className: "text-xs text-sky-200/80" }, "v " + Math.round(wSpeed) + " m/s · λ " + wLambda + " m")
                       )
                     ),
+                    React.createElement("button", {
+                      type: "button",
+                      'data-cvd-toggle': '1',
+                      'aria-pressed': waveCvdSafe ? 'true' : 'false',
+                      onClick: function() {
+                        var nextCvd = !waveCvdSafe;
+                        if (typeof setWaveCvdSafe === 'function') setWaveCvdSafe(nextCvd);
+                        upd('_cvdPalette', nextCvd);
+                        if (typeof announceToSR === 'function') {
+                          announceToSR(nextCvd
+                            ? 'Okabe-Ito colorblind-safe wave interference and spectrum channel palette with dash and marker cues enabled.'
+                            : 'Standard wave palette restored.');
+                        }
+                      },
+                      className: "rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors",
+                      style: waveCvdSafe
+                        ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9', minHeight: 36 }
+                        : { background: '#0f172a', color: '#f8fafc', borderColor: '#94a3b8', minHeight: 36 }
+                    }, (waveCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette'),
                     React.createElement("span", {
                       'data-wave-mastery-pill': 'true',
                       className: "px-3 py-1.5 rounded-full text-xs font-black border border-emerald-400/50 bg-emerald-700 text-white shadow-sm"
                     }, '\u2B50 ' + masteryCount + ' / ' + WAVE_MASTERY_IDS.length + ' ' + __alloT('stem.wave.mastered_suffix', 'mastered'))
                   )
+                ),
+                waveCvdSafe && React.createElement("div", {
+                  'data-wave-cvd-legend': '1',
+                  role: 'note',
+                  'aria-label': 'Okabe-Ito wave interference and spectrum channel key with dash and marker cues',
+                  style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8, padding: '6px 10px', borderRadius: 10, background: '#020617', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+                },
+                  [
+                    { k: 'ch1', txt: '\u25CF Wave 1 / Primary Channel \u2014 Solid', bg: '#0072B2', fg: '#ffffff' },
+                    { k: 'ch2', txt: '\u25A0 Wave 2 / Secondary Channel \u2014 Dashed', bg: '#E69F00', fg: '#0f172a' },
+                    { k: 'sup', txt: '\u25B2 Superposition / Constructive \u2014 Dash-Dot', bg: '#D55E00', fg: '#ffffff' },
+                    { k: 'spec', txt: '\u25C6 Spectrum Peak / Node Marker \u2014 Dotted', bg: '#009E73', fg: '#ffffff' }
+                  ].map(function(item) {
+                    return React.createElement("span", {
+                      key: item.k,
+                      style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.45)' }
+                    }, item.txt);
+                  })
                 ),
                 React.createElement("details", { className: "wav-intro" },
                   React.createElement("summary", null, __alloT('stem.wave.study_setup', 'Bench presets and lab guide')),

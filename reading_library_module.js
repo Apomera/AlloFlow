@@ -447,7 +447,7 @@
     try { var a = _rlSafeJsonParse(localStorage.getItem(READER_REQ_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; }
   }
   function saveImportRequests(list) {
-    try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(READER_REQ_KEY, JSON.stringify(list || [])); else localStorage.setItem(READER_REQ_KEY, JSON.stringify(list || [])); } catch (_) {}
+    try { localStorage.setItem(READER_REQ_KEY, JSON.stringify(list || [])); } catch (_) {}
   }
   // A Gutendex record has a real in-app-importable text when it exposes a
   // UTF-8 .txt that is not a LibriVox/readme record (matches the importer).
@@ -481,7 +481,7 @@
   function loadLocalIndex() {
     try { var a = _rlSafeJsonParse(localStorage.getItem(LOCAL_INDEX_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; }
   }
-  function saveLocalIndex(list) { try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem(LOCAL_INDEX_KEY, JSON.stringify(list || [])); else localStorage.setItem(LOCAL_INDEX_KEY, JSON.stringify(list || [])); } catch (_) {} }
+  function saveLocalIndex(list) { try { localStorage.setItem(LOCAL_INDEX_KEY, JSON.stringify(list || [])); } catch (_) {} }
   function localCardFromBook(b) {
     return {
       slug: b.slug, title: b.title, language: b.language, langCode: b.langCode, level: b.level,
@@ -673,17 +673,61 @@
           rules.push(s + ' button{border-color:' + t.border + ';}');
         }
       });
-      rules.push('[data-reading-library="true"] :where(button,input,select,textarea,a,summary,[role="button"],[role="tab"]){touch-action:manipulation;}');
-      rules.push('@media (prefers-reduced-motion: reduce){[data-reading-library="true"],[data-reading-library="true"] *,[data-reading-library="true"] *::before,[data-reading-library="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}');
-      rules.push('@media (forced-colors: active){[data-reading-library="true"] [role="dialog"]{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important;}[data-reading-library="true"] :where(button,input,select,textarea){background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important;}[data-reading-library="true"] button:is([aria-pressed="true"],[aria-selected="true"]){forced-color-adjust:none;background:Highlight !important;color:HighlightText !important;border-color:Highlight !important;}[data-reading-library="true"] :focus-visible{outline:3px solid Highlight !important;outline-offset:2px !important;}}');
-      rules.push('@media print{[data-reading-library="true"]{display:none !important;}}');
       var style = document.createElement('style');
       style.id = 'allo-reader-themes-css';
       style.textContent = rules.join('\n');
       document.head.appendChild(style);
     } catch (_) {}
   }
-  ensureReaderThemes();
+
+  function ensureReadingLibraryA11yCss() {
+    try {
+      if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function') return null;
+      var existing = document.getElementById('allo-reading-library-a11y-css');
+      if (existing) return existing;
+      var style = document.createElement('style');
+      style.id = 'allo-reading-library-a11y-css';
+      style.textContent = [
+        '[data-reading-library-root="true"] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {',
+        '  outline: 3px solid #4f46e5 !important;',
+        '  outline-offset: 2px !important;',
+        '  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.25) !important;',
+        '}',
+        '@media (forced-colors: active) {',
+        '  [data-reading-library-root="true"] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {',
+        '    outline: 3px solid Highlight !important;',
+        '    outline-offset: 2px !important;',
+        '    box-shadow: none !important;',
+        '  }',
+        '  [data-reading-library-root="true"] :where(button, input, select, textarea) {',
+        '    border-color: ButtonText;',
+        '    forced-color-adjust: auto;',
+        '  }',
+        '  [data-reading-library-root="true"] [role="dialog"] {',
+        '    background: Canvas;',
+        '    color: CanvasText;',
+        '    border: 2px solid CanvasText;',
+        '  }',
+        '}',
+        '@media (prefers-reduced-motion: reduce) {',
+        '  [data-reading-library-root="true"],',
+        '  [data-reading-library-root="true"] *,',
+        '  [data-reading-library-root="true"]::before,',
+        '  [data-reading-library-root="true"]::after,',
+        '  [data-reading-library-root="true"] *::before,',
+        '  [data-reading-library-root="true"] *::after {',
+        '    animation-duration: 0.01ms !important;',
+        '    animation-iteration-count: 1 !important;',
+        '    transition-duration: 0.01ms !important;',
+        '    scroll-behavior: auto !important;',
+        '  }',
+        '}'
+      ].join('\n');
+      document.head.appendChild(style);
+      return style;
+    } catch (_) { return null; }
+  }
+  ensureReadingLibraryA11yCss();
   var READER_A11Y_FONT_IDS = ['opendyslexic', 'atkinson', 'lexend', 'andika'];
   function readerFontClass(prefFont) {
     // Reader-local pick wins; Default inherits any canonical app font
@@ -1481,8 +1525,7 @@
       e('div', { className: 'flex items-center justify-between gap-2 mb-1' },
         e('span', { className: 'font-bold text-indigo-700' }, d.word),
         e('button', {
-          type: 'button',
-          className: 'min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 text-sm',
+          className: 'text-slate-600 hover:text-slate-600 text-sm px-1',
           onClick: props.onClose,
           'aria-label': tr('readinglib_close', 'Close'),
         }, '✕')
@@ -1572,18 +1615,16 @@
     return e('div', { className: 'bg-amber-50 border border-amber-200 rounded-xl p-4 mt-3' },
       e('div', { className: 'flex items-center justify-between gap-2' },
         e('h4', { className: 'font-bold text-slate-800' }, '🎙️ ' + tr('readinglib_practice_title', 'Practice reading this book')),
-        e('button', { type: 'button', className: 'min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 text-sm', onClick: props.onClose, 'aria-label': tr('readinglib_close', 'Close') }, '✕')
+        e('button', { className: 'text-slate-500 hover:text-slate-700 text-sm', onClick: props.onClose, 'aria-label': tr('readinglib_close', 'Close') }, '✕')
       ),
       e('p', { className: 'text-xs text-slate-600 mt-1' },
         tr('readinglib_practice_hint', 'Read the whole book out loud, then stop the recording. An AI listens and estimates accuracy — it is practice feedback, not a test score, and nothing is saved.')),
       status === 'idle' ? e('button', {
-        type: 'button',
-        className: 'mt-2 min-h-11 px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1',
+        className: 'mt-2 px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700',
         onClick: start,
       }, tr('readinglib_start_recording', 'Start recording')) : null,
       status === 'recording' ? e('button', {
-        type: 'button',
-        className: 'mt-2 min-h-11 px-4 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1 animate-pulse motion-reduce:animate-none',
+        className: 'mt-2 px-4 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700 animate-pulse',
         onClick: stop,
       }, '⏹ ' + tr('readinglib_stop_recording', 'Stop and check')) : null,
       status === 'processing' ? e('div', { className: 'mt-2 text-sm text-slate-600 italic' }, tr('readinglib_listening', 'Listening back…')) : null,
@@ -2794,15 +2835,15 @@
           }, '🧰 ' + tr('readinglib_tools', 'Reading tools') + ' ▾'),
           toolsOpen ? e('div', { className: 'absolute right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg p-1 z-20 min-w-[230px]', role: 'region', 'aria-label': tr('readinglib_panel_toolsOpen', 'Reading tools'), 'data-rl-reader-panel': true },
             window.AlloModules.FocusReaderOverlay ? e('button', {
-              className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-teal-50',
+              className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-teal-50',
               onClick: function () { setToolsOpen(false); stopAll(); setOverlay('focus'); },
             }, '⚡ ' + tr('readinglib_tool_focus', 'Focus / bionic reader')) : null,
             window.AlloModules.KaraokeReaderOverlay ? e('button', {
-              className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-teal-50',
+              className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-teal-50',
               onClick: function () { setToolsOpen(false); stopAll(); setOverlay('karaoke'); },
             }, '🎤 ' + tr('readinglib_tool_karaoke', 'Karaoke read-along')) : null,
             window.AlloModules.PerspectiveCrawlOverlay ? e('button', {
-              className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-teal-50',
+              className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-teal-50',
               onClick: function () { setToolsOpen(false); stopAll(); setOverlay('crawl'); },
             }, '🎬 ' + tr('readinglib_tool_crawl', 'Story crawl')) : null,
             longForm ? e('p', { className: 'px-3 py-1 text-xs text-slate-500' },
@@ -2822,7 +2863,7 @@
             e('p', { className: 'text-xs text-slate-500 px-1 pb-1' },
               tr('readinglib_translate_note', 'AI translation — instant, any language, but not publisher-reviewed and without word-by-word narration.')),
             txReady ? e('button', {
-              className: 'block w-full text-start px-2 py-1.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-purple-50',
+              className: 'block w-full text-left px-2 py-1.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-purple-50',
               onClick: function () { setTxMenuOpen(false); stopAll(); setTranslation(null); },
             }, '↩ ' + tr('readinglib_show_original', 'Show original') + ' (' + book.language + ')') : null,
             translation && translation.status === 'loading' ? e('div', { className: 'text-sm text-slate-500 italic px-2 py-1' },
@@ -2831,7 +2872,7 @@
               GAP_LANGS.filter(function (l) { return !txReady || l !== translation.language; }).map(function (l) {
                 return e('button', {
                   key: l, role: 'menuitem',
-                  className: 'block w-full text-start px-2 py-1 rounded-lg text-sm text-slate-700 hover:bg-purple-50',
+                  className: 'block w-full text-left px-2 py-1 rounded-lg text-sm text-slate-700 hover:bg-purple-50',
                   onClick: function () { translateBook(l); },
                 }, l);
               })
@@ -2914,13 +2955,13 @@
             genTypes.map(function (g) {
               return e('button', {
                 key: g.type, role: 'menuitem',
-                className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
+                className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
                 onClick: function () { generate(g.type, g.label); },
               }, g.label);
             }),
             e('div', { className: 'border-t border-slate-100 my-1' }),
             e('button', {
-              className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
+              className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
               title: tr('readinglib_open_as_doc_hint', 'Loads the book text into the Source panel so any tool can use it'),
               onClick: openAsDocument,
             }, tr('readinglib_open_as_doc', 'Use as source text…')),
@@ -2931,7 +2972,7 @@
             // like save-to-lesson; hidden when the host doesn't wire it
             // (Canvas load order, older hosts).
             (props.isTeacherMode && typeof props.onOpenInDocBuilder === 'function' && !isCardContent(book)) ? e('button', {
-              className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
+              className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
               title: tr('readinglib_docbuilder_hint', 'Turn this selection into an editable, exportable handout in the Document Builder'),
               onClick: function () {
                 setGenOpen(false);
@@ -2952,12 +2993,12 @@
               },
             }, '📄 ' + tr('readinglib_open_docbuilder', 'Open in Document Builder…')) : null,
             !isCardContent(book) ? e('button', {
-              className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
+              className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
               title: tr('readinglib_print_hint', 'Open a clean, printable copy of the whole book'),
               onClick: printBook,
             }, '🖨 ' + tr('readinglib_print', 'Print…')) : null,
             !isCardContent(book) ? e('button', {
-              className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
+              className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
               title: tr('readinglib_download_hint', 'Save the book text as a plain-text file'),
               onClick: downloadText,
             }, '⤓ ' + tr('readinglib_download_txt', 'Download text (.txt)')) : null
@@ -2975,9 +3016,9 @@
           genOpen ? e('div', { className: 'absolute right-0 top-full mt-1 w-56 bg-white rounded-xl shadow-xl border border-slate-200 p-1 z-20', role: 'region', 'aria-label': tr('readinglib_export', 'Export'), 'data-rl-reader-panel': true },
             e('div', { className: 'px-3 py-2 text-xs text-slate-600 bg-slate-50 rounded-lg mb-1' },
               tr('readinglib_openstax_ai_off', 'OpenStax AI handoffs are off; non-AI accessibility and export remain available.')),
-            e('button', { className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50', onClick: printBook },
+            e('button', { className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50', onClick: printBook },
               '🖨 ' + tr('readinglib_print', 'Print…')),
-            e('button', { className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50', onClick: downloadText },
+            e('button', { className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50', onClick: downloadText },
               '⤓ ' + tr('readinglib_download_txt', 'Download text (.txt)'))
           ) : null
         ),
@@ -3051,7 +3092,8 @@
           );
         };
         return e('div', {
-          className: 'no-print print:hidden allo-docsuite fixed inset-0 z-[70] bg-black/40 flex items-center justify-center p-3',
+          className: 'allo-docsuite fixed inset-0 z-[70] bg-black/40 flex items-center justify-center p-3',
+          'data-reading-library-root': 'true',
           onClick: function (ev) { if (ev.target === ev.currentTarget) setSourcePickerOpen(false); },
         },
           e('div', {
@@ -3077,7 +3119,7 @@
             ),
             e('p', { className: 'text-xs text-slate-600 py-2' },
               tr('readinglib_source_picker_prompt', 'Choose how much of this reading to load into the Source panel:')),
-            e('div', { className: 'space-y-2 overflow-y-auto flex-1 min-h-0 pe-0.5' },
+            e('div', { className: 'space-y-2 overflow-y-auto flex-1 min-h-0 pr-0.5' },
               optionCard(
                 'whole',
                 tr('readinglib_picker_all_pages', 'All pages') + ' (' + totalPages + ')',
@@ -3154,7 +3196,8 @@
       // the fixed backdrop keeps host dark-theme rules applying (see docsuite
       // theme-reactivity convention for overlays outside the main modal).
       wordsOpen ? e('div', {
-        className: 'no-print print:hidden allo-docsuite fixed inset-0 z-[70] bg-black/40 flex items-center justify-center p-3',
+        className: 'allo-docsuite fixed inset-0 z-[70] bg-black/40 flex items-center justify-center p-3',
+        'data-reading-library-root': 'true',
         onClick: function (ev) { if (ev.target === ev.currentTarget) setWordsOpen(false); },
       },
         e('div', {
@@ -3678,7 +3721,7 @@
       .filter(function (s, i, arr) { return s && arr.indexOf(s) === i; })
       .slice(0, 3);
     return e('button', {
-      className: 'relative w-full h-full min-w-0 text-start bg-white border border-slate-200 rounded-2xl p-3 hover:border-indigo-300 hover:shadow-md transition-shadow flex flex-col gap-2 ' +
+      className: 'relative w-full h-full min-w-0 text-left bg-white border border-slate-200 rounded-2xl p-3 hover:border-indigo-300 hover:shadow-md transition-shadow flex flex-col gap-2 ' +
         (busy ? 'opacity-70 pointer-events-none' : ''),
       onClick: function () { props.onOpen(b); },
       disabled: busy,
@@ -3742,7 +3785,7 @@
   }
 
   function collectionButtonClass(collection, available) {
-    var base = 'text-start rounded-2xl border p-4 transition-shadow flex flex-col gap-2 min-h-[168px] ';
+    var base = 'text-left rounded-2xl border p-4 transition-shadow flex flex-col gap-2 min-h-[168px] ';
     if (!available) return base + 'bg-slate-50 border-slate-200 text-slate-500 opacity-80 cursor-not-allowed';
     if (collection.accent === 'emerald') return base + 'bg-emerald-50 border-emerald-200 hover:border-emerald-400 hover:shadow-md';
     if (collection.accent === 'sky') return base + 'bg-sky-50 border-sky-200 hover:border-sky-400 hover:shadow-md';
@@ -3758,6 +3801,1398 @@
     if (collection.accent === 'amber') return 'self-start px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold';
     if (collection.accent === 'indigo') return 'self-start px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-semibold';
     return 'self-start px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold';
+  }
+
+  var allopediaLoad;
+  function loadAlloPedia() {
+    if (window.AlloPediaK3 && typeof window.AlloPediaK3.mount === 'function') return Promise.resolve(window.AlloPediaK3);
+    if (typeof window.__alloEnsureLazyModule === 'function') {
+      return window.__alloEnsureLazyModule('AlloPediaK3', '__alloLazyAlloPediaK3', 'AlloPediaK3');
+    }
+    // Bare local library builds do not have the app's release loader.
+    if (!allopediaLoad) allopediaLoad = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = './allopedia_k3_articles.js';
+      script.onload = function () { window.AlloPediaK3 ? resolve(window.AlloPediaK3) : reject(); };
+      script.onerror = reject;
+      document.head.appendChild(script);
+    }).catch(function (err) { allopediaLoad = null; throw err; });
+    return allopediaLoad;
+  }
+
+  function AlloPediaK3Explorer() {
+    var surface = useRef(null);
+    var _attempt = useState(0), attempt = _attempt[0], setAttempt = _attempt[1];
+    var _failed = useState(false), failed = _failed[0], setFailed = _failed[1];
+    useEffect(function () {
+      var cancelled = false, cleanup;
+      loadAlloPedia().then(function (reader) {
+        if (!cancelled) cleanup = reader.mount(surface.current, { embedded: true, muted: _rlGlobalMuted });
+      }).catch(function () { if (!cancelled) setFailed(true); });
+      return function () { cancelled = true; if (cleanup) cleanup(); };
+    }, [attempt]);
+    if (failed) return e('div', { className: 'p-4', role: 'alert' },
+      e('p', null, 'AlloPedia could not open. Check that the reader is available on this device.'),
+      e('button', { type: 'button', className: 'p-2 border rounded-lg', onClick: function () {
+        if (typeof window.__alloRetryModule === 'function') window.__alloRetryModule('AlloPediaK3');
+        setFailed(false);
+        setAttempt(attempt + 1);
+      } }, 'Try again'));
+    return e('div', { ref: surface, className: 'h-full min-h-0 overflow-y-auto' },
+      e('span', { role: 'status' }, 'Opening AlloPedia…'));
+  }
+
+  // ----------------------------------------- World Cultures & Countries Explorer
+  // Offline cultural reference spotlighting the 24 home countries & heritage
+  // communities represented across Portland Public Schools' 61 home languages.
+  // Pure-vector inline SVG flags (zero external fetches), on-device localService
+  // read-aloud only, and zero-script printable Country Fact Sheet HTML exports.
+  function _wcStarPts(cx, cy, rOut, rIn, points) {
+    var n = points || 5;
+    var out = [];
+    for (var i = 0; i < n * 2; i++) {
+      var r = i % 2 === 0 ? rOut : rIn;
+      var ang = (Math.PI / n) * i - Math.PI / 2;
+      out.push((cx + r * Math.cos(ang)).toFixed(1) + ',' + (cy + r * Math.sin(ang)).toFixed(1));
+    }
+    return out.join(' ');
+  }
+
+  function _wcEscHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  var WORLD_CULTURES_COUNTRIES = [
+    {
+      id: 'somalia',
+      name: 'Somalia',
+      nativeName: 'Soomaaliya',
+      region: 'East Africa',
+      capital: 'Mogadishu',
+      langCode: 'so',
+      ppsNote: 'Somali is one of the largest home languages spoken by Portland Public Schools students and families.',
+      languages: ['Somali', 'Maay Maay', 'Arabic'],
+      languageNote: 'Somali is a Cushitic language celebrated across the Horn of Africa for its rhythmic alliterative poetry (gabay) and oral literature; Maay Maay and Arabic are also widely spoken.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 60, fill: '#4189DD' },
+        { t: 'poly', pts: _wcStarPts(45, 30, 14, 5.5, 5), fill: '#FFFFFF' },
+      ],
+      greetings: [
+        { phrase: 'Salaam alaykum', native: 'Assalaamu calaykum', pronunciation: 'ah-sah-LAH-moo ah-LAY-koom', meaning: 'Peace be upon you (standard greeting)', language: 'Somali / Arabic' },
+        { phrase: 'Iska warran?', native: 'Iska warran?', pronunciation: 'EES-kah WAH-rahn', meaning: 'How are you? / What is the news?', language: 'Somali' },
+        { phrase: 'Nabad', native: 'Nabad', pronunciation: 'NAH-bahd', meaning: 'Peace / I am well', language: 'Somali' },
+        { phrase: 'Mahadsanid', native: 'Mahadsanid', pronunciation: 'mah-hahd-SAH-need', meaning: 'Thank you', language: 'Somali' },
+        { phrase: 'Nabad gelyo', native: 'Nabad gelyo', pronunciation: 'NAH-bahd GEL-yoh', meaning: 'Goodbye (go in peace)', language: 'Somali' },
+      ],
+      geography: 'Located on the Horn of Africa, Somalia holds the longest coastline on mainland Africa, stretching over 3,000 kilometers along the Indian Ocean and the Gulf of Aden. Landscapes range from northern Karkaar mountain ridges to sweeping savannas and fertile river valleys along the Jubba and Shabelle rivers, with a warm climate shaped by two rainy seasons (Gu and Deyr).',
+      dailyLife: 'Extended family ties, neighborhood solidarity, and elder respect sit at the heart of Somali daily life. Children attend primary and secondary schools studying Somali, Arabic, English, mathematics, and science, often balancing school with Qur\'anic studies (dugsi), soccer, and helping care for younger siblings. Tea shops and family courtyards serve as lively gathering spots for conversation and storytelling.',
+      foodTraditions: 'Somali cuisine blends East African, Arab, and Italian influences with aromatic spice blends like xawaash (cumin, coriander, cardamom, cinnamon, and cloves). Beloved dishes include canjeero (fermented flatbread eaten for breakfast), bariis iskukaris (spiced rice), suugo (savory pasta sauce), sambuusa, and shaah (spiced tea). Eid al-Fitr and Eid al-Adha bring new clothes, festive meals, and visits among neighbors.',
+      artsValues: 'Somalia is renowned as a "Nation of Poets," where classical gabay, buraanbur (women\'s poetry), and oud music preserve history, mediate disputes, and celebrate joy. Traditional dhaanto dance, woven baskets, frankincense, and hospitality (martisoor) reflect deep values of generosity, dignity, and collective care.',
+      funFacts: [
+        'Somalia\'s coastline is the longest on mainland Africa, opening onto historic Indian Ocean trade routes.',
+        'Laas Geel in northern Somalia preserves vibrant Neolithic rock art paintings over 5,000 years old.',
+        'Traditional Somali poetry follows strict alliteration rules where every line shares the same starting sound.',
+      ],
+    },
+    {
+      id: 'dr-congo',
+      name: 'Democratic Republic of the Congo',
+      nativeName: 'République Démocratique du Congo',
+      region: 'Central Africa',
+      capital: 'Kinshasa',
+      langCode: 'fr',
+      ppsNote: 'French, Lingala, Swahili, and Kikongo speakers from DR Congo form a vibrant part of Greater Portland\'s community.',
+      languages: ['French', 'Lingala', 'Swahili', 'Kikongo', 'Tshiluba'],
+      languageNote: 'Over 200 languages are spoken in DR Congo; French is the official language of schooling and administration, while Lingala, Swahili, Kikongo, and Tshiluba serve as national languages.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 60, fill: '#007FFF' },
+        { t: 'poly', pts: '0,48 76,0 90,0 90,12 14,60 0,60', fill: '#F7D618' },
+        { t: 'poly', pts: '0,52 82,0 90,0 90,8 8,60 0,60', fill: '#CE1021' },
+        { t: 'poly', pts: _wcStarPts(16, 15, 9, 3.6, 5), fill: '#F7D618' },
+      ],
+      greetings: [
+        { phrase: 'Mbote', native: 'Mbote', pronunciation: 'mm-BOH-teh', meaning: 'Hello / Greetings', language: 'Lingala / Kikongo' },
+        { phrase: 'Sango nini?', native: 'Sango nini?', pronunciation: 'SAHN-goh NEE-nee', meaning: 'What is the news? / How are you?', language: 'Lingala' },
+        { phrase: 'Malamú', native: 'Malamu', pronunciation: 'mah-LAH-moo', meaning: 'Good / Well', language: 'Lingala' },
+        { phrase: 'Matondo / Merci', native: 'Matondo', pronunciation: 'mah-TOHN-doh', meaning: 'Thank you', language: 'Kikongo / Lingala' },
+        { phrase: 'Habari?', native: 'Habari?', pronunciation: 'hah-BAH-ree', meaning: 'How are you?', language: 'Swahili' },
+      ],
+      geography: 'Straddling the equator in Central Africa, DR Congo is the second-largest country in Africa and home to the Congo Basin, the world\'s second-largest tropical rainforest. The mighty Congo River curves across the nation, bordered in the east by the Virunga volcanoes and Great Lakes such as Lake Kivu and Lake Tanganyika.',
+      dailyLife: 'Community life is energetic, multilingual, and rooted in mutual support (lisanga). Students wear neat blue-and-white school uniforms and often switch effortlessly between two, three, or four languages at home, in markets, and in class. Church choirs, soccer games, and bustling outdoor markets anchor neighborhood rhythms.',
+      foodTraditions: 'Congolese meals center on shared dishes such as pondu (slow-cooked cassava leaves), fufu (cassava or cornmeal dough), makayabu (salted fish), moambe chicken in rich palm-nut sauce, fried sweet plantains (makemba), and crispy mikate (beignets). Sharing a plate with guests is an essential expression of warmth.',
+      artsValues: 'Congolese rumba—recognized by UNESCO as Intangible Cultural Heritage—and soukous guitar rhythms have shaped modern music across Africa and the Americas. Kuba raffia textiles, woodcarving, vibrant kitenge fashion, and expressive storytelling reflect creativity, resilience, and deep pride in community.',
+      funFacts: [
+        'The okapi, a shy rainforest relative of the giraffe with zebra-like leg stripes, lives in the wild only in DR Congo.',
+        'Kinshasa and Brazzaville sit directly across the Congo River as the two closest capital cities on Earth.',
+        'Congolese rumba influenced dance music across the entire African continent and Latin America.',
+      ],
+    },
+    {
+      id: 'angola',
+      name: 'Angola',
+      nativeName: 'Angola',
+      region: 'Southern Africa',
+      capital: 'Luanda',
+      langCode: 'pt',
+      ppsNote: 'Portuguese and Bantu-language families from Angola are a major, growing community in Portland Public Schools.',
+      languages: ['Portuguese', 'Umbundu', 'Kimbundu', 'Kikongo', 'Chokwe'],
+      languageNote: 'Portuguese is spoken nationwide alongside rich Bantu languages—including Umbundu, Kimbundu, Kikongo, and Chokwe—whose words have also shaped Brazilian Portuguese.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 30, fill: '#CC092F' },
+        { t: 'rect', x: 0, y: 30, w: 90, h: 30, fill: '#111111' },
+        { t: 'path', d: 'M45 17 A13 13 0 1 1 36 40', fill: 'none', stroke: '#FFCB00', sw: 3 },
+        { t: 'line', x1: 35, y1: 38, x2: 53, y2: 24, stroke: '#FFCB00', sw: 2.5 },
+        { t: 'poly', pts: _wcStarPts(45, 29, 4.5, 1.8, 5), fill: '#FFCB00' },
+      ],
+      greetings: [
+        { phrase: 'Olá / Bom dia', native: 'Olá / Bom dia', pronunciation: 'oh-LAH / bohm DEE-ah', meaning: 'Hello / Good morning', language: 'Portuguese' },
+        { phrase: 'Tudo bem?', native: 'Tudo bem?', pronunciation: 'TOO-doo bayng', meaning: 'Everything good? / How are you?', language: 'Portuguese' },
+        { phrase: 'Kalunga / Kiambote', native: 'Kiambote', pronunciation: 'kyahm-BOH-teh', meaning: 'Hello / Good health', language: 'Kimbundu' },
+        { phrase: 'Obrigado / Obrigada', native: 'Obrigado(a)', pronunciation: 'oh-bree-GAH-doo', meaning: 'Thank you', language: 'Portuguese' },
+        { phrase: 'Até logo', native: 'Até logo', pronunciation: 'ah-TEH LOH-goo', meaning: 'See you soon', language: 'Portuguese' },
+      ],
+      geography: 'Angola stretches along the South Atlantic coast of southwestern Africa, moving from coastal beaches and the Namib Desert dunes in the south to cool central highlands (Planalto Central) and lush northern forests. Dramatic natural landmarks include Kalandula Falls and the Tundavala escarpment.',
+      dailyLife: 'Family gatherings, respect for elders, and lively weekend celebrations bring Angolan neighborhoods together. Students study Portuguese, mathematics, sciences, and history, with basketball and soccer beloved across schoolyards—Angola has one of Africa\'s most accomplished national basketball traditions.',
+      foodTraditions: 'Signature dishes include funge (smooth cassava or cornmeal porridge), muamba de galinha (chicken simmered in palm oil, okra, and garlic), calulu (savory fish and leafy greens), mufete (grilled fish with beans, sweet potato, and plantain), and cocada amarela (golden coconut sweet).',
+      artsValues: 'Angola birthed semba, kizomba, and kuduro music and dance—celebrated worldwide for partner connection, rhythm, and joy. Chokwe sona sand drawings encode mathematical patterns and proverbs, while handwoven baskets and carved masks honor ancestors and community history.',
+      funFacts: [
+        'Kalandula Falls in Malanje Province is one of the largest waterfalls by volume in Africa.',
+        'Chokwe traditional sona sand-drawing patterns are studied by mathematicians for their graph-theory symmetry.',
+        'Angola\'s national basketball team has won the FIBA AfroBasket championship more times than any other country.',
+      ],
+    },
+    {
+      id: 'rwanda',
+      name: 'Rwanda',
+      nativeName: 'U Rwanda',
+      region: 'East Africa',
+      capital: 'Kigali',
+      langCode: 'rw',
+      ppsNote: 'Kinyarwanda, French, and English-speaking families from Rwanda enrich classrooms across Greater Portland.',
+      languages: ['Kinyarwanda', 'English', 'French', 'Swahili'],
+      languageNote: 'Nearly everyone in Rwanda speaks Kinyarwanda, creating a strong shared linguistic heritage, while schools and workplaces also use English, French, and Swahili.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 30, fill: '#00A1DE' },
+        { t: 'rect', x: 0, y: 30, w: 90, h: 15, fill: '#FAD201' },
+        { t: 'rect', x: 0, y: 45, w: 90, h: 15, fill: '#20603D' },
+        { t: 'poly', pts: _wcStarPts(72, 14, 8, 4.5, 12), fill: '#E5BE01' },
+        { t: 'circle', cx: 72, cy: 14, r: 3.5, fill: '#E5BE01' },
+      ],
+      greetings: [
+        { phrase: 'Muraho', native: 'Muraho', pronunciation: 'moo-RAH-hoh', meaning: 'Hello (respectful greeting)', language: 'Kinyarwanda' },
+        { phrase: 'Amakuru?', native: 'Amakuru?', pronunciation: 'ah-mah-KOO-roo', meaning: 'How are you? / What is the news?', language: 'Kinyarwanda' },
+        { phrase: 'Ni meza', native: 'Ni meza', pronunciation: 'nee MEH-zah', meaning: 'It is good / I am well', language: 'Kinyarwanda' },
+        { phrase: 'Murakoze', native: 'Murakoze', pronunciation: 'moo-rah-KOH-zeh', meaning: 'Thank you', language: 'Kinyarwanda' },
+        { phrase: 'Murabeho', native: 'Murabeho', pronunciation: 'moo-rah-BEH-hoh', meaning: 'Goodbye', language: 'Kinyarwanda' },
+      ],
+      geography: 'Known as the "Land of a Thousand Hills" (Igihugu cy\'Imisozi Igihumbi), Rwanda sits in the cool highlands of East-Central Africa. Terraced green hills, misty volcanic peaks in Volcanoes National Park, Nyungwe\'s ancient montane rainforest, and Lake Kivu create dramatic scenery with mild year-round temperatures.',
+      dailyLife: 'Rwandan communities practice Umuganda on the last Saturday morning of every month, when neighbors gather to clean streets, plant trees, and repair local facilities together. Students study in multilingual classrooms emphasizing STEM, civic responsibility, and environmental stewardship; plastic bags have been banned nationwide since 2008.',
+      foodTraditions: 'Meals feature fresh highland produce: isombe (cassava leaves simmered with peanut sauce), igitoki (steamed green bananas), beans, sweet potatoes, brochettes (grilled skewers), and spiced Rwandan tea and highland coffee. Sharing milk (amata) is a traditional symbol of friendship and welcome.',
+      artsValues: 'Imigongo—geometric black, white, and ochre relief art originally created by women in eastern Rwanda—and finely woven agaseke peace baskets are treasured emblems of craft. Intore traditional dance combines soaring leaps, rhythmic drumming, and graceful storytelling celebrating courage and unity.',
+      funFacts: [
+        'Rwanda was one of the first countries in the world to ban single-use plastic bags nationwide.',
+        'Volcanoes National Park protects endangered mountain gorillas alongside lush bamboo forests.',
+        'Kigali is widely recognized as one of the cleanest cities in Africa thanks in part to monthly Umuganda community service.',
+      ],
+    },
+    {
+      id: 'burundi',
+      name: 'Burundi',
+      nativeName: 'Uburundi',
+      region: 'East Africa',
+      capital: 'Gitega',
+      langCode: 'rn',
+      ppsNote: 'Kirundi and French-speaking Burundian families bring music, hospitality, and community strength to Portland.',
+      languages: ['Kirundi', 'French', 'Swahili', 'English'],
+      languageNote: 'Kirundi is spoken across the entire nation and is closely related to Kinyarwanda; French, Swahili, and English are also taught and used in commerce and education.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 60, fill: '#CE1126' },
+        { t: 'poly', pts: '0,0 45,30 0,60', fill: '#1EB53A' },
+        { t: 'poly', pts: '90,0 45,30 90,60', fill: '#1EB53A' },
+        { t: 'line', x1: 0, y1: 0, x2: 90, y2: 60, stroke: '#FFFFFF', sw: 6 },
+        { t: 'line', x1: 90, y1: 0, x2: 0, y2: 60, stroke: '#FFFFFF', sw: 6 },
+        { t: 'circle', cx: 45, cy: 30, r: 14, fill: '#FFFFFF' },
+        { t: 'poly', pts: _wcStarPts(45, 22, 3.8, 1.8, 6), fill: '#CE1126' },
+        { t: 'poly', pts: _wcStarPts(38, 34, 3.8, 1.8, 6), fill: '#CE1126' },
+        { t: 'poly', pts: _wcStarPts(52, 34, 3.8, 1.8, 6), fill: '#CE1126' },
+      ],
+      greetings: [
+        { phrase: 'Bwakeye', native: 'Bwakeye', pronunciation: 'bwah-KEH-yeh', meaning: 'Good morning', language: 'Kirundi' },
+        { phrase: 'Mwiriwe', native: 'Mwiriwe', pronunciation: 'mwee-REE-weh', meaning: 'Good afternoon / evening', language: 'Kirundi' },
+        { phrase: 'Amahoro', native: 'Amahoro', pronunciation: 'ah-mah-HOH-roh', meaning: 'Peace (warm greeting)', language: 'Kirundi' },
+        { phrase: 'Murakoze cane', native: 'Murakoze cane', pronunciation: 'moo-rah-KOH-zeh CHAH-neh', meaning: 'Thank you very much', language: 'Kirundi' },
+        { phrase: 'N\'agasaga', native: 'N\'agasaga', pronunciation: 'nah-gah-SAH-gah', meaning: 'Goodbye', language: 'Kirundi' },
+      ],
+      geography: 'Tucked in the heart of the African Great Lakes region, Burundi rises from the sandy shores of Lake Tanganyika—the world\'s longest freshwater lake and second deepest—up into verdant hills and highland plateaus. The southernmost headwater of the Nile River begins in southern Burundi.',
+      dailyLife: 'Life centers on close-knit hillside communities (collines), extended family support, and respectful greeting rituals where people pause to ask warmly after each other\'s households. Children walk together to school, play soccer on grassy ridges, and learn Kirundi proverbs alongside French, math, and science.',
+      foodTraditions: 'Fresh lake fish such as mukeke and ndagala from Lake Tanganyika are prized alongside red beans, plantains, sweet potatoes, cassava, and lenga-lenga (amaranth greens). Rich highland coffee and fragrant tea are grown on terraced slopes and shared generously with visitors.',
+      artsValues: 'Burundi\'s Royal Drummers (Abatimbo), recognized by UNESCO as Intangible Cultural Heritage, perform breathtaking synchronized choreography with carved karyenda drums carried on their heads. Oral proverbs, basketry, and the greeting "Amahoro" (peace) reflect a deep cultural longing for harmony and dignity.',
+      funFacts: [
+        'Lake Tanganyika on Burundi\'s western border is the world\'s longest freshwater lake at over 670 kilometers.',
+        'The Ritual Dance of the Royal Drum of Burundi is inscribed on UNESCO\'s Intangible Cultural Heritage list.',
+        'A stone pyramid at Rutovu marks the southernmost source of the Nile River system.',
+      ],
+    },
+    {
+      id: 'haiti',
+      name: 'Haiti',
+      nativeName: 'Ayiti',
+      region: 'Caribbean',
+      capital: 'Port-au-Prince',
+      langCode: 'ht',
+      ppsNote: 'Haitian Creole (Kreyòl Ayisyen) and French are proudly spoken by many Portland students and families.',
+      languages: ['Haitian Creole (Kreyòl)', 'French'],
+      languageNote: 'Haitian Creole is a full, expressive language blending West African grammar and syntax with French, Taíno, Spanish, and English vocabulary; French is also an official language.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 30, fill: '#00209F' },
+        { t: 'rect', x: 0, y: 30, w: 90, h: 30, fill: '#D21034' },
+        { t: 'rect', x: 35, y: 21, w: 20, h: 18, fill: '#FFFFFF' },
+        { t: 'rect', x: 44, y: 25, w: 2, h: 11, fill: '#1E7A34' },
+        { t: 'circle', cx: 45, cy: 25, r: 3.5, fill: '#1E7A34' },
+        { t: 'rect', x: 38, y: 34, w: 14, h: 3, fill: '#C8A415' },
+      ],
+      greetings: [
+        { phrase: 'Bonjou', native: 'Bonjou', pronunciation: 'bohn-ZHOO', meaning: 'Good morning / Hello', language: 'Haitian Creole' },
+        { phrase: 'Bonswa', native: 'Bonswa', pronunciation: 'bohn-SWAH', meaning: 'Good afternoon / Good evening', language: 'Haitian Creole' },
+        { phrase: 'Sak pase? — N\'ap boule!', native: 'Sak pase? N\'ap boule!', pronunciation: 'sahk pah-SEH / nahp boo-LEH', meaning: 'What\'s happening? — Doing great!', language: 'Haitian Creole' },
+        { phrase: 'Mèsi anpil', native: 'Mèsi anpil', pronunciation: 'meh-SEE ahn-PEEL', meaning: 'Thank you very much', language: 'Haitian Creole' },
+        { phrase: 'Orevwa', native: 'Orevwa', pronunciation: 'oh-reh-VWAH', meaning: 'Goodbye', language: 'Haitian Creole' },
+      ],
+      geography: 'Occupying the western third of the Caribbean island of Hispaniola, Haiti takes its name from the Indigenous Taíno word "Ayiti," meaning "Land of High Mountains." Rugged peaks descend into turquoise bays, coral reefs, and tropical valleys warmed by Caribbean trade winds.',
+      dailyLife: 'Education, family pride, and neighborhood cooperation (konbit—working together to harvest crops or build homes) are central pillars of Haitian life. Schoolchildren wear crisp uniforms and take pride in reciting poetry, solving math problems, and playing soccer and dominoes with neighbors.',
+      foodTraditions: 'Haitian food bursts with herbs, citrus, and scotch bonnet aromatics (epis). Iconic dishes include diri ak pwa (rice and beans), griot (citrus-marinated crispy pork) with spicy pikliz slaw, bannann peze (twice-fried plantains), and Soup Joumou—a golden squash soup shared every January 1 to celebrate Haiti\'s 1804 independence.',
+      artsValues: 'Haiti is celebrated globally for vibrant painting, intricate hammered ironwork from Croix-des-Bouquets, beaded flags, kompa and rara music, and powerful literature. The Kreyòl proverb "Men anpil, chay pa lou" ("Many hands make the load light") captures Haitian community solidarity.',
+      funFacts: [
+        'In 1804, Haiti became the world\'s first independent Black republic and the first independent nation in Latin America and the Caribbean.',
+        'Haiti\'s Soup Joumou tradition on Independence Day (January 1) is recognized by UNESCO as Intangible Cultural Heritage.',
+        'The Citadelle Laferrière, perched atop a northern mountain peak, is the largest fortress in the Americas.',
+      ],
+    },
+    {
+      id: 'iraq',
+      name: 'Iraq',
+      nativeName: 'العراق / عێراق',
+      region: 'Middle East',
+      capital: 'Baghdad',
+      langCode: 'ar',
+      ppsNote: 'Arabic and Kurdish families from Iraq have deep roots in Portland\'s schools and community.',
+      languages: ['Arabic', 'Kurdish (Sorani & Kurmanji)', 'Turkmen', 'Syriac Aramaic'],
+      languageNote: 'Arabic and Kurdish are Iraq\'s official languages, spoken alongside Turkmen and ancient Aramaic dialects across Mesopotamia\'s diverse communities.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 20, fill: '#CE1126' },
+        { t: 'rect', x: 0, y: 20, w: 90, h: 20, fill: '#FFFFFF' },
+        { t: 'rect', x: 0, y: 40, w: 90, h: 20, fill: '#111111' },
+        { t: 'path', d: 'M29 33 L35 27 L41 33 M45 27 L45 33 M51 33 L57 27 L62 33', fill: 'none', stroke: '#007A3D', sw: 2.5 },
+      ],
+      greetings: [
+        { phrase: 'As-salamu alaykum', native: 'السلام عليكم', pronunciation: 'ah-sah-LAH-moo ah-LAY-koom', meaning: 'Peace be upon you', language: 'Arabic' },
+        { phrase: 'Shlonak / Shlonich?', native: 'شلونك / شلونچ؟', pronunciation: 'shloh-NAHK / shloh-NEECH', meaning: 'How are you? (Iraqi Arabic)', language: 'Iraqi Arabic' },
+        { phrase: 'Silav / Choni?', native: 'سڵاو / چۆنی؟', pronunciation: 'sih-LAHV / choh-NEE', meaning: 'Hello / How are you?', language: 'Kurdish' },
+        { phrase: 'Shukran / Supas', native: 'شكراً / سوپاس', pronunciation: 'SHOO-krahn / soo-PAHS', meaning: 'Thank you', language: 'Arabic / Kurdish' },
+        { phrase: 'Ma\'a as-salama', native: 'مع السلامة', pronunciation: 'mah-ah ah-sah-LAH-mah', meaning: 'Go in peace (Goodbye)', language: 'Arabic' },
+      ],
+      geography: 'Iraq spans historic Mesopotamia—"the land between two rivers"—watered by the Tigris and Euphrates rivers. Its geography stretches from the snow-dusted Zagros Mountains in northern Kurdistan to fertile river plains, the biodiverse Mesopotamian Marshes in the south, and western desert plateaus.',
+      dailyLife: 'Hospitality, respect for teachers and elders, and multi-generational family dinners are treasured in Iraqi life. Baghdad\'s historic Al-Mutanabbi Street is famous for outdoor book markets where families browse poetry and textbooks every Friday. Youth enjoy soccer, tea gatherings (chai), and studying mathematics, medicine, and engineering.',
+      foodTraditions: 'Iraqi hospitality shines through masgouf (riverside wood-grilled carp), dolma (stuffed grape leaves, onions, and peppers), biryani spiced with cardamom and raisins, warm samoon flatbread baked in clay ovens, sweet dates, and cardamom-scented black tea served in small hourglass glasses (istikans).',
+      artsValues: 'Ancient Sumer, Babylon, and Abbasid Baghdad pioneered writing (cuneiform), algebra, libraries (the House of Wisdom), and the melodic Iraqi maqam musical tradition accompanied by the oud and santur. Kurdish Newroz spring celebrations, calligraphy, and poetry honor heritage and learning.',
+      funFacts: [
+        'The world\'s earliest known writing system—cuneiform—was invented in ancient southern Iraq over 5,000 years ago.',
+        'The word "algebra" comes from the book Al-Jabr written by mathematician Al-Khwarizmi in ninth-century Baghdad.',
+        'The Erbil Citadel in northern Iraq is one of the oldest continuously inhabited settlements in the world.',
+      ],
+    },
+    {
+      id: 'afghanistan',
+      name: 'Afghanistan',
+      nativeName: 'افغانستان',
+      region: 'South & Central Asia',
+      capital: 'Kabul',
+      langCode: 'fa',
+      ppsNote: 'Dari and Pashto-speaking Afghan families are warmly welcomed members of Portland Public Schools.',
+      languages: ['Dari (Persian)', 'Pashto', 'Uzbek', 'Turkmen', 'Hazargi'],
+      languageNote: 'Dari and Pashto are Afghanistan\'s two official languages, alongside Uzbek, Turkmen, Pashayi, and more than 30 regional languages.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 30, h: 60, fill: '#111111' },
+        { t: 'rect', x: 30, y: 0, w: 30, h: 60, fill: '#BF0000' },
+        { t: 'rect', x: 60, y: 0, w: 30, h: 60, fill: '#009900' },
+        { t: 'circle', cx: 45, cy: 30, r: 9, fill: 'none', stroke: '#FFFFFF', sw: 2 },
+        { t: 'path', d: 'M41 34 L41 28 A4 4 0 0 1 49 28 L49 34 Z', fill: '#FFFFFF' },
+      ],
+      greetings: [
+        { phrase: 'Salam alaykum', native: 'سلام علیکم', pronunciation: 'sah-LAHM ah-LAY-koom', meaning: 'Peace be upon you', language: 'Dari / Pashto' },
+        { phrase: 'Khub asti?', native: 'خوب استی؟', pronunciation: 'khoob ah-STEE', meaning: 'Are you well?', language: 'Dari' },
+        { phrase: 'Sanga ye?', native: 'څنګه یې؟', pronunciation: 'SAHN-gah yeh', meaning: 'How are you?', language: 'Pashto' },
+        { phrase: 'Tashakor / Manana', native: 'تشکر / مننه', pronunciation: 'tah-shah-KOHR / mah-NAH-nah', meaning: 'Thank you', language: 'Dari / Pashto' },
+        { phrase: 'Khoda hafez', native: 'خداحافظ', pronunciation: 'khoh-DAH hah-FEHZ', meaning: 'May God protect you (Goodbye)', language: 'Dari' },
+      ],
+      geography: 'At the historic crossroads of the Silk Road, Afghanistan is crowned by the dramatic snow-capped Hindu Kush mountain range. Deep emerald glacial lakes at Band-e-Amir, fertile valleys famous for pomegranates and melons, and high alpine passes give the country crisp winters and sunny summers.',
+      dailyLife: 'Afghan culture places profound honor on welcoming guests (melmastia), caring for family, and valuing education. Families gather around low cushions (toshak) on woven carpets to share green tea with cardamom, recite poetry, and play cricket, soccer, or traditional kite flying (gudiparan bazi) on breezy afternoons.',
+      foodTraditions: 'Signature Afghan dishes include Kabuli pulao (fragrant basmati rice topped with caramelized carrots, sweet raisins, and tender meat), mantu (steamed dumplings with yogurt and lentil sauce), bolani (crisp stuffed flatbread), ashak, fresh naan, and sweet firni pudding. Nowruz (spring New Year) and Eid celebrations bring families together.',
+      artsValues: 'Afghanistan is the birthplace of the poet Rumi (born in Balkh) and home to centuries-old traditions of hand-knotted carpets, lapis lazuli jewelry from Badakhshan, intricate embroidery (khamak), rubab lute music, and the celebratory Attan circle dance.',
+      funFacts: [
+        'For thousands of years, Afghanistan\'s Badakhshan mines supplied the deep-blue lapis lazuli gemstone used in ancient Egyptian art and Renaissance paintings.',
+        'Band-e-Amir in Bamiyan Province is a chain of six vivid sapphire-blue natural travertine lakes.',
+        'Poetry is woven into everyday Afghan conversation—even children memorize verses by Rumi, Hafez, and Khushal Khan Khattak.',
+      ],
+    },
+    {
+      id: 'syria',
+      name: 'Syria',
+      nativeName: 'سوريا',
+      region: 'Middle East',
+      capital: 'Damascus',
+      langCode: 'ar',
+      ppsNote: 'Arabic and Kurdish-speaking families from Syria contribute culinary, artistic, and scholarly richness to Portland.',
+      languages: ['Arabic', 'Kurdish', 'Armenian', 'Aramaic', 'Circassian'],
+      languageNote: 'Levantine Arabic is spoken across Syria, alongside Kurdish in the north, Armenian, and ancient Western Aramaic preserved in mountain villages like Maaloula.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 20, fill: '#007A3D' },
+        { t: 'rect', x: 0, y: 20, w: 90, h: 20, fill: '#FFFFFF' },
+        { t: 'rect', x: 0, y: 40, w: 90, h: 20, fill: '#111111' },
+        { t: 'poly', pts: _wcStarPts(27, 30, 5.5, 2.2, 5), fill: '#CE1126' },
+        { t: 'poly', pts: _wcStarPts(45, 30, 5.5, 2.2, 5), fill: '#CE1126' },
+        { t: 'poly', pts: _wcStarPts(63, 30, 5.5, 2.2, 5), fill: '#CE1126' },
+      ],
+      greetings: [
+        { phrase: 'Marhaba', native: 'مرحبا', pronunciation: 'MAR-hah-bah', meaning: 'Hello / Welcome', language: 'Arabic' },
+        { phrase: 'Kifak / Kifik?', native: 'كيفك؟', pronunciation: 'KEE-fahk / KEE-feek', meaning: 'How are you?', language: 'Levantine Arabic' },
+        { phrase: 'Ahlan wa sahlan', native: 'أهلاً وسهلاً', pronunciation: 'AH-lahn wah SAH-lahn', meaning: 'You are warmly welcome', language: 'Arabic' },
+        { phrase: 'Shukran / Yislamoo', native: 'شكراً / يسلمو', pronunciation: 'SHOO-krahn / yees-LAH-moo', meaning: 'Thank you / Bless your hands', language: 'Arabic' },
+        { phrase: 'Ma\'a as-salama', native: 'مع السلامة', pronunciation: 'mah-ah ah-sah-LAH-mah', meaning: 'Goodbye (go in peace)', language: 'Arabic' },
+      ],
+      geography: 'Bordering the eastern Mediterranean Sea, Syria features a lush coastal plain, cedar-and-olive-covered mountains, historic river valleys along the Euphrates and Orontes, and vast golden plains inland. Jasmine-scented courtyards in Damascus and stone-carved alleys in Aleppo reflect millennia of urban architecture.',
+      dailyLife: 'Syrian family life revolves around warm hospitality, multi-course meals, and lively neighborhood visits. Education is deeply respected, with students studying Arabic literature, science, mathematics, and languages. Evening walks, backgammon (tawla), and shared pots of mint tea or cardamom coffee bring generations together.',
+      foodTraditions: 'Syrian cuisine—especially from Aleppo and Damascus—is celebrated worldwide: creamy hummus, muhammara (roasted red pepper and walnut dip), kibbeh, fattoush salad with pomegranate molasses, stuffed squash (kousa mahshi), pistachio baklava, and stretchy booza ice cream pounded with mastic.',
+      artsValues: 'Damascus steel, inlaid mother-of-pearl marquetry (aghbani embroidery and woodwork), Aleppo olive-oil soap, handblown glass, and classical Arabic music (oud and qanun) represent centuries of artisan mastery. Traditional Dabke line dancing celebrates weddings and joyful milestones.',
+      funFacts: [
+        'Damascus and Aleppo are among the oldest continuously inhabited cities anywhere on Earth.',
+        'One of the world\'s earliest alphabets was discovered on clay tablets at ancient Ugarit on Syria\'s coast.',
+        'Aleppo laurel-and-olive-oil soap has been handmade in Syria for more than a thousand years.',
+      ],
+    },
+    {
+      id: 'brazil',
+      name: 'Brazil',
+      nativeName: 'Brasil',
+      region: 'South America',
+      capital: 'Brasília',
+      langCode: 'pt',
+      ppsNote: 'Brazilian Portuguese-speaking students and families bring warmth, music, and bilingual talent to Maine schools.',
+      languages: ['Portuguese', 'Guarani', 'Tupi', 'Ticuna', 'Yanomami'],
+      languageNote: 'Brazil is the largest Portuguese-speaking nation in the world and also home to over 150 Indigenous languages whose words (like abacaxi, jaguar, and capybara) entered global vocabulary.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 60, fill: '#009C3B' },
+        { t: 'poly', pts: '45,7 82,30 45,53 8,30', fill: '#FFDF00' },
+        { t: 'circle', cx: 45, cy: 30, r: 13, fill: '#002776' },
+        { t: 'path', d: 'M33 27 Q45 24 57 32', fill: 'none', stroke: '#FFFFFF', sw: 2.2 },
+        { t: 'circle', cx: 42, cy: 34, r: 1.1, fill: '#FFFFFF' },
+        { t: 'circle', cx: 46, cy: 35, r: 1.1, fill: '#FFFFFF' },
+        { t: 'circle', cx: 49, cy: 33, r: 1.1, fill: '#FFFFFF' },
+      ],
+      greetings: [
+        { phrase: 'Olá / Oi', native: 'Olá / Oi', pronunciation: 'oh-LAH / oy', meaning: 'Hello / Hi', language: 'Portuguese' },
+        { phrase: 'Bom dia / Boa tarde', native: 'Bom dia', pronunciation: 'bohm JEE-ah', meaning: 'Good morning / Good afternoon', language: 'Portuguese' },
+        { phrase: 'Tudo bem? — Tudo ótimo!', native: 'Tudo bem?', pronunciation: 'TOO-doo bayng', meaning: 'All good? — Everything is great!', language: 'Portuguese' },
+        { phrase: 'Obrigado / Obrigada', native: 'Obrigado(a)', pronunciation: 'oh-bree-GAH-doo', meaning: 'Thank you', language: 'Portuguese' },
+        { phrase: 'Tchau', native: 'Tchau', pronunciation: 'chow', meaning: 'Goodbye', language: 'Portuguese' },
+      ],
+      geography: 'Covering nearly half of South America, Brazil contains most of the Amazon Rainforest and Amazon River—the planet\'s greatest reservoir of biodiversity—alongside the Pantanal wetlands, Iguazu Falls, savanna highlands (Cerrado), and 7,400 kilometers of Atlantic coastline.',
+      dailyLife: 'Brazilian culture prizes friendliness, expressive conversation, and lively family meals—especially long Sunday lunches (almoço de domingo). Many Brazilian schools run morning or afternoon sessions, leaving time for soccer (futebol), capoeira, music lessons, and neighborhood friendships.',
+      foodTraditions: 'Daily meals revolve around arroz e feijão (rice and beans) paired with grilled meats, farofa (toasted cassava flour), fresh tropical fruits like açaí and passionfruit, warm pão de queijo (cheesy tapioca bread), feijoada (savory black-bean stew), and sweet brigadeiros at every birthday party.',
+      artsValues: 'Brazil gave the world samba, bossa nova, choro, forró, and capoeira—an Afro-Brazilian martial art combining acrobatics, music, and history. Carnaval parades, Festa Junina folk festivals, and bold modernist architecture reflect joyful creativity and cultural fusion.',
+      funFacts: [
+        'The Amazon Rainforest in Brazil produces a vast share of South America\'s atmospheric rivers of rain and shelters millions of species.',
+        'Capoeira, created by Afro-Brazilians as a form of resilience and community, is recognized by UNESCO as Intangible Cultural Heritage.',
+        'Brazil has won the men\'s FIFA World Cup five times, more than any other nation.',
+      ],
+    },
+    {
+      id: 'colombia',
+      name: 'Colombia',
+      nativeName: 'Colombia',
+      region: 'South America',
+      capital: 'Bogotá',
+      langCode: 'es',
+      ppsNote: 'Spanish-speaking Colombian families enrich Portland\'s multilingual classrooms and neighborhood life.',
+      languages: ['Spanish', 'Wayuunaiki', 'Nasa Yuwe', 'Palenquero', 'Emberá'],
+      languageNote: 'Spanish is spoken across Colombia alongside over 65 Indigenous languages and Palenquero, a historic Afro-Colombian creole language preserved in San Basilio de Palenque.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 30, fill: '#FCD116' },
+        { t: 'rect', x: 0, y: 30, w: 90, h: 15, fill: '#003893' },
+        { t: 'rect', x: 0, y: 45, w: 90, h: 15, fill: '#CE1126' },
+      ],
+      greetings: [
+        { phrase: 'Hola / Buenos días', native: 'Hola / Buenos días', pronunciation: 'OH-lah / BWEH-nohs DEE-ahs', meaning: 'Hello / Good morning', language: 'Spanish' },
+        { phrase: '¿Qué más? / ¿Cómo estás?', native: '¿Qué más?', pronunciation: 'keh mahs', meaning: 'What\'s new? / How are you?', language: 'Colombian Spanish' },
+        { phrase: '¡A la orden!', native: '¡A la orden!', pronunciation: 'ah lah OR-dehn', meaning: 'At your service! (warm hospitality)', language: 'Colombian Spanish' },
+        { phrase: 'Muchas gracias', native: 'Muchas gracias', pronunciation: 'MOO-chahs GRAH-syahs', meaning: 'Thank you very much', language: 'Spanish' },
+        { phrase: 'Chao / Nos vemos', native: 'Chao', pronunciation: 'chow', meaning: 'Goodbye / See you', language: 'Spanish' },
+      ],
+      geography: 'Colombia is the only South American country with both Pacific Ocean and Caribbean Sea coastlines, bridged by three soaring branches of the Andes Mountains, lush Amazon rainforest, and the sweeping Orinoco plains (Llanos). Elevation shapes climate, from cool Bogotá to sunny Cartagena.',
+      dailyLife: 'Politeness, family closeness, and outdoor community life shine in Colombia. Every Sunday in Bogotá and other cities, Ciclovía closes miles of city avenues to cars so families can bike, walk, skate, and dance together. Cycling, soccer, and neighborhood bakeries are beloved everyday staples.',
+      foodTraditions: 'Regional specialties include arepas (grilled corn cakes), ajiaco (Andean potato, corn, and herb soup), bandeja paisa, empanadas, fresh fruit juices (lulo, maracuyá, guanábana), hot chocolate served with melted cheese, and world-famous mountain-grown Colombian coffee.',
+      artsValues: 'Colombia\'s musical tapestry blends Indigenous flutes, African drums, and Spanish melodies into cumbia, vallenato, salsa, and currulao. Nobel laureate Gabriel García Márquez brought magical realism to global literature, while Wayuu woven mochila bags and Medellín\'s Flower Festival celebrate craft and community.',
+      funFacts: [
+        'Colombia is home to more bird species—over 1,900—than any other country on Earth.',
+        'Bogotá\'s weekly Ciclovía inspired car-free Open Streets events in hundreds of cities worldwide.',
+        'San Basilio de Palenque in Colombia was founded in the 1600s as one of the first free towns of formerly enslaved Africans in the Americas.',
+      ],
+    },
+    {
+      id: 'el-salvador',
+      name: 'El Salvador',
+      nativeName: 'El Salvador',
+      region: 'Central America',
+      capital: 'San Salvador',
+      langCode: 'es',
+      ppsNote: 'Salvadoran Spanish-speaking families are an important part of Maine\'s Latin American community.',
+      languages: ['Spanish', 'Nawat (Pipil)'],
+      languageNote: 'Spanish is spoken nationwide, with dedicated community efforts revitalizing Nawat (Pipil), an Indigenous Uto-Aztecan language.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 20, fill: '#0F47AF' },
+        { t: 'rect', x: 0, y: 20, w: 90, h: 20, fill: '#FFFFFF' },
+        { t: 'rect', x: 0, y: 40, w: 90, h: 20, fill: '#0F47AF' },
+        { t: 'circle', cx: 45, cy: 30, r: 7, fill: 'none', stroke: '#D4A017', sw: 1.8 },
+        { t: 'poly', pts: '45,24 50,34 40,34', fill: '#D4A017' },
+      ],
+      greetings: [
+        { phrase: 'Hola / Buenos días', native: 'Buenos días', pronunciation: 'BWEH-nohs DEE-ahs', meaning: 'Good morning', language: 'Spanish' },
+        { phrase: '¿Qué tal? / ¿Cómo está?', native: '¿Qué tal?', pronunciation: 'keh tahl', meaning: 'How is it going?', language: 'Spanish' },
+        { phrase: 'Chivo / ¡Qué chivo!', native: '¡Qué chivo!', pronunciation: 'keh CHEE-voh', meaning: 'Awesome / Cool! (Salvadoran idiom)', language: 'Salvadoran Spanish' },
+        { phrase: 'Muchas gracias', native: 'Muchas gracias', pronunciation: 'MOO-chahs GRAH-syahs', meaning: 'Thank you very much', language: 'Spanish' },
+        { phrase: 'Hasta luego', native: 'Hasta luego', pronunciation: 'AH-stah LWEH-goh', meaning: 'See you later', language: 'Spanish' },
+      ],
+      geography: 'Known affectionately as the "Land of Volcanoes" (La Tierra de Volcanes), El Salvador is the smallest and most densely populated nation in Central America. Over twenty dramatic volcanoes—including Santa Ana and Izalco—rise above lush crater lakes like Coatepeque and Pacific black-sand surfing beaches.',
+      dailyLife: 'Family loyalty, hard work, and lively town plazas anchor Salvadoran life. Students greet teachers politely with "Buenos días," wear school uniforms, and gather in town parks after class for soccer, street snacks, and neighborly conversation.',
+      foodTraditions: 'El Salvador\'s national dish is the pupusa—a warm handmade corn or rice masa griddle cake stuffed with cheese, seasoned beans, loroco flower buds, or pork, served with tangy curtido cabbage slaw and tomato salsa. Sweet atol de elote (warm corn drink), yuca frita, and horchata de morro (made from jícara seeds) are beloved favorites.',
+      artsValues: 'The bright, geometric folk-art style pioneered in La Palma by artist Fernando Llort decorates wooden crosses, murals, and ceramics across the country. Natural indigo (añil) dyeing, hammock weaving, marimba music, and vibrant Independence Day parades celebrate creativity and perseverance.',
+      funFacts: [
+        'Joya de Cerén, a Maya farming village preserved beneath volcanic ash around 600 CE, is a UNESCO World Heritage Site revealing everyday ancient life.',
+        'El Salvador celebrates National Pupusa Day every second Sunday of November.',
+        'Pacific coastal swells around El Tunco and Punta Roca make El Salvador one of the world\'s premier surfing destinations.',
+      ],
+    },
+    {
+      id: 'guatemala',
+      name: 'Guatemala',
+      nativeName: 'Guatemala',
+      region: 'Central America',
+      capital: 'Guatemala City',
+      langCode: 'es',
+      ppsNote: 'Spanish and Mayan-language families from Guatemala bring rich linguistic and artistic heritage to Portland schools.',
+      languages: ['Spanish', 'K\'iche\'', 'Q\'eqchi\'', 'Kaqchikel', 'Mam', 'Garifuna'],
+      languageNote: 'Alongside Spanish, Guatemala recognizes 22 distinct Mayan languages, plus Xinka and Garifuna—making it one of the most linguistically diverse nations in the Americas.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 30, h: 60, fill: '#4997D0' },
+        { t: 'rect', x: 30, y: 0, w: 30, h: 60, fill: '#FFFFFF' },
+        { t: 'rect', x: 60, y: 0, w: 30, h: 60, fill: '#4997D0' },
+        { t: 'circle', cx: 45, cy: 30, r: 7.5, fill: 'none', stroke: '#2E7D32', sw: 2 },
+        { t: 'circle', cx: 45, cy: 29, r: 3.2, fill: '#D4A017' },
+        { t: 'path', d: 'M43 26 Q45 22 49 27', fill: 'none', stroke: '#1B5E20', sw: 2 },
+      ],
+      greetings: [
+        { phrase: 'Buenos días', native: 'Buenos días', pronunciation: 'BWEH-nohs DEE-ahs', meaning: 'Good morning', language: 'Spanish' },
+        { phrase: 'Saqarik', native: 'Saqarik', pronunciation: 'sah-kah-REEK', meaning: 'Good morning (dawn has come)', language: 'K\'iche\' (Mayan)' },
+        { phrase: 'Utz awach?', native: 'Utz awach?', pronunciation: 'oots ah-WAHCH', meaning: 'How are you?', language: 'K\'iche\' / Kaqchikel' },
+        { phrase: 'Maltyox / Gracias', native: 'Maltyox', pronunciation: 'mahl-TYOSH', meaning: 'Thank you', language: 'K\'iche\' / Kaqchikel' },
+        { phrase: 'Hasta pronto', native: 'Hasta pronto', pronunciation: 'AH-stah PROHN-toh', meaning: 'See you soon', language: 'Spanish' },
+      ],
+      geography: 'Called the "Land of Eternal Spring" for its mild highland climate, Guatemala spans misty volcano-ringed Lake Atitlán, towering Maya temple cities hidden in the Petén rainforest (such as Tikal), highland cloud forests, and both Pacific and Caribbean coastlines.',
+      dailyLife: 'Community ties, respect for elders, and lively open-air markets like Chichicastenango bring colors and languages together. Many children grow up bilingual in a Mayan language and Spanish, celebrating family milestones with marimba music, neighborhood soccer, and shared meals.',
+      foodTraditions: 'Corn (maíz) is sacred in Mayan heritage and anchors tortillas, tamales, pepián (rich roasted-seed and chili stew), kak\'ik (spiced turkey soup), black beans, and sweet rellenitos (plantains filled with sweet black beans). Hot chocolate and atol warm cool highland mornings.',
+      artsValues: 'Backstrap-loom weaving creates intricate huipiles (handwoven blouses) whose geometric motifs tell the history and hometown of each weaver. Giant hand-painted tissue-paper kites flown in Sumpango on November 1 honor loved ones, while wooden marimbas fill festivals with joyful sound.',
+      funFacts: [
+        'The resplendent quetzal, an emerald-and-crimson cloud-forest bird with long tail plumes, is Guatemala\'s national bird and currency namesake.',
+        'Ancient Maya astronomers and mathematicians in Guatemala developed the concept of zero and highly accurate solar calendars.',
+        'Over 20 distinct Mayan languages are actively spoken across Guatemala\'s highlands and lowlands today.',
+      ],
+    },
+    {
+      id: 'mexico',
+      name: 'Mexico',
+      nativeName: 'México',
+      region: 'North America',
+      capital: 'Mexico City',
+      langCode: 'es',
+      ppsNote: 'Spanish and Indigenous-language Mexican families contribute rich history, literature, and culinary traditions across Maine.',
+      languages: ['Spanish', 'Nahuatl', 'Yucatec Maya', 'Zapotec', 'Mixtec'],
+      languageNote: 'Mexico has the world\'s largest Spanish-speaking population alongside 68 recognized Indigenous languages, including Nahuatl (source of words like chocolate, tomato, and avocado).',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 30, h: 60, fill: '#006847' },
+        { t: 'rect', x: 30, y: 0, w: 30, h: 60, fill: '#FFFFFF' },
+        { t: 'rect', x: 60, y: 0, w: 30, h: 60, fill: '#CE1126' },
+        { t: 'circle', cx: 45, cy: 30, r: 6.5, fill: '#8B5A2B' },
+        { t: 'path', d: 'M39 34 Q45 38 51 34', fill: 'none', stroke: '#2E7D32', sw: 2 },
+      ],
+      greetings: [
+        { phrase: 'Hola / Buenos días', native: 'Buenos días', pronunciation: 'BWEH-nohs DEE-ahs', meaning: 'Hello / Good morning', language: 'Spanish' },
+        { phrase: '¿Cómo estás? — Muy bien', native: '¿Cómo estás?', pronunciation: 'KOH-moh eh-STAHS', meaning: 'How are you? — Very well', language: 'Spanish' },
+        { phrase: 'Tlazohcamati', native: 'Tlazohcamati', pronunciation: 'tlah-soh-kah-MAH-tee', meaning: 'Thank you', language: 'Nahuatl' },
+        { phrase: 'Con permiso / Provecho', native: 'Buen provecho', pronunciation: 'bwehn proh-VEH-choh', meaning: 'Enjoy your meal (courteous greeting)', language: 'Spanish' },
+        { phrase: 'Hasta luego', native: 'Hasta luego', pronunciation: 'AH-stah LWEH-goh', meaning: 'See you later', language: 'Spanish' },
+      ],
+      geography: 'Stretching between the Pacific Ocean and the Gulf of Mexico, Mexico holds remarkable natural diversity: northern deserts, the Sierra Madre mountain ranges, volcanic highlands, the limestone cenotes of the Yucatán Peninsula, and fir forests in Michoacán where millions of monarch butterflies overwinter.',
+      dailyLife: 'Warm greetings, multi-generational family closeness, and vibrant public plazas (zócalos) shape Mexican everyday life. Students gather for school civic assemblies, afternoon meals (la comida—often the biggest meal of the day), neighborhood fútbol, and festive family birthdays with piñatas.',
+      foodTraditions: 'Traditional Mexican cuisine is inscribed on UNESCO\'s Intangible Cultural Heritage list, anchored by the ancient milpa trio of corn, beans, and squash. Iconic regional foods include nixtamalized corn tortillas, Oaxacan mole sauces, tamales, pozole, chiles en nogada, fresh aguas frescas (hibiscus, tamarind, horchata), and pan dulce.',
+      artsValues: 'From muralists Diego Rivera and Frida Kahlo to intricate Oaxacan alebrijes, Talavera ceramics, Huichol beadwork, papel picado banners, and mariachi and son jarocho music, Mexican art bursts with color and story. Día de los Muertos (Day of the Dead) honors departed loved ones with marigolds, music, and joyful memory.',
+      funFacts: [
+        'Every autumn, millions of monarch butterflies migrate thousands of miles from North America (including Maine!) to mountain fir forests in central Mexico.',
+        'Words like chocolate (xocolātl), tomato (tomatl), coyote (coyōtl), and avocado (āhuacatl) come from Mexico\'s Nahuatl language.',
+        'Chichén Itzá and Teotihuacán showcase extraordinary ancient engineering and solar-aligned pyramid architecture.',
+      ],
+    },
+    {
+      id: 'vietnam',
+      name: 'Vietnam',
+      nativeName: 'Việt Nam',
+      region: 'Southeast Asia',
+      capital: 'Hanoi',
+      langCode: 'vi',
+      ppsNote: 'Vietnamese is a longstanding, vibrant home language in Portland Public Schools and across southern Maine.',
+      languages: ['Vietnamese', 'Tay', 'Hmong', 'Khmer', 'Cham'],
+      languageNote: 'Vietnamese is a tonal language with six distinct tones in northern speech and diacritical marks showing both vowel sounds and melody, spoken alongside 53 ethnic minority languages.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 60, fill: '#DA251D' },
+        { t: 'poly', pts: _wcStarPts(45, 30, 15, 6, 5), fill: '#FFFF00' },
+      ],
+      greetings: [
+        { phrase: 'Xin chào', native: 'Xin chào', pronunciation: 'seen chow', meaning: 'Hello (polite greeting)', language: 'Vietnamese' },
+        { phrase: 'Bạn khỏe không?', native: 'Bạn khỏe không?', pronunciation: 'bahn KWEH khohm', meaning: 'How are you?', language: 'Vietnamese' },
+        { phrase: 'Cảm ơn', native: 'Cảm ơn', pronunciation: 'kahm uhn', meaning: 'Thank you', language: 'Vietnamese' },
+        { phrase: 'Chúc mừng năm mới', native: 'Chúc mừng năm mới', pronunciation: 'chook moong nahm moy', meaning: 'Happy New Year (Tết)', language: 'Vietnamese' },
+        { phrase: 'Tạm biệt', native: 'Tạm biệt', pronunciation: 'tahm byet', meaning: 'Goodbye', language: 'Vietnamese' },
+      ],
+      geography: 'Curving in an S-shape along the South China Sea, Vietnam unites misty terraced rice mountains in the northern highlands, dramatic limestone pillars rising from emerald Hạ Long Bay, sandy central beaches, and the lush Mekong River Delta in the south.',
+      dailyLife: 'Respect for parents, elders, and teachers (Tôn sư trọng đạo) guides Vietnamese family and school life—even pronouns change respectfully depending on a person\'s age and family relationship. Morning parks come alive with tai chi, badminton, and shuttlecock kicking (đá cầu) before bustling school and market days.',
+      foodTraditions: 'Vietnamese cooking balances five flavor elements—sweet, sour, salty, bitter, and spicy—with abundant fresh herbs. Favorites include phở (aromatic slow-simmered noodle soup), bánh mì (crisp baguette filled with pickled vegetables and herbs), gỏi cuốn (fresh spring rolls), bún chả, and bánh chưng square rice cakes made for Tết (Lunar New Year).',
+      artsValues: 'Water puppetry (múa rối nước)—performed waist-deep in village ponds—silk lanterns in Hội An, lacquer painting, traditional áo dài attire, and the expressive one-string đàn bầu instrument celebrate harmony, craftsmanship, and resilience.',
+      funFacts: [
+        'Sơn Đoòng Cave in central Vietnam is the largest known cave passage in the world, big enough to hold its own underground river and jungle.',
+        'Traditional Vietnamese water puppetry began more than 1,000 years ago in flooded rice paddies of the Red River Delta.',
+        'Tết (Lunar New Year) is celebrated with peach or apricot blossoms, red lucky-money envelopes (lì xì), and family reunions.',
+      ],
+    },
+    {
+      id: 'china',
+      name: 'China',
+      nativeName: '中国',
+      region: 'East Asia',
+      capital: 'Beijing',
+      langCode: 'zh',
+      ppsNote: 'Mandarin, Cantonese, and other Chinese dialects are spoken by families across Portland Public Schools.',
+      languages: ['Mandarin (Putonghua)', 'Cantonese (Yue)', 'Wu (Shanghainese)', 'Hakka', 'Tibetan', 'Uyghur'],
+      languageNote: 'Written Chinese characters connect readers across centuries and regions, while spoken varieties include Mandarin, Cantonese, Wu, Min, Hakka, and dozens of ethnic minority languages.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 60, fill: '#DE2910' },
+        { t: 'poly', pts: _wcStarPts(16, 16, 8, 3.2, 5), fill: '#FFDE00' },
+        { t: 'poly', pts: _wcStarPts(29, 7, 2.7, 1.1, 5), fill: '#FFDE00' },
+        { t: 'poly', pts: _wcStarPts(34, 13, 2.7, 1.1, 5), fill: '#FFDE00' },
+        { t: 'poly', pts: _wcStarPts(34, 21, 2.7, 1.1, 5), fill: '#FFDE00' },
+        { t: 'poly', pts: _wcStarPts(29, 27, 2.7, 1.1, 5), fill: '#FFDE00' },
+      ],
+      greetings: [
+        { phrase: 'Nǐ hǎo', native: '你好', pronunciation: 'nee how', meaning: 'Hello', language: 'Mandarin' },
+        { phrase: 'Néih hóu', native: '你好', pronunciation: 'nay hoh', meaning: 'Hello', language: 'Cantonese' },
+        { phrase: 'Xièxie', native: '谢谢', pronunciation: 'shyeh-shyeh', meaning: 'Thank you', language: 'Mandarin' },
+        { phrase: 'M̀h gōi / Dōjeh', native: '唔該 / 多謝', pronunciation: 'mm-goy / doh-jeh', meaning: 'Thank you (service / gift)', language: 'Cantonese' },
+        { phrase: 'Zàijiàn', native: '再见', pronunciation: 'dzeye-jyen', meaning: 'Goodbye (see you again)', language: 'Mandarin' },
+      ],
+      geography: 'Spanning East Asia from the towering Tibetan Plateau and Himalayas in the west to the Yangtze and Yellow River valleys and Pacific coast in the east, China includes bamboo mountain forests, the Gobi Desert, misty karst peaks in Guilin, and dynamic modern cities.',
+      dailyLife: 'Education, family harmony, and respect for elders (xiào) are deeply honored. School days include morning group exercises, calligraphy practice, mathematics, science, and table tennis (ping-pong). Families gather warmly for Lunar New Year reunions and Mid-Autumn moon-viewing festivals.',
+      foodTraditions: 'China\'s eight classic regional culinary traditions range from delicate Cantonese dim sum and steamed buns to spicy Sichuan mapo tofu, hand-pulled northern Lanzhou noodles, and crispy Peking duck. Sharing dishes family-style at a round table with chopsticks symbolizes togetherness, while dumplings (jiǎozi) bring good fortune at Lunar New Year.',
+      artsValues: 'Chinese civilization pioneered papermaking, printing, the compass, silk weaving, and porcelain. Brush calligraphy, ink-wash landscape painting, paper-cutting (jiǎnzhǐ), Guzheng and Erhu music, tai chi, and dragon and lion dances express balance, discipline, and joyful celebration.',
+      funFacts: [
+        'Giant pandas live wild in the misty mountain bamboo forests of central-western China.',
+        'The four great inventions of ancient China—papermaking, printing, the magnetic compass, and gunpowder—transformed world history.',
+        'During the Mid-Autumn Festival, families share sweet mooncakes and hang glowing lanterns beneath the full harvest moon.',
+      ],
+    },
+    {
+      id: 'cambodia',
+      name: 'Cambodia',
+      nativeName: 'កម្ពុជា',
+      region: 'Southeast Asia',
+      capital: 'Phnom Penh',
+      langCode: 'km',
+      ppsNote: 'Khmer-speaking Cambodian families have been a treasured part of Portland and Maine\'s history for decades.',
+      languages: ['Khmer', 'Cham', 'Bunong', 'Tampuan'],
+      languageNote: 'Khmer is one of Southeast Asia\'s oldest written languages, using a graceful rounded script with 33 consonants and rich Pali and Sanskrit literary roots.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 15, fill: '#032EA1' },
+        { t: 'rect', x: 0, y: 15, w: 90, h: 30, fill: '#E00025' },
+        { t: 'rect', x: 0, y: 45, w: 90, h: 15, fill: '#032EA1' },
+        { t: 'rect', x: 31, y: 34, w: 28, h: 7, fill: '#FFFFFF' },
+        { t: 'poly', pts: '35,34 38,24 41,34', fill: '#FFFFFF' },
+        { t: 'poly', pts: '41,34 45,19 49,34', fill: '#FFFFFF' },
+        { t: 'poly', pts: '49,34 52,24 55,34', fill: '#FFFFFF' },
+      ],
+      greetings: [
+        { phrase: 'Choum reap suor', native: 'ជំរាបសួរ', pronunciation: 'joom reep soo-ah', meaning: 'Hello (respectful greeting with sampeah bow)', language: 'Khmer' },
+        { phrase: 'Suosdey', native: 'សួស្តី', pronunciation: 'soo-uhs-DAY', meaning: 'Hi / Hello (friendly)', language: 'Khmer' },
+        { phrase: 'Sok sabay te?', native: 'សុខសប្បាយទេ?', pronunciation: 'sohk sah-BYE teh', meaning: 'Are you healthy and happy?', language: 'Khmer' },
+        { phrase: 'Orkun chraen', native: 'អរគុណច្រើន', pronunciation: 'aw-KOON chrahn', meaning: 'Thank you very much', language: 'Khmer' },
+        { phrase: 'Choum reap lea', native: 'ជំរាបលា', pronunciation: 'joom reep lee-ah', meaning: 'Goodbye (respectful)', language: 'Khmer' },
+      ],
+      geography: 'Cambodia sits in the heart of mainland Southeast Asia, shaped by the Mekong River and the Tonlé Sap—Southeast Asia\'s largest freshwater lake, whose connecting river actually reverses direction every monsoon season! Fertile rice plains meet the forested Cardamom Mountains and southern Gulf coast.',
+      dailyLife: 'Kindness, gentle speech, and the traditional sampeah greeting (palms pressed together at chest or forehead height according to an elder\'s age) reflect deep Cambodian respect. Khmer New Year (Choul Chnam Thmey) in April fills streets and pagodas with traditional games, sand-castle blessings, and family reunions.',
+      foodTraditions: 'Khmer cuisine highlights fragrant kroeung herb paste (lemongrass, galangal, turmeric, and kaffir lime) in dishes like fish amok (steamed coconut curry in banana leaves), kuy teav (morning rice-noodle soup), lok lak, green mango salad, and sticky rice cooked in bamboo tubes (kralan).',
+      artsValues: 'The monumental stone temples of Angkor Wat—the largest religious monument in the world—stand on Cambodia\'s flag as a symbol of engineering and art. Classical Apsara dance, golden silk hol weaving, shadow puppetry (Sbek Thom), and Pinpeat xylophone ensembles preserve millennia of grace.',
+      funFacts: [
+        'Every rainy season, the Tonlé Sap River reverses its flow to fill Tonlé Sap Lake to several times its dry-season size.',
+        'Angkor Wat, built in the 12th century, is the largest religious monument on Earth and appears on Cambodia\'s national flag.',
+        'Khmer has one of the largest alphabets in the world, with 74 distinct letters and vowel symbols.',
+      ],
+    },
+    {
+      id: 'ukraine',
+      name: 'Ukraine',
+      nativeName: 'Україна',
+      region: 'Eastern Europe',
+      capital: 'Kyiv',
+      langCode: 'uk',
+      ppsNote: 'Ukrainian-speaking families have been warmly welcomed across Portland Public Schools and Maine communities.',
+      languages: ['Ukrainian', 'Crimean Tatar', 'Russian'],
+      languageNote: 'Ukrainian is an East Slavic language written in the Cyrillic alphabet, celebrated for its melodic vowels and rich folk-song heritage; Crimean Tatar is an Indigenous Turkic language of Crimea.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 30, fill: '#0057B7' },
+        { t: 'rect', x: 0, y: 30, w: 90, h: 30, fill: '#FFD700' },
+      ],
+      greetings: [
+        { phrase: 'Pryvit', native: 'Привіт', pronunciation: 'prih-VEET', meaning: 'Hi / Hello (friendly)', language: 'Ukrainian' },
+        { phrase: 'Dobryi den', native: 'Добрий день', pronunciation: 'DOH-bree dehn', meaning: 'Good day / Hello (polite)', language: 'Ukrainian' },
+        { phrase: 'Yak spravy?', native: 'Як справи?', pronunciation: 'yahk SPRAH-vee', meaning: 'How are things?', language: 'Ukrainian' },
+        { phrase: 'Dyakuyu', native: 'Дякую', pronunciation: 'DYAH-koo-yoo', meaning: 'Thank you', language: 'Ukrainian' },
+        { phrase: 'Do pobachennya', native: 'До побачення', pronunciation: 'doh poh-BAH-chen-nyah', meaning: 'Goodbye (until we see each other)', language: 'Ukrainian' },
+      ],
+      geography: 'Ukraine\'s blue-and-yellow flag symbolizes wide blue skies above golden wheat and sunflower fields across the fertile black-earth steppes (chornozem). The mighty Dnipro River flows through Kyiv toward the Black Sea, while the forested Carpathian Mountains rise in the west.',
+      dailyLife: 'Ukrainian families prize warm hospitality—traditionally welcoming honored guests with braided korovai bread and salt. Education in mathematics, engineering, literature, and music is strongly emphasized, and youth enjoy soccer, chess, folk dancing, and outdoor seasons similar to Maine\'s snowy winters and sunny summers.',
+      foodTraditions: 'Hearty, vibrant Ukrainian dishes include borscht (ruby-red beet and vegetable soup—inscribed on UNESCO\'s Cultural Heritage list), varenyky (crescent dumplings stuffed with potatoes, cherries, or sweet cheese), holubtsi (stuffed cabbage rolls), crispy potato deruny, and sweet honey cake (medivnyk).',
+      artsValues: 'Intricately embroidered vyshyvanka shirts (with geometric patterns unique to each region), wax-resist painted pysanky Easter eggs, Petrykivka floral folk painting, and the resonant 60-string bandura lute showcase artistry, courage, and deep love of freedom.',
+      funFacts: [
+        'The beloved holiday melody "Carol of the Bells" was adapted from "Shchedryk," a Ukrainian winter song composed by Mykola Leontovych.',
+        'Ukraine\'s rich chornozem ("black earth") soil makes it one of the world\'s most fertile breadbaskets for wheat and sunflowers.',
+        'Traditional Ukrainian pysanky eggs are decorated with beeswax and natural dyes using symbolic patterns for health, peace, and renewal.',
+      ],
+    },
+    {
+      id: 'sudan',
+      name: 'Sudan',
+      nativeName: 'السودان',
+      region: 'Northeast Africa',
+      capital: 'Khartoum',
+      langCode: 'ar',
+      ppsNote: 'Arabic and regional Sudanese-language families have a proud, longstanding presence in Portland Public Schools.',
+      languages: ['Arabic (Sudanese)', 'Nubian', 'Beja', 'Fur', 'English'],
+      languageNote: 'Sudanese Arabic connects communities across the country alongside over 70 Indigenous African languages including Nubian, Beja, Fur, Masalit, and Nuba Mountain languages.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 20, fill: '#D21034' },
+        { t: 'rect', x: 0, y: 20, w: 90, h: 20, fill: '#FFFFFF' },
+        { t: 'rect', x: 0, y: 40, w: 90, h: 20, fill: '#111111' },
+        { t: 'poly', pts: '0,0 32,30 0,60', fill: '#007229' },
+      ],
+      greetings: [
+        { phrase: 'As-salamu alaykum', native: 'السلام عليكم', pronunciation: 'ah-sah-LAH-moo ah-LAY-koom', meaning: 'Peace be upon you', language: 'Arabic' },
+        { phrase: 'Hababak / Hababik', native: 'حبابك', pronunciation: 'hah-BAH-bahk', meaning: 'You are warmly welcome! (Sudanese greeting)', language: 'Sudanese Arabic' },
+        { phrase: 'Kef halak / halik?', native: 'كيف حالك؟', pronunciation: 'kehf HAH-lahk', meaning: 'How are you?', language: 'Sudanese Arabic' },
+        { phrase: 'Shukran jazeelan', native: 'شكراً جزيلاً', pronunciation: 'SHOO-krahn jah-ZEE-lahn', meaning: 'Thank you very much', language: 'Arabic' },
+        { phrase: 'Fi aman Allah', native: 'في أمان الله', pronunciation: 'fee ah-MAHN ah-LAH', meaning: 'Go in God\'s safety (Goodbye)', language: 'Arabic' },
+      ],
+      geography: 'At Khartoum, the White Nile and Blue Nile meet to form the great Nile River flowing north across golden Nubian desert sands toward the Red Sea hills. Ancient pyramids at Meroë—more numerous than in Egypt—stand as monuments to the ancient Kingdom of Kush.',
+      dailyLife: 'Sudanese people are famous across Africa and the Middle East for extraordinary hospitality (karam) and community solidarity (nafeer—neighbors joining together to build, harvest, or help anyone in need). Families gather in breezy evening courtyards to share sweet hibiscus juice (karkadeh), spiced coffee (jabana), and warm conversation.',
+      foodTraditions: 'Shared communal platters (siniya) bring everyone around dishes like ful medames (spiced fava beans), kisra (delicate fermented sorghum crepes), mulah stews, ta\'miya (chickpea falafel), spiced roasted peanut sauce (dakwa), sweet dates, and refreshing tamarind or karkadeh hibiscus drinks.',
+      artsValues: 'Sudan\'s artistic heritage bridges Nile Valley antiquity and modern African creativity—from pentatonic oud music, Nubian tambour lyres, and graceful wedding dances to vibrant woven tobe garments, intricate henna art, and celebrated novelists like Tayeb Salih.',
+      funFacts: [
+        'Sudan has more ancient pyramids—over 200 built by the Nubian Kingdom of Kush at Meroë and Nuri—than any other country in the world.',
+        'Khartoum sits at Al-Mogran, the dramatic meeting point where the Blue Nile and White Nile unite.',
+        'Sudan supplies a major share of the world\'s natural gum arabic, harvested sustainably from acacia trees.',
+      ],
+    },
+    {
+      id: 'djibouti',
+      name: 'Djibouti',
+      nativeName: 'Jabuuti / جيبوتي',
+      region: 'East Africa',
+      capital: 'Djibouti City',
+      langCode: 'fr',
+      ppsNote: 'Somali, Afar, Arabic, and French-speaking families from Djibouti connect Portland to the crossroads of the Red Sea.',
+      languages: ['Somali', 'Afar', 'Arabic', 'French'],
+      languageNote: 'Somali and Afar are the main home languages spoken across Djibouti, while French and Arabic serve as official languages of schooling, diplomacy, and trade.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 30, fill: '#6AB2E7' },
+        { t: 'rect', x: 0, y: 30, w: 90, h: 30, fill: '#12AD2B' },
+        { t: 'poly', pts: '0,0 38,30 0,60', fill: '#FFFFFF' },
+        { t: 'poly', pts: _wcStarPts(14, 30, 7, 2.8, 5), fill: '#D7141A' },
+      ],
+      greetings: [
+        { phrase: 'Salaam alaykum', native: 'Assalaamu calaykum', pronunciation: 'ah-sah-LAH-moo ah-LAY-koom', meaning: 'Peace be upon you', language: 'Somali / Arabic' },
+        { phrase: 'Ma nabad baa?', native: 'Ma nabad baa?', pronunciation: 'mah NAH-bahd bah', meaning: 'Is there peace? / How are you?', language: 'Somali' },
+        { phrase: 'Nagay / Maacisse', native: 'Nagay', pronunciation: 'nah-GAY', meaning: 'Peace / Greetings', language: 'Afar' },
+        { phrase: 'Mahadsanid / Merci', native: 'Mahadsanid', pronunciation: 'mah-hahd-SAH-need', meaning: 'Thank you', language: 'Somali / French' },
+        { phrase: 'Nabad gelyo', native: 'Nabad gelyo', pronunciation: 'NAH-bahd GEL-yoh', meaning: 'Goodbye (go in peace)', language: 'Somali' },
+      ],
+      geography: 'Perched where the Red Sea meets the Gulf of Aden, Djibouti is a geological wonder at the meeting of three tectonic plates. Lake Assal—glittering with white salt crystals—is the lowest point on the African continent, while coastal coral reefs welcome gentle migrating whale sharks each winter.',
+      dailyLife: 'Djibouti is a multilingual maritime crossroads where children often speak three or four languages naturally. Warm evenings invite families out to breezy waterfront squares, tea stalls, soccer fields, and lively storytelling sessions.',
+      foodTraditions: 'Djiboutian cuisine blends Somali, Afar, Yemeni, and French flavors: skoudehkaris (fragrant spiced lamb and rice), lahoh (spongy sourdough flatbread), yemen-style grilled fish (moukhbaza), fresh mango juices, crispy baguettes, and cardamom-clove spiced tea.',
+      artsValues: 'Oral poetry in both Somali and Afar, traditional balwo songs, percussion-driven dances, woven mats, and coastal dhow boatbuilding express Djibouti\'s deep connection to both nomadic heritage and seafaring trade.',
+      funFacts: [
+        'Lake Assal in Djibouti sits 155 meters below sea level—the lowest land point in Africa and one of the saltiest lakes on Earth.',
+        'Every year between October and February, gentle whale sharks gather in Djibouti\'s Gulf of Tadjoura.',
+        'Djibouti sits at the Bab el-Mandeb strait, one of the busiest maritime trade gateways in the world.',
+      ],
+    },
+    {
+      id: 'portugal',
+      name: 'Portugal',
+      nativeName: 'Portugal',
+      region: 'Western Europe',
+      capital: 'Lisbon',
+      langCode: 'pt',
+      ppsNote: 'Portuguese connects families in Portland from Portugal, Angola, Brazil, Cape Verde, and Mozambique.',
+      languages: ['Portuguese', 'Mirandese'],
+      languageNote: 'Portuguese is spoken by over 260 million people across four continents; Mirandese is a protected regional language spoken in northeastern Portugal.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 36, h: 60, fill: '#006600' },
+        { t: 'rect', x: 36, y: 0, w: 54, h: 60, fill: '#FF0000' },
+        { t: 'circle', cx: 36, cy: 30, r: 11, fill: '#FFCC00', stroke: '#B8860B', sw: 1 },
+        { t: 'rect', x: 31, y: 24, w: 10, h: 12, fill: '#FFFFFF', stroke: '#CC0000', sw: 2 },
+        { t: 'circle', cx: 36, cy: 30, r: 2, fill: '#003399' },
+      ],
+      greetings: [
+        { phrase: 'Olá / Bom dia', native: 'Bom dia', pronunciation: 'bohm DEE-ah', meaning: 'Hello / Good morning', language: 'Portuguese' },
+        { phrase: 'Boa tarde / Boa noite', native: 'Boa tarde', pronunciation: 'BOH-ah TAR-deh', meaning: 'Good afternoon / Good evening', language: 'Portuguese' },
+        { phrase: 'Como está?', native: 'Como está?', pronunciation: 'KOH-moo sh-TAH', meaning: 'How are you?', language: 'Portuguese' },
+        { phrase: 'Obrigado / Obrigada', native: 'Obrigado(a)', pronunciation: 'oh-bree-GAH-doo', meaning: 'Thank you', language: 'Portuguese' },
+        { phrase: 'Até já / Adeus', native: 'Adeus', pronunciation: 'ah-DEH-oosh', meaning: 'See you soon / Goodbye', language: 'Portuguese' },
+      ],
+      geography: 'Facing the Atlantic Ocean on the western edge of the Iberian Peninsula, Portugal blends sunny golden cliffs in the Algarve, terraced vineyards along the Douro River valley, cork-oak groves in the Alentejo, and the volcanic green islands of the Azores and Madeira.',
+      dailyLife: 'Family meals, neighborhood cafés (pastelarias), and coastal life shape Portuguese routines. Students study Portuguese, mathematics, sciences, English, and history, with soccer, surfing, and community festivals (Santos Populares in June) filling parks and cobblestone plazas with lanterns and music.',
+      foodTraditions: 'Seafaring flavors define Portuguese cooking: caldo verde (kale and potato soup), grilled sardines, hundreds of salted cod (bacalhau) recipes, warm crusty bread, olive oil, and flaky golden pastéis de nata (custard tarts sprinkled with cinnamon).',
+      artsValues: 'Hand-painted blue-and-white ceramic tiles (azulejos) turn train stations and homes into storytelling murals, while Fado—soulful acoustic guitar music inscribed by UNESCO—expresses saudade, a deeply Portuguese word for tender longing and remembrance.',
+      funFacts: [
+        'Portugal produces more than half of the world\'s natural cork, sustainably harvested from living cork-oak trees without cutting them down.',
+        'Lisbon\'s Bertrand Bookshop, opened in 1732, is recognized as the oldest operating bookstore in the world.',
+        'Azulejo glazed tiles have decorated Portuguese buildings with geometric and historical stories for over 500 years.',
+      ],
+    },
+    {
+      id: 'france',
+      name: 'France',
+      nativeName: 'France',
+      region: 'Western Europe',
+      capital: 'Paris',
+      langCode: 'fr',
+      ppsNote: 'French connects Portland students from France, West & Central Africa, Haiti, Canada, and Franco-American Maine.',
+      languages: ['French', 'Breton', 'Occitan', 'Basque', 'Alsatian', 'Corsican'],
+      languageNote: 'French is spoken across more than 30 countries worldwide and has deep historical roots right here in Maine; regional languages like Breton, Occitan, and Basque also thrive in France.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 30, h: 60, fill: '#002395' },
+        { t: 'rect', x: 30, y: 0, w: 30, h: 60, fill: '#FFFFFF' },
+        { t: 'rect', x: 60, y: 0, w: 30, h: 60, fill: '#ED2939' },
+      ],
+      greetings: [
+        { phrase: 'Bonjour', native: 'Bonjour', pronunciation: 'bohn-ZHOOR', meaning: 'Hello / Good day (always used when entering a room)', language: 'French' },
+        { phrase: 'Bonsoir', native: 'Bonsoir', pronunciation: 'bohn-SWAHR', meaning: 'Good evening', language: 'French' },
+        { phrase: 'Ça va? — Ça va bien', native: 'Ça va?', pronunciation: 'sah vah', meaning: 'How\'s it going? — Going well', language: 'French' },
+        { phrase: 'Merci beaucoup', native: 'Merci beaucoup', pronunciation: 'mehr-SEE boh-KOO', meaning: 'Thank you very much', language: 'French' },
+        { phrase: 'Au revoir', native: 'Au revoir', pronunciation: 'oh reh-VWAHR', meaning: 'Goodbye (until we see each other again)', language: 'French' },
+      ],
+      geography: 'Called "L\'Hexagone" for its six-sided shape, France reaches from snowy Alpine peaks like Mont Blanc and the Pyrenees mountains to Atlantic beaches, lavender hills of Provence, and the Loire, Rhône, and Seine rivers, alongside overseas regions in the Caribbean, Indian Ocean, and Pacific.',
+      dailyLife: 'Polite greetings ("Bonjour!"), unhurried sit-down meals, and public neighborhood markets anchor French daily life. Even public school lunches are multi-course freshly cooked meals! Youth enjoy soccer, cycling, comic books (bande dessinée), libraries, and outdoor festivals like Fête de la Musique every June 21.',
+      foodTraditions: 'French culinary craft—from crisp artisan baguettes and croissants baked daily at local boulangeries to Provençal ratatouille, Brittany buckwheat crêpes, hearty stews, regional cheeses, and fruit tarts—celebrates seasonal ingredients and unhurried conversation around the table.',
+      artsValues: 'France\'s cultural legacy spans cinema (invented by the Lumière brothers), Impressionist painting, classical and hip-hop music, science (Marie Curie and Louis Pasteur), and literary classics from Victor Hugo to Antoine de Saint-Exupéry\'s The Little Prince.',
+      funFacts: [
+        'Louis Braille invented the tactile Braille reading system in France when he was just fifteen years old.',
+        'Every June 21, France\'s Fête de la Musique turns streets, parks, and squares nationwide into free open-air concerts.',
+        'The metric system—used by scientists and nearly every country on Earth—was developed in France in the 1790s.',
+      ],
+    },
+    {
+      id: 'kenya',
+      name: 'Kenya',
+      nativeName: 'Kenya',
+      region: 'East Africa',
+      capital: 'Nairobi',
+      langCode: 'sw',
+      ppsNote: 'Swahili, Somali, and English-speaking Kenyan families bring East African community spirit to Portland schools.',
+      languages: ['Swahili (Kiswahili)', 'English', 'Kikuyu', 'Luo', 'Luhya', 'Somali', 'Kalenjin'],
+      languageNote: 'Swahili and English are Kenya\'s official languages, uniting speakers of more than 40 vibrant Kenyan home languages across the highlands, rift valley, and coast.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 18, fill: '#111111' },
+        { t: 'rect', x: 0, y: 18, w: 90, h: 3, fill: '#FFFFFF' },
+        { t: 'rect', x: 0, y: 21, w: 90, h: 18, fill: '#BB0000' },
+        { t: 'rect', x: 0, y: 39, w: 90, h: 3, fill: '#FFFFFF' },
+        { t: 'rect', x: 0, y: 42, w: 90, h: 18, fill: '#006600' },
+        { t: 'line', x1: 35, y1: 12, x2: 55, y2: 48, stroke: '#FFFFFF', sw: 2 },
+        { t: 'line', x1: 55, y1: 12, x2: 35, y2: 48, stroke: '#FFFFFF', sw: 2 },
+        { t: 'path', d: 'M45 14 C53 20 53 40 45 46 C37 40 37 20 45 14 Z', fill: '#BB0000', stroke: '#111111', sw: 1.5 },
+        { t: 'circle', cx: 45, cy: 30, r: 2.5, fill: '#FFFFFF' },
+      ],
+      greetings: [
+        { phrase: 'Habari? — Nzuri', native: 'Habari? Nzuri', pronunciation: 'hah-BAH-ree / nn-ZOO-ree', meaning: 'How are you? — Good', language: 'Swahili' },
+        { phrase: 'Shikamoo — Marahaba', native: 'Shikamoo', pronunciation: 'shee-kah-MOH', meaning: 'Respectful greeting to an elder', language: 'Swahili' },
+        { phrase: 'Karibu sana', native: 'Karibu sana', pronunciation: 'kah-REE-boo SAH-nah', meaning: 'You are very welcome', language: 'Swahili' },
+        { phrase: 'Asante sana', native: 'Asante sana', pronunciation: 'ah-SAHN-teh SAH-nah', meaning: 'Thank you very much', language: 'Swahili' },
+        { phrase: 'Kwaheri', native: 'Kwaheri', pronunciation: 'kwah-HEH-ree', meaning: 'Goodbye', language: 'Swahili' },
+      ],
+      geography: 'Straddling the equator in East Africa, Kenya sweeps from Indian Ocean coral beaches at Mombasa and Lamu up through wildlife savannas like the Maasai Mara, the Great Rift Valley\'s flamingo lakes, and snow-capped Mount Kenya.',
+      dailyLife: 'The Swahili motto "Harambee!" ("All pull together!") embodies Kenya\'s spirit of collective community action for schools, health clinics, and neighbors. Kenyan youth are celebrated worldwide for distance running, technology innovation ("Silicon Savannah" and mobile banking), and enthusiastic multilingual schooling.',
+      foodTraditions: 'Everyday favorites include ugali (savory cornmeal staple) with sukuma wiki (sautéed collard greens), nyama choma (grilled meat shared with friends), spiced coastal pilau rice, chapati flatbread, samosas, sweet mandazi doughnuts, and hot milky chai spiced with ginger and cardamom.',
+      artsValues: 'Intricate Maasai beadwork (where colors carry symbolic meaning), soapstone carvings from Kisii, Swahili carved wooden doors in Lamu, benga and taarab music, and Nobel Peace Prize laureate Wangari Maathai\'s Green Belt tree-planting movement inspire stewardship and pride.',
+      funFacts: [
+        'Kenyan environmentalist Wangari Maathai founded the Green Belt Movement, helping communities plant over 50 million trees, and became the first African woman to win the Nobel Peace Prize.',
+        'Kenya pioneered M-Pesa mobile money, transforming everyday banking across Africa and the world.',
+        'Every year, over a million wildebeest and zebras cross Kenya\'s Maasai Mara during the Great Migration.',
+      ],
+    },
+    {
+      id: 'united-states-maine',
+      name: 'United States (Maine & Wabanaki Dawnland)',
+      nativeName: 'Wabanakik · Maine',
+      region: 'North America',
+      capital: 'Augusta (Portland · Largest City)',
+      langCode: 'en',
+      ppsNote: 'Home of the Wabanaki Nations and Portland Public Schools—where students speak 61+ home languages together.',
+      languages: ['English', 'Passamaquoddy-Maliseet', 'Penobscot', 'Mi\'kmaq', 'Abenaki', 'French', '61+ PPS Home Languages'],
+      languageNote: 'Maine sits in Wabanakik—the Dawnland, homeland of the Maliseet, Mi\'kmaq, Passamaquoddy, and Penobscot Nations—and today Portland Public Schools unites English, Wabanaki languages, Franco-American French, and over 61 home languages from around the world.',
+      flag: [
+        { t: 'rect', x: 0, y: 0, w: 90, h: 42, fill: '#1E3A5F' },
+        { t: 'circle', cx: 68, cy: 36, r: 12, fill: '#F59E0B' },
+        { t: 'poly', pts: _wcStarPts(18, 13, 6.5, 2.6, 5), fill: '#FDE68A' },
+        { t: 'poly', pts: '38,14 25,35 51,35', fill: '#15803D' },
+        { t: 'poly', pts: '38,22 23,41 53,41', fill: '#166534' },
+        { t: 'rect', x: 35.5, y: 40, w: 5, h: 6, fill: '#78350F' },
+        { t: 'rect', x: 0, y: 42, w: 90, h: 18, fill: '#0284C7' },
+        { t: 'path', d: 'M0 49 Q15 44 30 49 T60 49 T90 49', fill: 'none', stroke: '#BAE6FD', sw: 2.2 },
+        { t: 'path', d: 'M0 55 Q15 50 30 55 T60 55 T90 55', fill: 'none', stroke: '#E0F2FE', sw: 2 },
+      ],
+      greetings: [
+        { phrase: 'Kwe / Tan kahk?', native: 'Kwe / Tan kahk?', pronunciation: 'kway / tahn kahk', meaning: 'Hello / How are you?', language: 'Passamaquoddy (Wabanaki)' },
+        { phrase: 'Woliwon', native: 'Woliwon', pronunciation: 'woh-LEE-wohn', meaning: 'Thank you', language: 'Passamaquoddy / Penobscot' },
+        { phrase: 'Kwe\' / Wela\'lin', native: 'Wela\'lin', pronunciation: 'weh-LAH-leen', meaning: 'Thank you', language: 'Mi\'kmaq (Wabanaki)' },
+        { phrase: 'Welcome / Good morning', native: 'Welcome', pronunciation: 'WEL-kuhm', meaning: 'Warm greeting in Maine schools', language: 'English' },
+        { phrase: 'Bonjour / Bienvenue', native: 'Bienvenue', pronunciation: 'byahn-veh-NOO', meaning: 'Welcome (Franco-American heritage)', language: 'French' },
+      ],
+      geography: 'Maine—known as the Pine Tree State and part of Wabanakik, "People of the Dawnland"—is the first place in the continental United States to greet the sunrise at Cadillac Mountain and Quoddy Head. Its rocky Atlantic coast, Casco Bay islands, Katahdin\'s alpine peaks, deep spruce-and-pine forests, and thousands of glacial lakes shift vividly across four seasons.',
+      dailyLife: 'Maine communities blend maritime traditions, outdoor seasons (sledding, skating, hiking, kayaking, and beach days), town meetings, and neighborhood schools. In Portland, classmates from over 60 language backgrounds learn side-by-side—sharing stories, soccer, robotics, theater, music, and multilingual celebrations across the city.',
+      foodTraditions: 'Maine\'s foodways honor Indigenous, coastal, and immigrant traditions alike: Wabanaki three-sisters corn-beans-squash and wild blueberries, maple syrup tapped in late winter, Casco Bay seafood and seaweed, Maine potatoes, apple cider, Franco-American tourtière, plus Portland\'s thriving Somali, Congolese, Vietnamese, Haitian, Middle Eastern, and Latin American kitchens.',
+      artsValues: 'Wabanaki brown-ash and sweetgrass basketry, birchbark canoes, and oral storytelling reflect thousands of years of stewardship of land and water. Working waterfront boatbuilding, lighthouses like Portland Head Light, community gardens, and Maine\'s state motto "Dirigo" ("I lead") celebrate craftsmanship, neighborliness, and shared belonging.',
+      funFacts: [
+        'Portland Public Schools is Maine\'s most linguistically diverse school district, with students speaking more than 61 home languages.',
+        'The Wabanaki Confederacy—the Maliseet, Mi\'kmaq, Passamaquoddy, and Penobscot Nations—have stewarded the Dawnland for over 12,000 years.',
+        'Maine\'s coastline, including all its coves, peninsulas, and Casco Bay islands, stretches roughly 3,500 miles—longer than California\'s tidal shore.',
+      ],
+    },
+  ];
+
+  function _wcFindCountry(countryOrId) {
+    if (!countryOrId) return null;
+    if (typeof countryOrId === 'object' && countryOrId.id) return countryOrId;
+    var key = String(countryOrId);
+    if (_rlUnsafeKey(key)) return null;
+    for (var i = 0; i < WORLD_CULTURES_COUNTRIES.length; i++) {
+      if (WORLD_CULTURES_COUNTRIES[i].id === key) return WORLD_CULTURES_COUNTRIES[i];
+    }
+    return null;
+  }
+
+  function buildCountryFlagSvg(countryOrId) {
+    var c = _wcFindCountry(countryOrId);
+    if (!c) return '';
+    var shapes = (c.flag || []).map(function (sh) {
+      if (sh.t === 'rect') {
+        return '<rect x="' + sh.x + '" y="' + sh.y + '" width="' + sh.w + '" height="' + sh.h + '" fill="' + _wcEscHtml(sh.fill) + '"' +
+          (sh.stroke ? ' stroke="' + _wcEscHtml(sh.stroke) + '" stroke-width="' + (sh.sw || 1) + '"' : '') + '/>';
+      }
+      if (sh.t === 'poly') {
+        return '<polygon points="' + _wcEscHtml(sh.pts) + '" fill="' + _wcEscHtml(sh.fill) + '"' +
+          (sh.stroke ? ' stroke="' + _wcEscHtml(sh.stroke) + '" stroke-width="' + (sh.sw || 1) + '"' : '') + '/>';
+      }
+      if (sh.t === 'circle') {
+        return '<circle cx="' + sh.cx + '" cy="' + sh.cy + '" r="' + sh.r + '" fill="' + _wcEscHtml(sh.fill) + '"' +
+          (sh.stroke ? ' stroke="' + _wcEscHtml(sh.stroke) + '" stroke-width="' + (sh.sw || 1) + '"' : '') + '/>';
+      }
+      if (sh.t === 'path') {
+        return '<path d="' + _wcEscHtml(sh.d) + '" fill="' + _wcEscHtml(sh.fill) + '"' +
+          (sh.stroke ? ' stroke="' + _wcEscHtml(sh.stroke) + '" stroke-width="' + (sh.sw || 1) + '" stroke-linecap="round"' : '') + '/>';
+      }
+      if (sh.t === 'line') {
+        return '<line x1="' + sh.x1 + '" y1="' + sh.y1 + '" x2="' + sh.x2 + '" y2="' + sh.y2 + '" stroke="' + _wcEscHtml(sh.stroke) + '" stroke-width="' + (sh.sw || 1) + '" stroke-linecap="round"/>';
+      }
+      return '';
+    }).join('');
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60" role="img" aria-label="Flag or cultural emblem of ' + _wcEscHtml(c.name) + '">' +
+      '<title>' + _wcEscHtml(c.name) + ' flag</title>' + shapes +
+      '<rect x="0.5" y="0.5" width="89" height="59" fill="none" stroke="rgba(15,23,42,0.18)" stroke-width="1"/>' +
+      '</svg>';
+  }
+
+  function renderCountryFlagSvg(country, className) {
+    if (!country) return null;
+    return e('svg', {
+      viewBox: '0 0 90 60',
+      role: 'img',
+      'aria-label': 'Flag or cultural emblem of ' + country.name,
+      className: className || 'w-16 h-11 rounded border border-slate-200 shrink-0',
+    },
+      e('title', null, country.name + ' flag'),
+      (country.flag || []).map(function (sh, idx) {
+        if (sh.t === 'rect') return e('rect', { key: 'f-' + idx, x: sh.x, y: sh.y, width: sh.w, height: sh.h, fill: sh.fill, stroke: sh.stroke, strokeWidth: sh.sw });
+        if (sh.t === 'poly') return e('polygon', { key: 'f-' + idx, points: sh.pts, fill: sh.fill, stroke: sh.stroke, strokeWidth: sh.sw });
+        if (sh.t === 'circle') return e('circle', { key: 'f-' + idx, cx: sh.cx, cy: sh.cy, r: sh.r, fill: sh.fill, stroke: sh.stroke, strokeWidth: sh.sw });
+        if (sh.t === 'path') return e('path', { key: 'f-' + idx, d: sh.d, fill: sh.fill, stroke: sh.stroke, strokeWidth: sh.sw, strokeLinecap: 'round' });
+        if (sh.t === 'line') return e('line', { key: 'f-' + idx, x1: sh.x1, y1: sh.y1, x2: sh.x2, y2: sh.y2, stroke: sh.stroke, strokeWidth: sh.sw, strokeLinecap: 'round' });
+        return null;
+      }),
+      e('rect', { x: 0.5, y: 0.5, width: 89, height: 59, fill: 'none', stroke: 'rgba(15,23,42,0.18)', strokeWidth: 1 })
+    );
+  }
+
+  function formatCountryCitation(countryOrId, opts) {
+    var c = _wcFindCountry(countryOrId);
+    if (!c) return '';
+    var year = (opts && opts.year) ? String(opts.year) : String(new Date().getFullYear());
+    return 'AlloFlow World Cultures & Countries Explorer. "' + c.name + '." Portland Public Schools Multilingual Cultural Reference, ' + year + '. Accessed ' + year + '.';
+  }
+
+  function buildCountryFactSheetHtml(countryOrId, opts) {
+    var c = _wcFindCountry(countryOrId);
+    if (!c) throw new Error('Unknown country profile');
+    var flagSvg = buildCountryFlagSvg(c);
+    var citation = formatCountryCitation(c, opts);
+    var greetingRows = (c.greetings || []).map(function (g) {
+      return '<tr><td><strong>' + _wcEscHtml(g.phrase) + '</strong>' +
+        (g.native && g.native !== g.phrase ? '<div class="native">' + _wcEscHtml(g.native) + '</div>' : '') +
+        '</td><td>' + _wcEscHtml(g.pronunciation) + '</td><td>' + _wcEscHtml(g.meaning) + '</td><td>' + _wcEscHtml(g.language) + '</td></tr>';
+    }).join('');
+    var factsList = (c.funFacts || []).map(function (f) {
+      return '<li>' + _wcEscHtml(f) + '</li>';
+    }).join('');
+    var langBadges = (c.languages || []).map(function (l) {
+      return '<span class="pill">' + _wcEscHtml(l) + '</span>';
+    }).join('');
+    return '<!doctype html>\n' +
+      '<html lang="en" dir="ltr">\n' +
+      '<head>\n' +
+      '<meta charset="utf-8">\n' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; script-src \'none\'; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\';">\n' +
+      '<title>' + _wcEscHtml(c.name) + ' — World Cultures Fact Sheet</title>\n' +
+      '<style>' +
+      '*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#ffffff;margin:0;padding:24px;line-height:1.55}' +
+      '.sheet{max-width:820px;margin:0 auto;border:1px solid #cbd5e1;border-radius:12px;padding:28px}' +
+      '.hdr{display:flex;align-items:center;gap:18px;border-bottom:3px solid #0f766e;padding-bottom:16px;margin-bottom:20px}' +
+      '.flag{width:110px;flex-shrink:0}.flag svg{width:100%;height:auto;display:block;border-radius:6px}' +
+      'h1{margin:0;font-size:26px;color:#0f172a}.sub{color:#475569;font-size:14px;margin-top:4px}' +
+      '.note{background:#f0fdfa;border-left:4px solid #0f766e;padding:10px 14px;border-radius:6px;margin-bottom:18px;font-size:13.5px;color:#134e4a}' +
+      'h2{font-size:16px;color:#0f766e;margin:18px 0 8px;border-bottom:1px solid #e2e8f0;padding-bottom:4px}' +
+      'p{margin:0 0 10px;font-size:14px}.pill{display:inline-block;padding:3px 10px;margin:0 6px 6px 0;border-radius:999px;background:#e0f2fe;color:#0c4a6e;font-size:12px;font-weight:700}' +
+      'table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 12px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f8fafc;color:#334155}' +
+      '.native{color:#475569;font-size:12px;margin-top:2px}ul{margin:6px 0 12px;padding-left:20px;font-size:14px}li{margin-bottom:6px}' +
+      '.cite{margin-top:22px;padding-top:12px;border-top:2px solid #e2e8f0;font-size:12px;color:#334155}' +
+      '@media print{body{padding:0}.sheet{border:none;padding:0}@page{margin:0.5in}}' +
+      '</style>\n' +
+      '</head>\n' +
+      '<body>\n' +
+      '<main class="sheet">\n' +
+      '<header class="hdr"><div class="flag">' + flagSvg + '</div><div>' +
+      '<h1>' + _wcEscHtml(c.name) + '</h1>' +
+      '<div class="sub">' + _wcEscHtml(c.nativeName) + ' · ' + _wcEscHtml(c.region) + ' · Capital: ' + _wcEscHtml(c.capital) + '</div>' +
+      '</div></header>\n' +
+      '<div class="note"><strong>Portland &amp; Maine Community Connection:</strong> ' + _wcEscHtml(c.ppsNote) + '</div>\n' +
+      '<section><h2>Languages Spoken</h2><div>' + langBadges + '</div><p>' + _wcEscHtml(c.languageNote) + '</p></section>\n' +
+      '<section><h2>Greetings &amp; Common Phrases</h2><table><thead><tr><th>Phrase</th><th>Pronunciation</th><th>Meaning</th><th>Language</th></tr></thead><tbody>' + greetingRows + '</tbody></table></section>\n' +
+      '<section><h2>Geography &amp; Climate</h2><p>' + _wcEscHtml(c.geography) + '</p></section>\n' +
+      '<section><h2>Daily Life &amp; School</h2><p>' + _wcEscHtml(c.dailyLife) + '</p></section>\n' +
+      '<section><h2>Food &amp; Traditions</h2><p>' + _wcEscHtml(c.foodTraditions) + '</p></section>\n' +
+      '<section><h2>Arts, Music &amp; Community Values</h2><p>' + _wcEscHtml(c.artsValues) + '</p></section>\n' +
+      '<section><h2>Fun Facts</h2><ul>' + factsList + '</ul></section>\n' +
+      '<footer class="cite"><strong>Citation:</strong> ' + _wcEscHtml(citation) + '</footer>\n' +
+      '</main>\n' +
+      '</body>\n' +
+      '</html>';
+  }
+
+  function pickLocalCultureVoice(langCode) {
+    try {
+      var synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
+      if (!synth || typeof synth.getVoices !== 'function') return null;
+      var all = synth.getVoices() || [];
+      var local = all.filter(function (v) { return v && v.localService === true; });
+      if (!local.length) return null;
+      var target = String(langCode || 'en').toLowerCase().split('-')[0];
+      var exact = local.filter(function (v) { return String(v.lang || '').toLowerCase().split('-')[0] === target; });
+      if (exact.length) return exact[0];
+      var en = local.filter(function (v) { return String(v.lang || '').toLowerCase().split('-')[0] === 'en'; });
+      return en[0] || local[0];
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function filterWorldCultures(list, opts) {
+    var items = Array.isArray(list) ? list : WORLD_CULTURES_COUNTRIES;
+    var region = opts && opts.region ? String(opts.region) : '';
+    var language = opts && opts.language ? String(opts.language).toLowerCase() : '';
+    var q = opts && opts.query ? String(opts.query).trim().toLowerCase() : '';
+    return items.filter(function (c) {
+      if (!c) return false;
+      if (region && c.region !== region) return false;
+      if (language && !(c.languages || []).some(function (l) { return String(l).toLowerCase().indexOf(language) !== -1; })) return false;
+      if (q) {
+        var hay = [
+          c.name, c.nativeName, c.region, c.capital, c.ppsNote, c.languageNote,
+          c.geography, c.dailyLife, c.foodTraditions, c.artsValues,
+          (c.languages || []).join(' '),
+          (c.funFacts || []).join(' '),
+          (c.greetings || []).map(function (g) { return g.phrase + ' ' + g.meaning; }).join(' ')
+        ].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function WorldCulturesExplorer(props) {
+    var _reg = useState(''); var region = _reg[0]; var setRegion = _reg[1];
+    var _lang = useState(''); var language = _lang[0]; var setLanguage = _lang[1];
+    var _q = useState(''); var query = _q[0]; var setQuery = _q[1];
+    var _sel = useState(null); var selectedId = _sel[0]; var setSelectedId = _sel[1];
+    var _sp = useState(false); var speaking = _sp[0]; var setSpeaking = _sp[1];
+    var _status = useState(''); var speechStatus = _status[0]; var setSpeechStatus = _status[1];
+    var _citeMsg = useState(''); var citeMsg = _citeMsg[0]; var setCiteMsg = _citeMsg[1];
+    var speakGenRef = useRef(0);
+
+    var stopLocalVoice = useCallback(function () {
+      speakGenRef.current += 1;
+      setSpeaking(false);
+      try {
+        if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_) {}
+    }, []);
+
+    useEffect(function () {
+      var onMute = function (ev) {
+        if (ev && ev.detail && ev.detail.muted) {
+          stopLocalVoice();
+          setSpeechStatus(tr('readinglib_wc_muted', 'Sound is muted. Read-aloud stopped.'));
+        }
+      };
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('alloflow-mute-changed', onMute);
+      }
+      return function () {
+        stopLocalVoice();
+        if (typeof window !== 'undefined' && window.removeEventListener) {
+          window.removeEventListener('alloflow-mute-changed', onMute);
+        }
+      };
+    }, [stopLocalVoice]);
+
+    var regions = useMemo(function () {
+      var map = {};
+      WORLD_CULTURES_COUNTRIES.forEach(function (c) { map[c.region] = true; });
+      return Object.keys(map).sort();
+    }, []);
+
+    var languageOptions = useMemo(function () {
+      var map = {};
+      WORLD_CULTURES_COUNTRIES.forEach(function (c) {
+        (c.languages || []).forEach(function (l) {
+          if (l.indexOf('61+') === 0) return;
+          map[l] = true;
+        });
+      });
+      return Object.keys(map).sort();
+    }, []);
+
+    var filteredCountries = useMemo(function () {
+      return filterWorldCultures(WORLD_CULTURES_COUNTRIES, { region: region, language: language, query: query });
+    }, [region, language, query]);
+
+    var selectedCountry = selectedId ? _wcFindCountry(selectedId) : null;
+
+    var speakLocalText = function (text, langHint) {
+      if (_rlGlobalMuted()) {
+        stopLocalVoice();
+        setSpeechStatus(tr('readinglib_wc_sound_off', 'Sound is off. Unmute to use on-device read-aloud.'));
+        return;
+      }
+      var synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
+      var Utter = typeof window !== 'undefined' ? window.SpeechSynthesisUtterance : null;
+      if (!synth || !Utter) {
+        setSpeechStatus(tr('readinglib_wc_no_synth', 'On-device read-aloud is not available in this browser.'));
+        return;
+      }
+      var voice = pickLocalCultureVoice(langHint || 'en');
+      if (!voice || voice.localService !== true) {
+        setSpeechStatus(tr('readinglib_wc_no_local_voice', 'No local on-device voice is installed for read-aloud. Cloud voices are disabled for student privacy.'));
+        return;
+      }
+      stopLocalVoice();
+      var myGen = speakGenRef.current;
+      var u = new Utter(String(text || ''));
+      u.voice = voice;
+      u.lang = voice.lang || 'en-US';
+      u.onend = function () {
+        if (speakGenRef.current !== myGen) return;
+        setSpeaking(false);
+        setSpeechStatus(tr('readinglib_wc_read_done', 'Finished reading aloud.'));
+      };
+      u.onerror = function () {
+        if (speakGenRef.current !== myGen) return;
+        setSpeaking(false);
+        setSpeechStatus(tr('readinglib_wc_read_err', 'On-device voice stopped.'));
+      };
+      setSpeaking(true);
+      setSpeechStatus(tr('readinglib_wc_reading', 'Reading aloud with local device voice') + ' (' + (voice.lang || 'local') + ').');
+      try { synth.speak(u); } catch (_) { setSpeaking(false); }
+    };
+
+    var downloadFactSheet = function (country) {
+      try {
+        var html = buildCountryFactSheetHtml(country);
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'alloflow-culture-' + country.id + '.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+        setCiteMsg(tr('readinglib_wc_exported', 'Printable Country Fact Sheet downloaded (zero-script HTML).'));
+        if (props.addToast) props.addToast(country.name + ' fact sheet downloaded.', 'success');
+      } catch (_) {
+        setCiteMsg(tr('readinglib_wc_export_err', 'Could not download the fact sheet right now.'));
+      }
+    };
+
+    var copyCitation = function (country) {
+      var cite = formatCountryCitation(country);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        Promise.resolve(navigator.clipboard.writeText(cite)).then(function () {
+          setCiteMsg(tr('readinglib_wc_cite_copied', 'Citation copied to clipboard.'));
+        }, function () {
+          setCiteMsg(tr('readinglib_wc_cite_manual', 'Select and copy the citation shown below.'));
+        });
+      } else {
+        setCiteMsg(tr('readinglib_wc_cite_manual', 'Select and copy the citation shown below.'));
+      }
+    };
+
+    if (selectedCountry) {
+      var fullNarration = [
+        selectedCountry.name + ', ' + selectedCountry.region + '. Capital: ' + selectedCountry.capital + '.',
+        selectedCountry.ppsNote,
+        'Languages spoken: ' + selectedCountry.languages.join(', ') + '. ' + selectedCountry.languageNote,
+        'Geography and climate: ' + selectedCountry.geography,
+        'Daily life and school: ' + selectedCountry.dailyLife,
+        'Food and traditions: ' + selectedCountry.foodTraditions,
+        'Arts, music, and community values: ' + selectedCountry.artsValues,
+        'Fun facts: ' + selectedCountry.funFacts.join(' '),
+      ].join(' ');
+      return e('div', { className: 'h-full min-h-0 overflow-y-auto pb-6', 'data-testid': 'world-cultures-detail' },
+        e('div', { className: 'max-w-4xl mx-auto space-y-4 py-2' },
+          e('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+            e('button', {
+              type: 'button',
+              'data-testid': 'world-cultures-back-list',
+              className: 'px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold border border-slate-300',
+              onClick: function () { stopLocalVoice(); setSelectedId(null); setCiteMsg(''); setSpeechStatus(''); },
+            }, '← ' + tr('readinglib_wc_all_countries', 'All 24 countries')),
+            e('div', { className: 'flex flex-wrap items-center gap-2' },
+              e('button', {
+                type: 'button',
+                'data-testid': 'world-cultures-read-aloud',
+                'aria-pressed': speaking,
+                className: 'px-3 py-2 rounded-lg text-sm font-bold border ' + (speaking ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-emerald-700 text-white border-emerald-700 hover:bg-emerald-800'),
+                onClick: function () {
+                  if (speaking) { stopLocalVoice(); setSpeechStatus(tr('readinglib_wc_stopped', 'Read-aloud stopped.')); }
+                  else speakLocalText(fullNarration, 'en');
+                },
+              }, speaking ? '⏹ ' + tr('readinglib_wc_stop_read', 'Stop read-aloud') : '🔊 ' + tr('readinglib_wc_read_aloud', 'Read aloud (on-device)')),
+              e('button', {
+                type: 'button',
+                'data-testid': 'world-cultures-export-html',
+                className: 'px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold',
+                onClick: function () { downloadFactSheet(selectedCountry); },
+              }, '🖨 ' + tr('readinglib_wc_print_sheet', 'Printable Fact Sheet (.html)')),
+              e('button', {
+                type: 'button',
+                'data-testid': 'world-cultures-copy-citation',
+                className: 'px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-800 text-sm font-semibold border border-slate-300',
+                onClick: function () { copyCitation(selectedCountry); },
+              }, '📋 ' + tr('readinglib_wc_copy_cite', 'Copy citation'))
+            )
+          ),
+          speechStatus ? e('div', { role: 'status', 'aria-live': 'polite', className: 'text-xs font-semibold text-teal-900 bg-teal-50 border border-teal-200 rounded-lg px-3 py-2', 'data-testid': 'world-cultures-speech-status' }, speechStatus) : null,
+          citeMsg ? e('div', { role: 'status', 'aria-live': 'polite', className: 'text-xs font-semibold text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-2' }, citeMsg) : null,
+          e('div', { className: 'rounded-2xl border border-teal-200 bg-teal-50/60 p-4 flex flex-wrap items-center gap-4' },
+            renderCountryFlagSvg(selectedCountry, 'w-28 h-20 rounded-lg border border-slate-300 shadow-sm shrink-0'),
+            e('div', { className: 'min-w-0 flex-1' },
+              e('div', { className: 'text-xs font-bold uppercase tracking-wide text-teal-800' }, selectedCountry.region + ' · ' + tr('readinglib_wc_capital', 'Capital') + ': ' + selectedCountry.capital),
+              e('h3', { className: 'text-2xl font-extrabold text-slate-900 leading-tight' }, selectedCountry.name),
+              e('div', { className: 'text-sm font-semibold text-slate-700 mt-0.5', dir: 'auto' }, selectedCountry.nativeName),
+              e('p', { className: 'text-xs text-teal-900 mt-2 font-medium' }, '🏫 ' + selectedCountry.ppsNote)
+            )
+          ),
+          e('div', { className: 'rounded-xl border border-slate-200 bg-white p-4' },
+            e('h4', { className: 'text-base font-extrabold text-slate-900 mb-2' }, '🗣️ ' + tr('readinglib_wc_languages', 'Languages Spoken')),
+            e('div', { className: 'flex flex-wrap gap-1.5 mb-2' },
+              selectedCountry.languages.map(function (langName) {
+                return e('span', { key: langName, className: 'px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-bold' }, langName);
+              })
+            ),
+            e('p', { className: 'text-sm text-slate-700 leading-relaxed' }, selectedCountry.languageNote)
+          ),
+          e('div', { className: 'rounded-xl border border-slate-200 bg-white p-4' },
+            e('h4', { className: 'text-base font-extrabold text-slate-900 mb-2' }, '👋 ' + tr('readinglib_wc_greetings', 'Greetings & Common Phrases')),
+            e('div', { className: 'overflow-x-auto' },
+              e('table', { className: 'w-full text-left border-collapse text-sm' },
+                e('thead', null,
+                  e('tr', { className: 'border-b border-slate-200 text-xs uppercase text-slate-600' },
+                    e('th', { className: 'py-2 pr-3' }, tr('readinglib_wc_col_phrase', 'Phrase')),
+                    e('th', { className: 'py-2 pr-3' }, tr('readinglib_wc_col_pron', 'Pronunciation')),
+                    e('th', { className: 'py-2 pr-3' }, tr('readinglib_wc_col_meaning', 'Meaning')),
+                    e('th', { className: 'py-2' }, tr('readinglib_wc_col_lang', 'Language'))
+                  )
+                ),
+                e('tbody', null,
+                  selectedCountry.greetings.map(function (g, idx) {
+                    return e('tr', { key: 'gr-' + idx, className: 'border-b border-slate-100' },
+                      e('td', { className: 'py-2 pr-3 font-bold text-slate-900' },
+                        e('div', null, g.phrase),
+                        g.native && g.native !== g.phrase ? e('div', { className: 'text-xs font-normal text-slate-600', dir: 'auto' }, g.native) : null
+                      ),
+                      e('td', { className: 'py-2 pr-3 text-slate-700 italic' }, g.pronunciation),
+                      e('td', { className: 'py-2 pr-3 text-slate-700' }, g.meaning),
+                      e('td', { className: 'py-2 text-xs font-semibold text-teal-800' }, g.language)
+                    );
+                  })
+                )
+              )
+            )
+          ),
+          e('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
+            e('div', { className: 'rounded-xl border border-slate-200 bg-white p-4' },
+              e('h4', { className: 'text-base font-extrabold text-slate-900 mb-1.5' }, '🗺️ ' + tr('readinglib_wc_geo', 'Geography & Climate')),
+              e('p', { className: 'text-sm text-slate-700 leading-relaxed' }, selectedCountry.geography)
+            ),
+            e('div', { className: 'rounded-xl border border-slate-200 bg-white p-4' },
+              e('h4', { className: 'text-base font-extrabold text-slate-900 mb-1.5' }, '🎒 ' + tr('readinglib_wc_daily', 'Daily Life & School')),
+              e('p', { className: 'text-sm text-slate-700 leading-relaxed' }, selectedCountry.dailyLife)
+            ),
+            e('div', { className: 'rounded-xl border border-slate-200 bg-white p-4' },
+              e('h4', { className: 'text-base font-extrabold text-slate-900 mb-1.5' }, '🍲 ' + tr('readinglib_wc_food', 'Food & Traditions')),
+              e('p', { className: 'text-sm text-slate-700 leading-relaxed' }, selectedCountry.foodTraditions)
+            ),
+            e('div', { className: 'rounded-xl border border-slate-200 bg-white p-4' },
+              e('h4', { className: 'text-base font-extrabold text-slate-900 mb-1.5' }, '🎶 ' + tr('readinglib_wc_arts', 'Arts, Music & Community Values')),
+              e('p', { className: 'text-sm text-slate-700 leading-relaxed' }, selectedCountry.artsValues)
+            )
+          ),
+          e('div', { className: 'rounded-xl border border-amber-200 bg-amber-50/70 p-4' },
+            e('h4', { className: 'text-base font-extrabold text-amber-950 mb-2' }, '✨ ' + tr('readinglib_wc_facts', 'Fun Facts')),
+            e('ul', { className: 'list-disc pl-5 space-y-1.5 text-sm text-slate-800' },
+              selectedCountry.funFacts.map(function (fact, i) {
+                return e('li', { key: 'ff-' + i }, fact);
+              })
+            )
+          ),
+          e('div', { className: 'rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700', 'data-testid': 'world-cultures-citation' },
+            e('strong', null, tr('readinglib_wc_citation_label', 'Citation') + ': '),
+            formatCountryCitation(selectedCountry)
+          )
+        )
+      );
+    }
+
+    return e('div', { className: 'h-full min-h-0 overflow-y-auto pb-6', 'data-testid': 'world-cultures-root' },
+      e('div', { className: 'max-w-5xl mx-auto py-2 space-y-4' },
+        e('div', { className: 'rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4' },
+          e('div', { className: 'text-xs font-bold uppercase tracking-wide text-emerald-800' }, tr('readinglib_wc_eyebrow', 'Offline Cultural Explorer · 24 Country & Heritage Profiles')),
+          e('h3', { className: 'text-2xl font-extrabold text-slate-900 leading-tight mt-0.5' }, '🌍 ' + tr('readinglib_wc_title', 'World Cultures & Countries')),
+          e('p', { className: 'text-sm text-slate-700 mt-1 max-w-3xl' },
+            tr('readinglib_wc_intro', 'Celebrate the home countries, languages, greetings, daily life, foods, and arts of Portland Public Schools\' 61 home-language communities alongside Maine & Wabanaki Dawnland. 100% offline with pure-vector flags, on-device read-aloud, and printable fact sheets.'))
+        ),
+        e('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-2', role: 'search', 'aria-label': tr('readinglib_wc_search_group', 'Filter countries and cultures') },
+          e('input', {
+            type: 'search',
+            'data-testid': 'world-cultures-search',
+            className: 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800',
+            placeholder: tr('readinglib_wc_search_ph', 'Search country, language, food, greeting…'),
+            value: query,
+            onChange: function (ev) { setQuery(ev.target.value); },
+            'aria-label': tr('readinglib_wc_search_aria', 'Search countries and cultures'),
+          }),
+          e('select', {
+            'data-testid': 'world-cultures-region-filter',
+            className: 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800',
+            value: region,
+            onChange: function (ev) { setRegion(ev.target.value); },
+            'aria-label': tr('readinglib_wc_region_aria', 'Filter by region'),
+          },
+            e('option', { value: '' }, tr('readinglib_wc_all_regions', 'All regions') + ' (' + WORLD_CULTURES_COUNTRIES.length + ')'),
+            regions.map(function (r) { return e('option', { key: r, value: r }, r); })
+          ),
+          e('select', {
+            'data-testid': 'world-cultures-language-filter',
+            className: 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800',
+            value: language,
+            onChange: function (ev) { setLanguage(ev.target.value); },
+            'aria-label': tr('readinglib_wc_language_aria', 'Filter by language spoken'),
+          },
+            e('option', { value: '' }, tr('readinglib_wc_all_langs', 'All languages')),
+            languageOptions.map(function (l) { return e('option', { key: l, value: l }, l); })
+          )
+        ),
+        e('div', { className: 'flex items-center justify-between gap-2 text-xs font-semibold text-slate-600', role: 'status', 'aria-live': 'polite' },
+          e('span', { 'data-testid': 'world-cultures-count' }, filteredCountries.length + ' ' + tr('readinglib_wc_of', 'of') + ' ' + WORLD_CULTURES_COUNTRIES.length + ' ' + tr('readinglib_wc_profiles', 'country profiles')),
+          (region || language || query) ? e('button', {
+            type: 'button',
+            className: 'underline text-teal-800 hover:text-teal-950 font-bold',
+            onClick: function () { setRegion(''); setLanguage(''); setQuery(''); },
+          }, tr('readinglib_clear_filters', 'Clear all')) : null
+        ),
+        filteredCountries.length === 0 ? e('div', { className: 'rounded-xl border border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-600' },
+          tr('readinglib_wc_none', 'No country profiles match those filters yet. Try clearing a filter.')) :
+        e('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3' },
+          filteredCountries.map(function (c) {
+            return e('button', {
+              key: c.id,
+              type: 'button',
+              'data-testid': 'world-culture-card-' + c.id,
+              'data-culture-id': c.id,
+              className: 'text-left rounded-2xl border border-slate-200 bg-white hover:border-teal-400 hover:shadow-md transition-shadow p-3.5 flex flex-col gap-2',
+              onClick: function () { setSelectedId(c.id); setCiteMsg(''); setSpeechStatus(''); },
+            },
+              e('div', { className: 'flex items-start gap-3' },
+                renderCountryFlagSvg(c, 'w-16 h-11 rounded border border-slate-200 shrink-0'),
+                e('div', { className: 'min-w-0 flex-1' },
+                  e('div', { className: 'text-[11px] font-bold uppercase tracking-wide text-teal-700' }, c.region),
+                  e('div', { className: 'text-base font-extrabold text-slate-900 leading-snug' }, c.name),
+                  e('div', { className: 'text-xs text-slate-600 truncate', dir: 'auto' }, c.nativeName)
+                )
+              ),
+              e('div', { className: 'flex flex-wrap gap-1' },
+                c.languages.slice(0, 4).map(function (l) {
+                  return e('span', { key: c.id + '-' + l, className: 'px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-900 text-[11px] font-semibold' }, l);
+                })
+              ),
+              e('div', { className: 'text-xs text-slate-600 line-clamp-2' },
+                '👋 ' + (c.greetings[0] ? (c.greetings[0].phrase + ' — ' + c.greetings[0].meaning) : c.capital))
+            );
+          })
+        )
+      )
+    );
   }
 
   function CollectionChooser(props) {
@@ -3803,20 +5238,17 @@
               e('div', { className: 'text-xs font-semibold text-slate-600' },
                 available ? langCount + ' ' + (langCount === 1 ? tr('readinglib_language', 'language') : tr('readinglib_languages', 'languages')) : tr('readinglib_collection_next', 'Ready for a licensed-source import'))
             );
-          })
-        ),
-        e('div', { className: 'mt-4 rounded-2xl border-2 border-teal-200 bg-teal-50/70 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3' },
-          e('div', { className: 'min-w-0' },
-            e('span', { className: 'inline-block px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 text-xs font-bold mb-1' }, '40 K–2 articles · Zero-typing picture explorer'),
-            e('div', { className: 'text-lg font-extrabold text-slate-900' }, '🧭 ' + tr('readinglib_allopedia_title', 'AlloPedia K–3 Visual Explorer')),
-            e('p', { className: 'text-sm text-slate-700 mt-0.5' }, tr('readinglib_allopedia_desc', 'Big picture tiles across Animals, Maine & Local Places, Science & Weather, Inspiring People, and Communities & Helpers — with 5 read-aloud tabs, interactive glossary, 1-click citations, and printable Mini Fact Sheets.'))
-          ),
-          typeof props.onOpenAlloPedia === 'function' ? e('button', {
-            type: 'button',
-            'data-testid': 'allopedia-k3-chooser-card',
-            className: 'shrink-0 min-h-11 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700',
-            onClick: props.onOpenAlloPedia,
-          }, '🧭 ' + tr('readinglib_allopedia_open', 'Open K–3 Explorer')) : null
+          }),
+          e('button', { type: 'button', 'data-testid': 'allopedia-k3-chooser-card',
+            className: 'rounded-2xl border-2 border-teal-300 bg-teal-50 hover:bg-teal-100 p-4 text-left text-teal-950',
+            onClick: props.onOpenAlloPedia },
+            e('span', { className: 'block text-lg font-extrabold' }, 'AlloPedia K–3'),
+            e('span', { className: 'block mt-2 text-sm' }, 'Explore 104 illustrated articles across 7 topics in six languages. Use picture & voice mode, read along, compare English, or save a fact sheet.')),
+          e('button', { type: 'button', 'data-testid': 'world-cultures-chooser-card',
+            className: 'rounded-2xl border-2 border-emerald-300 bg-emerald-50 hover:bg-emerald-100 p-4 text-left text-emerald-950',
+            onClick: props.onOpenWorldCultures },
+            e('span', { className: 'block text-lg font-extrabold' }, '🌍 World Cultures & Countries'),
+            e('span', { className: 'block mt-2 text-sm' }, 'Explore 24 country & culture profiles honoring Portland\'s 61 home-language communities plus Maine & Wabanaki Dawnland—with vector flags, greetings, on-device read-aloud, and printable fact sheets.'))
         )
       )
     );
@@ -4456,9 +5888,9 @@
       },
         e('div', { className: 'flex items-center justify-between gap-2 mb-1' },
           e('h3', { className: 'font-extrabold text-slate-800' }, '🔎 ' + tr('readinglib_find_more_title', 'Find more public-domain books')),
-          e('button', { type: 'button', className: 'min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600', onClick: props.onClose, 'aria-label': tr('readinglib_close', 'Close') }, '✕')
+          e('button', { className: 'text-slate-600 hover:text-slate-600 px-1', onClick: props.onClose, 'aria-label': tr('readinglib_close', 'Close') }, '✕')
         ),
-        e('p', { className: 'text-xs text-slate-600 mb-2' },
+        e('p', { className: 'text-xs text-slate-500 mb-2' },
           tr('readinglib_find_more_note', 'Search Project Gutenberg (75,000+ public-domain books). Open any at the source now; request the ones you want added to this library and share the list with your AlloFlow maintainer.')),
         e('div', { className: 'flex gap-2' },
           e('input', {
@@ -4611,7 +6043,7 @@
         ),
         e('p', { className: 'mt-2 text-xs text-indigo-950/75' }, tr('readinglib_set_rights_note', 'Only title, order, source, and licence metadata are saved; the set does not copy protected text.'))
       ),
-      e('ol', { className: 'flex-1 min-h-0 overflow-y-auto space-y-2 pe-1', 'aria-label': tr('readinglib_set_order', 'Reading set order') },
+      e('ol', { className: 'flex-1 min-h-0 overflow-y-auto space-y-2 pr-1', 'aria-label': tr('readinglib_set_order', 'Reading set order') },
         refs.map(function (ref, index) {
           var local = available.indexOf(ref.slug) !== -1;
           return e('li', { key: 'sequence-' + ref.slug, className: 'flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3' },
@@ -4653,6 +6085,21 @@
     var _fm = useState(false); var findMoreOpen = _fm[0]; var setFindMoreOpen = _fm[1];
     var _ap = useState(false); var alloPediaOpen = _ap[0]; var setAlloPediaOpen = _ap[1];
     var _collection = useState(null); var selectedCollectionId = _collection[0]; var setSelectedCollectionId = _collection[1];
+    var _ap = useState(false), alloPediaOpen = _ap[0], setAlloPediaOpen = _ap[1];
+    var apButton = useRef(null);
+    var _wc = useState(false), worldCulturesOpen = _wc[0], setWorldCulturesOpen = _wc[1];
+    var wcButton = useRef(null);
+    function showAlloPedia() { stopSpeech(); setWorldCulturesOpen(false); setAlloPediaOpen(true); }
+    function leaveAlloPedia() {
+      setAlloPediaOpen(false);
+      if (apButton.current) apButton.current.focus();
+    }
+    function showWorldCultures() { stopSpeech(); setAlloPediaOpen(false); setWorldCulturesOpen(true); }
+    function leaveWorldCultures() {
+      setWorldCulturesOpen(false);
+      try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+      if (wcButton.current) wcButton.current.focus();
+    }
     var _visible = useState(VISIBLE_BOOK_BATCH); var visibleLimit = _visible[0]; var setVisibleLimit = _visible[1];
     // Teacher reading-set builder. Selection stores slugs only; the payload is
     // assembled from the current catalog cards when the teacher saves/exports.
@@ -4680,6 +6127,7 @@
     useEffect(function () {
       ensureReaderFonts();
       ensureReaderThemes();
+      ensureReadingLibraryA11yCss();
       var alive = true;
       fetchIndex(function (err, data, base) {
         if (!alive) return;
@@ -4702,8 +6150,9 @@
         if (ev.key === 'Escape') {
           if (ev.target && ev.target.closest && ev.target.closest('[data-reading-picture-expanded="true"]')) return;
           ev.stopPropagation();
-          if (alloPediaOpen && !openBook) { stopLocalOnlySpeech(); setAlloPediaOpen(false); }
-          else if (openBook) { stopSpeech(); setOpenBook(null); }
+          if (openBook) { stopSpeech(); setOpenBook(null); }
+          else if (alloPediaOpen) leaveAlloPedia();
+          else if (worldCulturesOpen) leaveWorldCultures();
           else if (props.onClose) props.onClose();
         } else if (ev.key === 'Tab' && containerRef.current) {
           var els = Array.prototype.slice.call(containerRef.current.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(function (el) {
@@ -4723,7 +6172,7 @@
       };
       window.addEventListener('keydown', onKey, true);
       return function () { window.removeEventListener('keydown', onKey, true); };
-    }, [openBook, props.onClose]);
+    }, [openBook, alloPediaOpen, worldCulturesOpen, props.onClose]);
 
     var books = useMemo(function () {
       var core = (index.data && index.data.books) || [];
@@ -5151,10 +6600,9 @@
     }, [props.initialReadingSet]);
     var body;
     if (alloPediaOpen && !openBook) {
-      body = e(AlloPediaK3Explorer, {
-        addToast: props.addToast,
-        onBack: function () { stopLocalOnlySpeech(); setAlloPediaOpen(false); },
-      });
+      body = e(AlloPediaK3Explorer);
+    } else if (worldCulturesOpen && !openBook) {
+      body = e(WorldCulturesExplorer, { addToast: props.addToast, onBack: leaveWorldCultures });
     } else if (openBook) {
       body = e(BookReader, {
         book: openBook,
@@ -5196,7 +6644,7 @@
         index.status === 'loading' ? e('div', { className: 'text-sm text-slate-500 p-4' }, tr('readinglib_loading', 'Loading the library…')) :
         index.status === 'error' ? e('div', { className: 'text-sm text-red-600 p-4' },
           tr('readinglib_load_error', 'Could not load the library:') + ' ' + index.error) :
-        e(CollectionChooser, { books: books, onChoose: chooseCollection, onOpenAlloPedia: function () { stopSpeech(); setAlloPediaOpen(true); } })
+        e(CollectionChooser, { books: books, onChoose: chooseCollection, onOpenAlloPedia: showAlloPedia, onOpenWorldCultures: showWorldCultures })
       );
     } else {
       body = e('div', { className: 'flex flex-col h-full min-h-0 overflow-y-auto', 'data-testid': 'reading-catalog-scroll' },
@@ -5241,7 +6689,7 @@
           ),
           e('button', {
             type: 'button',
-            className: 'flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm font-semibold text-start ' +
+            className: 'flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm font-semibold text-left ' +
               (moreFiltersOpen ? 'bg-slate-100 text-slate-800 border-slate-300' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'),
             onClick: function () { setMoreFiltersOpen(!moreFiltersOpen); },
             'aria-expanded': moreFiltersOpen,
@@ -5254,7 +6702,7 @@
               e('span', { className: 'truncate' }, tr('memory_aid.panel_more_options', 'More options')),
               hiddenFilterCount ? e('span', {
                 // Outlined in the button's own text colour, so every theme (High contrast too) can read it.
-                className: 'inline-flex min-w-[1.25rem] shrink-0 justify-center rounded-full border border-current px-1.5 text-xs font-bold leading-5',
+                className: 'inline-flex min-w-[1.25rem] shrink-0 justify-center rounded-full border border-current px-1.5 text-[11px] font-bold leading-5',
                 'data-testid': 'reading-more-filters-count',
               }, String(hiddenFilterCount)) : null),
             e('span', { 'aria-hidden': 'true', className: 'shrink-0 text-slate-500' }, moreFiltersOpen ? '▴' : '▾'))
@@ -5313,14 +6761,14 @@
             e('option', { value: 'language' }, tr('readinglib_sort_language', 'Language'))
           ),
           e('button', {
-            className: 'rounded-lg border px-3 py-2 text-sm font-semibold text-start ' +
+            className: 'rounded-lg border px-3 py-2 text-sm font-semibold text-left ' +
               (filters.audio ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'),
             onClick: function () { setFilters(Object.assign({}, filters, { audio: !filters.audio })); },
             'aria-pressed': filters.audio,
           }, '🔊 ' + tr('readinglib_narrated_only', 'Narrated only')),
           // Hide link-out source cards so only in-app readable texts remain.
           hasCards ? e('button', {
-            className: 'rounded-lg border px-3 py-2 text-sm font-semibold text-start ' +
+            className: 'rounded-lg border px-3 py-2 text-sm font-semibold text-left ' +
               (filters.fullOnly ? 'bg-sky-700 text-white border-sky-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'),
             onClick: function () { setFilters(Object.assign({}, filters, { fullOnly: !filters.fullOnly })); },
             'aria-pressed': filters.fullOnly,
@@ -5329,7 +6777,7 @@
           // Widen a search to the whole library (books on other shelves are
           // otherwise invisible from inside one collection).
           e('button', {
-            className: 'rounded-lg border px-3 py-2 text-sm font-semibold text-start ' +
+            className: 'rounded-lg border px-3 py-2 text-sm font-semibold text-left ' +
               (filters.searchAll ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'),
             onClick: function () { setFilters(Object.assign({}, filters, { searchAll: !filters.searchAll })); },
             'aria-pressed': filters.searchAll,
@@ -5424,7 +6872,7 @@
           className: 'flex flex-wrap items-center gap-1.5 pb-3',
           'data-testid': 'home-languages',
         },
-          e('span', { className: 'text-xs font-semibold text-slate-600 me-0.5' }, '🌍 ' + tr('readinglib_home_languages', 'Home languages:')),
+          e('span', { className: 'text-[12px] font-semibold text-slate-500 mr-0.5' }, '🌍 ' + tr('readinglib_home_languages', 'Home languages:')),
           e('button', {
             className: 'px-2.5 py-1 rounded-full text-[12px] font-semibold border ' +
               (!filters.language ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'),
@@ -5475,7 +6923,7 @@
           ['compact', 'comfortable', 'large'].map(function (size) {
             return e('button', { key: size, type: 'button', 'aria-pressed': coverSize === size,
               className: 'rounded-lg border px-3 py-2 text-sm font-semibold ' + (coverSize === size ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300'),
-              onClick: function () { setCoverSize(size); try { if (typeof window !== 'undefined' && typeof window.__alloSafeSetItem === 'function') window.__alloSafeSetItem('allo_reading_catalog_size', size); else localStorage.setItem('allo_reading_catalog_size', size); } catch (_) {} }
+              onClick: function () { setCoverSize(size); try { localStorage.setItem('allo_reading_catalog_size', size); } catch (_) {} }
             }, tr('readinglib_cover_' + size, size === 'compact' ? 'Compact' : size === 'large' ? 'Large pictures' : 'Comfortable'));
           })
         ),
@@ -5547,8 +6995,8 @@
     }
 
     return e('div', {
-      'data-reading-library': 'true',
-      className: 'no-print print:hidden allo-docsuite fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-0',
+      className: 'allo-docsuite fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-0',
+      'data-reading-library-root': 'true',
       role: 'presentation',
       onMouseDown: function (ev) { if (ev.target === ev.currentTarget && props.onClose) props.onClose(); },
     },
@@ -5559,27 +7007,29 @@
         className: 'relative bg-white w-full h-full max-w-none flex flex-col p-4 ' + chromeThemeClass(readerThemeId),
         role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('readinglib_title', 'Reading Library'),
       },
-        e('div', { className: 'flex items-center justify-between gap-2 pb-2' },
+        e('div', { className: 'flex flex-wrap items-center justify-between gap-2 pb-2' },
           e('h2', { className: 'text-xl font-extrabold text-slate-800' }, '📚 ' + tr('readinglib_title', 'Reading Library')),
-          e('div', { className: 'flex items-center gap-2' },
+          e('div', { className: 'flex flex-wrap items-center gap-2' },
             !openBook ? e('button', {
-              type: 'button',
-              'data-testid': 'allopedia-k3-btn',
-              'aria-pressed': alloPediaOpen ? 'true' : 'false',
-              className: 'px-3 py-1.5 rounded-lg text-sm font-semibold border ' +
-                (alloPediaOpen ? 'bg-teal-700 text-white border-teal-700' : 'bg-teal-50 hover:bg-teal-100 text-teal-900 border-teal-200'),
-              onClick: function () { stopLocalOnlySpeech(); setAlloPediaOpen(!alloPediaOpen); },
-            }, alloPediaOpen ? '📚 Back to Library' : '🧭 K–3 AlloPedia') : null,
-            selectedCollection && !openBook && !alloPediaOpen ? e('button', {
+              ref: apButton, type: 'button', 'data-testid': 'allopedia-k3-btn', 'aria-pressed': alloPediaOpen,
+              className: 'px-3 py-2 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-900 text-sm font-bold border border-teal-300',
+              onClick: alloPediaOpen ? leaveAlloPedia : showAlloPedia,
+            }, alloPediaOpen ? 'Back to library' : 'AlloPedia K–3') : null,
+            !openBook ? e('button', {
+              ref: wcButton, type: 'button', 'data-testid': 'world-cultures-btn', 'aria-pressed': worldCulturesOpen,
+              className: 'px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-sm font-bold border border-emerald-300',
+              onClick: worldCulturesOpen ? leaveWorldCultures : showWorldCultures,
+            }, worldCulturesOpen ? 'Back to library' : '🌍 World Cultures') : null,
+            selectedCollection && !openBook && !alloPediaOpen && !worldCulturesOpen ? e('button', {
               className: 'px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold border border-slate-200',
               onClick: function () { setSelectedCollectionId(null); },
             }, tr('readinglib_collections_button', 'Collections')) : null,
-            props.isTeacherMode && !openBook ? e('button', {
+            props.isTeacherMode && !openBook && !alloPediaOpen && !worldCulturesOpen ? e('button', {
               className: 'px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-sm font-semibold border border-indigo-200',
               onClick: function () { setFindMoreOpen(true); },
               title: tr('readinglib_find_more_hint', 'Search Project Gutenberg and request books to add'),
             }, '🔎 ' + tr('readinglib_find_more', 'Find more books')) : null,
-            props.isTeacherMode && !openBook ? e('div', { className: 'flex items-center gap-1' },
+            props.isTeacherMode && !openBook && !alloPediaOpen && !worldCulturesOpen ? e('div', { className: 'flex items-center gap-1' },
               e('button', {
                 className: 'px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-sm font-semibold border border-emerald-200',
                 onClick: function () { if (setImportRef.current) setImportRef.current.click(); },
@@ -5589,7 +7039,8 @@
                 ref: setImportRef, type: 'file', accept: 'application/json,.json', className: 'hidden', 'aria-hidden': true,
                 onChange: function (ev) { var file = ev.target.files && ev.target.files[0]; importReadingSet(file); ev.target.value = ''; },
               })
-            ) : null,            props.isTeacherMode && !openBook ? e('button', {
+            ) : null,
+            props.isTeacherMode && !openBook && !alloPediaOpen && !worldCulturesOpen ? e('button', {
               className: 'px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-sm font-semibold border border-indigo-200',
               onClick: function () { setOptionsOpen(true); },
             }, '🌍 ' + tr('readinglib_lang_options', 'Language options')) : null,
@@ -5609,13 +7060,13 @@
         }) : null,
         // Teacher explainer: the three ways to get books in any language.
         optionsOpen ? e('div', {
-          className: 'no-print print:hidden absolute inset-0 z-30 bg-black/30 flex items-center justify-center p-4 rounded-2xl',
+          className: 'absolute inset-0 z-30 bg-black/30 flex items-center justify-center p-4 rounded-2xl',
           onMouseDown: function (ev) { if (ev.target === ev.currentTarget) setOptionsOpen(false); },
         },
           e('div', { className: 'bg-white rounded-2xl shadow-2xl max-w-lg w-full p-4 max-h-full overflow-y-auto', role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('readinglib_lang_options', 'Language options') },
             e('div', { className: 'flex items-center justify-between gap-2 mb-2' },
               e('h3', { className: 'font-extrabold text-slate-800' }, '🌍 ' + tr('readinglib_lang_options_title', 'Getting books in any language')),
-              e('button', { type: 'button', className: 'min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600', onClick: function () { setOptionsOpen(false); }, 'aria-label': tr('readinglib_close', 'Close') }, '✕')
+              e('button', { className: 'text-slate-600 hover:text-slate-600 px-1', onClick: function () { setOptionsOpen(false); }, 'aria-label': tr('readinglib_close', 'Close') }, '✕')
             ),
             e('div', { className: 'space-y-3 text-sm text-slate-700' },
               e('div', { className: 'border border-emerald-200 bg-emerald-50 rounded-xl p-3' },
@@ -5681,6 +7132,13 @@
   ReadingLibrary.PracticePanel = PracticePanel;
   ReadingLibrary.BookCard = BookCard;
   ReadingLibrary.AlloPediaK3Explorer = AlloPediaK3Explorer;
+  ReadingLibrary.WorldCulturesExplorer = WorldCulturesExplorer;
+  ReadingLibrary._WORLD_CULTURES = WORLD_CULTURES_COUNTRIES;
+  ReadingLibrary._buildCountryFlagSvg = buildCountryFlagSvg;
+  ReadingLibrary._buildCountryFactSheetHtml = buildCountryFactSheetHtml;
+  ReadingLibrary._formatCountryCitation = formatCountryCitation;
+  ReadingLibrary._pickLocalCultureVoice = pickLocalCultureVoice;
+  ReadingLibrary._filterWorldCultures = filterWorldCultures;
 
   ReadingLibrary.createHistoryActions = ({ t, setHistory, onPassageAdded }) => ({
       onSaveToLesson: (bookRef) => {
@@ -5751,6 +7209,7 @@
       },
   });
 
+  ReadingLibrary.ensureA11yCss = ensureReadingLibraryA11yCss;
   window.AlloModules.ReadingLibrary = ReadingLibrary;
   console.log('[CDN] ReadingLibrary loaded');
 })();

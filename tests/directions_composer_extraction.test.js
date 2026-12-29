@@ -37,6 +37,20 @@ function render(extra = {}) {
   return { close, add, derive, getDraft: () => draft, hostRenders: () => hostRenders, reopen: () => { act(() => root.render(null)); act(() => root.render(React.createElement(Host))); } };
 }
 describe('extracted Directions composer', () => {
+  it('offers a separate rehearsal action without saving the draft to the pack', () => {
+    const preview = vi.fn();
+    const h = render({ onRehearseDirections: preview });
+    const button = host.querySelector('[data-directions-rehearse]');
+    act(() => button.click());
+    expect(preview).toHaveBeenCalledTimes(1);
+    expect(h.add).not.toHaveBeenCalled();
+    expect(h.getDraft().body).toBe('Read the passage');
+  });
+  it('keeps rehearsal unavailable while a draft is being generated', () => {
+    const preview = vi.fn();
+    render({ onRehearseDirections: preview, directionsDeriving: true });
+    expect(host.querySelector('[data-directions-rehearse]').disabled).toBe(true);
+  });
   it('renders the named dialog and preserves draft edits through host setters', () => {
     const h = render();
     expect(host.querySelector('[role="dialog"]').getAttribute('aria-label')).toBe('Lesson Directions');

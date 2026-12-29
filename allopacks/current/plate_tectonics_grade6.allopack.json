@@ -106,6 +106,44 @@
             "label": "I found my own home on a plate map and named the plate I live on",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "pt-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "pt-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "pt-timeline",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "pt-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "pt-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "pt-notes",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "pt-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "pt-challenge",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "pt-anchor",
+            "instruction": 9
+          }
         ]
       },
       "meta": "6th Grade • 4 goals • evidence-focused"
@@ -140,7 +178,53 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Three solid layers sit above one another; a bracket groups the thin top layer and the layer beneath it.",
               "caption": "The bracket groups crust (thin brown top) and rigid uppermost mantle (gray) into lithosphere, the material of a tectonic plate. The tan region represents warmer, mostly solid mantle that can deform slowly. Thicknesses are not to scale.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-45v-05b42c2a",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-two-layer-plate",
+                  "label": "A two-layer plate",
+                  "description": "The bracket includes the crust and the rigid uppermost mantle. Together they move as a plate.",
+                  "x": 92,
+                  "y": 44,
+                  "reading": {
+                    "resourceRef": "pt-reading",
+                    "cue": "rigid top of the mantle",
+                    "glossaryRef": "pt-glossary",
+                    "term": "Plate"
+                  },
+                  "practice": {
+                    "question": "Where does the bottom of the bracket fall?",
+                    "first": "At the base of the crust",
+                    "second": "Within the mantle",
+                    "correctIndex": 1,
+                    "hint": "Find the thin top layer. Check how far below it the bracket extends."
+                  }
+                },
+                {
+                  "id": "below-the-plate",
+                  "label": "Below the plate",
+                  "description": "Below the bracket, hot rock can change shape slowly under stress.",
+                  "x": 48,
+                  "y": 65,
+                  "reading": {
+                    "resourceRef": "pt-reading",
+                    "cue": "mostly solid but",
+                    "glossaryRef": "pt-glossary",
+                    "term": "Mantle"
+                  },
+                  "practice": {
+                    "question": "How can the rock below a plate move over long periods?",
+                    "first": "A global ocean of liquid rock flows",
+                    "second": "Mostly solid rock slowly deforms",
+                    "correctIndex": 1,
+                    "hint": "Compare the time needed to reshape rock with the time in a classroom experiment."
+                  }
+                }
+              ]
             },
             {
               "id": "ptx-lesson-2",
@@ -153,7 +237,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Two brown plates separate above tan rock while an orange wedge and upward arrow mark rising magma.",
               "caption": "Divergent boundary, side view: plates move apart. At an ocean ridge, rising mantle partly melts and magma forms new oceanic crust. Most mantle is solid; the orange wedge is local magma. Not to scale.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-5vz-f72cfff1",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-spreading-ridge",
+                  "label": "A spreading ridge",
+                  "description": "New oceanic crust can form as magma cools near the center of a spreading ridge.",
+                  "x": 49,
+                  "y": 53,
+                  "check": {
+                    "resourceRef": "pt-quiz",
+                    "itemKey": "question-09b7c3d386"
+                  },
+                  "reading": {
+                    "resourceRef": "pt-reading",
+                    "cue": "older farther from spreading",
+                    "glossaryRef": "pt-glossary",
+                    "term": "Magma"
+                  },
+                  "practice": {
+                    "question": "Where would you look for the youngest rock on this profile?",
+                    "first": "Far out on either side",
+                    "second": "Beside the central ridge",
+                    "correctIndex": 1,
+                    "hint": "Find where new crust first solidifies and then moves away."
+                  }
+                },
+                {
+                  "id": "outward-arrows",
+                  "label": "Outward arrows",
+                  "description": "The arrows point away from the ridge. Both sides move relative to the center.",
+                  "x": 74,
+                  "y": 38,
+                  "check": {
+                    "resourceRef": "pt-quiz",
+                    "itemKey": "question-09b7c3d386"
+                  },
+                  "reading": {
+                    "resourceRef": "pt-reading",
+                    "cue": "divergent boundary",
+                    "glossaryRef": "pt-glossary",
+                    "term": "Divergent"
+                  },
+                  "practice": {
+                    "question": "What happens to two markers fixed on opposite plates near this ridge?",
+                    "first": "They get farther apart",
+                    "second": "They move closer together",
+                    "correctIndex": 0,
+                    "hint": "Trace each arrow from its tail to its tip."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -309,7 +447,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Inward arrows push two continental blocks toward a folded mountain belt with thickened rock below.",
               "caption": "Continental collision thickens and folds crust, helping build the Himalayas. This is a convergent boundary, but it differs from oceanic subduction. Mountains are not automatically volcanoes.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-9bf-c121be8e",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "continents-collide",
+                  "label": "Continents collide",
+                  "description": "The arrows point inward. Continental crust can shorten and thicken as the two sides push together.",
+                  "x": 50,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "pt-quiz",
+                    "itemKey": "question-7b1dd7fcdd"
+                  },
+                  "reading": {
+                    "resourceRef": "pt-reading",
+                    "cue": "build mountains",
+                    "glossaryRef": "pt-glossary",
+                    "term": "Convergent"
+                  },
+                  "practice": {
+                    "question": "What process could build a range like this?",
+                    "first": "Crust thickening during collision",
+                    "second": "New crust spreading from a ridge",
+                    "correctIndex": 0,
+                    "hint": "Look at the arrows above the peaks. Are they approaching or separating?"
+                  }
+                },
+                {
+                  "id": "deep-crust",
+                  "label": "Deep crust",
+                  "description": "The line below the mountains bends downward. The thickened part extends below the surrounding crust.",
+                  "x": 52,
+                  "y": 73,
+                  "check": {
+                    "resourceRef": "pt-quiz",
+                    "itemKey": "question-7b1dd7fcdd"
+                  },
+                  "reading": {
+                    "resourceRef": "pt-reading",
+                    "cue": "plates move together",
+                    "glossaryRef": "pt-glossary",
+                    "term": "Crust"
+                  },
+                  "practice": {
+                    "question": "Which part of the model has the thickest crust?",
+                    "first": "The flat area near the edge",
+                    "second": "The center beneath the range",
+                    "correctIndex": 1,
+                    "hint": "Compare the distance from the surface to the pale line at each location."
+                  }
+                }
+              ]
             },
             {
               "id": "ptx-lesson-4",
@@ -440,7 +632,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Alternating teal and brown bands mirror one another across a gold central ridge, with arrows pointing outward.",
               "caption": "Map-view model: matching magnetic-polarity bands flank a spreading ridge. The newest oceanic rock forms near the center. Colors represent recorded polarity, not rock color; widths are simplified. Combined with rock ages, these patterns support seafloor spreading.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-773-bbe2cae0",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "matching-records",
+                  "label": "Matching records",
+                  "description": "Rock can record the direction of Earth’s magnetic field as it cools. The colors here stand for those records.",
+                  "x": 50,
+                  "y": 43,
+                  "check": {
+                    "resourceRef": "pt-quiz",
+                    "itemKey": "question-09b7c3d386"
+                  },
+                  "reading": {
+                    "resourceRef": "pt-reading",
+                    "cue": "magnetic field often match",
+                    "glossaryRef": "pt-glossary",
+                    "term": "Evidence"
+                  },
+                  "practice": {
+                    "question": "How should you compare the bands on the two sides?",
+                    "first": "Start at the center and read both ways",
+                    "second": "Read only from the left to the middle",
+                    "correctIndex": 0,
+                    "hint": "Use the central gold line as a mirror and compare equal distances."
+                  }
+                },
+                {
+                  "id": "evidence-of-movement",
+                  "label": "Evidence of movement",
+                  "description": "The paired stripes preserve a pattern of ocean floor spreading away from the center. This evidence came after Wegener.",
+                  "x": 20,
+                  "y": 53,
+                  "check": {
+                    "resourceRef": "pt-quiz",
+                    "itemKey": "question-e8c75137fc"
+                  },
+                  "reading": {
+                    "resourceRef": "pt-reading",
+                    "cue": "supported seafloor spreading",
+                    "glossaryRef": "pt-glossary",
+                    "term": "Mechanism"
+                  },
+                  "practice": {
+                    "question": "What does this pattern help explain beyond a match in coastlines?",
+                    "first": "How new ocean floor moves apart",
+                    "second": "How waves cut shapes into shores",
+                    "correctIndex": 0,
+                    "hint": "Use the stripes and the outward arrows together to describe a process."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -841,7 +1087,8 @@
               "He was not a trained scientist"
             ],
             "correctAnswer": "He could not explain what force would move the continents",
-            "conceptLabel": "evidence needs mechanism"
+            "conceptLabel": "evidence needs mechanism",
+            "studyKey": "question-e8c75137fc"
           },
           {
             "type": "mcq",
@@ -865,7 +1112,8 @@
               "None — mountains form only from volcanoes"
             ],
             "correctAnswer": "Convergent — India is pushing into Asia and both crumple upward",
-            "conceptLabel": "boundary types"
+            "conceptLabel": "boundary types",
+            "studyKey": "question-7b1dd7fcdd"
           },
           {
             "type": "mcq",
@@ -877,7 +1125,8 @@
               "Measuring the temperature of Earth's core with deep drilling"
             ],
             "correctAnswer": "Sea-floor spreading discovered by mapping the ocean bottom",
-            "conceptLabel": "evidence needs mechanism"
+            "conceptLabel": "evidence needs mechanism",
+            "studyKey": "question-09b7c3d386"
           },
           {
             "type": "mcq",

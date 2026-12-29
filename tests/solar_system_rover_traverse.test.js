@@ -93,7 +93,7 @@ describe('solar rocky rover Planetary Field Traverse', () => {
     expect(source).toContain("roverTraverse.status = 'ready';");
     expect(source).toContain("stepText = 'Traverse ready';");
     expect(source).toContain("progressText = 'Optional field mission ");
-    expect(source).toContain("detailText = 'Start when ready, or continue free roaming.';");
+    expect(source).toMatch(/detailText = (?:__alloT\('[^']+', )?'Drive a short route\. Radar maps the layers below you\.'\)?;/);
     expect(source).toContain("roverTraverseButton.textContent = 'Start traverse';");
     expect(source).toContain("if (roverTraverse.active) readyRoverTraverseMission(false);");
     expect(missionBlock).not.toContain('aria-live');

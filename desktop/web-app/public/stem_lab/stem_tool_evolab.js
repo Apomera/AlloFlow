@@ -302,6 +302,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     return w;
   }
   var _EVO_LINE_COLORS = ['#047857', '#0e7490', '#be123c', '#7e22ce', '#b45309'];
+  var _EVO_LINE_COLORS_CVD = ['#0072B2', '#D55E00', '#009E73', '#CC79A7', '#E69F00'];
+  var _EVO_CVD_ACTIVE = false;
+  var _evoLineColor = function(i) { return (_EVO_CVD_ACTIVE ? _EVO_LINE_COLORS_CVD : _EVO_LINE_COLORS)[i % 5]; };
   var _EVO_LINE_DASH = ['', '7 3', '2 3', '9 3 2 3', '4 2'];
   // Genetic Drift picture: the five lineages drawn generation by generation
   // (an animation that only reveals the run the model already produced), and
@@ -362,9 +365,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           var pts = tr.slice(0, shown + 1).map(function(p, g) { return (g === 0 ? 'M ' : 'L ') + toX(g).toFixed(1) + ' ' + toY(p).toFixed(1); }).join(' ');
           var endG = Math.min(shown, tr.length - 1), p = tr[endG];
           return h('g', { key: i, 'data-drift-lineage': i + 1, 'data-drift-end': p },
-            h('path', { d: pts, stroke: _EVO_LINE_COLORS[i % 5], strokeWidth: 2, strokeDasharray: _EVO_LINE_DASH[i % 5] || undefined, fill: 'none' }),
-            h('line', { x1: toX(endG), y1: toY(p), x2: W - padR + 4, y2: labelYs[i], stroke: _EVO_LINE_COLORS[i % 5], strokeWidth: 1, strokeOpacity: 0.6 }),
-            h('circle', { cx: W - padR + 13, cy: labelYs[i], r: 8, fill: '#ffffff', stroke: _EVO_LINE_COLORS[i % 5], strokeWidth: 2 }),
+            h('path', { d: pts, stroke: _evoLineColor(i), strokeWidth: 2, strokeDasharray: _EVO_LINE_DASH[i % 5] || undefined, fill: 'none' }),
+            h('line', { x1: toX(endG), y1: toY(p), x2: W - padR + 4, y2: labelYs[i], stroke: _evoLineColor(i), strokeWidth: 1, strokeOpacity: 0.6 }),
+            h('circle', { cx: W - padR + 13, cy: labelYs[i], r: 8, fill: '#ffffff', stroke: _evoLineColor(i), strokeWidth: 2 }),
             h('text', { x: W - padR + 13, y: labelYs[i] + 4, fontSize: fs, fontWeight: 'bold', fill: '#0f172a', textAnchor: 'middle' }, String(i + 1)));
         }),
       trials.length > 0 && h('line', { x1: toX(gSel), y1: padT, x2: toX(gSel), y2: H - padB, stroke: '#0f172a', strokeWidth: 1.5, strokeDasharray: '3,3', 'data-drift-cursor': gSel }),
@@ -383,11 +386,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         row = h('svg', { viewBox: '0 0 ' + beadW + ' ' + (rowsN * step + 2), width: '100%', height: rowsN * step + 2, 'aria-hidden': 'true', style: { display: 'block' } },
           Array.from({ length: c.n }, function(_, k) {
             var cx = 4 + (k % per) * step + 5, cy = Math.floor(k / per) * step + 6, isA = k < c.a;
-            return h('circle', { key: k, cx: cx, cy: cy, r: 4, fill: isA ? _EVO_LINE_COLORS[i % 5] : '#ffffff', stroke: isA ? _EVO_LINE_COLORS[i % 5] : '#475569', strokeWidth: 1.4, 'data-copy': isA ? 'A' : 'a' });
+            return h('circle', { key: k, cx: cx, cy: cy, r: 4, fill: isA ? _evoLineColor(i) : '#ffffff', stroke: isA ? _evoLineColor(i) : '#475569', strokeWidth: 1.4, 'data-copy': isA ? 'A' : 'a' });
           }));
       } else {
         row = h('div', { 'aria-hidden': 'true', style: { display: 'flex', height: 14, borderRadius: 4, overflow: 'hidden', border: '1px solid #475569' } },
-          h('span', { style: { width: (100 * c.a / c.n) + '%', background: _EVO_LINE_COLORS[i % 5] } }),
+          h('span', { style: { width: (100 * c.a / c.n) + '%', background: _evoLineColor(i) } }),
           h('span', { style: { flex: 1, background: '#ffffff' } }));
       }
       return h('div', { key: i, 'data-drift-copies': i + 1, 'data-copies-a': c.a, 'data-copies-n': c.n, style: { marginTop: 6 } },
@@ -2361,8 +2364,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     var h = props.React.createElement, tx = props.tx;
     var labels = { parents: tx('replay_parents', 'Parents'), survivors: tx('replay_survivors', 'Survivors'), offspring: tx('replay_offspring', 'Offspring') };
     var buttonLabels = { parents: tx('show_parents', 'Show parents'), survivors: tx('show_survivors', 'Show survivors'), offspring: tx('show_offspring', 'Show offspring') };
-    return h('div', { className: 'ei-replay-phases', role: 'group', 'aria-label': tx('replay_phases', 'Replay a recorded generation') }, ['parents', 'survivors', 'offspring'].map(function(phase, i) {
-      return h('button', { key: phase, type: 'button', 'aria-label': buttonLabels[phase], 'aria-pressed': props.phase === phase, onClick: function() { props.onPhase(phase); } },
+    var phases = ['parents', 'survivors', 'offspring'];
+    function onPhaseKey(e) {
+      if (_evoIgnoreKey(e)) return;
+      var idx = e.key === '1' ? 0 : e.key === '2' ? 1 : e.key === '3' ? 2 : -1;
+      if (idx >= 0) { e.preventDefault(); props.onPhase(phases[idx]); }
+    }
+    return h('div', { className: 'ei-replay-phases', role: 'group', 'aria-label': tx('replay_phases', 'Replay a recorded generation'), onKeyDown: onPhaseKey }, phases.map(function(phase, i) {
+      return h('button', { key: phase, type: 'button', 'aria-label': buttonLabels[phase], 'aria-pressed': props.phase === phase, 'aria-keyshortcuts': String(i + 1), onClick: function() { props.onPhase(phase); } },
         h('small', null, (i + 1) + ' · ' + labels[phase]), h('strong', null, props.data[phase].length));
     }));
   }
@@ -6980,6 +6989,34 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       var useRef = React.useRef;
       var _capstoneCaptureLocksRef = useRef({});
       var _capstoneSourceCounterRef = useRef(0);
+      var evoCvdState = useState(false), evoCvdSafe = evoCvdState[0], setEvoCvdSafe = evoCvdState[1];
+      _EVO_CVD_ACTIVE = !!evoCvdSafe;
+      var evoRootRef = useRef(null);
+      useEffect(function() {
+        var el = evoRootRef.current;
+        if (!el || typeof window === 'undefined') return;
+        function syncNoticeInset() {
+          var link = document.querySelector('[role=complementary] > a[href="/app/"]');
+          var note = link && link.parentElement;
+          if (note) {
+            var hPx = Math.max(64, Math.ceil(note.getBoundingClientRect().height) + 24);
+            el.style.paddingBottom = hPx + 'px';
+            el.setAttribute('data-evo-inset', 'true');
+          } else {
+            el.style.paddingBottom = '';
+            el.removeAttribute('data-evo-inset');
+          }
+        }
+        syncNoticeInset();
+        var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(syncNoticeInset) : null;
+        if (mo) mo.observe(document.body, { childList: true, subtree: true });
+        window.addEventListener('resize', syncNoticeInset);
+        return function() {
+          if (mo) mo.disconnect();
+          window.removeEventListener('resize', syncNoticeInset);
+        };
+      }, []);
+      var announceToSR = ctx && typeof ctx.announceToSR === 'function' ? ctx.announceToSR : null;
 
       var newCapstoneSourceRunKey = function(moduleId) {
         _capstoneSourceCounterRef.current += 1;
@@ -10364,7 +10401,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               )
             ),
             // Stats row
-            h('div', { className: 'grid grid-cols-4 gap-3' },
+            h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-3' },
               h(StatCard, { label: t('stem.evolab.p_a', 'p (A)'), value: p.toFixed(3), color: 'text-emerald-600', keepCase: true }),
               h(StatCard, { label: t('stem.evolab.q_a', 'q (a)'), value: q.toFixed(3), color: 'text-rose-600', keepCase: true }),
               h(StatCard, { label: t('stem.evolab.generation', 'Generation'), value: gen, color: 'text-cyan-600' }),
@@ -11812,7 +11849,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           };
         };
 
-        return h('div', { className: 'flex flex-col h-full bg-slate-50' },
+        function onSandboxKey(e) {
+          if (_evoIgnoreKey(e)) return;
+          var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+          var k = String(e.key || '').toLowerCase();
+          if (k === '1' && !autoRun) { e.preventDefault(); stepGeneration(); }
+          else if (k === '0' && !autoRun) { e.preventDefault(); for (var si = 0; si < 10; si++) stepGeneration(si < 9); }
+          else if (k === 'p') { e.preventDefault(); setAutoRun(!autoRun); }
+          else if (k === 'r') { e.preventDefault(); initPopulation(); }
+        }
+
+        return h('div', { className: 'flex flex-col h-full bg-slate-50', onKeyDown: onSandboxKey },
           h(BackBar, { icon: '🧪', title: t('stem.evolab.selection_sandbox_2', 'Selection Sandbox') }),
           h('div', { className: 'p-4 max-w-6xl mx-auto w-full space-y-3' },
             // Hero with preset description
@@ -11849,7 +11897,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               }
             }),
             // Stats row
-            h('div', { className: 'grid grid-cols-4 gap-3' },
+            h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-3' },
               h(StatCard, { label: t('stem.evolab.generation_2', 'Generation'), value: generation, color: 'text-emerald-700' }),
               h(StatCard, { label: t('stem.evolab.mean_trait', 'Mean Trait'), value: latest.mean.toFixed(3), color: 'text-cyan-700' }),
               h(StatCard, { label: t('stem.evolab.std_dev', 'Std Dev'), value: latest.std.toFixed(3), color: 'text-violet-700', unit: 'spread of trait' }),
@@ -11966,21 +12014,25 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             // Controls
             h('div', { className: 'flex flex-wrap gap-3 justify-center' },
               h('button', { type: 'button',
+                'aria-keyshortcuts': '1',
                 onClick: function() { stepGeneration(); },
                 disabled: autoRun,
                 className: 'px-5 py-3 rounded-xl font-bold bg-emerald-700 hover:bg-emerald-800 disabled:bg-emerald-300 text-white shadow-lg transition-colors motion-reduce:transition-none'
               }, t('stem.evolab.step_1_generation_2', '⏭ Step 1 Generation')),
               h('button', { type: 'button',
+                'aria-keyshortcuts': '0',
                 onClick: function() { for (var i = 0; i < 10; i++) stepGeneration(i < 9); },
                 disabled: autoRun,
                 className: 'px-5 py-3 rounded-xl font-bold bg-emerald-700 hover:bg-emerald-800 disabled:bg-emerald-300 text-white shadow-lg transition-colors motion-reduce:transition-none'
               }, t('stem.evolab.step_10_2', '⏭⏭ Step 10')),
               h('button', { type: 'button',
+                'aria-keyshortcuts': 'p',
                 onClick: function() { setAutoRun(!autoRun); },
                 'aria-pressed': autoRun,
                 className: 'px-5 py-3 rounded-xl font-bold shadow-lg transition-colors motion-reduce:transition-none ' + (autoRun ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-cyan-700 hover:bg-cyan-800 text-white')
               }, autoRun ? '⏸ Stop Auto-Run' : '▶ Auto-Run'),
               h('button', { type: 'button',
+                'aria-keyshortcuts': 'r',
                 onClick: function() { initPopulation(); },
                 className: 'px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors motion-reduce:transition-none'
               }, t('stem.evolab.reset_population', '↺ Reset Population'))
@@ -12555,7 +12607,23 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           );
         };
 
-        return h('div', { className: 'flex flex-col h-full bg-slate-50' },
+        var beakStartMean = historyRef.current.length > 0 ? historyRef.current[0].mean : 9.2;
+        var beakDelta = meanDepth - beakStartMean;
+        var beakDeltaStr = (beakDelta >= 0 ? '+' : '') + beakDelta.toFixed(2) + ' mm';
+        function onBeakKey(e) {
+          if (_evoIgnoreKey(e)) return;
+          var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+          var k = String(e.key || '').toLowerCase();
+          if (k === '1') { e.preventDefault(); stepYear(false); }
+          else if (k === '5') { e.preventDefault(); for (var bi = 0; bi < 5; bi++) stepYear(bi < 4); }
+          else if (k === 'd') { e.preventDefault(); if (!drought) setElNino(false); setDrought(!drought); }
+          else if (k === 'e') { e.preventDefault(); if (!elNino) setDrought(false); setElNino(!elNino); }
+          else if (k === 'g') { e.preventDefault(); setShowGrant(!showGrant); }
+          else if (k === 'r') { e.preventDefault(); initPopulation(); }
+        }
+
+        return h('div', { className: 'flex flex-col h-full bg-slate-50', onKeyDown: onBeakKey },
           h(BackBar, { icon: '🐦', title: t('stem.evolab.gal_pagos_beak_lab_2', 'Galápagos Beak Lab') }),
           h('div', { className: 'p-4 max-w-6xl mx-auto w-full space-y-3' },
             // Hero
@@ -12593,7 +12661,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             // Two columns on a phone: "Drought" at text-2xl cannot fit a quarter of 390 px.
             h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-3' },
               h(StatCard, { label: t('stem.evolab.year', 'Year'), value: year, color: 'text-amber-700' }),
-              h(StatCard, { label: t('stem.evolab.mean_beak', 'Mean Beak'), value: meanDepth.toFixed(2), unit: 'mm', color: 'text-orange-700' }),
+              h(StatCard, { label: t('stem.evolab.mean_beak', 'Mean Beak'), value: meanDepth.toFixed(2), unit: year > 0 ? h('span', { dir: 'ltr', 'data-beak-shift': beakDeltaStr }, 'mm · Δ ' + beakDeltaStr) : 'mm', color: 'text-orange-700' }),
               h(StatCard, { label: t('stem.evolab.last_year', 'Last Year'), value: latest.alive + ' / ' + POP_SIZE, color: latest.alive < POP_SIZE * 0.6 ? 'text-rose-700' : 'text-emerald-700', unit: 'survived' }),
               h(StatCard, { label: t('stem.evolab.mode', 'Mode'), value: drought ? 'Drought' : elNino ? 'El Niño' : 'Normal', color: drought ? 'text-rose-700' : elNino ? 'text-sky-800' : 'text-emerald-700' })
             ),
@@ -12601,29 +12669,35 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             // Controls (with the flock picture they drive)
             h('div', { className: 'flex flex-wrap gap-3 justify-center' },
               h('button', { type: 'button',
+                'aria-keyshortcuts': '1',
                 onClick: function() { stepYear(false); },
                 className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-amber-700 hover:bg-amber-800 text-white shadow-lg'
               }, t('stem.evolab.run_1_year', '⏭ Run 1 Year')),
               h('button', { type: 'button',
+                'aria-keyshortcuts': '5',
                 onClick: function() { for (var yi = 0; yi < 5; yi++) stepYear(yi < 4); },
                 className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-amber-700 hover:bg-amber-800 text-white shadow-lg'
               }, t('stem.evolab.run_5_years', '⏭⏭ Run 5 Years')),
               h('button', { type: 'button',
+                'aria-keyshortcuts': 'd',
                 onClick: function() { if (!drought) setElNino(false); setDrought(!drought); },
                 'aria-pressed': drought,
                 className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (drought ? 'transition-colors motion-reduce:transition-none bg-rose-600 hover:bg-rose-700 text-white' : 'transition-colors motion-reduce:transition-none bg-cyan-700 hover:bg-cyan-800 text-white')
               }, drought ? '🌵 Drought ON' : '🌧️ Trigger Drought'),
               h('button', { type: 'button',
+                'aria-keyshortcuts': 'e',
                 onClick: function() { if (!elNino) setDrought(false); setElNino(!elNino); },
                 'aria-pressed': elNino,
                 className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (elNino ? 'transition-colors motion-reduce:transition-none bg-sky-700 hover:bg-sky-800 text-white' : 'transition-colors motion-reduce:transition-none bg-sky-100 hover:bg-sky-200 text-sky-900')
               }, elNino ? '🌊 ' + t('stem.evolab.el_nino_on', 'El Niño ON') : '🌊 ' + t('stem.evolab.el_nino_aftermath', 'El Niño aftermath')),
               h('button', { type: 'button',
+                'aria-keyshortcuts': 'g',
                 onClick: function() { setShowGrant(!showGrant); },
                 'aria-pressed': showGrant,
                 className: 'px-5 py-3 rounded-xl font-bold shadow-lg ' + (showGrant ? 'bg-slate-700 text-white' : 'bg-slate-300 text-slate-800')
               }, showGrant ? '📊 Grant Data ON' : '📊 Show Real Grant Data'),
               h('button', { type: 'button',
+                'aria-keyshortcuts': 'r',
                 onClick: initPopulation,
                 className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
               }, t('stem.evolab.reset_2', '↺ Reset'))
@@ -15647,7 +15721,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               }
             }),
             // Stats row
-            h('div', { className: 'grid grid-cols-4 gap-3' },
+            h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-3' },
               h(StatCard, { label: t('stem.evolab.generation_3', 'Generation'), value: generation, color: 'text-indigo-700' }),
               h(StatCard, { label: t('stem.evolab.left_mean_2', 'Left Mean'), value: lStats.mean.toFixed(2), color: 'text-blue-700' }),
               h(StatCard, { label: t('stem.evolab.right_mean_2', 'Right Mean'), value: rStats.mean.toFixed(2), color: 'text-amber-700' }),
@@ -16291,7 +16365,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               }
             }),
             // Stats row
-            h('div', { className: 'grid grid-cols-4 gap-3' },
+            h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-3' },
               h(StatCard, { label: t('stem.evolab.generation_4', 'Generation'), value: generation, color: 'text-orange-700' }),
               h(StatCard, { label: t('stem.evolab.predator_speed_2', 'Predator Speed'), value: predMean.toFixed(2), color: 'text-red-700' }),
               h(StatCard, { label: t('stem.evolab.prey_speed_2', 'Prey Speed'), value: preyMean.toFixed(2), color: 'text-blue-700' }),
@@ -21377,7 +21451,51 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       // ─────────────────────────────────────────────────────
       // MAIN VIEW DISPATCH
       // ─────────────────────────────────────────────────────
-      if (view === 'archipelago') return h(ArchipelagoLab, {
+      var wrapEvoRoot = function(viewEl) {
+        return h('div', { ref: evoRootRef, 'data-evolab-tool': '1', 'data-cvd-palette': evoCvdSafe ? 'okabe-ito' : 'standard' },
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '6px 12px 0' } },
+            h('button', {
+              type: 'button',
+              'data-cvd-toggle': '1',
+              'aria-pressed': evoCvdSafe ? 'true' : 'false',
+              onClick: function() {
+                var nextCvd = !evoCvdSafe;
+                setEvoCvdSafe(nextCvd);
+                if (typeof announceToSR === 'function') {
+                  announceToSR(nextCvd
+                    ? __alloT('stem.evolab.cvd_on_sr', 'Okabe-Ito colorblind-safe allele and trait curve palette with marker cues enabled.')
+                    : __alloT('stem.evolab.cvd_off_sr', 'Standard EvoLab curve palette restored.'));
+                }
+              },
+              className: 'min-h-[44px] rounded-lg border px-3 py-1 text-xs font-bold transition-colors',
+              style: evoCvdSafe
+                ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9' }
+                : { background: '#0f172a', color: '#ecfdf5', borderColor: '#34d399' }
+            }, (evoCvdSafe ? '\u2713 ' : '') + __alloT('stem.evolab.cvd_palette_btn', 'Colorblind Palette')),
+            evoCvdSafe && h('div', {
+              'data-evolab-cvd-legend': '1',
+              role: 'note',
+              'aria-label': __alloT('stem.evolab.cvd_legend_aria', 'Okabe-Ito allele and trait curve key with line-dash and shape marker cues'),
+              style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, padding: '4px 8px', borderRadius: 10, background: 'rgba(2,24,28,0.9)', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+            },
+              [
+                { k: 'l1', txt: '\u25CF Allele A / Lineage 1 (Solid)', bg: '#0072B2', fg: '#ffffff' },
+                { k: 'l2', txt: '\u25A0 Allele a / Lineage 2 (Dashed)', bg: '#D55E00', fg: '#ffffff' },
+                { k: 'l3', txt: '\u25B2 Heterozygote Aa / Lineage 3 (Dotted)', bg: '#009E73', fg: '#ffffff' },
+                { k: 'l4', txt: '\u25C6 Trait Mean / Lineage 4 (Dash-Dot)', bg: '#CC79A7', fg: '#0f172a' },
+                { k: 'l5', txt: '\u2605 Selection Threshold / Lineage 5', bg: '#E69F00', fg: '#0f172a' }
+              ].map(function(item) {
+                return h('span', {
+                  key: item.k,
+                  style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+                }, item.txt);
+              })
+            )
+          ),
+          viewEl
+        );
+      };
+      if (view === 'archipelago') return wrapEvoRoot(h(ArchipelagoLab, {
         React: React, saved: d.archipelago, founders: d.archipelagoFounders, research: d.archipelagoResearch, explanation: d.archipelagoExplanation, prediction: d.archipelagoPrediction,
         onFounderSave: function(study) { upd('archipelagoFounders', study); },
         onFounderFinding: function(text) { saveNote('archipelagoFounders', text); },
@@ -21398,8 +21516,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         onPrediction: function(text) { upd('archipelagoPrediction', text); },
         onPrimer: function() { goto('livingIsland'); }, onJournal: function() { goto('journal'); },
         onFinding: function(text) { saveNote('archipelagoEvidence', text); }
-      });
-      if (view === 'livingIsland') return h(LivingIsland, {
+      }));
+      if (view === 'livingIsland') return wrapEvoRoot(h(LivingIsland, {
         React: React, saved: d.island, study: d.islandStudy,
         onSave: function(world) { upd('island', world); },
         onStudy: function(study) { upd('islandStudy', study); },
@@ -21408,31 +21526,31 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         onJournal: function() { goto('journal'); },
         onFinding: function(text, investigation) { var noteKeys = { cold: 'livingIslandCold', family: 'livingIslandFamily', drift: 'livingIslandDrift', comparison: 'livingIslandComparison', detective: 'livingIslandDetective', traitTrail: 'livingIslandTraitTrail', highlights: 'livingIslandHighlights', forecast: 'livingIslandForecast', chanceTrials: 'livingIslandChanceTrials', chanceResident: 'livingIslandChanceResident', cohorts: 'livingIslandCohorts', populations: 'livingIslandPopulations', countOdds: 'livingIslandCountOdds', habitatTrail: 'livingIslandHabitatTrail' }; saveNote(Object.prototype.hasOwnProperty.call(noteKeys, investigation) ? noteKeys[investigation] : 'livingIslandData', text); },
         fieldNote: h(FieldNote, { moduleId: 'livingIsland', prompt: t('stem.evolab.island_note_prompt', 'What changed in your population? Use a before-and-after number, explain inheritance and survival, and name one limit of this model.') })
-      });
-      if (view === 'predatorVision') return h(stableType('PredatorVisionLab', PredatorVisionLab));
-      if (view === 'mateChoice') return h(stableType('MateChoiceLab', MateChoiceLab));
-      if (view === 'climatePressure') return h(stableType('ClimatePressureLab', ClimatePressureLab));
-      if (view === 'selectionSandbox') return h(stableType('SelectionSandbox', SelectionSandbox));
-      if (view === 'beakLab') return h(stableType('BeakLab', BeakLab));
-      if (view === 'speciation') return h(stableType('SpeciationSimulator', SpeciationSimulator));
-      if (view === 'coevolution') return h(stableType('CoevolutionLab', CoevolutionLab));
-      if (view === 'phyloBuilder') return h(stableType('PhyloBuilder', PhyloBuilder));
-      if (view === 'hardyWeinberg') return h(stableType('HardyWeinberg', HardyWeinberg));
-      if (view === 'geneticDrift') return h(stableType('GeneticDrift', GeneticDrift));
-      if (view === 'commonAncestry') return h(stableType('CommonAncestry', CommonAncestry));
-      if (view === 'antibioticLab') return h(stableType('AntibioticLab', AntibioticLab));
-      if (view === 'discoveryTimeline') return h(stableType('DiscoveryTimeline', DiscoveryTimeline));
-      if (view === 'misconceptions') return h(stableType('MisconceptionsQuiz', MisconceptionsQuiz));
-      if (view === 'selectionSleuth') return h(SelectionSleuth);
-      if (view === 'homologySleuth') return h(HomologySleuth);
-      if (view === 'capstone') return h(stableType('CapstoneProject', CapstoneProject));
-      if (view === 'journal') return h(stableType('LearningJournal', LearningJournal));
-      if (view === 'classSnapshot') return h(stableType('ClassSnapshot', ClassSnapshot));
-      if (view === 'exitTickets') return h(stableType('ExitTickets', ExitTickets));
-      if (view === 'termSprint') return h(stableType('TermSprintView', TermSprintView));
-      if (view === 'curriculumGuide') return h(CurriculumGuide);
-      if (view === 'moduleMap') return h(ModuleMap);
-      if (view === 'standardsCrosswalk') return h(StandardsCrosswalk);
+      }));
+      if (view === 'predatorVision') return wrapEvoRoot(h(stableType('PredatorVisionLab', PredatorVisionLab)));
+      if (view === 'mateChoice') return wrapEvoRoot(h(stableType('MateChoiceLab', MateChoiceLab)));
+      if (view === 'climatePressure') return wrapEvoRoot(h(stableType('ClimatePressureLab', ClimatePressureLab)));
+      if (view === 'selectionSandbox') return wrapEvoRoot(h(stableType('SelectionSandbox', SelectionSandbox)));
+      if (view === 'beakLab') return wrapEvoRoot(h(stableType('BeakLab', BeakLab)));
+      if (view === 'speciation') return wrapEvoRoot(h(stableType('SpeciationSimulator', SpeciationSimulator)));
+      if (view === 'coevolution') return wrapEvoRoot(h(stableType('CoevolutionLab', CoevolutionLab)));
+      if (view === 'phyloBuilder') return wrapEvoRoot(h(stableType('PhyloBuilder', PhyloBuilder)));
+      if (view === 'hardyWeinberg') return wrapEvoRoot(h(stableType('HardyWeinberg', HardyWeinberg)));
+      if (view === 'geneticDrift') return wrapEvoRoot(h(stableType('GeneticDrift', GeneticDrift)));
+      if (view === 'commonAncestry') return wrapEvoRoot(h(stableType('CommonAncestry', CommonAncestry)));
+      if (view === 'antibioticLab') return wrapEvoRoot(h(stableType('AntibioticLab', AntibioticLab)));
+      if (view === 'discoveryTimeline') return wrapEvoRoot(h(stableType('DiscoveryTimeline', DiscoveryTimeline)));
+      if (view === 'misconceptions') return wrapEvoRoot(h(stableType('MisconceptionsQuiz', MisconceptionsQuiz)));
+      if (view === 'selectionSleuth') return wrapEvoRoot(h(SelectionSleuth));
+      if (view === 'homologySleuth') return wrapEvoRoot(h(HomologySleuth));
+      if (view === 'capstone') return wrapEvoRoot(h(stableType('CapstoneProject', CapstoneProject)));
+      if (view === 'journal') return wrapEvoRoot(h(stableType('LearningJournal', LearningJournal)));
+      if (view === 'classSnapshot') return wrapEvoRoot(h(stableType('ClassSnapshot', ClassSnapshot)));
+      if (view === 'exitTickets') return wrapEvoRoot(h(stableType('ExitTickets', ExitTickets)));
+      if (view === 'termSprint') return wrapEvoRoot(h(stableType('TermSprintView', TermSprintView)));
+      if (view === 'curriculumGuide') return wrapEvoRoot(h(CurriculumGuide));
+      if (view === 'moduleMap') return wrapEvoRoot(h(ModuleMap));
+      if (view === 'standardsCrosswalk') return wrapEvoRoot(h(StandardsCrosswalk));
       // Rendered as a plain IIFE, NOT wrapped in createElement. An anonymous
       // component declared at the call site gets a fresh function identity on
       // every host render, so React tears the subtree down and rebuilds it —
@@ -21520,7 +21638,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           )
         );
       })();
-      return h(MainMenu);
+      return wrapEvoRoot(h(MainMenu));
     }
   });
 

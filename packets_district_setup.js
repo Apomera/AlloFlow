@@ -49,6 +49,131 @@
     }
   }
 
+  // URLs are distributed to an entire organizational unit. Never accept a private
+  // badge, an OAuth link, or an admin token where a public base URL is expected.
+  function deploymentBase(raw) {
+    var s = String(raw || '').trim(), u;
+    if (!/^https:\/\/[^/]/i.test(s) || s.length > 512 || /[\s\\?#@%]/.test(s) ||
+        /(?:^|\/)\.{1,2}(?:\/|$)|(?:^|[/.])(?:st_|(?:sync|access[_-]?)?token|secret|api[_-]?key|password|bearer|AFSK)/i.test(s) ||
+        SECRET_LEAK_RE.test(s)) return null;
+    try { u = new URL(s); } catch (_) { return null; }
+    if (!u.hostname || u.username || u.password || !/^\/[a-z0-9._~/-]*$/i.test(u.pathname) ||
+        /^(?:localhost|127\.0\.0\.1|\[::1\])$/i.test(u.hostname)) return null;
+    return u.origin + u.pathname.replace(/\/+$/, '');
+  }
+
+  function validateProgressHub(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input) ||
+        Object.keys(input).some(function (k) { return ['mode', 'endpointUrl', 'pseudonymousOnly'].indexOf(k) === -1; }) ||
+        (input.pseudonymousOnly != null && typeof input.pseudonymousOnly !== 'boolean')) return null;
+    var url = deploymentBase(input.endpointUrl);
+    if (!url) return null;
+    var u = new URL(url), gas = u.hostname === 'script.google.com';
+    if (input.mode === 'apps_script') {
+      if (!gas || u.port || !/^\/(?:a\/macros\/[a-z0-9.-]+|macros)\/s\/[a-zA-Z0-9_-]+\/exec$/.test(u.pathname)) return null;
+    } else if (input.mode !== 'self_hosted' || gas || /(^|\.)googleusercontent\.com$/.test(u.hostname) ||
+        /\/api\/v1(?:\/|$)/i.test(u.pathname)) return null;
+    return { mode: input.mode, endpointUrl: url, pseudonymousOnly: input.pseudonymousOnly !== false };
+  }
+
+  function buildChromebookFleetPolicy(opts) {
+    var o = opts || {}, site = deploymentBase(o.origin);
+    if (!site) return { ok: false, error: 'Enter the hosted Packets HTTPS folder, without a file name, login, query, badge or fragment.' };
+    var app = deploymentBase(o.appBase || (site + '/app'));
+    if (!app || /\.html?$/i.test(site) || /\.html?$/i.test(app)) return { ok: false, error: 'Use an HTTPS folder for Packets and the full app. Leave off file names and private parameters.' };
+    var label = String(o.districtName || 'District').replace(/\s+/g, ' ').trim().slice(0, 100);
+    if (SECRET_LEAK_RE.test(label) || /(?:^|\s)(?:st_|bearer |token[=:])/i.test(label)) return { ok: false, error: 'Use a district label without keys or tokens.' };
+    var hub = o.progressHub && validateProgressHub(o.progressHub);
+    if (o.progressHub && (!hub || o.hostingPath === 'offline')) return { ok: false, error: 'Use a valid public Hub endpoint in a connected deployment only.' };
+    if (o.hostingPath === 'offline' && new URL(app).origin !== new URL(site).origin) {
+      return { ok: false, error: 'Use an app on the same internal origin for an offline deployment.' };
+    }
+    var paired = hub ? '#hub=' + encodeURIComponent(hub.endpointUrl) + '&hubMode=' + hub.mode : '';
+    var links = [
+      { toplevel_name: 'AlloFlow · ' + label },
+      { name: 'Typing Practice', url: app + '/?tool=typingPractice' + paired },
+      { name: 'Guided Reading', url: site + '/packets-pathway.html' },
+      { name: 'Guided Math', url: site + '/packets-math-pathway.html' },
+      { name: 'AlloPedia K–3', url: site + '/allopedia-k3.html' },
+      { name: 'Focus & Calm-Down Tools', url: site + '/packets-sel.html' },
+      { name: 'My Reading & Math Progress', url: site + '/packets-my-progress.html' }
+    ];
+    var origins = [new URL(site).origin, new URL(app).origin];
+    if (hub) origins.push(new URL(hub.endpointUrl).origin);
+    if (hub && hub.mode === 'apps_script') origins.push('https://script.googleusercontent.com');
+    var unique = origins.filter(function (v, i, list) { return list.indexOf(v) === i; });
+    var settings = [
+      'AlloFlow · Chromebook deployment for ' + label, '',
+      '1. Confirm the district hosts the full app at ' + app + '/ and the Packets site at ' + site + '/.',
+      '   A Packets-only build does not include the full Typing app. Test both sites in a managed student profile.',
+      '2. Start with a pilot organizational unit. Review any existing managed bookmarks before merging this folder.',
+      '3. Use ManagedBookmarks.json as the policy value where JSON is supported. In the Google Admin list editor,',
+      '   open Devices > Chrome > Settings > Users & browsers > Managed bookmarks. Use the names and URLs below.',
+      '4. Save, refresh policy on a test device and check ManagedBookmarks at chrome://policy. Open each bookmark.',
+      '5. To roll back, restore the previous value or inherited policy for that unit.', '',
+      'Review these origins with IT along with the separate app and sign-in requirements.', unique.join('\n'), '',
+      hub && hub.mode === 'self_hosted' ? 'Allow the app origin ' + new URL(app).origin + ' in the district Hub origin list. Test a private, student-scoped link before rollout.' : '',
+      hub && hub.mode === 'apps_script' ? 'Confirm the Apps Script deployment accepts private student-scoped links and returns a session ID. Check the Sessions sheet for the drill. Never pair with a staff credential.' : '',
+      hub ? 'Typing receives the public endpoint only. Pair each learner privately with their own short-lived Hub link. Never distribute learner or staff tokens as policy.' :
+        'No Hub endpoint was added. These bookmarks do not pair learners or authorize uploads.',
+      'Keep staff-only pages and credentials out of the student organizational unit.', '',
+      links.slice(1).map(function (l) { return l.name + '\n' + l.url; }).join('\n\n'), '',
+      'https://chromeenterprise.google/policies/managed-bookmarks/',
+      'https://support.google.com/chrome/a/answer/10265060'
+    ].join('\n');
+    return { ok: true, baseUrl: site + '/', appBase: app + '/', districtName: label,
+      hub: hub || null, managedBookmarks: links, bookmarksJson: JSON.stringify(links, null, 2) + '\n',
+      firewallAllowlist: unique, instructions: settings };
+  }
+
+  function prefersReducedMotion(win) {
+    var w = win || (typeof window !== 'undefined' ? window : null);
+    try {
+      return !!(w && typeof w.matchMedia === 'function' && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function printableA11yCss(cvdOn) {
+    var cvd = cvdOn
+      ? ':root{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-green:#009E73;--cvd-vermillion:#D55E00;--cvd-sky:#56B4E9}' +
+        'h2,strong{color:var(--cvd-blue)}header,.banner,.box,.keys{border-color:var(--cvd-blue)}aside{border-left-color:var(--cvd-vermillion);background:#E6F2FA}'
+      : '';
+    return cvd +
+      ':focus-visible{outline:3px solid #0072B2;outline-offset:2px}' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){header,aside,.box,.banner,.card,.keys,th,td{border-color:CanvasText}}';
+  }
+
+  function principalSheet(policy, opts) {
+    if (!policy || !policy.ok) throw new Error('Review the bookmark settings first.');
+    var cvdOn = !!(opts && opts.cvdPalette);
+    var rows = ['Open a short drill. Check that the keyboard works and choose a comfortable pace.',
+      'Start a reading step. Try the sound button and check headphone volume.',
+      'Open a math step. Show how to use the visual model and try again.',
+      'Pick a topic and language. Try the sentence controls with or without a local voice.',
+      'Model a reset with a fictional character. Invite students to listen or pass.',
+      'Show where to find progress. Check that a shared device opens the right profile.'];
+    return '<!doctype html><html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+      '<title>Chromebook+ · Principal onboarding</title><style>:root{color-scheme:light}@page{size:letter;margin:14mm}body{font:1rem/1.42 system-ui,sans-serif;color:#183342;background:#fff;max-width:46rem;margin:2rem auto;padding:0 1rem;overflow-wrap:anywhere}h1{font-size:1.65em;margin:.1em 0}h2{font-size:1.14em;color:#115e59;margin:1em 0 .3em}p{margin:.45em 0}ol{padding-left:1.45em}li{padding:.35em 0}strong{color:#134e4a}header{border-bottom:3px solid #0f766e}aside{border-left:4px solid #0f766e;padding:.35em 1em;background:#effaf8}' +
+      printableA11yCss(cvdOn) +
+      '@media print{body{font-size:11pt;margin:0;padding:0;color:#000;background:#fff}h2,strong{color:#000}header,aside{border-color:#000;background:transparent}li{break-inside:avoid}}</style></head><body>' +
+      '<header><strong>' + escHtml(policy.districtName) + ' · Principal quick start</strong><h1>Chromebook+ zero-touch onboarding</h1>' +
+      '<p>One classroom · One test Chromebook · About 10 minutes</p></header>' +
+      '<h2>Before students arrive</h2><p>Ask IT to apply the bookmarks to a pilot group. Sign in with a managed test profile. Look for <strong>' +
+      escHtml(policy.managedBookmarks[0].toplevel_name) + '</strong> on the bookmarks bar. No extension or student installation is needed.</p>' +
+      '<h2>Check the six shortcuts</h2><ol>' + rows.map(function (row, i) {
+        return '<li><strong>' + escHtml(policy.managedBookmarks[i + 1].name) + '</strong> · ' + row + '</li>';
+      }).join('') + '</ol><aside><strong>Keep learner work private</strong><p>' +
+      (policy.hub ? 'Typing has the Hub address only. Use a private student link to pair. Verify a sample return with a test code before assigning practice.' :
+        'The bookmarks have no Hub connection. Follow your teacher’s local save and return routine.') +
+      ' Never project private cards or use a name in place of a code. Sign out between learners.</p></aside>' +
+      '<h2>If a shortcut is missing</h2><p>Check the school profile and bookmarks bar, then reopen Chrome. Send IT the shortcut name, building and error message without student details.</p>' +
+      '<p>Building __________________ &nbsp; IT contact __________________ &nbsp; Date __________</p></body></html>';
+  }
+
   function buildDistrictConfig(fields) {
     var f = fields && typeof fields === 'object' ? fields : {};
     var mode = f.mode === 'offline' || f.mode === 'oauth' ? f.mode : 'apps-script';
@@ -119,26 +244,10 @@
 
     var hubMode = f.progressHubMode === 'apps_script' || f.progressHubMode === 'self_hosted' ? f.progressHubMode : 'none';
     var hubUrlRaw = String(f.progressHubUrl || '').trim();
-    if (hubMode !== 'none' && hubUrlRaw) {
-      if (SECRET_LEAK_RE.test(hubUrlRaw)) {
-        errors.push('Never include secret tokens inside the District Progress Hub URL.');
-      } else {
-        try {
-          var hu = new URL(hubUrlRaw);
-          var isLocalHub = hu.protocol === 'http:' && (hu.hostname === 'localhost' || hu.hostname === '127.0.0.1');
-          if (hu.protocol !== 'https:' && !isLocalHub) {
-            errors.push('District Progress Hub URL must use https:// (or http://localhost for local testing).');
-          } else {
-            config.progressHub = {
-              mode: hubMode,
-              endpointUrl: hubUrlRaw.replace(/\/+$/, ''),
-              pseudonymousOnly: f.progressHubPseudonymous !== false
-            };
-          }
-        } catch (_) {
-          errors.push('Enter a valid https:// URL for your District Progress Hub.');
-        }
-      }
+    if (hubMode !== 'none' && mode !== 'offline') {
+      var checked = validateProgressHub({ mode: hubMode, endpointUrl: hubUrlRaw, pseudonymousOnly: f.progressHubPseudonymous !== false });
+      if (!checked) errors.push('Enter the public HTTPS Hub base or Apps Script /exec URL without credentials, tokens, queries or fragments.');
+      else config.progressHub = checked;
     }
 
     var serialized = JSON.stringify(config, null, 2) + '\n';
@@ -266,10 +375,11 @@
       return { ok: false, error: 'Choose a valid alloflow-district-config/1 JSON file.' };
     }
     var oauth = parsed.classroomOAuth && typeof parsed.classroomOAuth === 'object' ? parsed.classroomOAuth : null;
-    var hub = parsed.progressHub && typeof parsed.progressHub === 'object' && !Array.isArray(parsed.progressHub) ? parsed.progressHub : null;
-    var hubMode = hub && (hub.mode === 'apps_script' || hub.mode === 'self_hosted') ? hub.mode : 'none';
-    var hubUrl = hub && typeof hub.endpointUrl === 'string' ? hub.endpointUrl : '';
-    var hubPseudo = !(hub && hub.pseudonymousOnly === false);
+    var hub = parsed.progressHub && validateProgressHub(parsed.progressHub);
+    if (parsed.progressHub != null && !hub) return { ok: false, error: 'Invalid Hub configuration. Use a public endpoint with no secret fields.' };
+    var hubMode = hub ? hub.mode : 'none';
+    var hubUrl = hub ? hub.endpointUrl : '';
+    var hubPseudo = !hub || hub.pseudonymousOnly !== false;
     var mode = (oauth && oauth.enabled) ? 'oauth' : ((parsed.allowedMailboxDomain || hubMode !== 'none') ? 'apps-script' : 'offline');
     return {
       ok: true,
@@ -288,7 +398,8 @@
     };
   }
 
-  function formatItSecurityBriefHtml(result) {
+  function formatItSecurityBriefHtml(result, opts) {
+    var cvdOn = !!(opts && opts.cvdPalette);
     var cfg = (result && result.config) || {};
     var district = cfg.districtName || cfg.allowedMailboxDomain || 'Your School District';
     var modeLabel = result.mode === 'offline'
@@ -313,11 +424,12 @@
       'ul{margin:4px 0 8px;padding-left:20px}',
       '.cmd{padding:7px 9px;border:1px solid #333;background:#fafafa;font-family:monospace;font-size:.92em;word-break:break-all}',
       '.foot{margin-top:12px;padding-top:6px;border-top:1px solid #666;font-size:.88em;color:#333}',
-      '@media print{body{padding:0}}'
+      printableA11yCss(cvdOn),
+      '@media print{body{padding:0;color:#000;background:#fff}h2,strong{color:#000}th{background:#fff;color:#000}th,td{border-color:#000}}'
     ].join('\n');
     return [
       '<!doctype html>',
-      '<html lang="en">',
+      '<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>',
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -413,11 +525,30 @@
   function formatServerHeadersConfig(hostType, result) {
     var kind = String(hostType || 'nginx').toLowerCase();
     var cfg = (result && result.config) || {};
-    var district = cfg.districtName || 'District';
+    var district = String(cfg.districtName || 'District').replace(/[\r\n\u2028\u2029]/g, ' ');
     var isOffline = !!(result && result.mode === 'offline');
     var offlineNote = isOffline ? ' (Offline-Only Mode A)' : '';
-    var micRegex = isOffline ? '^packets-(make|read-along)(\\.html)?$' : '^packets-(make|voice|read-along)(\\.html)?$';
+    var noDevices = 'camera=(), microphone=(), geolocation=()';
+    var camera = 'camera=(self), microphone=(), geolocation=()';
+    var microphone = 'camera=(), microphone=(self), geolocation=()';
+    // Match build_packets_site.cjs ALLOW for local recording and QR scanning.
+    // Static hosts may serve either the .html file or its extensionless route.
+    var devices = {
+      'packets-qr': camera, 'packets-make': microphone, 'packets-read-along': microphone,
+      'packets-pathway': microphone, 'packets-literacy-cbm': microphone,
+      'packets-story-trail': microphone, 'pae-study': microphone
+    };
+    function pageRules(format) {
+      var lines = [];
+      Object.keys(devices).forEach(function (name) {
+        [name + '.html', name].forEach(function (route) {
+          lines = lines.concat(format(route, devices[name]));
+        });
+      });
+      return lines;
+    }
     if (kind === 'apache') {
+      var micPages = Object.keys(devices).filter(function (name) { return devices[name] === microphone; });
       return {
         filename: 'alloflow-packets.htaccess',
         content: [
@@ -429,12 +560,12 @@
           '  Header always set X-Content-Type-Options "nosniff"',
           '  Header always set Referrer-Policy "no-referrer"',
           '  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"',
-          '  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"',
+          '  Header always set Permissions-Policy "' + noDevices + '"',
           '  <FilesMatch "^packets-qr(\\.html)?$">',
-          '    Header always set Permissions-Policy "camera=(self), microphone=(), geolocation=()"',
+          '    Header always set Permissions-Policy "' + camera + '"',
           '  </FilesMatch>',
-          '  <FilesMatch "' + micRegex + '">',
-          '    Header always set Permissions-Policy "camera=(), microphone=(self), geolocation=()"',
+          '  <FilesMatch "^(' + micPages.join('|') + ')(\\.html)?$">',
+          '    Header always set Permissions-Policy "' + microphone + '"',
           '  </FilesMatch>',
           '</IfModule>'
         ].join('\n') + '\n'
@@ -445,7 +576,7 @@
         filename: 'web.config',
         content: [
           '<?xml version="1.0" encoding="UTF-8"?>',
-          '<!-- AlloFlow Packets — Windows IIS security headers for ' + district.replace(/--/g, '-') + offlineNote + ' -->',
+          '<!-- AlloFlow Packets — Windows IIS security headers for ' + district.replace(/-{2,}/g, '-') + offlineNote + ' -->',
           '<configuration>',
           '  <system.webServer>',
           '    <httpProtocol>',
@@ -455,94 +586,60 @@
           '        <add name="X-Content-Type-Options" value="nosniff" />',
           '        <add name="Referrer-Policy" value="no-referrer" />',
           '        <add name="Strict-Transport-Security" value="max-age=31536000; includeSubDomains" />',
-          '        <add name="Permissions-Policy" value="camera=(), microphone=(), geolocation=()" />',
+          '        <add name="Permissions-Policy" value="' + noDevices + '" />',
           '      </customHeaders>',
           '    </httpProtocol>',
-          '  </system.webServer>',
-          '  <location path="packets-qr.html">',
-          '    <system.webServer><httpProtocol><customHeaders>',
-          '      <remove name="Permissions-Policy" />',
-          '      <add name="Permissions-Policy" value="camera=(self), microphone=(), geolocation=()" />',
-          '    </customHeaders></httpProtocol></system.webServer>',
-          '  </location>',
-          '  <location path="packets-make.html">',
-          '    <system.webServer><httpProtocol><customHeaders>',
-          '      <remove name="Permissions-Policy" />',
-          '      <add name="Permissions-Policy" value="camera=(), microphone=(self), geolocation=()" />',
-          '    </customHeaders></httpProtocol></system.webServer>',
-          '  </location>',
-          '  <location path="packets-read-along.html">',
-          '    <system.webServer><httpProtocol><customHeaders>',
-          '      <remove name="Permissions-Policy" />',
-          '      <add name="Permissions-Policy" value="camera=(), microphone=(self), geolocation=()" />',
-          '    </customHeaders></httpProtocol></system.webServer>',
-          '  </location>',
-          '</configuration>'
-        ].join('\n') + '\n'
+          '  </system.webServer>'
+        ].concat(pageRules(function (route, policy) {
+          return [
+            '  <location path="' + route + '">',
+            '    <system.webServer><httpProtocol><customHeaders>',
+            '      <remove name="Permissions-Policy" />',
+            '      <add name="Permissions-Policy" value="' + policy + '" />',
+            '    </customHeaders></httpProtocol></system.webServer>',
+            '  </location>'
+          ];
+        }), ['</configuration>']).join('\n') + '\n'
       };
     }
     if (kind === 'cloudflare') {
       return {
         filename: '_headers',
         content: [
-          '# AlloFlow Packets — Cloudflare Pages / Netlify _headers for ' + district + offlineNote,
-          '# Note: dev-tools/build_district_release.cjs already writes a full per-route _headers inside site/.',
+          '# AlloFlow Packets — Cloudflare Pages _headers for ' + district + offlineNote,
+          '# Use the complete per-route site/_headers from the district build on Netlify.',
           '/*',
           '  X-Frame-Options: DENY',
           "  Content-Security-Policy: frame-ancestors 'none'",
           '  X-Content-Type-Options: nosniff',
           '  Referrer-Policy: no-referrer',
           '  Strict-Transport-Security: max-age=31536000; includeSubDomains',
-          '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
-          '/packets-qr.html',
-          '  Permissions-Policy: camera=(self), microphone=(), geolocation=()',
-          '/packets-make.html',
-          '  Permissions-Policy: camera=(), microphone=(self), geolocation=()',
-          '/packets-read-along.html',
-          '  Permissions-Policy: camera=(), microphone=(self), geolocation=()'
-        ].join('\n') + '\n'
+          '  Permissions-Policy: ' + noDevices
+        ].concat(pageRules(function (route, policy) {
+          return ['/' + route, '  ! Permissions-Policy', '  Permissions-Policy: ' + policy];
+        })).join('\n') + '\n'
       };
     }
-    // Default: Nginx (repeat base security headers inside each location block because Nginx does not inherit add_header)
-    return {
-      filename: 'alloflow-packets-nginx.conf',
-      content: [
-        '# AlloFlow Packets — Nginx security headers for ' + district + offlineNote,
-        '# Include inside your static HTTPS server {} block serving the built site/ folder.',
+    function nginxHeaders(policy) {
+      return [
         'add_header X-Frame-Options "DENY" always;',
         'add_header Content-Security-Policy "frame-ancestors \'none\'" always;',
         'add_header X-Content-Type-Options "nosniff" always;',
         'add_header Referrer-Policy "no-referrer" always;',
         'add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;',
-        'add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;',
-        '',
-        'location = /packets-qr.html {',
-        '  add_header X-Frame-Options "DENY" always;',
-        '  add_header Content-Security-Policy "frame-ancestors \'none\'" always;',
-        '  add_header X-Content-Type-Options "nosniff" always;',
-        '  add_header Referrer-Policy "no-referrer" always;',
-        '  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;',
-        '  add_header Permissions-Policy "camera=(self), microphone=(), geolocation=()" always;',
-        '}',
-        '',
-        'location = /packets-make.html {',
-        '  add_header X-Frame-Options "DENY" always;',
-        '  add_header Content-Security-Policy "frame-ancestors \'none\'" always;',
-        '  add_header X-Content-Type-Options "nosniff" always;',
-        '  add_header Referrer-Policy "no-referrer" always;',
-        '  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;',
-        '  add_header Permissions-Policy "camera=(), microphone=(self), geolocation=()" always;',
-        '}',
-        '',
-        'location = /packets-read-along.html {',
-        '  add_header X-Frame-Options "DENY" always;',
-        '  add_header Content-Security-Policy "frame-ancestors \'none\'" always;',
-        '  add_header X-Content-Type-Options "nosniff" always;',
-        '  add_header Referrer-Policy "no-referrer" always;',
-        '  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;',
-        '  add_header Permissions-Policy "camera=(), microphone=(self), geolocation=()" always;',
-        '}'
-      ].join('\n') + '\n'
+        'add_header Permissions-Policy "' + policy + '" always;'
+      ];
+    }
+    return {
+      filename: 'alloflow-packets-nginx.conf',
+      content: [
+        '# AlloFlow Packets — Nginx security headers for ' + district + offlineNote,
+        '# Include inside your static HTTPS server {} block serving the built site/ folder.'
+      ].concat(nginxHeaders(noDevices), pageRules(function (route, policy) {
+        var section = ['', 'location = /' + route + ' {'];
+        if (!/\.html$/.test(route)) section.push('  try_files $uri $uri.html =404;');
+        return section.concat(nginxHeaders(policy).map(function (line) { return '  ' + line; }), ['}']);
+      })).join('\n') + '\n'
     };
   }
 
@@ -846,7 +943,8 @@
     };
   }
 
-  function formatDistrictRunbookHtml(result) {
+  function formatDistrictRunbookHtml(result, opts) {
+    var cvdOn = !!(opts && opts.cvdPalette);
     var cfg = (result && result.config) || {};
     var mode = (result && result.mode) || 'apps-script';
     var name = cfg.districtName || 'School District';
@@ -875,7 +973,7 @@
             'Confirm personal <code>@gmail.com</code> accounts are denied by Google before the portal runs.'
           ]);
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>AlloFlow Packets — IT Go-Live &amp; Cutover Runbook (' + escHtml(name) + ')</title>\n' +
@@ -884,7 +982,9 @@
       '.meta{font-size:.9rem;color:#333;margin:0 0 12px}.box{border:1px solid #124e45;border-radius:8px;padding:10px 12px;background:#eef6f3;margin:10px 0}' +
       'ul.chk{list-style:none;padding-left:0}ul.chk li{margin:6px 0;padding-left:1.5rem;text-indent:-1.5rem}' +
       'pre{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;padding:8px 10px;font-size:.82rem;white-space:pre-wrap;word-break:break-all}' +
-      'code{font-family:ui-monospace,Consolas,monospace;font-size:.88em}@media print{body{margin:10px}}</style>\n' +
+      'code{font-family:ui-monospace,Consolas,monospace;font-size:.88em}' +
+      printableA11yCss(cvdOn) +
+      '@media print{body{margin:10px;color:#000;background:#fff}h2,strong{color:#000}.box{background:#fff;border-color:#000}}</style>\n' +
       '</head>\n<body>\n' +
       '<h1>AlloFlow Packets — IT Go-Live &amp; Cutover Runbook</h1>\n' +
       '<p class="meta"><strong>District:</strong> ' + escHtml(name) + ' &nbsp;|&nbsp; <strong>Posture:</strong> ' + escHtml(modeTitle) + '</p>\n' +
@@ -918,7 +1018,8 @@
       '</body>\n</html>\n';
   }
 
-  function formatTeacherRolloutCardHtml(result) {
+  function formatTeacherRolloutCardHtml(result, opts) {
+    var cvdOn = !!(opts && opts.cvdPalette);
     var cfg = (result && result.config) || {};
     var mode = (result && result.mode) || 'apps-script';
     var district = cfg.districtName || 'Your School District';
@@ -939,7 +1040,7 @@
       ? 'Export 2-up multilingual <strong>Family Practice Notes</strong> (22 languages), printable worksheets, and air-gapped self-grading student quizzes or paper quiz keys in <code>packets-quiz-export.html</code>. Drop returned CSV/JSON files into <code>packets-results.html</code>.'
       : 'Export 2-up multilingual <strong>Family Practice Notes</strong> (22 languages), 1-click <strong>Google Form quizzes, offline student quizzes, or paper quiz backups</strong> (<code>packets-drive.html</code> / <code>packets-quiz-export.html</code>), and send CSV/Docs/Slides directly to your school Google Drive.';
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>AlloFlow Packets — Teacher Day-1 Quick-Start Card (' + escHtml(district) + ')</title>\n' +
@@ -948,7 +1049,9 @@
       '.meta{font-size:.9rem;color:#333;margin:0 0 12px}.banner{border:2px solid #124e45;border-radius:10px;padding:10px 14px;background:#eef6f3;margin:0 0 14px}' +
       '.grid{display:grid;grid-template-columns:1fr;gap:10px}.card{border:1.5px solid #cbd5e1;border-radius:10px;padding:10px 14px;background:#fff}' +
       '.card p{margin:4px 0 0;font-size:.93rem}.keys{border:1.5px solid #124e45;border-radius:8px;padding:8px 12px;background:#f8fafc;margin-top:14px;font-size:.88rem}' +
-      'code{font-family:ui-monospace,Consolas,monospace;font-size:.86em;background:#f1f5f9;padding:1px 4px;border-radius:4px}@media print{body{margin:0}}</style>\n' +
+      'code{font-family:ui-monospace,Consolas,monospace;font-size:.86em;background:#f1f5f9;padding:1px 4px;border-radius:4px}' +
+      printableA11yCss(cvdOn) +
+      '@media print{body{margin:0;color:#000;background:#fff}h2,strong{color:#000}.banner,.card,.keys{background:#fff;border-color:#000}}</style>\n' +
       '</head>\n<body>\n' +
       '<h1>AlloFlow Packets — Teacher Day-1 Quick-Start Card</h1>\n' +
       '<p class="meta"><strong>School / District:</strong> ' + escHtml(district) + ' &nbsp;|&nbsp; <strong>Posture:</strong> ' + escHtml(modeBadge) + '</p>\n' +
@@ -1123,6 +1226,14 @@
     addTextSafe('docs/IT-Allowlist-Checklist.txt', formatItChecklist(r));
     addTextSafe('docs/IT-Approval-Email.txt', formatAdminEmailSnippet(r));
     addTextSafe('docs/GOOGLE-WORKSPACE-ADMIN-GUIDE.txt', formatGoogleAdminGuide(r));
+    if (o.chromebook) {
+      var policy = buildChromebookFleetPolicy({ origin: o.chromebook.origin, appBase: o.chromebook.appBase,
+        districtName: cfg.districtName, hostingPath: r.mode, progressHub: cfg.progressHub });
+      if (!policy.ok) throw new Error(policy.error);
+      addTextSafe('chrome/ManagedBookmarks.json', policy.bookmarksJson);
+      addTextSafe('chrome/ADMIN-SETUP.txt', policy.instructions);
+      addTextSafe('chrome/PRINCIPAL-QUICK-START.html', principalSheet(policy));
+    }
 
     ['nginx', 'apache', 'iis', 'cloudflare'].forEach(function (hostKind) {
       var hdr = formatServerHeadersConfig(hostKind, r);
@@ -1308,6 +1419,8 @@
 
     var specs = [
       { field: 'mode', label: 'Deployment mode', before: modeName(prev.mode), after: modeName(next.mode), impact: 'high' },
+      { field: 'progressHubMode', label: 'Progress Hub', before: prev.progressHubMode || 'none', after: next.progressHubMode || 'none', impact: 'high' },
+      { field: 'progressHubUrl', label: 'Progress Hub URL', before: normText(prev.progressHubUrl), after: normText(next.progressHubUrl), impact: 'high' },
       { field: 'name', label: 'District / school label', before: normText(prev.name) || '(blank)', after: normText(next.name) || '(blank)', impact: 'low' },
       { field: 'domain', label: 'Google Workspace domain lock', before: normText(prev.domain).toLowerCase() || '(none)', after: normText(next.domain).toLowerCase() || '(none)', impact: 'high' },
       { field: 'clientId', label: 'OAuth Client ID', before: normText(prev.clientId) || '(none)', after: normText(next.clientId) || '(none)', impact: 'high' },
@@ -2516,6 +2629,97 @@
     var loadedBaseline = null;
     var loadedHubPseudonymous = true;
 
+    function ensureSrStatus() {
+      var node = $('ds-sr-status');
+      if (!node && doc.body) {
+        node = doc.createElement('div');
+        node.id = 'ds-sr-status';
+        node.className = 'sr-only';
+        var host = $('main') || doc.body;
+        host.appendChild(node);
+      }
+      if (node) {
+        node.setAttribute('role', 'status');
+        node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+      }
+      return node;
+    }
+    function announce(msg) {
+      var sr = ensureSrStatus();
+      if (sr) sr.textContent = String(msg == null ? '' : msg);
+    }
+    function scrollIntoViewRespectingMotion(node, opts) {
+      if (!node || typeof node.scrollIntoView !== 'function') return;
+      var behavior = prefersReducedMotion(win) ? 'auto' : ((opts && opts.behavior) || 'smooth');
+      var block = (opts && opts.block) || 'nearest';
+      try { node.scrollIntoView({ behavior: behavior, block: block }); }
+      catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+    }
+    function wireRovingButtons(container, selector) {
+      if (!container || !container.dataset || container.dataset.dsRovingWired === '1') return;
+      container.dataset.dsRovingWired = '1';
+      container.addEventListener('keydown', function (ev) {
+        if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+        var k = ev.key;
+        if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+        var list = Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (n) { return !n.hidden && !n.disabled; });
+        if (list.length < 2) return;
+        var idx = list.indexOf(doc.activeElement);
+        if (idx < 0) return;
+        ev.preventDefault();
+        var next = idx;
+        if (k === 'ArrowRight') next = (idx + 1) % list.length;
+        else if (k === 'ArrowLeft') next = (idx - 1 + list.length) % list.length;
+        else if (k === 'Home') next = 0;
+        else if (k === 'End') next = list.length - 1;
+        if (list[next] && typeof list[next].focus === 'function') list[next].focus();
+      });
+    }
+    ensureSrStatus();
+
+    var cvdOn = !!(doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+    function applyCvdPalette(on) {
+      cvdOn = !!on;
+      if (doc.documentElement) {
+        if (cvdOn) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('ds-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+        btn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+      }
+    }
+    function toggleCvdPalette() {
+      applyCvdPalette(!cvdOn);
+      announce(cvdOn ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    }
+    if (!$('ds-cvd-toggle')) {
+      var firstStrand = doc.querySelector('main .strand');
+      var cvdBar = doc.createElement('div');
+      cvdBar.className = 'actions no-print';
+      cvdBar.id = 'ds-cvd-bar';
+      var cvdBtn = doc.createElement('button');
+      cvdBtn.type = 'button';
+      cvdBtn.className = 'btn btn-small';
+      cvdBtn.id = 'ds-cvd-toggle';
+      cvdBtn.setAttribute('data-cvd-toggle', '1');
+      cvdBtn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+      cvdBtn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+      cvdBtn.addEventListener('click', toggleCvdPalette);
+      cvdBar.appendChild(cvdBtn);
+      if (firstStrand && firstStrand.parentNode) firstStrand.parentNode.insertBefore(cvdBar, firstStrand);
+      else if ($('main')) $('main').prepend(cvdBar);
+    }
+    Array.prototype.forEach.call(doc.querySelectorAll('main .strand'), function (sec, idx) {
+      sec.setAttribute('data-cvd-cue', 'step-' + (idx + 1));
+    });
+    if ($('ds-recovery-warn')) $('ds-recovery-warn').setAttribute('data-cvd-cue', 'warn');
+    Array.prototype.forEach.call(doc.querySelectorAll('main .actions'), function (bar) {
+      wireRovingButtons(bar, 'button, a');
+    });
+
     function activeMode() {
       if ($('ds-mode-a') && $('ds-mode-a').checked) return 'offline';
       if ($('ds-mode-c') && $('ds-mode-c').checked) return 'oauth';
@@ -2525,6 +2729,9 @@
     function readFields() {
       return {
         mode: activeMode(),
+        progressHubMode: activeMode() !== 'offline' && $('ds-hub-mode') ? $('ds-hub-mode').value : 'none',
+        progressHubUrl: activeMode() !== 'offline' && $('ds-hub-mode') && $('ds-hub-mode').value !== 'none' ? $('ds-hub-url').value.trim() : '',
+        progressHubPseudonymous: loadedBaseline ? loadedBaseline.fields.progressHubPseudonymous !== false : true,
         name: $('ds-name') ? $('ds-name').value : '',
         domain: $('ds-domain') ? $('ds-domain').value : '',
         clientId: $('ds-client-id') ? $('ds-client-id').value : '',
@@ -2539,6 +2746,20 @@
 
     function refresh() {
       var mode = activeMode();
+      [
+        ['ds-mode-a', 'mode-offline'],
+        ['ds-mode-b', 'mode-apps-script'],
+        ['ds-mode-c', 'mode-oauth']
+      ].forEach(function (pair) {
+        var inp = $(pair[0]);
+        var card = inp && inp.closest ? inp.closest('.ds-mode-card') : (inp && inp.parentNode);
+        if (card && card.setAttribute) {
+          card.setAttribute('data-cvd-cue', pair[1]);
+          card.setAttribute('data-ds-selected', inp.checked ? 'true' : 'false');
+        }
+      });
+      if ($('ds-hub-mode-wrap')) $('ds-hub-mode-wrap').hidden = mode === 'offline';
+      if ($('ds-hub-url-wrap')) $('ds-hub-url-wrap').hidden = $('ds-hub-mode').value === 'none';
       if ($('ds-domain-wrap')) $('ds-domain-wrap').hidden = mode === 'offline';
       if ($('ds-oauth-wrap')) $('ds-oauth-wrap').hidden = mode !== 'oauth';
       if ($('ds-hub-url-wrap')) {
@@ -2546,15 +2767,31 @@
         $('ds-hub-url-wrap').hidden = curHubMode === 'none';
       }
       var res = buildDistrictConfig(readFields());
+      if ($('ds-chromebook-origin')) {
+        var origin = $('ds-chromebook-origin').value.trim();
+        var appBase = $('ds-chromebook-app').value.trim();
+        var policy = res.ok ? buildChromebookFleetPolicy({ origin: origin, appBase: appBase,
+          districtName: res.config.districtName, hostingPath: mode, progressHub: res.config.progressHub }) :
+          { ok: false, error: 'Review the district configuration above.' };
+        res.chromebook = policy;
+        $('ds-chromebook-steps').textContent = policy.instructions || '';
+        $('ds-chromebook-bookmarks-json').value = policy.bookmarksJson || '';
+        $('ds-chromebook-status').textContent = policy.ok ? 'Six student links ready. ' +
+          (policy.hub ? 'Typing carries the Hub address only. Pair learners privately.' : 'No Hub address included.') : policy.error;
+        ['ds-copy-chromebook-bookmarks', 'ds-download-chromebook-policy', 'ds-principal-sheet', 'ds-download-chromebook-kit'].forEach(function (id) {
+          $(id).disabled = !policy.ok;
+        });
+      }
       var valEl = $('ds-validation');
       if (valEl) {
         valEl.classList.toggle('ds-err', !res.ok);
+        valEl.setAttribute('data-cvd-cue', res.ok ? 'pass' : 'fail');
         valEl.textContent = res.ok
           ? ('Ready · Schema verified (alloflow-district-config/1, zero secrets).')
           : ('Fix before downloading: ' + res.errors.join(' '));
       }
       if ($('ds-download-config')) $('ds-download-config').disabled = !res.ok;
-      if ($('ds-download-kit-zip')) $('ds-download-kit-zip').disabled = !res.ok;
+      if ($('ds-download-kit-zip')) $('ds-download-kit-zip').disabled = !res.ok || !!(res.chromebook && !res.chromebook.ok && (origin || appBase));
       if ($('ds-download-oauth')) {
         $('ds-download-oauth').hidden = mode !== 'oauth';
         $('ds-download-oauth').disabled = !res.ok || !res.oauthLoader;
@@ -2585,6 +2822,7 @@
         evaluateDistrictPreflight(res).forEach(function (chk) {
           var li = doc.createElement('li');
           li.className = 'ds-pf-item ds-pf-' + chk.status;
+          li.setAttribute('data-cvd-cue', chk.status);
           var badge = chk.status === 'pass' ? '[PASS] ' : (chk.status === 'warn' ? '[ADVISORY] ' : '[FIX] ');
           var st = doc.createElement('strong');
           st.textContent = badge + chk.label + ': ';
@@ -2613,6 +2851,7 @@
             mRes.matrix.forEach(function (row) {
               var li = doc.createElement('li');
               li.className = 'ds-pf-item ds-pf-' + row.status;
+              li.setAttribute('data-cvd-cue', row.status);
               var badge = row.status === 'pass' ? '[READY] ' : (row.status === 'warn' ? '[ADVISORY] ' : '[FIX] ');
               var st = doc.createElement('strong');
               st.textContent = badge + row.name + ' (' + row.id + ' · ' + row.modeLabel + '): ';
@@ -2629,10 +2868,17 @@
       return res;
     }
 
+    if ($('ds-chromebook-origin') && win.location && win.location.protocol === 'https:') {
+      $('ds-chromebook-origin').value = new URL('./', win.location.href).href;
+    }
     ['ds-mode-a', 'ds-mode-b', 'ds-mode-c', 'ds-hub-mode'].forEach(function (id) {
-      if ($(id)) $(id).addEventListener('change', refresh);
+      if ($(id)) $(id).addEventListener('change', function () {
+        var r = refresh();
+        if (id === 'ds-hub-mode') announce('Progress Hub mode changed to ' + ($(id).value || 'none') + '.');
+        else announce('Deployment mode changed to ' + r.mode + '.');
+      });
     });
-    ['ds-name', 'ds-domain', 'ds-client-id', 'ds-origins', 'ds-accounts', 'ds-rti-pub', 'ds-hub-url', 'ds-multi-schools'].forEach(function (id) {
+    ['ds-name', 'ds-domain', 'ds-client-id', 'ds-origins', 'ds-accounts', 'ds-rti-pub', 'ds-multi-schools', 'ds-chromebook-origin', 'ds-chromebook-app', 'ds-hub-url'].forEach(function (id) {
       if ($(id)) $(id).addEventListener('input', refresh);
     });
     if ($('ds-download-roster')) {
@@ -2760,26 +3006,58 @@
       var res = refresh();
       if (!res.ok) return;
       triggerDownload(doc, win, res.configFileName, res.serialized, 'application/json;charset=utf-8');
-      $('ds-out-status').textContent = 'Downloaded ' + res.configFileName + ' (verified schema, zero secrets).';
+      var msg = 'Downloaded ' + res.configFileName + ' (verified schema, zero secrets).';
+      $('ds-out-status').textContent = msg;
+      announce(msg);
     });
 
-    if ($('ds-download-kit-zip')) {
-      $('ds-download-kit-zip').addEventListener('click', function () {
+    if ($('ds-chromebook-origin')) {
+      $('ds-download-chromebook-policy').addEventListener('click', function () {
+        var p = refresh().chromebook;
+        if (p.ok) {
+          triggerDownload(doc, win, 'ManagedBookmarks.json', p.bookmarksJson, 'application/json;charset=utf-8');
+          announce('Downloaded ManagedBookmarks.json.');
+        }
+      });
+      $('ds-principal-sheet').addEventListener('click', function () {
+        var p = refresh().chromebook;
+        if (p.ok) {
+          triggerDownload(doc, win, 'PRINCIPAL-QUICK-START.html', principalSheet(p, { cvdPalette: cvdOn }), 'text/html;charset=utf-8');
+          announce('Downloaded PRINCIPAL-QUICK-START.html.');
+        }
+      });
+      $('ds-copy-chromebook-bookmarks').addEventListener('click', function () {
+        var p = refresh().chromebook;
+        if (p.ok) copyTextOffline(p.bookmarksJson,
+          function () { $('ds-chromebook-status').textContent = 'ManagedBookmarks value copied.'; },
+          function () {
+            $('ds-chromebook-preview').open = true;
+            $('ds-chromebook-bookmarks-json').select();
+            $('ds-chromebook-status').textContent = 'Use Copy on the selected policy value.';
+          });
+      });
+    }
+    ['ds-download-kit-zip', 'ds-download-chromebook-kit'].forEach(function (id) {
+      if ($(id)) $(id).addEventListener('click', function () {
         var res = refresh();
         if (!res.ok) return;
+        var chrome = res.chromebook && res.chromebook.ok;
+        if (id === 'ds-download-chromebook-kit' && !chrome) return;
         try {
-          var kit = buildDistrictItKitZip(res, { zipLib: win.AlloPacketZip, docxLib: win.AlloPacketDocx });
+          var kit = buildDistrictItKitZip(res, { zipLib: win.AlloPacketZip, docxLib: win.AlloPacketDocx,
+            chromebook: chrome ? { origin: res.chromebook.baseUrl, appBase: res.chromebook.appBase } : null });
           if (!kit) {
             $('ds-out-status').textContent = 'District IT Kit (.zip) export is unavailable in this browser.';
             return;
           }
           triggerDownload(doc, win, kit.filename, kit.parts, 'application/zip');
+          if (chrome) $('ds-chromebook-status').textContent = 'IT kit prepared with ManagedBookmarks.json, the setup list and the principal sheet.';
           $('ds-out-status').textContent = 'Downloaded ' + kit.filename + ' (' + kit.count + ' zero-secret IT files: config, HTML & Word briefs/cards, runbook, allowlist, email, Workspace guide & server headers).';
         } catch (err) {
           $('ds-out-status').textContent = (err && err.message) || 'Could not package District IT Kit.';
         }
       });
-    }
+    });
 
     if ($('ds-download-oauth')) {
       $('ds-download-oauth').addEventListener('click', function () {
@@ -2813,6 +3091,8 @@
           if ($('ds-mode-c')) $('ds-mode-c').checked = fld.mode === 'oauth';
           if ($('ds-name')) $('ds-name').value = fld.name;
           if ($('ds-domain')) $('ds-domain').value = fld.domain;
+          if ($('ds-hub-mode')) $('ds-hub-mode').value = fld.progressHubMode;
+          if ($('ds-hub-url')) $('ds-hub-url').value = fld.progressHubUrl;
           if ($('ds-rti-pub')) $('ds-rti-pub').value = fld.rtiPublicKey;
           if ($('ds-client-id')) $('ds-client-id').value = fld.clientId;
           if ($('ds-origins')) $('ds-origins').value = fld.origins;
@@ -2843,8 +3123,10 @@
         var res = refresh();
         if (!res.ok) return;
         var fname = res.slug + '-IT-Security-Review-Brief.html';
-        triggerDownload(doc, win, fname, formatItSecurityBriefHtml(res), 'text/html;charset=utf-8');
-        $('ds-out-status').textContent = 'Downloaded ' + fname + ' (1-page printable security & privacy brief for IT review).';
+        triggerDownload(doc, win, fname, formatItSecurityBriefHtml(res, { cvdPalette: cvdOn }), 'text/html;charset=utf-8');
+        var msg = 'Downloaded ' + fname + ' (1-page printable security & privacy brief for IT review).';
+        $('ds-out-status').textContent = msg;
+        announce(msg);
       });
     }
 
@@ -2855,9 +3137,12 @@
         var docxRes = buildItSecurityBriefDocx(res, { docxLib: win.AlloPacketDocx });
         if (!docxRes || !win.AlloPacketDocx || !win.AlloPacketDocx.downloadDocx(docxRes, win, doc)) {
           $('ds-out-status').textContent = 'Word (.docx) export is unavailable in this browser.';
+          announce($('ds-out-status').textContent);
           return;
         }
-        $('ds-out-status').textContent = 'Downloaded ' + docxRes.filename + ' (editable Word IT security & privacy review brief).';
+        var msg = 'Downloaded ' + docxRes.filename + ' (editable Word IT security & privacy review brief).';
+        $('ds-out-status').textContent = msg;
+        announce(msg);
       });
     }
 
@@ -2866,8 +3151,10 @@
         var res = refresh();
         if (!res.ok) return;
         var fname = res.slug + '-IT-Go-Live-Runbook.html';
-        triggerDownload(doc, win, fname, formatDistrictRunbookHtml(res), 'text/html;charset=utf-8');
-        $('ds-out-status').textContent = 'Downloaded ' + fname + ' (step-by-step printable IT cutover & verification runbook).';
+        triggerDownload(doc, win, fname, formatDistrictRunbookHtml(res, { cvdPalette: cvdOn }), 'text/html;charset=utf-8');
+        var msg = 'Downloaded ' + fname + ' (step-by-step printable IT cutover & verification runbook).';
+        $('ds-out-status').textContent = msg;
+        announce(msg);
       });
     }
 
@@ -2876,8 +3163,10 @@
         var res = refresh();
         if (!res.ok) return;
         var fname = res.slug + '-Teacher-Day-1-Quick-Card.html';
-        triggerDownload(doc, win, fname, formatTeacherRolloutCardHtml(res), 'text/html;charset=utf-8');
-        $('ds-out-status').textContent = 'Downloaded ' + fname + ' (1-page printable teacher rollout handout for ' + (res.config.districtName || 'your district') + ').';
+        triggerDownload(doc, win, fname, formatTeacherRolloutCardHtml(res, { cvdPalette: cvdOn }), 'text/html;charset=utf-8');
+        var msg = 'Downloaded ' + fname + ' (1-page printable teacher rollout handout for ' + (res.config.districtName || 'your district') + ').';
+        $('ds-out-status').textContent = msg;
+        announce(msg);
       });
     }
 
@@ -3009,8 +3298,8 @@
         var res = refresh();
         copyTextOffline(
           res.command,
-          function () { $('ds-out-status').textContent = 'Copied one-command district release command.'; },
-          function () { $('ds-out-status').textContent = 'Select and copy the command shown above.'; }
+          function () { $('ds-out-status').textContent = 'Copied one-command district release command.'; announce($('ds-out-status').textContent); },
+          function () { $('ds-out-status').textContent = 'Select and copy the command shown above.'; announce($('ds-out-status').textContent); }
         );
       });
     }
@@ -3368,6 +3657,38 @@
       });
     }
 
+    doc.addEventListener('keydown', function (ev) {
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var k = String(ev.key || '');
+      if (k === 'Escape') {
+        var openFold = doc.querySelector('main details[open]');
+        if (openFold) {
+          ev.preventDefault();
+          openFold.open = false;
+          var sum = openFold.querySelector('summary');
+          if (sum && typeof sum.focus === 'function') { try { sum.focus(); } catch (_) {} }
+          scrollIntoViewRespectingMotion(openFold, { block: 'nearest' });
+          announce('Closed section details.');
+          return;
+        }
+        var reportBox = $('ds-manifest-report');
+        if (reportBox && !reportBox.hidden) {
+          ev.preventDefault();
+          reportBox.hidden = true;
+          announce('Dismissed manifest audit report.');
+          return;
+        }
+        return;
+      }
+      var tgt = ev.target;
+      var tag = tgt && tgt.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+      if (k.toLowerCase() === 'c') {
+        ev.preventDefault();
+        toggleCvdPalette();
+      }
+    });
+
     win.addEventListener('pagehide', function () {
       generatedRecovery = null;
       clearGeneratedWorkspaceTokens(false);
@@ -3377,6 +3698,9 @@
   }
 
   var api = {
+    buildChromebookFleetPolicy: buildChromebookFleetPolicy,
+    validateProgressHub: validateProgressHub,
+    principalSheet: principalSheet,
     buildDistrictConfig: buildDistrictConfig,
     parseExistingDistrictConfig: parseExistingDistrictConfig,
     formatRecoveryKeyTxt: formatRecoveryKeyTxt,
@@ -3390,6 +3714,7 @@
     buildDistrictItKitZip: buildDistrictItKitZip,
     formatAdminEmailSnippet: formatAdminEmailSnippet,
     formatServerHeadersConfig: formatServerHeadersConfig,
+    prefersReducedMotion: prefersReducedMotion,
     formatGoogleAdminGuide: formatGoogleAdminGuide,
     evaluateDistrictPreflight: evaluateDistrictPreflight,
     inspectBuiltSiteManifest: inspectBuiltSiteManifest,

@@ -663,6 +663,7 @@ const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, r
   useEffect(() => {
     const handler = (e) => {
       if (!isOpen || !isTopOverlayTrap(dialogRef.current)) return;
+      if (e.target?.closest?.("[data-allo-reading-settings]")) return;
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return;
       if (e.key !== "Escape" && isInteractiveShortcutTarget(e.target)) return;
       if (e.code === "Space") {
@@ -687,6 +688,18 @@ const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, r
         e.preventDefault();
         jumpToChunk(chunks.length - 1, readerCue("immersive.jumped_end", "Jumped to end"));
       } else if (e.key === "Escape") {
+        try {
+          if (e.target?.matches?.("select:open")) return;
+        } catch (_) {
+        }
+        const openDetails = e.target?.closest?.("details[open]");
+        if (openDetails && dialogRef.current?.contains(openDetails)) {
+          e.preventDefault();
+          e.stopPropagation();
+          openDetails.open = false;
+          openDetails.querySelector(":scope > summary")?.focus({ preventScroll: true });
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
         onClose();
@@ -1928,12 +1941,25 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
     if (!isOpen) return;
     const handler = (e) => {
       if (!isTopOverlayTrap(dialogRef.current)) return;
+      if (e.target?.closest?.("[data-allo-reading-settings]")) return;
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return;
       if (e.key !== "Escape" && isInteractiveShortcutTarget(e.target)) return;
       if (e.code === "Space") {
         e.preventDefault();
         togglePlay();
       } else if (e.key === "Escape") {
+        try {
+          if (e.target?.matches?.("select:open")) return;
+        } catch (_) {
+        }
+        const openDetails = e.target?.closest?.("details[open]");
+        if (openDetails && dialogRef.current?.contains(openDetails)) {
+          e.preventDefault();
+          e.stopPropagation();
+          openDetails.open = false;
+          openDetails.querySelector(":scope > summary")?.focus({ preventScroll: true });
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
         onClose();
@@ -3866,6 +3892,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, sentenceBlocks,
     if (!isOpen) return;
     const handler = (e) => {
       if (!isTopOverlayTrap(dialogRef.current)) return;
+      if (e.target?.closest?.("[data-allo-reading-settings]")) return;
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return;
       if (e.key !== "Escape" && isInteractiveShortcutTarget(e.target)) return;
       if (e.code === "Space") {
@@ -3899,6 +3926,18 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, sentenceBlocks,
         e.preventDefault();
         updateKaraokeSize(100);
       } else if (e.key === "Escape") {
+        try {
+          if (e.target?.matches?.("select:open")) return;
+        } catch (_) {
+        }
+        const openDetails = e.target?.closest?.("details[open]");
+        if (openDetails && dialogRef.current?.contains(openDetails)) {
+          e.preventDefault();
+          e.stopPropagation();
+          openDetails.open = false;
+          openDetails.querySelector(":scope > summary")?.focus({ preventScroll: true });
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
         requestRecordingClose();
@@ -4373,6 +4412,7 @@ function ReadAlongWithPlace({ listeningPlace, ...props }) {
       "data-immersive-reader": "true",
       "data-listening-place-theme": placeTone,
       onKeyDown: (event) => {
+        if (event.target?.closest?.("[data-allo-reading-settings]")) return;
         if (!isTopOverlayTrap(dialog.current) || event.ctrlKey || event.metaKey || event.altKey || isImeComposing(event)) return;
         if (event.key === "Escape") {
           event.preventDefault();
@@ -4382,7 +4422,26 @@ function ReadAlongWithPlace({ listeningPlace, ...props }) {
       },
       className: "fixed inset-0 z-[300] grid place-items-center overflow-y-auto bg-slate-950/75 p-4"
     },
-    /* @__PURE__ */ React.createElement("section", { className: cardClass }, /* @__PURE__ */ React.createElement("h2", { id: "listening-place-title", className: "text-xl font-bold" }, safeT(t, "immersive.listening_place", "Your listening place")), /* @__PURE__ */ React.createElement("p", { className: "my-3 line-clamp-3", dir: "auto" }, props.sentenceList[saved]), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: primaryBtnClass, onClick: () => setStart(saved) }, safeT(t, "immersive.continue_sentence", "Continue at sentence {number}", { number: saved + 1 })), /* @__PURE__ */ React.createElement("button", { type: "button", className: secondaryBtnClass, onClick: () => {
+    /* @__PURE__ */ React.createElement("section", { className: cardClass }, /* @__PURE__ */ React.createElement("h2", { id: "listening-place-title", className: "text-xl font-bold" }, safeT(t, "immersive.listening_place", "Your listening place")), /* @__PURE__ */ React.createElement("p", { className: "my-3 line-clamp-3", dir: "auto" }, props.sentenceList[saved]), /* @__PURE__ */ React.createElement("div", { "data-listening-place-actions": "true", onKeyDown: (e) => {
+      if (e.defaultPrevented || isImeComposing(e) || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+      const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])"));
+      const cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      let rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+      } catch (_) {
+        rtl = false;
+      }
+      let next = cur;
+      if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = btns.length - 1;
+      else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+      else next = (cur - 1 + btns.length) % btns.length;
+      e.preventDefault();
+      btns[next]?.focus();
+    }, className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: primaryBtnClass, onClick: () => setStart(saved) }, safeT(t, "immersive.continue_sentence", "Continue at sentence {number}", { number: saved + 1 })), /* @__PURE__ */ React.createElement("button", { type: "button", className: secondaryBtnClass, onClick: () => {
       remember(0);
       setStart(0);
     } }, safeT(t, "immersive.start_over", "Start over")), /* @__PURE__ */ React.createElement("button", { type: "button", className: secondaryBtnClass, onClick: props.onClose }, safeT(t, "common.close", "Close"))))

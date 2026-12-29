@@ -182,7 +182,9 @@ function buildRelease(options) {
     if (!manifestAudit.ok) {
       return { ok: false, stage: 'manifest-sanity', errors: ['Manifest sanity check failed: ' + (manifestAudit.error || manifestAudit.reportText)] };
     }
-    const parsedManifest = JSON.parse(manifestRaw.toString('utf8'));
+    const parsedManifest = JSON.parse(manifestRaw.toString('utf8'), (k, v) =>
+      (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v
+    );
     const sumLines = (Array.isArray(parsedManifest.entries) ? parsedManifest.entries : [])
       .filter((e) => e && e.sha256 && e.path)
       .map((e) => e.sha256 + '  site/' + e.path);

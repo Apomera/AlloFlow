@@ -547,7 +547,24 @@ function OutlineView(props) {
                                 {standardsInput && <span className="inline-flex bg-green-100 text-green-800 border border-green-200 px-2 py-0.5 rounded text-xs font-bold items-center gap-1"><CheckCircle size={10} aria-hidden="true"/> {standardsInput}</span>}
                             </div>
                         </div>}
-                        <div role="group" aria-label={tl('outline.toolbar_aria', 'Graphic organizer controls')} className="no-print print:hidden flex flex-wrap gap-2">
+                        <div
+                            role="group"
+                            aria-label={tl('outline.toolbar_aria', 'Graphic organizer controls')}
+                            className="no-print print:hidden flex flex-wrap gap-2"
+                            onKeyDown={(e) => {
+                                if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.altKey || e.ctrlKey || e.metaKey) return;
+                                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+                                var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled]):not([hidden])')).filter(function (b) { return !b.classList.contains('hidden'); });
+                                var cur = btns.indexOf(e.target);
+                                if (cur < 0 || btns.length < 2) return;
+                                var rtl = false;
+                                try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                                var nextIdx = e.key === 'Home' ? 0 : e.key === 'End' ? btns.length - 1
+                                    : (cur + (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1) + btns.length) % btns.length;
+                                e.preventDefault();
+                                btns[nextIdx]?.focus();
+                            }}
+                        >
                             {isTeacherMode && (
 (generatedContent?.data?.structureType !== 'Venn Diagram' || isInteractiveVenn || isVennPlaying) && <button
                                     type="button" style={controlSize} data-outline-layout-toggle data-help-key="outline_layout_toggle"
@@ -711,7 +728,24 @@ function OutlineView(props) {
                         <div data-karaoke-live-bar="true" data-karaoke-active="true" role="status" aria-live="polite" className="print:hidden rounded-xl border-2 border-amber-400 bg-amber-50 px-4 py-2.5 text-sm text-slate-900 flex flex-wrap items-center justify-between gap-2 shadow-sm">
                             <span className="font-semibold flex-1 min-w-0">🔊 {outlineAudio.entries[outlineAudio.activeIdx].text}</span>
                             {Array.isArray(generatedContent?.data?.branches) && generatedContent.data.branches.length > 1 && (
-                                <div className="flex flex-wrap gap-1">
+                                <div
+                                    role="group"
+                                    aria-label={tl('outline.toolbar_aria', 'Graphic organizer controls')}
+                                    className="flex flex-wrap gap-1"
+                                    onKeyDown={(e) => {
+                                        if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.altKey || e.ctrlKey || e.metaKey) return;
+                                        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+                                        var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+                                        var cur = btns.indexOf(e.target);
+                                        if (cur < 0 || btns.length < 2) return;
+                                        var rtl = false;
+                                        try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                                        var nextIdx = e.key === 'Home' ? 0 : e.key === 'End' ? btns.length - 1
+                                            : (cur + (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1) + btns.length) % btns.length;
+                                        e.preventDefault();
+                                        btns[nextIdx]?.focus();
+                                    }}
+                                >
                                     {generatedContent.data.branches.map(function (b, bi) {
                                         var bIdx = outlineAudioData.firstIndexByGroup['branch:' + bi];
                                         if (bIdx === undefined) return null;
@@ -722,6 +756,7 @@ function OutlineView(props) {
                             )}
                         </div>
                     )}
+                    {isTeacherMode && !isEditingOutline && !isInteractiveMap && !isInteractiveVenn && !isVennPlaying && !isChallengeActive && props.adjustmentPanel}
                     {isTeacherMode && isEditingOutline && !isInteractiveMap && !isInteractiveVenn && !isVennPlaying && (
                         <p role="status" data-outline-edit-banner="true" className="rounded-xl border border-orange-300 bg-orange-50 px-4 py-2.5 text-xs font-semibold text-orange-950">
                             {tl('outline.editing_text_banner', 'Editing organizer wording — change titles or bullet items below, then choose Done editing text.')}
@@ -741,7 +776,21 @@ function OutlineView(props) {
                                             <button
                                                 type="button" style={controlSize} data-outline-remove-concept
                                                 aria-label={tl('outline.remove_concept_named', 'Remove concept {name}').replace('{name}', String(branch?.title || ''))}
-                                                onClick={() => { if (typeof handleRemoveFromMapList === 'function') { handleRemoveFromMapList(idx); announceOutline(tl('outline.concept_removed_sr', 'Removed concept {name}').replace('{name}', String(branch?.title || ''))); } }}
+                                                onClick={(e) => {
+                                                    if (typeof handleRemoveFromMapList === 'function') {
+                                                        var container = e.currentTarget.closest('[data-outline-view="true"]');
+                                                        handleRemoveFromMapList(idx);
+                                                        announceOutline(tl('outline.concept_removed_sr', 'Removed concept {name}').replace('{name}', String(branch?.title || '')));
+                                                        if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+                                                            window.requestAnimationFrame(function () {
+                                                                if (!container || !container.isConnected) return;
+                                                                var btns = container.querySelectorAll('[data-outline-remove-concept]');
+                                                                var target = btns[Math.min(idx, btns.length - 1)] || container.querySelector('[data-outline-add-concept-input]');
+                                                                target?.focus();
+                                                            });
+                                                        }
+                                                    }
+                                                }}
                                                 className="inline-flex items-center justify-center shrink-0 text-indigo-700 hover:text-red-700 hover:bg-red-50 rounded-full p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                                 title={t('common.remove_concept')}
                                             >

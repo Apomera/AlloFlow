@@ -106,6 +106,35 @@
             "label": "I spotted energy moving from one thing to another and wrote it down",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "en-reading"
+          },
+          {
+            "resourceRef": "en-glossary"
+          },
+          {
+            "resourceRef": "en-anchor"
+          },
+          {
+            "resourceRef": "en-sort"
+          },
+          {
+            "resourceRef": "en-frames"
+          },
+          {
+            "resourceRef": "en-quiz"
+          },
+          {
+            "resourceRef": "en-memory"
+          },
+          {
+            "resourceRef": "en-faq"
+          },
+          {
+            "resourceRef": "en-challenge"
+          }
         ]
       },
       "meta": "4th Grade • 4 goals • watch for energy moving"
@@ -140,7 +169,53 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: Three stacked panels show a teal ball progressively farther right above the same horizontal surface.",
               "caption": "Read top to bottom: the same ball changes position over time. These are successive views, not three balls.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-6yv-32e8457d",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "ball-start",
+                  "x": 20,
+                  "y": 26,
+                  "label": "Start position",
+                  "description": "Reading top to bottom shows one ball at three moments in time, moving steadily rightward.",
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "energy-path"
+                  },
+                  "practice": {
+                    "question": "How many balls are being followed across the three moments?",
+                    "first": "One ball",
+                    "second": "Three different balls",
+                    "correctIndex": 0,
+                    "hint": "Read the pictures from top to bottom as a sequence."
+                  }
+                },
+                {
+                  "id": "ball-later",
+                  "x": 68,
+                  "y": 76,
+                  "label": "Moved farther over time",
+                  "description": "Changing position shows motion energy — an object in motion can transfer energy when it collides.",
+                  "check": {
+                    "resourceRef": "en-quiz",
+                    "itemKey": "speed-energy"
+                  },
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "energy-mode"
+                  },
+                  "practice": {
+                    "question": "Which change shows the ball has moved?",
+                    "first": "It is still the same size.",
+                    "second": "It is farther to the right.",
+                    "correctIndex": 1,
+                    "hint": "Compare its position with the starting point."
+                  }
+                }
+              ]
             },
             {
               "id": "en-lesson-2",
@@ -153,7 +228,63 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: Two rows each show four teal ball positions; positions in the lower row are spaced farther apart.",
               "caption": "Each row shows the same ball at four equally spaced times. Greater spacing means greater speed; compare the same mass.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-84v-72242214",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "slow-row",
+                  "x": 26,
+                  "y": 30,
+                  "label": "Smaller spacing = slower",
+                  "description": "Equal time steps with small gaps show lower speed and less motion energy for the same mass.",
+                  "check": {
+                    "resourceRef": "en-quiz",
+                    "itemKey": "speed-energy"
+                  },
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "speed-energy"
+                  },
+                  "practice": {
+                    "question": "The dots show equal time steps. What do short gaps mean?",
+                    "first": "Less distance in each step",
+                    "second": "More distance in each step",
+                    "correctIndex": 0,
+                    "hint": "Measure from one dot to its neighbor."
+                  }
+                },
+                {
+                  "id": "fast-row",
+                  "x": 70,
+                  "y": 68,
+                  "label": "Larger spacing = faster",
+                  "description": "Covering more distance in the same time means greater speed and more energy available in a collision.",
+                  "check": {
+                    "resourceRef": "en-quiz",
+                    "itemKey": "speed-energy"
+                  },
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "speed-energy"
+                  },
+                  "practice": {
+                    "question": "Which roll could move more blocks with the same ball?",
+                    "first": "The roll with narrower gaps",
+                    "second": "The roll with wider gaps",
+                    "correctIndex": 1,
+                    "hint": "The same amount of time passes between positions."
+                  },
+                  "reading": {
+                    "resourceRef": "en-reading",
+                    "cue": "Anything moving has energy",
+                    "glossaryRef": "en-glossary",
+                    "term": "Speed"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -289,7 +420,85 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: Three panels show a teal marble approaching a gold marble, touching it, then a rightward arrow and the gold marble farther right.",
               "caption": "An idealized straight-on collision between equal-mass marbles: motion transfers to the second marble. Real collisions may also produce sound, warming and different final speeds.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-9y7-acc7c260",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "incoming-marble",
+                  "x": 22,
+                  "y": 22,
+                  "label": "Moving marble before hit",
+                  "description": "Before impact, the teal marble carries motion energy toward the still gold marble.",
+                  "check": {
+                    "resourceRef": "en-quiz",
+                    "itemKey": "collision-transfer"
+                  },
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "collision-transfer"
+                  },
+                  "practice": {
+                    "question": "Just before the marbles touch, which has motion energy?",
+                    "first": "The still gold marble",
+                    "second": "The moving teal marble",
+                    "correctIndex": 1,
+                    "hint": "Follow the arrow leading into the collision."
+                  }
+                },
+                {
+                  "id": "collision-point",
+                  "x": 54,
+                  "y": 50,
+                  "label": "Energy transfers at impact",
+                  "description": "At contact, motion energy transfers from the first marble to the second (plus a little sound and warmth).",
+                  "check": {
+                    "resourceRef": "en-quiz",
+                    "itemKey": "collision-transfer"
+                  },
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "collision-transfer"
+                  },
+                  "practice": {
+                    "question": "What does the instant of contact allow?",
+                    "first": "One marble creates energy from nothing.",
+                    "second": "One marble can transfer energy to the other.",
+                    "correctIndex": 1,
+                    "hint": "Compare which marble moves just before and just after."
+                  },
+                  "reading": {
+                    "resourceRef": "en-reading",
+                    "cue": "When two things collide",
+                    "glossaryRef": "en-glossary",
+                    "term": "Collide"
+                  }
+                },
+                {
+                  "id": "outgoing-marble",
+                  "x": 84,
+                  "y": 78,
+                  "label": "Second marble moves away",
+                  "description": "The first marble stops while the second marble rolls away with the transferred energy.",
+                  "check": {
+                    "resourceRef": "en-quiz",
+                    "itemKey": "collision-transfer"
+                  },
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "collision-transfer"
+                  },
+                  "practice": {
+                    "question": "The first marble stops. Where is much of its earlier motion energy?",
+                    "first": "In the rolling second marble",
+                    "second": "Still in the first marble as motion",
+                    "correctIndex": 0,
+                    "hint": "Look at which marble travels away."
+                  }
+                }
+              ]
             },
             {
               "id": "en-lesson-4",
@@ -302,7 +511,63 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: Two separate wires join opposite battery ends through a filament inside a pale round bulb, forming a continuous loop.",
               "caption": "Both battery terminals connect through the bulb filament in a complete loop. Current is moving electric charge; the battery transfers energy to the bulb.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-6on-fe1c931a",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "battery-source",
+                  "x": 23,
+                  "y": 50,
+                  "label": "Battery energy source",
+                  "description": "Stored chemical energy in the battery pushes electric charge around the closed loop.",
+                  "check": {
+                    "resourceRef": "en-quiz",
+                    "itemKey": "flashlight-conversion"
+                  },
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "energy-path"
+                  },
+                  "practice": {
+                    "question": "Where was energy stored before this circuit closed?",
+                    "first": "In chemicals in the battery",
+                    "second": "In light waiting in the bulb",
+                    "correctIndex": 0,
+                    "hint": "Find the part you replace when a flashlight runs down."
+                  }
+                },
+                {
+                  "id": "lit-bulb",
+                  "x": 72,
+                  "y": 24,
+                  "label": "Bulb changes energy",
+                  "description": "When both terminals form a complete circuit, the bulb converts electrical energy into light and warmth.",
+                  "check": {
+                    "resourceRef": "en-quiz",
+                    "itemKey": "flashlight-conversion"
+                  },
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "conservation"
+                  },
+                  "practice": {
+                    "question": "What happens if a wire is disconnected in this simple circuit?",
+                    "first": "The light gets brighter.",
+                    "second": "The light goes out.",
+                    "correctIndex": 1,
+                    "hint": "Trace a complete path from one terminal to the other."
+                  },
+                  "reading": {
+                    "resourceRef": "en-reading",
+                    "cue": "In a complete circuit",
+                    "glossaryRef": "en-glossary",
+                    "term": "Current"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -407,7 +672,63 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: An arrow points from a terracotta-colored square on the left toward a blue square on the right.",
               "caption": "Terracotta represents warmer and blue represents cooler. Net heat transfer occurs spontaneously from warmer to cooler; actual temperatures are not measured here.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-3db-d89fb876",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "warmer-block",
+                  "x": 24,
+                  "y": 48,
+                  "label": "Warmer object",
+                  "description": "Net thermal energy flows spontaneously away from the warmer side toward the cooler side.",
+                  "check": {
+                    "resourceRef": "en-quiz",
+                    "itemKey": "heat-direction"
+                  },
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "energy-path"
+                  },
+                  "practice": {
+                    "question": "Where should a net heat arrow start?",
+                    "first": "At the warmer block",
+                    "second": "At the cooler block",
+                    "correctIndex": 0,
+                    "hint": "Think of the direction energy travels in hot soup."
+                  },
+                  "reading": {
+                    "resourceRef": "en-reading",
+                    "cue": "metal spoon in hot soup",
+                    "glossaryRef": "en-glossary",
+                    "term": "Heat"
+                  }
+                },
+                {
+                  "id": "cooler-block",
+                  "x": 76,
+                  "y": 48,
+                  "label": "Cooler object",
+                  "description": "Just like a metal spoon in hot soup, the cooler object warms as thermal energy arrives.",
+                  "check": {
+                    "resourceRef": "en-quiz",
+                    "itemKey": "spoon-heat"
+                  },
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "energy-mode"
+                  },
+                  "practice": {
+                    "question": "As the cooler block warms, is it gaining or losing thermal energy overall?",
+                    "first": "Gaining",
+                    "second": "Losing",
+                    "correctIndex": 0,
+                    "hint": "Compare its temperature before and after contact."
+                  }
+                }
+              ]
             },
             {
               "id": "en-lesson-6",
@@ -420,7 +741,57 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: Two arrows branch from a battery toward a golden light disk above and three brown wavy strokes below.",
               "caption": "A battery-powered light converts stored chemical energy into light and thermal energy. The arrow widths do not represent measured proportions.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-dwf-98fa08bb",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "light-output",
+                  "x": 75,
+                  "y": 26,
+                  "label": "Useful light energy",
+                  "description": "Part of the battery’s stored energy leaves the flashlight as light.",
+                  "check": {
+                    "resourceRef": "en-quiz",
+                    "itemKey": "flashlight-conversion"
+                  },
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "energy-path"
+                  },
+                  "practice": {
+                    "question": "What carries energy from the flashlight to a distant wall?",
+                    "first": "Current in the wires",
+                    "second": "Light from the bulb",
+                    "correctIndex": 1,
+                    "hint": "Which part of the energy path crosses the open space?"
+                  }
+                },
+                {
+                  "id": "heat-output",
+                  "x": 75,
+                  "y": 76,
+                  "label": "Slight thermal energy",
+                  "description": "Some energy also leaves as warmth — energy changes form instead of being destroyed.",
+                  "check": {
+                    "resourceRef": "en-quiz",
+                    "itemKey": "flashlight-conversion"
+                  },
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "energy-left"
+                  },
+                  "practice": {
+                    "question": "A flashlight case feels warm. What does that tell us?",
+                    "first": "Some stored energy became thermal energy.",
+                    "second": "All stored energy became visible light.",
+                    "correctIndex": 0,
+                    "hint": "Consider what you can feel as well as what you see."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -733,22 +1104,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "The energy started in ____ and ended up in ____."
+            "text": "The energy started in ____ and ended up in ____.",
+            "studyKey": "energy-path"
           },
           {
-            "text": "It travelled as ____, and I know because ____."
+            "text": "It travelled as ____, and I know because ____.",
+            "studyKey": "energy-mode"
           },
           {
-            "text": "When ____ moved faster, ____ happened, which shows it had more energy."
+            "text": "When ____ moved faster, ____ happened, which shows it had more energy.",
+            "studyKey": "speed-energy"
           },
           {
-            "text": "When ____ and ____ collided, the energy moved from ____ to ____."
+            "text": "When ____ and ____ collided, the energy moved from ____ to ____.",
+            "studyKey": "collision-transfer"
           },
           {
-            "text": "Some energy also left as ____, which is why ____."
+            "text": "Some energy also left as ____, which is why ____.",
+            "studyKey": "energy-left"
           },
           {
-            "text": "It did not get used up. It changed into ____."
+            "text": "It did not get used up. It changed into ____.",
+            "studyKey": "conservation"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Explaining |\n|---|---|---|---|\n| Following the energy | Says something happened | Names where the energy started | Names where it started AND where it ended up |\n| Naming the way | Not named | Names sound, light, heat or current | Names it and gives the observation that shows it |\n| Nothing vanishes | Says the energy was used up | Says it changed | Names the new form, including energy that left as sound or warmth |"
@@ -771,7 +1148,15 @@
               "The stack moves the same amount, because it is the same ball"
             ],
             "correctAnswer": "The stack scatters more, because faster means more energy",
-            "conceptLabel": "speed and energy"
+            "conceptLabel": "speed and energy",
+            "studyKey": "speed-energy",
+            "optionFeedback": [
+              "Moving the same ball faster gives it more energy of motion, so it transfers more energy to scatter the blocks.",
+              "Rolling faster does not change the ball’s mass or weight — it increases its energy of motion.",
+              "Speed directly affects motion energy: faster objects of the same mass can make bigger changes on impact.",
+              "Even with the same ball, greater speed means more energy is available to move the blocks."
+            ],
+            "transferPrompt": "You drop the same clay ball onto soft sand first from knee height and then from shoulder height so it hits faster. Predict which drop makes a deeper dent and explain why using energy."
           },
           {
             "type": "mcq",
@@ -783,7 +1168,15 @@
               "It travelled as light along the shiny metal"
             ],
             "correctAnswer": "From the hot soup up along the spoon to the handle",
-            "conceptLabel": "heat transfer"
+            "conceptLabel": "heat transfer",
+            "studyKey": "spoon-heat",
+            "optionFeedback": [
+              "Net thermal energy flows from warmer matter to cooler matter, not from the cool handle into the hot soup.",
+              "Thermal energy moves from the hot soup into the metal spoon and travels along the metal toward the cooler handle.",
+              "The handle did not create energy from nothing — energy transferred into it from the hot soup.",
+              "Heat moved through the metal by conduction from particle to particle rather than as light."
+            ],
+            "transferPrompt": "You hold a cold metal ice-cream scoop in your warm hand and the handle gradually feels warmer. State which way the thermal energy traveled."
           },
           {
             "type": "mcq",
@@ -795,7 +1188,15 @@
               "Downward, because heat is heavy"
             ],
             "correctAnswer": "From a warmer thing to a cooler thing",
-            "conceptLabel": "heat transfer"
+            "conceptLabel": "heat transfer",
+            "studyKey": "heat-direction",
+            "optionFeedback": [
+              "Spontaneous net heat flow always goes from warmer objects toward cooler ones, never the reverse on its own.",
+              "Size does not decide the direction of heat flow — temperature difference does.",
+              "Left on its own, net heat always flows from a warmer object to a cooler object until temperatures balance.",
+              "Heat is energy transfer, not a heavy substance pulled downward by gravity."
+            ],
+            "transferPrompt": "You put an ice cube into a cup of room-temperature water and the ice melts while the water cools slightly. Explain which direction thermal energy flowed."
           },
           {
             "type": "mcq",
@@ -807,7 +1208,15 @@
               "It transferred to the second marble, which moved away"
             ],
             "correctAnswer": "It transferred to the second marble, which moved away",
-            "conceptLabel": "collisions"
+            "conceptLabel": "collisions",
+            "studyKey": "collision-transfer",
+            "optionFeedback": [
+              "Energy is never destroyed — when the first marble stops, its motion energy moved into the second marble (and a bit of sound/heat).",
+              "If all the motion energy stayed in the stopped marble, the second marble would not shoot away.",
+              "Collisions transfer energy; they do not add extra mass or weight to the second marble.",
+              "During the collision, energy transferred from the moving marble to the still marble, setting it in motion."
+            ],
+            "transferPrompt": "A bowling ball strikes a standing bowling pin and sends the pin flying across the lane while the ball slows down. Trace where the energy moved during the collision."
           },
           {
             "type": "mcq",
@@ -819,7 +1228,15 @@
               "The ball never really had any energy to begin with"
             ],
             "correctAnswer": "The energy changed into sound and slight warming",
-            "conceptLabel": "energy never vanishes"
+            "conceptLabel": "energy never vanishes",
+            "studyKey": "bouncing-conservation",
+            "optionFeedback": [
+              "Each bounce transfers some motion energy into sound waves and slight warming of the ball, floor, and air until the ball rests.",
+              "Energy is never destroyed or used up — it changes form and spreads into the surroundings.",
+              "Energy does not sit as a hidden puddle in the floor; it spreads out as sound and tiny amounts of heat.",
+              "The ball clearly had motion energy while bouncing — watch where that energy went with every thud."
+            ],
+            "transferPrompt": "You rub your palms together briskly and then stop. Explain where the energy of your moving hands went."
           },
           {
             "type": "mcq",
@@ -831,7 +1248,15 @@
               "It moves the energy into the air around the flashlight"
             ],
             "correctAnswer": "It changes that energy into light and a little heat",
-            "conceptLabel": "energy never vanishes"
+            "conceptLabel": "energy never vanishes",
+            "studyKey": "flashlight-conversion",
+            "optionFeedback": [
+              "A flashlight converts stored battery energy into other forms rather than destroying it.",
+              "Electric current carries energy from the battery to the bulb, which changes it into light and a little thermal energy.",
+              "The battery starts with stored energy; turning on the flashlight transforms that energy into light and warmth.",
+              "The flashlight transforms stored chemical energy into light waves and slight heat inside the bulb and surroundings."
+            ],
+            "transferPrompt": "A portable fan runs on batteries until the batteries run out. Explain what happened to the energy stored inside the batteries — did it vanish?"
           },
           {
             "type": "shortAnswer",
@@ -911,7 +1336,55 @@
               "decorative": false,
               "imagenPrompt": "Square Grade 4 educational cut-paper collage, clearly handmade from flat matte colored paper with visible cut edges and subtle fibers. Simple readable objects, restrained cream teal terracotta ochre palette, uncluttered background. No photographic realism, no cartoon faces, no words, letters, numbers, labels, watermark or logo. Do not add arrows or icons unless requested. Sunlight enters through a window and falls on the green leaves of a small potted plant on its sill. Golden paper light patch across the leaves and sill, blue sky outside. Quiet simple scene. No humans.",
               "caption": "Sunlight transfers energy to the leaves and other surfaces it reaches.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-vbr-ef37ee14",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "sun-disk",
+                  "x": 88,
+                  "y": 12,
+                  "label": "Sunlight arrives",
+                  "description": "Light travels across space and through the window, carrying energy without needing a wire.",
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "energy-mode"
+                  },
+                  "practice": {
+                    "question": "Can energy from the Sun reach a window across empty space?",
+                    "first": "No, light needs a wire.",
+                    "second": "Yes, light can cross empty space.",
+                    "correctIndex": 1,
+                    "hint": "Think about the kind of energy traveling through the window."
+                  },
+                  "reading": {
+                    "resourceRef": "en-reading",
+                    "cue": "The Sun is very far away",
+                    "glossaryRef": "en-glossary",
+                    "term": "Light"
+                  }
+                },
+                {
+                  "id": "sunlit-leaves",
+                  "x": 56,
+                  "y": 48,
+                  "label": "Leaves absorb energy",
+                  "description": "Leaves and the warm windowsill absorb energy from the sunlight reaching them.",
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "energy-path"
+                  },
+                  "practice": {
+                    "question": "Which observation would show the sill absorbed energy from sunlight?",
+                    "first": "The sill kept the same shape.",
+                    "second": "The sunny area got warmer.",
+                    "correctIndex": 1,
+                    "hint": "Compare a sunny spot and a shaded spot on the same sill."
+                  }
+                }
+              ]
             },
             {
               "id": "en-lesson-8",
@@ -924,7 +1397,55 @@
               "decorative": false,
               "imagenPrompt": "Square Grade 4 educational cut-paper collage, clearly handmade from flat matte colored paper with visible cut edges and subtle fibers. Simple readable objects, restrained cream teal terracotta ochre palette, uncluttered background. No photographic realism, no cartoon faces, no words, letters, numbers, labels, watermark or logo. Do not add arrows or icons unless requested. Close view of the body and part of neck of an acoustic guitar made of flat layered paper, exactly six parallel strings running across the sound hole to the bridge. One simplified brown paper hand plucks one middle string with a fingertip. No extra instruments or decorative music notes.",
               "caption": "A plucked string vibrates. The guitar body helps transfer those vibrations to the surrounding air as sound.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-181z-2dc84ed8",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "plucked-string",
+                  "x": 34,
+                  "y": 36,
+                  "label": "Plucked string vibrates",
+                  "description": "Motion energy from the fingers starts the string vibrating back and forth.",
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "energy-path"
+                  },
+                  "practice": {
+                    "question": "What first puts the string in motion?",
+                    "first": "A finger pulls and releases it.",
+                    "second": "A sound arrives at your ear.",
+                    "correctIndex": 0,
+                    "hint": "Trace the events from hand to string to air."
+                  }
+                },
+                {
+                  "id": "sound-box",
+                  "x": 64,
+                  "y": 58,
+                  "label": "Sound travels to air",
+                  "description": "The guitar body transfers vibrations into the surrounding air as sound waves.",
+                  "explain": {
+                    "resourceRef": "en-frames",
+                    "itemKey": "energy-mode"
+                  },
+                  "practice": {
+                    "question": "How does energy reach your ear from the guitar body?",
+                    "first": "A piece of the string travels to you.",
+                    "second": "Vibrations travel through air.",
+                    "correctIndex": 1,
+                    "hint": "Follow the spreading waves beyond the wooden body."
+                  },
+                  "reading": {
+                    "resourceRef": "en-reading",
+                    "cue": "the drum skin shakes",
+                    "glossaryRef": "en-glossary",
+                    "term": "Sound"
+                  }
+                }
+              ]
             }
           ]
         }

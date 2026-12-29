@@ -6,7 +6,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const ROOT = path.resolve(__dirname, '..');
-const { JSDOM } = require(path.join(ROOT, 'node_modules/jsdom'));
+const { JSDOM } = require('jsdom');
 const React = require(path.join(ROOT, 'desktop/web-app/node_modules/react'));
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 // A missing anchor must fail loudly; slice(-1) would silently read to the end of the source.
@@ -108,24 +108,54 @@ test('native glossary and image-panel bytes and alt text survive the live portab
   } finally { h.close(); }
 });
 
+async function importStudent(h, project) {
+  const state = { width: 42, fullscreen: false };
+  class Reader { readAsText(file) { this.onload({ target: { result: file.contents } }); } abort() {} }
+  new Function('window', 'FileReader', 'localStorage', 'CustomEvent', read('misc_handlers_module.js'))(h.window, Reader, h.window.localStorage, h.window.CustomEvent);
+  const source = read('misc_handlers_source.jsx');
+  const block = source.slice(anchorAt(source, 'const handleLoadProject ='), anchorAt(source, 'function handleRestoreView('));
+  const setters = Object.fromEntries([...new Set(block.match(/\bset[A-Z][A-Za-z]+\b/g))].map(name => [name, value => { state[name] = value; }]));
+  const deps = {
+    ...setters,
+    t: key => key, addToast() {}, warnLog() {}, hydrateHistory: items => clone(items), projectFileInputRef: { current: { value: 'selected' } },
+    setIsFullscreen(value) { state.fullscreen = typeof value === 'function' ? value(state.fullscreen) : value; },
+    setLeftWidth(value) { state.width = typeof value === 'function' ? value(state.width) : value; }
+  };
+  const owner = h.window.AlloModules.MiscHandlers.handleLoadProject({ target: { files: [{ contents: JSON.stringify(project) }] } }, deps);
+  assert.equal((await owner.completion).success, true);
+  return { state, deps };
+}
+
+for (const slug of ['photosynthesis_grade7', 'counting_making_ten_grade_k']) {
+  test('student save and reopen preserves picture practice and the guided sequence in ' + slug, async () => {
+    const h = harness();
+    try {
+      const { history } = JSON.parse(read('allopacks/current/' + slug + '.allopack.json'));
+      const extract = rows => ({
+        order: rows.find(row => row.type === 'directions').data.resourceOrder,
+        points: rows.filter(row => row.type === 'image').flatMap(row =>
+          row.data.visualPlan.panels.flatMap(panel => panel.explorePoints || []))
+      });
+      const expected = clone(extract(history));
+      assert.ok(expected.points.length > 0);
+      assert.ok(expected.points.every(point => point.practice?.question && point.practice.hint));
+      if (slug === 'counting_making_ten_grade_k') {
+        assert.ok(expected.order.filter(entry => entry.instruction === 3).length > 1);
+      }
+      assert.equal((await h.save({ history })).ok, true);
+      const saved = await h.result();
+      const { state } = await importStudent(h, saved);
+      assert.deepEqual(extract(saved.history), expected);
+      assert.deepEqual(extract(state.setHistory), expected);
+    } finally { h.close(); }
+  });
+}
+
 test('student import retains the previous split width so the real Restore Split View action works', async () => {
   const h = harness();
   try {
-    const state = { width: 42, fullscreen: false };
-    class Reader { readAsText(file) { this.onload({ target: { result: file.contents } }); } abort() {} }
-    new Function('window', 'FileReader', 'localStorage', 'CustomEvent', read('misc_handlers_module.js'))(h.window, Reader, h.window.localStorage, h.window.CustomEvent);
-    const source = read('misc_handlers_source.jsx');
-    const block = source.slice(anchorAt(source, 'const handleLoadProject ='), anchorAt(source, 'function handleRestoreView('));
-    const setters = Object.fromEntries([...new Set(block.match(/\bset[A-Z][A-Za-z]+\b/g))].map(name => [name, value => { state[name] = value; }]));
-    const deps = {
-      ...setters,
-      t: key => key, addToast() {}, warnLog() {}, hydrateHistory: items => clone(items), projectFileInputRef: { current: { value: 'selected' } },
-      setIsFullscreen(value) { state.fullscreen = typeof value === 'function' ? value(state.fullscreen) : value; },
-      setLeftWidth(value) { state.width = typeof value === 'function' ? value(state.width) : value; }
-    };
     const project = { mode: 'student', history: [{ id: 'reading', type: 'simplified', data: 'A fictional reading.' }] };
-    const owner = h.window.AlloModules.MiscHandlers.handleLoadProject({ target: { files: [{ contents: JSON.stringify(project) }] } }, deps);
-    assert.equal((await owner.completion).success, true);
+    const { state, deps } = await importStudent(h, project);
     assert.equal(state.fullscreen, true);
     assert.equal(state.width, 42);
     const actual = read('AlloFlowANTI.txt').match(/const handleToggleIsFullscreen = React\.useCallback\([^\n]+/)[0];
@@ -133,6 +163,30 @@ test('student import retains the previous split width so the real Restore Split 
     toggle(); assert.equal(state.fullscreen, false); assert.equal(state.width, 42);
   } finally { h.close(); }
 });
+
+for (const isTeacherMode of [true, false]) {
+  test(isTeacherMode ? 'the teacher handout opens on directions even from a reading'
+    : 'a learner file reopens the exact saved reading with the teacher route intact', async () => {
+    const h = harness();
+    try {
+      const order = [{ resourceRef: 'r' }, { resourceRef: 'check' }];
+      const directions = { id: 'd', type: 'directions', data: { title: 'Start here', body: 'Read and respond.', resourceOrder: order } };
+      const reading = { id: 'r', type: 'simplified', title: 'A reading', data: 'A fictional reading.' };
+      const history = [directions, reading, quiz('teacher-graded')];
+      assert.equal((await h.save({ history, generatedContent: reading, isTeacherMode })).ok, true);
+      const saved = await h.result();
+      assert.deepEqual(saved.learnerResume, isTeacherMode ? undefined : { resourceRef: 'r', type: 'simplified' });
+      assert.deepEqual(saved.history[0].data.resourceOrder, order);
+      assert.equal(saved.history[2].data.answerKeysWithheld, true);
+      const { state } = await importStudent(h, saved);
+      assert.equal(state.setIsTeacherMode, false);
+      assert.equal(state.setActiveView, isTeacherMode ? 'directions' : 'simplified');
+      assert.equal(state.setGeneratedContent.id, isTeacherMode ? 'd' : 'r');
+      assert.deepEqual(state.setHistory.map(item => item.id), ['d', 'r', 'check']);
+      assert.deepEqual(state.setHistory[0].data.resourceOrder, order);
+    } finally { h.close(); }
+  });
+}
 
 test('the live Inbox recognizes the saved student nickname without changing responses or borrowing another identity', async () => {
   const source = read('view_submission_inbox_module.js');

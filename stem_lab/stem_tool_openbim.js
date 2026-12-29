@@ -1809,7 +1809,24 @@
         )
       );
 
-      var nav = el('nav', { 'aria-label': __alloT('stem.openbim.workflow_nav', 'OpenBIM workflow'), style: { display: 'flex', gap: 8, flexWrap: 'wrap', margin: '16px 0' } },
+      var nav = el('nav', {
+        'aria-label': __alloT('stem.openbim.workflow_nav', 'OpenBIM workflow'),
+        style: { display: 'flex', gap: 8, flexWrap: 'wrap', margin: '16px 0' },
+        onKeyDown: function (e) {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+          var btns = e.currentTarget && e.currentTarget.querySelectorAll
+            ? Array.prototype.slice.call(e.currentTarget.querySelectorAll('button:not(:disabled)'))
+            : [];
+          var cur = btns.indexOf(document.activeElement);
+          if (cur < 0 || !btns.length) return;
+          e.preventDefault();
+          var next = e.key === 'Home' ? 0 : (e.key === 'End' ? btns.length - 1 : (cur + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length);
+          if (btns[next]) {
+            btns[next].focus();
+            btns[next].click();
+          }
+        }
+      },
         stepLabels.map(function (entry) {
           var available = entry[0] === 'brief' || entry[0] === 'learn' || (entry[0] === 'review' && proposal) || (entry[0] === 'export' && approved);
           var isCur = stage === entry[0];

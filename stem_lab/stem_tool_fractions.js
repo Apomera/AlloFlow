@@ -5427,7 +5427,7 @@ window.StemLab = window.StemLab || {
       var model = !!(turn.hint || first);
       var question = __alloT('stem.fractions.compare_task', 'Which fraction is greater, or are they equal?');
       var choiceNote = first ? __alloAriaFill(__alloT('stem.fractions.compare_first_choice', 'First choice {choice}'), { choice: labels[first] }) + ' · ' + compareStatus(turn) : '';
-      function choose(choice) {
+      function choose(choice, button) {
         if (pending || turn.solved) return;
         pending = true;
         var solved = choice === info.target;
@@ -5436,6 +5436,15 @@ window.StemLab = window.StemLab || {
         var event = first ? (!solved ? null : turn.revealed ? 'worked' : 'revised') : !solved ? 'miss' : turn.hint ? 'supported' : 'first';
         save(response, event);
         if (solved) focusFractionControl('[data-comparison-heading], [data-frv-btn="next-pair"]');
+        else if (button && button.scrollIntoView) {
+          // New strips or an explanation can push the same focused button below the viewport.
+          // Keep the retry in view without moving focus back if the learner has moved on.
+          var active = button.ownerDocument.activeElement;
+          setTimeout(function() {
+            if (!button.isConnected || button.disabled || button.ownerDocument.activeElement !== active) return;
+            button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          }, 0);
+        }
       }
       return h('section', { 'data-fraction-pair': pair.join('-'), className: 'space-y-3', style: { color: frvT.ink, background: frvT.bg, borderRadius: 12, padding: 6 } },
         h('h4', { style: { fontWeight: 800, fontSize: '1.05rem' } }, question),
@@ -5448,7 +5457,8 @@ window.StemLab = window.StemLab || {
           ['a','equal','b'].map(function(key) {
             var chosen = turn.solved && info.target === key;
             return h('button', { key: key, type: 'button', disabled: !!turn.solved, 'data-fraction-choice': key,
-              onClick: function() { choose(key); }, style: { minHeight: 50, padding: 4, fontSize: key === 'equal' ? '1rem' : '1.125rem',
+              onClick: function(e) { choose(key, e.currentTarget); }, style: { minHeight: 50, padding: 4, scrollMarginBlock: 12,
+                fontSize: key === 'equal' ? '1rem' : '1.125rem',
                 color: chosen ? frvT.bg : frvT.ink, background: chosen ? frvT.r : frvT.empty, borderRadius: 10,
                 overflowWrap: 'anywhere', fontWeight: 800, border: '2px solid ' + (chosen ? frvT.r : frvT.edge) }
             }, (chosen ? '✓ ' : '') + labels[key]);

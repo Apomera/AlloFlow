@@ -22,8 +22,46 @@
     manip_number_line: { guided: null, medium: null, all: null },
     manip_balance_scale: { guided: null, medium: null, all: null },
     manip_clock: { guided: null, medium: null, all: null },
-    manip_area_model: { guided: null, medium: null, all: null }
+    manip_area_model: { guided: null, medium: null, all: null },
+    morphology: { guided: 2, easy: 3, medium: 4, stretch: 5 },
+    grammar: { guided: 2, easy: 3, medium: 4 },
+    comprehension: { guided: 2, easy: 3, medium: 4 },
+    maze: { guided: 3, easy: 3, medium: 3, stretch: 3 }
   };
+  const SECONDARY_PRESETS = Object.freeze([
+    Object.freeze({
+      id: 'morphology',
+      label: 'Multisyllabic Words & Morphology',
+      gradeBand: '6-12',
+      href: 'packets-morphology.html',
+      defaultDifficulty: 'medium',
+      description: 'Peel prefixes, roots, and suffixes, match morpheme meanings, and transfer multisyllabic words in context.'
+    }),
+    Object.freeze({
+      id: 'grammar',
+      label: 'Grammar & Academic Syntax',
+      gradeBand: '6-12',
+      href: 'packets-grammar.html',
+      defaultDifficulty: 'medium',
+      description: 'Build complex clauses, spot academic syntax structures, and edit short paragraphs.'
+    }),
+    Object.freeze({
+      id: 'comprehension',
+      label: 'Guided Comprehension',
+      gradeBand: '6-12',
+      href: 'packets-comprehension.html',
+      defaultDifficulty: 'medium',
+      description: 'Read grade 6–12 passages with evidence-spotlight checks, text-structure organizers, and strategy reflections.'
+    }),
+    Object.freeze({
+      id: 'maze',
+      label: 'Maze Reading (3-Min Check)',
+      gradeBand: '6-12',
+      href: 'packets-maze.html',
+      defaultDifficulty: 'medium',
+      description: 'Choose the best contextual word among 3 options inside a connected grade 6–12 passage.'
+    })
+  ]);
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   function levels(focus) {
     return has(rules, focus) ? Object.keys(rules[focus]) : [];
@@ -101,10 +139,19 @@
             : 'Interactive visual math model with anti-spoiler labels revealed after checking each item.';
       case 'read_along': return 'Read the full passage at your own pace with sentence highlighting.';
       case 'syllable_counting': return 'Count the syllables in each word (example: sunset → 2 beats).';
+      case 'morphology': return 'Peel prefixes, roots, and suffixes and match morpheme meanings among up to ' + n + ' choices (Grades 6–12 word study).';
+      case 'grammar': return 'Build academic clauses and choose the strongest sentence edit among up to ' + n + ' choices (Grades 6–12 syntax).';
+      case 'comprehension': return 'Answer text-evidence and strategy questions among up to ' + n + ' choices after reading a Grades 6–12 passage.';
+      case 'maze': return level === 'guided'
+        ? 'Complete contextual 3-choice Maze items untimed with strategy prompts (Grades 6–12 reading comprehension).'
+        : 'Complete contextual 3-choice Maze items across a connected Grades 6–12 passage (3-minute comprehension check).';
       default: return '';
     }
   }
-  const api = { levels, effective, describe, limit };
+  function getSecondaryPresets() {
+    return SECONDARY_PRESETS.slice();
+  }
+  const api = { levels, effective, describe, limit, SECONDARY_PRESETS, getSecondaryPresets };
   if (root) root.AlloPacketClassLevels = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : null);

@@ -67,7 +67,7 @@ describe('brainAtlas 3D surface goes through the translator', () => {
   });
 
   it.each([
-    ['sagittal', false, 'stem.anatomy.angle_right'], ['sagittal', true, 'stem.anatomy.angle_left'],
+    ['sagittal', false, 'stem.anatomy.angle_left'], ['sagittal', true, 'stem.anatomy.angle_right'],
     ['coronal', false, 'stem.anatomy.route_anterior'], ['coronal', true, 'stem.anatomy.route_posterior'],
     ['axial', false, 'stem.brainatlas.direction_superior'], ['axial', true, 'stem.brainatlas.direction_inferior']
   ])('uses the translated retained direction for %s with flip=%s', (axis, flip, directionKey) => {

@@ -106,6 +106,44 @@
             "label": "I named what I gave up in one real choice",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "sc-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "sc-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "sc-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "sc-outline",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "sc-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "sc-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "sc-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "sc-faq",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "sc-challenge",
+            "instruction": 9
+          }
         ]
       },
       "meta": "7th Grade • 4 goals • name one real trade-off"
@@ -140,7 +178,61 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Asset type: square AlloPack lesson illustration. A single empty multipurpose community room with one clear central floor area, stackable chairs along one wall, a folded table and a sunlit window. Handmade miniature assembled from layered cardboard and colored paper, visibly crafted, not photorealistic. No clocks, labels or people. Text-free: no writing, letters, numbers, logos or watermark. Focus on the stated lesson objects; do not add students, decorative badges, explanatory arrows or captions. Keep the subject complete and easy to identify at small size.",
               "caption": "The fictional booking task offers one room for one hour. Four groups want that same slot; the activity’s stated constraint makes a choice necessary.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-p4j-35e0978b",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-room-with-a-limit",
+                  "label": "A room with a limit",
+                  "description": "The community room is empty now. Two clubs might still need all of it at the same hour.",
+                  "x": 53,
+                  "y": 65,
+                  "check": {
+                    "resourceRef": "sc-quiz",
+                    "itemKey": "question-eb73a3bd7e"
+                  },
+                  "reading": {
+                    "resourceRef": "sc-reading",
+                    "cue": "Time, money, space",
+                    "glossaryRef": "sc-glossary",
+                    "term": "Scarcity"
+                  },
+                  "practice": {
+                    "question": "What would show that room time is scarce?",
+                    "first": "Both clubs need the only available slot",
+                    "second": "Only one club wants an open slot",
+                    "correctIndex": 0,
+                    "hint": "Compare the usable time with what both clubs want to book."
+                  }
+                },
+                {
+                  "id": "seats-for-a-meeting",
+                  "label": "Seats for a meeting",
+                  "description": "Imagine the room has ten chairs and fourteen people need seats. The chairs are free to use.",
+                  "x": 12,
+                  "y": 42,
+                  "check": {
+                    "resourceRef": "sc-quiz",
+                    "itemKey": "question-bd2bacc34e"
+                  },
+                  "reading": {
+                    "resourceRef": "sc-reading",
+                    "cue": "free price",
+                    "glossaryRef": "sc-glossary",
+                    "term": "Scarce"
+                  },
+                  "practice": {
+                    "question": "How many additional seats would meet that demand?",
+                    "first": "Four",
+                    "second": "Ten",
+                    "correctIndex": 0,
+                    "hint": "Compare the number needed with the number available now."
+                  }
+                }
+              ]
             },
             {
               "id": "scx-lesson-2",
@@ -159,6 +251,60 @@
                   "position": "top-center",
                   "anchorX": 50,
                   "anchorY": 48
+                }
+              ],
+              "explore": {
+                "imageHash": "img-5zf-89e3a8f3",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "one-resource",
+                  "label": "One resource",
+                  "description": "Imagine each arrow is a request for the same room. All four groups need exclusive use at noon.",
+                  "x": 50,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "sc-quiz",
+                    "itemKey": "question-eb73a3bd7e"
+                  },
+                  "reading": {
+                    "resourceRef": "sc-reading",
+                    "cue": "what is available",
+                    "glossaryRef": "sc-glossary",
+                    "term": "Scarcity"
+                  },
+                  "practice": {
+                    "question": "What change could ease this particular shortage?",
+                    "first": "Remove a fee that no group pays",
+                    "second": "Give each group an acceptable time slot",
+                    "correctIndex": 1,
+                    "hint": "Which action changes the number of requests that can be met?"
+                  }
+                },
+                {
+                  "id": "real-options",
+                  "label": "Real options",
+                  "description": "An arrow represents a request. A group that cannot meet during the available hour is no longer a possible choice for that time.",
+                  "x": 21,
+                  "y": 27,
+                  "check": {
+                    "resourceRef": "sc-quiz",
+                    "itemKey": "question-1f567eb29c"
+                  },
+                  "reading": {
+                    "resourceRef": "sc-reading",
+                    "cue": "options you can really take",
+                    "glossaryRef": "sc-glossary",
+                    "term": "Alternative"
+                  },
+                  "practice": {
+                    "question": "Which alternative counts in the decision for this hour?",
+                    "first": "A feasible use of the room",
+                    "second": "An event that has been canceled",
+                    "correctIndex": 0,
+                    "hint": "Check whether the group could actually take the slot."
+                  }
                 }
               ]
             }
@@ -466,6 +612,60 @@
                   "anchorX": 68,
                   "anchorY": 50
                 }
+              ],
+              "explore": {
+                "imageHash": "img-2a7-1cd58a71",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-preferred-option",
+                  "label": "A preferred option",
+                  "description": "In this model bar height shows how highly the decision maker values each benefit. The taller bar represents the choice made.",
+                  "x": 68,
+                  "y": 42,
+                  "check": {
+                    "resourceRef": "sc-quiz",
+                    "itemKey": "question-6331c4e651"
+                  },
+                  "reading": {
+                    "resourceRef": "sc-reading",
+                    "cue": "expected gain",
+                    "glossaryRef": "sc-glossary",
+                    "term": "Benefit"
+                  },
+                  "practice": {
+                    "question": "If the road ranks first and the library second, what does the taller bar represent?",
+                    "first": "The library’s construction price",
+                    "second": "The road’s expected benefit",
+                    "correctIndex": 1,
+                    "hint": "Read the height as a ranking of benefits, then identify the selected option."
+                  }
+                },
+                {
+                  "id": "the-next-best-benefit",
+                  "label": "The next-best benefit",
+                  "description": "The arrow points to the best available choice given up. A third option ranked lower would not add to this cost.",
+                  "x": 32,
+                  "y": 62,
+                  "check": {
+                    "resourceRef": "sc-quiz",
+                    "itemKey": "question-1f567eb29c"
+                  },
+                  "reading": {
+                    "resourceRef": "sc-reading",
+                    "cue": "value of the next-best",
+                    "glossaryRef": "sc-glossary",
+                    "term": "Trade-off"
+                  },
+                  "practice": {
+                    "question": "What matters if a third option rises to second place?",
+                    "first": "The sum of both unchosen benefits",
+                    "second": "The new runner-up’s benefit",
+                    "correctIndex": 1,
+                    "hint": "Rank the possible alternatives again and look immediately below the chosen plan."
+                  }
+                }
               ]
             }
           ]
@@ -655,7 +855,62 @@
               "altSource": "vision",
               "altHash": "img-2hj-41f3c0c5",
               "decorative": false,
-              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response."
+              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response.",
+              "type": "image",
+              "explore": {
+                "imageHash": "img-2hj-41f3c0c5",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "money-already-spent",
+                  "label": "Money already spent",
+                  "description": "The cross marks an amount that cannot be recovered regardless of the decision now.",
+                  "x": 25,
+                  "y": 47,
+                  "check": {
+                    "resourceRef": "sc-quiz",
+                    "itemKey": "question-98fb727726"
+                  },
+                  "reading": {
+                    "resourceRef": "sc-reading",
+                    "cue": "past cost you cannot",
+                    "glossaryRef": "sc-glossary",
+                    "term": "Sunk"
+                  },
+                  "practice": {
+                    "question": "Which detail would make the ticket price relevant again?",
+                    "first": "You could get a refund today",
+                    "second": "You bought the ticket yesterday",
+                    "correctIndex": 0,
+                    "hint": "Ask whether a choice today can recover the money."
+                  }
+                },
+                {
+                  "id": "look-ahead",
+                  "label": "Look ahead",
+                  "description": "The arrow points to what can still change. Time spent traveling to a film is one future cost.",
+                  "x": 75,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "sc-quiz",
+                    "itemKey": "question-98fb727726"
+                  },
+                  "reading": {
+                    "resourceRef": "sc-reading",
+                    "cue": "experience still ahead",
+                    "glossaryRef": "sc-glossary",
+                    "term": "Choice"
+                  },
+                  "practice": {
+                    "question": "What should you compare before deciding whether to go?",
+                    "first": "The price printed on a nonrefundable ticket",
+                    "second": "The value of each use of the evening",
+                    "correctIndex": 1,
+                    "hint": "Focus on what remains different between going and staying home."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -804,7 +1059,8 @@
               "An hour can have value even when no money changes hands. What would you miss by staying home?",
               "With one hour and mutually exclusive options, the next-best feasible use is time with friends. Its value is what you give up."
             ],
-            "transferPrompt": "You have one afternoon. You rank a free concert first, a hike second and a movie third. If you attend the concert, explain the opportunity cost."
+            "transferPrompt": "You have one afternoon. You rank a free concert first, a hike second and a movie third. If you attend the concert, explain the opportunity cost.",
+            "studyKey": "question-1f567eb29c"
           },
           {
             "type": "mcq",
@@ -823,7 +1079,8 @@
               "Clean water may be common in one place but hard to get after a local water main breaks. Whose needs matter here?",
               "A country can have many basketball courts and still have a crowded local gym. Compare the available space with requests for it."
             ],
-            "transferPrompt": "A library has 12 free study rooms. Five groups ask for one at noon and 17 ask at four. Explain when the rooms become scarce and why."
+            "transferPrompt": "A library has 12 free study rooms. Five groups ask for one at noon and 17 ask at four. Explain when the rooms become scarce and why.",
+            "studyKey": "question-eb73a3bd7e"
           },
           {
             "type": "mcq",
@@ -842,7 +1099,8 @@
               "The project can use six of the ten loads it needs now. The gap is four loads, even if suitable sand is plentiful elsewhere.",
               "Measure in truckloads, keeping the grain size the same. Would a delivery of four more loads change the problem?"
             ],
-            "transferPrompt": "A garden needs 12 bags of compost before planting. Eight are here and five arrive a week later. Explain how the planting date changes the shortage."
+            "transferPrompt": "A garden needs 12 bags of compost before planting. Eight are here and five arrive a week later. Explain how the planting date changes the shortage.",
+            "studyKey": "question-bd2bacc34e"
           },
           {
             "type": "mcq",
@@ -861,7 +1119,8 @@
               "Can you still avoid the fare by staying home? Separate payments you could avoid from money already spent.",
               "Imagine you are about to buy a ticket for next week. At what point would its price become impossible to recover?"
             ],
-            "transferPrompt": "You bought a nonrefundable workshop pass. A free tournament now falls on the same day. Which costs and benefits still matter when you choose?"
+            "transferPrompt": "You bought a nonrefundable workshop pass. A free tournament now falls on the same day. Which costs and benefits still matter when you choose?",
+            "studyKey": "question-98fb727726"
           },
           {
             "type": "mcq",
@@ -880,7 +1139,8 @@
               "Both proposals might be popular. Which constraint forces the town to leave one of them out?",
               "The prompt gives two feasible proposals and funding for one. Which alternative could the town actually have selected?"
             ],
-            "transferPrompt": "A school can afford music equipment or new garden beds. Explain the opportunity cost of choosing the beds, then describe one change that could alter it."
+            "transferPrompt": "A school can afford music equipment or new garden beds. Explain the opportunity cost of choosing the beds, then describe one change that could alter it.",
+            "studyKey": "question-6331c4e651"
           },
           {
             "type": "shortAnswer",

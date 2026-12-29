@@ -1746,13 +1746,31 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
         const result = await getAdventureAudioEngine().runDiagnostics();
         setDiagnostic({ status: 'complete', result });
     };
+    const audioBackdropDownRef = useRef(false);
     useEffect(() => {
         if (!open) return;
+        const dialog = dialogRef.current;
+        const trapStack = typeof window !== 'undefined' ? (window.__alloFocusTrapStack || (window.__alloFocusTrapStack = [])) : [];
+        const trap = { root: dialog };
+        trapStack.push(trap);
+        const isTopTrap = () => trapStack[trapStack.length - 1] === trap;
         const trapSelector = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
         const onKeyDown = event => {
             if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
+            if (!isTopTrap()) return;
             if (event.key === 'Escape') {
+                try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
                 event.preventDefault();
+                event.stopPropagation();
+                const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+                if (openDetails && dialogRef.current && dialogRef.current.contains(openDetails)) {
+                    openDetails.open = false;
+                    getAdventureAudioEngine().stopPreview(0.15);
+                    const sum = openDetails.querySelector(':scope > summary');
+                    if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+                    return;
+                }
                 closeDialog();
                 return;
             }
@@ -1782,6 +1800,8 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
         return () => {
             clearTimeout(focusTimer);
             window.removeEventListener('keydown', onKeyDown);
+            const idx = trapStack.lastIndexOf(trap);
+            if (idx !== -1) trapStack.splice(idx, 1);
         };
     }, [open]);
     useEffect(() => {
@@ -1825,7 +1845,7 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
                 {audioAvailable ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}
                 <span className="hidden xl:inline">{translate('adventure.audio_short', 'Sound mix')}</span>
             </button>
-            {open && <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) closeDialog(); }}>
+            {open && <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm" role="presentation" onMouseDown={event => { if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) { audioBackdropDownRef.current = false; return; } audioBackdropDownRef.current = (event.target === event.currentTarget); }} onClick={event => { if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return; const allow = audioBackdropDownRef.current; audioBackdropDownRef.current = false; if (allow && event.target === event.currentTarget) closeDialog(); }}>
             <div ref={dialogRef} data-adventure-ui="light" tabIndex={-1} className="relative max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border-2 border-indigo-300 bg-white p-5 text-slate-800 shadow-2xl focus:outline-none" role="dialog" aria-modal="true" aria-labelledby="adventure-audio-dialog-title">
                 <button type="button" onClick={closeDialog} className="absolute end-2 top-2 flex min-h-11 min-w-11 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700" aria-label={translate('common.close', 'Close')}><X size={18} aria-hidden="true" /></button>
                 <div className="mb-3 flex items-start justify-between gap-3">
@@ -1848,7 +1868,7 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
                     <input type="checkbox" checked={preferences.gentle} onChange={event => update({ gentle: event.target.checked })} className="h-5 w-5 accent-indigo-700" />
                     <span><span className="block">{translate('adventure.audio_gentle', 'Gentle sound mode')}</span><span className="block font-normal text-indigo-700">{translate('adventure.audio_gentle_note', 'Softer effects and calmer motion.')}</span></span>
                 </label>
-                <details className="mt-3 rounded-xl border border-violet-200 bg-violet-50/70 p-3" onToggle={event => { if (!event.currentTarget.open) getAdventureAudioEngine().stopPreview(0.15); }}>
+                <details data-adventure-sound-lab="true" className="mt-3 rounded-xl border border-violet-200 bg-violet-50/70 p-3" onToggle={event => { if (!event.currentTarget.open) getAdventureAudioEngine().stopPreview(0.15); }}>
                     <summary className="min-h-11 cursor-pointer select-none py-2 text-sm font-black text-violet-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700">
                         {translate('adventure.audio_sound_lab', 'Adventure Sound Lab')}
                     </summary>
@@ -1888,7 +1908,22 @@ const AdventureAudioControls = React.memo(({ soundEnabled = true, t = key => key
                             <button type="button" disabled={!soundEnabled} onClick={startLabPreview} className="min-h-11 rounded-xl bg-violet-700 px-3 py-2 text-xs font-black text-white hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2">{previewActive ? translate('adventure.audio_restart_preview', 'Restart preview') : translate('adventure.audio_start_preview', 'Preview ambience')}</button>
                             <button type="button" disabled={!previewActive} onClick={() => getAdventureAudioEngine().stopPreview(0.2)} className="min-h-11 rounded-xl border border-violet-400 bg-white px-3 py-2 text-xs font-black text-violet-900 hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700">{translate('adventure.audio_stop_preview', 'Stop preview')}</button>
                         </div>
-                        <div role="group" aria-label={translate('adventure.audio_event_previews', 'Event cue previews')} className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                        <div data-adventure-event-previews="true" onKeyDown={e => {
+                            if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                            const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true');
+                            const cur = btns.indexOf(e.target);
+                            if (cur < 0 || btns.length < 2) return;
+                            let rtl = false;
+                            try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                            let next = cur;
+                            if (e.key === 'Home') next = 0;
+                            else if (e.key === 'End') next = btns.length - 1;
+                            else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+                            else next = (cur - 1 + btns.length) % btns.length;
+                            e.preventDefault();
+                            btns[next]?.focus();
+                        }} role="group" aria-label={translate('adventure.audio_event_previews', 'Event cue previews')} className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                             {[['transition', 'Transition'], ['success', 'Success'], ['critical_success', 'Big win'], ['failure', 'Failure'], ['item_get', 'Item']].map(([type, text]) => <button key={type} type="button" disabled={!soundEnabled} onClick={() => previewLabEvent(type)} className="min-h-11 rounded-lg border border-violet-300 bg-white px-2 py-2 text-xs font-bold text-violet-900 hover:bg-violet-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700">{text}</button>)}
                         </div>
                         <div role="status" aria-live="polite" className="min-h-5 text-xs font-bold text-violet-900">{previewActive ? translate('adventure.audio_preview_active', 'Preview playing for up to 8 seconds.') : translate('adventure.audio_preview_idle', 'Preview stopped.')}</div>

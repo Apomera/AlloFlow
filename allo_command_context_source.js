@@ -139,6 +139,7 @@ function buildAlloCommandContext(deps) {
     handleToggleIsEditingQuiz, handleToggleIsEditingScaffolds, handleToggleIsHelpMode, handleToggleIsPresentationMode, handleToggleIsReviewGame, handleToggleReadingRuler,
     handleToggleShowQuizAnswers, handleToggleShowSocraticChat, handleToggleVisualSupports, hasSelectedMode, hasSelectedRole, hasSourceOrAnalysis,
     history, homeworkExpiryDays, initiateSaveStudentProject, initiateSaveTeacherProject, inputText, isAccessibilityLabOpen, isAdminHubOpen, isAlloHavenOpen, isAlloStudioOpen,
+    _resourceAdjustmentRef, ensureResourceAdjustments, canSuggestLesson, startAdjustmentPlan,
     getLessonRevisionResources, prepareLessonRevision, applyLessonRevision, undoLessonRevision, discardLessonRevision, openLessonRevisionPreview,
     isCloudSyncEnabled, isCommunityCatalogOpen, isDynamicAssessmentOpen, isExtracting, isGateOpen, isGeneratingPersona,
     isGeneratingSource, isGlobalMuted, isIndependentMode, isLinguaPracticeOpen, isOpenGrooveOpen, isParentMode,
@@ -179,6 +180,31 @@ function buildAlloCommandContext(deps) {
     walkthroughActive, startLessonWalkthrough, exitLessonWalkthrough, getWalkthroughVoiceState, invokeWalkthroughVoiceAction,
     showSessionStartOptions, setShowSessionStartOptions, showLiveLessonPrep, setShowLiveLessonPrep, showLiveSharePanel, setShowLiveSharePanel, confirmDialog, promptDialog, showStudyTimerModal, showSourceGen, showCloseConfirm, showUrlInput
   } = deps;
+  const generateResource = async (type, settings = {}) => {
+    const id = 'generate_' + type.replace('-', '_');
+    const commands = window.AlloModules?.AlloCommands;
+    const checked = commands?.validateCommandParams?.(id, settings || {});
+    if (checked && !checked.ok) throw new Error(checked.errors[0].message);
+    const { grade, ...options } = checked?.params || { grade: settings?.grade };
+    // The profile contains no source, answers or arbitrary instructions.
+    // Grade-only requests retain their old path, including voice shortcuts.
+    const adjusted = isTeacherMode && !isIndependentMode && !isParentMode && !isStudentLinkMode &&
+      Object.values(options).some(value => value !== '' && value != null);
+    if (adjusted && typeof ensureResourceAdjustments === 'function') {
+      const scope = _alloCmdCtxRef?.current?.commandScopeToken;
+      await ensureResourceAdjustments();
+      if (scope && scope !== _alloCmdCtxRef?.current?.commandScopeToken) throw new Error(
+        _alloCommandText(t)('analysis.adapt_stale', 'This preview is no longer current. Check the original and preview again.'));
+    }
+    return handleGenerate(type, null, false, null, {
+      rethrowErrors: true,
+      ...(grade ? { grade } : {}),
+      ...(adjusted ? { resourcePreferences: options } : {}),
+      ...(adjusted && type === 'simplified' && options.length === 'keep' ? { leveledTextLength: 'Same as Source' } : {}),
+      ...(adjusted && type === 'glossary' && options.examples === 'add' ? { includeExampleSentence: true } : {}),
+      ...(adjusted && type === 'note-taking' ? { templateType: 'guided-notes' } : {})
+    });
+  };
   const __live = deps.__live;
   const _alloS2T = _alloCommandText(t);
   const tr = _alloS2T;
@@ -204,7 +230,9 @@ function buildAlloCommandContext(deps) {
       : (isIndependentMode ? 'independent' : (isParentMode ? 'parent' : 'teacher'));
     const assignmentDirections = (generatedContent && generatedContent.type === 'directions')
       ? generatedContent
-      : ([...(Array.isArray(history) ? history : [])].reverse().find((item) => item && item.type === 'directions') || null);
+      : ([...(Array.isArray(history) ? history : [])].reverse().find(item => item?.type === 'directions' &&
+          (!item.config?.adjustedFromDirections || !history.some(row =>
+            row?.type === 'directions' && row.id === item.config.adjustedFromDirections && row.unitId === item.unitId))) || null);
     const getAssignmentProgress = () => {
       if (!assignmentDirections || !assignmentDirections.id) return null;
       const normalized = _alloNormalizeDirectionsData(assignmentDirections.data);
@@ -1391,7 +1419,24 @@ function buildAlloCommandContext(deps) {
       stemLabOpen: showStemLab,
       stemLabTool,
       behaviorLensOpen: showBehaviorLens,
-      contentLoaded: !!generatedContent,
+      typedAdjustments: true,
+      canSuggestLesson: !!canSuggestLesson && !!isTeacherMode && !isStudentLinkMode && !isParentMode && !isIndependentMode && !activeSessionCode && !isProcessing,
+      startAdjustmentPlan: (goal, ids, types) => !!canSuggestLesson && !!isTeacherMode && !isStudentLinkMode && !isParentMode &&
+        !isIndependentMode && !activeSessionCode && !isProcessing && !!startAdjustmentPlan?.(goal,ids,types),
+      get adjustmentType() {
+      const panel = _resourceAdjustmentRef?.current;
+      return isTeacherMode && !isStudentLinkMode && !isParentMode && !isIndependentMode && !activeSessionCode &&
+        !isProcessing && panel && panel.resource === generatedContent && generatedContent?.type === activeView ? activeView : '';
+    },
+    openResourceAdjustments: (type, values) => {
+      const panel = _resourceAdjustmentRef?.current;
+      if (!isTeacherMode || isStudentLinkMode || isParentMode || isIndependentMode || activeSessionCode ||
+          isProcessing || !panel || panel.resource !== generatedContent || type !== activeView || type !== generatedContent?.type ||
+          !panel.open(values)) return false;
+      if (showUDLGuide) setShowUDLGuide(false);
+      return true;
+    },
+    contentLoaded: !!generatedContent,
       // Safe routing metadata only: never include the source text in the intent brief.
       hasSourceText: !!String(inputText || '').trim(),
       commandGradeLevel: gradeLevel,
@@ -1412,10 +1457,11 @@ function buildAlloCommandContext(deps) {
       // Autopilot run died one step LATER on a when-guard with a misleading
       // "isn't available right now" instead of the real reason. executeCommand
       // already converts rejections into honest step failures.
-      generateQuiz: () => handleGenerate('quiz', null, false, null, { rethrowErrors: true }),
-      generateGlossary: () => handleGenerate('glossary', null, false, null, { rethrowErrors: true }),
-      generateSimplified: (cfg) => handleGenerate('simplified', null, false, null, Object.assign({ rethrowErrors: true }, cfg || {})),
-      generateSentenceFrames: () => handleGenerate('sentence-frames', null, false, null, { rethrowErrors: true }),
+      generateQuiz: options => generateResource('quiz', options),
+      generateGlossary: options => generateResource('glossary', options),
+      generateSimplified: options => generateResource('simplified', options),
+      generateMathPractice: options => generateResource('math', options),
+      generateSentenceFrames: options => generateResource('sentence-frames', options),
       generateAnalysis: () => handleGenerate('analysis', null, false, null, { rethrowErrors: true }),
       submitWork: handleSetShowSubmitModalToTrue,
       hasAssignmentDirections: !!assignmentDirections,
@@ -1905,7 +1951,7 @@ function buildAlloCommandContext(deps) {
         } catch (_) { return 'unavailable'; }
       },
       generateSourceText: (topic) => { const tp = String(topic || '').trim(); if (tp) setSourceTopic(tp); return handleGenerateSource(tp ? { topic: tp } : {}); },
-      generateFaq: () => handleGenerate('faq', null, false, null, { rethrowErrors: true }),
+      generateFaq: options => generateResource('faq', options),
       generateBrainstorm: () => handleGenerate('brainstorm', null, false, null, { rethrowErrors: true }),
       setGradeLevelChoice: (raw) => {
         const s = String(raw || '').toLowerCase().trim();
@@ -1933,11 +1979,24 @@ function buildAlloCommandContext(deps) {
         return '';
       },
       toggleReviewGame: () => { handleToggleIsReviewGame(); return true; },
-      generateNoteTaking: () => handleGenerate('note-taking', null, false, null, { rethrowErrors: true }),
-      generateAnchorChart: () => handleGenerate('anchor-chart', null, false, null, { rethrowErrors: true }),
+      generateNoteTaking: options => generateResource('note-taking', options),
+      generateAnchorChart: (options = {}) => handleGenerate('anchor-chart', null, false, null, {
+      rethrowErrors: true, ...(options.grade ? { grade: options.grade } : {}),
+      ...(Object.keys(options).some(k => k !== 'grade') ? { chartOptions: {
+        detail: options.detail, examples: options.examples, starters: options.starters, misconceptions: options.misconceptions
+      } } : {})
+    }),
       generateMemoryAid: () => handleGenerate('memory-aid', null, false, null, { rethrowErrors: true }),
       generateAppliedChallenge: () => handleGenerate('applied-challenge', null, false, null, { rethrowErrors: true }),
-      generateConceptSort: () => handleGenerate('concept-sort', null, false, null, { rethrowErrors: true }),
+      generateConceptSort: (options = {}) => handleGenerate('concept-sort', null, false, null, {
+      rethrowErrors: true, ...(options.grade ? { grade: options.grade } : {}),
+      ...(options.cards ? { conceptItemCount: options.cards } : {}),
+      ...(options.pictures ? { conceptImageMode: options.pictures === 'show' ? 'auto' : 'never' } : {}),
+      ...(Object.keys(options).some(k => k !== 'grade') ? { sortOptions: {
+        support: options.support, examples: options.examples, hints: options.hints,
+        reasons: options.reasons, pictures: options.pictures, cards: options.cards
+      } } : {})
+    }),
       contentIsGlossary: !!generatedContent && generatedContent.type === 'glossary',
       resetScaffolds: handleResetScaffolds,         // self-confirms via setConfirmDialog
       openPersona: handleSetActiveViewToPersona,

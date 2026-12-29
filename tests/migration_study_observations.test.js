@@ -70,7 +70,7 @@ describe('Migration shape and motion observations', () => {
     expect(ui.state.flightStudyObservations.records['canada_goose:inner-wing']).toMatchObject({ speciesId: 'canada_goose', region: 'inner-wing', bird: 6, yaw: 90, pitch: 10, zoom: 1.35, wingStep: 7, paused: true, motionReduced: false });
     const html = ui.render();
     expect(html).toContain('Wing steps 7');
-    expect(html).toContain('not measured wingbeat frequency');
+    expect(html).toContain('not how fast a real animal flaps');
     expect(html).toContain('Recorded view');
   });
 

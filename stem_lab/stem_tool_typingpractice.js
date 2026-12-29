@@ -7596,6 +7596,98 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   })();
 
   // ─────────────────────────────────────────────────────────
+  // A managed bookmark specifies a destination only. A private, matching
+  // student card and an explicit click are both required for each return.
+  function typingHubDestination(win) {
+    if (!win || !win.location || win.__alloOfflineOnly || win.__alloQrStudentMode) return null;
+    try {
+      var h = new URLSearchParams(win.location.hash.replace(/^#/, ''));
+      var raw = win.__alloTypingHubAddress || h.get('hub');
+      if (!raw || raw.length > 512 || /[\s?#@%\\]/.test(raw) || !/^https:\/\/[^/]/i.test(raw) ||
+          /(?:^|\/)\.{1,2}(?:\/|$)|(?:^|[/.])(?:st_|(?:sync|access[_-]?)?token|secret|api[_-]?key|password|bearer|AFSK)/i.test(raw)) return null;
+      var u = new URL(raw);
+      if (u.protocol !== 'https:' || u.username || u.password || !/^\/[a-z0-9._~/-]*$/i.test(u.pathname) ||
+          /(?:^|\.)googleusercontent\.com$|^(?:localhost|127\.0\.0\.1|\[::1\])$/i.test(u.hostname) ||
+          /\/api\/v1(?:\/|$)/i.test(u.pathname)) return null;
+      var gas = u.hostname === 'script.google.com';
+      if (gas && (u.port || !/^\/(?:a\/macros\/[A-Za-z0-9.-]+|macros)\/s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname))) return null;
+      return { url: u.href.replace(/\/+$/, ''), gas: gas, host: u.host };
+    } catch (_) { return null; }
+  }
+
+  function typingHubRequest(target, privateLink, result, drillId) {
+    if (!target || !result || result.isWarmup || typeof privateLink !== 'string' || privateLink.length > 3000) return null;
+    var fragment = privateLink.split('#')[1];
+    if (!fragment) return null;
+    var params = new URLSearchParams(fragment);
+    var code = params.get('student') || params.get('code') || '';
+    var token = params.get('syncToken') || '';
+    var endpoint = (params.get('hub') || '').replace(/\/+$/, '');
+    if (endpoint !== target.url || !/^st_[A-Za-z0-9_-]{24,100}$/.test(token) || !/^[A-Za-z0-9_.-]{1,48}$/.test(code) ||
+        !/^[0-9a-f-]{36}$/.test(drillId) || params.getAll('hub').length !== 1 || params.getAll('syncToken').length !== 1 ||
+        params.getAll('student').length + params.getAll('code').length !== 1) return null;
+    var stamp = Date.parse(result.date);
+    if (!Number.isFinite(stamp) || !Number.isFinite(result.accuracy) || !Number.isFinite(result.durationSec)) return null;
+    var session = {
+      schemaVersion: 3, domain: 'typing', activity: 'typing_practice', lessonTitle: 'Typing Practice',
+      sessionId: 'tp_' + drillId, learner: code, finishedLocal: new Date(stamp).toISOString(),
+      packet: { measure: 'typing_drill' },
+      measure: 'typing_drill', activeMs: Math.max(0, Math.round(result.durationSec * 1000)),
+      items: [], typingMetrics: {
+        accuracyPct: Math.max(0, Math.min(100, Math.round(result.accuracy))),
+        wpm: result.metricComparable && Number.isFinite(result.wpm) ? Math.max(0, Math.round(result.wpm)) : null,
+        metricComparable: !!result.metricComparable
+      }
+    };
+    // The sheet-backed Hub stores only its fixed session columns.
+    session.lessonTitle += ' · ' + session.typingMetrics.accuracyPct + '%' +
+      (session.typingMetrics.wpm == null ? '' : ' · ' + session.typingMetrics.wpm + ' WPM');
+    var data = { session: session, studentCode: code };
+    var headers = { 'Content-Type': target.gas ? 'text/plain;charset=utf-8' : 'application/json' };
+    if (target.gas) { data.route = 'sessions'; data.token = token; }
+    else headers.Authorization = 'Bearer ' + token;
+    return { url: target.url + (target.gas ? '' : '/api/v1/sessions'), init: {
+      method: 'POST', body: JSON.stringify(data), headers: headers, credentials: 'omit', referrerPolicy: 'no-referrer',
+      redirect: target.gas ? 'follow' : 'error'
+    } };
+  }
+
+  function TypingHubReturn(props) {
+    var React = props.react, h = React.createElement;
+    var field = React.useRef(null), message = React.useState(''), busy = React.useState(false);
+    var drillId = React.useRef(null);
+    var dest = typingHubDestination(window);
+    if (!dest) return null;
+    function send() {
+      if (!window.crypto || !window.crypto.randomUUID) {
+        field.current.value = '';
+        message[1]('Open the secure school copy in a current browser to share this result.');
+        return;
+      }
+      if (!drillId.current) drillId.current = window.crypto.randomUUID();
+      var request = typingHubRequest(dest, field.current.value.trim(), props.result, drillId.current);
+      field.current.value = '';
+      if (!request) { message[1]('Use your private student sync link for this Hub. Ask your teacher for a new card if needed.'); return; }
+      busy[1](true);
+      message[1]('Sending this result…');
+      Promise.resolve().then(function () { return window.fetch(request.url, request.init); }).then(function (response) {
+        if (!response.ok) throw new Error();
+        return response.json();
+      }).then(function (reply) {
+        if (!reply || reply.ok !== true || reply.sessionId !== JSON.parse(request.init.body).session.sessionId) throw new Error();
+        message[1]('The district Hub confirmed this result.');
+      }).catch(function () { message[1]('No confirmation. Keep your local result and ask your teacher to check the Hub.'); })
+        .then(function () { busy[1](false); });
+    }
+    return h('details', { style: { padding: '12px', maxWidth: '48rem', margin: '0 auto', overflowWrap: 'anywhere' } },
+      h('summary', { style: { cursor: 'pointer', minHeight: 44, fontWeight: 700 } }, 'Share this result with the district Hub · ' + dest.host),
+      h('p', null, 'Check the address with your teacher. Only your code, date, practice time, accuracy and comparable speed go to this Hub. Your text and name stay here.'),
+      h('label', null, 'Private student sync link ',
+        h('input', { type: 'password', autoComplete: 'off', maxLength: 3000, ref: field, style: { maxWidth: '100%', minHeight: 44, color: '#142b3b', background: 'white' } })),
+      h('button', { type: 'button', onClick: send, disabled: busy[0], style: { minHeight: 44, fontWeight: 700, padding: 10, border: '1px solid currentColor' } }, 'Send this result'),
+      h('p', { role: 'status' }, message[0]));
+  }
+
   // Dynamic result counts stay visually current while screen-reader speech
   // waits for a short pause. This prevents search from interrupting once per
   // character and avoids announcing an initial count during route focus.
@@ -9392,7 +9484,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
           if (result.lastCompletedRange) setWordPulse(function(prev) { return { start: result.lastCompletedRange.start, end: result.lastCompletedRange.end, key: prev.key + 1 }; });
           if (state.accommodations.speakWordsOnSpace && result.lastCompletedWord && ctx.callTTS && !_tpIsGlobalMuted() && !(typeof window !== 'undefined' && window._alloQrBlocked === true)) {
-            try { ctx.callTTS(result.lastCompletedWord, null, 1.1, { force: false, language: activeTargetLanguage }).catch(function() {}); } catch (e) {}
+            try { ctx.callTTS(result.lastCompletedWord, null, 1.0, { force: false, word: true, language: activeTargetLanguage, preferLocalNeural: true }).catch(function() {}); } catch (e) {}
           }
         }, [state.view, state.festivalMode, state.festivalIntensity, state.festivalSoundDensity, state.theme, drillComplete, targetStr, activeTargetLanguage, typed, startTime, errorCount, errorChars, mistakeFeedback, state.accommodations.errorTolerant, state.accommodations.audioCues, state.accommodations.speakWordsOnSpace, state.audioTheme, paused, pausedMs, pauseStartedAt, sightReadLeft]);
 
@@ -13105,7 +13197,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     };
                     if (_tpIsGlobalMuted() || (typeof window !== 'undefined' && window._alloQrBlocked === true)) return;
                     try {
-                      var ttsRequest = ctx.callTTS(targetStr, null, 1.0, { force: true, language: activeTargetLanguage });
+                      var ttsRequest = ctx.callTTS(targetStr, null, 1.0, { force: true, language: activeTargetLanguage, preferLocalNeural: true, allowLocalNeuralLoad: true });
                       addToast('🔊 Reading the passage aloud…');
                       setAnnounceText(__alloTPT('stem.typingpractice.sr_reading_the_passage_aloud', 'Reading the passage aloud.'));
                       if (ttsRequest && typeof ttsRequest.catch === 'function') ttsRequest.catch(reportTtsFailure);
@@ -25360,6 +25452,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }
             }, announceSlots[slotIdx] || '');
           }),
+          state.view === 'summary' && lastSummary && !lastSummary.isWarmup && typingHubDestination(_tpWin) &&
+            h(TypingHubReturn, { key: lastSummary.date, result: lastSummary, react: React }),
           // key={state.view} forces React to remount this wrapper on every
           // navigation so the tp-view-enter CSS animation retriggers.
           // Skip the animation during an active drill (view === 'drill') so
@@ -28228,6 +28322,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var wpmVal = Math.max(0, Math.round(Number(s.wpm) || 0));
     var safeLearner = learnerCode.replace(/[^a-z0-9_-]/gi, '').slice(0, 48) || 'anon';
     var sessionId = 'tp_' + safeLearner + '_' + finishedIso.replace(/[^0-9a-z]/gi, '').slice(0, 24);
+    var measureVal = s.isBaseline ? 'typing_benchmark' : (s.practiceMode === 'placement' ? 'typing_placement' : 'typing_drill');
     return {
       schemaVersion: 3,
       domain: 'typing',
@@ -28236,7 +28331,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       sessionId: sessionId,
       learner: learnerCode,
       lessonTitle: drillName,
-      measure: s.isBaseline ? 'typing_benchmark' : (s.practiceMode === 'placement' ? 'typing_placement' : 'typing_drill'),
+      measure: measureVal,
       finishedLocal: finishedIso,
       activeMs: Math.round(durSec * 1000),
       items: [{
@@ -28329,7 +28424,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }
 
     function bootstrapFromEnvironment() {
-      if (typeof window === 'undefined') return null;
+      if (typeof window === 'undefined' || window.__alloOfflineOnly) return null;
       if (activeCfg) return activeCfg;
       var boot = window.__alloTypingHubBoot;
       if (boot && boot.hub) {
@@ -28348,6 +28443,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var hp = new URLSearchParams(String(window.location.hash).replace(/^#/, ''));
         var hHub = hp.get('hub') || '';
         var hTok = hp.get('syncToken') || hp.get('token') || '';
+        if (hHub && !hTok && !window.__alloTypingHubAddress) {
+          window.__alloTypingHubAddress = hHub;
+        }
         if (hHub || hTok) {
           var hRes = configure({
             endpointUrl: hHub,

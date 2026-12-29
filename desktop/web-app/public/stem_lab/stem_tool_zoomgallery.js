@@ -657,6 +657,27 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     }
   };
 
+  function _zgEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _ZoomGalleryPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-zoomgallery-export': 'sheet',
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      style: p.style
+    }, p.label);
+  }
+
   window.StemLab.registerTool('zoomGallery', {
     icon: '🖼️',
     label: 'Zoom Gallery',
@@ -1849,6 +1870,64 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('option', { value: '' }, W('select_placeholder')),
                 IMAGES.map(function (s) { return h('option', { key: s.id, value: s.id }, s.emoji + ' ' + imgText(s, 'name')); }))),
             h('button', { type: 'button', style: btnBase, onClick: function () { openPopout(current && current.id); }, title: t('stem.zoomGallery.pop_out_title', INL.pop_out_title) }, I('pop_out')),
+            h(_ZoomGalleryPrintSheetBtn, {
+              React: React,
+              style: Object.assign({}, btnBase, { minHeight: 44 }),
+              label: t('stem.zoomGallery.print_sheet_btn', '🖨️ Lab Sheet'),
+              ariaLabel: t('stem.zoomGallery.print_sheet_aria', 'Download printable Zoom Gallery observation lab sheet (.html)'),
+              onExport: function () {
+                var specimenName = current ? String(imgText(current, 'name') || current.id || 'Specimen') : 'Gallery Observatory (No specimen open yet)';
+                var specimenSource = current ? String(current.source || 'Custom specimen') : (IMAGES.length + ' curated deep-zoom specimens available');
+                var rows = [
+                  ['Active Specimen', specimenName],
+                  ['Collection / Source', specimenSource],
+                  ['Current Magnification', current ? (String(zoomX) + 'x optical zoom') : '1x overview'],
+                  ['Observation Progress', observedCount + '/' + IMAGES.length + ' specimens observed \u00B7 ' + totalPins + ' pins \u00B7 ' + totalNotes + ' notes'],
+                  ['Coach Mode', aiOn ? 'Notice-Wonder Socratic AI active' : 'Offline Notice-Wonder guide']
+                ];
+                var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+                  + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+                  + '<meta name="referrer" content="no-referrer">\n'
+                  + '<title>Zoom Gallery \u2014 Printable Lab Sheet</title>\n<style>'
+                  + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'
+                  + '.sheet{max-width:820px;margin:0 auto}.hdr{border-bottom:3px solid #0284c7;padding-bottom:12px;margin-bottom:16px}'
+                  + '.badge{display:inline-block;font-size:12px;font-weight:700;background:#e0f2fe;color:#075985;border:1px solid #7dd3fc;padding:2px 8px;border-radius:999px}'
+                  + '.pii{margin-top:10px;font-size:13px;color:#334155}table{width:100%;border-collapse:collapse;margin:14px 0}'
+                  + 'th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:14px}th{background:#f8fafc;width:36%}'
+                  + '.prompt{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:10px 0}.line{border-bottom:1px solid #94a3b8;height:24px}'
+                  + ':focus-visible{outline:3px solid #0284c7;outline-offset:2px}'
+                  + '@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}'
+                  + '@media (forced-colors: active){body,.badge,th,td,.prompt{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}'
+                  + '@media print{body{padding:0}.sheet{max-width:none}}'
+                  + '</style>\n</head>\n<body><main class="sheet">\n'
+                  + '<header class="hdr"><span class="badge">Zero-PII Offline Printable Lab Sheet</span>'
+                  + '<h1>Zoom Gallery \u2014 Printable Lab Sheet</h1>'
+                  + '<p class="pii">Student: ________________________ &nbsp; Name: ________________________ &nbsp; Date: ____________ &nbsp; Class: ________</p></header>\n'
+                  + '<section><h2>Deep-Zoom Observatory Snapshot</h2><table><tbody>'
+                  + rows.map(function (r) { return '<tr><th scope="row">' + _zgEscHtml(r[0]) + '</th><td>' + _zgEscHtml(r[1]) + '</td></tr>'; }).join('')
+                  + '</tbody></table></section>\n'
+                  + '<section><h2>Notice \u2192 Wonder \u2192 Measure Prompts</h2>'
+                  + '<div class="prompt"><strong>1. Close Notice (High Magnification):</strong> What structure, texture, or pattern becomes visible only when zoomed in on ' + _zgEscHtml(specimenName) + '?<div class="line"></div><div class="line"></div></div>'
+                  + '<div class="prompt"><strong>2. Scale &amp; Measurement:</strong> Record one measured distance or scale-bar comparison and compare it to an everyday object.<div class="line"></div><div class="line"></div></div>'
+                  + '<div class="prompt"><strong>3. Scientific Wonder Question:</strong> Write one testable question raised by your observation and how you would investigate it.<div class="line"></div><div class="line"></div></div>'
+                  + '</section>\n</main></body>\n</html>\n';
+                try {
+                  if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'alloflow-zoomgallery-lab-sheet.html';
+                    a.rel = 'noopener noreferrer';
+                    if (document.body) document.body.appendChild(a);
+                    a.click();
+                    if (a.parentNode) a.parentNode.removeChild(a);
+                    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                    say(t('stem.zoomGallery.print_sheet_sr', 'Downloaded printable Zoom Gallery observation lab sheet.'));
+                  }
+                } catch (_) {}
+              }
+            }),
             current && typeof window.__alloStemFS === 'function' ? h('button', {
               type: 'button', style: btnBase,
               'data-allo-fs-btn': 'true',

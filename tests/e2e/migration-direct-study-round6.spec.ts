@@ -59,7 +59,15 @@ async function sceneState(page: Page) {
         modelExtent = Math.max(modelExtent, Math.abs(point.x), Math.abs(point.y));
       }
       if (/migration-(bird-(neck|head|bill)|goose-chinstrap|crane-crown|tern-(tail-streamer|cap))$/.test(part.name)) {
-        parts.push({ name: part.name, vertices: positions.count, finite: Array.from(positions.array).every(Number.isFinite),
+        // The markings are painted on the surface, one color for each vertex.
+        const color = part.geometry.attributes.color, paint = { pale: 0, dark: 0, red: 0 };
+        for (let index = 0; color && index < color.count; index++) {
+          const r = color.getX(index), g = color.getY(index), b = color.getZ(index);
+          if (Math.min(r, g, b) > 0.8) paint.pale++;
+          else if (Math.max(r, g, b) < 0.2) paint.dark++;
+          else if (r > 0.5 && Math.max(g, b) < 0.3) paint.red++;
+        }
+        parts.push({ name: part.name, paint, vertices: positions.count, finite: Array.from(positions.array).every(Number.isFinite),
           geometry: part.geometry.uuid, material: part.material.uuid, color: part.material.color?.getHexString(),
           position: part.position.toArray(), scale: part.scale.toArray() });
       }
@@ -146,8 +154,9 @@ test('Migration curved necks, species markings and paired tern tail feathers are
     expect(profile.parts.filter(part => part.name === 'migration-bird-neck')).toHaveLength(1);
     expect(profile.parts.find(part => part.name === 'migration-bird-neck')?.vertices).toBeGreaterThan(40);
     expect(profile.parts.every(part => part.finite)).toBe(true);
-    if (species === 'canada_goose') expect(profile.parts.filter(part => part.name === 'migration-goose-chinstrap')).toHaveLength(1);
-    if (species === 'sandhill_crane') expect(profile.parts.filter(part => part.name === 'migration-crane-crown')).toHaveLength(1);
+    const head = profile.parts.find(part => part.name === 'migration-bird-head');
+    if (species === 'canada_goose') { expect(head?.paint.pale, 'white cheeks and chin').toBeGreaterThan(20); expect(head?.paint.dark, 'black crown and nape').toBeGreaterThan(20); }
+    if (species === 'sandhill_crane') expect(head?.paint.red, 'red crown').toBeGreaterThan(20);
     if (species === 'arctic_tern') {
       const streamers = profile.parts.filter(part => part.name === 'migration-tern-tail-streamer');
       expect(streamers).toHaveLength(2);

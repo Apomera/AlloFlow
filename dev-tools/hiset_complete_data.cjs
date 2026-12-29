@@ -16,7 +16,7 @@ const META = {
   disclaimer: 'This is an independent, unofficial study resource that is not affiliated with, endorsed by, or sponsored by PSI Services LLC, Educational Testing Service (ETS), or the HiSET program. It contains zero copyrighted operational HiSET test items, and practice results never predict official 1-20 scaled HiSET subtest scores or essay scores.',
   credentialOwner: 'PSI Services / ETS HiSET (Independent Unofficial Practice)',
   portfolioCategories: ['k12-college-readiness'],
-  version: '1.0.0-internal-preview',
+  version: '1.0.1-internal-preview',
   status: 'preview',
   visibility: 'public',
   accent: 'teal',
@@ -38,7 +38,7 @@ const META = {
 const SKILLS = [
   {
     id: 'HSR1',
-    label: 'Reading Analysis: Interpret literary themes, informational claims, author purpose, tone, and multi-text workplace synthesis.',
+    label: 'Reading Analysis: Interpret literary themes, informational claims, author’s purpose, tone, and multi-text workplace synthesis.',
   },
   {
     id: 'HSW2',
@@ -93,7 +93,7 @@ const GLOSSARY = [
   // Reading (5)
   { term: 'Inference', definition: 'A logical conclusion drawn from explicit text clues combined with sound reasoning rather than unsupported guesswork.', domainId: 'hiset-reading' },
   { term: 'Central Idea', definition: 'The overarching point an informational text develops and supports across its paragraphs with facts or examples.', domainId: 'hiset-reading' },
-  { term: 'Tone', definition: 'The author attitude toward a subject or audience, conveyed through word choice, sentence rhythm, and framing.', domainId: 'hiset-reading' },
+  { term: 'Tone', definition: 'The author’s attitude toward a subject or audience, conveyed through word choice, sentence rhythm, and framing.', domainId: 'hiset-reading' },
   { term: 'Figurative Language', definition: 'Expressions such as metaphor, simile, or personification that convey meaning beyond the literal definitions of words.', domainId: 'hiset-reading' },
   { term: 'Text Synthesis', definition: 'Combining points of agreement, contrast, or qualification across two passages or workplace documents to answer a question.', domainId: 'hiset-reading' },
   // Writing (5)
@@ -202,7 +202,7 @@ const DOMAINS = [
     id: 'hiset-reading',
     label: 'Subtest 1: Language Arts — Reading',
     weight: 0.20,
-    examWeightRange: '20% of 5-subtest battery (20 items: literary comprehension, informational evidence, author purpose and tone, and workplace synthesis)',
+    examWeightRange: '20% of 5-subtest battery (20 items: literary comprehension, informational evidence, author’s purpose and tone, and workplace synthesis)',
     itemCount: 20,
     chapterTitle: 'Chapter 1: Language Arts — Reading Comprehension & Synthesis',
     chapterOverview: 'Build close-reading strategies for literary narratives, informational articles, persuasive editorials, and real-world workplace texts assessed on the HiSET Reading subtest.',
@@ -241,12 +241,12 @@ const DOMAINS = [
       {
         topicId: 'HS1.2',
         title: 'Informational Main Idea & Evidence',
-        summary: 'Distinguish overarching central ideas from minor supporting details, trace cause-and-effect chains, and verify which facts best substantiate an author claim.',
+        summary: 'Distinguish overarching central ideas from minor supporting details, trace cause-and-effect chains, and verify which facts best substantiate an author’s claim.',
         adultContext: 'Extracting main claims and checking evidence lets adult learners evaluate healthcare guidance, technical reports, and local municipal studies accurately.',
         keyPoints: [
           'A valid central idea covers the entire passage scope rather than spotlighting only one illustrative example.',
           'Strong supporting evidence provides verifiable data, concrete examples, or documented outcomes tied directly to the claim.',
-          'Objective summaries preserve the author core points without injecting outside opinions or judgmental labels.',
+          'Objective summaries preserve the author’s core points without injecting outside opinions or judgmental labels.',
         ],
         example: 'If an article explains how municipal heat-pump rebates lower household oil bills, reduce winter emissions, and expand HVAC jobs, the central idea unites economic and environmental benefits rather than naming only one.',
         pitfall: 'Watch for answer choices that copy a true detail from paragraph two yet fail to summarize the whole passage.',
@@ -281,7 +281,7 @@ const DOMAINS = [
         example: 'Phrases like "promising initial data warrant a larger five-year study" establish a measured, analytical tone rather than unqualified enthusiasm.',
         pitfall: 'Avoid extreme tone labels like "outraged" or "mocking" when the writer raises calm, evidence-based objections.',
         kc: {
-          prompt: 'An editorial observes, "While expanding county ferry service carries real fuel expenses, leaving island paramedics stranded after 8:00 p.m. is an avoidable public safety risk that our budget committee can fix this spring." Which best describes the author tone and purpose?',
+          prompt: 'An editorial observes, "While expanding county ferry service carries real fuel expenses, leaving island paramedics stranded after 8:00 p.m. is an avoidable public safety risk that our budget committee can fix this spring." Which best describes the author’s tone and purpose?',
           choices: [
             'Playful and entertaining, aiming to amuse coastal commuters with stories.',
             'Urgent yet constructive, aiming to persuade officials to fund late ferries.',
@@ -608,7 +608,7 @@ const DOMAINS = [
         topicId: 'HS4.1',
         title: 'Life Science & Ecosystems',
         summary: 'Examine photosynthesis and cellular respiration, Mendelian inheritance, human homeostasis, food-web cascades, and natural selection.',
-        adultContext: 'Understanding cellular health, genetics, antibiotic stewardship, and local coastal ecosystems equips adult learners for healthcare careers and civic stewardship.',
+        adultContext: 'Understanding cellular health, genetics, natural selection, and local coastal ecosystems equips adult learners for healthcare careers and civic stewardship.',
         keyPoints: [
           'Plants perform photosynthesis only in light, but plant and animal cells carry out cellular respiration continuously.',
           'Negative feedback loops counteract departures from normal setpoints, as insulin lowers elevated blood glucose.',
@@ -637,14 +637,14 @@ const DOMAINS = [
       {
         topicId: 'HS4.2',
         title: 'Physical Science & Energy',
-        summary: 'Apply Newton laws of motion, energy transformation, conservation of mass in chemical reactions, thermal heat transfer, and basic electrical circuits.',
+        summary: 'Apply Newton’s laws of motion, energy transformation, conservation of mass in chemical reactions, thermal heat transfer, and basic electrical circuits.',
         adultContext: 'Practical physics and chemistry underpin weatherization, HVAC heat pumps, electrical trades, automotive diagnostics, and safe chemical handling.',
         keyPoints: [
           'Net force equals mass times acceleration (F = ma); doubling net force on the same mass doubles acceleration.',
           'In closed systems without friction, lost gravitational potential energy converts directly into kinetic energy.',
           'Atoms are rearranged—never created or destroyed—in chemical reactions, so total reactant mass equals total product mass.',
         ],
-        example: 'When a 12-volt battery drives 3 amperes through a simple headlamp circuit, Ohm law (R = V / I) shows the lamp resistance is 4 ohms.',
+        example: 'When a 12-volt battery drives 3 amperes through a simple headlamp circuit, Ohm’s law (R = V / I) shows the lamp’s resistance is 4 ohms.',
         pitfall: 'Never assume a gas produced during an open-beaker reaction "vanished"; its mass still counts toward total product mass.',
         kc: {
           prompt: 'A mechanic pushes a 50-kilogram tool cart across a smooth garage floor with a net horizontal force of 100 newtons. What is the cart acceleration?',
@@ -655,7 +655,7 @@ const DOMAINS = [
             '5,000 meters per second squared',
           ],
           answerIndex: 1,
-          rationale: 'By Newton second law (a = F / m), dividing a net force of 100 newtons by a mass of 50 kilograms yields an acceleration of 2.0 meters per second squared.',
+          rationale: 'By Newton’s second law (a = F / m), dividing a net force of 100 newtons by a mass of 50 kilograms yields an acceleration of 2.0 meters per second squared.',
           choiceRationales: [
             'Dividing mass by force (50 / 100) inverts the formula instead of dividing force by mass.',
             'Dividing 100 newtons by 50 kilograms correctly applies a = F / m to get 2.0 meters per second squared.',
@@ -667,10 +667,10 @@ const DOMAINS = [
       {
         topicId: 'HS4.3',
         title: 'Earth & Space Systems',
-        summary: 'Analyze plate tectonics, the carbon cycle and ocean chemistry, Earth axial tilt and seasons, frontal weather dynamics, and geologic dating principles.',
+        summary: 'Analyze plate tectonics, the carbon cycle and ocean chemistry, Earth’s axial tilt and seasons, frontal weather dynamics, and geologic dating principles.',
         adultContext: 'Maine coastal tides, severe winter fronts, warming Gulf of Maine waters, and watershed stewardship make earth-space science immediately relevant.',
         keyPoints: [
-          'Seasons arise from Earth 23.5-degree axial tilt changing sunlight angle and daylight duration, not changing distance from the Sun.',
+          'Seasons arise from Earth’s 23.5-degree axial tilt changing sunlight angle and daylight duration, not changing distance from the Sun.',
           'At subduction zones, denser oceanic crust sinks beneath continental crust, triggering melting and volcanic mountain chains.',
           'Dissolved carbon dioxide forms weak carbonic acid in seawater, lowering ocean pH and stressing shell-forming marine species.',
         ],
@@ -679,13 +679,13 @@ const DOMAINS = [
         kc: {
           prompt: 'Why does Maine receive more hours of daylight and more direct solar energy in June than in December?',
           choices: [
-            'Earth orbit moves millions of miles closer to the Sun during June.',
-            'The Northern Hemisphere tilts toward the Sun on Earth 23.5-degree axis.',
+            'Earth’s orbit moves millions of miles closer to the Sun during June.',
+            'The Northern Hemisphere tilts toward the Sun on Earth’s 23.5-degree axis.',
             'Ocean currents along the Atlantic coast reflect extra sunlight into Maine.',
             'The Sun increases its nuclear energy output sharply every northern summer.',
           ],
           answerIndex: 1,
-          rationale: 'Because Earth rotational axis stays tilted at 23.5 degrees as it orbits, the Northern Hemisphere leans toward the Sun in June, raising solar angle and lengthening daylight.',
+          rationale: 'Because Earth’s rotational axis stays tilted at 23.5 degrees as it orbits, the Northern Hemisphere leans toward the Sun in June, raising solar angle and lengthening daylight.',
           choiceRationales: [
             'Earth actually reaches its farthest orbital point from the Sun in early July, disproving orbital distance.',
             'Northern axial tilt toward the Sun concentrates incoming rays over a smaller surface area and lengthens days.',
@@ -868,15 +868,15 @@ const ITEMS = [
     topicId: 'HS1.1',
     skillId: 'HSR1',
     difficulty: 'foundational',
-    prompt: 'Read the excerpt: "For thirty winters, Owen sharpened his cedar hand plane alone inside the Rockland boatshop, turning away anyone who offered to sand a rib. Yet when his niece Maya noticed the hairline crack along the skiff keel before he did, Owen wiped sawdust from the plane handle and laid it beside her toolbox without a word." What can the reader best infer from Owen action?',
+    prompt: 'Read the excerpt: "For thirty winters, Owen sharpened his cedar hand plane alone inside the Rockland boatshop, turning away anyone who offered to sand a rib. Yet when his niece Maya noticed the hairline crack along the skiff’s keel before he did, Owen wiped sawdust from the plane’s handle and laid it beside her toolbox without a word." What can the reader best infer from Owen’s action?',
     choices: [
       'He plans to retire immediately and close the Rockland boatshop for good.',
-      'He recognizes Maya sharp eye and accepts her as a capable craftsperson.',
-      'He suspects Maya damaged the skiff keel while inspecting the wooden ribs.',
+      'He recognizes Maya’s sharp eye and accepts her as a capable craftsperson.',
+      'He suspects Maya damaged the skiff’s keel while inspecting the wooden ribs.',
       'He wants Maya to sharpen the dull steel blade before he resumes sanding.',
     ],
     answerIndex: 1,
-    rationale: 'Because Owen jealously guarded his plane for thirty years, silently placing it beside Maya toolbox right after she spots a flaw he missed shows earned respect and trust in her skill.',
+    rationale: 'Because Owen jealously guarded his plane for thirty years, silently placing it beside Maya’s toolbox right after she spots a flaw he missed shows earned respect and trust in her skill.',
     choiceRationales: [
       'The excerpt gives no hint that Owen intends to shut down the workshop or retire permanently.',
       'Handing over a prized personal tool right after Maya catches a subtle keel crack signals quiet trust in her craft.',
@@ -931,16 +931,16 @@ const ITEMS = [
     prompt: 'Read the passage: "I walked past the brick mill where my father spent twenty-two years hauling pulp bales. Half the loading bays still stand silent, yet through the third-floor arches I smelled hot pine resin from a young furniture cooperative and caught myself smiling despite the ache in my ribs." How does first-person point of view shape this excerpt?',
     choices: [
       'It supplies an objective economic audit of municipal factory redevelopment grants.',
-      'It lets readers experience the narrator mixed grief and quiet hope firsthand.',
+      'It lets readers experience the narrator’s mixed grief and quiet hope firsthand.',
       'It reveals the private financial worries of the furniture cooperative founders.',
-      'It keeps readers detached so the town history feels like an encyclopedia entry.',
+      'It keeps readers detached so the town’s history feels like an encyclopedia entry.',
     ],
     answerIndex: 1,
-    rationale: 'Through "I" narration and intimate physical details—an ache in the ribs paired with an unexpected smile—readers directly share the narrator bittersweet blend of loss and renewal.',
+    rationale: 'Through "I" narration and intimate physical details—an ache in the ribs paired with an unexpected smile—readers directly share the narrator’s bittersweet blend of loss and renewal.',
     choiceRationales: [
       'No economic figures, city grants, or formal redevelopment audits appear in this personal reflection.',
-      'First-person perspective grants direct access to the narrator emotional contrast between nostalgia and hopeful surprise.',
-      'Because narration stays inside the narrator mind, readers never learn the cooperative founders private finances.',
+      'First-person perspective grants direct access to the narrator’s emotional contrast between nostalgia and hopeful surprise.',
+      'Because narration stays inside the narrator’s mind, readers never learn the cooperative founders’ private finances.',
       'Sensory memory and personal emotion create warmth and immediacy rather than encyclopedic detachment.',
     ],
   },
@@ -948,7 +948,7 @@ const ITEMS = [
     topicId: 'HS1.1',
     skillId: 'HSR1',
     difficulty: 'intermediate',
-    prompt: 'Read the scene: "After her midnight shift, Elena stared at the nursing-bridge application crumpled in her coat pocket, convinced thirty-nine was too late to start chemistry. Then her recovering patient, Mrs. Beaulieu, chuckled softly: \'I earned my bookkeeping certificate at forty-six with two toddlers on my knees.\' Ten minutes later, Elena uncreased the form at the break-room table and reached for a pen." What role does Mrs. Beaulieu remark play in the plot?',
+    prompt: 'Read the scene: "After her midnight shift, Elena stared at the nursing-bridge application crumpled in her coat pocket, convinced thirty-nine was too late to start chemistry. Then her recovering patient, Mrs. Beaulieu, chuckled softly: \'I earned my bookkeeping certificate at forty-six with two toddlers on my knees.\' Ten minutes later, Elena uncreased the form at the break-room table and reached for a pen." What role does Mrs. Beaulieu’s remark play in the plot?',
     choices: [
       'It introduces an unrelated comic subplot that distracts Elena from finishing charts.',
       'It serves as the turning point that pushes Elena from self-doubt to action.',
@@ -956,12 +956,12 @@ const ITEMS = [
       'It warns Elena that balancing adult coursework with family life rarely succeeds.',
     ],
     answerIndex: 1,
-    rationale: 'Mrs. Beaulieu firsthand example directly counters Elena fear about age, prompting the immediate physical turning point where Elena smooths the crumpled application and begins writing.',
+    rationale: 'Mrs. Beaulieu’s firsthand example directly counters Elena’s fear about age, prompting the immediate physical turning point where Elena smooths the crumpled application and begins writing.',
     choiceRationales: [
-      'The remark connects directly to Elena dilemma rather than serving as a distraction from hospital duties.',
-      'Hearing a peer succeed later in life breaks Elena hesitation and immediately triggers her decision to apply.',
+      'The remark connects directly to Elena’s dilemma rather than serving as a distraction from hospital duties.',
+      'Hearing a peer succeed later in life breaks Elena’s hesitation and immediately triggers her decision to apply.',
       'Nothing in the passage hints at hospital staffing cuts or changes to overnight shift schedules.',
-      'Mrs. Beaulieu cheerful success encourages persistence rather than warning Elena away from adult education.',
+      'Mrs. Beaulieu’s cheerful success encourages persistence rather than warning Elena away from adult education.',
     ],
   },
   {
@@ -1008,7 +1008,7 @@ const ITEMS = [
     topicId: 'HS1.2',
     skillId: 'HSR1',
     difficulty: 'intermediate',
-    prompt: 'Read the passage: "Along Maine cold coastal waters, sugar kelp farmers seed rope lines each October and harvest thick brown blades in April and May. Because lobstering slows sharply between late autumn and early spring, many commercial boat captains use existing vessels and crew skills to grow kelp during the off-season, steadying household income without adding summer harbor congestion." What cause-and-effect relationship does the passage highlight?',
+    prompt: 'Read the passage: "Along Maine’s cold coastal waters, sugar kelp farmers seed rope lines each October and harvest thick brown blades in April and May. Because lobstering slows sharply between late autumn and early spring, many commercial boat captains use existing vessels and crew skills to grow kelp during the off-season, steadying household income without adding summer harbor congestion." What cause-and-effect relationship does the passage highlight?',
     choices: [
       'Kelp rope lines drive lobsters away from coastal harbors during peak summer months.',
       'Winter kelp farming complements the slow lobster season and stabilizes crew earnings.',
@@ -1068,7 +1068,7 @@ const ITEMS = [
     topicId: 'HS1.3',
     skillId: 'HSR1',
     difficulty: 'foundational',
-    prompt: 'Read the editorial excerpt: "Nearly half of our county working parents clock out after 5:00 p.m., precisely when the career center locks its front doors. Keeping advising desks open until 8:00 p.m. on Tuesdays and Thursdays would cost far less than losing skilled workers to neighboring counties. County commissioners should approve the pilot staffing shift next month." What is the author primary purpose?',
+    prompt: 'Read the editorial excerpt: "Nearly half of our county’s working parents clock out after 5:00 p.m., precisely when the career center locks its front doors. Keeping advising desks open until 8:00 p.m. on Tuesdays and Thursdays would cost far less than losing skilled workers to neighboring counties. County commissioners should approve the pilot staffing shift next month." What is the author’s primary purpose?',
     choices: [
       'To inform readers how career centers originally chose weekday schedules.',
       'To persuade county commissioners to fund evening career-center advising hours.',
@@ -1088,7 +1088,7 @@ const ITEMS = [
     topicId: 'HS1.3',
     skillId: 'HSR1',
     difficulty: 'intermediate',
-    prompt: 'Read the passage: "Biodegradable escape-vent latches dissolve after several weeks if a lobster trap is lost during a storm, preventing unintended catch inside ghost gear. Field trials show the latches perform reliably in chilly spring water, though rapid summer biofilm growth sometimes weakens pins earlier than intended, prompting engineers to test thicker polymer blends." How would you best describe the author tone?',
+    prompt: 'Read the passage: "Biodegradable escape-vent latches dissolve after several weeks if a lobster trap is lost during a storm, preventing unintended catch inside ghost gear. Field trials show the latches perform reliably in chilly spring water, though rapid summer biofilm growth sometimes weakens pins earlier than intended, prompting engineers to test thicker polymer blends." How would you best describe the author’s tone?',
     choices: [
       'Sarcastic and dismissive toward marine gear engineers.',
       'Analytical and balanced, weighing benefits alongside limits.',
@@ -1108,7 +1108,7 @@ const ITEMS = [
     topicId: 'HS1.3',
     skillId: 'HSR1',
     difficulty: 'advanced',
-    prompt: 'Read the personal essay excerpt: "Nothing brings a family closer around a Sunday pot roast than four smartphones chiming in unison to announce a flash sale on snow shovels, a distant acquaintance vacation photo, and a weather alert for a county ninety miles south. Truly, we have achieved peak human connection." What is the rhetorical effect of the final sentence?',
+    prompt: 'Read the personal essay excerpt: "Nothing brings a family closer around a Sunday pot roast than four smartphones chiming in unison to announce a flash sale on snow shovels, a distant acquaintance’s vacation photo, and a weather alert for a county ninety miles south. Truly, we have achieved peak human connection." What is the rhetorical effect of the final sentence?',
     choices: [
       'It offers sincere praise for smartphone companies improving family dinner conversation.',
       'It uses gentle irony to highlight how trivial alerts fragment real family conversation.',
@@ -1148,7 +1148,7 @@ const ITEMS = [
     topicId: 'HS1.3',
     skillId: 'HSR1',
     difficulty: 'foundational',
-    prompt: 'Read the passage: "Long before summer hikers lace their boots, volunteer trail crews haul sixty-pound rock bars up muddy ridgelines to hand-set granite drainage steps that withstand decades of spring thaw. Their patient craftsmanship turns treacherous erosion gullies into durable mountain footpaths." Which pair of phrases most clearly conveys the author admiring tone?',
+    prompt: 'Read the passage: "Long before summer hikers lace their boots, volunteer trail crews haul sixty-pound rock bars up muddy ridgelines to hand-set granite drainage steps that withstand decades of spring thaw. Their patient craftsmanship turns treacherous erosion gullies into durable mountain footpaths." Which pair of phrases most clearly conveys the author’s admiring tone?',
     choices: [
       '"long before summer hikers" and "decades of spring thaw"',
       '"patient craftsmanship" and "durable mountain footpaths"',
@@ -1230,8 +1230,8 @@ const ITEMS = [
     difficulty: 'advanced',
     prompt: 'Read both notes on municipal four-day workweeks (four 10-hour shifts). Passage A: "Town offices that shifted to four ten-hour days saw building-permit turnaround speed up by eighteen percent and cut utility bills on closed Fridays." Passage B: "While permitting backlogs shrank in two pilot towns, residents who work Monday through Thursday shifts reported difficulty reaching the town clerk for vehicle renewals unless online portals stayed open Fridays." How does Passage B relate to Passage A?',
     choices: [
-      'Passage B proves Passage A permit-turnaround figures were fabricated by town clerks.',
-      'Passage B qualifies Passage A success by flagging a Friday access gap for residents.',
+      'Passage B proves Passage A’s permit-turnaround figures were fabricated by town clerks.',
+      'Passage B qualifies Passage A’s success by flagging a Friday access gap for residents.',
       'Passage B argues that utility bills actually rose sharply whenever buildings closed Fridays.',
       'Passage B shows that every town clerk prefers working five shorter weekday shifts.',
     ],
@@ -1239,7 +1239,7 @@ const ITEMS = [
     rationale: 'Passage B acknowledges the permitting gains cited in Passage A ("While permitting backlogs shrank...") yet qualifies that success by adding an important service-access limitation on Fridays.',
     choiceRationales: [
       'Passage B explicitly confirms permitting backlogs shrank rather than accusing Passage A of false numbers.',
-      'Acknowledging faster permits while noting resident access barriers on Fridays directly qualifies Passage A claim.',
+      'Acknowledging faster permits while noting resident access barriers on Fridays directly qualifies Passage A’s claim.',
       'Passage B never disputes or mentions utility savings from Friday municipal building closures.',
       'The passage discusses resident vehicle-renewal access rather than surveying town clerks personal schedule preferences.',
     ],
@@ -1248,7 +1248,7 @@ const ITEMS = [
     topicId: 'HS1.4',
     skillId: 'HSR1',
     difficulty: 'foundational',
-    prompt: 'Read the product recall bulletin: "Commercial Kitchens Recall Notice: Model CB-9 immersion blenders carrying serial numbers K4000 through K4899 may overheat during continuous operation. Unplug affected units immediately, verify the serial plate beneath the motor housing, and request a prepaid shipping label online before discarding no parts." A diner owns Model CB-9 serial number K4512. What is the correct sequence of steps?',
+    prompt: 'Read the product recall bulletin: "Commercial Kitchens Recall Notice: Model CB-9 immersion blenders carrying serial numbers K4000 through K4899 may overheat during continuous operation. Unplug affected units immediately, verify the serial plate beneath the motor housing, and request a prepaid shipping label online. Keep all parts." A diner owns Model CB-9 serial number K4512. What is the correct sequence of steps?',
     choices: [
       'Keep using the blender on low speed until a replacement motor arrives next week.',
       'Unplug the unit immediately, confirm serial K4512, and request a prepaid return label.',
@@ -1260,8 +1260,8 @@ const ITEMS = [
     choiceRationales: [
       'Continuing to run a recalled blender on any speed violates the instruction to unplug affected units immediately.',
       'Serial K4512 lies within K4000 to K4899, making immediate unplugging and requesting the prepaid label mandatory.',
-      'The bulletin warns users to discard no parts rather than throwing away the shaft and shipping only the cord.',
-      'Number 4512 sits squarely between 4000 and 4899, so the diner blender is definitely covered by the recall.',
+      'The recall notice says to keep all parts, so throwing away the shaft would violate the instructions.',
+      'The number 4512 falls between 4000 and 4899, so the recall covers the diner’s blender.',
     ],
   },
 
@@ -1272,7 +1272,7 @@ const ITEMS = [
     topicId: 'HS2.1',
     skillId: 'HSW2',
     difficulty: 'foundational',
-    prompt: 'Read the two sentences from a community clinic newsletter: "Federal rural-health grant funding dropped by eighteen percent this fiscal year. _____, the clinic must trim Saturday walk-in hours until local fundraising closes the shortfall." Which transition best completes the second sentence?',
+    prompt: 'Read the two sentences from a community clinic newsletter: "Federal rural-health grant funding dropped by eighteen percent this fiscal year. _____ the clinic must trim Saturday walk-in hours until local fundraising closes the shortfall." Which transition best completes the second sentence?',
     choices: [
       'For instance,',
       'Consequently,',
@@ -1292,7 +1292,7 @@ const ITEMS = [
     topicId: 'HS2.1',
     skillId: 'HSW2',
     difficulty: 'intermediate',
-    prompt: 'Read the paragraph from a maintenance guide: "(1) Rooftop solar panels require very little routine upkeep across New England seasons. (2) Light rain usually rinses pollen and dust off tilted glass arrays during spring and summer. (3) After heavy wet snowstorms, homeowners should wait for sunny warming rather than scraping panels with metal shovels that scratch protective coatings. (4) Maine first electric streetlight illuminated downtown Bangor in 1882. (5) Checking inverter readings monthly confirms every panel string is generating normal wattage." Which sentence should be deleted to improve paragraph unity?',
+    prompt: 'Read the paragraph from a maintenance guide: "(1) Rooftop solar panels require very little routine upkeep across New England seasons. (2) Light rain usually rinses pollen and dust off tilted glass arrays during spring and summer. (3) After heavy wet snowstorms, homeowners should wait for sunny warming rather than scraping panels with metal shovels that scratch protective coatings. (4) Maine’s first electric streetlight illuminated downtown Bangor in 1882. (5) Checking inverter readings monthly confirms every panel string is generating normal wattage." Which sentence should be deleted to improve paragraph unity?',
     choices: [
       'Sentence 2, because spring rain does not happen during Maine winter months.',
       'Sentence 3, because snowstorms are unrelated to rooftop panel glass coatings.',
@@ -1600,11 +1600,11 @@ const ITEMS = [
       'Switch sides in the final paragraph and conclude that towns should cancel broadband plans.',
     ],
     answerIndex: 1,
-    rationale: 'Strong argumentative essays fairly acknowledge the opposing passage strongest objection and rebut it calmly with concrete financial or policy evidence rather than dodging or attacking personally.',
+    rationale: 'Strong argumentative essays fairly acknowledge the opposing passage’s strongest objection and rebut it calmly with concrete financial or policy evidence rather than dodging or attacking personally.',
     choiceRationales: [
       'Ignoring the strongest opposing evidence leaves the argument one-sided and caps rubric scores.',
       'Summarizing the upfront cost concern fairly and answering it with matching grants demonstrates mature reasoning.',
-      'Attacking the opposing author character instead of addressing cost numbers weakens credibility immediately.',
+      'Attacking the opposing author’s character instead of addressing cost numbers weakens credibility immediately.',
       'Reversing your thesis in the conclusion contradicts earlier paragraphs and destroys essay coherence.',
     ],
   },
@@ -1696,7 +1696,7 @@ const ITEMS = [
     topicId: 'HS3.1',
     skillId: 'HSM3',
     difficulty: 'intermediate',
-    prompt: 'A winter parka originally priced at $160.00 is discounted by 25%, and Maine 5.5% sales tax is then applied to the discounted price. What is the final total cost?',
+    prompt: 'A winter parka originally priced at $160.00 is discounted by 25%, and Maine’s 5.5% sales tax is then applied to the discounted price. What is the final total cost?',
     choices: [
       '$120.00',
       '$126.60',
@@ -2039,7 +2039,7 @@ const ITEMS = [
     topicId: 'HS3.4',
     skillId: 'HSM3',
     difficulty: 'foundational',
-    prompt: 'A 15-foot aluminum extension ladder leans against a vertical house wall with its base set on level ground 9 feet from the wall. How many feet up the wall does the top of the ladder reach?',
+    prompt: 'A taut 15-foot guy wire runs from a vertical pole to an anchor on level ground 9 feet from the base of the pole. How many feet above the ground is the wire attached to the pole?',
     choices: [
       '6 feet',
       '12 feet',
@@ -2047,12 +2047,12 @@ const ITEMS = [
       '24 feet',
     ],
     answerIndex: 1,
-    rationale: 'The wall, ground, and ladder form a right triangle with hypotenuse 15 and base leg 9. Solving h^2 + 9^2 = 15^2 gives h^2 = 225 - 81 = 144, so h = 12 feet.',
+    rationale: 'The pole, ground, and wire form a right triangle. The wire is the hypotenuse. Solving h² + 9² = 15² gives h² = 225 − 81 = 144, so the height is 12 feet.',
     choiceRationales: [
       'Subtracting 9 directly from 15 ignores the squared relationship required by the Pythagorean theorem.',
       'Taking the square root of 15 squared minus 9 squared (225 - 81 = 144) yields exactly 12 feet.',
-      'Adding 225 + 81 wrongly treats the 15-foot ladder as a leg rather than the longest hypotenuse.',
-      'Adding 15 plus 9 combines ladder length and ground distance instead of solving for vertical wall height.',
+      'Adding 225 and 81 treats the wire as a leg of the triangle, but it is the hypotenuse.',
+      'Adding the wire length and ground distance does not give the vertical height on the pole.',
     ],
   },
   {
@@ -2263,27 +2263,27 @@ const ITEMS = [
     topicId: 'HS4.1',
     skillId: 'HSS4',
     difficulty: 'advanced',
-    prompt: 'Why do clinicians urge patients to complete a full prescribed course of antibiotics rather than stopping early once fever symptoms fade?',
+    prompt: 'A population of mice has light and dark fur colors that offspring inherit. On dark lava, hawks spot light mice more easily. Dark mice survive and produce more offspring on average. What change is most likely over many generations?',
     choices: [
-      'Leftover capsules become toxic if stored inside a medicine cabinet longer than three days.',
-      'Stopping early lets bacteria carrying pre-existing resistance traits survive and multiply.',
-      'Human white blood cells forget how to divide unless antibiotics stay in the bloodstream forever.',
-      'Stopping early converts helpful digestive enzymes directly into viral particles overnight.',
+      'Individual light mice will grow dark fur to hide from hawks.',
+      'Dark fur will become more common in the mouse population.',
+      'Light fur will become more common because hawks find it easily.',
+      'Both fur colors will stay equally common because both are inherited.',
     ],
     answerIndex: 1,
-    rationale: 'The most sensitive bacteria die first; halting treatment early leaves behind harder-to-kill bacteria with pre-existing resistance mutations, allowing resistant strains to rebound via natural selection.',
+    rationale: 'Natural selection acts on inherited differences. Dark mice leave more offspring on average, so the trait that helps them blend into the lava is likely to become more common over generations.',
     choiceRationales: [
-      'Standard antibiotics do not suddenly turn acutely toxic inside a cabinet after three days.',
-      'Partial dosing kills vulnerable microbes first while leaving resistant variants alive to repopulate.',
-      'White blood cells divide continuously through normal immune signaling without permanent antibiotic dosing.',
-      'Antibiotics target bacteria and cannot transform human digestive enzymes into infectious viruses.',
+      'The mice inherit their fur color. The need to hide does not change that inherited trait.',
+      'Dark mice are more likely to survive and pass dark fur on to their offspring.',
+      'Hawks catch more light mice, so fewer of those mice survive to reproduce.',
+      'Even when both traits are inherited, different rates of reproduction can change their frequency.',
     ],
   },
   {
     topicId: 'HS4.2',
     skillId: 'HSS4',
     difficulty: 'foundational',
-    prompt: 'A warehouse pallet with a total mass of 80 kilograms accelerates across a low-friction roller conveyor at 1.5 meters per second squared. Using Newton second law (F = ma), what net horizontal force acts on the pallet?',
+    prompt: 'A warehouse pallet with a total mass of 80 kilograms accelerates across a low-friction roller conveyor at 1.5 meters per second squared. Using Newton’s second law (F = ma), what net horizontal force acts on the pallet?',
     choices: [
       '53.3 newtons',
       '81.5 newtons',
@@ -2291,7 +2291,7 @@ const ITEMS = [
       '160.0 newtons',
     ],
     answerIndex: 2,
-    rationale: 'Applying Newton second law of motion (F = ma), multiplying the pallet mass of 80 kilograms by its 1.5 meters per second squared acceleration gives 120.0 newtons.',
+    rationale: 'Applying Newton’s second law of motion (F = ma), multiplying the pallet mass of 80 kilograms by its 1.5 meters per second squared acceleration gives 120.0 newtons.',
     choiceRationales: [
       'Dividing 80 by 1.5 computes m / a instead of multiplying mass times acceleration.',
       'Adding 80 + 1.5 mixes kilograms and acceleration units rather than multiplying them.',
@@ -2303,7 +2303,7 @@ const ITEMS = [
     topicId: 'HS4.2',
     skillId: 'HSS4',
     difficulty: 'intermediate',
-    prompt: 'A 2-kilogram granite rock rolls off a 5-meter quarry ledge and falls freely toward the ground below. Using gravitational acceleration g = 9.8 meters per second squared and neglecting air drag, what is the rock kinetic energy just before impact?',
+    prompt: 'A 2-kilogram granite rock is dropped from rest from a 5-meter ledge. Ignore air resistance and use g = 9.8 meters per second squared. What is the rock’s kinetic energy just before impact?',
     choices: [
       '10.0 joules',
       '19.6 joules',
@@ -2311,10 +2311,10 @@ const ITEMS = [
       '98.0 joules',
     ],
     answerIndex: 3,
-    rationale: 'By conservation of mechanical energy, initial gravitational potential energy PE = mgh = 2 * 9.8 * 5 = 98.0 joules converts completely into 98.0 joules of kinetic energy right before landing.',
+    rationale: 'The rock starts with zero kinetic energy. With no air resistance, the gravitational potential energy it loses becomes kinetic energy. That energy is mgh = 2 × 9.8 × 5 = 98.0 joules.',
     choiceRationales: [
       'Ten joules multiplies mass by height (2 * 5) while omitting gravitational acceleration g = 9.8.',
-      'Multiplying 2 by 9.8 gives the rock weight in newtons (19.6 N), forgetting the 5-meter fall height.',
+      'Multiplying 2 by 9.8 gives the rock’s weight in newtons (19.6 N), forgetting the 5-meter fall height.',
       'Forty-nine joules multiplies 9.8 by 5 while omitting the 2-kilogram mass of the falling rock.',
       'Computing mgh = 2 * 9.8 * 5 = 98.0 joules gives the exact energy converted to kinetic energy.',
     ],
@@ -2363,7 +2363,7 @@ const ITEMS = [
     topicId: 'HS4.2',
     skillId: 'HSS4',
     difficulty: 'intermediate',
-    prompt: 'A commercial diner coffee brewer connects to a standard 120-volt kitchen circuit and draws a steady electrical current of 10 amperes while heating water. Using Ohm law (V = I * R), what is the brewer effective electrical resistance?',
+    prompt: 'A commercial diner coffee brewer connects to a standard 120-volt kitchen circuit and draws a steady electrical current of 10 amperes while heating water. Using Ohm’s law (V = I * R), what is the brewer’s effective electrical resistance?',
     choices: [
       '0.08 ohms',
       '12 ohms',
@@ -2371,9 +2371,9 @@ const ITEMS = [
       '1,200 ohms',
     ],
     answerIndex: 1,
-    rationale: 'Rearranging Ohm electrical law V = I * R to solve for resistance gives R = V / I; dividing 120 volts by 10 amperes yields 12 ohms of effective resistance.',
+    rationale: 'Rearranging Ohm’s law V = I * R to solve for resistance gives R = V / I; dividing 120 volts by 10 amperes yields 12 ohms of effective resistance.',
     choiceRationales: [
-      'Dividing 10 amperes by 120 volts inverts Ohm law instead of dividing voltage by current.',
+      'Dividing 10 amperes by 120 volts inverts Ohm’s law instead of dividing voltage by current.',
       'Dividing 120 volts by 10 amperes correctly yields 12 ohms using R = V / I.',
       'Subtracting 10 amperes from 120 volts wrongly applies subtraction to a proportional electrical ratio.',
       'Multiplying 120 volts by 10 amperes calculates electrical power (1,200 watts) rather than resistance.',
@@ -2425,17 +2425,17 @@ const ITEMS = [
     difficulty: 'foundational',
     prompt: 'Earth moves slightly closer to the Sun in early January than in early July, yet Maine experiences freezing winter weather in January and warm summer weather in July. What best explains this seasonal pattern?',
     choices: [
-      'Earth 23.5-degree axial tilt angles the Northern Hemisphere away from direct sunlight in January.',
+      'Earth’s 23.5-degree axial tilt angles the Northern Hemisphere away from direct sunlight in January.',
       'Northern winter clouds permanently block ninety percent of sunlight across the entire planet.',
       'Earth slows its daily rotation to forty-eight hours each January, cooling North America.',
       'The Moon passes directly between Earth and the Sun every afternoon during northern winter.',
     ],
     answerIndex: 0,
-    rationale: 'Because Earth rotational axis tilts 23.5 degrees, the Northern Hemisphere tilts away from the Sun in January—spreading sunlight at a low angle over fewer daylight hours despite slight orbital closeness.',
+    rationale: 'Because Earth’s rotational axis tilts 23.5 degrees, the Northern Hemisphere tilts away from the Sun in January—spreading sunlight at a low angle over fewer daylight hours despite slight orbital closeness.',
     choiceRationales: [
       'Axial tilt lowers northern sun angle and shortens daylight in January, overpowering tiny orbital-distance shifts.',
       'Seasonal cloud variations do not globally block ninety percent of solar energy across Earth.',
-      'Earth rotation stays virtually constant near 24 hours per day throughout every season.',
+      'Earth’s rotation stays virtually constant near 24 hours per day throughout every season.',
       'Solar eclipses are brief localized events rather than daily winter occurrences across northern latitudes.',
     ],
   },
@@ -2503,7 +2503,7 @@ const ITEMS = [
     topicId: 'HS4.4',
     skillId: 'HSS4',
     difficulty: 'intermediate',
-    prompt: 'To evaluate whether County A radio ads boosted seasonal flu vaccination, a student surveys 200 hospital nurses in County A (89% vaccinated) and 200 retired residents in County B (64% vaccinated), concluding the radio ads raised vaccination by 25 percentage points. What is the primary flaw in this conclusion?',
+    prompt: 'To evaluate whether County A’s radio ads boosted seasonal flu vaccination, a student surveys 200 hospital nurses in County A (89% vaccinated) and 200 retired residents in County B (64% vaccinated), concluding the radio ads raised vaccination by 25 percentage points. What is the primary flaw in this conclusion?',
     choices: [
       'Sample sizes of 200 residents per county can never be converted into percentages.',
       'Occupation and workplace vaccine policies confound the comparison between the two counties.',
@@ -2607,7 +2607,7 @@ const ITEMS = [
     topicId: 'HS5.1',
     skillId: 'HSC5',
     difficulty: 'intermediate',
-    prompt: 'Under U.S. federalism and the Tenth Amendment, powers not delegated to the national government are reserved to the states or the people. Which pair correctly matches a reserved state power (such as Maine authority) with an enumerated federal power?',
+    prompt: 'Under the U.S. Constitution, which pair correctly matches a power reserved to the states with a power expressly granted to Congress?',
     choices: [
       'State power: printing U.S. dollar bills; Federal power: issuing Maine driver licenses.',
       'State power: setting public school graduation rules; Federal power: regulating interstate commerce.',
@@ -2615,12 +2615,12 @@ const ITEMS = [
       'State power: negotiating foreign defense treaties; Federal power: approving town library hours.',
     ],
     answerIndex: 1,
-    rationale: 'States exercise reserved authority over public education standards and local licensing, whereas Article I assigns interstate commerce, currency, treaties, and war declarations exclusively to federal institutions.',
+    rationale: 'States set public school graduation requirements under their reserved powers. Article I, Section 8 of the Constitution gives Congress the power to regulate commerce among the states.',
     choiceRationales: [
       'Coining currency is strictly federal while issuing driver licenses is a classic reserved state power.',
       'Public education standards belong to state governance while interstate commerce is an enumerated federal power.',
       'Declaring war belongs solely to the U.S. Congress, whereas sidewalk zoning is handled locally.',
-      'Foreign treaties require presidential negotiation and Senate ratification rather than state action.',
+      'Article I, Section 10 prohibits states from making treaties with foreign nations. Local officials set library hours.',
     ],
   },
   {
@@ -2787,7 +2787,7 @@ const ITEMS = [
     topicId: 'HS5.3',
     skillId: 'HSC5',
     difficulty: 'intermediate',
-    prompt: 'During a year when the Consumer Price Index (overall inflation) rises by 5%, a medical billing clerk receives a 3% annual raise in nominal hourly pay. What happens to the clerk real purchasing power?',
+    prompt: 'During a year when the Consumer Price Index (overall inflation) rises by 5%, a medical billing clerk receives a 3% annual raise in nominal hourly pay. What happens to the clerk’s real purchasing power?',
     choices: [
       'Real purchasing power rises by 8% because both wages and prices grew upward.',
       'Real purchasing power falls by roughly 2% because prices climbed faster than wages.',
@@ -2795,7 +2795,7 @@ const ITEMS = [
       'Real purchasing power remains completely unchanged whenever any annual raise is paid.',
     ],
     answerIndex: 1,
-    rationale: 'Real wage change approximates nominal wage growth minus inflation (3% - 5% = -2%), meaning the clerk paycheck buys roughly 2% fewer goods and services despite the nominal raise.',
+    rationale: 'Real wage change approximates nominal wage growth minus inflation (3% - 5% = -2%), meaning the clerk’s paycheck buys roughly 2% fewer goods and services despite the nominal raise.',
     choiceRationales: [
       'Adding 3% plus 5% mistakenly treats rising consumer living costs as extra household income.',
       'When 5% price inflation outpaces a 3% nominal raise, real purchasing power slips by roughly 2%.',
@@ -2870,7 +2870,7 @@ const ITEMS = [
     prompt: 'County X has 60,000 residents spread across 1,500 square miles (40 residents per square mile), whereas County Y has 180,000 residents concentrated within 600 square miles (300 residents per square mile). How does this population-density contrast realistically shape public transit design?',
     choices: [
       'County X can easily fund ten-minute subway trains on every rural gravel road.',
-      'County Y high density supports frequent fixed-route buses, while County X suits flexible shuttles.',
+      'County Y’s high density supports frequent fixed-route buses, while County X suits flexible shuttles.',
       'County Y has fewer residents per square mile, making municipal bus corridors uneconomical.',
       'Population density has no practical effect on transit ridership, fuel use, or route spacing.',
     ],
@@ -2903,7 +2903,7 @@ const VERIFY_ROUTINES = [
   { id: 'vr-15-oil-tank-slope', label: 'HS3.3 Heating-oil tank 240 - 6*14 = 156 gal', ok: (240 - 6 * 14) === 156 },
   { id: 'vr-16-quadratic-eval', label: 'HS3.3 Bridge deflection E(-2) = 3(-2)^2 - 4(-2) + 5 = 25', ok: (3 * Math.pow(-2, 2) - 4 * (-2) + 5) === 25 },
   { id: 'vr-17-solar-exponential', label: 'HS3.3 Exponential solar 400*(1.10)^2 = 484 kW', ok: Math.abs(400 * Math.pow(1.10, 2) - 484) < 1e-9 },
-  { id: 'vr-18-pythagorean-ladder', label: 'HS3.4 Ladder sqrt(15^2 - 9^2) = 12 ft', ok: Math.sqrt(15 * 15 - 9 * 9) === 12 },
+  { id: 'vr-18-pythagorean-wire', label: 'HS3.4 Guy wire sqrt(15^2 - 9^2) = 12 ft', ok: Math.sqrt(15 * 15 - 9 * 9) === 12 },
   { id: 'vr-19-cylinder-volume', label: 'HS3.4 Cistern volume 3.14*3^2*10 = 282.6 cu ft', ok: Math.abs(3.14 * 9 * 10 - 282.6) < 1e-9 },
   { id: 'vr-20-science-physics-chem', label: 'HS4.2 F=ma (120 N), PE=mgh (98 J), mass balance (36 g)', ok: (80 * 1.5 === 120) && (Math.abs(2 * 9.8 * 5 - 98) < 1e-9) && (16 + 64 - 44 === 36) },
 ];

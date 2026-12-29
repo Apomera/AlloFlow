@@ -15,7 +15,7 @@ describe('Symbol Studio accessible control names', () => {
     // The aria-label went through the translator on 2026-09-21; the visible label
     // below is not a spoken attribute and is unchanged. Still exactly one of each.
     expect(source.match(/'aria-label': t\('symbol_studio\.reset_progress','Reset progress'\)/g)).toHaveLength(1);
-    expect(source).toContain("}, '↻ Reset progress')");
+    expect(source).toContain("}, '↻ ' + __alloT('symbol_studio.quest_reset_progress', 'Reset progress'))");
   });
 
   it('does not use emoji-only or malformed variation-selector names', () => {
@@ -45,7 +45,7 @@ describe('Symbol Studio accessible control names', () => {
   });
 
   it('uses item-specific names for destructive, export, print, and scan actions', () => {
-    expect(source).toContain("'Delete profile ' + (activeProfile.name || 'student')");
+    expect(source).toContain("'Remove profile for {name}',{name:activeProfile.name || activeProfile.codename}");
     expect(source).toContain("'Remove IEP goal: ' + g.text");
     expect(source).toContain("'Delete saved board ' + (b.title || 'Untitled Board')");
     expect(source).toContain("'Delete saved sequence ' + (s.title || 'Untitled Sequence')");

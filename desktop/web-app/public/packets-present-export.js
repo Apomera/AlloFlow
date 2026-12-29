@@ -77,7 +77,38 @@
       moreNowEl.textContent = missing.length ? sl + ' \u00b7 ' + missing.length + (missing.length === 1 ? ' word needs a picture' : ' words need pictures') : sl;
     }
   }
-  function say(text) { if (statusEl) statusEl.textContent = text || ''; }
+  function ensureSrStatus() {
+    var n = $('pe-sr-status');
+    if (!n && doc && doc.body) { n = doc.createElement('div'); n.id = 'pe-sr-status'; n.className = 'sr-only'; ($('main') || doc.body).appendChild(n); }
+    if (n) { n.setAttribute('role', 'status'); n.setAttribute('aria-live', 'polite'); n.setAttribute('aria-atomic', 'true'); }
+    return n;
+  }
+  function announce(msg) { var sr = ensureSrStatus(); if (sr) sr.textContent = String(msg == null ? '' : msg); }
+  function prefersReducedMotion() { try { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } }
+  var cvdOn = !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  function applyCvdPalette(on) {
+    cvdOn = !!on;
+    if (doc && doc.documentElement) { if (cvdOn) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito'); else doc.documentElement.removeAttribute('data-cvd-palette'); }
+    var b = $('pe-cvd-toggle');
+    if (b) { b.setAttribute('aria-pressed', cvdOn ? 'true' : 'false'); b.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette'; }
+  }
+  function toggleCvdPalette() { applyCvdPalette(!cvdOn); announce(cvdOn ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.'); }
+  function wireRovingBar(box, sel) {
+    if (!box || box.getAttribute('data-pe-roving') === '1') return;
+    box.setAttribute('data-pe-roving', '1');
+    box.addEventListener('keydown', function (ev) {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      var k = ev.key;
+      if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+      var ls = Array.prototype.slice.call(box.querySelectorAll(sel)).filter(function (n) { return !n.hidden && !n.disabled && !(n.closest && n.closest('[hidden]')); });
+      if (ls.length < 2) return;
+      var idx = ls.indexOf(doc.activeElement); if (idx < 0 && ev.target) idx = ls.indexOf(ev.target); if (idx < 0) return;
+      ev.preventDefault();
+      var ni = k === 'Home' ? 0 : k === 'End' ? ls.length - 1 : (idx + (k === 'ArrowRight' ? 1 : -1) + ls.length) % ls.length;
+      if (ls[ni] && isFn(ls[ni].focus)) ls[ni].focus();
+    });
+  }
+  function say(text) { var msg = text || ''; if (statusEl) statusEl.textContent = msg; if (msg) announce(msg); }
 
   var STARTERS = (function () {
     var mod = root.AlloPacketWordStarters;
@@ -112,9 +143,44 @@
   var dictionary = isFn(root.createWordSoundsPhonemeData) ? root.createWordSoundsPhonemeData() : null;
   var wsCore = isFn(root.createWordSoundsCore) ? root.createWordSoundsCore({ phonemes: dictionary }) : null;
   var vocabBank = root.AlloVocabBank || null, symbols = root.AlloModules && root.AlloModules.WordSoundsSymbols ? root.AlloModules.WordSoundsSymbols : null;
-  var loader = root.AlloWordSoundsTakeHome || null, media = root.AlloVocabMedia || null, myWords = root.AlloPacketMyWords || null;
+  var media = root.AlloVocabMedia || null, myWords = root.AlloPacketMyWords || null;
   var wp = root.AlloModules && root.AlloModules.WordPractice ? root.AlloModules.WordPractice : null;
   var phonemeBank = Object.create(null), symbolPngCache = Object.create(null), controller = null, lastPack = null, lastPackItemsByWord = Object.create(null), pptxPromise = null, symbolsLoadPromise = null, matchRun = 0;
+
+  // On-demand local script loader (strict CSP 'self' allowlist; supports http/https/file).
+  var OPTIONAL_PE_LOADS = Object.create(null);
+  var OPTIONAL_PE_SCRIPTS = {
+    'word_sounds_take_home_loader.js': function () { return root.AlloWordSoundsTakeHome || null; },
+    'word_sounds_pronunciations.js': function () { return (root.AlloModules && root.AlloModules.WordSoundsPronunciations) || null; }
+  };
+  function ensureOptionalPeScript(file) {
+    var getter = Object.prototype.hasOwnProperty.call(OPTIONAL_PE_SCRIPTS, file) ? OPTIONAL_PE_SCRIPTS[file] : null;
+    if (!getter) return Promise.resolve(null);
+    var ready = getter();
+    if (ready) return Promise.resolve(ready);
+    if (!doc || !doc.head) return Promise.resolve(null);
+    if (!OPTIONAL_PE_LOADS[file]) {
+      OPTIONAL_PE_LOADS[file] = new Promise(function (resolve) {
+        var settled = false;
+        var sc = doc.createElement('script');
+        function finish() {
+          if (settled) return;
+          settled = true;
+          if (timer && root.clearTimeout) root.clearTimeout(timer);
+          sc.onload = sc.onerror = null;
+          if (sc.parentNode) sc.parentNode.removeChild(sc);
+          var val = getter();
+          if (!val) delete OPTIONAL_PE_LOADS[file];
+          resolve(val || null);
+        }
+        var timer = root.setTimeout ? root.setTimeout(finish, 12000) : 0;
+        sc.src = file;
+        sc.onload = sc.onerror = finish;
+        try { doc.head.appendChild(sc); } catch (_) { finish(); }
+      });
+    }
+    return OPTIONAL_PE_LOADS[file];
+  }
 
   function setControllerPack(packConfig) {
     matchRun += 1;
@@ -168,10 +234,15 @@
     }
     return symbolsLoadPromise;
   }
-  if (!isFn(root.getWordShardAudio) && media && isFn(media.clips) && loader) {
+  if (!isFn(root.getWordShardAudio) && media && isFn(media.clips)) {
     root.getWordShardAudio = function (word) {
       var clean = String(word == null ? '' : word).trim().toLowerCase();
-      return !clean ? Promise.resolve('') : media.clips([clean], loader).then(function (out) { return out && out[clean] ? out[clean] : ''; }).catch(function () { return ''; });
+      if (!clean) return Promise.resolve('');
+      return ensureOptionalPeScript('word_sounds_take_home_loader.js').then(function (loaded) {
+        var activeLoader = loaded || root.AlloWordSoundsTakeHome || null;
+        if (!activeLoader) return '';
+        return media.clips([clean], activeLoader).then(function (out) { return out && out[clean] ? out[clean] : ''; });
+      }).catch(function () { return ''; });
     };
   }
   function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -387,9 +458,15 @@
     } catch (_) { return false; }
     return !((myWords && isFn(myWords.svgRefusal)) ? myWords.svgRefusal : svgRefusalFallback)(s);
   }
+  var BI_RE = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/;
   function cleanPresentGlossary(raw) {
     var out = Object.create(null);
     var isProto = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };
+    var addPair = function (map, seg) {
+      var m = /^([a-z]{2,3}(?:[-_][a-z0-9]{2,8})?)\s*[:=]\s*(.+)$/i.exec(String(seg || '').trim());
+      var code = m ? m[1].toLowerCase().split(/[-_]/)[0] : '';
+      if (m && BI_RE.test(code)) { var val = m[2].trim().slice(0, 180); if (val) map[code] = val; }
+    };
     if (typeof raw === 'string' && raw.trim()) {
       raw.split(/\r?\n/).forEach(function (line) {
         var trimmed = line.trim();
@@ -399,46 +476,26 @@
           var cols = trimmed.split('|').map(function (s) { return s.trim(); }).filter(Boolean);
           if (cols.length < 2) return;
           term = cols[0].slice(0, 80).trim();
-          cols.slice(1).forEach(function (pair) {
-            var m = /^([a-z]{2,3}(?:[-_][a-z0-9]{2,8})?)\s*[:=]\s*(.+)$/i.exec(pair);
-            var code = m ? m[1].toLowerCase().split(/[-_]/)[0] : '';
-            if (m && /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(code)) {
-              var val = m[2].trim().slice(0, 180);
-              if (val) map[code] = val;
-            }
-          });
+          cols.slice(1).forEach(function (pair) { addPair(map, pair); });
         } else {
           var idx = trimmed.indexOf(':');
           if (idx <= 0) return;
           term = trimmed.slice(0, idx).trim().slice(0, 80).trim();
-          trimmed.slice(idx + 1).split(/[;,]+/).forEach(function (seg) {
-            var m = /^([a-z]{2,3}(?:[-_][a-z0-9]{2,8})?)\s*[:=]\s*(.+)$/i.exec(seg.trim());
-            var code = m ? m[1].toLowerCase().split(/[-_]/)[0] : '';
-            if (m && /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(code)) {
-              var val = m[2].trim().slice(0, 180);
-              if (val) map[code] = val;
-            }
-          });
+          trimmed.slice(idx + 1).split(/[;,]+/).forEach(function (seg) { addPair(map, seg); });
         }
-        if (!term || isProto(term)) return;
-        if (Object.keys(map).length) out[term] = map;
+        if (term && !isProto(term) && Object.keys(map).length) out[term] = map;
       });
       return out;
     }
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
     Object.keys(raw).slice(0, 80).forEach(function (rawTerm) {
-      if (!rawTerm || isProto(rawTerm)) return;
-      var term = String(rawTerm).trim().slice(0, 80).trim();
-      if (!term || isProto(term)) return;
-      var map = raw[rawTerm];
+      var term = rawTerm && !isProto(rawTerm) ? String(rawTerm).trim().slice(0, 80).trim() : '';
+      var map = term && !isProto(term) ? raw[rawTerm] : null;
       if (!map || typeof map !== 'object' || Array.isArray(map)) return;
       var kept = Object.create(null);
       Object.keys(map).forEach(function (code) {
-        if (!code || isProto(code)) return;
-        var c = String(code || '').trim().toLowerCase().split(/[-_]/)[0];
-        if (!isProto(c) && /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(c) && typeof map[code] === 'string' && map[code].trim()) {
-          kept[c] = map[code].trim().slice(0, 180);
-        }
+        var c = code && !isProto(code) ? String(code).trim().toLowerCase().split(/[-_]/)[0] : '';
+        if (c && !isProto(c) && BI_RE.test(c) && typeof map[code] === 'string' && map[code].trim()) kept[c] = map[code].trim().slice(0, 180);
       });
       if (Object.keys(kept).length) out[term] = kept;
     });
@@ -449,29 +506,30 @@
     var seen = Object.create(null), out = [];
     raw.forEach(function (code) {
       var c = String(code || '').trim().toLowerCase().split(/[-_]/)[0];
-      if (/^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(c) && !seen[c]) { seen[c] = true; out.push(c); }
+      if (BI_RE.test(c) && !seen[c]) { seen[c] = true; out.push(c); }
     });
     return out;
   }
-  function injectPresentGlossaryHtml(rawHtml, glossary, homeLanguages) {
-    var html = String(rawHtml || '');
-    var gloss = cleanPresentGlossary(glossary);
-    var terms = Object.keys(gloss);
-    if (!html || !terms.length || html.indexOf('data-paper-glossary="1"') >= 0) return html;
-    var langs = cleanPresentLangs(homeLanguages);
-    var esc = escHtml;
-    var items = [];
+  function glossaryListItems(glossary, homeLanguages) {
+    var gloss = cleanPresentGlossary(glossary), terms = Object.keys(gloss);
+    if (!terms.length) return [];
+    var langs = cleanPresentLangs(homeLanguages), esc = escHtml, items = [];
     terms.forEach(function (term) {
-      var map = gloss[term];
-      var codes = langs.length ? langs.filter(function (c) { return !!map[c]; }) : Object.keys(map);
+      var map = gloss[term], codes = langs.length ? langs.filter(function (c) { return !!map[c]; }) : Object.keys(map);
       if (!codes.length) codes = Object.keys(map);
       if (!codes.length) return;
       var vals = codes.map(function (c) {
-        var rtl = (c === 'ar' || c === 'fa' || c === 'ps' || c === 'ur') ? ' dir="rtl"' : '';
+        var rtl = /^(ar|fa|ps|ur)$/.test(c) ? ' dir="rtl"' : '';
         return '<span lang="' + esc(c) + '"' + rtl + '>' + esc(map[c]) + '</span>';
       }).join(' / ');
       items.push('<li class="paper-glossary-item"><strong>' + esc(term) + '</strong> \u2014 ' + vals + '</li>');
     });
+    return items;
+  }
+  function injectPresentGlossaryHtml(rawHtml, glossary, homeLanguages) {
+    var html = String(rawHtml || '');
+    if (!html || html.indexOf('data-paper-glossary="1"') >= 0) return html;
+    var items = glossaryListItems(glossary, homeLanguages);
     if (!items.length) return html;
     var glossCss = '.paper-glossary{margin:12px 0;padding:10px 12px;border:1.5px solid #000000;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}'
       + '.paper-glossary-head{margin:0 0 6px;font-size:14px;font-weight:700;color:#000000}'
@@ -524,9 +582,9 @@
     try { var st = root.localStorage, raw = st && isFn(st.getItem) ? st.getItem(key) : null; return raw ? safeJsonParse(raw) : null; } catch (_) { return null; }
   }
   function readVocabMakerSaved() {
-    var saved = readLocalJson('alloflow-packets-vocab/1');
+    var saved = (root.AlloPacketTeacherDrafts && root.AlloPacketTeacherDrafts.selectedList('vocab')) || readLocalJson('alloflow-packets-vocab/1');
     if (!saved || typeof saved !== 'object') return null;
-    var edits = readLocalJson('alloflow-packets-vocab-edits/1');
+    var edits = saved.edits || readLocalJson('alloflow-packets-vocab-edits/1');
     var rawWords = Array.isArray(saved.words) ? saved.words.map(function (it) { return it && typeof it === 'object' ? String(it.word || '').trim() : String(it == null ? '' : it).trim(); }) : String(saved.words == null ? '' : saved.words).split(/[\r\n,;]+/).map(function (w) { return w.trim(); });
     var we = edits && edits.words && typeof edits.words === 'object' ? edits.words : {}, se = edits && edits.senses && typeof edits.senses === 'object' ? edits.senses : {};
     var seen = Object.create(null), items = [], vbr = !!(vocabBank && isFn(vocabBank.ready) && vocabBank.ready() && isFn(vocabBank.senses));
@@ -582,7 +640,7 @@
     });
   }
   function readWordSoundsMakerSaved() {
-    var saved = readLocalJson('alloflow-packets-maker/1');
+    var saved = (root.AlloPacketTeacherDrafts && root.AlloPacketTeacherDrafts.selectedList('make')) || readLocalJson('alloflow-packets-maker/1');
     if (!saved || typeof saved !== 'object') return null;
     var raw = Array.isArray(saved.words) && saved.words.length ? saved.words : (saved.mode === 'own' ? String(saved.own || '').split(/[\s,;]+/) : (Array.isArray(saved.chosen) ? saved.chosen : []));
     var seen = Object.create(null), items = [];
@@ -702,12 +760,17 @@
     var selfReflection = !isCheck && (eo.selfReflection !== undefined ? !!eo.selfReflection : !!udl.selfReflection);
     var esc = escHtml;
 
+    var useCvd = !!(eo.cvdPalette === true) || (!(eo.cvdPalette === false) && cvdOn);
     var extraCss = [];
     extraCss.push('@page{size:' + (pageSize === 'a4' ? 'A4' : 'letter') + ';margin:12mm}');
     if (fontId !== 'arial') {
       var spacing = fontId === 'opendyslexic' ? 'letter-spacing:0.03em;word-spacing:0.1em;line-height:1.55;' : '';
       extraCss.push('body{font-family:' + fontEntry.css + '!important;' + spacing + '}');
     }
+    if (useCvd) extraCss.push(':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-amber:#E69F00;--cvd-purple:#CC79A7}');
+    extraCss.push(':focus-visible{outline:3px solid ' + (useCvd ? '#0072B2' : '#000000') + ';outline-offset:2px}');
+    extraCss.push('@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none;transition:none;scroll-behavior:auto}}');
+    extraCss.push('@media (forced-colors:active){body{background:Canvas;color:CanvasText}}');
 
     var biHtml = '';
     if (biLang && html.indexOf('ws-bilingual-box') < 0) {
@@ -751,6 +814,7 @@
     }
 
     var out = html;
+    if (useCvd && out.indexOf('data-cvd-palette="okabe-ito"') < 0) out = out.replace(/<html\b/i, '<html data-cvd-palette="okabe-ito"');
     var styleEnd = out.lastIndexOf('</style>');
     if (styleEnd >= 0) out = out.slice(0, styleEnd) + '\n' + extraCss.join('\n') + '\n' + out.slice(styleEnd);
     out = out.replace(/<body([^>]*)>/i, function (match, attrs) {
@@ -780,124 +844,73 @@
     return out;
   }
 
-  function buildFlashcardsHtml(p, extraOpts) {
-    var pack = activePack(p);
-    var html = bSheet(p, 'Word Flashcards', 'buildFlashcardsHtml');
+  function finishSheetHtml(html, pack, extraOpts, examples) {
     if (!isPresentCheckMode(pack, extraOpts)) {
-      var gloss = (pack && pack.bilingualGlossary) || (pack && pack.options && pack.options.bilingualGlossary);
-      var langs = (pack && pack.homeLanguages) || (pack && pack.options && pack.options.homeLanguages);
-      html = injectPresentGlossaryHtml(html, gloss, langs);
+      var g = (extraOpts && extraOpts.bilingualGlossary) || (pack && pack.bilingualGlossary) || (pack && pack.options && pack.options.bilingualGlossary);
+      var l = (extraOpts && extraOpts.homeLanguages) || (pack && pack.homeLanguages) || (pack && pack.options && pack.options.homeLanguages);
+      html = injectPresentGlossaryHtml(html, g, l);
+      if (examples) html = injectPresentWorkedExamplesHtml(html, examples);
     }
     return applyPresentHtmlUdl(html, pack, extraOpts);
   }
+  function buildFlashcardsHtml(p, extraOpts) {
+    var pack = activePack(p);
+    var html = bSheet(p, 'Word Flashcards', 'buildFlashcardsHtml');
+    return finishSheetHtml(html, pack, extraOpts);
+  }
   function stripCheckPackItems(pack, clearDefs) {
-    var base = activePack(pack);
-    var srcList = Array.isArray(base.items) ? base.items : (Array.isArray(base.words) ? base.words : []);
+    var base = activePack(pack), srcList = Array.isArray(base.items) ? base.items : (Array.isArray(base.words) ? base.words : []);
     var stripped = srcList.map(function (it) {
-      var copy = typeof it === 'string' ? { word: it } : Object.assign({}, it);
-      copy.sounds = [];
-      copy.phonemes = [];
-      if (clearDefs) {
-        copy.definition = '';
-        copy.example = '';
-      }
-      return copy;
+      var c = typeof it === 'string' ? { word: it } : Object.assign({}, it);
+      c.sounds = []; c.phonemes = [];
+      if (clearDefs) { c.definition = ''; c.example = ''; }
+      return c;
     });
     return Object.assign({}, base, { items: stripped, words: stripped, bilingualGlossary: undefined });
   }
   function buildFrayerHtml(p, extraOpts) {
-    var pack = activePack(p);
-    var isCheck = isPresentCheckMode(pack, extraOpts);
+    var pack = activePack(p), isCheck = isPresentCheckMode(pack, extraOpts);
     var html = bSheet(isCheck ? stripCheckPackItems(pack, true) : p, 'Frayer Study Sheets', 'buildFrayerHtml');
-    if (!isCheck) {
-      var gloss = (pack && pack.bilingualGlossary) || (pack && pack.options && pack.options.bilingualGlossary);
-      var langs = (pack && pack.homeLanguages) || (pack && pack.options && pack.options.homeLanguages);
-      html = injectPresentGlossaryHtml(html, gloss, langs);
-      html = injectPresentWorkedExamplesHtml(html, [
-        { label: 'Frayer Model Example (Practice)', text: 'Parallel example for "habitat": Definition = the natural home of a plant or animal | Characteristics = provides food, water, and shelter | Example = coral reef | Non-Example = plastic display case.' }
-      ]);
-    }
-    return applyPresentHtmlUdl(html, pack, extraOpts);
+    return finishSheetHtml(html, pack, extraOpts, [{ label: 'Frayer Model Example (Practice)', text: 'Parallel example for "habitat": Definition = the natural home of a plant or animal | Characteristics = provides food, water, and shelter | Example = coral reef | Non-Example = plastic display case.' }]);
   }
   function buildSortingCardsHtml(p, extraOpts) {
     var pack = activePack(p);
     var html = bSheet(p, 'Word Sorting Cards', 'buildSortingCardsHtml');
-    if (!isPresentCheckMode(pack, extraOpts)) {
-      var gloss = (pack && pack.bilingualGlossary) || (pack && pack.options && pack.options.bilingualGlossary);
-      var langs = (pack && pack.homeLanguages) || (pack && pack.options && pack.options.homeLanguages);
-      html = injectPresentGlossaryHtml(html, gloss, langs);
-    }
-    return applyPresentHtmlUdl(html, pack, extraOpts);
+    return finishSheetHtml(html, pack, extraOpts);
   }
   function buildWorksheetHtml(p, extraOpts) {
-    var pack = activePack(p);
-    var isCheck = isPresentCheckMode(pack, extraOpts);
+    var pack = activePack(p), isCheck = isPresentCheckMode(pack, extraOpts);
     var html = bSheet(isCheck ? stripCheckPackItems(pack, false) : p, 'Vocabulary Study Worksheet', 'buildWorksheetHtml');
-    if (isCheck) {
-      html = String(html || '').replace(/<section class="ws-word-bank">[\s\S]*?<\/section>/gi, '');
-    } else {
-      var gloss = (pack && pack.bilingualGlossary) || (pack && pack.options && pack.options.bilingualGlossary);
-      var langs = (pack && pack.homeLanguages) || (pack && pack.options && pack.options.homeLanguages);
-      html = injectPresentGlossaryHtml(html, gloss, langs);
-      html = injectPresentWorkedExamplesHtml(html, [
-        { label: 'Match Word to Meaning', text: 'Parallel example: Look for key clue words in the definition ("a huge area of salt water" -> "ocean") and check the part of speech.' },
-        { label: 'Context Clues (Fill in the Blank)', text: 'Parallel example: "The desert is very ____ because rain rarely falls." Clue: "rain rarely falls" -> "arid" fits best.' }
-      ]);
-    }
-    return applyPresentHtmlUdl(html, pack, extraOpts);
+    if (isCheck) html = String(html || '').replace(/<section class="ws-word-bank">[\s\S]*?<\/section>/gi, '');
+    return finishSheetHtml(html, pack, extraOpts, [
+      { label: 'Match Word to Meaning', text: 'Parallel example: Look for key clue words in the definition ("a huge area of salt water" -> "ocean") and check the part of speech.' },
+      { label: 'Context Clues (Fill in the Blank)', text: 'Parallel example: "The desert is very ____ because rain rarely falls." Clue: "rain rarely falls" -> "arid" fits best.' }
+    ]);
   }
   function buildWordSoundsWorksheetHtml(packArg, extraOpts) {
-    var a = sheetInput(packArg, 'Word Sounds Activity Worksheet'), p = activePack(packArg);
-    var isCheck = isPresentCheckMode(p, extraOpts);
-    var wsBuildOpts = Object.assign({
-      pictures: true, answerKey: true, hints: !isCheck, syllables: !isCheck && sheetReadingOpts().syllables, symbols: symbols,
-      matcher: root.AlloWordPictureMatcher || (root.AlloModules && root.AlloModules.WordPictureMatcher) || null,
-      core: wsCore, dictionary: dictionary,
-      activities: (p && p.options && Array.isArray(p.options.wsActivities) && p.options.wsActivities.length) ? p.options.wsActivities : undefined,
-      tracing: (p && p.options && p.options.wsTracing) || 'both',
-    }, extraOpts || {});
+    var a = sheetInput(packArg, 'Word Sounds Activity Worksheet'), p = activePack(packArg), isCheck = isPresentCheckMode(p, extraOpts);
+    var wsBuildOpts = Object.assign({ pictures: true, answerKey: true, hints: !isCheck, syllables: !isCheck && sheetReadingOpts().syllables, symbols: symbols, matcher: root.AlloWordPictureMatcher || (root.AlloModules && root.AlloModules.WordPictureMatcher) || null, core: wsCore, dictionary: dictionary, activities: (p && p.options && Array.isArray(p.options.wsActivities) && p.options.wsActivities.length) ? p.options.wsActivities : undefined, tracing: (p && p.options && p.options.wsTracing) || 'both' }, extraOpts || {});
     if (isCheck) { wsBuildOpts.hints = false; wsBuildOpts.syllables = false; }
     var html = root.AlloWordPracticeMedia.buildWordSoundsWorksheetHtml(a[0], wsBuildOpts);
-    if (!isCheck) {
-      var gloss = (extraOpts && extraOpts.bilingualGlossary) || (p && p.bilingualGlossary) || (p && p.options && p.options.bilingualGlossary);
-      var langs = (extraOpts && extraOpts.homeLanguages) || (p && p.homeLanguages) || (p && p.options && p.options.homeLanguages);
-      html = injectPresentGlossaryHtml(html, gloss, langs);
-      html = injectPresentWorkedExamplesHtml(html, [
-        { label: 'Sound-to-Letter Mapping', text: 'Parallel example: Say "ship" slowly -> /sh/ /i/ /p/ (3 sounds, 3 boxes: [sh] [i] [p]).' },
-        { label: 'Blending & Syllables', text: 'Parallel example: Slide sounds smoothly (/m/-/a/-/p/ -> "map") or clap each vowel beat ("bas-ket" = 2 syllables).' }
-      ]);
-    }
-    return applyPresentHtmlUdl(html, p, extraOpts);
+    return finishSheetHtml(html, p, extraOpts, [
+      { label: 'Sound-to-Letter Mapping', text: 'Parallel example: Say "ship" slowly -> /sh/ /i/ /p/ (3 sounds, 3 boxes: [sh] [i] [p]).' },
+      { label: 'Blending & Syllables', text: 'Parallel example: Slide sounds smoothly (/m/-/a/-/p/ -> "map") or clap each vowel beat ("bas-ket" = 2 syllables).' }
+    ]);
   }
   function buildBingoHtml(p, extraOpts) {
     var pack = activePack(p);
     var html = bSheet(p, 'Vocabulary Classroom Bingo', 'buildBingoHtml');
-    if (!isPresentCheckMode(pack, extraOpts)) {
-      var gloss = (pack && pack.bilingualGlossary) || (pack && pack.options && pack.options.bilingualGlossary);
-      var langs = (pack && pack.homeLanguages) || (pack && pack.options && pack.options.homeLanguages);
-      html = injectPresentGlossaryHtml(html, gloss, langs);
-    }
-    return applyPresentHtmlUdl(html, pack, extraOpts);
+    return finishSheetHtml(html, pack, extraOpts);
   }
   function buildLoopGameHtml(p, extraOpts) {
     var pack = activePack(p);
     var html = bSheet(p, 'I Have, Who Has Loop Cards', 'buildLoopGameHtml');
-    if (!isPresentCheckMode(pack, extraOpts)) {
-      var gloss = (pack && pack.bilingualGlossary) || (pack && pack.options && pack.options.bilingualGlossary);
-      var langs = (pack && pack.homeLanguages) || (pack && pack.options && pack.options.homeLanguages);
-      html = injectPresentGlossaryHtml(html, gloss, langs);
-    }
-    return applyPresentHtmlUdl(html, pack, extraOpts);
+    return finishSheetHtml(html, pack, extraOpts);
   }
   function buildWordWallHtml(p, extraOpts) {
     var pack = activePack(p);
     var html = bSheet(p, 'Classroom Word Wall Cards', 'buildWordWallHtml');
-    if (!isPresentCheckMode(pack, extraOpts)) {
-      var gloss = (pack && pack.bilingualGlossary) || (pack && pack.options && pack.options.bilingualGlossary);
-      var langs = (pack && pack.homeLanguages) || (pack && pack.options && pack.options.homeLanguages);
-      html = injectPresentGlossaryHtml(html, gloss, langs);
-    }
-    return applyPresentHtmlUdl(html, pack, extraOpts);
+    return finishSheetHtml(html, pack, extraOpts);
   }
   function goHref(h, dl) { var a = doc.createElement('a'); a.href = h; if (dl) a.download = dl; a.hidden = true; try { doc.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); } return h; }
   function collectWords(p, re, lim) {
@@ -947,9 +960,13 @@
     var h = String(rawHtml || '');
     if (!h || h.indexOf('data-pe-projector="1"') >= 0) return h;
     var fid = normalizePresentFont((opts && opts.fontId) || currentPresentFont()), fcss = (PRESENT_FONTS[fid] || PRESENT_FONTS.arial).css;
+    var useCvd = !!(opts && opts.cvdPalette === true) || (!(opts && opts.cvdPalette === false) && cvdOn);
     if (h.indexOf('Content-Security-Policy') >= 0 && h.indexOf('connect-src') < 0) h = h.replace(/(<meta\s+http-equiv="Content-Security-Policy"\s+content="[^"]*)(")/i, "$1; connect-src 'none'$2");
-    h = h.replace(/<html\b/i, '<html data-present-font="' + fid + '" data-pe-projector="1"');
-    var css = ':root{--pe-font:' + fcss + '}body,.awp,.awp-stage,.awp-card,.awp-word,.awp-detail,.awp-phonemes,.awp-choices button,.awp-feedback,.awp-note{font-family:var(--pe-font)!important}'
+    h = h.replace(/<html\b/i, '<html data-present-font="' + fid + '" data-pe-projector="1"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : ''));
+    var css = ':root{--pe-font:' + fcss + '}'
+      + (useCvd ? ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-amber:#E69F00;--cvd-purple:#CC79A7}.pe-proj-bar button[aria-pressed=true]{background:var(--cvd-blue);border-color:var(--cvd-blue)}.pe-curtain-mask{border-color:var(--cvd-blue);color:var(--cvd-blue)}.pe-missed-pill{border-color:var(--cvd-vermillion);color:var(--cvd-vermillion)}' : '')
+      + 'body,.awp,.awp-stage,.awp-card,.awp-word,.awp-detail,.awp-phonemes,.awp-choices button,.awp-feedback,.awp-note{font-family:var(--pe-font)!important}'
+      + ':focus-visible{outline:3px solid #0072B2;outline-offset:2px}'
       + '.pe-proj-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:.6rem 0}.pe-proj-bar button{display:inline-flex;align-items:center;justify-content:center;font-weight:600;min-height:2.75rem;border-radius:.85rem;box-shadow:0 1px 2px rgb(20 33 61 / 8%)}.pe-proj-bar button[aria-pressed=true]{background:#1e3a8a;color:#ffffff;border-color:#1e3a8a}'
       + '.pe-di-cue-box{margin:.35rem 0 .65rem;padding:.55rem .85rem;border:1px solid #c7d5f5;border-radius:.85rem;background:#f4f7ff;color:#1b3680;font-size:.92rem;line-height:1.45;box-shadow:0 4px 12px -8px rgb(20 33 61 / 18%)}'
       + '.pe-missed-pill{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-size:.9rem;font-weight:600;padding:.25rem .65rem;border-radius:999px;background:#fff4e5;color:#7a3e00;border:1px solid #f0c38e}.pe-missed-pill button{min-height:2rem;padding:.2rem .55rem;font-size:.85rem}'
@@ -961,7 +978,8 @@
       + ':is(.awp-player:has(.awp-stage[data-awp-card-theme=midnight]),.awp-player[data-reading-theme=dark],.theme-dark .awp-player) .pe-missed-pill{background:#451a03;color:#fde68a;border-color:#b45309}'
       + ':is(.awp-player[data-reading-theme=highContrast],.theme-contrast .awp-player) :is(.pe-curtain-mask,.pe-di-cue-box,.pe-missed-pill){background:#000;color:#ff0;border:2px solid #ff0}'
       + '.awp-player .pe-proj-bar button:disabled,.awp-player .awp-controls .awp-reveal:disabled{display:none}.pe-proj-bar:not(:has(button:not([hidden]):enabled,.pe-curtain-mask:not([hidden],.awp-sr))){margin:0}'
-      + '@media (prefers-reduced-motion:reduce){.pe-curtain-revealed{animation:none!important}}'
+      + '@media (prefers-reduced-motion:reduce){.pe-curtain-revealed,*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}'
+      + '@media (forced-colors:active){.pe-curtain-mask,.pe-di-cue-box,.pe-missed-pill{background:Canvas;color:CanvasText;border-color:CanvasText}}'
       + '@media print{body,.awp,.awp-stage,.pe-curtain-mask{background:#ffffff!important;color:#000000!important;border-color:#000000!important;box-shadow:none!important}.pe-proj-bar,.pe-di-cue-box{display:none!important}}';
     var si = h.indexOf('</style>');
     if (si >= 0) h = h.slice(0, si) + css + h.slice(si);
@@ -983,7 +1001,7 @@
       + 'fb.addEventListener("click",function(){var w=curWord(),k=w.toLowerCase();if(!k)return;if(msMap[k]){delete msMap[k];ms=ms.filter(function(x){return x.toLowerCase()!==k;});}else{msMap[k]=w;ms.push(w);}syncMs();});'
       + 'db.addEventListener("click",function(){var open=dbox.hidden;dbox.hidden=!open;db.setAttribute("aria-expanded",open?"true":"false");db.setAttribute("aria-pressed",open?"true":"false");});'
       + 'cm.addEventListener("click",function(){if(!ms.length)return;var txt=ms.join(", "),okC=function(){nt.classList.remove("awp-sr");nt.textContent="Copied missed words: "+txt;},noC=function(){nt.classList.remove("awp-sr");nt.textContent="Missed words: "+txt;},viaT=function(){try{if(!d.body||typeof d.execCommand!=="function")return false;var pr=d.activeElement,ta=d.createElement("textarea");ta.value=txt;ta.readOnly=true;ta.style.position="fixed";ta.style.top="-9999px";ta.style.left="-9999px";ta.style.opacity="0";d.body.appendChild(ta);ta.focus();ta.select();var c=false;try{c=!!d.execCommand("copy");}catch(_){c=false;}d.body.removeChild(ta);if(pr&&typeof pr.focus==="function"){try{pr.focus();}catch(_){}}return c;}catch(_){return false;}},fbC=function(){if(viaT())okC();else noC();};if(window.navigator&&window.navigator.clipboard&&typeof window.navigator.clipboard.writeText==="function"){window.navigator.clipboard.writeText(txt).then(okC,fbC);}else{fbC();}});'
-      + 'cv.addEventListener("click",function(){if(!ms.length)return;var Q=String.fromCharCode(34),cc=function(v){var s=String(v==null?"":v);if(/^[ \\t\\r\\n]*[=+\\-@|]|^[\\t\\r]/.test(s))s="\\x27"+s;return Q+s.split(Q).join(Q+Q)+Q;};var day=new Date().toISOString().slice(0,10),tt=String(d.title||"Word Cards").trim(),rows=[[cc("date"),cc("script"),cc("item"),cc("status")].join(",")];for(var i=0;i<ms.length;i++)rows.push([cc(day),cc(tt),cc(ms[i]),cc("Ask again")].join(","));var csv="\\ufeff"+rows.join("\\r\\n")+"\\r\\n",u="";try{u=(window.URL||URL).createObjectURL(new (window.Blob||Blob)([csv],{type:"text/csv;charset=utf-8"}));}catch(_){u="";}if(u&&d.body){var a=d.createElement("a");a.href=u;a.download="word-cards-missed-"+day+".csv";var okD=false;try{d.body.appendChild(a);a.click();okD=true;}finally{if(a.parentNode)a.parentNode.removeChild(a);if(typeof window.setTimeout==="function")window.setTimeout(function(){try{(window.URL||URL).revokeObjectURL(u);}catch(_){}},okD?5000:0);else{try{(window.URL||URL).revokeObjectURL(u);}catch(_){}}}if(okD){nt.classList.remove("awp-sr");nt.textContent="Downloaded missed words CSV.";}}});'
+      + 'cv.addEventListener("click",function(){if(!ms.length)return;var Q=String.fromCharCode(34),cc=function(v){var s=String(v==null?"":v);if(/^[ \\t\\r\\n]*[=+\\-@|]|^[\\t\\r]/.test(s))s="\\x27"+s;return Q+s.split(Q).join(Q+Q)+Q;};var nowD=new Date(),day=nowD.getFullYear()+"-"+String(nowD.getMonth()+1).padStart(2,"0")+"-"+String(nowD.getDate()).padStart(2,"0"),tt=String(d.title||"Word Cards").trim(),rows=[[cc("date"),cc("script"),cc("item"),cc("status")].join(",")];for(var i=0;i<ms.length;i++)rows.push([cc(day),cc(tt),cc(ms[i]),cc("Ask again")].join(","));var csv="\\ufeff"+rows.join("\\r\\n")+"\\r\\n",u="";try{u=(window.URL||URL).createObjectURL(new (window.Blob||Blob)([csv],{type:"text/csv;charset=utf-8"}));}catch(_){u="";}if(u&&d.body){var a=d.createElement("a");a.href=u;a.download="word-cards-missed-"+day+".csv";var okD=false;try{d.body.appendChild(a);a.click();okD=true;}finally{if(a.parentNode)a.parentNode.removeChild(a);if(typeof window.setTimeout==="function")window.setTimeout(function(){try{(window.URL||URL).revokeObjectURL(u);}catch(_){}},okD?15000:0);else{try{(window.URL||URL).revokeObjectURL(u);}catch(_){}}}if(okD){nt.classList.remove("awp-sr");nt.textContent="Downloaded missed words CSV.";}}});'
       + 'cl.addEventListener("click",function(){ms=[];msMap={};syncMs();if(fb&&!fb.disabled&&typeof fb.focus==="function"){try{fb.focus();}catch(_){}}});'
       + 'function fR(){if(reveal)return reveal;var b=m.querySelectorAll(".awp-row button");for(var i=0;i<b.length;i++)if(/^(Reveal answer|Show meaning|Show word)$/i.test((b[i].textContent||"").trim()))return b[i];return null;}'
       + 'function hasRecWord(){var b=m.querySelectorAll(".awp-controls button.awp-audio");if(!b.length)return false;for(var i=0;i<b.length;i++){var txt=(b[i].textContent||"").trim();if(!b[i].hidden&&!b[i].disabled&&!/sound/i.test(txt))return true;}return false;}'
@@ -995,7 +1013,7 @@
       + 'cb.addEventListener("click",tg);'
       + 'm.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("button"):null;if(!b||b===cb||b===rb||b===sb||b===fb||b===db||b===cm||b===cv||b===cl)return;if(b===fR()||(b.closest&&b.closest(".awp-choices"))){hd=false;ap();}},true);'
       + 'm.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("button"):null;if(!b||b===cb||b===rb||b===sb||b===fb||b===db||b===cm||b===cv||b===cl)return;if(b===fR()||(b.closest&&b.closest(".awp-choices"))){hd=false;ap();}},false);'
-      + 'd.addEventListener("keydown",function(e){if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.keyCode===229)return;if(st&&(st.getAttribute("data-awp-blank-screen")==="true"||st.getAttribute("data-awp-overview-open")==="true"||st.getAttribute("data-awp-shortcuts-open")==="true"||st.getAttribute("data-awp-lightbox-open")==="true"||st.getAttribute("data-awp-board-open")==="true"))return;var t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||(t.closest&&(t.closest("[role=\\"dialog\\"]")||t.closest(".allo-anno-scope")||t.closest(".awp-appearance-panel,.awp-key-help")))))return;var k=e.key||"";var isInter=!!(t&&(/^(BUTTON|A|SUMMARY)$/.test(t.tagName)||(t.getAttribute&&/^(button|link|checkbox|switch|tab|menuitem)$/i.test(String(t.getAttribute("role")||"")))));if((k==="l"||k==="L")&&!sb.hidden&&!sb.disabled){e.preventDefault();e.stopImmediatePropagation();sb.click();return;}if((k==="m"||k==="M")&&!fb.hidden&&!fb.disabled){e.preventDefault();fb.click();return;}if((k==="d"||k==="D")&&!rb.hidden&&!rb.disabled){e.preventDefault();rb.click();return;}if((k==="r"||k==="R")&&hd){hd=false;ap();return;}if(k==="a"||k==="A"||((k===" "||e.code==="Space")&&!isInter)){e.preventDefault();e.stopImmediatePropagation();tg();}},true);'
+      + 'd.addEventListener("keydown",function(e){if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.keyCode===229)return;if(st&&(st.getAttribute("data-awp-blank-screen")==="true"||st.getAttribute("data-awp-overview-open")==="true"||st.getAttribute("data-awp-shortcuts-open")==="true"||st.getAttribute("data-awp-lightbox-open")==="true"||st.getAttribute("data-awp-board-open")==="true"))return;var t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||(t.closest&&(t.closest("[role=\\"dialog\\"]")||t.closest(".allo-anno-scope")||t.closest(".awp-appearance-panel,.awp-key-help")))))return;var k=e.key||"";if(k==="Escape"&&sp){e.preventDefault();stS();return;}var isInter=!!(t&&(/^(BUTTON|A|SUMMARY)$/.test(t.tagName)||(t.getAttribute&&/^(button|link|checkbox|switch|tab|menuitem)$/i.test(String(t.getAttribute("role")||"")))));if((k==="l"||k==="L")&&!sb.hidden&&!sb.disabled){e.preventDefault();e.stopImmediatePropagation();sb.click();return;}if((k==="m"||k==="M")&&!fb.hidden&&!fb.disabled){e.preventDefault();fb.click();return;}if((k==="d"||k==="D")&&!rb.hidden&&!rb.disabled){e.preventDefault();rb.click();return;}if((k==="r"||k==="R")&&hd){hd=false;ap();return;}if(k==="a"||k==="A"||((k===" "||e.code==="Space")&&!isInter)){e.preventDefault();e.stopImmediatePropagation();tg();}},true);'
       + 'var ss=window.speechSynthesis,spWd=0;'
       + 'function lv(){if(!ss||typeof ss.getVoices!=="function"||typeof window.SpeechSynthesisUtterance!=="function")return null;var v=[];try{v=ss.getVoices()||[];}catch(_){}var l=v.filter(function(x){return x&&x.localService===true;});if(!l.length)return null;var lg=(d.documentElement.lang||"en").toLowerCase().split("-")[0];return l.find(function(x){return x.default&&String(x.lang||"").toLowerCase().indexOf(lg)===0;})||l.find(function(x){return String(x.lang||"").toLowerCase().indexOf(lg)===0;})||l[0];}'
       + 'function stS(){if(spWd){clearTimeout(spWd);spWd=0;}sp=false;if(ss&&ss.cancel)try{ss.cancel();}catch(_){}rb.textContent=rbLabel();}'
@@ -1012,23 +1030,8 @@
 
   function injectPresentSlideGlossaryHtml(rawHtml, glossary, homeLanguages) {
     var html = String(rawHtml || '');
-    var gloss = cleanPresentGlossary(glossary);
-    var terms = Object.keys(gloss);
-    if (!html || !terms.length || html.indexOf('data-paper-glossary="1"') >= 0) return html;
-    var langs = cleanPresentLangs(homeLanguages);
-    var esc = escHtml;
-    var items = [];
-    terms.forEach(function (term) {
-      var map = gloss[term];
-      var codes = langs.length ? langs.filter(function (c) { return !!map[c]; }) : Object.keys(map);
-      if (!codes.length) codes = Object.keys(map);
-      if (!codes.length) return;
-      var vals = codes.map(function (c) {
-        var rtl = (c === 'ar' || c === 'fa' || c === 'ps' || c === 'ur') ? ' dir="rtl"' : '';
-        return '<span lang="' + esc(c) + '"' + rtl + '>' + esc(map[c]) + '</span>';
-      }).join(' / ');
-      items.push('<li class="paper-glossary-item"><strong>' + esc(term) + '</strong> \u2014 ' + vals + '</li>');
-    });
+    if (!html || html.indexOf('data-paper-glossary="1"') >= 0) return html;
+    var items = glossaryListItems(glossary, homeLanguages);
     if (!items.length) return html;
     var css = '.pe-slide-glossary{margin:12px auto;max-width:46rem;padding:8px 12px;border:1.5px solid #000000;border-radius:8px;background:#ffffff;color:#000000}'
       + '.pe-slide-glossary summary{cursor:pointer;font-weight:700;font-size:14px;color:#000000}'
@@ -1047,13 +1050,105 @@
   function buildPresentationHtml(packArg, opts) {
     var p = activePack(packArg), items = packItemsOf(p), po = Object.assign({}, p.options || {}, (opts && opts.options) || {});
     var fid = normalizePresentFont((opts && opts.fontId) || currentPresentFont()), fn = rawBuildHtml || (wp && isFn(wp.buildHtml) ? wp.buildHtml : null);
-    var html = fn ? enhancePresentationHtml(fn.call(wp, { title: String(p.title || 'Word Cards'), language: p.language || 'en', items: items, words: items, options: po }, po), { fontId: fid }) : '';
+    var html = fn ? enhancePresentationHtml(fn.call(wp, { title: String(p.title || 'Word Cards'), language: p.language || 'en', items: items, words: items, options: po }, po), { fontId: fid, cvdPalette: opts && opts.cvdPalette }) : '';
     if (!html || isPresentCheckMode(p, opts)) return html;
     var gloss = (opts && opts.bilingualGlossary) || (p && p.bilingualGlossary) || (po && po.bilingualGlossary);
     var langs = (opts && opts.homeLanguages) || (p && p.homeLanguages) || (po && po.homeLanguages);
     return injectPresentSlideGlossaryHtml(html, gloss, langs);
   }
 
+  // Keep the exact text area (including unfinished lines) separately from the normalized cards.
+  function setupCardDraft() {
+    var h = root.AlloPacketTeacherDrafts, core = root.AlloWordPracticeCore;
+    if (!h || !core || !controller) return;
+    var title = host.querySelector('.awp-grid .awp-fields input:not([type="file"])');
+    var area = host.querySelector('.awp-grid .awp-fields textarea');
+    if (!title || !area) return;
+    var held = Object.create(null);
+    function capture(media) {
+      var pack = activePack(), selected = area.value.split(/[\r\n]+/).map(core.key);
+      var clips = Object.create(null);
+      function recording(label, uri, missing) {
+        if (!uri && !missing) return -1;
+        if (uri && hasOwn(clips, uri)) return clips[uri];
+        var ref = media.add('recording', label, /^data:audio\//i.test(uri || '') ? uri : '');
+        if (uri) clips[uri] = ref;
+        return ref;
+      }
+      var cards = (pack.items || []).filter(function (c) { return selected.indexOf(core.key(c.word)) >= 0; }).map(function (c) {
+        var old = held[c.id] || {};
+        var pic = c.picture || old.picture || null;
+        return {
+          card: h.pick(c, 'id entryId word termLanguage definitionLanguage exampleLanguage definition example origin originLanguage annotations annotationViewport translations sentenceActivity'),
+          picture: pic ? { alt: pic.alt, decorative: !!pic.decorative, credit: pic.credit,
+            ref: media.add('picture', c.word + ' — picture', /^data:image\//i.test(pic.src || '') ? pic.src : '') } : null,
+          audio: recording(c.word + ' — pronunciation', c.wordAudio, old.audio),
+          sounds: (c.phonemes || []).map(function (s, i) {
+            return { label: s.label, soundKey: s.soundKey, ref: recording(c.word + ' — ' + s.label, s.audio, old.sounds && old.sounds[i]) };
+          })
+        };
+      });
+      if (pack.picturesOmitted) media.omit('Pictures over the card limit');
+      return { title: title.value, text: area.value, language: pack.language || 'en', mode: isPresentCheckMode(pack) ? 'check' : 'practice',
+        options: core.normalizeOptions(pack.options), languages: cleanPresentLangs(pack.homeLanguages),
+        glossary: cleanPresentGlossary(pack.bilingualGlossary), cards: cards };
+    }
+    function unpack(data, refs, absent) {
+      h.check(h.exact(data, 'title text language mode options languages glossary cards') &&
+        typeof data.title === 'string' && typeof data.text === 'string' && typeof data.language === 'string' &&
+        /^(practice|check)$/.test(data.mode) && h.shape(data.options, core.normalizeOptions({})) &&
+        Array.isArray(data.languages) && h.object(data.glossary) && Array.isArray(data.cards));
+      var selected = data.text.split(/[\r\n]+/).map(core.key);
+      var words = data.cards.map(function (row) {
+        h.check(h.exact(row, 'card picture audio sounds') && h.object(row.card) &&
+          typeof row.card.id === 'string' && typeof row.card.word === 'string' && selected.indexOf(core.key(row.card.word)) >= 0 &&
+          Object.keys(row.card).every(function (k) {
+            return 'id entryId word termLanguage definitionLanguage exampleLanguage definition example origin originLanguage annotations annotationViewport translations sentenceActivity'.split(' ').indexOf(k) >= 0;
+          }) && Array.isArray(row.sounds));
+        var card = Object.assign({}, row.card), empty = { sounds: [] };
+        if (row.picture !== null) {
+          h.check(h.shape(row.picture, { alt: '', decorative: false, credit: '', ref: 0 }));
+          var src = refs.get(row.picture.ref, 'picture');
+          if (src) {
+            h.check(!!core.safePicture(src));
+            card.picture = Object.assign({}, row.picture, { src: src });
+          } else empty.picture = row.picture;
+        }
+        if (row.audio !== -1) {
+          card.wordAudio = refs.get(row.audio, 'recording');
+          if (card.wordAudio) h.check(!!core.safeAudio(card.wordAudio));
+          else empty.audio = true;
+        }
+        card.phonemes = row.sounds.map(function (s, i) {
+          h.check(h.shape(s, { label: '', soundKey: '', ref: 0 }));
+          var clip = s.ref === -1 ? '' : refs.get(s.ref, 'recording');
+          if (clip) h.check(!!core.safeAudio(clip));
+          else if (s.ref !== -1) empty.sounds[i] = true;
+          return { label: s.label, soundKey: s.soundKey, audio: clip || '' };
+        });
+        absent[card.id] = empty;
+        return card;
+      });
+      var pack = { title: data.title, language: data.language, packetMode: data.mode, options: data.options,
+        words: words, homeLanguages: cleanPresentLangs(data.languages), bilingualGlossary: cleanPresentGlossary(data.glossary) };
+      if (words.length) core.normalizeInput(pack);
+      return pack;
+    }
+    var draft = h.mount({ editor: 'present-export', fields: 'f-present-font pe-sheet-type pe-opt-syllables pe-opt-bold',
+      capture: capture, validate: function (data, refs) { unpack(data, refs, Object.create(null)); return true; },
+      apply: function (data, refs) {
+        var absent = Object.create(null), pack = unpack(data, refs, absent);
+        ++sourceLoadRun;
+        setControllerPack(pack);
+        held = absent;
+        title.value = data.title;
+        area.value = data.text;
+        syncWordSource('custom', 'Teacher draft');
+        applyLivePresentFont();
+      },
+      note: 'Only the listed cards are included. Online-only pictures and unavailable recordings are marked missing.' });
+    if (draft) host.addEventListener('input', draft.changed);
+  }
   function init() {
     if (!host || !wp || !isFn(wp.mount)) { say('Could not start Present and Export.'); return; }
     var initial = hasOwn(STARTERS, 'short-vowels') ? STARTERS['short-vowels'] : { title: 'Word cards', words: [] };
@@ -1081,40 +1176,64 @@
     }
     if (presentFontSelect) {
       presentFontSelect.value = seedPresentFont();
-      presentFontSelect.addEventListener('change', function () { savePresentFont(presentFontSelect.value); applyLivePresentFont(); });
+      presentFontSelect.addEventListener('change', function () {
+        savePresentFont(presentFontSelect.value); applyLivePresentFont();
+        var pf = PRESENT_FONTS[currentPresentFont()];
+        announce('Presentation font changed to ' + ((pf && pf.label) || currentPresentFont()) + '.');
+      });
     }
+    ensureSrStatus();
+    var peBar = doc.querySelector('.pe-bar');
+    if (peBar && !$('pe-cvd-toggle')) {
+      var cb = doc.createElement('button'); cb.type = 'button'; cb.className = 'btn btn-small'; cb.id = 'pe-cvd-toggle';
+      cb.setAttribute('data-cvd-toggle', '1'); cb.setAttribute('data-cvd-cue', 'palette-toggle'); cb.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+      cb.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette'; cb.addEventListener('click', toggleCvdPalette); peBar.appendChild(cb);
+    }
+    if (peBar) {
+      Array.prototype.forEach.call(peBar.querySelectorAll(':scope > button'), function (b) { if (!b.getAttribute('data-cvd-cue')) b.setAttribute('data-cvd-cue', 'action-' + (b.id || 'btn')); });
+      wireRovingBar(peBar, ':scope > button');
+    }
+    if ($('pe-more')) $('pe-more').setAttribute('data-cvd-cue', 'export-sheets');
+    doc.addEventListener('keydown', function (ev) {
+      if (!ev || ev.defaultPrevented || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var t = ev.target, tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable) || (t && t.closest && t.closest('[role="dialog"], dialog[open], .allo-anno-scope'))) return;
+      var k = String(ev.key || '');
+      if (k === 'c' || k === 'C') { ev.preventDefault(); toggleCvdPalette(); return; }
+      if (k === 'Escape') {
+        var fold = ($('pe-more') && $('pe-more').open && $('pe-more')) || ($('about-page') && $('about-page').open && $('about-page'));
+        if (fold) { ev.preventDefault(); fold.open = false; var s = fold.querySelector('summary'); if (s && isFn(s.focus)) s.focus(); announce('Closed panel.'); }
+      }
+    });
     applyLivePresentFont();
     controller = wp.mount(host, {
       title: initialTitle, language: 'en', words: startWords, options: { mode: 'vocabulary', includePictures: true },
       phonemeBank: phonemeBank, resolveEntry: resolveEntry, searchSymbols: searchSymbols, ensurePptx: ensurePptx,
       hideInlineSheetButtons: true, onToast: function (msg) { say(msg); },
     });
+    if (host) {
+      host.setAttribute('data-cvd-cue', 'present-host');
+      Array.prototype.forEach.call(host.querySelectorAll('.awp-delivery button, .awp-card, .awp-stage'), function (n) {
+        if (!n.getAttribute('data-cvd-cue')) n.setAttribute('data-cvd-cue', n.classList.contains('awp-card') ? 'slide-card' : n.classList.contains('awp-stage') ? 'slide-stage' : 'export-action');
+      });
+    }
     function syncAwpShellTheme() {
-      var de = doc && doc.documentElement;
-      if (!de || !host) return;
-      var dt = String(de.getAttribute('data-theme') || '').toLowerCase();
-      var rt = String(de.getAttribute('data-reading-theme') || '').toLowerCase();
-      var cls = de.classList;
-      var shell = '';
-      if (dt === 'contrast' || rt === 'highcontrast' || (cls && cls.contains('theme-contrast'))) shell = 'highContrast';
-      else if (dt === 'dark' || rt === 'dark' || (cls && (cls.contains('dark') || cls.contains('theme-dark')))) shell = 'dark';
+      var de = doc && doc.documentElement; if (!de || !host) return;
+      var dt = String(de.getAttribute('data-theme') || '').toLowerCase(), rt = String(de.getAttribute('data-reading-theme') || '').toLowerCase(), cls = de.classList;
+      var shell = (dt === 'contrast' || rt === 'highcontrast' || (cls && cls.contains('theme-contrast'))) ? 'highContrast' : (dt === 'dark' || rt === 'dark' || (cls && (cls.contains('dark') || cls.contains('theme-dark')))) ? 'dark' : '';
       var nodes = host.querySelectorAll('.awp');
-      for (var i = 0; i < nodes.length; i++) {
-        if (shell) nodes[i].setAttribute('data-awp-shell-theme', shell);
-        else nodes[i].removeAttribute('data-awp-shell-theme');
-      }
+      for (var i = 0; i < nodes.length; i++) { if (shell) nodes[i].setAttribute('data-awp-shell-theme', shell); else nodes[i].removeAttribute('data-awp-shell-theme'); }
     }
     syncAwpShellTheme();
-    if (doc && doc.documentElement && typeof root.MutationObserver === 'function') {
+    if (doc && doc.documentElement && isFn(root.MutationObserver)) {
       var themeObs = new root.MutationObserver(syncAwpShellTheme);
       themeObs.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-reading-theme', 'class'] });
-      if (typeof root.addEventListener === 'function') {
-        root.addEventListener('pagehide', function () { themeObs.disconnect(); });
-      }
+      if (isFn(root.addEventListener)) root.addEventListener('pagehide', function () { themeObs.disconnect(); });
     }
     lastPack = { title: initialTitle, language: 'en', words: startWords, options: { mode: 'vocabulary', includePictures: true } };
     startWords.forEach(function (it) { if (it && it.word) lastPackItemsByWord[String(it.word).toLowerCase()] = it; });
     syncFindOnlineAndMore(lastPack);
+    setupCardDraft();
     if (host) {
       host.addEventListener('click', function (ev) {
         var btn = ev && ev.target && ev.target.closest ? ev.target.closest('.awp-delivery button') : null;
@@ -1191,6 +1310,12 @@
     });
     if ($('pe-opt-bold')) $('pe-opt-bold').addEventListener('change', function () { if (this.parentNode && this.parentNode.classList) this.parentNode.classList.toggle('is-on', !!this.checked); });
     if (sheetTypeSelect) sheetTypeSelect.addEventListener('change', function () { syncFindOnlineAndMore(); });
+    function mkPeBtn(id, cls, text, attr, fn) {
+      var b = doc.createElement('button'); b.type = 'button'; b.id = id; b.className = cls; b.textContent = text;
+      if (attr) b.setAttribute(attr, '1');
+      b.addEventListener('click', function () { fn(b); });
+      return b;
+    }
     if (sheetDownloadBtn && sheetTypeSelect) {
       sheetDownloadBtn.addEventListener('click', function () {
         var key = sheetTypeSelect.value, pack = activePack(), items = packItemsOf(pack);
@@ -1231,8 +1356,7 @@
         }
         var spec = hasOwn(SHEET_SPECS, key) ? SHEET_SPECS[key] : SHEET_SPECS.flashcards;
         if (key === 'loop-cards' && items.length < 2) { say('Add at least 2 words to make an I Have, Who Has loop.'); return; }
-        var isCheck = isPresentCheckMode(pack);
-        var opts = isCheck ? { syllables: false, bold: false } : sheetReadingOpts();
+        var isCheck = isPresentCheckMode(pack), opts = isCheck ? { syllables: false, bold: false } : sheetReadingOpts();
         var go = function () {
           var fname = slugTitle(pack.title) + spec.suffix, rawHtml = spec.build(pack), supOpts = key === 'word-sounds-worksheet' ? { syllables: false, bold: opts.bold } : opts;
           downloadHtmlFile(!isCheck && mSup && mSup.applySheetReadingSupports ? mSup.applySheetReadingSupports(rawHtml, supOpts) : rawHtml, fname);
@@ -1240,61 +1364,15 @@
         };
         if (!isCheck && opts.syllables && !(root.AlloModules && root.AlloModules.SyllableTableEn) && mSup && mSup.ensureSyllableTableLoaded) mSup.ensureSyllableTableLoaded(doc).then(go, go); else go();
       });
-      if (!$('pe-sheet-download-docx') && sheetDownloadBtn.parentNode) {
-        var docxBtn = doc.createElement('button');
-        docxBtn.type = 'button';
-        docxBtn.id = 'pe-sheet-download-docx';
-        docxBtn.className = 'btn btn-small';
-        docxBtn.textContent = 'Word (.docx)';
-        docxBtn.setAttribute('data-pe-sheet-docx', '1');
-        docxBtn.addEventListener('click', function () { downloadPresentSheetDocx(sheetTypeSelect.value, null, null, docxBtn); });
-        if (sheetDownloadBtn.nextSibling) sheetDownloadBtn.parentNode.insertBefore(docxBtn, sheetDownloadBtn.nextSibling);
-        else sheetDownloadBtn.parentNode.appendChild(docxBtn);
-      }
-      if (!$('pe-sheet-send-drive') && sheetDownloadBtn.parentNode) {
-        var driveBtn = doc.createElement('button');
-        driveBtn.type = 'button';
-        driveBtn.id = 'pe-sheet-send-drive';
-        driveBtn.className = 'btn btn-small';
-        driveBtn.textContent = 'Send to Google Docs';
-        driveBtn.setAttribute('data-pe-sheet-drive', '1');
-        driveBtn.addEventListener('click', function () { handoffPresentSheetDocxToDrive(sheetTypeSelect.value, null, null, driveBtn); });
-        var afterEl = $('pe-sheet-download-docx') || sheetDownloadBtn;
-        if (afterEl.nextSibling) sheetDownloadBtn.parentNode.insertBefore(driveBtn, afterEl.nextSibling);
-        else sheetDownloadBtn.parentNode.appendChild(driveBtn);
-      }
+      if (!$('pe-sheet-download-docx') && sheetDownloadBtn.parentNode) sheetDownloadBtn.parentNode.insertBefore(mkPeBtn('pe-sheet-download-docx', 'btn btn-small', 'Word (.docx)', 'data-pe-sheet-docx', function (b) { downloadPresentSheetDocx(sheetTypeSelect.value, null, null, b); }), sheetDownloadBtn.nextSibling);
+      if (!$('pe-sheet-send-drive') && sheetDownloadBtn.parentNode) { var afterEl = $('pe-sheet-download-docx') || sheetDownloadBtn; sheetDownloadBtn.parentNode.insertBefore(mkPeBtn('pe-sheet-send-drive', 'btn btn-small', 'Send to Google Docs', 'data-pe-sheet-drive', function (b) { handoffPresentSheetDocxToDrive(sheetTypeSelect.value, null, null, b); }), afterEl.nextSibling); }
     }
     if (openSrBtn) {
       openSrBtn.addEventListener('click', function () { openInSymbolRunner(); });
-      if (!$('pe-open-vocab-script') && openSrBtn.parentNode) {
-        var vocabScriptBtn = doc.createElement('button');
-        vocabScriptBtn.type = 'button';
-        vocabScriptBtn.id = 'pe-open-vocab-script';
-        vocabScriptBtn.className = 'btn btn-text btn-small';
-        vocabScriptBtn.setAttribute('data-pe-vocab-script', '1');
-        vocabScriptBtn.textContent = 'Open Vocab Teacher script';
-        vocabScriptBtn.addEventListener('click', function () { openInVocabScript(); });
-        openSrBtn.parentNode.appendChild(vocabScriptBtn);
-      }
-      if (!$('pe-open-vocab-live') && openSrBtn.parentNode) {
-        var vocabLiveBtn = doc.createElement('button');
-        vocabLiveBtn.type = 'button';
-        vocabLiveBtn.id = 'pe-open-vocab-live';
-        vocabLiveBtn.className = 'btn btn-text btn-small';
-        vocabLiveBtn.setAttribute('data-pe-vocab-live', '1');
-        vocabLiveBtn.textContent = 'Teach vocab live';
-        vocabLiveBtn.addEventListener('click', function () { openInVocabLive(); });
-        openSrBtn.parentNode.appendChild(vocabLiveBtn);
-      }
-      if (!$('pe-open-spelling-live') && openSrBtn.parentNode) {
-        var spLiveBtn = doc.createElement('button');
-        spLiveBtn.type = 'button';
-        spLiveBtn.id = 'pe-open-spelling-live';
-        spLiveBtn.className = 'btn btn-text btn-small';
-        spLiveBtn.setAttribute('data-pe-spelling-live', '1');
-        spLiveBtn.textContent = 'Teach spelling live';
-        spLiveBtn.addEventListener('click', function () { openInSpellingLive(); });
-        openSrBtn.parentNode.appendChild(spLiveBtn);
+      if (openSrBtn.parentNode) {
+        if (!$('pe-open-vocab-script')) openSrBtn.parentNode.appendChild(mkPeBtn('pe-open-vocab-script', 'btn btn-text btn-small', 'Open Vocab Teacher script', 'data-pe-vocab-script', function () { openInVocabScript(); }));
+        if (!$('pe-open-vocab-live')) openSrBtn.parentNode.appendChild(mkPeBtn('pe-open-vocab-live', 'btn btn-text btn-small', 'Teach vocab live', 'data-pe-vocab-live', function () { openInVocabLive(); }));
+        if (!$('pe-open-spelling-live')) openSrBtn.parentNode.appendChild(mkPeBtn('pe-open-spelling-live', 'btn btn-text btn-small', 'Teach spelling live', 'data-pe-spelling-live', function () { openInSpellingLive(); }));
       }
     }
     if ($('pe-di-script')) $('pe-di-script').addEventListener('click', function () { openWordCardsDiScript(); });
@@ -1388,54 +1466,26 @@
     ensurePhonemeClips();
   }
 
-  var presentDocxPromise = null;
-  var presentPrintCardsPromise = null;
+  var presentDocxPromise = null, presentPrintCardsPromise = null;
   function ensurePresentPrintCards() {
     if (doc && doc.head && isFn(doc.createElement) && !(doc.querySelector && doc.querySelector('link[href="packets-print-cards.css"]'))) {
-      try {
-        var cssLink = doc.createElement('link');
-        cssLink.rel = 'stylesheet';
-        cssLink.href = 'packets-print-cards.css';
-        cssLink.setAttribute('data-allo-print-cards-css', '1');
-        doc.head.appendChild(cssLink);
-      } catch (_) {}
+      try { var l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = 'packets-print-cards.css'; l.setAttribute('data-allo-print-cards-css', '1'); doc.head.appendChild(l); } catch (_) {}
     }
     var hasCards = function () { return !!(root.AlloPacketPrintCards && isFn(root.AlloPacketPrintCards.openWordCardsDiScript)); };
     if (hasCards()) return Promise.resolve(root.AlloPacketPrintCards);
     if (presentPrintCardsPromise) return presentPrintCardsPromise;
-    presentPrintCardsPromise = loadLocalPresentScript('packets-print-cards.js', hasCards).then(function (ok) {
-      if (!ok) { presentPrintCardsPromise = null; return null; }
-      return root.AlloPacketPrintCards || null;
-    });
-    return presentPrintCardsPromise;
+    return (presentPrintCardsPromise = loadLocalPresentScript('packets-print-cards.js', hasCards).then(function (ok) { if (!ok) { presentPrintCardsPromise = null; return null; } return root.AlloPacketPrintCards || null; }));
   }
   function wordCardsDiScriptState(packArg) {
-    var pack = activePack(packArg);
-    var items = packItemsOf(pack);
-    var isCheck = isPresentCheckMode(pack);
-    var sylTbl = (root.AlloModules && root.AlloModules.SyllableTableEn) || null;
+    var pack = activePack(packArg), items = packItemsOf(pack), sylTbl = (root.AlloModules && root.AlloModules.SyllableTableEn) || null;
     return {
-      kind: 'word_cards_di_script',
-      title: String((pack && pack.title) || '').trim() || 'Word Cards',
-      mode: isCheck ? 'probe' : 'practice',
+      kind: 'word_cards_di_script', title: String((pack && pack.title) || '').trim() || 'Word Cards', mode: isPresentCheckMode(pack) ? 'probe' : 'practice',
       entries: items.map(function (it) {
-        var w = String((it && it.word) || '').trim();
-        var phs = Array.isArray(it && it.phonemes) && it.phonemes.length ? it.phonemes : (Array.isArray(it && it.sounds) ? it.sounds : []);
-        var syl = '';
+        var w = String((it && it.word) || '').trim(), phs = Array.isArray(it && it.phonemes) && it.phonemes.length ? it.phonemes : (Array.isArray(it && it.sounds) ? it.sounds : []), syl = '';
         if (w && sylTbl && isFn(sylTbl.lookup)) {
-          try {
-            var found = sylTbl.lookup(w.toLowerCase());
-            var parts = Array.isArray(found) ? found : (found && !found.check && Array.isArray(found.parts) ? found.parts : null);
-            if (parts && parts.length > 1) syl = parts.join('\u00b7');
-          } catch (_) {}
+          try { var f = sylTbl.lookup(w.toLowerCase()), ps = Array.isArray(f) ? f : (f && !f.check && Array.isArray(f.parts) ? f.parts : null); if (ps && ps.length > 1) syl = ps.join('\u00b7'); } catch (_) {}
         }
-        return {
-          word: w,
-          phonemes: phs,
-          definition: String((it && (it.definition || it.meaning)) || '').trim(),
-          example: String((it && it.example) || '').trim(),
-          syllables: syl,
-        };
+        return { word: w, phonemes: phs, definition: String((it && (it.definition || it.meaning)) || '').trim(), example: String((it && it.example) || '').trim(), syllables: syl };
       }).filter(function (e) { return !!e.word; }),
     };
   }
@@ -1444,16 +1494,9 @@
     if (st.mode === 'probe') { say('Teacher scripts are for practice drills, not Check mode.'); return Promise.resolve(false); }
     if (!st.entries.length) { say('Add at least one word below before opening the Teacher script.'); return Promise.resolve(false); }
     return ensurePresentPrintCards().then(function (pc) {
-      if (pc && isFn(pc.openWordCardsDiScript)) {
-        pc.openWordCardsDiScript(st);
-        return true;
-      }
-      say('Could not open the Teacher script on this browser.');
-      return false;
-    }).catch(function () {
-      say('Could not open the Teacher script on this browser.');
-      return false;
-    });
+      if (pc && isFn(pc.openWordCardsDiScript)) { pc.openWordCardsDiScript(st); return true; }
+      say('Could not open the Teacher script on this browser.'); return false;
+    }).catch(function () { say('Could not open the Teacher script on this browser.'); return false; });
   }
   function downloadWordCardsDiScript(packArg) {
     var st = wordCardsDiScriptState(packArg);
@@ -1461,36 +1504,20 @@
     if (!st.entries.length) { say('Add at least one word below before downloading the Teacher script.'); return Promise.resolve(false); }
     return ensurePresentPrintCards().then(function (pc) {
       var html = pc && isFn(pc.buildWordCardsDiScriptHtml) ? pc.buildWordCardsDiScriptHtml(st) : '';
-      if (!html) {
-        say('Could not build the printable Teacher script on this browser.');
-        return false;
-      }
-      var stem = String(st.title || 'word-cards').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'word-cards';
+      if (!html) { say('Could not build the printable Teacher script on this browser.'); return false; }
+      var stem = slugTitle(st.title || 'word-cards');
       downloadHtmlFile(html, stem + '-teacher-di-script.html');
-      say('Downloaded ' + stem + '-teacher-di-script.html.');
-      return true;
-    }).catch(function () {
-      say('Could not build the printable Teacher script on this browser.');
-      return false;
-    });
+      say('Downloaded ' + stem + '-teacher-di-script.html.'); return true;
+    }).catch(function () { say('Could not build the printable Teacher script on this browser.'); return false; });
   }
   function loadLocalPresentScript(file, isReady) {
     if (isReady()) return Promise.resolve(true);
     return new Promise(function (resolve) {
       var settled = false, timer = 0, sc = null;
-      var finish = function (ok) {
-        if (settled) return;
-        settled = true;
-        if (timer) { try { root.clearTimeout(timer); } catch (_) {} timer = 0; }
-        if (!ok) { try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
-        resolve(!!ok);
-      };
+      var finish = function (ok) { if (settled) return; settled = true; if (timer) { try { root.clearTimeout(timer); } catch (_) {} timer = 0; } if (!ok) { try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} } resolve(!!ok); };
       try {
-        sc = doc.createElement('script');
-        sc.src = file;
-        sc.async = true;
-        sc.onload = function () { finish(!!isReady()); };
-        sc.onerror = function () { finish(false); };
+        sc = doc.createElement('script'); sc.src = file; sc.async = true;
+        sc.onload = function () { finish(!!isReady()); }; sc.onerror = function () { finish(false); };
         if (isFn(root.setTimeout)) timer = root.setTimeout(function () { finish(!!isReady()); }, 12000);
         (doc.head || doc.body || doc.documentElement).appendChild(sc);
       } catch (_) { finish(false); }
@@ -1500,39 +1527,22 @@
     var ready = function () { return !!(root.AlloPacketZip && (root.AlloPacketDocx || root.AlloPacketsDocx)); };
     if (ready()) return Promise.resolve(root.AlloPacketDocx || root.AlloPacketsDocx);
     if (presentDocxPromise) return presentDocxPromise;
-    presentDocxPromise = loadLocalPresentScript('packets_zip.js', function () { return !!root.AlloPacketZip; })
-      .then(function (zipOk) {
-        if (!zipOk) return false;
-        return loadLocalPresentScript('packets_docx.js', function () { return !!(root.AlloPacketDocx || root.AlloPacketsDocx); });
-      })
-      .then(function (ok) {
-        if (!ok) { presentDocxPromise = null; return null; }
-        return root.AlloPacketDocx || root.AlloPacketsDocx || null;
-      });
-    return presentDocxPromise;
+    return (presentDocxPromise = loadLocalPresentScript('packets_zip.js', function () { return !!root.AlloPacketZip; })
+      .then(function (ok) { return ok ? loadLocalPresentScript('packets_docx.js', function () { return !!(root.AlloPacketDocx || root.AlloPacketsDocx); }) : false; })
+      .then(function (ok) { if (!ok) { presentDocxPromise = null; return null; } return root.AlloPacketDocx || root.AlloPacketsDocx || null; }));
   }
   function readSharedPresentUdl() {
     var sh = readLocalJson(SHARED_UDL_KEY);
     if (!sh || typeof sh !== 'object' || Array.isArray(sh)) return { pageSize: 'letter', bilingualLang: '', selfReflection: false };
-    return {
-      pageSize: String(sh.pageSize || '').trim().toLowerCase() === 'a4' ? 'a4' : 'letter',
-      bilingualLang: typeof sh.bilingualLang === 'string' ? sh.bilingualLang.trim().toLowerCase() : '',
-      selfReflection: !!sh.selfReflection,
-    };
+    return { pageSize: String(sh.pageSize || '').trim().toLowerCase() === 'a4' ? 'a4' : 'letter', bilingualLang: typeof sh.bilingualLang === 'string' ? sh.bilingualLang.trim().toLowerCase() : '', selfReflection: !!sh.selfReflection };
   }
   function itemPictureUriOf(it) {
     if (!it || typeof it !== 'object' || it.pictureNone) return '';
-    if (typeof it.image === 'string' && it.image) return it.image;
-    if (it.picture && typeof it.picture === 'object' && typeof it.picture.src === 'string') return it.picture.src;
-    if (typeof it.picture === 'string' && it.picture) return it.picture;
-    return '';
+    return typeof it.image === 'string' && it.image ? it.image : (it.picture && typeof it.picture === 'object' && typeof it.picture.src === 'string') ? it.picture.src : (typeof it.picture === 'string' && it.picture) ? it.picture : '';
   }
   function presentCreditsOf(items) {
     var seen = Object.create(null), out = [];
-    (items || []).forEach(function (it) {
-      var c = it && it.imageCredit ? String(it.imageCredit).trim() : '';
-      if (c && !seen[c]) { seen[c] = true; out.push(c); }
-    });
+    (items || []).forEach(function (it) { var c = it && it.imageCredit ? String(it.imageCredit).trim() : ''; if (c && !seen[c]) { seen[c] = true; out.push(c); } });
     return out;
   }
   function buildSheetDocxSpec(sheetKey, packArg, extraOpts) {
@@ -1567,6 +1577,14 @@
       credits: credits,
     };
 
+    var baseModel = {
+      mode: isCheck ? 'probe' : 'practice',
+      bilingualLang: biLang || undefined,
+      homeLanguages: langs,
+      bilingualGlossary: gloss,
+      credits: credits,
+    };
+
     if (key === 'flashcards' || key === 'sorting-cards' || key === 'word-wall') {
       var isDuplexCards = key === 'flashcards';
       var perPage = key === 'sorting-cards' ? 6 : 4;
@@ -1578,14 +1596,9 @@
         method: 'buildWordCardsDocx',
         label: key === 'word-wall' ? 'classroom Word Wall (.docx)' : (key === 'sorting-cards' ? 'cut-out sorting cards (.docx)' : '2-sided flashcards (.docx)'),
         filename: baseSlug + suffix,
-        model: {
+        model: Object.assign({}, baseModel, {
           title: cardTitle,
-          mode: isCheck ? 'probe' : 'practice',
           duplex: isDuplexCards,
-          bilingualLang: biLang || undefined,
-          homeLanguages: langs,
-          bilingualGlossary: gloss,
-          credits: credits,
           cards: items.map(function (it) {
             return {
               word: String(it.word || '').trim(),
@@ -1596,7 +1609,7 @@
               pos: isDuplexCards ? String(it.pos || '').trim() : '',
             };
           }),
-        },
+        }),
         opts: Object.assign({}, commonOpts, { size: perPage, pages: pagesMode, lines: true, duplex: isDuplexCards, filename: baseSlug + suffix }),
       };
     }
@@ -1606,16 +1619,9 @@
         method: 'buildVocabFrayerDocx',
         label: 'Frayer study sheets (.docx)',
         filename: baseSlug + '-frayer.docx',
-        model: {
+        model: Object.assign({}, baseModel, {
           title: titleBase,
-          mode: isCheck ? 'probe' : 'practice',
-          bilingualLang: biLang || undefined,
-          homeLanguages: langs,
-          bilingualGlossary: gloss,
-          credits: credits,
-          workedExamples: isCheck ? [] : [
-            { label: 'Frayer Model Example (Practice)', text: 'Parallel example for "habitat": Definition = natural home of a plant or animal | Characteristics = provides food, water, and shelter | Example = coral reef | Non-Example = plastic display case.' }
-          ],
+          workedExamples: isCheck ? [] : [{ label: 'Frayer Model Example (Practice)', text: 'Parallel example for "habitat": Definition = natural home of a plant or animal | Characteristics = provides food, water, and shelter | Example = coral reef | Non-Example = plastic display case.' }],
           words: items.map(function (it) {
             return {
               word: String(it.word || '').trim(),
@@ -1624,7 +1630,7 @@
               pictureUri: itemPictureUriOf(it),
             };
           }),
-        },
+        }),
         opts: Object.assign({}, commonOpts, { filename: baseSlug + '-frayer.docx' }),
       };
     }
@@ -1632,12 +1638,8 @@
     if (key === 'worksheet') {
       var letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
       var alphaLabel = function (idx) {
-        var n = Math.max(0, Math.floor(Number(idx) || 0));
-        var out = '';
-        do {
-          out = letters.charAt(n % 26) + out;
-          n = Math.floor(n / 26) - 1;
-        } while (n >= 0);
+        var n = Math.max(0, Math.floor(Number(idx) || 0)), out = '';
+        do { out = letters.charAt(n % 26) + out; n = Math.floor(n / 26) - 1; } while (n >= 0);
         return out;
       };
       var withDefs = items.filter(function (it) { return String(it.definition || it.meaning || '').trim(); });
@@ -1645,88 +1647,44 @@
       var defOrder = matchSource.map(function (it, idx) { return { idx: idx, def: String(it.definition || it.meaning || ('Meaning for ' + it.word)).trim() }; });
       if (defOrder.length > 1) defOrder.push(defOrder.shift());
       var letterByIdx = Object.create(null);
-      var matchDefs = defOrder.map(function (dRow, di) {
-        var ltr = alphaLabel(di);
-        letterByIdx[dRow.idx] = ltr;
-        return { letter: ltr, meaning: dRow.def };
-      });
-      var matchWords = matchSource.map(function (it, idx) {
-        return { word: String(it.word || '').trim(), meaning: String(it.definition || it.meaning || '').trim(), answerLetter: letterByIdx[idx] || 'A' };
-      });
+      var matchDefs = defOrder.map(function (dRow, di) { var ltr = alphaLabel(di); letterByIdx[dRow.idx] = ltr; return { letter: ltr, meaning: dRow.def }; });
+      var matchWords = matchSource.map(function (it, idx) { return { word: String(it.word || '').trim(), meaning: String(it.definition || it.meaning || '').trim(), answerLetter: letterByIdx[idx] || 'A' }; });
       var clozeItems = items.map(function (it, idx) {
-        var w = String(it.word || '').trim();
-        var ex = String(it.example || '').trim();
+        var w = String(it.word || '').trim(), ex = String(it.example || '').trim();
         if (!w || !ex) return null;
-        var esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        var reFirst = new RegExp('\\b' + esc + '\\b', 'i');
-        var reAll = new RegExp('\\b' + esc + '\\b', 'gi');
-        var m = reFirst.exec(ex);
-        var before = m ? ex.slice(0, m.index) : (ex + ' (');
-        var after = m ? ex.slice(m.index + m[0].length).replace(reAll, '__________') : ')';
-        var sentence = m ? ex.replace(reAll, '__________') : (ex + ' (__________)');
-        return {
-          num: idx + 1,
-          word: w,
-          answer: w,
-          hasCloze: true,
-          before: before,
-          after: after,
-          sentence: sentence,
-          completed: m ? ex : (ex + ' (' + w + ')'),
-        };
+        var esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), reFirst = new RegExp('\\b' + esc + '\\b', 'i'), reAll = new RegExp('\\b' + esc + '\\b', 'gi'), m = reFirst.exec(ex);
+        return { num: idx + 1, word: w, answer: w, hasCloze: true, before: m ? ex.slice(0, m.index) : (ex + ' ('), after: m ? ex.slice(m.index + m[0].length).replace(reAll, '__________') : ')', sentence: m ? ex.replace(reAll, '__________') : (ex + ' (__________)'), completed: m ? ex : (ex + ' (' + w + ')') };
       }).filter(Boolean);
       return {
         method: 'buildVocabDocx',
         label: 'vocabulary study worksheet (.docx)',
         filename: baseSlug + '-worksheet.docx',
-        model: {
+        model: Object.assign({}, baseModel, {
           title: titleBase + ' \u2014 Vocabulary Study Worksheet',
-          mode: isCheck ? 'probe' : 'practice',
-          bilingualLang: biLang || undefined,
-          homeLanguages: langs,
-          bilingualGlossary: gloss,
-          credits: credits,
           wordBank: items.map(function (it) { return String(it.word || '').trim(); }).filter(Boolean),
-          matchWords: matchWords,
-          matchDefs: matchDefs,
-          clozeItems: clozeItems,
-          entries: items.map(function (it) {
-            return { word: String(it.word || '').trim(), meaning: String(it.definition || it.meaning || '').trim(), example: String(it.example || '').trim() };
-          }),
+          matchWords: matchWords, matchDefs: matchDefs, clozeItems: clozeItems,
+          entries: items.map(function (it) { return { word: String(it.word || '').trim(), meaning: String(it.definition || it.meaning || '').trim(), example: String(it.example || '').trim() }; }),
           workedExamples: isCheck ? [] : [
             { label: 'Match Word to Meaning', text: 'Parallel example: Look for key clue words in the definition ("a huge area of salt water" -> "ocean") and check the part of speech.' },
             { label: 'Context Clues (Fill in the Blank)', text: 'Parallel example: "The desert is very ____ because rain rarely falls." Clue: "rain rarely falls" -> "arid" fits best.' }
           ],
-        },
+        }),
         opts: Object.assign({}, commonOpts, { answerKeyOn: true, filename: baseSlug + '-worksheet.docx' }),
       };
     }
 
     if (key === 'word-sounds-worksheet') {
       var mapItems = items.map(function (it) {
-        var w = String(it.word || '').trim();
-        var ph = Array.isArray(it.phonemes) && it.phonemes.length ? it.phonemes : w.split('');
-        return {
-          word: w,
-          soundCount: ph.length || w.length || 3,
-          phonemes: ph.map(function (p) { return typeof p === 'string' ? p : String((p && (p.label || p.soundKey)) || ''); }).filter(Boolean),
-          pictureUri: itemPictureUriOf(it),
-        };
+        var w = String(it.word || '').trim(), ph = Array.isArray(it.phonemes) && it.phonemes.length ? it.phonemes : w.split('');
+        return { word: w, soundCount: ph.length || w.length || 3, phonemes: ph.map(function (p) { return typeof p === 'string' ? p : String((p && (p.label || p.soundKey)) || ''); }).filter(Boolean), pictureUri: itemPictureUriOf(it) };
       });
-      var decItems = items.map(function (it) {
-        return { word: String(it.word || '').trim(), pictureUri: itemPictureUriOf(it) };
-      });
+      var decItems = items.map(function (it) { return { word: String(it.word || '').trim(), pictureUri: itemPictureUriOf(it) }; });
       return {
         method: 'buildWordSoundsDocx',
         label: 'Word Sounds activity worksheet (.docx)',
         filename: baseSlug + '-word-sounds-worksheet.docx',
-        model: {
+        model: Object.assign({}, baseModel, {
           title: titleBase + ' \u2014 Word Sounds Worksheet',
-          mode: isCheck ? 'probe' : 'practice',
-          bilingualLang: biLang || undefined,
-          homeLanguages: langs,
-          bilingualGlossary: gloss,
-          credits: credits,
           workedExamples: isCheck ? [] : [
             { label: 'Sound-to-Letter Mapping', text: 'Parallel example: Say "ship" slowly -> /sh/ /i/ /p/ (3 sounds, 3 boxes: [sh] [i] [p]).' },
             { label: 'Blending & Syllables', text: 'Parallel example: Slide sounds smoothly (/m/-/a/-/p/ -> "map") or clap each vowel beat ("bas-ket" = 2 syllables).' }
@@ -1735,14 +1693,13 @@
             { activity: 'mapping', label: 'Part 1 \u2014 Sound Boxes', directions: 'Say each word slowly and write one sound in each box.', items: mapItems },
             { activity: 'decoding', label: 'Part 2 \u2014 Read Each Word Aloud', directions: 'Read each word aloud clearly and check off both boxes.', items: decItems },
           ],
-        },
+        }),
         opts: Object.assign({}, commonOpts, { answerKeyOn: true, hints: !isCheck, filename: baseSlug + '-word-sounds-worksheet.docx' }),
       };
     }
 
     if (key === 'bingo') {
-      var words = items.map(function (it) { return String(it.word || '').trim(); }).filter(Boolean);
-      var boardSections = [];
+      var words = items.map(function (it) { return String(it.word || '').trim(); }).filter(Boolean), boardSections = [];
       for (var bi = 0; bi < 4; bi++) {
         var grid = [];
         for (var r = 0; r < 3; r++) {
@@ -1750,171 +1707,70 @@
           for (var c = 0; c < 3; c++) {
             if (r === 1 && c === 1) { row.push('FREE'); continue; }
             var slot = r * 3 + c;
-            var wIdx = (slot + bi * 3 + (slot > 4 ? -1 : 0)) % words.length;
-            row.push(words[wIdx]);
+            row.push(words[(slot + bi * 3 + (slot > 4 ? -1 : 0)) % words.length]);
           }
           grid.push(row);
         }
-        boardSections.push({
-          type: 'table',
-          heading: 'Bingo Board ' + (bi + 1),
-          directions: 'Listen for the word or definition and mark the matching square. Three in a row wins.',
-          columns: ['B', 'I', 'N'],
-          rows: grid,
-        });
+        boardSections.push({ type: 'table', heading: 'Bingo Board ' + (bi + 1), directions: 'Listen for the word or definition and mark the matching square. Three in a row wins.', columns: ['B', 'I', 'N'], rows: grid });
       }
-      boardSections.push({
-        type: 'table',
-        heading: 'Teacher Caller List',
-        columns: ['Word', 'Definition / Clue'],
-        rows: items.map(function (it) {
-          return [String(it.word || '').trim(), String(it.definition || it.meaning || it.example || 'Read word aloud').trim()];
-        }),
-      });
+      boardSections.push({ type: 'table', heading: 'Teacher Caller List', columns: ['Word', 'Definition / Clue'], rows: items.map(function (it) { return [String(it.word || '').trim(), String(it.definition || it.meaning || it.example || 'Read word aloud').trim()]; }) });
       return {
         method: 'buildGeneralHandoutDocx',
         label: 'classroom Bingo boards (.docx)',
         filename: baseSlug + '-bingo.docx',
-        model: {
-          title: titleBase + ' \u2014 Classroom Bingo Boards',
-          subtitle: '4 printable 3\u00d73 classroom boards + teacher caller list.',
-          mode: isCheck ? 'probe' : 'practice',
-          bilingualLang: biLang || undefined,
-          homeLanguages: langs,
-          bilingualGlossary: gloss,
-          credits: credits,
-          sections: boardSections,
-        },
+        model: Object.assign({}, baseModel, { title: titleBase + ' \u2014 Classroom Bingo Boards', subtitle: '4 printable 3\u00d73 classroom boards + teacher caller list.', sections: boardSections }),
         opts: Object.assign({}, commonOpts, { answerKeyOn: false, filename: baseSlug + '-bingo.docx' }),
       };
     }
 
-    // loop-cards ("I Have, Who Has")
     var loopRows = items.map(function (it, idx) {
-      var next = items[(idx + 1) % items.length];
-      var clue = String(next.definition || next.meaning || next.example || ('the word "' + next.word + '"')).trim();
-      return [
-        'Card ' + (idx + 1) + (idx === 0 ? ' (START)' : ''),
-        'I have: ' + String(it.word || '').trim(),
-        'Who has: ' + clue + '?',
-      ];
+      var next = items[(idx + 1) % items.length], clue = String(next.definition || next.meaning || next.example || ('the word "' + next.word + '"')).trim();
+      return ['Card ' + (idx + 1) + (idx === 0 ? ' (START)' : ''), 'I have: ' + String(it.word || '').trim(), 'Who has: ' + clue + '?'];
     });
     return {
       method: 'buildGeneralHandoutDocx',
       label: 'I Have, Who Has loop cards (.docx)',
       filename: baseSlug + '-loop-cards.docx',
-      model: {
+      model: Object.assign({}, baseModel, {
         title: titleBase + ' \u2014 I Have, Who Has Loop Cards',
         subtitle: 'Cut along rows. Card 1 starts the loop and connects all ' + items.length + ' cards back to the beginning.',
-        mode: isCheck ? 'probe' : 'practice',
-        bilingualLang: biLang || undefined,
-        homeLanguages: langs,
-        bilingualGlossary: gloss,
-        credits: credits,
-        sections: [{
-          type: 'table',
-          heading: 'Cut-Out Loop Strips',
-          columns: ['Card', 'I Have...', 'Who Has...?'],
-          rows: loopRows,
-        }],
-      },
+        sections: [{ type: 'table', heading: 'Cut-Out Loop Strips', columns: ['Card', 'I Have...', 'Who Has...?'], rows: loopRows }],
+      }),
       opts: Object.assign({}, commonOpts, { answerKeyOn: false, filename: baseSlug + '-loop-cards.docx' }),
     };
   }
   function ensurePresentHandoff() {
-    if (root.AlloPacketHandoff && typeof root.AlloPacketHandoff.redirect === 'function') {
-      return Promise.resolve(root.AlloPacketHandoff);
-    }
-    return loadLocalPresentScript('packets_handoff.js', function () {
-      return !!(root.AlloPacketHandoff && typeof root.AlloPacketHandoff.redirect === 'function');
-    }).then(function (ok) { return ok ? root.AlloPacketHandoff : null; });
+    if (root.AlloPacketHandoff && typeof root.AlloPacketHandoff.redirect === 'function') return Promise.resolve(root.AlloPacketHandoff);
+    return loadLocalPresentScript('packets_handoff.js', function () { return !!(root.AlloPacketHandoff && typeof root.AlloPacketHandoff.redirect === 'function'); }).then(function (ok) { return ok ? root.AlloPacketHandoff : null; });
   }
-  function handoffPresentSheetDocxToDrive(sheetKey, packArg, extraOpts, btn) {
-    var key = String(sheetKey || (sheetTypeSelect && sheetTypeSelect.value) || 'flashcards').trim();
-    var pack = activePack(packArg);
-    var items = packItemsOf(pack);
-    if (!items.length) { say('Add at least one word below before sending a Word sheet to Google Docs.'); return Promise.resolve(false); }
+  function runPresentSheetDocx(sheetKey, packArg, extraOpts, btn, toDrive) {
+    var key = String(sheetKey || (sheetTypeSelect && sheetTypeSelect.value) || 'flashcards').trim(), pack = activePack(packArg), items = packItemsOf(pack);
+    if (!items.length) { say(toDrive ? 'Add at least one word below before sending a Word sheet to Google Docs.' : 'Add at least one word below before downloading a Word sheet.'); return Promise.resolve(false); }
     if (key === 'loop-cards' && items.length < 2) { say('Add at least 2 words to make an I Have, Who Has loop.'); return Promise.resolve(false); }
     if (btn) btn.disabled = true;
-    say('Preparing Word sheet for Send to Google Drive...');
+    say(toDrive ? 'Preparing Word sheet for Send to Google Drive...' : 'Preparing Word sheet (.docx)...');
     var needSyl = sheetReadingOpts().syllables && !(root.AlloModules && root.AlloModules.SyllableTableEn) && root.AlloWordPracticeMedia && isFn(root.AlloWordPracticeMedia.ensureSyllableTableLoaded);
     var preLoad = needSyl ? root.AlloWordPracticeMedia.ensureSyllableTableLoaded(doc).catch(function () {}) : Promise.resolve();
-    return preLoad.then(function () {
-      return Promise.all([ensurePresentDocxTools(), ensurePresentHandoff()]);
-    }).then(function (pair) {
+    return preLoad.then(function () { return Promise.all([ensurePresentDocxTools(), toDrive ? ensurePresentHandoff() : Promise.resolve(null)]); }).then(function (pair) {
       var docxLib = pair[0], handoff = pair[1];
-      if (!docxLib || !root.AlloPacketZip || !handoff) {
-        say('Could not prepare the Google Docs handoff. Use Word (.docx) instead.');
-        return false;
-      }
+      if (!docxLib || !root.AlloPacketZip || (toDrive && !handoff)) { say(toDrive ? 'Could not prepare the Google Docs handoff. Use Word (.docx) instead.' : 'Could not load the Word sheet builder. Use Download (.html) instead.'); return false; }
       var spec = buildSheetDocxSpec(key, pack, extraOpts);
-      if (!spec || typeof docxLib[spec.method] !== 'function') {
-        say('Could not prepare that Word sheet.');
-        return false;
-      }
-      var prep = typeof docxLib.prepareImagesAsync === 'function'
-        ? docxLib.prepareImagesAsync(spec.model, root, doc).catch(function () { return spec.model; })
-        : Promise.resolve(spec.model);
+      if (!spec || typeof docxLib[spec.method] !== 'function') { say('Could not prepare that Word sheet.'); return false; }
+      var prep = typeof docxLib.prepareImagesAsync === 'function' ? docxLib.prepareImagesAsync(spec.model, root, doc).catch(function () { return spec.model; }) : Promise.resolve(spec.model);
       return Promise.resolve(prep).then(function (readyModel) {
         var res = docxLib[spec.method](readyModel || spec.model, Object.assign({ zip: root.AlloPacketZip }, spec.opts));
-        if (!res || !res.bytes) {
-          say('Could not create the Word sheet (.docx).');
-          return false;
+        if (toDrive) {
+          if (!res || !res.bytes) { say('Could not create the Word sheet (.docx).'); return false; }
+          var raw = res.bytes, buf = raw.buffer.slice(raw.byteOffset || 0, (raw.byteOffset || 0) + raw.byteLength);
+          return handoff.redirect({ name: res.filename || spec.filename || 'word-sheet.docx', bytes: buf }, 'packets-drive.html', '#deliver-file').then(function () { return true; });
         }
-        var raw = res.bytes;
-        var buf = raw.buffer.slice(raw.byteOffset || 0, (raw.byteOffset || 0) + raw.byteLength);
-        return handoff.redirect({ name: res.filename || spec.filename || 'word-sheet.docx', bytes: buf }, 'packets-drive.html', '#deliver-file').then(function () {
-          return true;
-        });
+        if (typeof docxLib.downloadDocx === 'function' && docxLib.downloadDocx(res, root, doc)) { say('Saved ' + spec.label + ' (' + res.filename + ').'); return true; }
+        say('This browser could not save the Word sheet.'); return false;
       });
-    }).catch(function () {
-      say('Could not hand off to Send to Google Drive. Use Word (.docx) instead.');
-      return false;
-    }).then(function (ok) {
-      if (btn) btn.disabled = false;
-      return ok;
-    });
+    }).catch(function () { say(toDrive ? 'Could not hand off to Send to Google Drive. Use Word (.docx) instead.' : 'Could not create the Word sheet (.docx).'); return false; }).then(function (ok) { if (btn) btn.disabled = false; return ok; });
   }
-  function downloadPresentSheetDocx(sheetKey, packArg, extraOpts, btn) {
-    var key = String(sheetKey || (sheetTypeSelect && sheetTypeSelect.value) || 'flashcards').trim();
-    var pack = activePack(packArg);
-    var items = packItemsOf(pack);
-    if (!items.length) { say('Add at least one word below before downloading a Word sheet.'); return Promise.resolve(false); }
-    if (key === 'loop-cards' && items.length < 2) { say('Add at least 2 words to make an I Have, Who Has loop.'); return Promise.resolve(false); }
-    if (btn) btn.disabled = true;
-    say('Preparing Word sheet (.docx)...');
-    var needSyl = sheetReadingOpts().syllables && !(root.AlloModules && root.AlloModules.SyllableTableEn) && root.AlloWordPracticeMedia && isFn(root.AlloWordPracticeMedia.ensureSyllableTableLoaded);
-    var preLoad = needSyl ? root.AlloWordPracticeMedia.ensureSyllableTableLoaded(doc).catch(function () {}) : Promise.resolve();
-    return preLoad.then(function () { return ensurePresentDocxTools(); }).then(function (docxLib) {
-      if (!docxLib || !root.AlloPacketZip) {
-        say('Could not load the Word sheet builder. Use Download (.html) instead.');
-        return false;
-      }
-      var spec = buildSheetDocxSpec(key, pack, extraOpts);
-      if (!spec || typeof docxLib[spec.method] !== 'function') {
-        say('Could not prepare that Word sheet.');
-        return false;
-      }
-      var prep = typeof docxLib.prepareImagesAsync === 'function'
-        ? docxLib.prepareImagesAsync(spec.model, root, doc).catch(function () { return spec.model; })
-        : Promise.resolve(spec.model);
-      return Promise.resolve(prep).then(function (readyModel) {
-        var res = docxLib[spec.method](readyModel || spec.model, Object.assign({ zip: root.AlloPacketZip }, spec.opts));
-        if (typeof docxLib.downloadDocx === 'function' && docxLib.downloadDocx(res, root, doc)) {
-          say('Saved ' + spec.label + ' (' + res.filename + ').');
-          return true;
-        }
-        say('This browser could not save the Word sheet.');
-        return false;
-      });
-    }).catch(function () {
-      say('Could not create the Word sheet (.docx).');
-      return false;
-    }).then(function (ok) {
-      if (btn) btn.disabled = false;
-      return ok;
-    });
-  }
+  function handoffPresentSheetDocxToDrive(sheetKey, packArg, extraOpts, btn) { return runPresentSheetDocx(sheetKey, packArg, extraOpts, btn, true); }
+  function downloadPresentSheetDocx(sheetKey, packArg, extraOpts, btn) { return runPresentSheetDocx(sheetKey, packArg, extraOpts, btn, false); }
 
   init();
   root.AlloPacketsPresentExport = {
@@ -1925,6 +1781,7 @@
     wordCardsDiScriptState: wordCardsDiScriptState, openDiScript: openWordCardsDiScript,
     buildPresentationHtml: buildPresentationHtml, enhancePresentationHtml: enhancePresentationHtml, getPresentFont: currentPresentFont, PRESENT_FONTS: PRESENT_FONTS,
     openInSymbolRunner: openInSymbolRunner, buildSoundTeachHref: buildSoundTeachHref, openInSoundTeach: openInSoundTeach, buildVocabScriptHref: buildVocabScriptHref, openInVocabScript: openInVocabScript, buildVocabLiveHref: buildVocabLiveHref, openInVocabLive: openInVocabLive, buildSpellingLiveHref: buildSpellingLiveHref, openInSpellingLive: openInSpellingLive, resolveEntry: resolveEntry, searchSymbols: searchSymbols,
+    prefersReducedMotion: prefersReducedMotion,
     getPack: function () { return lastPack; }, getController: function () { return controller; },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

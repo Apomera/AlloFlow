@@ -29,10 +29,12 @@
     .role-story:not([hidden]) { animation:role-in .22s ease-out }
     @keyframes role-in { from { opacity:.45; transform:translateY(5px) } }
 }
-@media(forced-colors:active){
-    .role-picker, .role-preview { background:Canvas !important; color:CanvasText !important; border:1px solid CanvasText !important; box-shadow:none !important }
-    .cycle-check button[aria-pressed=true] { background:Highlight !important; color:HighlightText !important; border-color:Highlight !important }
-    .role-picker :focus-visible, .cycle-check button:focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important }
+@media (forced-colors: active) {
+    .role-picker,.role-preview,.cycle-pairs p[lang] { background:Canvas !important; color:CanvasText !important; border:1px solid CanvasText !important; box-shadow:none !important }
+    .home-example-glossary dt::before { background:Canvas !important; color:CanvasText !important; border:1px solid CanvasText !important }
+    .cycle-check button,.role-heading select { background:ButtonFace !important; color:ButtonText !important; border:1px solid ButtonText !important }
+    .cycle-check button[aria-pressed="true"],.cycle-check button[aria-pressed=true] { forced-color-adjust:none; background:Highlight !important; color:HighlightText !important; border:2px solid Highlight !important }
+    .role-picker :focus-visible,.cycle-check button:focus-visible,a:focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

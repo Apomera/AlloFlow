@@ -442,6 +442,43 @@
       </div>
       <div class="status" id="workflowStatus" role="status" aria-live="polite" aria-atomic="true">Choose a workflow card to tune the Studio for that job.</div>
     </div>
+    <div class="card" id="classroomTemplatesCard">
+      <h2>Classroom Templates</h2>
+      <p class="status" style="margin-top:0">Load a 100% offline K–12 starter project in 1 click — structured storyboard scenes, editable student caption prompts, and local green-screen backdrop presets with zero external links.</p>
+      <div class="row" style="margin-bottom:8px">
+        <label for="classroomTemplateLang">Bilingual story language (12 PPS languages)</label>
+        <select id="classroomTemplateLang" style="background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 9px"></select>
+      </div>
+      <div class="choice-grid" id="classroomTemplateGrid" role="group" aria-label="K-12 Classroom Starter Templates">
+        <button type="button" class="choice-card" id="tplBookTrailer" data-classroom-template="book-trailer" style="border-left-color:#3b82f6">
+          <strong>Book Trailer (60 sec)</strong>
+          <span>Hook Title Card, Conflict &amp; Character Beat, Visual Teaser, "Read This Book" Closing Card.</span>
+          <span class="mini-pill">Grades 3–12 · 4 scenes</span>
+        </button>
+        <button type="button" class="choice-card" id="tplScienceLab" data-classroom-template="science-lab-report" style="border-left-color:#10b981">
+          <strong>Science Lab Report (90 sec)</strong>
+          <span>Testable Question &amp; Hypothesis, Materials &amp; Setup, Data/Observation Clip, CER Conclusion.</span>
+          <span class="mini-pill">NGSS CER · 4 scenes</span>
+        </button>
+        <button type="button" class="choice-card" id="tplStudentNewscast" data-classroom-template="student-newscast" style="border-left-color:#f59e0b">
+          <strong>60-Second Student Newscast</strong>
+          <span>Anchor Desk Intro, Lower-Third Headline Banner, Field Report Beat, and Sign-Off.</span>
+          <span class="mini-pill">Newsroom ready · 4 scenes</span>
+        </button>
+        <button type="button" class="choice-card" id="tplHistoricalMiniDoc" data-classroom-template="historical-mini-doc" style="border-left-color:#8b5cf6">
+          <strong>Historical Mini-Documentary (2 min)</strong>
+          <span>Title &amp; Era Context, Primary Source Callout, Turning Point Voiceover Prompt, Sources &amp; Credits.</span>
+          <span class="mini-pill">Primary sources · 4 scenes</span>
+        </button>
+        <button type="button" class="choice-card" id="tplBilingualFamily" data-classroom-template="bilingual-family-story" style="border-left-color:#ec4899">
+          <strong>Bilingual Family &amp; Community Story</strong>
+          <span>Dual-language title &amp; caption track for all 12 PPS vital-document languages (RTL Arabic included).</span>
+          <span class="mini-pill">12 PPS languages · RTL</span>
+        </button>
+      </div>
+      <div class="status" id="classroomTemplateStatus" role="status" aria-live="polite" aria-atomic="true">Click any classroom starter template above to load its editable scenes, chapters, and caption prompts.</div>
+      <div id="classroomTemplatePreview" hidden style="margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)"></div>
+    </div>
     <div class="card">
       <h2>Projects</h2>
       <div class="row">
@@ -727,6 +764,7 @@
         </div>
         <div class="stage">
           <video id="editVideo" controls playsinline style="width:100%"></video>
+          <canvas id="editChromaCanvas" hidden aria-label="Green-screen chroma key preview" style="position:absolute;top:0;left:0;width:100%;height:calc(100% - 44px);object-fit:contain;pointer-events:none"></canvas>
           <div class="edit-overlay-preview" id="editOverlayPreview" hidden></div>
           <div class="caption-preview caption-style-clean-card" id="editCapPreview" hidden><span id="editCapPreviewText"></span></div>
         </div>
@@ -776,6 +814,11 @@
               <option value="compare">Compare examples</option>
               <option value="reflect">Watch and reflect</option>
               <option value="family_update">Family update</option>
+              <option value="book-trailer">Classroom: Book Trailer (60 sec)</option>
+              <option value="science-lab-report">Classroom: Science Lab Report (90 sec)</option>
+              <option value="student-newscast">Classroom: 60-Second Student Newscast</option>
+              <option value="historical-mini-doc">Classroom: Historical Mini-Documentary (2 min)</option>
+              <option value="bilingual-family-story">Classroom: Bilingual Family &amp; Community Story</option>
             </select>
             <button type="button" class="quiet" id="sceneApplyTemplateBtn">Add template</button>
             <button type="button" class="quiet" id="sceneUseBundledPlanBtn">Use bundled plan</button>
@@ -832,6 +875,38 @@
             <span class="status" id="zoomHint" role="status" aria-live="polite" aria-atomic="true" style="margin-top:0">Then click the spot in the video above to aim the zoom. Renders with a smooth ease on export.</span>
           </div>
           <div id="zoomList"></div>
+        </div>
+        <div class="card" id="chromaKeyCard" style="margin-top:12px">
+          <h2>Green-Screen Chroma Key</h2>
+          <p class="status" style="margin-top:0">100% local HTML5 Canvas chroma keyer — removes green or blue backdrops right in your browser with zero cloud uploads.</p>
+          <div class="row" style="margin-bottom:8px">
+            <label><input type="checkbox" id="chromaEnabled"> Enable green-screen chroma key</label>
+            <button type="button" class="quiet" id="chromaPresetGreen">Studio Green (#00b140)</button>
+            <button type="button" class="quiet" id="chromaPresetBlue">Studio Blue (#0047bb)</button>
+            <label for="chromaKeyColor">Key color</label>
+            <input type="color" id="chromaKeyColor" value="#00b140" aria-label="Chroma key color" style="width:40px;height:30px;padding:2px;border-radius:6px;border:1px solid var(--line);background:var(--bg)">
+            <span id="chromaKeyHex" class="status" style="margin:0;font-family:monospace">#00b140</span>
+          </div>
+          <div class="row" style="margin-bottom:8px">
+            <label for="chromaSimilarity">Similarity <span id="chromaSimilarityVal">38</span></label>
+            <input type="range" id="chromaSimilarity" min="0" max="100" step="1" value="38">
+            <label for="chromaSmoothness">Smoothness <span id="chromaSmoothnessVal">12</span></label>
+            <input type="range" id="chromaSmoothness" min="0" max="50" step="1" value="12">
+            <label for="chromaSpill">Spill suppression <span id="chromaSpillVal">60</span></label>
+            <input type="range" id="chromaSpill" min="0" max="100" step="1" value="60">
+          </div>
+          <div class="row">
+            <label for="chromaBackdrop">Backdrop preset</label>
+            <select id="chromaBackdrop" style="background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 9px">
+              <option value="transparent">Transparent</option>
+              <option value="classroom-board">Classroom Chalkboard</option>
+              <option value="newsroom-studio">Newsroom Studio</option>
+              <option value="maine-coast-gradient">Maine Coast Gradient</option>
+              <option value="science-lab-grid">Science Lab Grid</option>
+            </select>
+            <button type="button" class="quiet" id="chromaResetBtn">Reset chroma key</button>
+          </div>
+          <div class="status" id="chromaStatus" role="status" aria-live="polite" aria-atomic="true">Green-screen chroma key is off. Enable it to preview and export with a local backdrop.</div>
         </div>
         <div class="card" style="margin-top:12px">
           <h2>Teaching inserts &amp; visual flourish</h2>
@@ -1743,6 +1818,8 @@ try {
       hasLocalizations: !!m.hasLocalizations,
       localizationCount: Math.max(0, Math.min(99, Math.round(Number(m.localizationCount) || 0))),
       hasVisualOverlays: !!m.hasVisualOverlays,
+      hasChromaKey: !!m.hasChromaKey,
+      classroomTemplateId: String(m.classroomTemplateId || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 40) || null,
       hasAudioEdits: !!m.hasAudioEdits,
       audioEditsApplyToSource: m.audioEditsApplyToSource === true,
       muteSpanCount: Math.max(0, Math.min(999, Math.round(Number(m.muteSpanCount) || 0))),
@@ -4471,6 +4548,700 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     if (!checked.refused) checked.guidance = guidance;
     return checked;
   }
+
+  // ── 12 PPS Vital-Document Languages (100% offline, Arabic RTL) ────────────
+  var VS_PPS_VITAL_LANGUAGES = [
+    {
+      code: 'en', englishName: 'English', nativeName: 'English', dir: 'ltr', isRtl: false,
+      storyTitle: 'Our Family & Community Story',
+      welcomePrompt: 'Welcome! Today we are sharing a story from our family and community.',
+      traditionPrompt: 'Describe a favorite tradition, celebration, recipe, or neighborhood memory.',
+      artifactPrompt: 'Show a photo, drawing, or keepsake and explain why it matters to us.',
+      closingPrompt: 'Thank you for watching and celebrating our community together!'
+    },
+    {
+      code: 'es', englishName: 'Spanish', nativeName: 'Español', dir: 'ltr', isRtl: false,
+      storyTitle: 'Nuestra Historia Familiar y Comunitaria',
+      welcomePrompt: '¡Bienvenidos! Hoy compartimos una historia de nuestra familia y comunidad.',
+      traditionPrompt: 'Describe una tradición favorita, receta o recuerdo especial de tu familia.',
+      artifactPrompt: 'Muestra una foto, dibujo u objeto especial y explica por qué es importante.',
+      closingPrompt: '¡Gracias por ver y celebrar nuestra comunidad juntos!'
+    },
+    {
+      code: 'fr', englishName: 'French', nativeName: 'Français', dir: 'ltr', isRtl: false,
+      storyTitle: 'Notre Histoire de Famille et de Communauté',
+      welcomePrompt: 'Bienvenue ! Aujourd’hui, nous partageons une histoire de notre famille et de notre communauté.',
+      traditionPrompt: 'Décrivez une tradition préférée, une recette ou un souvenir spécial.',
+      artifactPrompt: 'Montrez une photo, un dessin ou un objet précieux et expliquez son importance.',
+      closingPrompt: 'Merci d’avoir regardé et célébré notre communauté ensemble !'
+    },
+    {
+      code: 'pt', englishName: 'Portuguese', nativeName: 'Português', dir: 'ltr', isRtl: false,
+      storyTitle: 'Nossa História de Família e Comunidade',
+      welcomePrompt: 'Bem-vindos! Hoje compartilhamos uma história da nossa família e comunidade.',
+      traditionPrompt: 'Descreva uma tradição favorita, receita ou lembrança especial da família.',
+      artifactPrompt: 'Mostre uma foto, desenho ou lembrança e explique por que é importante.',
+      closingPrompt: 'Obrigado por assistir e celebrar nossa comunidade juntos!'
+    },
+    {
+      code: 'ar', englishName: 'Arabic', nativeName: 'العربية', dir: 'rtl', isRtl: true,
+      storyTitle: 'قصة عائلتنا ومجتمعنا',
+      welcomePrompt: 'أهلاً بكم! نشارك اليوم قصة من عائلتنا ومجتمعنا.',
+      traditionPrompt: 'صف تقليداً مفضلاً أو وصفة أو ذكرى خاصة من العائلة.',
+      artifactPrompt: 'اعرض صورة أو رسماً أو تذكاراً واشرح لماذا هو مهم لنا.',
+      closingPrompt: 'شكراً لمشاهدتكم والاحتفال بمجتمعنا معاً!'
+    },
+    {
+      code: 'so', englishName: 'Somali', nativeName: 'Soomaali', dir: 'ltr', isRtl: false,
+      storyTitle: 'Sheekada Qoyskeenna iyo Bulshadeenna',
+      welcomePrompt: 'Soo dhowow! Maanta waxaan la wadaagaynaa sheeko ka timid qoyskeenna iyo bulshadeenna.',
+      traditionPrompt: 'Sharax dhaqan la jecel yahay, cunto dhaqameed, ama xusuus qaas ah.',
+      artifactPrompt: 'Tus sawir, farshaxan, ama shay xusuus leh oo sharax sababta uu muhiim u yahay.',
+      closingPrompt: 'Waad ku mahadsan tihiin daawashada iyo u dabbaaldegga bulshadeenna!'
+    },
+    {
+      code: 'ln', englishName: 'Lingala', nativeName: 'Lingála', dir: 'ltr', isRtl: false,
+      storyTitle: 'Lisolo ya Libota mpe Lisanga na Biso',
+      welcomePrompt: 'Boyei malamu! Lelo tozali kokabola lisolo ya libota mpe lisanga na biso.',
+      traditionPrompt: 'Lobela momeseno moko ya kitoko, bilei, to likambo ya libota na yo.',
+      artifactPrompt: 'Lakisa fɔtɔ, mayemi, to eloko moko ya motuya mpe limbola ntina na yango.',
+      closingPrompt: 'Matondi mingi mpo na kotala mpe kosepela na lisanga na biso elongo!'
+    },
+    {
+      code: 'rw', englishName: 'Kinyarwanda', nativeName: 'Ikinyarwanda', dir: 'ltr', isRtl: false,
+      storyTitle: 'Inkuru y’Umuryango n’Umudugudu Wacu',
+      welcomePrompt: 'Murakaza neza! Uyu munsi turasangira inkuru y’umuryango n’umudugudu wacu.',
+      traditionPrompt: 'Sobanura umuco ukunda, ifunguro gakondo, cyangwa urwibutso rw’umuryango.',
+      artifactPrompt: 'Erekana ifoto, igishushanyo, cyangwa ikimenyetso usobanure agaciro kacyo.',
+      closingPrompt: 'Murakoze kureba no kwishimira umuryango mugari wacu hamwe!'
+    },
+    {
+      code: 'vi', englishName: 'Vietnamese', nativeName: 'Tiếng Việt', dir: 'ltr', isRtl: false,
+      storyTitle: 'Câu Chuyện Gia Đình và Cộng Đồng Của Chúng Tôi',
+      welcomePrompt: 'Chào mừng! Hôm nay chúng tôi chia sẻ một câu chuyện từ gia đình và cộng đồng.',
+      traditionPrompt: 'Kể về một truyền thống yêu thích, món ăn, hoặc kỷ niệm đáng nhớ của gia đình.',
+      artifactPrompt: 'Giới thiệu một bức ảnh, tranh vẽ hoặc kỷ vật và giải thích ý nghĩa của nó.',
+      closingPrompt: 'Cảm ơn các bạn đã theo dõi và cùng tôn vinh cộng đồng của chúng ta!'
+    },
+    {
+      code: 'zh', englishName: 'Chinese (Simplified)', nativeName: '中文', dir: 'ltr', isRtl: false,
+      storyTitle: '我们的家庭与社区故事',
+      welcomePrompt: '欢迎观看！今天我们分享一个来自家庭和社区的故事。',
+      traditionPrompt: '介绍一个你最喜欢的家庭传统、美食或难忘回忆。',
+      artifactPrompt: '展示一张照片、画作或纪念品，并说明它为什么重要。',
+      closingPrompt: '感谢观看，与我们一起庆祝多元社区！'
+    },
+    {
+      code: 'km', englishName: 'Khmer', nativeName: 'ភាសាខ្មែរ', dir: 'ltr', isRtl: false,
+      storyTitle: 'រឿងរ៉ាវគ្រួសារ និងសហគមន៍របស់យើង',
+      welcomePrompt: 'សូមស្វាគមន៍! ថ្ងៃនេះយើងចែករំលែករឿងរ៉ាវពីគ្រួសារ និងសហគមន៍របស់យើង។',
+      traditionPrompt: 'រៀបរាប់អំពីប្រពៃណី ម្ហូបអាហារ ឬអនុស្សាវរីយ៍ពិសេសរបស់គ្រួសារ។',
+      artifactPrompt: 'បង្ហាញរូបថត គំនូរ ឬវត្ថុអនុស្សាវរីយ៍ ហើយពន្យល់ពីសារៈសំខាន់របស់វា។',
+      closingPrompt: 'សូមអរគុណសម្រាប់ការទស្សនា និងអបអរសាទរសហគមន៍របស់យើងជាមួយគ្នា!'
+    },
+    {
+      code: 'uk', englishName: 'Ukrainian', nativeName: 'Українська', dir: 'ltr', isRtl: false,
+      storyTitle: 'Історія нашої родини та громади',
+      welcomePrompt: 'Вітаємо! Сьогодні ми ділимося історією нашої родини та громади.',
+      traditionPrompt: 'Розкажіть про улюблену сімейну традицію, страву або особливий спогад.',
+      artifactPrompt: 'Покажіть фото, малюнок або пам’ятну річ і поясніть, чому вона важлива.',
+      closingPrompt: 'Дякуємо за перегляд і спільне святкування нашої громади!'
+    }
+  ];
+
+  function vsGetPpsLanguage(code) {
+    var raw = String(code || '').trim().toLowerCase();
+    for (var i = 0; i < VS_PPS_VITAL_LANGUAGES.length; i++) {
+      var item = VS_PPS_VITAL_LANGUAGES[i];
+      if (item.code === raw || item.englishName.toLowerCase() === raw || item.nativeName.toLowerCase() === raw) {
+        return Object.assign({}, item);
+      }
+    }
+    return Object.assign({}, VS_PPS_VITAL_LANGUAGES[0]);
+  }
+
+  // ── Client-Side Green-Screen Chroma Key (100% offline canvas RGBA) ─────────
+  var VS_CHROMA_DEFAULTS = {
+    enabled: false,
+    keyColor: '#00b140',
+    similarity: 38,
+    smoothness: 12,
+    spillSuppression: 60,
+    backdrop: 'transparent'
+  };
+
+  var VS_CHROMA_BACKDROPS = [
+    {
+      id: 'transparent',
+      label: 'Transparent',
+      cssBackground: 'repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 16px 16px',
+      description: 'Transparent alpha matte for clean compositing.'
+    },
+    {
+      id: 'classroom-board',
+      label: 'Classroom Chalkboard',
+      cssBackground: 'linear-gradient(160deg, #1b4332 0%, #143b2a 55%, #0d281c 100%)',
+      description: 'Classic classroom chalkboard gradient with subtle chalk tray rim.'
+    },
+    {
+      id: 'newsroom-studio',
+      label: 'Newsroom Studio',
+      cssBackground: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #0c4a6e 100%)',
+      description: 'Broadcast anchor desk backdrop with studio horizon stripes.'
+    },
+    {
+      id: 'maine-coast-gradient',
+      label: 'Maine Coast Gradient',
+      cssBackground: 'linear-gradient(180deg, #0c4a6e 0%, #0284c7 46%, #f59e0b 68%, #1e3a5f 100%)',
+      description: 'Warm Maine coastline sunrise horizon over deep ocean blue.'
+    },
+    {
+      id: 'science-lab-grid',
+      label: 'Science Lab Grid',
+      cssBackground: 'linear-gradient(180deg, #0b192c 0%, #132a46 100%)',
+      description: 'STEM lab blueprint backdrop with crisp coordinate grid lines.'
+    }
+  ];
+
+  function vsParseHexColor(hex) {
+    var raw = String(hex || '').trim().replace(/^#/, '');
+    if (/^[0-9a-f]{3}$/i.test(raw)) {
+      raw = raw[0] + raw[0] + raw[1] + raw[1] + raw[2] + raw[2];
+    }
+    if (!/^[0-9a-f]{6}$/i.test(raw)) {
+      return { r: 0, g: 177, b: 64, hex: '#00b140' };
+    }
+    var n = parseInt(raw, 16);
+    return {
+      r: (n >> 16) & 255,
+      g: (n >> 8) & 255,
+      b: n & 255,
+      hex: '#' + raw.toLowerCase()
+    };
+  }
+
+  function vsSanitizeChromaKey(raw) {
+    var src = raw && typeof raw === 'object' ? raw : {};
+    var clamp = function (v, lo, hi, dflt) {
+      var n = Number(v);
+      if (!isFinite(n)) return dflt;
+      return Math.max(lo, Math.min(hi, Math.round(n)));
+    };
+    var parsed = vsParseHexColor(src.keyColor || VS_CHROMA_DEFAULTS.keyColor);
+    var backdropId = String(src.backdrop || VS_CHROMA_DEFAULTS.backdrop).trim().toLowerCase();
+    var validBackdrop = VS_CHROMA_BACKDROPS.some(function (b) { return b.id === backdropId; });
+    return {
+      enabled: src.enabled === true,
+      keyColor: parsed.hex,
+      similarity: clamp(src.similarity, 0, 100, VS_CHROMA_DEFAULTS.similarity),
+      smoothness: clamp(src.smoothness, 0, 50, VS_CHROMA_DEFAULTS.smoothness),
+      spillSuppression: clamp(src.spillSuppression, 0, 100, VS_CHROMA_DEFAULTS.spillSuppression),
+      backdrop: validBackdrop ? backdropId : VS_CHROMA_DEFAULTS.backdrop
+    };
+  }
+
+  // Deterministic local RGBA pixel chroma keyer (YCbCr chroma distance + smooth
+  // alpha ramp + channel despill). Mutates imageData.data in place and returns
+  // imageData. Runs when opts.enabled !== false so unit tests can invoke it directly.
+  function applyChromaKeyToImageData(imageData, opts) {
+    if (!imageData || !imageData.data || typeof imageData.data.length !== 'number') return imageData;
+    var rawOpts = opts && typeof opts === 'object' ? opts : {};
+    if (rawOpts.enabled === false) return imageData;
+    var cfg = vsSanitizeChromaKey(Object.assign({}, rawOpts, { enabled: true }));
+    var key = vsParseHexColor(cfg.keyColor);
+    var kr = key.r, kg = key.g, kb = key.b;
+    // ITU-R BT.601 chroma coordinates (centered around 0) + luma guard
+    var kY  = 0.299 * kr + 0.587 * kg + 0.114 * kb;
+    var kCb = -0.168736 * kr - 0.331264 * kg + 0.5 * kb;
+    var kCr = 0.5 * kr - 0.418688 * kg - 0.081312 * kb;
+    var threshold = (cfg.similarity / 100) * 180;
+    var feather = (cfg.smoothness / 50) * 90;
+    var spillStrength = cfg.spillSuppression / 100;
+    var dominant = (kg >= kr && kg >= kb) ? 'g' : ((kb >= kr && kb >= kg) ? 'b' : 'r');
+    var data = imageData.data;
+    var len = data.length;
+    for (var i = 0; i + 3 < len; i += 4) {
+      var a = data[i + 3];
+      if (a === 0) continue;
+      var r = data[i];
+      var g = data[i + 1];
+      var b = data[i + 2];
+      var pY  = 0.299 * r + 0.587 * g + 0.114 * b;
+      var pCb = -0.168736 * r - 0.331264 * g + 0.5 * b;
+      var pCr = 0.5 * r - 0.418688 * g - 0.081312 * b;
+      var dCb = pCb - kCb;
+      var dCr = pCr - kCr;
+      var chromaDist = Math.sqrt(dCb * dCb + dCr * dCr);
+      var dist = chromaDist + Math.abs(pY - kY) * 0.15;
+      var alphaFactor = 1;
+      if (dist <= threshold) {
+        alphaFactor = 0;
+      } else if (feather > 0 && dist < threshold + feather) {
+        alphaFactor = (dist - threshold) / feather;
+      }
+      if (alphaFactor <= 0) {
+        data[i + 3] = 0;
+        continue;
+      }
+      if (alphaFactor < 1) {
+        data[i + 3] = Math.max(0, Math.min(255, Math.round(a * alphaFactor)));
+      }
+      if (spillStrength > 0) {
+        var edgeWeight = alphaFactor < 1 ? 1 : Math.max(0, 1 - Math.max(0, dist - threshold) / 140);
+        if (edgeWeight > 0) {
+          var excess = 0;
+          if (dominant === 'g') {
+            excess = g - (r + b) * 0.5;
+            if (excess > 0) data[i + 1] = Math.max(0, Math.min(255, Math.round(g - excess * spillStrength * edgeWeight)));
+          } else if (dominant === 'b') {
+            excess = b - (r + g) * 0.5;
+            if (excess > 0) data[i + 2] = Math.max(0, Math.min(255, Math.round(b - excess * spillStrength * edgeWeight)));
+          } else {
+            excess = r - (g + b) * 0.5;
+            if (excess > 0) data[i] = Math.max(0, Math.min(255, Math.round(r - excess * spillStrength * edgeWeight)));
+          }
+        }
+      }
+    }
+    return imageData;
+  }
+
+  function vsDrawChromaBackdrop(ctx, w, h, backdropKey) {
+    if (!ctx) return;
+    var key = String(backdropKey || 'transparent').trim().toLowerCase();
+    ctx.save();
+    if (key === 'transparent') {
+      ctx.clearRect(0, 0, w, h);
+      ctx.restore();
+      return;
+    }
+    if (key === 'classroom-board') {
+      var cg = ctx.createLinearGradient(0, 0, w, h);
+      cg.addColorStop(0, '#1b4332');
+      cg.addColorStop(0.55, '#143b2a');
+      cg.addColorStop(1, '#0d281c');
+      ctx.fillStyle = cg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.06)';
+      ctx.fillRect(w * 0.04, h * 0.06, w * 0.92, h * 0.82);
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(0, h * 0.92, w, h * 0.08);
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(0, h * 0.915, w, Math.max(2, h * 0.008));
+    } else if (key === 'newsroom-studio') {
+      var ng = ctx.createLinearGradient(0, 0, w, h);
+      ng.addColorStop(0, '#0f172a');
+      ng.addColorStop(0.52, '#1e3a8a');
+      ng.addColorStop(1, '#0c4a6e');
+      ctx.fillStyle = ng;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+      for (var sy = Math.round(h * 0.15); sy < h * 0.78; sy += Math.max(18, Math.round(h * 0.09))) {
+        ctx.fillRect(0, sy, w, Math.max(2, Math.round(h * 0.006)));
+      }
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(0, h * 0.84, w, Math.max(4, h * 0.012));
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.fillRect(0, h * 0.852, w, h * 0.148);
+    } else if (key === 'maine-coast-gradient') {
+      var mg = ctx.createLinearGradient(0, 0, 0, h);
+      mg.addColorStop(0, '#0c4a6e');
+      mg.addColorStop(0.45, '#0284c7');
+      mg.addColorStop(0.66, '#f59e0b');
+      mg.addColorStop(0.72, '#1e3a5f');
+      mg.addColorStop(1, '#0f2942');
+      ctx.fillStyle = mg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.fillRect(0, h * 0.71, w, Math.max(2, h * 0.006));
+    } else if (key === 'science-lab-grid') {
+      var sg = ctx.createLinearGradient(0, 0, 0, h);
+      sg.addColorStop(0, '#0b192c');
+      sg.addColorStop(1, '#132a46');
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+      ctx.lineWidth = Math.max(1, Math.round(w / 960));
+      var step = Math.max(24, Math.round(w / 24));
+      for (var gx = 0; gx <= w; gx += step) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (var gy = 0; gy <= h; gy += step) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.restore();
+  }
+
+  // ── 5 K–12 Classroom Project Starter Templates (100% offline, zero URLs) ──
+  var VS_CLASSROOM_TEMPLATES = [
+    {
+      id: 'book-trailer',
+      title: 'Book Trailer (60 sec)',
+      shortLabel: 'Book Trailer',
+      durationSec: 60,
+      gradeBand: 'Grades 3–12',
+      subject: 'ELA / Reading',
+      description: '4 structured storyboard scenes with editable student caption prompts to pitch a book without spoiling the ending.',
+      offlineOnly: true,
+      titleCardStyle: 'bold-contrast',
+      captionStyle: 'clean-card',
+      backdropPreset: 'classroom-board',
+      scenes: [
+        {
+          id: 'bt-1', kind: 'title', title: 'Hook Title Card', startSec: 0, endSec: 10, durationSec: 10,
+          insertType: 'title_card', layout: 'center-card', theme: 'blue',
+          prompt: 'Open with a bold hook question or quote that grabs attention.',
+          captionPrompt: 'What would you do if everything changed in one afternoon? [Book Title] by [Author].'
+        },
+        {
+          id: 'bt-2', kind: 'clip', title: 'Conflict & Character Beat', startSec: 10, endSec: 30, durationSec: 20,
+          insertType: 'callout', layout: 'lower-banner', theme: 'amber',
+          prompt: 'Introduce the protagonist and central problem without giving away the ending.',
+          captionPrompt: 'Meet [Character], who wants [Goal], until [Central Conflict] gets in the way.'
+        },
+        {
+          id: 'bt-3', kind: 'callout', title: 'Visual Teaser', startSec: 30, endSec: 50, durationSec: 20,
+          insertType: 'pause_prompt', layout: 'lower-banner', theme: 'pink',
+          prompt: 'Hold up a prop, illustration, or dramatic scene clue to build suspense.',
+          captionPrompt: 'Look closely at this clue from Chapter [Number] — will [Character] make the right choice?'
+        },
+        {
+          id: 'bt-4', kind: 'closing', title: '"Read This Book" Closing Card', startSec: 50, endSec: 60, durationSec: 10,
+          insertType: 'title_card', layout: 'center-card', theme: 'green',
+          prompt: 'End with a clear recommendation and where classmates can borrow the book.',
+          captionPrompt: 'Read [Book Title] by [Author] — check it out from our classroom or school library!'
+        }
+      ]
+    },
+    {
+      id: 'science-lab-report',
+      title: 'Science Lab Report (90 sec)',
+      shortLabel: 'Science Lab Report',
+      durationSec: 90,
+      gradeBand: 'Grades 4–12',
+      subject: 'STEM / NGSS CER',
+      description: '4 Claim-Evidence-Reasoning (CER) lab scenes guiding students from testable question through conclusion.',
+      offlineOnly: true,
+      titleCardStyle: 'clean-classroom',
+      captionStyle: 'clean-card',
+      backdropPreset: 'science-lab-grid',
+      scenes: [
+        {
+          id: 'sl-1', kind: 'title', title: 'Testable Question & Hypothesis', startSec: 0, endSec: 20, durationSec: 20,
+          insertType: 'title_card', layout: 'center-card', theme: 'blue',
+          prompt: 'State your testable question and if/then/because prediction.',
+          captionPrompt: 'Question: How does [Independent Variable] affect [Dependent Variable]? Hypothesis: If..., then... because...'
+        },
+        {
+          id: 'sl-2', kind: 'clip', title: 'Materials & Setup', startSec: 20, endSec: 40, durationSec: 20,
+          insertType: 'callout', layout: 'lower-banner', theme: 'slate',
+          prompt: 'Show your lab setup, safety gear, and controlled variables.',
+          captionPrompt: 'Materials: [List tools]. We kept [Control Variables] the same across every trial.'
+        },
+        {
+          id: 'sl-3', kind: 'callout', title: 'Data / Observation Clip', startSec: 40, endSec: 68, durationSec: 28,
+          insertType: 'callout', layout: 'lower-banner', theme: 'green',
+          prompt: 'Record the experiment in action and share exact measurements with units.',
+          captionPrompt: 'Observation & Data: Across trials 1–3, we measured [Value + Units] and noticed [Pattern].'
+        },
+        {
+          id: 'sl-4', kind: 'closing', title: 'Claim-Evidence-Reasoning Conclusion', startSec: 68, endSec: 90, durationSec: 22,
+          insertType: 'pause_prompt', layout: 'center-card', theme: 'amber',
+          prompt: 'Connect your evidence back to the scientific principle.',
+          captionPrompt: 'Claim: [Answer]. Evidence: [Data]. Reasoning: This happened because [Science Concept].'
+        }
+      ]
+    },
+    {
+      id: 'student-newscast',
+      title: '60-Second Student Newscast',
+      shortLabel: 'Student Newscast',
+      durationSec: 60,
+      gradeBand: 'Grades K–12',
+      subject: 'Media Literacy / Civics',
+      description: 'Anchor desk intro, lower-third headline banner, field report beat, and sign-off — pairs seamlessly with Newsroom green-screen.',
+      offlineOnly: true,
+      titleCardStyle: 'tutorial-step',
+      captionStyle: 'lower-third',
+      backdropPreset: 'newsroom-studio',
+      scenes: [
+        {
+          id: 'sn-1', kind: 'title', title: 'Anchor Desk Intro', startSec: 0, endSec: 12, durationSec: 12,
+          insertType: 'title_card', layout: 'center-card', theme: 'blue',
+          prompt: 'Greet viewers from the anchor desk and preview today’s top story.',
+          captionPrompt: 'Good morning, [School Name]! Welcome to our 60-second student newscast.'
+        },
+        {
+          id: 'sn-2', kind: 'callout', title: 'Lower-Third Headline Banner', startSec: 12, endSec: 28, durationSec: 16,
+          insertType: 'callout', layout: 'lower-banner', theme: 'amber',
+          prompt: 'Deliver the headline with Who, What, Where, and When.',
+          captionPrompt: 'HEADLINE: [School Event or Community Story] — happening [Date/Location].'
+        },
+        {
+          id: 'sn-3', kind: 'clip', title: 'Field Report Beat', startSec: 28, endSec: 50, durationSec: 22,
+          insertType: 'callout', layout: 'lower-banner', theme: 'green',
+          prompt: 'Cut to a reporter or interview clip with one verified fact or quote.',
+          captionPrompt: 'Reporting from [Location]: Here is what students shared about [Topic].'
+        },
+        {
+          id: 'sn-4', kind: 'closing', title: 'Sign-Off', startSec: 50, endSec: 60, durationSec: 10,
+          insertType: 'title_card', layout: 'center-card', theme: 'slate',
+          prompt: 'Wrap up with next week’s reminder and a friendly sign-off.',
+          captionPrompt: 'That is our 60-second update — thanks for watching, and have a great day!'
+        }
+      ]
+    },
+    {
+      id: 'historical-mini-doc',
+      title: 'Historical Mini-Documentary (2 min)',
+      shortLabel: 'Historical Mini-Doc',
+      durationSec: 120,
+      gradeBand: 'Grades 5–12',
+      subject: 'Social Studies / History',
+      description: '4 documentary chapters featuring era context, primary source callout, turning point voiceover prompt, and sources & credits.',
+      offlineOnly: true,
+      titleCardStyle: 'calm-family',
+      captionStyle: 'open-subtitle',
+      backdropPreset: 'maine-coast-gradient',
+      scenes: [
+        {
+          id: 'hd-1', kind: 'title', title: 'Title & Era Context', startSec: 0, endSec: 25, durationSec: 25,
+          insertType: 'title_card', layout: 'center-card', theme: 'slate',
+          prompt: 'Introduce the event, time period, and geographic setting.',
+          captionPrompt: '[Topic Title] ([Years]): Understanding the historical era and why this moment mattered.'
+        },
+        {
+          id: 'hd-2', kind: 'callout', title: 'Primary Source Callout', startSec: 25, endSec: 60, durationSec: 35,
+          insertType: 'callout', layout: 'lower-banner', theme: 'amber',
+          prompt: 'Highlight a direct quote, map, letter, or photograph from the time period.',
+          captionPrompt: 'Primary Source: "[Short Quote]" — [Creator, Year]. Notice how this reflects daily life.'
+        },
+        {
+          id: 'hd-3', kind: 'clip', title: 'Turning Point / Voiceover Prompt', startSec: 60, endSec: 100, durationSec: 40,
+          insertType: 'pause_prompt', layout: 'lower-banner', theme: 'blue',
+          prompt: 'Voiceover prompt: Explain the turning point and multiple historical perspectives.',
+          captionPrompt: 'Turning Point: After [Key Event], communities experienced [Change] with lasting impact.'
+        },
+        {
+          id: 'hd-4', kind: 'closing', title: 'Sources & Credits', startSec: 100, endSec: 120, durationSec: 20,
+          insertType: 'title_card', layout: 'center-card', theme: 'green',
+          prompt: 'Cite every primary source, archive, and student collaborator.',
+          captionPrompt: 'Sources & Credits: [Archive / Library Citation] · Created by [Student Names].'
+        }
+      ]
+    },
+    {
+      id: 'bilingual-family-story',
+      title: 'Bilingual Family & Community Story',
+      shortLabel: 'Bilingual Family Story',
+      durationSec: 90,
+      gradeBand: 'Grades K–12 & Families',
+      subject: 'Multilingual / Community',
+      description: 'Dual-language title and caption track supporting all 12 PPS vital-document languages (with automatic RTL layout for Arabic).',
+      offlineOnly: true,
+      titleCardStyle: 'calm-family',
+      captionStyle: 'clean-card',
+      backdropPreset: 'maine-coast-gradient',
+      supportsBilingual: true,
+      scenes: [
+        {
+          id: 'bf-1', kind: 'title', title: 'Dual-Language Welcome & Title', startSec: 0, endSec: 18, durationSec: 18,
+          insertType: 'title_card', layout: 'center-card', theme: 'blue',
+          prompt: 'Greet viewers in English and your home language.',
+          captionPrompt: 'Welcome! Today we are sharing a story from our family and community.'
+        },
+        {
+          id: 'bf-2', kind: 'clip', title: 'Family Tradition or Community Moment', startSec: 18, endSec: 45, durationSec: 27,
+          insertType: 'callout', layout: 'lower-banner', theme: 'green',
+          prompt: 'Share a story about a favorite tradition, celebration, or neighborhood memory.',
+          captionPrompt: 'Describe a favorite tradition, celebration, recipe, or neighborhood memory.'
+        },
+        {
+          id: 'bf-3', kind: 'callout', title: 'Shared Voices & Cultural Artifact', startSec: 45, endSec: 72, durationSec: 27,
+          insertType: 'pause_prompt', layout: 'lower-banner', theme: 'amber',
+          prompt: 'Show a photo, drawing, or keepsake and explain its meaning in both languages.',
+          captionPrompt: 'Show a photo, drawing, or keepsake and explain why it matters to us.'
+        },
+        {
+          id: 'bf-4', kind: 'closing', title: 'Bilingual Thank-You & Reflection', startSec: 72, endSec: 90, durationSec: 18,
+          insertType: 'title_card', layout: 'center-card', theme: 'pink',
+          prompt: 'Close with gratitude in both English and your selected PPS family language.',
+          captionPrompt: 'Thank you for watching and celebrating our community together!'
+        }
+      ]
+    }
+  ];
+
+  function vsListClassroomTemplates() {
+    return VS_CLASSROOM_TEMPLATES.map(function (tpl) {
+      return Object.assign({}, tpl, {
+        scenes: tpl.scenes.map(function (sc) { return Object.assign({}, sc); })
+      });
+    });
+  }
+
+  function vsGetClassroomTemplate(id) {
+    var key = String(id || '').trim().toLowerCase();
+    for (var i = 0; i < VS_CLASSROOM_TEMPLATES.length; i++) {
+      if (VS_CLASSROOM_TEMPLATES[i].id === key) {
+        var tpl = VS_CLASSROOM_TEMPLATES[i];
+        return Object.assign({}, tpl, {
+          scenes: tpl.scenes.map(function (sc) { return Object.assign({}, sc); })
+        });
+      }
+    }
+    return null;
+  }
+
+  function vsBuildClassroomStarterProject(templateId, opts) {
+    var tpl = vsGetClassroomTemplate(templateId) || vsGetClassroomTemplate('book-trailer');
+    var options = opts && typeof opts === 'object' ? opts : {};
+    var isBilingual = tpl.id === 'bilingual-family-story';
+    var lang = vsGetPpsLanguage(isBilingual ? (options.language || 'es') : 'en');
+    var customTitle = String(options.title || '').trim().slice(0, 120);
+    var secondaryPrompts = [lang.welcomePrompt, lang.traditionPrompt, lang.artifactPrompt, lang.closingPrompt];
+    var scenes = tpl.scenes.map(function (sc, idx) {
+      var item = Object.assign({}, sc);
+      if (isBilingual) {
+        item.primaryCaption = sc.captionPrompt;
+        item.secondaryCaption = secondaryPrompts[idx] || lang.welcomePrompt;
+        item.secondaryLang = lang.code;
+        item.secondaryDir = lang.dir;
+        item.captionPrompt = lang.code === 'en'
+          ? sc.captionPrompt
+          : (sc.captionPrompt + ' / ' + item.secondaryCaption);
+      } else {
+        item.primaryCaption = sc.captionPrompt;
+        item.secondaryLang = 'en';
+        item.secondaryDir = 'ltr';
+      }
+      return item;
+    });
+    var projectTitle = customTitle || (isBilingual && lang.code !== 'en'
+      ? (lang.storyTitle + ' — ' + tpl.title)
+      : tpl.title);
+    var captions = scenes.map(function (sc) {
+      return {
+        start: sc.startSec,
+        end: sc.endSec,
+        text: sc.captionPrompt,
+        primaryText: sc.primaryCaption,
+        secondaryText: sc.secondaryCaption || '',
+        lang: sc.secondaryLang || 'en',
+        dir: sc.secondaryDir || 'ltr'
+      };
+    });
+    var chapters = scenes.map(function (sc) {
+      return { start: sc.startSec, title: sc.title };
+    });
+    var rawInserts = scenes.map(function (sc, idx) {
+      return {
+        id: tpl.id + '_ins_' + (idx + 1),
+        type: sc.insertType || 'title_card',
+        start: sc.startSec,
+        duration: Math.min(8, Math.max(2, Math.round(sc.durationSec * 0.4))),
+        text: isBilingual && idx === 0 && lang.code !== 'en' ? (sc.title + ' · ' + lang.storyTitle) : sc.title,
+        note: sc.prompt,
+        theme: sc.theme || 'blue',
+        layout: sc.layout || 'center-card',
+        source: 'classroom_template'
+      };
+    });
+    var inserts = vsSanitizeTeachingInserts(rawInserts, tpl.durationSec);
+    var scenePlanItems = scenes.map(function (sc, idx) {
+      return {
+        id: 'tpl_' + tpl.id + '_' + (idx + 1),
+        type: 'card',
+        cardType: sc.kind === 'callout' || sc.insertType === 'pause_prompt' ? 'pause' : 'title',
+        text: isBilingual && idx === 0 && lang.code !== 'en' ? (lang.storyTitle + ' (' + lang.nativeName + ')') : sc.title,
+        prompt: sc.prompt,
+        captionPrompt: sc.captionPrompt,
+        duration: Math.max(2, Math.min(12, Math.round(sc.durationSec / 4) || 3)),
+        transition: idx === 0 ? 'cut' : 'dissolve'
+      };
+    });
+    var localizations = [];
+    if (isBilingual) {
+      var locDraft = vsSanitizeLocalizedDraft({
+        id: 'loc_' + lang.code,
+        language: lang.englishName,
+        code: lang.code,
+        dir: lang.dir,
+        captions: scenes.map(function (sc) {
+          return { start: sc.startSec, end: sc.endSec, text: sc.secondaryCaption || sc.captionPrompt };
+        }),
+        chapters: scenes.map(function (sc, idx) {
+          return { start: sc.startSec, title: idx === 0 ? lang.storyTitle : sc.title };
+        }),
+        inserts: inserts.map(function (ins, idx) {
+          return Object.assign({}, ins, { text: idx === 0 ? lang.storyTitle : ins.text, note: secondaryPrompts[idx] || ins.note });
+        })
+      }, tpl.durationSec);
+      locDraft.code = lang.code;
+      locDraft.nativeName = lang.nativeName;
+      locDraft.dir = lang.dir;
+      locDraft.isRtl = lang.isRtl;
+      localizations.push(locDraft);
+    }
+    var chromaKey = vsSanitizeChromaKey({
+      enabled: false,
+      keyColor: VS_CHROMA_DEFAULTS.keyColor,
+      similarity: VS_CHROMA_DEFAULTS.similarity,
+      smoothness: VS_CHROMA_DEFAULTS.smoothness,
+      spillSuppression: VS_CHROMA_DEFAULTS.spillSuppression,
+      backdrop: tpl.backdropPreset || 'transparent'
+    });
+    return {
+      version: 1,
+      offlineOnly: true,
+      templateId: tpl.id,
+      title: projectTitle,
+      durationSec: tpl.durationSec,
+      gradeBand: tpl.gradeBand,
+      subject: tpl.subject,
+      description: tpl.description,
+      language: lang,
+      dir: lang.dir,
+      bilingualTrack: isBilingual ? {
+        primaryLang: 'en',
+        secondaryLang: lang.code,
+        secondaryNativeName: lang.nativeName,
+        secondaryEnglishName: lang.englishName,
+        secondaryDir: lang.dir,
+        isRtl: lang.isRtl,
+        dualTitle: { primary: 'Our Family & Community Story', secondary: lang.storyTitle, dir: lang.dir },
+        supportedLanguages: VS_PPS_VITAL_LANGUAGES.map(function (l) {
+          return { code: l.code, englishName: l.englishName, nativeName: l.nativeName, dir: l.dir, isRtl: l.isRtl };
+        })
+      } : null,
+      scenes: scenes,
+      scenePlan: {
+        version: 1,
+        templateId: tpl.id,
+        title: projectTitle,
+        items: scenePlanItems
+      },
+      captions: captions,
+      vtt: vsBuildVtt(captions),
+      chapters: chapters,
+      inserts: inserts,
+      localizations: localizations,
+      chromaKey: chromaKey,
+      exportSettings: {
+        titleInput: projectTitle.slice(0, 120),
+        titleCardChk: true,
+        titleCardStyle: tpl.titleCardStyle || 'clean-classroom',
+        closingCardChk: true,
+        closingCardText: (scenes[scenes.length - 1] && scenes[scenes.length - 1].title) || 'Thanks for watching',
+        capMode: 'vtt',
+        captionStyle: tpl.captionStyle || 'clean-card'
+      }
+    };
+  }
   // [VS_SHARED_END]
 
 /* ─── Studio app ────────────────────────────────────────────────────────────*/
@@ -4935,6 +5706,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     if (capMode === 'burn') reasons.push('burned captions');
     if (trimS > 0.05 || trimE > 0.05) reasons.push('trim');
     if ((t.zooms || []).some(function (z) { return z && Number(z.scale) > 1; })) reasons.push('zoom');
+    if (vsSanitizeChromaKey(t.chromaKey).enabled) reasons.push('green-screen chroma key');
     if (vsSanitizeTeachingInserts(t.inserts || [], t.duration || 0).length) reasons.push('visual inserts');
     if (!audioIsDefault(audioCfg) || hasMixins) reasons.push('audio mix');
     return reasons;
@@ -4977,9 +5749,15 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     if (format && format.width && format.height) $('resultVideo').style.aspectRatio = format.width + ' / ' + format.height;
     else $('resultVideo').style.aspectRatio = '';
   }
-  function drawVideoIntoFrame(ctx, video, w, hgt, framing, zoomState) {
-    ctx.fillStyle = '#020617';
-    ctx.fillRect(0, 0, w, hgt);
+  var chromaScratchCanvas = null;
+  function drawVideoIntoFrame(ctx, video, w, hgt, framing, zoomState, chromaKey) {
+    var ck = chromaKey && chromaKey.enabled ? vsSanitizeChromaKey(chromaKey) : null;
+    if (ck && ck.enabled) {
+      vsDrawChromaBackdrop(ctx, w, hgt, ck.backdrop);
+    } else {
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, w, hgt);
+    }
     var srcW = video.videoWidth || w;
     var srcH = video.videoHeight || hgt;
     var sx = 0, sy = 0, sw = srcW, sh = srcH;
@@ -4996,6 +5774,25 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     var dh = sh * scale;
     var dx = (w - dw) / 2;
     var dy = (hgt - dh) / 2;
+    if (ck && ck.enabled && typeof document !== 'undefined') {
+      try {
+        if (!chromaScratchCanvas) chromaScratchCanvas = document.createElement('canvas');
+        if (chromaScratchCanvas.width !== w || chromaScratchCanvas.height !== hgt) {
+          chromaScratchCanvas.width = w;
+          chromaScratchCanvas.height = hgt;
+        }
+        var sctx = chromaScratchCanvas.getContext('2d', { willReadFrequently: true });
+        if (sctx) {
+          sctx.clearRect(0, 0, w, hgt);
+          sctx.drawImage(video, sx, sy, sw, sh, dx, dy, dw, dh);
+          var frameData = sctx.getImageData(0, 0, w, hgt);
+          applyChromaKeyToImageData(frameData, ck);
+          sctx.putImageData(frameData, 0, 0);
+          ctx.drawImage(chromaScratchCanvas, 0, 0);
+          return;
+        }
+      } catch (_) {}
+    }
     try { ctx.drawImage(video, sx, sy, sw, sh, dx, dy, dw, dh); } catch (_) {}
   }
 
@@ -5147,6 +5944,10 @@ function vsPcmToWav(pcmBytes, sampleRate) {
   window.addEventListener('message', function (ev) {
     if (isOpenerMessage(ev, 'allostudio-ping')) {
       postToOpener({ type: 'allostudio-ready' });
+    } else if (isOpenerMessage(ev, 'allostudio-load-template')) {
+      if (typeof applyClassroomTemplate === 'function' && ev.data && ev.data.templateId) {
+        applyClassroomTemplate(ev.data.templateId, ev.data.language || 'es');
+      }
     }
   });
   postToOpener({ type: 'allostudio-ready' });
@@ -5294,7 +6095,8 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     scene: 'sceneList',
     credits: 'mediaCreditTitle',
     inspector: 'selectedInspector',
-    editmap: 'editMapList'
+    editmap: 'editMapList',
+    chromakey: 'chromaEnabled'
   };
   var EDITOR_FOCUS_GROUPS = {
     all: Object.keys(EDITOR_SURFACE_TARGETS),
@@ -5303,11 +6105,11 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     // Nothing is removed, everything else is one selection away, and picking a
     // workflow template still opens the fuller "Lesson polish" set.
     basics: ['takes', 'timeline', 'trim', 'captions'],
-    record: ['takes', 'timeline', 'trim', 'zooms', 'inserts', 'audio', 'captions', 'chapters', 'ai'],
+    record: ['takes', 'timeline', 'trim', 'zooms', 'chromakey', 'inserts', 'audio', 'captions', 'chapters', 'ai'],
     caption: ['takes', 'timeline', 'captions', 'transcript', 'chapters', 'localization', 'ai'],
     narrate: ['takes', 'timeline', 'audio', 'narration', 'captions', 'transcript', 'localization'],
-    describe: ['takes', 'timeline', 'inserts', 'visual', 'chapters', 'captions', 'localization'],
-    family: ['takes', 'timeline', 'inserts', 'captions', 'transcript', 'chapters', 'localization', 'ai']
+    describe: ['takes', 'timeline', 'chromakey', 'inserts', 'visual', 'chapters', 'captions', 'localization'],
+    family: ['takes', 'timeline', 'chromakey', 'inserts', 'captions', 'transcript', 'chapters', 'localization', 'ai']
   };
   var EDITOR_FOCUS_DEFAULT = 'basics';
   var EDITOR_FOCUS_COPY = {
@@ -6222,6 +7024,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
         take.trim = restoredEditorState.trim;
         take.zooms = restoredEditorState.zooms;
         take.exportSettings = restoredEditorState.exportSettings;
+        if (restoredEditorState.chromaKey) take.chromaKey = vsSanitizeChromaKey(restoredEditorState.chromaKey);
         if (importSummary) {
           importSummary.restored.unshift('trim and zoom edits', 'title and export choices');
           importSummary.text += ' Restored trim, zooms, title, and export choices.';
@@ -6478,7 +7281,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     return 'audio/' + (prefix + '_' + stem).slice(0, 90) + ext;
   }
   function projectEditorStateForTake(take) {
-    return cleanProjectEditorState({ version: 1, applyToSource: true, name: take.name, trim: take.trim, zooms: take.zooms, exportSettings: take.exportSettings }, take.duration);
+    return cleanProjectEditorState({ version: 1, applyToSource: true, name: take.name, trim: take.trim, zooms: take.zooms, chromaKey: take.chromaKey || null, exportSettings: take.exportSettings }, take.duration);
   }
   function cleanProjectEditorState(raw, duration) {
     if (!raw || typeof raw !== 'object' || raw.version !== 1 || raw.applyToSource !== true) return null;
@@ -6493,7 +7296,26 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     }).map(function (z, idx) {
       return { id: 'bundle_zoom_' + idx, t: Math.max(0, finite(z.t, 0)), x: Math.max(0, Math.min(1, finite(z.x, 0.5))), y: Math.max(0, Math.min(1, finite(z.y, 0.5))), scale: Math.max(1, Math.min(3, finite(z.scale, 2))), dur: Math.max(0.1, Math.min(60, finite(z.dur, 3))) };
     });
-    return { version: 1, applyToSource: true, name: typeof raw.name === 'string' ? raw.name.slice(0, 180) : '', trim: { start: start, end: end }, zooms: zooms, exportSettings: cleanTakeExportSettings(raw.exportSettings) };
+    var chromaKey = null;
+    if (raw.chromaKey && typeof raw.chromaKey === 'object') {
+      var ckRaw = raw.chromaKey;
+      var hex = String(ckRaw.keyColor || '#00b140').trim().replace(/^#/, '');
+      if (/^[0-9a-f]{3}$/i.test(hex)) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+      var safeHex = /^[0-9a-f]{6}$/i.test(hex) ? ('#' + hex.toLowerCase()) : '#00b140';
+      var bd = String(ckRaw.backdrop || 'transparent').trim().toLowerCase();
+      var validBackdrops = { transparent: 1, 'classroom-board': 1, 'newsroom-studio': 1, 'maine-coast-gradient': 1, 'science-lab-grid': 1 };
+      chromaKey = {
+        enabled: ckRaw.enabled === true,
+        keyColor: safeHex,
+        similarity: Math.max(0, Math.min(100, Math.round(finite(ckRaw.similarity, 38)))),
+        smoothness: Math.max(0, Math.min(50, Math.round(finite(ckRaw.smoothness, 12)))),
+        spillSuppression: Math.max(0, Math.min(100, Math.round(finite(ckRaw.spillSuppression, 60)))),
+        backdrop: validBackdrops[bd] ? bd : 'transparent'
+      };
+    }
+    var cleaned = { version: 1, applyToSource: true, name: typeof raw.name === 'string' ? raw.name.slice(0, 180) : '', trim: { start: start, end: end }, zooms: zooms, exportSettings: cleanTakeExportSettings(raw.exportSettings) };
+    if (chromaKey) cleaned.chromaKey = chromaKey;
+    return cleaned;
   }
   function projectEntriesFromBlob(blob, title, duration, vtt, thumb, visualDescriptions, chapters, inserts, visualPrompts, musicBed, localizations, scenePlan, mediaCredits, transcriptEdits, transcriptWords, audioState, audioAppliesToSource, narration, audioClips, demoRunReport, editorState) {
     var base = safeName(title || 'teacher_video');
@@ -6683,7 +7505,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     });
   }
   function inflateDraft(r) {
-    return { id: r.id, name: r.name, blob: r.blob, url: URL.createObjectURL(r.blob), type: r.type || (r.blob && r.blob.type) || 'video/webm', imported: !!r.imported, trim: r.trim || null, exportSettings: cleanTakeExportSettings(r.exportSettings), duration: r.duration || 0, captions: r.captions || [], transcriptEdits: vsSanitizeTranscriptEdits(r.transcriptEdits || [], r.duration || 0), transcriptWords: vsSanitizeTranscriptWords(r.transcriptWords || [], r.duration || 0), transcriptCleanupQueue: Array.isArray(r.transcriptCleanupQueue) ? r.transcriptCleanupQueue.slice(0, 240) : [], visualDescriptions: r.visualDescriptions || [], chapters: r.chapters || [], inserts: r.inserts || [], visualPrompts: r.visualPrompts || [], localizations: (r.localizations || []).map(function (loc) { return vsSanitizeLocalizedDraft(loc, r.duration || 0); }), scenePlan: r.scenePlan || null, mediaCredits: vsSanitizeMediaCredits(r.mediaCredits || []), finishReview: r.finishReview || {}, isDemo: !!r.isDemo, demoSeriesId: String(r.demoSeriesId || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 80) || null, demoSeriesPart: Math.max(0, Math.round(Number(r.demoSeriesPart) || 0)), demoPolish: r.demoPolish ? cleanDemoPolish(r.demoPolish) : null, demoAudioMode: r.demoAudioMode || null, demoExpectedNarrationCount: Math.max(0, Number(r.demoExpectedNarrationCount) || 0), demoQualityScore: Math.max(0, Number(r.demoQualityScore) || 0), demoRunReport: typeof cleanDemoRunReport === 'function' ? cleanDemoRunReport(r.demoRunReport) : null, zooms: r.zooms || [], audio: cleanAudioState(r.audio, r.duration || 0), musicBed: r.musicBed || null, narration: r.narration || null, audioClips: r.audioClips || [], createdAt: r.createdAt };
+    return { id: r.id, name: r.name, blob: r.blob, url: URL.createObjectURL(r.blob), type: r.type || (r.blob && r.blob.type) || 'video/webm', imported: !!r.imported, trim: r.trim || null, chromaKey: vsSanitizeChromaKey(r.chromaKey), classroomTemplateId: r.classroomTemplateId || null, exportSettings: cleanTakeExportSettings(r.exportSettings), duration: r.duration || 0, captions: r.captions || [], transcriptEdits: vsSanitizeTranscriptEdits(r.transcriptEdits || [], r.duration || 0), transcriptWords: vsSanitizeTranscriptWords(r.transcriptWords || [], r.duration || 0), transcriptCleanupQueue: Array.isArray(r.transcriptCleanupQueue) ? r.transcriptCleanupQueue.slice(0, 240) : [], visualDescriptions: r.visualDescriptions || [], chapters: r.chapters || [], inserts: r.inserts || [], visualPrompts: r.visualPrompts || [], localizations: (r.localizations || []).map(function (loc) { return vsSanitizeLocalizedDraft(loc, r.duration || 0); }), scenePlan: r.scenePlan || null, mediaCredits: vsSanitizeMediaCredits(r.mediaCredits || []), finishReview: r.finishReview || {}, isDemo: !!r.isDemo, demoSeriesId: String(r.demoSeriesId || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 80) || null, demoSeriesPart: Math.max(0, Math.round(Number(r.demoSeriesPart) || 0)), demoPolish: r.demoPolish ? cleanDemoPolish(r.demoPolish) : null, demoAudioMode: r.demoAudioMode || null, demoExpectedNarrationCount: Math.max(0, Number(r.demoExpectedNarrationCount) || 0), demoQualityScore: Math.max(0, Number(r.demoQualityScore) || 0), demoRunReport: typeof cleanDemoRunReport === 'function' ? cleanDemoRunReport(r.demoRunReport) : null, zooms: r.zooms || [], audio: cleanAudioState(r.audio, r.duration || 0), musicBed: r.musicBed || null, narration: r.narration || null, audioClips: r.audioClips || [], createdAt: r.createdAt };
   }
   function openDraftRow(r) {
     var existing = takes.find(function (t) { return t.id === r.id; });
@@ -10612,6 +11434,7 @@ function buildContactSheet(t, count, shouldCancel) {
     resetPreviewAudio();
     renderCues();
     renderZooms();
+    if (typeof renderChromaKey === 'function') renderChromaKey();
     renderAudio();
     renderMusicBed();
     renderMediaCredits();
@@ -10854,6 +11677,11 @@ function buildContactSheet(t, count, shouldCancel) {
   }
   function applySceneTemplate() {
     var key = $('sceneTemplateSelect') ? $('sceneTemplateSelect').value : 'mini_lesson';
+    if (vsGetClassroomTemplate(key) && typeof applyClassroomTemplate === 'function') {
+      var langVal = $('classroomTemplateLang') ? $('classroomTemplateLang').value : 'es';
+      applyClassroomTemplate(key, langVal);
+      return;
+    }
     var title = ($('titleInput') && $('titleInput').value.trim()) || 'Lesson';
     var ordered = sceneOrderedTakes();
     var items = [];
@@ -11260,10 +12088,10 @@ function buildContactSheet(t, count, shouldCancel) {
   function sceneNextFrame() {
     return new Promise(function (resolve) { requestAnimationFrame(resolve); });
   }
-  function drawSceneVideo(ctx, video, w, hgt, mode, zoomState) {
+  function drawSceneVideo(ctx, video, w, hgt, mode, zoomState, chromaKey) {
     // zoomState is take-absolute, exactly as the single-take export uses it, so a
     // clip trimmed out of the middle of a take keeps the teacher's aim points.
-    drawVideoIntoFrame(ctx, video, w, hgt, mode, zoomState);
+    drawVideoIntoFrame(ctx, video, w, hgt, mode, zoomState, chromaKey);
   }
   // Per-frame scheduler for a scene clip's own audio tracks (generated narration
   // and sound clips, recorded mic narration, music bed). Mirrors the single-take
@@ -11371,7 +12199,7 @@ function buildContactSheet(t, count, shouldCancel) {
           try { await v.play(); } catch (_) {}
           while (!state.stopped) {
             var local = Math.max(0, Math.min(dur, (v.currentTime || 0) - start));
-            drawSceneVideo(ctx, v, cv.width, cv.height, previewFraming);
+            drawSceneVideo(ctx, v, cv.width, cv.height, previewFraming, null, take && take.chromaKey);
             drawSceneBoundaries(ctx, cv.width, cv.height, items, i, local, dur);
             drawSceneCaption(ctx, cv.width, cv.height, meta.cues || [], done + local, captionStyle);
             if (local >= dur - 0.03 || (v.currentTime || 0) >= end - 0.03 || v.ended) break;
@@ -11756,7 +12584,7 @@ function buildContactSheet(t, count, shouldCancel) {
               try { scene._gain.gain.setTargetAtTime(gainNow, ac.currentTime, 0.025); } catch (_) { scene._gain.gain.value = gainNow; }
             }
             sceneTickMix(scene, vid.currentTime || 0, ac);
-            drawSceneVideo(ctx, vid, cv.width, cv.height, sceneFraming, (scene._zooms && scene._zooms.length) ? vsZoomState(scene._zooms, vid.currentTime || 0) : null);
+            drawSceneVideo(ctx, vid, cv.width, cv.height, sceneFraming, (scene._zooms && scene._zooms.length) ? vsZoomState(scene._zooms, vid.currentTime || 0) : null, scene._take && scene._take.chromaKey);
             drawSceneBoundaries(ctx, cv.width, cv.height, exportItems, si, local, dur);
             if (burnSceneCaptions) drawSceneCaption(ctx, cv.width, cv.height, sceneCues, done + local, captionStyle);
             try { if (canvasTrack && canvasTrack.requestFrame) canvasTrack.requestFrame(); } catch (_) {}
@@ -15752,6 +16580,7 @@ function buildContactSheet(t, count, shouldCancel) {
     var settings = exportControlsTakeId === take.id ? readExportControls(takeExportControls()) : take.exportSettings;
     return JSON.stringify({ blob: take.blob, title: settings && settings.titleInput || take.name,
       duration: take.duration, trim: take.trim, captions: take.captions || [], zooms: take.zooms || [],
+      chromaKey: vsSanitizeChromaKey(take.chromaKey),
       inserts: take.inserts || [], audio: take.audio, musicBed: take.musicBed, narration: take.narration,
       audioClips: take.audioClips || [], settings: settings }, function (key, value) {
       if (value instanceof Blob) {
@@ -15896,11 +16725,12 @@ function buildContactSheet(t, count, shouldCancel) {
     var cues = t.captions.filter(function (c) { return c && String(c.text || '').trim() && isFinite(Number(c.start)) && isFinite(Number(c.end)) && Number(c.end) > Number(c.start) && c.end > seg.segments[0].start && c.start < seg.segments[0].end; })
       .map(function (c) { return { start: Math.max(0, c.start - seg.segments[0].start), end: Math.min(seg.duration, c.end - seg.segments[0].start), text: c.text }; }).sort(function (a, b) { return a.start - b.start; });
     var zooms = (t.zooms || []).filter(function (z) { return z && Number(z.scale) > 1; });
+    var chromaKey = vsSanitizeChromaKey(t.chromaKey);
     var inserts = vsSanitizeTeachingInserts(t.inserts || [], t.duration || 0);
     var audioCfg = t.audio || null;
     var musicBed = t.musicBed ? vsSanitizeMusicBed(t.musicBed, t.duration || 0) : null;
     var hasMixins = !!(t.narration && t.narration.blob) || !!(t.audioClips && t.audioClips.length) || !!(musicBed && musicBed.blob);
-    var needReencode = exportFormatKey !== 'original' || shouldReencodeForContainer(exportContainer, t.blob) || wantTitleCard || wantClosingCard || demoTransition === 'smooth' || capMode === 'burn' || trimS > 0.05 || trimE > 0.05 || zooms.length > 0 || inserts.length > 0 || !audioIsDefault(audioCfg) || hasMixins;
+    var needReencode = exportFormatKey !== 'original' || shouldReencodeForContainer(exportContainer, t.blob) || wantTitleCard || wantClosingCard || demoTransition === 'smooth' || capMode === 'burn' || trimS > 0.05 || trimE > 0.05 || zooms.length > 0 || chromaKey.enabled || inserts.length > 0 || !audioIsDefault(audioCfg) || hasMixins;
     exportInFlight = true;
     $('exportBtn').disabled = true;
     refreshPreparedFileState();
@@ -15923,7 +16753,7 @@ function buildContactSheet(t, count, shouldCancel) {
       } else {
         setStatus($('exportStatus'), 'Re-encoding for ' + (VIDEO_EXPORT_FORMATS[exportFormatKey] || VIDEO_EXPORT_FORMATS.original).label + '... keep this window visible.', 'warn');
         var res = null;
-        var renderOptions = { format: exportFormatKey, framing: exportFraming, container: exportContainer, closingCard: wantClosingCard ? closingCardText : null, demoTransition: demoTransition };
+        var renderOptions = { format: exportFormatKey, framing: exportFraming, container: exportContainer, closingCard: wantClosingCard ? closingCardText : null, demoTransition: demoTransition, chromaKey: chromaKey };
         // The fast path always writes WebM (VP8/Opus through vsMuxWebm), so it
         // cannot honour an MP4 request. It used to run anyway and then blame the
         // browser — "Requested MP4 was not available in this browser" — even
@@ -16478,7 +17308,7 @@ function buildContactSheet(t, count, shouldCancel) {
             // Zoom keyframes use take-absolute time (v.currentTime), so a
             // trimmed start doesn't shift where the teacher aimed them.
             var zs = vsZoomState(zooms || [], v.currentTime);
-            drawVideoIntoFrame(ctx, v, w, hgt, outputFraming, zs);
+            drawVideoIntoFrame(ctx, v, w, hgt, outputFraming, zs, opts.chromaKey);
             drawTeachingInserts(ctx, w, hgt, insertList, v.currentTime);
             drawDemoStepTransition(ctx, w, hgt, cues, v.currentTime - seg.start, demoTransitionKey);
             drawDemoClosingFade(ctx, w, hgt, seg.end - v.currentTime, !!closingCard);
@@ -16528,7 +17358,7 @@ function buildContactSheet(t, count, shouldCancel) {
         Promise.all([readyAll, insertImagesReady, firstFrameReady, ac.resume()]).then(function () {
           if (settled) return;
           if (titleCard) drawStyledTitleCard(ctx, w, hgt, titleCard, titleCardStyleKey, 0);
-          else drawVideoIntoFrame(ctx, v, w, hgt, outputFraming, vsZoomState(zooms || [], seg.start));
+          else drawVideoIntoFrame(ctx, v, w, hgt, outputFraming, vsZoomState(zooms || [], seg.start), opts.chromaKey);
           mr.start(1000);
           var canvasTrack = stream.getVideoTracks()[0];
           if (canvasTrack && canvasTrack.requestFrame) canvasTrack.requestFrame();
@@ -16795,7 +17625,7 @@ function buildContactSheet(t, count, shouldCancel) {
               if (mt >= seg.end - 0.001 || v.ended) { finish(); return; }
               if (mt >= seg.start - 0.001) {
                 var zs = vsZoomState(zooms || [], mt);
-                drawVideoIntoFrame(ctx, v, w, hgt, outputFraming, zs);
+                drawVideoIntoFrame(ctx, v, w, hgt, outputFraming, zs, opts.chromaKey);
                 drawTeachingInserts(ctx, w, hgt, insertList, mt);
                 drawDemoStepTransition(ctx, w, hgt, cues, mt - seg.start, demoTransitionKey);
                 drawDemoClosingFade(ctx, w, hgt, seg.end - mt, !!closingCard);
@@ -17586,7 +18416,7 @@ function buildContactSheet(t, count, shouldCancel) {
         var tx = db.transaction(STORE, 'readwrite');
         tx.onerror = function () { reportDraftSaveFailure(tx.error); };
         tx.onabort = function () { reportDraftSaveFailure(tx.error || new Error('transaction aborted')); };
-        tx.objectStore(STORE).put({ id: take.id, name: take.name, blob: take.blob, type: take.type, imported: !!take.imported, trim: take.trim || null, exportSettings: cleanTakeExportSettings(take.exportSettings), duration: take.duration, captions: take.captions, transcriptEdits: vsSanitizeTranscriptEdits(take.transcriptEdits || [], take.duration || 0), transcriptWords: vsSanitizeTranscriptWords(take.transcriptWords || [], take.duration || 0), transcriptCleanupQueue: normalizeWordCleanupQueue(take, wordCleanupWords(take)), visualDescriptions: take.visualDescriptions || [], chapters: take.chapters || [], inserts: take.inserts || [], visualPrompts: take.visualPrompts || [], localizations: take.localizations || [], scenePlan: take.scenePlan || null, mediaCredits: vsSanitizeMediaCredits(take.mediaCredits || []), finishReview: take.finishReview || {}, isDemo: !!take.isDemo, demoSeriesId: String(take.demoSeriesId || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 80) || null, demoSeriesPart: Math.max(0, Math.round(Number(take.demoSeriesPart) || 0)), demoPolish: take.demoPolish ? cleanDemoPolish(take.demoPolish) : null, demoAudioMode: take.demoAudioMode || null, demoExpectedNarrationCount: Math.max(0, Number(take.demoExpectedNarrationCount) || 0), demoQualityScore: Math.max(0, Number(take.demoQualityScore) || 0), demoRunReport: typeof cleanDemoRunReport === 'function' ? cleanDemoRunReport(take.demoRunReport) : null, zooms: take.zooms || [], audio: cleanAudioState(take.audio, take.duration || 0), musicBed: take.musicBed || null, narration: take.narration || null, audioClips: take.audioClips || [], createdAt: take.createdAt });
+        tx.objectStore(STORE).put({ id: take.id, name: take.name, blob: take.blob, type: take.type, imported: !!take.imported, trim: take.trim || null, chromaKey: vsSanitizeChromaKey(take.chromaKey), classroomTemplateId: take.classroomTemplateId || null, exportSettings: cleanTakeExportSettings(take.exportSettings), duration: take.duration, captions: take.captions, transcriptEdits: vsSanitizeTranscriptEdits(take.transcriptEdits || [], take.duration || 0), transcriptWords: vsSanitizeTranscriptWords(take.transcriptWords || [], take.duration || 0), transcriptCleanupQueue: normalizeWordCleanupQueue(take, wordCleanupWords(take)), visualDescriptions: take.visualDescriptions || [], chapters: take.chapters || [], inserts: take.inserts || [], visualPrompts: take.visualPrompts || [], localizations: take.localizations || [], scenePlan: take.scenePlan || null, mediaCredits: vsSanitizeMediaCredits(take.mediaCredits || []), finishReview: take.finishReview || {}, isDemo: !!take.isDemo, demoSeriesId: String(take.demoSeriesId || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 80) || null, demoSeriesPart: Math.max(0, Math.round(Number(take.demoSeriesPart) || 0)), demoPolish: take.demoPolish ? cleanDemoPolish(take.demoPolish) : null, demoAudioMode: take.demoAudioMode || null, demoExpectedNarrationCount: Math.max(0, Number(take.demoExpectedNarrationCount) || 0), demoQualityScore: Math.max(0, Number(take.demoQualityScore) || 0), demoRunReport: typeof cleanDemoRunReport === 'function' ? cleanDemoRunReport(take.demoRunReport) : null, zooms: take.zooms || [], audio: cleanAudioState(take.audio, take.duration || 0), musicBed: take.musicBed || null, narration: take.narration || null, audioClips: take.audioClips || [], createdAt: take.createdAt });
         tx.oncomplete = function () {
           // Recovered after an earlier failure — stop showing the red warning.
           if (draftSaveFailed) {
@@ -17659,6 +18489,236 @@ function buildContactSheet(t, count, shouldCancel) {
   recordPanel.appendChild($('saveProjectBtn').closest('.card'));
   recordPanel.appendChild($('coachPanel'));
   recordPanel.appendChild($('demoAutopilotCard'));
+  // ── Classroom Starter Templates & Green-Screen Chroma Key Controllers ───────
+  var activeClassroomProject = null;
+  var chromaPreviewRaf = 0;
+
+  function initClassroomTemplateLanguagePicker() {
+    var sel = $('classroomTemplateLang');
+    if (!sel) return;
+    sel.innerHTML = '';
+    VS_PPS_VITAL_LANGUAGES.forEach(function (lang) {
+      var opt = document.createElement('option');
+      opt.value = lang.code;
+      opt.textContent = lang.nativeName + ' — ' + lang.englishName + (lang.isRtl ? ' (RTL)' : '');
+      if (lang.code === 'es') opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.addEventListener('change', function () {
+      if (activeClassroomProject && activeClassroomProject.templateId === 'bilingual-family-story') {
+        applyClassroomTemplate('bilingual-family-story', sel.value);
+      }
+    });
+  }
+
+  function renderClassroomTemplatePreview(project) {
+    var box = $('classroomTemplatePreview');
+    if (!box) return;
+    if (!project) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    var lang = project.language || vsGetPpsLanguage('en');
+    var isBilingual = project.templateId === 'bilingual-family-story';
+    box.setAttribute('dir', isBilingual ? lang.dir : 'ltr');
+    box.setAttribute('lang', isBilingual ? lang.code : 'en');
+    box.innerHTML = '';
+    var header = document.createElement('div');
+    header.style.cssText = 'font-weight:700;font-size:13px;margin-bottom:6px';
+    header.textContent = project.title + ' · ' + project.scenes.length + ' scenes · ' + project.durationSec + 's (100% offline)';
+    box.appendChild(header);
+    var list = document.createElement('ol');
+    list.style.cssText = 'margin:0;padding-left:18px;display:grid;gap:4px;font-size:12px';
+    project.scenes.forEach(function (sc) {
+      var li = document.createElement('li');
+      var strong = document.createElement('strong');
+      strong.textContent = sc.title + ' (' + sc.durationSec + 's): ';
+      var span = document.createElement('span');
+      span.textContent = sc.captionPrompt;
+      li.appendChild(strong);
+      li.appendChild(span);
+      list.appendChild(li);
+    });
+    box.appendChild(list);
+  }
+
+  function applyClassroomTemplate(templateId, langCode) {
+    var pickedLang = langCode || ($('classroomTemplateLang') ? $('classroomTemplateLang').value : 'es');
+    var project = vsBuildClassroomStarterProject(templateId, { language: pickedLang });
+    activeClassroomProject = project;
+    if ($('classroomTemplateLang') && project.templateId === 'bilingual-family-story' && project.language) {
+      $('classroomTemplateLang').value = project.language.code;
+    }
+    document.querySelectorAll('[data-classroom-template]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-classroom-template') === project.templateId ? 'true' : 'false');
+    });
+    // Populate export title & caption style settings
+    if ($('titleInput')) $('titleInput').value = project.exportSettings.titleInput;
+    if ($('titleCardChk')) $('titleCardChk').checked = !!project.exportSettings.titleCardChk;
+    if ($('titleCardStyle')) $('titleCardStyle').value = project.exportSettings.titleCardStyle;
+    if ($('closingCardChk')) $('closingCardChk').checked = !!project.exportSettings.closingCardChk;
+    if ($('closingCardText')) $('closingCardText').value = project.exportSettings.closingCardText;
+    if ($('capMode')) $('capMode').value = project.exportSettings.capMode;
+    if ($('captionStyle')) $('captionStyle').value = project.exportSettings.captionStyle;
+    // Populate Scene Builder with the 4 structured storyboard scenes
+    var ordered = sceneOrderedTakes();
+    var builtSceneItems = project.scenePlan.items.map(function (it, idx) {
+      return sceneCardItem(it.text, it.cardType === 'pause' ? 'pause' : 'title', it.duration);
+    });
+    if (ordered.length) {
+      builtSceneItems.splice(1, 0, sceneClipItemFromTake(ordered[0]));
+    }
+    sceneItems = builtSceneItems;
+    sceneItems.forEach(function (item, idx) { item.transition = idx === 0 ? 'cut' : sceneDefaultTransition(); });
+    renderSceneBuilder();
+    // Apply starter captions, chapters, inserts, localizations, and backdrop preset to active take if present
+    var t = currentTake();
+    if (t) {
+      t.classroomTemplateId = project.templateId;
+      if (!t.captions || !t.captions.length) {
+        t.captions = project.captions.map(function (c) { return { start: c.start, end: c.end, text: c.text }; });
+      }
+      if (!t.chapters || !t.chapters.length) {
+        t.chapters = project.chapters.map(function (ch) { return { start: ch.start, title: ch.title }; });
+      }
+      t.inserts = vsSanitizeTeachingInserts((t.inserts || []).concat(project.inserts), Math.max(t.duration || 0, project.durationSec));
+      if (project.localizations && project.localizations.length) {
+        t.localizations = (t.localizations || []).concat(project.localizations);
+      }
+      var curCk = vsSanitizeChromaKey(t.chromaKey);
+      curCk.backdrop = project.chromaKey.backdrop;
+      t.chromaKey = curCk;
+      renderCues();
+      renderChapters();
+      renderTeachingInserts();
+      renderLocalization();
+      renderChromaKey();
+      saveDraft(t);
+    } else if ($('chromaBackdrop')) {
+      $('chromaBackdrop').value = project.chromaKey.backdrop;
+    }
+    syncCaptionStylePreview();
+    updateEditCaptionPreview();
+    refreshExportDecisionPreview();
+    saveExportPrefs();
+    renderClassroomTemplatePreview(project);
+    setStatus($('classroomTemplateStatus'), 'Loaded "' + project.title + '" (' + project.scenes.length + ' storyboard scenes, editable caption prompts' + (project.bilingualTrack ? ', ' + project.language.nativeName + (project.language.isRtl ? ' RTL' : '') : '') + ').', 'ok');
+    announce('Classroom template loaded: ' + project.title);
+    return project;
+  }
+
+  function renderChromaKey() {
+    var t = currentTake();
+    var ck = vsSanitizeChromaKey(t ? t.chromaKey : null);
+    if ($('chromaEnabled')) $('chromaEnabled').checked = !!ck.enabled;
+    if ($('chromaKeyColor')) $('chromaKeyColor').value = ck.keyColor;
+    if ($('chromaKeyHex')) $('chromaKeyHex').textContent = ck.keyColor;
+    if ($('chromaSimilarity')) $('chromaSimilarity').value = String(ck.similarity);
+    if ($('chromaSimilarityVal')) $('chromaSimilarityVal').textContent = String(ck.similarity);
+    if ($('chromaSmoothness')) $('chromaSmoothness').value = String(ck.smoothness);
+    if ($('chromaSmoothnessVal')) $('chromaSmoothnessVal').textContent = String(ck.smoothness);
+    if ($('chromaSpill')) $('chromaSpill').value = String(ck.spillSuppression);
+    if ($('chromaSpillVal')) $('chromaSpillVal').textContent = String(ck.spillSuppression);
+    if ($('chromaBackdrop')) $('chromaBackdrop').value = ck.backdrop;
+    if ($('chromaStatus')) {
+      setStatus($('chromaStatus'), ck.enabled
+        ? ('Chroma key active (' + ck.keyColor + ', backdrop: ' + ck.backdrop + '). Renders locally in preview and export.')
+        : 'Green-screen chroma key is off. Enable it to preview and export with a local backdrop.', ck.enabled ? 'ok' : '');
+    }
+    renderEditChromaPreview();
+  }
+
+  function readChromaControls() {
+    return vsSanitizeChromaKey({
+      enabled: !!($('chromaEnabled') && $('chromaEnabled').checked),
+      keyColor: $('chromaKeyColor') ? $('chromaKeyColor').value : VS_CHROMA_DEFAULTS.keyColor,
+      similarity: $('chromaSimilarity') ? $('chromaSimilarity').value : VS_CHROMA_DEFAULTS.similarity,
+      smoothness: $('chromaSmoothness') ? $('chromaSmoothness').value : VS_CHROMA_DEFAULTS.smoothness,
+      spillSuppression: $('chromaSpill') ? $('chromaSpill').value : VS_CHROMA_DEFAULTS.spillSuppression,
+      backdrop: $('chromaBackdrop') ? $('chromaBackdrop').value : VS_CHROMA_DEFAULTS.backdrop
+    });
+  }
+
+  function syncChromaFromControls() {
+    var ck = readChromaControls();
+    var t = currentTake();
+    if (t) {
+      t.chromaKey = ck;
+      saveDraftSoon(t);
+    }
+    renderChromaKey();
+    refreshExportDecisionPreview();
+    refreshPreparedFileState();
+  }
+
+  function renderEditChromaPreview() {
+    var canvas = $('editChromaCanvas');
+    var vid = $('editVideo');
+    if (!canvas || !vid) return;
+    var t = currentTake();
+    var ck = vsSanitizeChromaKey(t ? t.chromaKey : null);
+    if (!t || !ck.enabled) {
+      canvas.hidden = true;
+      if (chromaPreviewRaf) { cancelAnimationFrame(chromaPreviewRaf); chromaPreviewRaf = 0; }
+      return;
+    }
+    canvas.hidden = false;
+    var cw = Math.min(640, vid.videoWidth || 640);
+    var ch = Math.max(1, Math.round(cw * ((vid.videoHeight || 360) / Math.max(1, vid.videoWidth || 640))));
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    var ctx = canvas.getContext('2d');
+    if (ctx && vid.readyState >= 2) {
+      drawVideoIntoFrame(ctx, vid, cw, ch, 'fit', vsZoomState(t.zooms || [], vid.currentTime || 0), ck);
+    } else if (ctx) {
+      vsDrawChromaBackdrop(ctx, cw, ch, ck.backdrop);
+    }
+    if (!vid.paused && !vid.ended) {
+      if (chromaPreviewRaf) cancelAnimationFrame(chromaPreviewRaf);
+      chromaPreviewRaf = requestAnimationFrame(renderEditChromaPreview);
+    }
+  }
+
+  initClassroomTemplateLanguagePicker();
+  document.querySelectorAll('[data-classroom-template]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      applyClassroomTemplate(btn.getAttribute('data-classroom-template'));
+    });
+  });
+  ['chromaEnabled', 'chromaKeyColor', 'chromaSimilarity', 'chromaSmoothness', 'chromaSpill', 'chromaBackdrop'].forEach(function (id) {
+    if ($(id)) {
+      $(id).addEventListener('input', syncChromaFromControls);
+      $(id).addEventListener('change', syncChromaFromControls);
+    }
+  });
+  if ($('chromaPresetGreen')) $('chromaPresetGreen').addEventListener('click', function () {
+    if ($('chromaKeyColor')) $('chromaKeyColor').value = '#00b140';
+    if ($('chromaEnabled')) $('chromaEnabled').checked = true;
+    syncChromaFromControls();
+  });
+  if ($('chromaPresetBlue')) $('chromaPresetBlue').addEventListener('click', function () {
+    if ($('chromaKeyColor')) $('chromaKeyColor').value = '#0047bb';
+    if ($('chromaEnabled')) $('chromaEnabled').checked = true;
+    syncChromaFromControls();
+  });
+  if ($('chromaResetBtn')) $('chromaResetBtn').addEventListener('click', function () {
+    var t = currentTake();
+    if (t) { t.chromaKey = vsSanitizeChromaKey(null); saveDraftSoon(t); }
+    renderChromaKey();
+    refreshExportDecisionPreview();
+    refreshPreparedFileState();
+  });
+  if ($('editVideo')) {
+    ['play', 'seeked', 'loadeddata'].forEach(function (evName) {
+      $('editVideo').addEventListener(evName, renderEditChromaPreview);
+    });
+    $('editVideo').addEventListener('pause', function () {
+      if (chromaPreviewRaf) { cancelAnimationFrame(chromaPreviewRaf); chromaPreviewRaf = 0; }
+      renderEditChromaPreview();
+    });
+  }
+  var initialClassroomTpl = bridgeParams.get('classroom_template');
+  if (initialClassroomTpl && vsGetClassroomTemplate(initialClassroomTpl)) {
+    applyClassroomTemplate(initialClassroomTpl, bridgeParams.get('classroom_lang') || 'es');
+  }
+
   syncSrcButtons();
   syncStudioGuide();
   loadSceneDraft();

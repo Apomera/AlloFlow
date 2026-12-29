@@ -442,10 +442,11 @@ describe('STEM dynamic active-state contrast', () => {
     ['stem_tool_gamestudio.js', 'bg-amber-200 text-amber-800'],
     ['stem_tool_gamestudio.js', 'bg-red-200 text-red-800'],
     ['stem_tool_gamestudio.js', 'bg-gray-200 text-gray-700'],
-    ['stem_tool_migration.js', 'bg-sky-700 hover:bg-sky-800 text-white'],
-    ['stem_tool_migration.js', 'bg-green-700 text-white'],
-    ['stem_tool_migration.js', 'bg-slate-200 text-slate-700'],
-    ['stem_tool_migration.js', 'bg-sky-700 text-white ring-2 ring-sky-300'],
+    // The Migration Lab colors its buttons from theme tokens: light, dark, high contrast.
+    ['stem_tool_migration.js', '--mg-solid:#036875;--mg-solid-ink:#fff;'],
+    ['stem_tool_migration.js', '--mg-solid:#0c7683;--mg-solid-ink:#fff;'],
+    ['stem_tool_migration.js', '--mg-solid:#000;--mg-solid-ink:#ffff00;'],
+    ['stem_tool_migration.js', '.migration-route-tab[aria-selected="true"]{background:var(--mg-solid)!important;border-color:var(--mg-solid)!important;color:var(--mg-solid-ink)!important;'],
     ['stem_tool_migration.js', 'bg-sky-700 text-white'],
     ['stem_tool_companionplanting.js', 'border border-slate-500 bg-white p-2 text-[0.625rem]']
   ])('%s pins its accessible dynamic state', (fileName, treatment) => {

@@ -3,7 +3,7 @@
   "librarySchemaVersion": 1,
   "libraryId": "uscis-citizenship-foundation-pilot-learning-library",
   "packId": "uscis-citizenship-foundation-pilot",
-  "version": "1.0.0-internal-preview",
+  "version": "1.0.2-internal-preview",
   "title": "U.S. Citizenship & Naturalization Prep (USCIS Civics + N-400 Reading/Writing) Foundation Pilot Learning Library",
   "description": "An independently authored, 100% text-accessible 100-item U.S. Citizenship and Naturalization foundation pilot grounded in public-domain USCIS Civics concepts, 65/20 exemption highlights, official N-400 English reading and writing vocabulary, and naturalization interview readiness, paired with a 5-chapter learning library and 3 unscored interview and dictation workshops. Includes 5 four-section chapters (20 lessons), 20 inline knowledge checks, 20 flashcards, 5 memory aids, 5 quick-reference cards, 25 glossary terms, 5 misconception playbooks, 3 unscored workshops, 10 study sessions, and 5 accessible diagrams.",
   "status": "preview",
@@ -65,9 +65,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -91,9 +91,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -117,9 +117,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -143,9 +143,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -169,9 +169,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -195,9 +195,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -221,9 +221,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -247,9 +247,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -273,9 +273,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -299,9 +299,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -325,9 +325,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -351,9 +351,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -377,9 +377,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -403,9 +403,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -429,9 +429,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -455,9 +455,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -481,9 +481,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -507,9 +507,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -533,9 +533,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       },
       {
@@ -559,9 +559,9 @@
         "releaseEligible": false,
         "reviewStatus": "internal-editorial-draft",
         "references": [
-          "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-          "https://www.archives.gov/founding-docs/constitution",
-          "https://www.archives.gov/founding-docs/declaration-transcript"
+          "https://www.uscis.gov/citizenship/learners/study-test",
+          "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+          "https://www.archives.gov/founding-docs/constitution"
         ]
       }
     ],
@@ -599,8 +599,15 @@
       "id": "uscis-study-materials",
       "title": "USCIS Citizenship Study Materials and Official Vocabulary Lists",
       "organization": "U.S. Citizenship and Immigration Services (USCIS)",
-      "url": "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
+      "url": "https://www.uscis.gov/citizenship/learners/study-test",
       "credibility": "Official public-domain federal resource publishing civics study frameworks, reading and writing vocabulary lists, and 65/20 special-consideration guidelines."
+    },
+    {
+      "id": "uscis-english-civics",
+      "title": "USCIS Policy Manual, Volume 12, Part E, Chapter 2 · English and Civics Testing",
+      "organization": "U.S. Citizenship and Immigration Services (USCIS)",
+      "url": "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+      "credibility": "USCIS describes the English scoring criteria, civics test rules, special consideration and reexamination procedures."
     },
     {
       "id": "nara-constitution",
@@ -988,9 +995,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         },
         {
@@ -1327,9 +1334,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         },
         {
@@ -1666,9 +1673,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         },
         {
@@ -2005,9 +2012,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         }
       ],
@@ -2106,9 +2113,9 @@
         }
       ],
       "references": [
-        "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-        "https://www.archives.gov/founding-docs/constitution",
-        "https://www.archives.gov/founding-docs/declaration-transcript"
+        "https://www.uscis.gov/citizenship/learners/study-test",
+        "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+        "https://www.archives.gov/founding-docs/constitution"
       ]
     },
     {
@@ -2452,9 +2459,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         },
         {
@@ -2791,9 +2798,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         },
         {
@@ -3130,9 +3137,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         },
         {
@@ -3469,9 +3476,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         }
       ],
@@ -3570,9 +3577,9 @@
         }
       ],
       "references": [
-        "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-        "https://www.archives.gov/founding-docs/constitution",
-        "https://www.archives.gov/founding-docs/declaration-transcript"
+        "https://www.uscis.gov/citizenship/learners/study-test",
+        "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+        "https://www.archives.gov/founding-docs/constitution"
       ]
     },
     {
@@ -3916,9 +3923,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         },
         {
@@ -4255,9 +4262,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         },
         {
@@ -4594,9 +4601,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         },
         {
@@ -4676,11 +4683,11 @@
                   ]
                 },
                 {
-                  "text": "The United States recognizes hundreds of sovereign American Indian tribes, including the Cherokee, Navajo, Sioux, Iroquois, and Lakota, and has two major political parties: Democratic and Republican.",
+                  "text": "USCIS lists Cherokee, Navajo, and Hopi among the examples for 2025 civics question 117. The two major political parties in the United States are the Democratic and Republican parties.",
                   "runs": [
                     {
                       "type": "text",
-                      "text": "The United States recognizes hundreds of sovereign American Indian tribes, including the Cherokee, Navajo, Sioux, Iroquois, and Lakota, and has two major political parties: Democratic and Republican."
+                      "text": "USCIS lists Cherokee, Navajo, and Hopi among the examples for 2025 civics question 117. The two major political parties in the United States are the Democratic and Republican parties."
                     }
                   ]
                 }
@@ -4933,9 +4940,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         }
       ],
@@ -5034,9 +5041,9 @@
         }
       ],
       "references": [
-        "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-        "https://www.archives.gov/founding-docs/constitution",
-        "https://www.archives.gov/founding-docs/declaration-transcript"
+        "https://www.uscis.gov/citizenship/learners/study-test",
+        "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+        "https://www.archives.gov/founding-docs/constitution"
       ]
     },
     {
@@ -5380,9 +5387,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         },
         {
@@ -5719,9 +5726,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         },
         {
@@ -6058,9 +6065,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         },
         {
@@ -6397,9 +6404,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         }
       ],
@@ -6498,9 +6505,9 @@
         }
       ],
       "references": [
-        "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-        "https://www.archives.gov/founding-docs/constitution",
-        "https://www.archives.gov/founding-docs/declaration-transcript"
+        "https://www.uscis.gov/citizenship/learners/study-test",
+        "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+        "https://www.archives.gov/founding-docs/constitution"
       ]
     },
     {
@@ -6569,11 +6576,11 @@
                   ]
                 },
                 {
-                  "text": "Official USCIS reading vocabulary focuses on civics terms: People (Lincoln, Washington), Civics (President, Congress, Senators, citizens, White House), Places (United States, Washington, D.C.), and Question Words (Who, What, When, Where, Why, How).",
+                  "text": "The USCIS reading list includes people (Lincoln, Washington), civics (President, Congress), places (America, United States), holidays (Memorial Day), and question words (Who, What, When, Where, Why, How).",
                   "runs": [
                     {
                       "type": "text",
-                      "text": "Official USCIS reading vocabulary focuses on civics terms: People (Lincoln, Washington), Civics (President, Congress, Senators, citizens, White House), Places (United States, Washington, D.C.), and Question Words (Who, What, When, Where, Why, How)."
+                      "text": "The USCIS reading list includes people (Lincoln, Washington), civics (President, Congress), places (America, United States), holidays (Memorial Day), and question words (Who, What, When, Where, Why, How)."
                     }
                   ]
                 },
@@ -6727,12 +6734,12 @@
                     },
                     {
                       "kind": "cell",
-                      "text": "Official USCIS reading vocabulary focuses on civics terms: People (Lincoln, Washington), Civics (President, Congress, Senators, citizens, White House), Places (United States, Washington, D.C.), and Question Words (Who, What, When, Where, Why, How).",
+                      "text": "The USCIS reading list includes people (Lincoln, Washington), civics (President, Congress), places (America, United States), holidays (Memorial Day), and question words (Who, What, When, Where, Why, How).",
                       "columnSpan": 1,
                       "runs": [
                         {
                           "type": "text",
-                          "text": "Official USCIS reading vocabulary focuses on civics terms: People (Lincoln, Washington), Civics (President, Congress, Senators, citizens, White House), Places (United States, Washington, D.C.), and Question Words (Who, What, When, Where, Why, How)."
+                          "text": "The USCIS reading list includes people (Lincoln, Washington), civics (President, Congress), places (America, United States), holidays (Memorial Day), and question words (Who, What, When, Where, Why, How)."
                         }
                       ]
                     },
@@ -6844,9 +6851,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         },
         {
@@ -6908,11 +6915,11 @@
                   ]
                 },
                 {
-                  "text": "Write full standard words instead of informal abbreviations (write \"President\" rather than \"Pres.\" and \"United States\" unless a standard form like \"U.S.\" is acceptable, preferring full words when in doubt).",
+                  "text": "Write each word in full unless the officer approves an abbreviation.",
                   "runs": [
                     {
                       "type": "text",
-                      "text": "Write full standard words instead of informal abbreviations (write \"President\" rather than \"Pres.\" and \"United States\" unless a standard form like \"U.S.\" is acceptable, preferring full words when in doubt)."
+                      "text": "Write each word in full unless the officer approves an abbreviation."
                     }
                   ]
                 },
@@ -6926,11 +6933,11 @@
                   ]
                 },
                 {
-                  "text": "Minor capitalization or punctuation errors generally do not fail if meaning stays clear, but omitting content words or writing unreadable words can cause a sentence to fail.",
+                  "text": "Small errors in punctuation or capitalization and missing short words may be acceptable if the officer can still understand the same meaning.",
                   "runs": [
                     {
                       "type": "text",
-                      "text": "Minor capitalization or punctuation errors generally do not fail if meaning stays clear, but omitting content words or writing unreadable words can cause a sentence to fail."
+                      "text": "Small errors in punctuation or capitalization and missing short words may be acceptable if the officer can still understand the same meaning."
                     }
                   ]
                 }
@@ -7066,12 +7073,12 @@
                     },
                     {
                       "kind": "cell",
-                      "text": "Write full standard words instead of informal abbreviations (write \"President\" rather than \"Pres.\" and \"United States\" unless a standard form like \"U.S.\" is acceptable, preferring full words when in doubt).",
+                      "text": "Write each word in full unless the officer approves an abbreviation.",
                       "columnSpan": 1,
                       "runs": [
                         {
                           "type": "text",
-                          "text": "Write full standard words instead of informal abbreviations (write \"President\" rather than \"Pres.\" and \"United States\" unless a standard form like \"U.S.\" is acceptable, preferring full words when in doubt)."
+                          "text": "Write each word in full unless the officer approves an abbreviation."
                         }
                       ]
                     },
@@ -7183,9 +7190,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         },
         {
@@ -7522,9 +7529,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         },
         {
@@ -7577,20 +7584,20 @@
               "ordered": false,
               "items": [
                 {
-                  "text": "Under the 65/20 rule, applicants age 65 or older who have been lawful permanent residents for at least 20 years at filing are exempt from English testing and receive special consideration on civics (a reduced 20-question study list in their native language).",
+                  "text": "Under the 65/20 rule, applicants age 65 or older with at least 20 years living in the U.S. as lawful permanent residents at filing are exempt from English testing. They may take civics in their chosen language and study the 20 special questions for their test version.",
                   "runs": [
                     {
                       "type": "text",
-                      "text": "Under the 65/20 rule, applicants age 65 or older who have been lawful permanent residents for at least 20 years at filing are exempt from English testing and receive special consideration on civics (a reduced 20-question study list in their native language)."
+                      "text": "Under the 65/20 rule, applicants age 65 or older with at least 20 years living in the U.S. as lawful permanent residents at filing are exempt from English testing. They may take civics in their chosen language and study the 20 special questions for their test version."
                     }
                   ]
                 },
                 {
-                  "text": "Under the 50/20 (age 50+, 20 years LPR) and 55/15 (age 55+, 15 years LPR) rules, applicants are exempt from the English test and may take the full civics test in their native language with an interpreter.",
+                  "text": "The 50/20 and 55/15 rules waive the English test for qualifying applicants. Civics testing still applies. Applicants can use their chosen language with an interpreter.",
                   "runs": [
                     {
                       "type": "text",
-                      "text": "Under the 50/20 (age 50+, 20 years LPR) and 55/15 (age 55+, 15 years LPR) rules, applicants are exempt from the English test and may take the full civics test in their native language with an interpreter."
+                      "text": "The 50/20 and 55/15 rules waive the English test for qualifying applicants. Civics testing still applies. Applicants can use their chosen language with an interpreter."
                     }
                   ]
                 },
@@ -7707,12 +7714,12 @@
                     },
                     {
                       "kind": "cell",
-                      "text": "Under the 65/20 rule, applicants age 65 or older who have been lawful permanent residents for at least 20 years at filing are exempt from English testing and receive special consideration on civics (a reduced 20-question study list in their native language).",
+                      "text": "Under the 65/20 rule, applicants age 65 or older with at least 20 years living in the U.S. as lawful permanent residents at filing are exempt from English testing. They may take civics in their chosen language and study the 20 special questions for their test version.",
                       "columnSpan": 1,
                       "runs": [
                         {
                           "type": "text",
-                          "text": "Under the 65/20 rule, applicants age 65 or older who have been lawful permanent residents for at least 20 years at filing are exempt from English testing and receive special consideration on civics (a reduced 20-question study list in their native language)."
+                          "text": "Under the 65/20 rule, applicants age 65 or older with at least 20 years living in the U.S. as lawful permanent residents at filing are exempt from English testing. They may take civics in their chosen language and study the 20 special questions for their test version."
                         }
                       ]
                     },
@@ -7744,12 +7751,12 @@
                     },
                     {
                       "kind": "cell",
-                      "text": "Under the 50/20 (age 50+, 20 years LPR) and 55/15 (age 55+, 15 years LPR) rules, applicants are exempt from the English test and may take the full civics test in their native language with an interpreter.",
+                      "text": "The 50/20 and 55/15 rules waive the English test for qualifying applicants. Civics testing still applies. Applicants can use their chosen language with an interpreter.",
                       "columnSpan": 1,
                       "runs": [
                         {
                           "type": "text",
-                          "text": "Under the 50/20 (age 50+, 20 years LPR) and 55/15 (age 55+, 15 years LPR) rules, applicants are exempt from the English test and may take the full civics test in their native language with an interpreter."
+                          "text": "The 50/20 and 55/15 rules waive the English test for qualifying applicants. Civics testing still applies. Applicants can use their chosen language with an interpreter."
                         }
                       ]
                     },
@@ -7861,9 +7868,9 @@
             }
           ],
           "references": [
-            "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-            "https://www.archives.gov/founding-docs/constitution",
-            "https://www.archives.gov/founding-docs/declaration-transcript"
+            "https://www.uscis.gov/citizenship/learners/study-test",
+            "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+            "https://www.archives.gov/founding-docs/constitution"
           ]
         }
       ],
@@ -7962,9 +7969,9 @@
         }
       ],
       "references": [
-        "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
-        "https://www.archives.gov/founding-docs/constitution",
-        "https://www.archives.gov/founding-docs/declaration-transcript"
+        "https://www.uscis.gov/citizenship/learners/study-test",
+        "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2",
+        "https://www.archives.gov/founding-docs/constitution"
       ]
     }
   ],
@@ -8250,7 +8257,7 @@
       "domainId": "uscis-n400-interview",
       "topicId": "US5.4",
       "front": "US5.4 — 65/20 Exemption & Interview Readiness Rules: What is the core principle and key exam strategy?",
-      "back": "Federal naturalization rules provide structured age-and-residency language exemptions (50/20, 55/15, and 65/20 special civics consideration), medical disability exceptions (Form N-648), a second-chance retest on failed parts, and up-to-date verification on uscis.gov. Key rule: Under the 65/20 rule, applicants age 65 or older who have been lawful permanent residents for at least 20 years at filing are exempt from English testing and receive special consideration on civics (a reduced 20-question study list in their native language). Watch out: Do not assume that the 50/20 or 55/15 English exemption eliminates the civics test; those applicants are exempt from English reading/writing, but they still take the civics test in their chosen language.",
+      "back": "Federal naturalization rules provide structured age-and-residency language exemptions (50/20, 55/15, and 65/20 special civics consideration), medical disability exceptions (Form N-648), a second-chance retest on failed parts, and up-to-date verification on uscis.gov. Key rule: Under the 65/20 rule, applicants age 65 or older with at least 20 years living in the U.S. as lawful permanent residents at filing are exempt from English testing. They may take civics in their chosen language and study the 20 special questions for their test version. Watch out: Do not assume that the 50/20 or 55/15 English exemption eliminates the civics test; those applicants are exempt from English reading/writing, but they still take the civics test in their chosen language.",
       "officialItem": false
     }
   ],
@@ -8354,7 +8361,7 @@
         "US5.1 (N-400 Official Reading Vocabulary): Applicants pass the English reading portion by reading one out of up to three sentences accurately enough to demonstrate understanding.",
         "US5.2 (N-400 Official Writing & Dictation Sentences): Applicants pass the English writing portion by accurately writing one out of up to three dictated civics sentences.",
         "US5.3 (Naturalization Interview Phrases & Oath Terms): In the Oath of Allegiance, new citizens promise to give up loyalty to other countries, defend the Constitution and U.S. laws, obey U.S. laws, serve in the U.S. military or perform national service if needed, and be loyal to the United States.",
-        "US5.4 (65/20 Exemption & Interview Readiness Rules): Under the 65/20 rule, applicants age 65 or older who have been lawful permanent residents for at least 20 years at filing are exempt from English testing and receive special consideration on civics (a reduced 20-question study list in their native language)."
+        "US5.4 (65/20 Exemption & Interview Readiness Rules): Under the 65/20 rule, applicants age 65 or older with at least 20 years living in the U.S. as lawful permanent residents at filing are exempt from English testing. They may take civics in their chosen language and study the 20 special questions for their test version."
       ]
     }
   ],

@@ -305,4 +305,58 @@ describe('Quiz export integrity', () => {
     expect(drive.formReceipt({items:3},3)).toMatch(/Check the Form/);
     expect(drive.formReceipt({items:3,dropped:0},3)).toMatch(/all 3/);
   });
+
+  it('guards oversized roster uploads and notifies teachers when Drive batch selection exceeds 50 files', () => {
+    const { window, status } = mount('form');
+    try {
+      const doc = window.document;
+      let readCalled = false;
+      const bigFile = { name: 'huge.json', size: 3 * 1024 * 1024, text: async () => { readCalled = true; return '{}'; } };
+      const rosterInput = doc.getElementById('form-roster-file');
+      Object.defineProperty(rosterInput, 'files', { value: [bigFile], configurable: true });
+      rosterInput.dispatchEvent(new window.Event('change'));
+      expect(readCalled).toBe(false);
+      expect(status.textContent).toContain('2 MB');
+
+      const driveInput = doc.getElementById('drive-file');
+      const many = Array.from({ length: 55 }, (_, i) => ({ name: 'file-' + i + '.html', size: 100 }));
+      Object.defineProperty(driveInput, 'files', { value: many, configurable: true });
+      driveInput.dispatchEvent(new window.Event('change'));
+      expect(doc.getElementById('drive-file-status').textContent).toContain('first 50 of 55');
+    } finally { window.close(); }
+  });
+
+  it('rejects damaged-CRC ZIP entries in packets-qr.js before attaching keys', async () => {
+    const { window } = new JSDOM(read('packets-qr.html'), {
+      url: 'https://example.test/packets-qr.html', runScripts: 'outside-only',
+      beforeParse(w) { Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true }); }
+    });
+    try {
+      for (const s of ['packets_qr_crypto.js', 'word_sounds_take_home_loader.js', 'packets_zip.js', 'packets-qr.js']) {
+        window.eval(read(s));
+      }
+      window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+      window.document.getElementById('make-key').click();
+
+      const z = zip.create();
+      z.add('sample.html', quiz.buildOfflineStudentQuizHtml('Demo', sample, { verifyCore: core }));
+      const buf = Buffer.concat(z.finish());
+      // Flip one byte inside the stored HTML payload so CRC-32 no longer matches
+      const idx = buf.indexOf(Buffer.from('Demo'));
+      expect(idx).toBeGreaterThan(0);
+      buf[idx] ^= 0x01;
+
+      const badZipFile = {
+        name: 'corrupt-pack.zip',
+        size: buf.length,
+        arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength),
+      };
+      const input = window.document.getElementById('seal-files');
+      Object.defineProperty(input, 'files', { value: [badZipFile], configurable: true });
+      input.dispatchEvent(new window.Event('change'));
+      await new Promise((r) => setTimeout(r, 40));
+      expect(window.document.getElementById('seal-list').textContent).toContain('CRC check failed');
+      expect(window.document.getElementById('seal-download').hidden).toBe(true);
+    } finally { window.close(); }
+  });
 });

@@ -228,14 +228,20 @@ describe('Wave 70A: Live AAC speech fallback, vocalLabel sentence & single-switc
     URL.createObjectURL = vi.fn((blob) => { capturedBlob = blob; return 'blob:aac-printable'; });
     URL.revokeObjectURL = vi.fn();
     const toastSpy = vi.fn();
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     try {
       const payload = {
         package: {
-          board: { title: 'Colors', locale: 'en-US', direction: 'ltr' },
+          board: { title: 'Colors', locale: 'en-US', direction: 'ltr', pinCoreRow: true },
           pages: [{
             title: 'Page 1',
             cols: 2,
-            cells: [{ id: 'c1', displayLabel: 'Go', vocalLabel: 'Go', category: 'verb' }],
+            cells: [{ id: 'c1', displayLabel: 'Go', vocalLabel: 'Go', category: 'verb' },
+              { id: 'c2', displayLabel: 'Private choice', hidden: true }],
+          }, {
+            title: 'Page 2',
+            cols: 17,
+            cells: [{ id: 'c3', displayLabel: 'Bus', pos: 'noun', image: 'data:image/png;base64,YQ==' }],
           }],
         },
       };
@@ -252,8 +258,8 @@ describe('Wave 70A: Live AAC speech fallback, vocalLabel sentence & single-switc
         }));
         await flush();
       });
-      const printBtn = [...host.querySelectorAll('button')].find((b) => /HTML/i.test(b.textContent));
-      expect(printBtn).toBeTruthy();
+      const printBtn = host.querySelector('button[data-live-aac-export-html]');
+      expect(printBtn?.getAttribute('aria-label')).toMatch(/Download printable AAC board \(HTML\)/i);
       await act(async () => {
         printBtn.click();
         await flush();
@@ -267,10 +273,23 @@ describe('Wave 70A: Live AAC speech fallback, vocalLabel sentence & single-switc
             r.onerror = rejectText;
             r.readAsText(capturedBlob);
           });
+      expect(clickSpy).toHaveBeenCalledTimes(1);
       expect(writtenHtml).toContain('#dcfce7');
+      expect(writtenHtml).toContain('#fef9c3');
+      expect(writtenHtml).not.toContain('Private choice');
+      const printed = new DOMParser().parseFromString(writtenHtml, 'text/html');
+      const grids = [...printed.querySelectorAll('.board-page .grid')];
+      expect(grids.map(grid => grid.style.gridTemplateColumns)).toEqual([
+        'repeat(2,minmax(0,1fr))', 'repeat(2,minmax(0,1fr))', 'repeat(12,minmax(0,1fr))',
+      ]);
+      expect(grids[1].textContent).toBe('Go');
+      expect(grids[1].querySelectorAll('.cell.empty')).toHaveLength(1);
+      expect(grids[2].querySelector('img')?.getAttribute('alt')).toBe('');
+      expect(grids[2].querySelector('img')?.getAttribute('aria-hidden')).toBe('true');
       expect(toastSpy).toHaveBeenCalledWith(expect.stringMatching(/downloaded/i), 'success');
       expect(liveAacSource).toContain('data-aac-scan-live');
     } finally {
+      clickSpy.mockRestore();
       URL.createObjectURL = origCreateObjectURL;
       URL.revokeObjectURL = origRevokeObjectURL;
     }

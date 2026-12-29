@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packId": "uscis-citizenship-foundation-pilot",
   "libraryId": "uscis-citizenship-foundation-pilot-learning-library",
-  "version": "1.0.0-internal-preview",
+  "version": "1.0.2-internal-preview",
   "status": "pass",
   "generatedAt": "2026-12-27",
   "metrics": {
@@ -39,7 +39,7 @@
   "blueprintCoverage": {
     "schemaVersion": 1,
     "packId": "uscis-citizenship-foundation-pilot",
-    "packVersion": "1.0.0-internal-preview",
+    "packVersion": "1.0.2-internal-preview",
     "blueprintLabel": "Public-Domain USCIS Naturalization Civics, English Reading/Writing & Interview Domains",
     "itemCount": 100,
     "units": {
@@ -100,7 +100,7 @@
     "testWiseness": {
       "keyedItemCount": 100,
       "keyCycleSharePercent": 19.2,
-      "keyLongestSharePercent": 22,
+      "keyLongestSharePercent": 21,
       "keyLongerByQuarterSharePercent": 0,
       "distractorRationaleCount": 300,
       "distinctDistractorRationaleCount": 300,
@@ -123,7 +123,7 @@
       "remediationPlaybooks": 5,
       "studySessionPlans": 10,
       "spacedReviewPlans": 2,
-      "sourceCatalog": 4
+      "sourceCatalog": 5
     },
     "emptyLibraryLayers": [],
     "lessonDepth": {

@@ -100,11 +100,15 @@ describe('Report Writer Practice Mode (Priority 4.1)', () => {
 
     // Initially on the protected setup screen — Practice Mode door button is visible
     expect(node.querySelector('#rw-dialog-surface')).toBeNull();
+    const setup = node.querySelector('[data-sw-setup-dialog][role="dialog"][aria-modal="true"]');
+    expect(setup.getAttribute('aria-label')).toContain('Report Writer');
+    expect(document.activeElement).toBe(setup.querySelector('h2'));
     const practiceBtn = [...node.querySelectorAll('button')].find((b) => /Open Practice Mode/i.test(b.textContent || ''));
     expect(practiceBtn).toBeTruthy();
 
     // Open Practice Mode with zero password, recovery key, or backup
     await act(() => practiceBtn.click());
+    expect(node.querySelector('[data-sw-setup-dialog]')).toBeNull();
 
     expect(node.querySelector('[data-rw-practice-mode="true"]')).toBeTruthy();
     expect(node.querySelector('[data-rw-practice-banner="true"]').textContent).toContain('Practice: sample case');

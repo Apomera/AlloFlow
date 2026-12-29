@@ -54,7 +54,8 @@ describe('Reef3DExplore onEvent (sound events)', () => {
     const puffSeen = new Map();
     for (let i = 0; i < 1200; i++) {
       t.step(50);
-      for (const p of puffs(t)) if (!puffSeen.has(id(p.key, p.t))) puffSeen.set(id(p.key, p.t), { ...p, diver: t.controller.getState().diver });
+      // Bites only: swimming parrotfish sand-release clouds (p.sand) are not grazing bites.
+      for (const p of puffs(t)) if (!p.sand && !puffSeen.has(id(p.key, p.t))) puffSeen.set(id(p.key, p.t), { ...p, diver: t.controller.getState().diver });
     }
     expect(puffSeen.size, 'the dive shows puffs').toBeGreaterThan(8);
     let near = 0;

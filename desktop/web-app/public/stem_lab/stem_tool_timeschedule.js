@@ -1394,6 +1394,28 @@
     return TimeElapsedVisualCanvas;
   }
 
+  function _tsEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _TimeSchedulePrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-timeschedule-export': 'sheet',
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      className: 'rounded-xl border border-white/35 bg-black/25 px-3 py-2 text-xs font-black text-white hover:bg-black/40',
+      style: { minHeight: 44 }
+    }, p.label);
+  }
+
   window.StemLab.registerTool('timeSchedule', {
     themeMode: 'native',
     icon: '\u23F0',
@@ -3320,7 +3342,68 @@
                   className: 'rounded-xl bg-black/20 border border-white/25 px-3 py-2' },
                   h('div', { className: 'text-lg font-black' }, x[0]),
                   h('div', { className: 'text-[0.625rem] uppercase tracking-wide text-white font-semibold' }, x[1]));
-              })))),
+              })),
+            h(_TimeSchedulePrintSheetBtn, {
+              React: React,
+              label: t('stem.timeschedule.print_sheet_btn', '🖨️ Lab Sheet'),
+              ariaLabel: t('stem.timeschedule.print_sheet_aria', 'Download printable Time and Schedule Lab sheet (.html)'),
+              onExport: function () {
+                var hh24 = Math.floor(clock / 60) % 24;
+                var mm = clock % 60;
+                var mmStr = (mm < 10 ? '0' : '') + mm;
+                var hh12 = (hh24 % 12) || 12;
+                var ampm = hh24 < 12 ? 'AM' : 'PM';
+                var clockLabel = use24 ? ((hh24 < 10 ? '0' : '') + hh24 + ':' + mmStr + ' (24-hour)') : (hh12 + ':' + mmStr + ' ' + ampm + ' (12-hour)');
+                var rows = [
+                  ['Active Section', String(tab || 'clock')],
+                  ['Linked Clock Reading', clockLabel],
+                  ['Active Schedule Preset', String((schedule && schedule.title) || scheduleKey || 'school')],
+                  ['Challenge Mastery', String(score.correct || 0) + '/' + String(CHALLENGES.length) + ' solved \u00B7 Best streak: ' + String(d.bestStreak || 0)],
+                  ['Lab Modes Explored', Object.keys(safeModesUsed).length + '/4 modes tried']
+                ];
+                var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+                  + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+                  + '<meta name="referrer" content="no-referrer">\n'
+                  + '<title>Time &amp; Schedule Lab \u2014 Printable Lab Sheet</title>\n<style>'
+                  + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'
+                  + '.sheet{max-width:820px;margin:0 auto}.hdr{border-bottom:3px solid #0284c7;padding-bottom:12px;margin-bottom:16px}'
+                  + '.badge{display:inline-block;font-size:12px;font-weight:700;background:#e0f2fe;color:#075985;border:1px solid #7dd3fc;padding:2px 8px;border-radius:999px}'
+                  + '.pii{margin-top:10px;font-size:13px;color:#334155}table{width:100%;border-collapse:collapse;margin:14px 0}'
+                  + 'th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:14px}th{background:#f8fafc;width:36%}'
+                  + '.prompt{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:10px 0}.line{border-bottom:1px solid #94a3b8;height:24px}'
+                  + ':focus-visible{outline:3px solid #0284c7;outline-offset:2px}'
+                  + '@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}'
+                  + '@media (forced-colors: active){body,.badge,th,td,.prompt{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}'
+                  + '@media print{body{padding:0}.sheet{max-width:none}}'
+                  + '</style>\n</head>\n<body><main class="sheet">\n'
+                  + '<header class="hdr"><span class="badge">Zero-PII Offline Printable Lab Sheet</span>'
+                  + '<h1>Time &amp; Schedule Lab \u2014 Printable Lab Sheet</h1>'
+                  + '<p class="pii">Student: ________________________ &nbsp; Name: ________________________ &nbsp; Date: ____________ &nbsp; Class: ________</p></header>\n'
+                  + '<section><h2>Clock &amp; Schedule Telemetry</h2><table><tbody>'
+                  + rows.map(function (r) { return '<tr><th scope="row">' + _tsEscHtml(r[0]) + '</th><td>' + _tsEscHtml(r[1]) + '</td></tr>'; }).join('')
+                  + '</tbody></table></section>\n'
+                  + '<section><h2>Elapsed Time &amp; Planning Prompts</h2>'
+                  + '<div class="prompt"><strong>1. 12-Hour &harr; 24-Hour Conversion:</strong> Convert ' + _tsEscHtml(clockLabel) + ' into the opposite clock format and explain how the hour hand moves.<div class="line"></div><div class="line"></div></div>'
+                  + '<div class="prompt"><strong>2. Open Number Line Jumps:</strong> Starting at ' + _tsEscHtml(clockLabel) + ', add 1 hour and 45 minutes using friendly jumps to the next whole hour.<div class="line"></div><div class="line"></div></div>'
+                  + '<div class="prompt"><strong>3. Schedule Strategy:</strong> Describe how you check for transition buffer time when planning a multi-block schedule.<div class="line"></div><div class="line"></div></div>'
+                  + '</section>\n</main></body>\n</html>\n';
+                try {
+                  if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'alloflow-timeschedule-lab-sheet.html';
+                    a.rel = 'noopener noreferrer';
+                    if (document.body) document.body.appendChild(a);
+                    a.click();
+                    if (a.parentNode) a.parentNode.removeChild(a);
+                    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                    announce(t('stem.timeschedule.print_sheet_sr', 'Downloaded printable Time and Schedule Lab sheet.'));
+                  }
+                } catch (_) {}
+              }
+            }))),
         h('div', { className: 'grid grid-cols-2 lg:grid-cols-4 gap-2',
           role: 'tablist', 'aria-label': t('stem.timeschedule.time_and_schedule_lab_sections', "Time and Schedule Lab sections") },
           TABS.map(function (item, index) {

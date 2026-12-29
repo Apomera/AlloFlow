@@ -13,7 +13,7 @@ import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke
 const root = path.resolve(import.meta.dirname, '..');
 // GEO_TEST_SOURCE lets a mutation check load a scratch copy instead of rewriting the shared file.
 const sourcePath = process.env.GEO_TEST_SOURCE || path.join(root, 'stem_lab', 'stem_tool_geologyexplorer.js');
-const SCENES = ['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision'];
+const SCENES = ['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision', 'formations'];
 const MODES = ['explore', 'investigate', 'assess'];
 const OLD_PANELS = ['Interactive process map', 'Formation timeline', 'Evidence beacons', 'Process cues'];
 

@@ -15,7 +15,8 @@
       const on = (prefixes, suffix) => prefixes.map(p => `${p} ${SC}:not(:where(.allo-rt-light *))${suffix}`).join(', ');
       const selfOn = (prefixes, sel) => prefixes.map(p => `${p} ${sel}:not(:where(.allo-rt-light *))`).join(', ');
       s.textContent = `
-${SC} button, ${SC} summary { touch-action: manipulation; }
+${SC} { min-inline-size: 0; overflow-wrap: anywhere; }
+${SC} button, ${SC} summary { touch-action: manipulation; min-block-size: 44px; max-inline-size: 100%; white-space: normal; }
 ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }
 @media (prefers-reduced-motion: reduce) {
   ${SC}, ${SC} * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -58,6 +59,27 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
     } catch (_) {}
   }
   _ensureStudioResponseA11yCss();
+  function _announceStudioResponseStatus(message) {
+    const text = typeof message === 'string' ? message.trim() : '';
+    if (!text) return;
+    try {
+      if (typeof document !== 'undefined' && document.body) {
+        let region = document.getElementById('allo-studio-response-status');
+        if (!region) {
+          region = document.createElement('div');
+          region.id = 'allo-studio-response-status';
+          region.setAttribute('role', 'status');
+          region.setAttribute('aria-live', 'polite');
+          region.setAttribute('aria-atomic', 'true');
+          region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+          document.body.appendChild(region);
+        }
+        region.textContent = '';
+        region.textContent = text;
+      }
+      if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') window.announceToSR(text);
+    } catch (_) {}
+  }
   const _srStr = v => {
     if (v === undefined || v === null) return '';
     if (typeof v === 'string') return v;
@@ -507,8 +529,8 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
         React.createElement('p', { className: 'whitespace-pre-wrap break-words' }, tr('work_conflict_mine', 'My change:') + ' ' + describe(item.mine)),
         React.createElement('p', { className: 'whitespace-pre-wrap break-words' }, tr('work_conflict_saved', 'Saved change:') + ' ' + describe(item.saved))))),
       React.createElement('div', { className: 'mt-3 flex flex-wrap gap-2' },
-        React.createElement('button', { type: 'button', className: 'min-h-11 rounded border px-3 py-2', disabled: status === 'saving', onClick: () => onResolve?.('saved') }, tr('work_conflict_use_saved', 'Use saved changes')),
-        React.createElement('button', { type: 'button', className: 'min-h-11 rounded border px-3 py-2', disabled: status === 'saving', onClick: () => onResolve?.('mine') }, tr('work_conflict_keep_mine', 'Keep my changes')),
+        React.createElement('button', { type: 'button', className: 'min-h-11 rounded border px-3 py-2', disabled: status === 'saving', onClick: () => { _announceStudioResponseStatus(tr('work_conflict_use_saved', 'Use saved changes')); onResolve?.('saved'); } }, tr('work_conflict_use_saved', 'Use saved changes')),
+        React.createElement('button', { type: 'button', className: 'min-h-11 rounded border px-3 py-2', disabled: status === 'saving', onClick: () => { _announceStudioResponseStatus(tr('work_conflict_keep_mine', 'Keep my changes')); onResolve?.('mine'); } }, tr('work_conflict_keep_mine', 'Keep my changes')),
         onDownload && React.createElement('button', { type: 'button', className: 'min-h-11 rounded border px-3 py-2', onClick: onDownload }, tr('download_work', 'Download my work'))));
   }
   function Boundary(props) {
@@ -518,7 +540,8 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
     if (!record(resource) || !View) return null;
     const [preview, setPreview] = React.useState(!!props.startInPreview);
     const [previewResponse, setPreviewResponse] = React.useState(null);
-    const [backupMessage, setBackupMessage] = React.useState('');
+    const [backupResult, setBackupResult] = React.useState(null);
+    const recovery = React.useRef(null);
     const backupInput = React.useRef(null);
     const restoreAttemptOwner = React.useRef(null);
     const mounted = React.useRef(true);
@@ -530,6 +553,63 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
     current.current = { resource, response, preview, isTeacherMode, onResponseChange };
     const identity = _srStr(resource.id) + ':' + _srStr(viewProps.activeProfileId) + ':' + isTeacherMode + ':' + preview;
     current.current.identity = identity;
+    const backupMessage = backupResult?.identity === identity ? backupResult.message : '';
+    const setBackupMessage = message => { setBackupResult({ identity, message }); _announceStudioResponseStatus(message); };
+    React.useEffect(() => {
+      restoreAttemptOwner.current = null;
+      setBackupResult(null);
+    }, [identity]);
+    // Leave the learner's disclosure alone on keystrokes and ordinary autosaves.
+    React.useEffect(() => {
+      if (studentWorkStatus === 'error' && recovery.current) recovery.current.open = true;
+    }, [identity, studentWorkStatus]);
+    // The short-screen layout scrolls the whole activity. A phone keyboard
+    // can switch panes while the caret remains in the original response.
+    React.useEffect(() => {
+      if (isTeacherMode || typeof window === 'undefined') return;
+      const resourcePane = recovery.current?.closest('#allo-resource');
+      if (!resourcePane) return;
+      const view = window.visualViewport;
+      let timer;
+      const cancel = () => clearTimeout(timer);
+      const refit = () => {
+        cancel();
+        const field = document.activeElement;
+        if (!field?.matches('textarea,input:not([type="file"]),[contenteditable="true"]') ||
+            !resourcePane.contains(field) || field.readOnly) return;
+        timer = setTimeout(() => {
+          if (field !== document.activeElement || !field.isConnected || view?.scale > 1) return;
+          const pane = getComputedStyle(resourcePane).overflowY === 'visible'
+            ? resourcePane.closest('[data-student-activity-shell]') : resourcePane;
+          const box = pane?.getBoundingClientRect();
+          const top = Math.max(view?.offsetTop || 0, box?.top || 0) + 12;
+          const bottom = Math.min(view ? view.offsetTop + view.height : innerHeight, box?.bottom ?? Infinity) - 12;
+          const rect = field.getBoundingClientRect();
+          if (bottom <= top || (rect.top >= top && rect.bottom <= bottom) ||
+              (rect.top <= top && rect.bottom >= bottom)) return;
+          if (pane && pane.scrollHeight > pane.clientHeight) {
+            pane.scrollTop += rect.top < top || rect.height > bottom - top ? rect.top - top : rect.bottom - bottom;
+          } else field.scrollIntoView({ block:'center', inline:'nearest', behavior:'instant' });
+        }, 150);
+      };
+      const manual = ['wheel','touchmove','pointerdown','focusout'];
+      window.addEventListener('resize', refit);
+      view?.addEventListener('resize', refit);
+      manual.forEach(type => window.addEventListener(type, cancel, true));
+      return () => {
+        cancel();
+        window.removeEventListener('resize', refit);
+        view?.removeEventListener('resize', refit);
+        manual.forEach(type => window.removeEventListener(type, cancel, true));
+      };
+    }, [identity, isTeacherMode]);
+    const closeRecovery = event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !event.currentTarget.open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.open = false;
+      event.currentTarget.querySelector('summary')?.focus();
+    };
     const tr = (key, fallback) => { const value = viewProps.t?.('studio_response.' + key); return value && value !== 'studio_response.' + key ? value : fallback; };
     const handleNoteUpdate = React.useCallback((key, change) => {
       const state = current.current;
@@ -576,7 +656,7 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
         const url = URL.createObjectURL(file), link = document.createElement('a');
         link.href = url; link.download = 'alloflow-my-work.json'; link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        setBackupMessage(tr('backup_note', 'Text backup: writing and feedback only. Images and recordings are not included. This does not submit your work.'));
+        setBackupMessage(backupNote);
       } catch (_) { setBackupMessage(tr('backup_failed', 'The backup could not be downloaded. Keep this page open and try again.')); }
     };
     const restore = async event => {
@@ -600,22 +680,49 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
         if (isCurrentAttempt()) setBackupMessage(tr('backup_restored', 'Backup restored to this workspace. Check the save status before leaving.'));
       } catch (_) { if (isCurrentAttempt()) setBackupMessage(tr('backup_invalid', 'Choose a text backup downloaded from this resource. Your current work has not changed.')); }
     };
+    const backupNote = tr('backup_note', 'Text backup: writing and feedback only. Images and recordings are not included. This does not submit your work.');
+    const localState = studentWorkStatus || 'idle';
+    const statusLabel = preview ? tr('preview_private', 'Preview work is temporary and is never submitted.')
+      : isTeacherMode ? tr('authoring', 'Teacher authoring')
+      : resource.type === 'applied-challenge' && localState === 'saved' ? tr('local_saved', 'Saved on this device · Not submitted')
+      : resource.type === 'applied-challenge' && localState === 'idle' ? tr('local_idle', 'Work stays on this device · Not submitted')
+      : tr(localState, ({
+          conflict: 'Unsaved changes need review',
+          saving: 'Saving…',
+          saved: 'Saved on this device',
+          idle: 'Learner workspace',
+          error: 'Could not save on this device. Keep this page open and download your work.'
+        })[localState] || 'Learner workspace');
     _ensureStudioResponseA11yCss();
     return React.createElement(React.Fragment, null,
-      React.createElement('div', { 'data-studio-response-ui': 'mode', className: 'mb-3 flex flex-wrap items-center gap-3', role: 'region', 'aria-label': tr('mode_label', 'Workspace mode'), 'aria-live': 'polite' },
-        isTeacherMode && React.createElement('button', { type: 'button', className: 'min-h-11 rounded-xl border px-3 py-2 focus-visible:ring-2', 'aria-pressed': preview, onClick: () => { setPreview(!preview); setPreviewResponse(null); } }, preview ? tr('close_preview', 'Close student preview') : tr('preview', 'Preview as student')),
-        preview && React.createElement('button', { type: 'button', className: 'min-h-11 rounded-xl border px-3 py-2 focus-visible:ring-2', onClick: () => setPreviewResponse(null) }, tr('reset_preview', 'Reset preview')),
-        React.createElement('span', { role: 'status' }, preview ? tr('preview_private', 'Preview work is temporary and is never submitted.') : isTeacherMode ? tr('authoring', 'Teacher authoring') : tr(resource.type === 'applied-challenge' && ['idle','saved'].includes(studentWorkStatus || 'idle') ? (studentWorkStatus === 'saved' ? 'local_saved' : 'local_idle') : studentWorkStatus || 'idle', ({ conflict: 'Unsaved changes need review', saving: 'Saving…', saved: resource.type === 'applied-challenge' ? 'Saved on this device · Not submitted' : 'Saved on this device', error: 'Could not save on this device. Keep this page open and download your work.', idle: resource.type === 'applied-challenge' ? 'Work stays on this device · Not submitted' : 'Learner workspace' })[studentWorkStatus || 'idle'] || 'Learner workspace'))),
+      React.createElement('div', { 'data-studio-response-ui': 'mode', className: isTeacherMode ? 'mb-3 flex flex-wrap items-center gap-3' : 'mb-1 text-sm font-medium', role: 'region', 'aria-label': tr('mode_label', 'Workspace mode') },
+        isTeacherMode && React.createElement('button', { type: 'button', className: 'min-h-11 rounded-xl border px-3 py-2 focus-visible:ring-2', 'aria-pressed': preview, onClick: () => { const nextPreview = !preview; setPreview(nextPreview); setPreviewResponse(null); _announceStudioResponseStatus(nextPreview ? tr('preview_private', 'Preview work is temporary and is never submitted.') : tr('authoring', 'Teacher authoring')); } }, preview ? tr('close_preview', 'Close student preview') : tr('preview', 'Preview as student')),
+        preview && React.createElement('button', { type: 'button', className: 'min-h-11 rounded-xl border px-3 py-2 focus-visible:ring-2', onClick: () => { setPreviewResponse(null); _announceStudioResponseStatus(tr('reset_preview', 'Reset preview')); } }, tr('reset_preview', 'Reset preview')),
+        React.createElement('span', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, statusLabel)),
       !isTeacherMode && props.studentWorkConflict && React.createElement(WorkConflict, { conflict: props.studentWorkConflict, status: studentWorkStatus, onResolve: props.onResolveWorkConflict, onDownload: download, resource, t: viewProps.t }),
-      !isTeacherMode && React.createElement(resource.type === 'applied-challenge' ? 'details' : 'div', { 'data-studio-response-ui': 'recovery', className: 'mb-3 flex flex-wrap items-center gap-2 studio-recovery', ...(resource.type === 'applied-challenge' ? { open: studentWorkStatus === 'error' || undefined } : {}) },
-        resource.type === 'applied-challenge' && React.createElement('summary', { className: 'min-h-11 cursor-pointer rounded-xl border px-3 py-2 text-sm font-semibold' }, tr('work_menu', 'My work: backup and restore')),
-        studentWorkStatus === 'error' && typeof props.onRetrySave === 'function' && React.createElement('button', { type: 'button', className: 'min-h-11 rounded-xl border border-amber-700 px-3 py-2 focus-visible:ring-2', onClick: props.onRetrySave }, tr('retry_save', 'Retry save')),
-        React.createElement('button', { type: 'button', className: 'min-h-11 rounded-xl border px-3 py-2 focus-visible:ring-2', onClick: download }, tr('download_work', 'Download my work')),
-        React.createElement('button', { type: 'button', className: 'min-h-11 rounded-xl border px-3 py-2 focus-visible:ring-2', onClick: () => backupInput.current?.click() }, tr('restore_work', 'Restore text backup')),
-        React.createElement('input', { ref: backupInput, type: 'file', accept: '.json,application/json', hidden: true, onChange: restore, 'aria-label': tr('restore_work', 'Restore text backup') }),
-        React.createElement('p', { className: 'w-full text-xs text-slate-700' }, tr('local_not_submitted', 'Saving on this device does not submit your work to your teacher.')),
-        React.createElement('p', { role: 'status', className: 'w-full text-xs text-slate-700' }, backupMessage || tr('backup_note', 'Text backup: writing and feedback only. Images and recordings are not included. This does not submit your work.'))),
-      !isTeacherMode && resource.type === 'applied-challenge' && backupMessage && React.createElement('p', { 'data-studio-response-ui': 'backup-msg', className: 'mb-2 text-xs text-slate-600', role: 'status' }, backupMessage),
+      !isTeacherMode && React.createElement('details', {
+        key: 'recovery:' + identity, ref: recovery, 'data-studio-response-ui': 'recovery',
+        className: 'mb-2 studio-recovery', onKeyDown: closeRecovery
+      },
+        React.createElement('summary', { className: 'min-h-11 cursor-pointer rounded-xl border px-3 py-2 text-sm font-semibold' }, tr('work_menu', 'My work: backup and restore')),
+        React.createElement('div', { className: 'mt-2 flex flex-wrap items-center gap-2' },
+          studentWorkStatus === 'error' && typeof props.onRetrySave === 'function' && React.createElement('button', {
+            type: 'button', className: 'min-h-11 rounded-xl border border-amber-700 px-3 py-2 focus-visible:ring-2',
+            onClick: () => {
+              // Retry disappears as soon as saving begins. Retain a keyboard target.
+              recovery.current?.querySelector('summary')?.focus({ preventScroll: true });
+              props.onRetrySave();
+            }
+          }, tr('retry_save', 'Retry save')),
+          React.createElement('button', { type: 'button', className: 'min-h-11 rounded-xl border px-3 py-2 focus-visible:ring-2', onClick: download }, tr('download_work', 'Download my work')),
+          React.createElement('button', { type: 'button', className: 'min-h-11 rounded-xl border px-3 py-2 focus-visible:ring-2', onClick: () => backupInput.current?.click() }, tr('restore_work', 'Restore text backup')),
+          React.createElement('input', { ref: backupInput, type: 'file', accept: '.json,application/json', hidden: true, onChange: restore, 'aria-label': tr('restore_work', 'Restore text backup') }),
+          React.createElement('p', { className: 'w-full text-xs text-slate-700' }, tr('local_not_submitted', 'Saving on this device does not submit your work to your teacher.')),
+          backupMessage !== backupNote && React.createElement('p', { className: 'w-full text-xs text-slate-700' }, backupNote))),
+      !isTeacherMode && React.createElement('p', {
+        'data-studio-response-ui': 'backup-msg', className: 'text-xs text-slate-600', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true',
+        style: { margin: backupMessage ? '0 0 .5rem' : 0 }
+      }, backupMessage),
       React.createElement(View, { ...viewProps, key: identity, generatedContent: shown, referenceResource: resource, isTeacherMode: isTeacherMode && !preview, learnerReadOnly: isTeacherMode && !preview, previewMode: preview, activeProfileId: viewProps.activeProfileId, handleNoteUpdate }));
   }
   if (!window.AlloModules || typeof window.AlloModules !== 'object') window.AlloModules = {};

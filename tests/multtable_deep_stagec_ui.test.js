@@ -82,7 +82,7 @@ describe('"Start here" path and band tab order', () => {
   it('K-2 opens on Arrays, with arrays and the 2s, 5s and 10s first', async () => {
     await mount({ ctx: { gradeLevel: '1st Grade' } });
     expect(host.querySelector('[data-mt-path]').getAttribute('data-mt-path')).toBe('early');
-    expect(tabIds()).toEqual(['visual', 'practice', 'patterns', 'fluency', 'words', 'factors']);
+    expect(tabIds()).toEqual(['visual', 'practice', 'patterns', 'fluency', 'words', 'factors', 'torn', 'game']);
     expect(selectedTab()).toBe('visual');
     // Compact by default: one "next step" button; the full list opens on request.
     expect(steps()).toHaveLength(0);

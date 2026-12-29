@@ -21,7 +21,7 @@ function committedHandler(element) {
   return element[key].onClick;
 }
 function fixture(seed = {}, backend = null) {
-  let state = { tab: 'navigate', inquiry: { hypothesis: 'Keep my prediction.' },
+  let state = { tab: 'journey', inquiry: { hypothesis: 'Keep my prediction.' },
     flightStudyObservations: { drafts: { 'goose:wing': 'Keep my evidence.' } }, ...seed }, refresh;
   let readRefs = [], readStates = [], readIds = [];
   const writes = [], award = vi.fn(), celebrate = vi.fn();
@@ -89,7 +89,7 @@ afterEach(async () => {
   document.body.innerHTML = ''; vi.restoreAllMocks(); vi.unstubAllGlobals();
 });
 
-describe('Navigate Your Flock accessible decision flow', () => {
+describe('Fly the Flock accessible decision flow', () => {
   it('starts with a named focus target and empty persistent status, without changing learner work', () => {
     const first = fixture(), second = fixture();
     for (const ui of [first, second]) {
@@ -107,12 +107,12 @@ describe('Navigate Your Flock accessible decision flow', () => {
     const ui = fixture(), summary = ui.summary, status = ui.status;
     ui.click('start');
     expect(document.activeElement).toBe(summary); expect(ui.summary).toBe(summary); expect(ui.status).toBe(status);
-    expect(ui.heading.textContent).toBe('Decision 1'); expect(ui.context.textContent).toContain('mountain range');
+    expect(ui.heading.textContent).toBe('Day 1: what will you do?'); expect(ui.context.textContent).toContain('mountain range');
     expect(status.textContent).toContain(ui.context.textContent); expect(ui.host.querySelectorAll('[data-journey-choice]')).toHaveLength(3);
     const firstScenario = ui.context.textContent;
     ui.choose();
     expect(document.activeElement).toBe(summary); expect(ui.summary).toBe(summary); expect(ui.status).toBe(status);
-    expect(ui.heading.textContent).toBe('Decision 2'); expect(ui.context.textContent).not.toBe(firstScenario);
+    expect(ui.heading.textContent).toBe('Day 2: what will you do?'); expect(ui.context.textContent).not.toBe(firstScenario);
     expect(status.textContent).toContain(ui.state.challengeResult); expect(status.textContent).toContain(ui.context.textContent);
     expect(ui.state.challengeLog).toHaveLength(1); expect(ui.state.challengeStep).toBe(1); expectPreservedWork(ui);
   });
@@ -122,8 +122,8 @@ describe('Navigate Your Flock accessible decision flow', () => {
       { ...choice, energy_cost: '-999', distance_gain: '70000', flock_change: '2.6' },
       { ...choice, label: 'Rest', energy_cost: '12', distance_gain: Infinity, flock_change: 'not a number' }
     ] } }));
-    const expected = [['Energy: -100 percentage points.', 'Distance: 20000 miles forward.', 'Flock: +3 birds.'],
-      ['Energy: +12 percentage points.', 'Distance: 0 miles forward.', 'Flock: 0 birds.']];
+    const expected = [['Uses 100 energy.', '20000 miles forward.', 'Flock: +3 birds.'],
+      ['Gives back 12 energy.', '0 miles forward.', 'No geese lost.']];
     for (let index = 0; index < expected.length; index++) {
       const button = ui.choice(index), ids = button.getAttribute('aria-describedby').split(/\s+/);
       expect(button.type).toBe('button'); expect(button.getAttribute('aria-label')).toContain(button.querySelector('.migration-journey-choice-label').textContent);
@@ -148,16 +148,16 @@ describe('Navigate Your Flock accessible decision flow', () => {
     expect(ui.choice()).toBeNull(); expect(ui.element('restart').type).toBe('button');
     act(() => handler()); expect(ui.award).toHaveBeenCalledTimes(1);
     ui.click('restart'); expect(document.activeElement).toBe(summary); expect(ui.summary).toBe(summary);
-    expect(ui.heading.textContent).toBe('Decision 1'); expect(ui.state.challengeLog).toEqual([]);
+    expect(ui.heading.textContent).toBe('Day 1: what will you do?'); expect(ui.state.challengeLog).toEqual([]);
     expect(ui.state).toMatchObject({ challengeEnergy: 100, challengeDistRemaining: 3000, challengeFlockSize: 50, challengeComplete: false });
     expectPreservedWork(ui);
   });
 
   it('explains a failed journey at the retained focus target without an arrival award', () => {
     const ui = fixture(active({ challengeFlockSize: 1, challengeChoices: decision(undefined, { flock_change: -2 }) })), summary = ui.summary;
-    ui.choose(); expect(document.activeElement).toBe(summary); expect(ui.heading.textContent).toBe('Migration Failed');
-    expect(ui.context.textContent).toContain('Too many birds were lost.'); expect(ui.context.textContent).toContain('2300 of 3000 miles');
-    expect(ui.status.textContent).toContain('Migration Failed'); expect(ui.choice()).toBeNull(); expect(ui.element('restart')).not.toBeNull();
+    ui.choose(); expect(document.activeElement).toBe(summary); expect(ui.heading.textContent).toBe('The flock did not make it this time');
+    expect(ui.context.textContent).toContain('Too many geese were lost.'); expect(ui.context.textContent).toContain('2,300 of 3,000 miles');
+    expect(ui.status.textContent).toContain('The flock did not make it this time'); expect(ui.choice()).toBeNull(); expect(ui.element('restart')).not.toBeNull();
     expect(ui.award).not.toHaveBeenCalled(); expectPreservedWork(ui);
   });
 
@@ -208,7 +208,7 @@ describe('Navigate Your Flock accessible decision flow', () => {
 
   it('announces a ready reply without taking focus back from another control', async () => {
     const request = deferred(), ui = fixture({}, () => request.promise), status = ui.status;
-    ui.click('start'); const other = ui.host.querySelector('[id="migration-navigation-method-stars"]') || ui.host.querySelector('.migration-disclosure-trigger');
+    ui.click('start'); const other = ui.host.querySelector('[data-journey-dangers] summary');
     expect(other).not.toBeNull(); other.focus();
     await ui.resolve(request, JSON.stringify(decision('A clear valley opens ahead.')));
     expect(document.activeElement).toBe(other); expect(ui.status).toBe(status);
@@ -223,14 +223,14 @@ describe('Navigate Your Flock accessible decision flow', () => {
     await ui.resolve(request, JSON.stringify(decision('The next sheltered stop.')));
     expect(document.activeElement).toBe(tab); expect(ui.state.challengeLoading).toBe(false);
     expect(ui.state.challengeChoices.scenario).toBe('The next sheltered stop.');
-    const navigate = ui.host.querySelector('[data-migration-tab="navigate"]'); navigate.focus(); act(() => navigate.click());
-    expect(document.activeElement).toBe(navigate); expect(ui.context.textContent).toBe('The next sheltered stop.');
+    const journey = ui.host.querySelector('[data-migration-tab="journey"]'); journey.focus(); act(() => journey.click());
+    expect(document.activeElement).toBe(journey); expect(ui.context.textContent).toBe('The next sheltered stop.');
   });
 
   it('recovers a restored loading flag with no live backend request', () => {
     const backend = vi.fn(), ui = fixture(active({ challengeLoading: true, challengeChoices: null, challengeStep: 3 }), backend);
     expect(ui.choice()).toBeNull(); ui.click('offline');
-    expect(ui.state.challengeLoading).toBe(false); expect(ui.heading.textContent).toBe('Decision 4');
+    expect(ui.state.challengeLoading).toBe(false); expect(ui.heading.textContent).toBe('Day 4: what will you do?');
     expect(ui.host.querySelectorAll('[data-journey-choice]')).toHaveLength(3); expect(document.activeElement).toBe(ui.summary);
     expect(backend).not.toHaveBeenCalled(); expectPreservedWork(ui);
   });
@@ -267,7 +267,7 @@ describe('Navigate Your Flock accessible decision flow', () => {
 
   it('does not replay an earlier round after newer choices have been committed', () => {
     const ui = fixture(active()), oldHandler = committedHandler(ui.choice()); ui.choose();
-    expect(ui.heading.textContent).toBe('Decision 2'); ui.choose(2);
+    expect(ui.heading.textContent).toBe('Day 2: what will you do?'); ui.choose(2);
     const saved = clone(ui.state), writes = ui.writes.length; act(() => oldHandler());
     expect(ui.state).toEqual(saved); expect(ui.writes).toHaveLength(writes); expect(ui.state.challengeLog).toHaveLength(2);
     expectPreservedWork(ui);

@@ -111,6 +111,23 @@
     @media(max-width:380px){.pg-stage{height:300px}.pg-station-number{display:none}.pg-station strong{font-size:12px}.pg-modes{gap:3px}.pg-modes button{padding:7px;font-size:12px}}
     @media(forced-colors:active){.pg-stage{forced-color-adjust:none}.pg-primary{border:2px solid ButtonText!important}.pg-stations button[aria-pressed=true]{outline:2px solid Highlight}}
   `;
+  function __alloEnsurePerceptionGalleryW24A11yCss() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-perception-gallery-w24-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-perception-gallery-w24-a11y-css';
+    st.textContent = [
+      '@media (prefers-reduced-motion: reduce) {',
+      '  [data-perception-gallery], [data-perception-gallery] *, [data-perception-gallery] *::before, [data-perception-gallery] *::after {',
+      '    animation-duration: 0.01ms !important;',
+      '    animation-iteration-count: 1 !important;',
+      '    transition-duration: 0.01ms !important;',
+      '    scroll-behavior: auto !important;',
+      '  }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  __alloEnsurePerceptionGalleryW24A11yCss();
   // The diagram is a permanent, non-WebGL route to the same spatial evidence.
   function Diagram(props) {
     var h = props.h, t = props.t, id = props.station, m = props.model, inspect = props.view === 'inspect', children;
@@ -147,6 +164,7 @@
     function icon(name, fallback) { var component = (ctx.icons || {})[name] || ((global && global.LucideReact) || {})[name]; return component ? h(component, { size: 20, 'aria-hidden': true, focusable: false }) : h('span', { 'aria-hidden': true }, fallback); }
     var sceneData = { station: meta.id, view: view, angle: m.angle, shift: m.shift, galleryShift: state.models.shape.shift, reveal: m.reveal, rotY: cameraPose.y, rotX: cameraPose.x, zoom: 1, static: true, sig: [meta.id, view, m.shift, m.reveal, state.models.shape.shift].join(':') };
     latest.current = sceneData;
+    React.useEffect(function () { __alloEnsurePerceptionGalleryW24A11yCss(); }, []);
     React.useEffect(function () {
       if (diagram) { setRenderStatus('diagram'); return; }
       var active = true, factory = Lab.PerceptionGalleryScene;

@@ -148,12 +148,17 @@ function _ensureKokoroOfferModalA11yCss() {
 }
 _ensureKokoroOfferModalA11yCss();
 
-function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast }) {
+function KokoroOfferModal({ setShowKokoroOfferModal: rawSetShowKokoroOfferModal, setSelectedVoice, addToast }) {
   // Host translator when present, English otherwise (this modal receives no t prop).
   const tr = (k, fb) => { const v = typeof window.__alloT === 'function' ? window.__alloT(k) : null; return typeof v === 'string' && v && v !== k ? v : fb; };
   const dialogRef = React.useRef(null);
-  const closeRef = React.useRef(setShowKokoroOfferModal);
-  closeRef.current = setShowKokoroOfferModal;
+  const dragFromInsideRef = React.useRef(false);
+  const setShowKokoroOfferModal = (val) => {
+    if (val === false && dragFromInsideRef.current) { dragFromInsideRef.current = false; return; }
+    if (typeof rawSetShowKokoroOfferModal === 'function') rawSetShowKokoroOfferModal(val);
+  };
+  const closeRef = React.useRef(rawSetShowKokoroOfferModal);
+  closeRef.current = rawSetShowKokoroOfferModal;
   React.useEffect(function () {
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
@@ -202,11 +207,12 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
     const first = getFocusable()[0];
     (first || dialog).focus();
     const onKeyDown = function (event) {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (!dialog.isConnected) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       if (!isTopTrap()) return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.key === 'Escape') { if (event.defaultPrevented) return; event.preventDefault(); event.stopPropagation(); if (typeof closeRef.current === 'function') closeRef.current(false); return; }
+      if (event.key === 'Escape') { if (event.defaultPrevented || document.querySelector('[data-allo-reading-settings]')) return; try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {} event.preventDefault(); event.stopPropagation(); if (typeof closeRef.current === 'function') closeRef.current(false); return; }
       if (event.key !== 'Tab') return;
       const focusable = getFocusable();
       if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
@@ -229,7 +235,11 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
         if (entry.prevAriaHidden === null) entry.el.removeAttribute('aria-hidden');
         else if (entry.prevAriaHidden !== 'true') entry.el.setAttribute('aria-hidden', entry.prevAriaHidden);
       });
-      const wasTopTrap = isTopTrap();
+      let wasTopTrap = true;
+      for (let i = trapStack.length - 1; i >= 0 && trapStack[i] !== trap; i--) {
+        const other = trapStack[i] && trapStack[i].root;
+        if (!other || !(other === dialog || (typeof other.contains === 'function' && (other.contains(dialog) || dialog.contains(other))))) { wasTopTrap = false; break; }
+      }
       const trapIndex = trapStack.indexOf(trap);
       if (trapIndex !== -1) trapStack.splice(trapIndex, 1);
       if (wasTopTrap && previousFocus && previousFocus !== document.body && previousFocus !== document.documentElement && previousFocus.isConnected && typeof previousFocus.focus === 'function') previousFocus.focus();
@@ -238,9 +248,23 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
   const studentAiOff = typeof window !== 'undefined' && window.__alloStudentAiDisabled === true;
   const useFastVoice = typeof window !== 'undefined' && typeof window.__loadKokoroFastTTS === 'function';
   const alreadyDownloading = typeof window !== 'undefined' && (window.__kokoroTTSDownloading === true || (useFastVoice && window.__kokoroFastTTSDownloading === true));
+  const handleKokoroActionsKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const isRtl = typeof document !== 'undefined' && ((document.documentElement && document.documentElement.dir === 'rtl') || (event.currentTarget && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl'));
+    const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    if (event.key !== nextKey && event.key !== prevKey && event.key !== 'Home' && event.key !== 'End') return;
+    const items = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+    const idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === 'Home') items[0].focus();
+    else if (event.key === 'End') items[items.length - 1].focus();
+    else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+  };
   return (
-    <div data-kokoro-offer-modal="true" className="no-print print:hidden fixed inset-0 z-[9998] bg-black/60 flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none" role="presentation" onClick={() => setShowKokoroOfferModal(false)}>
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="kokoro-offer-title" aria-describedby="kokoro-offer-reason kokoro-offer-description kokoro-offer-note" data-help-key="kokoro_offer_modal" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto animate-in zoom-in-95 duration-200 motion-reduce:animate-none" onClick={(e) => e.stopPropagation()}>
+    <div data-kokoro-offer-modal="true" className="no-print print:hidden fixed inset-0 z-[9998] bg-black/60 flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none" onMouseDown={() => { dragFromInsideRef.current = false; }} role="presentation" onClick={() => setShowKokoroOfferModal(false)}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="kokoro-offer-title" aria-describedby="kokoro-offer-reason kokoro-offer-description kokoro-offer-note" data-help-key="kokoro_offer_modal" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto text-start animate-in zoom-in-95 duration-200 motion-reduce:animate-none" onMouseDown={(e) => { dragFromInsideRef.current = true; e.stopPropagation(); }} onClick={(e) => { dragFromInsideRef.current = false; e.stopPropagation(); }}>
         <div className="flex items-center gap-3 mb-4">
           <div className="bg-amber-100 p-3 rounded-full" aria-hidden="true"><span className="text-2xl">{'\uD83C\uDFA4'}</span></div>
           <div>
@@ -277,7 +301,7 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
             {tr('voice_engine.kokoro_prep_running', 'Voice model preparation is already running. Check audio status for progress.')}
           </p>
         )}
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div data-kokoro-offer-actions="true" onKeyDown={handleKokoroActionsKeyDown} className="flex flex-col sm:flex-row gap-3">
           <button type="button" onClick={() => { setShowKokoroOfferModal(false); window.__kokoroOfferDeclined = true; }} className="flex-1 min-h-11 py-2.5 px-4 rounded-xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-600 transition-colors motion-reduce:transition-none text-sm">
             {tr('voice_engine.kokoro_offer_decline', 'No Thanks')}
           </button>

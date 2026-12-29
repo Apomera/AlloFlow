@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
+import { mountGame } from './helpers/games_live_harness.js';
 
 const paths = ['games_source.jsx', 'games_module.js', 'desktop/web-app/public/games_module.js'];
 const files = paths.map(path => [path, fs.readFileSync(path, 'utf8')]);
@@ -35,9 +36,21 @@ describe('Timeline Game WCAG 2.2 accessibility', () => {
   it('provides visible 44 CSS-pixel actions and persistent mobile reorder controls', () => {
     expect(component.split('min-h-11').length - 1).toBeGreaterThanOrEqual(11);
     expect(component).toContain('focus:ring-offset-2');
-    // Since 11-19 the up/down controls are shown at every width (no longer phone-only), never hover-revealed.
-    expect(component).toContain('absolute -right-3 top-1/2 -translate-y-1/2 flex flex-col gap-1 opacity-100 ');
-    expect(component).not.toMatch(/-translate-y-1\/2 flex flex-col gap-1 [^"]*\bopacity-0\b/);
+    // Check both buttons in every row. A floating pill used to cover the
+    // number, speech control and note prompt on a narrow phone.
+    const game = mountGame('TimelineGame', { data: { items: [{ event: 'A' }, { event: 'B' }] } });
+    try {
+      const rows = game.container.querySelectorAll('[data-sequence-step-id]');
+      expect(rows).toHaveLength(2);
+      for (const row of rows) {
+        const group = row.querySelector('[data-sequence-tools] [data-org-move-pill]');
+        expect(group.getAttribute('role')).toBe('group');
+        expect(group.closest('[hidden], .absolute, .hidden, .opacity-0')).toBeNull();
+        expect(group.querySelectorAll('button.min-w-11.min-h-11')).toHaveLength(2);
+        expect(group.querySelectorAll('button:not(:disabled)')).toHaveLength(1);
+      }
+      expect(game.container.querySelector('[data-game-help-slot] + button')).toBeTruthy();
+    } finally { game.unmount(); }
     expect(component).toContain('data-help-key="timeline_move_up"');
     expect(component).toContain('data-help-key="timeline_move_down"');
     expect(component).toContain('ref={timelineCloseRef}');

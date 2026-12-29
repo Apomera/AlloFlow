@@ -158,14 +158,16 @@ describe('names and target sizes in every new state', () => {
 });
 
 describe('keyboard', () => {
-  it('the six tabs move with arrows, Home and End, and the panel wraps the real content', async () => {
+  it('the tabs move with arrows, Home and End, and the panel wraps the real content', async () => {
     const view = await mount();
     const tabs = () => [...host.querySelectorAll('[role="tab"]')];
     // Stage C: tabs follow the grade band (the harness default is 5th grade: division, then factors and primes).
-    expect(tabs().map((b) => b.id)).toEqual(['practice', 'factors', 'words', 'fluency', 'patterns', 'visual'].map((x) => 'multtable-tab-' + x));
+    expect(tabs().map((b) => b.id)).toEqual(['practice', 'factors', 'words', 'fluency', 'patterns', 'visual', 'torn', 'game'].map((x) => 'multtable-tab-' + x));
     const key = async (k) => act(() => { document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); });
     tabs()[0].focus();
     await key('End');
+    expect(view.lab._multExt.mtTab).toBe('game');
+    await key('ArrowLeft'); await key('ArrowLeft');
     expect(view.lab._multExt.mtTab).toBe('visual');
     expect(host.querySelector('[role="tabpanel"]').getAttribute('aria-labelledby')).toBe('multtable-tab-visual');
     await key('ArrowLeft');
@@ -174,7 +176,7 @@ describe('keyboard', () => {
     expect(host.querySelector('[role="tabpanel"] [data-mt-fluency]')).toBeTruthy();
     await key('ArrowLeft'); await key('ArrowLeft');
     expect(host.querySelector('[role="tabpanel"] [data-mt-sieve]')).toBeTruthy();
-    await key('ArrowRight'); await key('ArrowRight'); await key('ArrowRight'); await key('ArrowRight'); await key('ArrowRight');
+    await key('ArrowRight'); await key('ArrowRight'); await key('ArrowRight'); await key('ArrowRight'); await key('ArrowRight'); await key('ArrowRight'); await key('ArrowRight');
     expect(view.lab._multExt.mtTab).toBe('practice');
     expect(tabs().filter((b) => b.tabIndex === 0)).toHaveLength(1);
   });

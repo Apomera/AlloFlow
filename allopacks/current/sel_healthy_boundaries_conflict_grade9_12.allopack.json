@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "shb-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "shb-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "shb-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "shb-visual-bounds-comm",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "shb-visual-pressure-conflict",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "shb-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "shb-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "shb-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "shb-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "shb-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "shb-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "shb-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,68 @@
                   "anchorX": 92,
                   "anchorY": 40
                 }
+              ],
+              "explore": {
+                "imageHash": "img-jmr-410dfdd3",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "control-the-gate",
+                  "label": "Control the gate",
+                  "description": "The gate represents a choice about access. Someone can care about the group while protecting time to rest.",
+                  "x": 23,
+                  "y": 60,
+                  "check": {
+                    "resourceRef": "shb-quiz",
+                    "itemKey": "question-1d97ce679d"
+                  },
+                  "explain": {
+                    "resourceRef": "shb-frames",
+                    "itemKey": "frame-a5ebf91815"
+                  },
+                  "reading": {
+                    "resourceRef": "shb-reading",
+                    "cue": "clear, respectful limit",
+                    "glossaryRef": "shb-glossary",
+                    "term": "Healthy Boundary"
+                  },
+                  "practice": {
+                    "question": "Which response keeps a limit while offering a real option?",
+                    "first": "I can stay late if you keep asking.",
+                    "second": "I can review one section tomorrow morning.",
+                    "correctIndex": 1,
+                    "hint": "Look for a commitment the speaker can actually keep."
+                  }
+                },
+                {
+                  "id": "too-many-demands",
+                  "label": "Too many demands",
+                  "description": "The open fence and reaching hands represent many requests at once. Agreeing to all of them can hide the cost.",
+                  "x": 83,
+                  "y": 56,
+                  "check": {
+                    "resourceRef": "shb-quiz",
+                    "itemKey": "question-2a28f348da"
+                  },
+                  "explain": {
+                    "resourceRef": "shb-frames",
+                    "itemKey": "frame-a5ebf91815"
+                  },
+                  "reading": {
+                    "resourceRef": "shb-reading",
+                    "cue": "burnout and quiet resentment",
+                    "glossaryRef": "shb-glossary",
+                    "term": "Healthy Boundary"
+                  },
+                  "practice": {
+                    "question": "What could a teammate check before taking a third assignment?",
+                    "first": "Whether saying yes avoids an awkward moment",
+                    "second": "Whether their schedule allows time to do it well",
+                    "correctIndex": 1,
+                    "hint": "Consider what happens after the conversation when the work is due."
+                  }
+                }
               ]
             },
             {
@@ -246,6 +354,68 @@
                   "position": "top-right",
                   "anchorX": 75,
                   "anchorY": 35
+                }
+              ],
+              "explore": {
+                "imageHash": "img-fhb-468c82e5",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "state-a-specific-need",
+                  "label": "State a specific need",
+                  "description": "The middle figure represents an assertive response. A specific action makes a request easier to act on.",
+                  "x": 50,
+                  "y": 45,
+                  "check": {
+                    "resourceRef": "shb-quiz",
+                    "itemKey": "question-07dbb3b650"
+                  },
+                  "explain": {
+                    "resourceRef": "shb-frames",
+                    "itemKey": "frame-bb00d7bcd0"
+                  },
+                  "reading": {
+                    "resourceRef": "shb-reading",
+                    "cue": "specific action",
+                    "glossaryRef": "shb-glossary",
+                    "term": "I-Statement"
+                  },
+                  "practice": {
+                    "question": "Which sentence names an impact without assigning a motive?",
+                    "first": "I lost my edits when the file was replaced.",
+                    "second": "I feel like you wanted to erase my work.",
+                    "correctIndex": 0,
+                    "hint": "Look for what someone could verify in the file history."
+                  }
+                },
+                {
+                  "id": "replace-a-personal-attack",
+                  "label": "Replace a personal attack",
+                  "description": "The pointed finger represents blame. A speaker can name a limit without guessing someone’s character.",
+                  "x": 81,
+                  "y": 39,
+                  "check": {
+                    "resourceRef": "shb-quiz",
+                    "itemKey": "question-07dbb3b650"
+                  },
+                  "explain": {
+                    "resourceRef": "shb-frames",
+                    "itemKey": "frame-bb00d7bcd0"
+                  },
+                  "reading": {
+                    "resourceRef": "shb-reading",
+                    "cue": "Attacking, blaming",
+                    "glossaryRef": "shb-glossary",
+                    "term": "Assertiveness"
+                  },
+                  "practice": {
+                    "question": "Which rewrite asks for a change in behavior?",
+                    "first": "Please stop being such a selfish partner.",
+                    "second": "Please check with me before changing my part.",
+                    "correctIndex": 1,
+                    "hint": "Ask whether the listener could describe the specific action to take."
+                  }
                 }
               ]
             }
@@ -348,6 +518,68 @@
                   "anchorX": 64,
                   "anchorY": 59
                 }
+              ],
+              "explore": {
+                "imageHash": "img-hhf-7683be4a",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "notice-the-pressure",
+                  "label": "Notice the pressure",
+                  "description": "A crowd can make a request feel harder to refuse. A group’s enthusiasm cannot grant another person’s consent.",
+                  "x": 24,
+                  "y": 73,
+                  "check": {
+                    "resourceRef": "shb-quiz",
+                    "itemKey": "question-2cc97dbd61"
+                  },
+                  "explain": {
+                    "resourceRef": "shb-frames",
+                    "itemKey": "frame-5bd82858eb"
+                  },
+                  "reading": {
+                    "resourceRef": "shb-reading",
+                    "cue": "never forward private",
+                    "glossaryRef": "shb-glossary",
+                    "term": "Digital Respect"
+                  },
+                  "practice": {
+                    "question": "A group asks you to share a private message. Whose permission matters?",
+                    "first": "The person whose message it is",
+                    "second": "The most popular person in the chat",
+                    "correctIndex": 0,
+                    "hint": "Think about whose privacy would change if the message spread."
+                  }
+                },
+                {
+                  "id": "exit-with-a-friend",
+                  "label": "Exit with a friend",
+                  "description": "The pair heads toward a doorway. Agreeing on a way to leave can make it easier to decline pressure.",
+                  "x": 75,
+                  "y": 29,
+                  "check": {
+                    "resourceRef": "shb-quiz",
+                    "itemKey": "question-2cc97dbd61"
+                  },
+                  "explain": {
+                    "resourceRef": "shb-frames",
+                    "itemKey": "frame-5bd82858eb"
+                  },
+                  "reading": {
+                    "resourceRef": "shb-reading",
+                    "cue": "step out with a trusted friend",
+                    "glossaryRef": "shb-glossary",
+                    "term": "Peer Pressure"
+                  },
+                  "practice": {
+                    "question": "Which option lets two friends exit without negotiating with the group?",
+                    "first": "We’re heading out together now.",
+                    "second": "We’ll leave if everyone votes for it.",
+                    "correctIndex": 0,
+                    "hint": "Look for a plan the two friends can carry out themselves."
+                  }
+                }
               ]
             },
             {
@@ -385,6 +617,68 @@
                   "position": "bottom-right",
                   "anchorX": 86,
                   "anchorY": 54
+                }
+              ],
+              "explore": {
+                "imageHash": "img-gi7-1f977fef",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "pause-an-argument",
+                  "label": "Pause an argument",
+                  "description": "The phone sits beside a cooling gauge. A brief pause can give both people time to choose their words.",
+                  "x": 16,
+                  "y": 57,
+                  "check": {
+                    "resourceRef": "shb-quiz",
+                    "itemKey": "question-ae6739c77f"
+                  },
+                  "explain": {
+                    "resourceRef": "shb-frames",
+                    "itemKey": "frame-088cf2293c"
+                  },
+                  "reading": {
+                    "resourceRef": "shb-reading",
+                    "cue": "Step away from the keyboard",
+                    "glossaryRef": "shb-glossary",
+                    "term": "De-escalation"
+                  },
+                  "practice": {
+                    "question": "Which message makes a pause clear and gives a way back?",
+                    "first": "I need a break. Can we talk after lunch?",
+                    "second": "I’ll reply when you admit you were wrong.",
+                    "correctIndex": 0,
+                    "hint": "Choose a pause with a clear next step and no demand for blame."
+                  }
+                },
+                {
+                  "id": "check-your-understanding",
+                  "label": "Check your understanding",
+                  "description": "The two speakers face each other. Reflecting an idea gives the other person a chance to correct it.",
+                  "x": 38,
+                  "y": 55,
+                  "check": {
+                    "resourceRef": "shb-quiz",
+                    "itemKey": "question-5e32b1a109"
+                  },
+                  "explain": {
+                    "resourceRef": "shb-frames",
+                    "itemKey": "frame-a7a90d4d5d"
+                  },
+                  "reading": {
+                    "resourceRef": "shb-reading",
+                    "cue": "reflect back what",
+                    "glossaryRef": "shb-glossary",
+                    "term": "Active Listening"
+                  },
+                  "practice": {
+                    "question": "Which response checks what the speaker meant?",
+                    "first": "I heard you. Can I explain why I had to decide alone?",
+                    "second": "You felt left out of the decision. Did I get that right?",
+                    "correctIndex": 1,
+                    "hint": "Find the line that offers an interpretation for the other person to confirm."
+                  }
                 }
               ]
             }
@@ -646,7 +940,8 @@
               "Block them on every app permanently and refuse to partner with anyone in that class again"
             ],
             "correctAnswer": "I am going to sleep now to focus tomorrow—let’s meet at 7:30 a.m. to review your slides",
-            "conceptLabel": "assertive healthy boundary vs passive or aggressive"
+            "conceptLabel": "assertive healthy boundary vs passive or aggressive",
+            "studyKey": "question-1d97ce679d"
           },
           {
             "type": "mcq",
@@ -658,7 +953,8 @@
               "Whatever, it does not matter to me at all—just do whatever you want without telling me"
             ],
             "correctAnswer": "I felt frustrated when plans changed last minute because I swapped shifts—can you text earlier?",
-            "conceptLabel": "true i-statement vs disguised blame"
+            "conceptLabel": "true i-statement vs disguised blame",
+            "studyKey": "question-07dbb3b650"
           },
           {
             "type": "mcq",
@@ -670,7 +966,8 @@
               "Because assertive honesty is considered aggressive in almost every conflict"
             ],
             "correctAnswer": "Because hidden exhaustion and quiet resentment build up until relationships snap or burn out",
-            "conceptLabel": "consequences of porous boundaries"
+            "conceptLabel": "consequences of porous boundaries",
+            "studyKey": "question-2a28f348da"
           },
           {
             "type": "mcq",
@@ -682,7 +979,8 @@
               "Posting an even harsher private photo back to show the sender how embarrassing it feels"
             ],
             "correctAnswer": "Refusing to repost it, calmly saying \"Not cool—delete that,\" and checking on the classmate",
-            "conceptLabel": "digital respect and resisting group chat pressure"
+            "conceptLabel": "digital respect and resisting group chat pressure",
+            "studyKey": "question-2cc97dbd61"
           },
           {
             "type": "mcq",
@@ -694,7 +992,8 @@
               "Pause 20 minutes to cool down, then suggest talking in person or by voice to avoid misread tone"
             ],
             "correctAnswer": "Pause 20 minutes to cool down, then suggest talking in person or by voice to avoid misread tone",
-            "conceptLabel": "de-escalation first step"
+            "conceptLabel": "de-escalation first step",
+            "studyKey": "question-ae6739c77f"
           },
           {
             "type": "mcq",
@@ -706,7 +1005,8 @@
               "Agreeing with everything they say even when it crosses your own boundary"
             ],
             "correctAnswer": "Focusing fully and paraphrasing back what you heard to make sure you got their perspective right",
-            "conceptLabel": "active listening skills"
+            "conceptLabel": "active listening skills",
+            "studyKey": "question-5e32b1a109"
           },
           {
             "type": "shortAnswer",
@@ -741,19 +1041,24 @@
         "mode": "list",
         "items": [
           {
-            "text": "I care about ____, and my limit right now is ____; what I CAN do instead is ____."
+            "text": "I care about ____, and my limit right now is ____; what I CAN do instead is ____.",
+            "studyKey": "frame-a5ebf91815"
           },
           {
-            "text": "I felt ____ when ____ happened, because ____. Moving forward, could we ____?"
+            "text": "I felt ____ when ____ happened, because ____. Moving forward, could we ____?",
+            "studyKey": "frame-bb00d7bcd0"
           },
           {
-            "text": "Before I share my side, let me make sure I got yours right: you’re saying ____—did I hear that accurately?"
+            "text": "Before I share my side, let me make sure I got yours right: you’re saying ____—did I hear that accurately?",
+            "studyKey": "frame-a7a90d4d5d"
           },
           {
-            "text": "Nah, I’m going to sit this one out—I’m heading to ____ instead."
+            "text": "Nah, I’m going to sit this one out—I’m heading to ____ instead.",
+            "studyKey": "frame-5bd82858eb"
           },
           {
-            "text": "Texting is making this sound harsher than I mean; can we take 20 minutes and talk voice-to-voice?"
+            "text": "Texting is making this sound harsher than I mean; can we take 20 minutes and talk voice-to-voice?",
+            "studyKey": "frame-088cf2293c"
           },
           {
             "text": "I’m sorry for my part in ____. Next time I’ll ____—how can we reset cleanly from here?"

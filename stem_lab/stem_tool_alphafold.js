@@ -1156,6 +1156,25 @@
     }
   };
 
+  function AlphaFoldPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-alphafold-export': 'sheet',
+      className: p.className,
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      style: { minHeight: '44px' }
+    }, p.label);
+  }
+
   window.StemLab.registerTool('alphaFoldExplorer', {
     themeMode: 'native',
     icon: '\u03b1',
@@ -1198,6 +1217,9 @@
       var _st = React.useState('idle'); var popupState = _st[0], setPopupState = _st[1];
       var _bandState = React.useState('all'); var confidenceBand = _bandState[0], setConfidenceBand = _bandState[1];
       var _stageState = React.useState('ribbon'); var stageView = _stageState[0], setStageView = _stageState[1];
+      var _cvdState = React.useState(false); var cvdSafe = _cvdState[0], setCvdSafe = _cvdState[1];
+      var _varCaseState = React.useState('hbb_e6v'); var variantCaseId = _varCaseState[0], setVariantCaseId = _varCaseState[1];
+      var _varQuizState = React.useState({}); var variantQuizPicks = _varQuizState[0], setVariantQuizPicks = _varQuizState[1];
       var _sampleState = React.useState('P69905'); var sampleAcc = _sampleState[0], setSampleAcc = _sampleState[1];
       var _paeState = React.useState('intra'); var paeRegion = _paeState[0], setPaeRegion = _paeState[1];
       var _paeCellState = React.useState(null); var paeCell = _paeCellState[0], setPaeCell = _paeCellState[1];
@@ -1486,11 +1508,70 @@
         };
       }
       var confidenceBands = [
-        { id: 'very-high', color: '#1d4ed8', range: '>90', name: __alloT('stem.alphaFold.confidence_very_high', 'Very high'), detail: __alloT('stem.alphaFold.confidence_very_high_detail', 'The local backbone is predicted with very high confidence. Still compare it with experimental or biological evidence.') },
-        { id: 'confident', color: '#38bdf8', range: '70-90', name: __alloT('stem.alphaFold.confidence_confident', 'Confident'), detail: __alloT('stem.alphaFold.confidence_confident_detail', 'The local fold is generally reliable, though side chains and flexible boundaries may need closer inspection.') },
-        { id: 'low', color: '#facc15', range: '50-70', name: __alloT('stem.alphaFold.confidence_low', 'Low'), detail: __alloT('stem.alphaFold.confidence_low_detail', 'Treat this region cautiously. It may be flexible, disordered, or uncertain in this prediction.') },
-        { id: 'very-low', color: '#f97316', range: '<50', name: __alloT('stem.alphaFold.confidence_very_low', 'Very low'), detail: __alloT('stem.alphaFold.confidence_very_low_detail', 'This region should not be interpreted as a dependable structure without supporting evidence.') }
+        { id: 'very-high', color: cvdSafe ? '#0072B2' : '#1d4ed8', symbol: '\u25cf\u25cf\u25cf', range: '>90', name: __alloT('stem.alphaFold.confidence_very_high', 'Very high'), detail: __alloT('stem.alphaFold.confidence_very_high_detail', 'The local backbone is predicted with very high confidence. Still compare it with experimental or biological evidence.') },
+        { id: 'confident', color: cvdSafe ? '#56B4E9' : '#38bdf8', symbol: '\u25cf\u25cf', range: '70-90', name: __alloT('stem.alphaFold.confidence_confident', 'Confident'), detail: __alloT('stem.alphaFold.confidence_confident_detail', 'The local fold is generally reliable, though side chains and flexible boundaries may need closer inspection.') },
+        { id: 'low', color: cvdSafe ? '#F0E442' : '#facc15', symbol: '\u25b2', range: '50-70', name: __alloT('stem.alphaFold.confidence_low', 'Low'), detail: __alloT('stem.alphaFold.confidence_low_detail', 'Treat this region cautiously. It may be flexible, disordered, or uncertain in this prediction.') },
+        { id: 'very-low', color: cvdSafe ? '#D55E00' : '#f97316', symbol: '\u2715', range: '<50', name: __alloT('stem.alphaFold.confidence_very_low', 'Very low'), detail: __alloT('stem.alphaFold.confidence_very_low_detail', 'This region should not be interpreted as a dependable structure without supporting evidence.') }
       ];
+      var AF_VARIANT_CASES = [
+        {
+          id: 'hbb_e6v', label: 'HBB E6V (Surface)', protein: 'Hemoglobin \u03b2-chain', siteIdx: 2,
+          domain: 'N-terminal surface loop (residue 6)',
+          wt: [88, 93, 95, 96, 95, 94, 92, 90], mut: [87, 92, 93, 95, 94, 93, 91, 89],
+          summary: 'Minimal local pLDDT drop (\u0394 \u2248 -2). A single monomer still folds cleanly, yet replacing polar Glu with hydrophobic Val creates a sticky surface patch that drives polymer fibers in deoxy-HbS.',
+          caution: 'Key lesson: A high pLDDT score (>90) does NOT mean a variant is benign — AlphaFold monomer confidence does not capture every quaternary assembly or disease effect.',
+          question: 'Why does HBB E6V keep high monomer pLDDT even though it causes sickle-cell fiber formation?',
+          answer: 'surface',
+          options: [
+            { id: 'surface', label: 'The single chain still folds stably; the change alters surface-to-surface packing between tetramers.' },
+            { id: 'benign', label: 'High pLDDT proves the variant has no biological effect.' },
+            { id: 'disordered', label: 'Hemoglobin is mostly intrinsically disordered.' }
+          ]
+        },
+        {
+          id: 'tp53_r175h', label: 'TP53 R175H (Core)', protein: 'p53 DNA-binding domain', siteIdx: 4,
+          domain: 'Zn\u00b2\u207a-coordinating L2/L3 loop (residue 175)',
+          wt: [84, 89, 92, 94, 93, 91, 88, 82], mut: [82, 85, 84, 76, 67, 74, 81, 79],
+          summary: 'Noticeable local confidence dip around residue 175 (\u0394 \u2248 -26) where R175 helps stabilize the zinc-binding structural core.',
+          caution: 'Key lesson: Local \u0394pLDDT flags structural strain worth investigating, but clinical classification still requires experimental stability assays, population genetics, and clinical evidence.',
+          question: 'What is the safest scientific conclusion when a missense variant shows a local pLDDT dip in a buried core?',
+          answer: 'hypothesis',
+          options: [
+            { id: 'hypothesis', label: 'It supports a structural-destabilization hypothesis to test with wet-lab or clinical evidence.' },
+            { id: 'clinical', label: 'It replaces clinical variant guidelines by itself.' },
+            { id: 'none', label: 'Buried core residues never influence fold stability.' }
+          ]
+        },
+        {
+          id: 'brca1_c61g', label: 'BRCA1 C61G (RING)', protein: 'BRCA1 RING domain', siteIdx: 3,
+          domain: 'Zinc-finger cysteine ligand (residue 61)',
+          wt: [78, 86, 91, 92, 89, 84, 76, 68], mut: [76, 81, 74, 62, 71, 78, 73, 66],
+          summary: 'Replacing a conserved metal-coordinating cysteine with glycine removes a zinc-binding anchor (\u0394 \u2248 -30 locally), loosening the RING interface.',
+          caution: 'Key lesson: Standard monomer predictions omit bound metal ions (Zn\u00b2\u207a) and partner proteins (BARD1) unless modeled as a full complex.',
+          question: 'Which missing molecular partner matters most when interpreting a BRCA1 RING cysteine change?',
+          answer: 'zinc',
+          options: [
+            { id: 'zinc', label: 'Coordinated Zn\u00b2\u207a ions and its heterodimer partner BARD1.' },
+            { id: 'rna', label: 'Ribosomal RNA base-pairing.' },
+            { id: 'lipid', label: 'Transmembrane lipid bilayer thickness.' }
+          ]
+        },
+        {
+          id: 'ins_c7y', label: 'INS B:C7Y (Disulfide)', protein: 'Insulin B-chain', siteIdx: 5,
+          domain: 'Inter-chain disulfide bridge (Cys B7)',
+          wt: [62, 71, 79, 84, 86, 88, 82, 74], mut: [60, 68, 74, 72, 69, 61, 68, 66],
+          summary: 'Substituting bulky tyrosine for cysteine disrupts a key disulfide bond site (\u0394 \u2248 -27 locally), impairing proinsulin folding in the ER.',
+          caution: 'Key lesson: Cellular processing (signal cleavage, disulfide isomerases, ER quality control) shapes real hormone function beyond a static sequence fold.',
+          question: 'Why must insulin variants also be evaluated in light of cellular processing?',
+          answer: 'processing',
+          options: [
+            { id: 'processing', label: 'Mature insulin requires disulfide pairing and enzymatic cleavage of proinsulin in the cell.' },
+            { id: 'single', label: 'Insulin functions as an uncut single chain with no disulfide bonds.' },
+            { id: 'exact', label: 'pLDDT measures exact blood glucose lowering directly.' }
+          ]
+        }
+      ];
+      var activeVariantCase = AF_VARIANT_CASES.filter(function (vc) { return vc.id === variantCaseId; })[0] || AF_VARIANT_CASES[0];
       // Band meanings checked against the EMBL-EBI AlphaFold course: pLDDT "is a per-residue measure of local confidence";
       // "a pLDDT above 70 usually corresponds to a correct backbone prediction with misplacement of some side chains";
       // a disordered region "does not have any well-defined structure" and typically gives "a pLDDT below 50".
@@ -1936,6 +2017,12 @@
       }
       function barColorForScore(score) {
         var band = afBandForScore(score);
+        if (cvdSafe) {
+          if (band === 'very-high') return '#0072B2';
+          if (band === 'confident') return '#56B4E9';
+          if (band === 'low') return '#F0E442';
+          return '#D55E00';
+        }
         if (band === 'very-high') return '#1d4ed8';
         if (band === 'confident') return '#38bdf8';
         if (band === 'low') return '#facc15';
@@ -1945,7 +2032,11 @@
       function handleStageTabKeyDown(e) {
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') {
           e.preventDefault();
-          var next = e.key === 'Home' ? 'ribbon' : (e.key === 'End' ? 'pae' : (stageView === 'ribbon' ? 'pae' : 'ribbon'));
+          var order = ['ribbon', 'pae', 'variant'];
+          var curIdx = Math.max(0, order.indexOf(stageView));
+          var next = e.key === 'Home' ? order[0]
+            : (e.key === 'End' ? order[order.length - 1]
+              : order[(curIdx + (e.key === 'ArrowRight' ? 1 : -1) + order.length) % order.length]);
           setStageView(next);
           var btn = typeof document !== 'undefined' ? document.getElementById('af-stage-tab-' + next) : null;
           if (btn && typeof btn.focus === 'function') btn.focus();
@@ -2029,7 +2120,88 @@
                 'aria-controls': 'af-stage-panel',
                 onKeyDown: handleStageTabKeyDown,
                 onClick: function () { setStageView('pae'); }
-              }, __alloT('stem.alphaFold.tab_pae', 'PAE Error Matrix')))),
+              }, __alloT('stem.alphaFold.tab_pae', 'PAE Error Matrix')),
+              h('button', {
+                type: 'button', role: 'tab', id: 'af-stage-tab-variant',
+                className: 'af-stage-tab',
+                tabIndex: stageView === 'variant' ? 0 : -1,
+                'aria-selected': stageView === 'variant' ? 'true' : 'false',
+                'aria-controls': 'af-stage-panel',
+                onKeyDown: handleStageTabKeyDown,
+                onClick: function () { setStageView('variant'); }
+              }, __alloT('stem.alphaFold.tab_variant', 'Missense \u0394pLDDT Lab'))),
+            h('button', {
+              type: 'button',
+              className: 'af-preset-chip',
+              'data-alphafold-cvd': '1',
+              'aria-pressed': cvdSafe ? 'true' : 'false',
+              onClick: function () {
+                var nextCvd = !cvdSafe;
+                setCvdSafe(nextCvd);
+                if (announceToSR) announceToSR(nextCvd ? __alloT('stem.alphaFold.cvd_on_sr', 'Okabe-Ito colorblind-safe palette enabled.') : __alloT('stem.alphaFold.cvd_off_sr', 'Standard AlphaFold palette restored.'));
+              }
+            }, cvdSafe ? '\u2713 ' + __alloT('stem.alphaFold.cvd_btn', 'Colorblind palette') : __alloT('stem.alphaFold.cvd_btn', 'Colorblind palette')),
+            h(AlphaFoldPrintSheetBtn, {
+              React: React,
+              className: 'af-preset-chip',
+              ariaLabel: __alloT('stem.alphaFold.export_lab_sheet_aria', 'Export printable zero-PII AlphaFold Lab Sheet HTML'),
+              label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.alphaFold.export_lab_sheet', 'Lab Sheet (.html)'),
+              onExport: function () {
+                var esc = function (s) {
+                  return String(s == null ? '' : s)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                };
+                var vc = activeVariantCase || (AF_VARIANT_CASES && AF_VARIANT_CASES[0]) || { label: 'HBB E6V', protein: 'Beta-globin', domain: 'N-terminal helix', wt: [90], mut: [88], siteIdx: 0 };
+                var siteWt = Array.isArray(vc.wt) && vc.wt[vc.siteIdx] != null ? vc.wt[vc.siteIdx] : 0;
+                var siteMut = Array.isArray(vc.mut) && vc.mut[vc.siteIdx] != null ? vc.mut[vc.siteIdx] : 0;
+                var deltaPlddt = siteMut - siteWt;
+                var solvedVarCount = Object.keys(variantQuizPicks || {}).length;
+                var stageLabel = stageView === 'variant' ? 'Missense \u0394pLDDT Lab' : (stageView === 'pae' ? 'PAE Error Matrix' : 'pLDDT Ribbon');
+                var metaRows = [
+                  ['Active Protein Model', String((activeSample && activeSample.name) || 'Hemoglobin subunit alpha') + ' (' + String((activeSample && activeSample.accession) || 'P69905') + ')'],
+                  ['Active Stage View', stageLabel],
+                  ['Confidence Band Focus', String(confidenceBand || 'all')],
+                  ['Colorblind Palette', cvdSafe ? 'Okabe-Ito CVD-safe active' : 'Standard AlphaFold palette'],
+                  ['Confidence Prediction Status', previewPredictions && activeSample && previewPredictions[activeSample.accession] ? ('Recorded (' + String(previewPredictions[activeSample.accession]) + ')') : 'Not yet committed'],
+                  ['Missense Variant Case', String(vc.label) + ' \u00B7 ' + String(vc.protein) + ' (' + String(vc.domain) + ')'],
+                  ['Site \u0394pLDDT Finding', 'WT ' + String(siteWt) + ' \u2192 Mutant ' + String(siteMut) + ' (\u0394pLDDT ' + (deltaPlddt >= 0 ? '+' : '') + String(deltaPlddt) + ')'],
+                  ['Variant Checks Attempted', String(solvedVarCount) + ' / ' + String(AF_VARIANT_CASES ? AF_VARIANT_CASES.length : 3)]
+                ].map(function (r) {
+                  return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                }).join('');
+                var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                  '<meta name="referrer" content="no-referrer"><title>AlphaFold Explorer Lab Sheet</title>' +
+                  '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0f766e;margin:0 0 6px;}h2{color:#115e59;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0fdfa;width:36%;}.box{border:1.5px solid #0d9488;border-radius:8px;padding:12px;background:#f0fdfa;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+                  '<h1>AlloFlow AlphaFold Explorer — Printable Lab Sheet</h1>' +
+                  '<p>Zero-PII offline printable structural biology worksheet \u00B7 pLDDT confidence, PAE relative domain error, and missense \u0394pLDDT interpretation.</p>' +
+                  '<div class="hdr"><span>Student: ________________________</span><span>Date: ______________</span><span>Class / Period: ____________</span></div>' +
+                  '<table><tbody>' + metaRows + '</tbody></table>' +
+                  '<h2>pLDDT Confidence Scale Reference</h2><table><thead><tr><th>Band</th><th>Score Range</th><th>Structural Meaning</th></tr></thead><tbody>' +
+                  '<tr><td><strong>Very High</strong></td><td>&gt; 90</td><td>Backbone and many side chains positioned with high confidence.</td></tr>' +
+                  '<tr><td><strong>Confident</strong></td><td>70\u201390</td><td>Good overall fold; local loops may flex.</td></tr>' +
+                  '<tr><td><strong>Low / Very Low</strong></td><td>&lt; 70</td><td>Possible flexible loop, disordered region, or missing binding partner.</td></tr></tbody></table>' +
+                  '<div class="box"><strong>Student Cautious CER Reflection</strong>' +
+                  '<p>1. Structure &amp; Confidence Evidence: What do the pLDDT ribbon and PAE matrix show about ' + esc((activeSample && activeSample.name) || 'your selected protein') + ', and what stays uncertain?<br>________________________________________________________________________<br>________________________________________________________________________</p>' +
+                  '<p>2. Missense \u0394pLDDT Boundary: Why is a small or large local \u0394pLDDT shift in ' + esc(vc.label) + ' a structural hypothesis rather than proof of clinical pathogenicity?<br>________________________________________________________________________<br>________________________________________________________________________</p></div>' +
+                  '<p class="note">Zero-PII printable worksheet. Offline strict-CSP HTML (no scripts, no external links, no student personal data).</p></body></html>';
+                try {
+                  var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                  var url = URL.createObjectURL(blob);
+                  var a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'alloflow-alphafold-lab-sheet.html';
+                  a.rel = 'noopener noreferrer';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                  var srMsg = __alloT('stem.alphaFold.sr_sheet_exported', 'Exported printable zero-PII AlphaFold Lab Sheet (.html).');
+                  if (typeof announceToSR === 'function') announceToSR(srMsg);
+                  if (ctx && typeof ctx.addToast === 'function') ctx.addToast(__alloT('stem.alphaFold.toast_sheet_exported', 'AlphaFold Lab Sheet (.html) downloaded'), 'success');
+                } catch (_) {}
+              }
+            })),
 
           h('div', { className: 'af-predict', role: 'group', 'aria-labelledby': 'af-predict-question' },
             h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
@@ -2075,8 +2247,73 @@
               h('span', { className: 'af-predict-mark', 'aria-hidden': 'true' }, activePrediction === activeSample.answer ? '✓' : '✗'), ' ',
               predictionResultText())),
 
-          h('div', { className: 'af-confidence-atlas', id: 'af-stage-panel', role: 'tabpanel', 'aria-labelledby': stageView === 'pae' ? 'af-stage-tab-pae' : 'af-stage-tab-ribbon' },
-            stageView === 'ribbon'
+          h('div', { className: 'af-confidence-atlas', id: 'af-stage-panel', role: 'tabpanel', 'aria-labelledby': stageView === 'variant' ? 'af-stage-tab-variant' : (stageView === 'pae' ? 'af-stage-tab-pae' : 'af-stage-tab-ribbon') },
+            stageView === 'variant'
+              ? (function () {
+                  var vc = activeVariantCase;
+                  var pickedAns = variantQuizPicks[vc.id] || '';
+                  var rightAns = pickedAns === vc.answer;
+                  var wtColor = cvdSafe ? '#0072B2' : '#38bdf8';
+                  var mutColor = cvdSafe ? '#D55E00' : '#f97316';
+                  return h('figure', { className: 'af-protein-viz', role: 'group', 'data-alphafold-variant-lab': vc.id, 'aria-label': vc.label + ' wild-type vs missense local pLDDT comparison' },
+                    h('div', { className: 'af-viz-head' },
+                      h('span', { className: 'af-viz-label' }, __alloT('stem.alphaFold.variant_lab_label', 'Wild-Type vs. Missense \u0394pLDDT')),
+                      h('span', { className: 'af-viz-acc' }, vc.protein + ' \u00b7 ' + vc.domain)),
+                    h('div', { className: 'af-preset-strip', role: 'group', 'aria-label': 'Missense variant case studies', style: { marginBottom: '8px' } },
+                      AF_VARIANT_CASES.map(function (item) {
+                        var active = item.id === vc.id;
+                        return h('button', {
+                          key: item.id, type: 'button', className: 'af-preset-chip',
+                          'data-alphafold-variant-case': item.id,
+                          'aria-pressed': active ? 'true' : 'false',
+                          onClick: function () { setVariantCaseId(item.id); if (announceToSR) announceToSR('Loaded variant case ' + item.label); }
+                        }, item.label);
+                      })),
+                    h('svg', { viewBox: '0 0 540 165', role: 'img', 'aria-label': vc.label + ' wild-type versus missense pLDDT bar chart' },
+                      h('rect', { x: 4, y: 4, width: 532, height: 157, rx: 10, fill: afTheme === 'contrast' ? '#000000' : '#020617', stroke: afTheme === 'contrast' ? '#ffff00' : 'rgba(56,189,248,0.28)', strokeWidth: 1.2 }),
+                      [90, 70, 50].map(function (thr) {
+                        var ty = 136 - (thr * 1.1);
+                        return h('g', { key: thr },
+                          h('line', { x1: 42, y1: ty, x2: 520, y2: ty, stroke: afTheme === 'contrast' ? '#ffffff' : 'rgba(148,163,184,0.22)', strokeDasharray: '4 4' }),
+                          h('text', { x: 36, y: ty + 4, textAnchor: 'end', fill: afTheme === 'contrast' ? '#ffff00' : '#94a3b8', fontSize: 10 }, String(thr)));
+                      }),
+                      vc.wt.map(function (wScore, idx) {
+                        var mScore = vc.mut[idx];
+                        var delta = mScore - wScore;
+                        var gx = 58 + idx * 58;
+                        var wH = wScore * 1.1;
+                        var mH = mScore * 1.1;
+                        var isSite = idx === vc.siteIdx;
+                        return h('g', { key: idx },
+                          isSite && h('rect', { x: gx - 6, y: 12, width: 46, height: 132, rx: 6, fill: afTheme === 'contrast' ? 'rgba(255,255,0,0.14)' : 'rgba(250,204,21,0.12)', stroke: afTheme === 'contrast' ? '#ffff00' : '#facc15', strokeDasharray: '3 3' }),
+                          h('rect', { x: gx, y: 136 - wH, width: 15, height: wH, rx: 3, fill: afTheme === 'contrast' ? '#00ff00' : wtColor }),
+                          h('rect', { x: gx + 18, y: 136 - mH, width: 15, height: mH, rx: 3, fill: afTheme === 'contrast' ? '#ffff00' : mutColor }),
+                          h('text', { x: gx + 16, y: 151, textAnchor: 'middle', fill: isSite ? '#fde047' : '#cbd5e1', fontSize: 10, fontWeight: isSite ? 'bold' : 'normal' }, isSite ? ('\u2605' + (delta >= 0 ? '+' : '') + delta) : ('W' + (idx + 1))));
+                      }),
+                      h('text', { x: 52, y: 20, fill: afTheme === 'contrast' ? '#00ff00' : wtColor, fontSize: 11, fontWeight: 'bold' }, '\u25a0 Wild-Type pLDDT'),
+                      h('text', { x: 184, y: 20, fill: afTheme === 'contrast' ? '#ffff00' : mutColor, fontSize: 11, fontWeight: 'bold' }, '\u25a0 Variant pLDDT (\u2605 = mutation site)')),
+                    h('p', { className: 'af-viz-summary', style: { marginTop: '8px' } }, vc.summary),
+                    h('div', { className: 'af-confidence-caution', style: { marginTop: '6px' } }, vc.caution),
+                    h('div', { style: { marginTop: '8px' } },
+                      h('p', { style: { margin: '0 0 6px', fontSize: '12px', fontWeight: 800, color: '#f8fafc' } }, vc.question),
+                      h('div', { className: 'af-claim-grid', role: 'group', 'aria-label': 'Variant interpretation check' },
+                        vc.options.map(function (opt) {
+                          return h('button', {
+                            key: opt.id, type: 'button', className: 'af-claim-choice',
+                            'data-alphafold-variant-opt': opt.id,
+                            'aria-pressed': pickedAns === opt.id ? 'true' : 'false',
+                            onClick: function () {
+                              var nextP = Object.assign({}, variantQuizPicks);
+                              nextP[vc.id] = opt.id;
+                              setVariantQuizPicks(nextP);
+                              if (announceToSR) announceToSR(opt.id === vc.answer ? 'Strong scientific reasoning.' : 'Re-check the structural boundary note above.');
+                            }
+                          }, opt.label);
+                        })),
+                      pickedAns && h('div', { className: 'af-cross-feedback', role: 'status', 'data-correct': rightAns ? 'true' : 'false' },
+                        rightAns ? '\u2713 Exact scientific boundary! AlphaFold local confidence informs structural hypotheses without replacing functional or clinical evidence.' : '\u2717 Re-read the caution note: distinguish monomer backbone confidence from quaternary assembly, cofactors, and clinical proof.')));
+                })()
+              : stageView === 'ribbon'
               ? h('figure', { className: 'af-protein-viz', role: 'group', 'data-confidence-band': confidenceBand, 'aria-label': previewRevealed
                 ? activeSample.name + ': ' + __alloT('stem.alphaFold.confidence_preview_aria_v2', 'drawn ribbon colored by AlphaFold DB pLDDT scores. Share of residues in each band:') + ' ' + confidenceBands.map(function (band) { return band.name + ' ' + activeSample.pcts[band.id]; }).join(', ') + '. ' + __alloT('stem.alphaFold.confidence_preview_shape_note', 'The shape is a drawing; the colors and bars come from the real prediction.')
                 : activeSample.name + ': ' + __alloT('stem.alphaFold.confidence_preview_hidden_aria', 'gray ribbon. Make your prediction to see the AlphaFold DB confidence colors.') },

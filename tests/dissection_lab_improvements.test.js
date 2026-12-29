@@ -770,7 +770,7 @@ describe('dissection improvement contracts', { timeout: 60000 }, () => {
       expect(source.includes('canvas._hotspotLabelBoxes = adaptiveHotspotLayout.filter(function (item) { return item.showCallout; }).map'),
         'only painted callouts are published as clickable label targets').toBe(true);
       expect(source).toContain('Reticle marks make selected state readable without color alone.');
-      expect(source).toContain("canvasCoarsePointer ? 'select to expand' : 'hover to expand'");
+      expect(source).toContain("canvasCoarsePointer ? 'tap for the name' : 'hover for the name'");
       expect(source).toContain('var hit = closestVisibleOrganAt(mx, my, clickHitRadius, canvas);');
       expect(source).toContain('var hit = closestVisibleOrganAt(mx, my, hoverHitRadius, canvas);');
       expect(source).not.toContain('var lx = px + 12, ly = py - 8;');      expect(source).toContain('focusMode: focusMode');
@@ -1271,12 +1271,8 @@ describe('dissection improvement contracts', { timeout: 60000 }, () => {
       const source = readFileSync(filePath, 'utf8');
       expect(source).toContain('var pigTissueGradient = ctx.createLinearGradient');
       expect(source).toContain('function tracePigBody()');
-      expect(source).toContain('function drawPigLimb(shoulderX, shoulderY, kneeX, kneeY, hoofX, hoofY, farSide)');
-      expect(source).toContain('Far-side limbs sit behind the torso');
-      expect(source).toContain('closed eyelid read as fetal anatomy');
-      expect(source).toContain('Fetal-specific external landmark: a short, softly modeled umbilical stump.');
-      expect(source).toContain('The fetal tail is a narrow taper with one relaxed curve');
-      expect(source).toContain('for (var pigFollicle = 0; pigFollicle < 42; pigFollicle++)');
+      expect(source).toContain('function paintFetalPigSurface(b, options)');
+      expect(source.split("paintCurrentSurface(activeLayer === 'skin' ? 'skin' : 'under');").length - 1, 'one integrated pig painter call').toBe(1);
       expect(source).toContain("{ id: 'masseter_p', name: 'Masseter', x: 0.26, y: 0.42");
       expect(source).toContain("{ id: 'heart_p', name: 'Heart (4-chamber)', x: 0.44, y: 0.44");
       expect(source).toContain("{ id: 'brain_p', name: 'Brain', x: 0.24, y: 0.39");
@@ -1307,9 +1303,8 @@ describe('dissection improvement contracts', { timeout: 60000 }, () => {
       contractFunction(source, 'traceEarthwormBand', { earthwormFrame: frame })(.05, .93, .84, path);
       expect(points).toHaveLength(26); expect(path.closePath).toHaveBeenCalledOnce();
       expect(points.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))).toBe(true);
-      expect(source).toContain('var wormSurfaceGradient = ctx.createLinearGradient');
-      expect(source).toContain('The clitellum is a gently expanded glandular saddle');
-      expect(source).toContain('Four paired setal positions are suggested');
+      expect(source).toContain('function paintEarthwormSurface(b, options)');
+      const wormPainter = source.slice(source.indexOf('function paintEarthwormSurface(b, options)'), source.indexOf('function paintFrogSurface(b, options)')); expect(wormPainter).toContain('// Clitellum'); expect(wormPainter).toContain('// Setae: four pairs of bristles on every segment.');
       const arches = contractFunction(source, 'earthwormAorticGeometry', { earthwormAnatomyFrame: anatomyFrame })(500, 600);
       expect(arches.pairs).toHaveLength(5); expect(arches.pairs.every(pair => pair.arms.length === 2)).toBe(true);
       expect(source.includes("stage: 'rear'") && source.includes("wormArchOptions.stage = 'front';"), 'paired vascular arms render behind and in front of the gut').toBe(true);
@@ -1359,9 +1354,7 @@ describe('dissection improvement contracts', { timeout: 60000 }, () => {
       const trayFrameRule = /\.diss-canvas-frame \{([^}]+)\}/.exec(source)?.[1];
       expect(trayFrameRule).toMatch(/background:\s*#[\da-f]+/i); expect(trayFrameRule).toContain('box-shadow: inset');
       expect(source).not.toContain('Math.random() * 2 + 0.5');
-      expect(source).toContain('var fishBodyGradient = ctx.createLinearGradient');
-      expect(source).toContain('var fishIridescence = ctx.createLinearGradient');
-      expect(source).toContain('var fishEyeGradient = ctx.createRadialGradient');
+      expect(source).toContain('function paintPerchSurface(b)');
       expect(source).toContain("{ id: 'operculum', name: 'Operculum', x: 0.31, y: 0.44");
       expect(source).toContain('Perch internal cutaway: dorsal buoyancy/excretory organs and ventral viscera share one coelomic cavity.');
       const cavityPath = { beginPath: vi.fn(), moveTo: vi.fn(), bezierCurveTo: vi.fn(), closePath: vi.fn() };
@@ -1385,12 +1378,7 @@ describe('dissection improvement contracts', { timeout: 60000 }, () => {
         file: filePath, label: 'perch internal cutaway',
       });
       expect(perchCutaway).not.toContain('ctx.ellipse(cx, cy - H * 0.04, W * 0.10, H * 0.035');
-      expect(source).toContain('function drawCraySegment(x1, y1, x2, y2, r1, r2, alpha)');
-      expect(source).toContain('function drawCrayWalkingLeg(side, index, alpha)');
-      expect(source).toContain('function drawCrayCheliped(side)');
-      expect(source).toContain('Overlapping abdomen plates taper naturally into the telson.');
-      expect(source).toContain('Tail fan: central telson plus paired overlapping uropods');
-      expect(source).toContain('Movable eye stalks with faceted, low-glare compound eyes.');
+      expect(source).toContain('function paintCrayfishSurface(b)');
       expect(source).toContain("if (activeLayer === 'muscle')");
       expect(source).toContain("{ id: 'carapace', name: 'Carapace', x: 0.47, y: 0.37");
       expect(source).toContain("{ id: 'telson', name: 'Telson & Uropods', x: 0.89, y: 0.45");
@@ -1418,9 +1406,7 @@ describe('dissection improvement contracts', { timeout: 60000 }, () => {
       expect(openingEllipse.slice(4)).toEqual([-.015, 0, Math.PI * 2]);
       expect(eyeContext.beginPath).toHaveBeenCalledTimes(1);
       expect(source.includes('traceSheepEyeGlobe(1, 1, path)'), 'the exposed eye opening uses the same globe contour').toBe(true);
-      expect(source).toContain('Tapetum lucidum occupies the dorsal posterior fundus in sheep');
-      expect(source).toContain('Corneal dome and anterior chamber form a true bulge');
-      expect(source).toContain('The iris is shown as two pigmented leaflets');
+      expect(source).toContain("paintCurrentSurface('fundus')"); expect(source).toContain("paintCurrentSurface('optics')");
       expect(source).toContain('Sheep retinal specialization is represented as an area centralis, not a human fovea/macula.');
       expect(source).toContain("{ id: 'cornea', name: 'Cornea', x: 0.20, y: 0.45");
       expect(source).toContain("{ id: 'tapetum', name: 'Tapetum Lucidum', x: 0.67, y: 0.27");
@@ -1434,8 +1420,7 @@ describe('dissection improvement contracts', { timeout: 60000 }, () => {
       expect(source.includes('registerAnatomyOpening(traceSheepHeartBody)'), 'cutaway and outer body share the registered heart silhouette').toBe(true);
       expect(source).toContain('var heartMotionActive = livingFunctionEnabled && !dissMotionReduced;');
       expect(source).toContain('var heartScale = heartMotionActive ? 1 + livingWave * 0.018 : 1;');
-      expect(source).toContain('Atrial auricles break the silhouette at the base');
-      expect(source).toContain('Directional myocardial fibers follow the ventricular spiral');
+      expect(source).toContain("paintCurrentSurface(activeLayer === 'skin' ? 'skin' : 'organs');");
       expect(source).toContain("if (activeLayer === 'organs' || activeLayer === 'chambers' || activeLayer === 'interior')");
       expect(source).toContain("(activeLayer === 'organs' && d.selectedOrgan === 'conduction')");
       expect(source).toContain("{ id: 'aorta_h', name: 'Aorta', x: 0.54, y: 0.12");
@@ -1450,11 +1435,7 @@ describe('dissection improvement contracts', { timeout: 60000 }, () => {
     for (const filePath of DISSECTION_PATHS) {
       const source = readFileSync(filePath, 'utf8');
       expect(source).toContain('function traceFrogTorso()');
-      expect(source).toContain('function drawFrogLimbChain(points, radii, alpha)');
-      expect(source).toContain('function drawFrogHindFoot(side, footX, footY, alpha)');
-      expect(source).toContain('function drawFrogHindLimb(side, alpha)');
-      expect(source).toContain('function drawFrogForelimb(side, alpha)');
-      expect(source).toContain('Folded hindlimbs and smaller forelimbs establish the characteristic resting posture.');
+      expect(source).toContain('function paintFrogSurface(b, options)');
       expect(source).toContain('Dorsolateral folds, chromatophores, and moisture all conform to the unified torso.');
       expect(source).toContain('Layered muscle masses replace generic animated stripes.');
       expect(source).toContain('Organs are drawn posterior-to-anterior so overlap conveys their position in the coelom.');
@@ -1479,7 +1460,7 @@ describe('dissection improvement contracts', { timeout: 60000 }, () => {
     for (const filePath of DISSECTION_PATHS) {
       const source = readFileSync(filePath, 'utf8');
       expect(source).toContain('Internal cutaway: chamber geometry, wall thickness, valves, chordae, and trabeculae.');
-      expect(source).toContain('function traceHeartAtrium(side)');
+      expect(source).toContain("paintCurrentSurface('cutaway');");
       expect(source).toContain('function drawHeartValveLeaflet(x, y, width, side, color)');
       expect(source).toContain('The interventricular septum is a muscular partition');
       expect(source).toContain('Papillary muscles rise from the wall and anchor multiple branching chordae.');
@@ -3783,7 +3764,7 @@ describe('dissection improved UI render', { timeout: 60000 }, () => {
 
       expect(latestToolData.dissection.selectedOrgan).not.toBe('ventral_skin');
       expect(latestToolData.dissection.exploredOrgans || {}).not.toHaveProperty('frog|ventral_skin');
-      expect(latestToolData.dissection.procedureFeedback.message).toMatch(/occluded|not yet exposed/);
+      expect(latestToolData.dissection.procedureFeedback.message).toMatch(/hidden in this view|not yet exposed/);
     } finally {
       if (root) {
         await act(async () => {
@@ -3894,7 +3875,7 @@ describe('dissection improved UI render', { timeout: 60000 }, () => {
       root = ReactDOMClient.createRoot(host);
       await act(async () => { root.render(React.createElement(Component)); await Promise.resolve(); });
 
-      expect(host.textContent).toContain('Lighter, thinner ventral surface');
+      expect(host.textContent).toContain('Pale skin is harder to see from below in water');
       const wrongAnswer = Array.from(host.querySelectorAll('#diss-quiz-panel button[aria-label]'))
         .find((candidate) => !candidate.getAttribute('aria-label').startsWith('Ventral Skin'));
       expect(wrongAnswer).toBeDefined();
@@ -4132,7 +4113,7 @@ describe('dissection improved UI render', { timeout: 60000 }, () => {
     // row, the step in the workflow rail. The prompt was appearing six times on one screen.
     expect(html).not.toContain('data-next-action="learning"');
     expect(html).toContain('Pause before contact');
-    expect(html).toContain('Which plan best protects anatomy during the initial entry?');
+    expect(html).toContain('Which first cut keeps the parts underneath safe?');
     expect(html).toContain('1 Predict');
     expect(html).toContain('2 Perform');
     expect(html).toContain('3 Explain');
@@ -4143,15 +4124,15 @@ describe('dissection improved UI render', { timeout: 60000 }, () => {
     expect(planningMonitorAction.getAttribute('aria-controls')).toBe('diss-learning-checkpoint');
     // 2026-09-03: the checkpoint panel now opens the same column, a couple of hundred pixels
     // above the stage, so the handoff names the phase instead of repeating the whole question.
-    expect(html).not.toContain('Next · Which plan best protects anatomy during the initial entry?');
-    expect(html).toContain('Which plan best protects anatomy during the initial entry?');
+    expect(html).not.toContain('Next · Which first cut keeps the parts underneath safe?');
+    expect(html).toContain('Which first cut keeps the parts underneath safe?');
     const guidedHandoff = guidedDocument.querySelector('.diss-stage__handoff');
     const guidedProgress = guidedHandoff.querySelector('.diss-stage__handoff-progress').textContent;
     const guidedStep = guidedProgress.match(/^Workflow ([1-6])\/6$/);
     expect(guidedStep).not.toBeNull();
     expect(guidedHandoff.getAttribute('aria-label')).toContain('Workflow step ' + guidedStep[1] + ' of 6');
     expect(html).toContain('diss-fullscreen-dock__handoff');
-    expect(html).toContain('Fullscreen next action: Which plan best protects anatomy during the initial entry?');
+    expect(html).toContain('Fullscreen next action: Which first cut keeps the parts underneath safe?');
     expect(html).toContain('Follow the shallow ventral midline corridor');
     expect(html).toContain('data-readiness="ready"');
     expect(html).toContain('data-diss-tool-status="true"');
@@ -6468,11 +6449,11 @@ expect(html).toContain('Scenario center');
       expect(markingWorkProof(fixture.state)).toEqual(before);
       expect(fixture.state.annotations).toHaveLength(1);
       await fixture.key(' ');
-      expect(fixture.state.annotations[1]).toMatchObject({ x: 0.65, y: 0.24, prevX: 0.5, prevY: 0.38 });
+      expect(fixture.state.annotations[1]).toMatchObject({ x: 0.629, y: 0.226, prevX: 0.5, prevY: 0.38 });
       await fixture.key('End');
       expect(markingWorkProof(fixture.state)).toEqual(before);
       await fixture.key('Enter');
-      expect(fixture.state.annotations[2]).toMatchObject({ x: 0.6, y: 0.18, prevX: 0.65, prevY: 0.24 });
+      expect(fixture.state.annotations[2]).toMatchObject({ x: 0.588, y: 0.188, prevX: 0.629, prevY: 0.226 });
       const recordedPoints = JSON.parse(JSON.stringify(fixture.state.annotations));
       // A frozen canvas must clear its keyboard anchor as focus moves to the
       // observation controls. This redraw must not place a point or inspect it.
@@ -6516,13 +6497,13 @@ expect(html).toContain('Scenario center');
       await fixture.key('ArrowRight');
       expect(markingWorkProof(fixture.state)).toEqual(before);
       await fixture.key(' ');
-      expect(fixture.state.rulerEnd).toEqual({ x: 0.65, y: 0.24 });
+      expect(fixture.state.rulerEnd).toEqual({ x: 0.629, y: 0.226 });
       expect(fixture.state.procedureFeedback.message).toContain('1.6 cm');
       await fixture.key('Escape');
       expect(fixture.state.rulerMode).toBe(false);
       expect(fixture.state.annotateMode).toBe(false);
       expect(fixture.state.rulerStart).toEqual({ x: 0.5, y: 0.38 });
-      expect(fixture.state.rulerEnd).toEqual({ x: 0.65, y: 0.24 });
+      expect(fixture.state.rulerEnd).toEqual({ x: 0.629, y: 0.226 });
       expect(markingWorkProof(fixture.state)).toEqual(before);
       expect(fixture.awardXP).not.toHaveBeenCalled();
     } finally { await fixture.close(); }
@@ -7492,8 +7473,13 @@ expect(html).toContain('Scenario center');
         revealedLayers: {}, procedureScenario: 'timed-practical', scenarioStartedAt: 1799999759000,
         scenarioTimeRemaining: 125, scenarioCompletedAt: 0, ...patch,
       });
-      expect(fixture.host.querySelector('[data-dissection-next-action]').getAttribute('data-next-action')).toBe(expectedAction);
-      expect(fixture.host.querySelector('#diss-next-action-primary').textContent).not.toBe('Review challenge recovery');
+      const card = fixture.host.querySelector('[data-dissection-next-action]');
+      // During an assessment the question card itself stands in this place.
+      if (expectedAction === 'quiz') { expect(card).toBeNull(); expect(fixture.host.querySelector('#diss-quiz-panel')).not.toBeNull(); }
+      else {
+        expect(card.getAttribute('data-next-action')).toBe(expectedAction);
+        expect(fixture.host.querySelector('#diss-next-action-primary').textContent).not.toBe('Review challenge recovery');
+      }
       expect(fixture.host.querySelector('#diss-scenario-restart-review')).toBeNull();
       expect(fixture.awardXP).not.toHaveBeenCalled();
     } finally { if (fixture) await fixture.close(); clock.mockRestore(); }
@@ -8845,7 +8831,7 @@ expect(html).toContain('Scenario center');
       expect(fixture.host.querySelector('#diss-equivalent-technique-note').textContent).toContain('Explain the observed result');
       expect(fixture.host.querySelector('#diss-equivalent-checkpoint-link').textContent).toBe('Explain result');
       const answer = Array.from(fixture.host.querySelectorAll('#diss-learning-checkpoint button')).find((button) =>
-        button.textContent.includes('The visible boundary is traced and identified without increasing tissue stress.'));
+        button.textContent.includes('You followed the edge, named the part, and it still looks the same as before.'));
       await clickEvidenceControl(answer);
       const completeAction = fixture.host.querySelector('.diss-procedure__next');
       expect(completeAction.disabled).toBe(true);
@@ -9011,7 +8997,7 @@ expect(html).toContain('Scenario center');
       expect(document.activeElement).toBe(fixture.host.querySelector('#diss-learning-check-title'));
       expect(monitorHandoffWorkProof(fixture.state)).toEqual(before);
       const answer = Array.from(fixture.host.querySelectorAll('#diss-learning-checkpoint button')).find((button) =>
-        button.textContent.includes('The visible boundary is traced and identified without increasing tissue stress.'));
+        button.textContent.includes('You followed the edge, named the part, and it still looks the same as before.'));
       await clickEvidenceControl(answer);
       const completeAction = monitor.querySelector('.diss-stage__telemetry-prepare');
       expect(completeAction.disabled).toBe(true);
@@ -9159,26 +9145,28 @@ expect(html).toContain('Scenario center');
       const choices = Array.from(panel.querySelectorAll('.diss-learning-check__option'));
       const answerText = choices.map((choice) => choice.querySelector('.diss-learning-check__answer').textContent);
       const before = checkpointCoachingWorkProof(fixture.state);
-      const coaching = 'Look for the recommended view, planned route, and protected landmarks before contact.';
+      // Each wrong choice explains its own mistake.
+      const deepReason = 'Cut tissue cannot be put back, so a wrong start stays wrong. Which choice finds the landmarks first?';
+      const toolReason = 'By the time a cut shows you where they are, the blade may already be in one of them. Which choice finds them before cutting?';
       choices[1].focus();
       await clickEvidenceControl(choices[1]);
       expect(document.activeElement).toBe(choices[1]);
       expect(panel.querySelectorAll('.diss-learning-check__option')[1]).toBe(choices[1]);
-      const firstFeedback = expectSelectedCoaching(panel, choices[1], 'diss-learning-check-feedback', coaching);
+      const firstFeedback = expectSelectedCoaching(panel, choices[1], 'diss-learning-check-feedback', deepReason);
       expect(fixture.state.procedureByLayer.skin.learningChecks.inspect).toMatchObject({ predictionChoice: 'deep-view', predictionCorrect: false, predictionAttempts: 1 });
       expect(checkpointCoachingWorkProof(fixture.state)).toEqual(before);
       choices[2].focus();
       await clickEvidenceControl(choices[2]);
       expect(document.activeElement).toBe(choices[2]);
       expect(firstFeedback.isConnected).toBe(false);
-      expectSelectedCoaching(panel, choices[2], 'diss-learning-check-feedback', coaching);
+      expectSelectedCoaching(panel, choices[2], 'diss-learning-check-feedback', toolReason);
       expect(fixture.state.procedureByLayer.skin.learningChecks.inspect).toMatchObject({ predictionChoice: 'tool-first', predictionCorrect: false, predictionAttempts: 2 });
       expect(choices.map((choice) => choice.querySelector('.diss-learning-check__answer').textContent)).toEqual(answerText);
       const beforeBrowsing = JSON.parse(JSON.stringify(fixture.state.procedureByLayer));
       await act(async () => { choices[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })); });
       expect(document.activeElement).toBe(choices[1]);
       expect(fixture.state.procedureByLayer).toEqual(beforeBrowsing);
-      expectSelectedCoaching(panel, choices[2], 'diss-learning-check-feedback', coaching);
+      expectSelectedCoaching(panel, choices[2], 'diss-learning-check-feedback', toolReason);
       expect(checkpointCoachingWorkProof(fixture.state)).toEqual(before);
       choices[0].focus();
       await clickEvidenceControl(choices[0]);
@@ -9208,7 +9196,7 @@ expect(html).toContain('Scenario center');
       choices[0].focus();
       await clickEvidenceControl(choices[0]);
       expect(document.activeElement).toBe(choices[0]);
-      expectSelectedCoaching(panel, choices[0], 'diss-learning-check-feedback', 'Base the conclusion on view alignment and identifiable landmarks, not tool selection.');
+      expectSelectedCoaching(panel, choices[0], 'diss-learning-check-feedback', 'A big view is not the same as a lined-up view. If the line is off to one side, the cut will be too.');
       expect(panel.getAttribute('data-phase')).toBe('reflect');
       expect(fixture.state.procedureByLayer.skin.learningChecks.inspect).toMatchObject({ reflectionChoice: 'largest-area', reflectionCorrect: false, reflectionAttempts: 1 });
       expect(checkpointCoachingWorkProof(fixture.state)).toEqual(before);
@@ -9233,7 +9221,7 @@ expect(html).toContain('Scenario center');
 
   function guidedEvidenceChoices(panel) {
     const all = Array.from(panel.querySelectorAll('.diss-learning-check__option'));
-    const correct = all.find(choice => choice.querySelector('.diss-learning-check__answer').textContent.includes('Lighter, thinner ventral surface'));
+    const correct = all.find(choice => choice.querySelector('.diss-learning-check__answer').textContent.includes('A pale, smooth surface with few spots'));
     expect(correct, 'the ventral-skin observation is present').toBeTruthy();
     return { all, correct, wrong: all.filter(choice => choice !== correct) };
   }
@@ -9321,7 +9309,7 @@ expect(html).toContain('Scenario center');
       choice.focus();
       await clickEvidenceControl(choice);
       expect(document.activeElement).toBe(choice);
-      expectSelectedCoaching(panel, choice, 'diss-learning-check-feedback', 'Look for the recommended view, planned route, and protected landmarks before contact.');
+      expectSelectedCoaching(panel, choice, 'diss-learning-check-feedback', 'Cut tissue cannot be put back, so a wrong start stays wrong. Which choice finds the landmarks first?');
       expect(fixture.state.procedureByLayer.skin.learningChecks.inspect.predictionAttempts).toBe(1);
       expect(fixture.state.procedureByLayer.skin.learningChecks.inspect.predictionCorrect).toBe(false);
       expect(checkpointCoachingWorkProof(fixture.state)).toEqual(before);

@@ -821,6 +821,112 @@
     return out;
   }
 
+  // Deterministic, zero-AI proportional word timeline (1..1000 monotonic end marks) for opt-in
+  // word-level karaoke highlighting when waveform energy timings are not provided.
+  function computeProportionalWordTimings(sentence) {
+    var plain = clipKey(sentence);
+    if (!plain) return null;
+    var words = [], wm;
+    WORD_TOKEN_RE.lastIndex = 0;
+    while ((wm = WORD_TOKEN_RE.exec(plain))) {
+      words.push({ text: wm[0], start: wm.index, end: wm.index + wm[0].length });
+    }
+    if (!words.length) return null;
+    if (words.length === 1) return [1000];
+    var weights = words.map(function (entry) {
+      var tail = plain.slice(entry.end, entry.end + 3).replace(/^["'\u201d\u2019)\]]+/, '').charAt(0);
+      var bonus = /[.!?]/.test(tail) ? 5 : (/[,;:]/.test(tail) ? 3 : 0);
+      return Math.max(2, entry.text.replace(/\u00b7/g, '').length) + bonus;
+    });
+    var totalW = weights.reduce(function (a, b) { return a + b; }, 0) || 1;
+    var out = [], cum = 0;
+    for (var wi = 0; wi < words.length; wi++) {
+      cum += weights[wi];
+      var frac = wi === words.length - 1 ? 1000 : Math.max(1, Math.min(999, Math.round((cum / totalW) * 1000)));
+      if (wi > 0 && frac <= out[wi - 1]) frac = Math.min(wi === words.length - 1 ? 1000 : 999, out[wi - 1] + 1);
+      out.push(frac);
+    }
+    out[out.length - 1] = 1000;
+    return out;
+  }
+
+  function wordIndexForChar(sentence, charIndex) {
+    var plain = clipKey(sentence);
+    if (!plain) return -1;
+    var ci = Math.max(0, Number(charIndex) || 0);
+    var wm, idx = 0, matched = 0, found = false;
+    WORD_TOKEN_RE.lastIndex = 0;
+    while ((wm = WORD_TOKEN_RE.exec(plain))) {
+      found = true;
+      if (wm.index <= ci) matched = idx;
+      else break;
+      idx++;
+    }
+    return found ? matched : -1;
+  }
+
+  function wordIndexForProgress(timings, progress) {
+    if (!Array.isArray(timings) || !timings.length) return -1;
+    var target = Math.max(0, Math.min(1000, Math.round((Number(progress) || 0) * 1000)));
+    for (var i = 0; i < timings.length; i++) {
+      if (target <= timings[i]) return i;
+    }
+    return timings.length - 1;
+  }
+
+  // Pure-DOM word-level karaoke helper (DOM nodes only): wraps words in spans and tracks
+  // either speechSynthesis onboundary charIndex or proportional audio/timer progress.
+  function attachWordKaraoke(node, textVal, opts) {
+    if (!node || !node.ownerDocument) return null;
+    var doc = node.ownerDocument;
+    var plain = clipKey(textVal != null ? textVal : node.textContent);
+    if (!plain) return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var timings = Array.isArray(o.timings) && o.timings.length ? o.timings.slice() : computeProportionalWordTimings(plain);
+    var spans = [];
+    var wm, last = 0, wi = 0;
+    node.textContent = '';
+    WORD_TOKEN_RE.lastIndex = 0;
+    while ((wm = WORD_TOKEN_RE.exec(plain))) {
+      if (wm.index > last) node.appendChild(doc.createTextNode(plain.slice(last, wm.index)));
+      var sp = doc.createElement('span');
+      sp.className = 'ra-word';
+      sp.setAttribute('data-ra-word-idx', String(wi));
+      sp.textContent = wm[0];
+      node.appendChild(sp);
+      spans.push(sp);
+      last = wm.index + wm[0].length;
+      wi++;
+    }
+    if (last < plain.length) node.appendChild(doc.createTextNode(plain.slice(last)));
+    var active = -1;
+    var setWord = function (idx) {
+      var next = typeof idx === 'number' && idx >= 0 && idx < spans.length ? idx : -1;
+      if (next === active) return;
+      active = next;
+      for (var i = 0; i < spans.length; i++) {
+        spans[i].classList.toggle('ra-word-active', i === active);
+        spans[i].classList.toggle('ra-word-past', active >= 0 && i < active);
+        if (i === active) spans[i].setAttribute('data-word-active', 'true');
+        else spans[i].removeAttribute('data-word-active');
+      }
+    };
+    return {
+      spans: spans,
+      timings: timings,
+      setWord: setWord,
+      onBoundary: function (ev) {
+        if (!ev || (ev.name && ev.name !== 'word') || typeof ev.charIndex !== 'number') return;
+        setWord(wordIndexForChar(plain, ev.charIndex));
+      },
+      onProgress: function (cur, dur) {
+        if (!(dur > 0) || !timings || !timings.length) return;
+        setWord(wordIndexForProgress(timings, cur / dur));
+      },
+      clear: function () { setWord(-1); },
+    };
+  }
+
   var IMAGE_URI = /^data:image\/(svg\+xml|png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
   var MAX_IMAGE_CHARS = 280 * 1024;
   function decodeBase64Utf8(b64) {
@@ -1251,6 +1357,7 @@
     var picFn = isEn && typeof o.pictures === 'function' ? o.pictures : null;
     var studentMic = o.studentMic === true;
     var deviceVoice = o.deviceVoice === true;
+    var wordKaraoke = o.wordKaraoke === true;
     var simpleBar = o.simpleBar === true;
     var echoRead = o.echoRead === true;
     var phraseCues = isEn && o.phraseCues === true;
@@ -1389,6 +1496,12 @@
         if (got.id && Object.prototype.hasOwnProperty.call(timingsIn, tKey) && Array.isArray(timingsIn[tKey]) && timingsIn[tKey].length) {
           line.timings = timingsIn[tKey];
           timedCount++;
+        } else if (wordKaraoke) {
+          var propT = computeProportionalWordTimings(row.text);
+          if (propT && propT.length) {
+            line.timings = propT;
+            timedCount++;
+          }
         }
         if (row.para) line.para = true;
         if (row.heading === 1 || row.heading === 2 || row.heading === 3) line.heading = row.heading;
@@ -1479,6 +1592,7 @@
       mode: 'practice', activityTitles: {}, blocks: [{ activity: ACTIVITY, items: items }], feedback: { correct: [], retry: null }, audio: audio, images: images, submit: null };
     if (studentMic) lesson.studentMic = true;
     if (deviceVoice) lesson.deviceVoice = true;
+    if (wordKaraoke) lesson.wordKaraoke = true;
     if (defaultTools) lesson.defaultTools = defaultTools;
     if (helpPlan) lesson.helpPlan = helpPlan;
     if (phase) lesson.phase = phase;
@@ -1486,6 +1600,7 @@
     var revExtras = [];
     if (fluencyPath) revExtras.push('fl:1');
     if (phraseCues && cueCount) revExtras.push('cues:1');
+    if (wordKaraoke) revExtras.push('wk:1');
     if (gistPrompt) revExtras.push('gist:' + gistPrompt);
     if (previewWords.length) revExtras.push(previewWords);
     var revArr = [lesson.title, lesson.blocks, Object.keys(audio).map(function (id) { return audio[id].length; }), Object.keys(images).map(function (id) { return images[id].length; }), studentMic ? 1 : 0, deviceVoice ? 1 : 0, simpleBar ? 1 : 0, lang, defaultTools || null, posScheme, posStyle, posPalette || null, posExtended ? 1 : 0, questions.length ? questions : null, helpPlan || null, phase || ''];
@@ -1513,6 +1628,7 @@
       timingsCount: timedCount,
       studentMic: studentMic,
       deviceVoice: deviceVoice,
+      wordKaraoke: wordKaraoke,
       simpleBar: simpleBar,
       echoRead: echoRead,
       phraseCues: cueCount ? { sentences: cueCount } : null,
@@ -1544,6 +1660,20 @@
     var computerRec = made.computerRecorded != null ? Number(made.computerRecorded) : Math.max(0, recTotal - teacherRec);
     var studentMic = made.studentMic === true || lesson.studentMic === true;
     var deviceVoice = made.deviceVoice === true || lesson.deviceVoice === true;
+    var wordKaraoke = made.wordKaraoke === true || lesson.wordKaraoke === true || o.wordKaraoke === true;
+    if (wordKaraoke) {
+      lesson.wordKaraoke = true;
+      var bkItems = (lesson.blocks && lesson.blocks[0] && Array.isArray(lesson.blocks[0].items)) ? lesson.blocks[0].items : [];
+      bkItems.forEach(function (it) {
+        if (!it || !Array.isArray(it.lines)) return;
+        it.lines.forEach(function (ln) {
+          if (ln && ln.text && (!Array.isArray(ln.timings) || !ln.timings.length)) {
+            var pt = computeProportionalWordTimings(ln.text);
+            if (pt && pt.length) ln.timings = pt;
+          }
+        });
+      });
+    }
     var intro = recTotal > 0 ? loader.CHECK_ADAPTERS[ACTIVITY].labels.read_along_intro : (deviceVoice ? 'Read the passage on screen, tap a word to hear it with this device voice, or use Reading tools.' : 'Read the passage on screen. Use Reading tools to change text size, colors, spacing or syllables.');
     // 2026-11-23: a file made for the device's own voice, opened on a device that has none for the passage (the player
     // shows this in place of the intro; it said "tap a word to hear it with this device voice" there too).
@@ -1607,7 +1737,8 @@
     if (lang !== 'en') htmlLabels.lang = lang;
     if (isRtlLang(lang)) htmlLabels.dir = 'rtl';
     var PRINT_CSS = '@media print{button,[data-tools-open],.tools-bar,.ra-controls,.ra-audio-bar,.actions{display:none!important}body{background:#fff!important;color:#000!important}}';
-    var buildOpts = { core: NO_ANSWERS, labels: htmlLabels, attributions: credits, extraCss: PRINT_CSS };
+    var KARAOKE_CSS = wordKaraoke ? '.ra-word-active{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 3px;font-weight:700;outline:2px solid transparent}@media (forced-colors:active){.ra-word-active{background:Highlight;color:HighlightText;outline:2px solid Highlight;forced-color-adjust:none}}@media (prefers-reduced-motion:reduce){.ra-word-active{transition:none}}' : '';
+    var buildOpts = { core: NO_ANSWERS, labels: htmlLabels, attributions: credits, extraCss: KARAOKE_CSS ? (PRINT_CSS + '\n' + KARAOKE_CSS) : PRINT_CSS };
     if (o.stationMode === true) buildOpts.stationMode = true;
     if (Array.isArray(o.homeLanguages) && o.homeLanguages.length) buildOpts.homeLanguages = o.homeLanguages.slice();
     var isCheckReadAlong = lesson.mode === 'probe' || lesson.mode === 'check' || !!(lesson.helpPlan && lesson.helpPlan.mode === 'check');
@@ -1630,6 +1761,7 @@
     }
     if (studentMic) readAlongMeta.studentMic = true;
     if (deviceVoice) readAlongMeta.deviceVoice = true;
+    if (wordKaraoke) readAlongMeta.wordKaraoke = true;
     if (made.simpleBar) readAlongMeta.simpleBar = true;
     if (made.posScheme && made.posScheme !== 'default') readAlongMeta.posScheme = made.posScheme;
     if (made.posStyle && made.posStyle !== 'underline') readAlongMeta.posStyle = made.posStyle;
@@ -1823,6 +1955,7 @@
       pictures: Boolean(raMeta.pictureWords || hasWordPics),
       studentMic: Boolean(lesson.studentMic === true || raMeta.studentMic === true),
       deviceVoice: Boolean(lesson.deviceVoice === true || raMeta.deviceVoice === true),
+      wordKaraoke: Boolean(lesson.wordKaraoke === true || raMeta.wordKaraoke === true),
       simpleBar: Boolean(raMeta.simpleBar === true || items.some(function (it) { return it && it.simpleBar === true; })),
       echoRead: Boolean(raMeta.echoRead === true || items.some(function (it) { return it && it.echoRead === true; })),
       phraseCues: Boolean(items.some(function (it) { return it && Array.isArray(it.lines) && it.lines.some(function (ln) { return !!(ln && ln.cues); }); })),
@@ -1910,7 +2043,7 @@
     SPANISH_GLOSSES: SPANISH_GLOSSES, FRENCH_GLOSSES: FRENCH_GLOSSES, PORTUGUESE_GLOSSES: PORTUGUESE_GLOSSES, GLOSS_BANKS: GLOSS_BANKS,
     esGlossFor: esGlossFor, frGlossFor: frGlossFor, ptGlossFor: ptGlossFor, glossForLang: glossForLang,
     cleanPageMode: cleanPageMode, cleanLang: cleanLang, isRtlLang: isRtlLang, cleanPosScheme: cleanPosScheme, cleanPosStyle: cleanPosStyle, cleanPosPalette: cleanPosPalette, cleanDefaultTools: cleanDefaultTools, cleanQuestions: cleanQuestions, cleanSkill: cleanSkill, cleanReadAlongHelpPlan: cleanReadAlongHelpPlan, cleanPreviewWords: cleanPreviewWords,
-    splitPassage: splitPassage, sentenceCount: sentenceCount, syllabifySpanish: syllabifySpanish, syllabifyLine: syllabifyLine, syllableText: syllableText, phraseCueText: phraseCueText, posText: posText, computeWordTimings: computeWordTimings, glossaryFor: glossaryFor, pagesOf: pagesOf, clipKey: clipKey, supportSpeechText: supportSpeechText, lessonFromReadAlong: lessonFromReadAlong, buildReadAlongPacket: buildReadAlongPacket, readBack: readBack, codeName: codeName, withCodeName: withCodeName };
+    splitPassage: splitPassage, sentenceCount: sentenceCount, syllabifySpanish: syllabifySpanish, syllabifyLine: syllabifyLine, syllableText: syllableText, phraseCueText: phraseCueText, posText: posText, computeWordTimings: computeWordTimings, computeProportionalWordTimings: computeProportionalWordTimings, wordIndexForChar: wordIndexForChar, wordIndexForProgress: wordIndexForProgress, attachWordKaraoke: attachWordKaraoke, glossaryFor: glossaryFor, pagesOf: pagesOf, clipKey: clipKey, supportSpeechText: supportSpeechText, lessonFromReadAlong: lessonFromReadAlong, buildReadAlongPacket: buildReadAlongPacket, readBack: readBack, codeName: codeName, withCodeName: withCodeName };
   root.AlloPacketReadAlong = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

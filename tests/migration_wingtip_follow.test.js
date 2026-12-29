@@ -283,7 +283,7 @@ describe('Follow one anatomical wingtip without recording a learner response', (
     expect(activity.textContent).toContain('Front with From above'); expect(activity.textContent).toContain('Both wings and the marked outline stay visible');
     ui.click(ui.node(node => node.props?.['data-study-action'] === 'describe-wing-motion'));
     const note = ui.host.querySelector("[data-migration-id=\"migration-study-observation-note\"]"); expect(note.value).toBe('My evidence stays.');
-    expect(ui.host.querySelector("[data-migration-id=\"migration-study-motion-evidence-prompt\"]").textContent).toContain('Distinguish anatomical side from screen side');
+    expect(ui.host.querySelector("[data-migration-id=\"migration-study-motion-evidence-prompt\"]").textContent).toContain('On your screen it can look the other way round');
     expect(ui.state.flightStudyObservations).toBe(observations); expect(ui.state.flightStudyObservations.records).toEqual({}); expectFollow(ui, 0);
   });
 });

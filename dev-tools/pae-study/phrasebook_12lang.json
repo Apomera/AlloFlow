@@ -1,0 +1,1152 @@
+{
+  "categories": [
+    { "id": "learning-lab", "enLabel": "Learning Lab & Class" },
+    { "id": "health-clinic", "enLabel": "Health & Clinic" },
+    { "id": "work-jobs", "enLabel": "Work & Job Search" },
+    { "id": "housing-city", "enLabel": "Housing, METRO Bus & City" },
+    { "id": "everyday-polite", "enLabel": "Polite Everyday English" }
+  ],
+  "languages": ["en", "fr", "pt", "es", "ar", "so", "sw", "ht", "vi", "zh", "ln", "rw"],
+  "phrases": [
+    {
+      "id": "pb-lab-01",
+      "category": "learning-lab",
+      "phonetic": "eye am on thee EE-sol WAYT-list",
+      "text": {
+        "en": "I am on the ESOL waitlist.",
+        "fr": "Je suis sur la liste d'attente pour les cours d'ESOL.",
+        "pt": "Estou na lista de espera para as aulas de ESOL.",
+        "es": "Estoy en la lista de espera para las clases de ESOL.",
+        "ar": "أنا على قائمة الانتظار لفصول اللغة الإنجليزية ESOL.",
+        "so": "Waxaan ku jiraa liiska sugitaanka ee fasalka ESOL.",
+        "sw": "Niko kwenye orodha ya kusubiri ya madarasa ya ESOL.",
+        "ht": "Mwen sou lis datant pou klas ESOL la.",
+        "vi": "Tôi đang có tên trong danh sách chờ lớp học ESOL.",
+        "zh": "我在 ESOL 英语课程的候补名单上。",
+        "ln": "Nazali na molɔngɔ ya kozela mpo na kelasi ya ESOL.",
+        "rw": "Ndi ku rutonde rwo gutegereza amasomo ya ESOL."
+      }
+    },
+    {
+      "id": "pb-lab-02",
+      "category": "learning-lab",
+      "phonetic": "kood yoo speek mor SLOH-lee, pleez?",
+      "text": {
+        "en": "Could you speak more slowly, please?",
+        "fr": "Pourriez-vous parler plus lentement, s'il vous plaît ?",
+        "pt": "Poderia falar mais devagar, por favor?",
+        "es": "¿Podría hablar más despacio, por favor?",
+        "ar": "هل يمكنك التحدّث ببطء أكثر، من فضلك؟",
+        "so": "Fadlan ma u hadli kartaa si ka gaabis ah?",
+        "sw": "Je, unaweza kuzungumza polepole zaidi, tafadhali?",
+        "ht": "Èske ou ta ka pale pi dousman, tanpri?",
+        "vi": "Xin vui lòng nói chậm hơn một chút được không?",
+        "zh": "请问您可以说慢一点吗？",
+        "ln": "Okoki koloba malɛmbɛ mwa moke, nabondeli yo?",
+        "rw": "Wamvugisha gahoro kurushaho, ndakwinginze?"
+      }
+    },
+    {
+      "id": "pb-lab-03",
+      "category": "learning-lab",
+      "phonetic": "wair kan eye BOR-oh a KROHM-book?",
+      "text": {
+        "en": "Where can I borrow a Chromebook?",
+        "fr": "Où puis-je emprunter un Chromebook ?",
+        "pt": "Onde posso pedir emprestado um Chromebook?",
+        "es": "¿Dónde puedo pedir prestado un Chromebook?",
+        "ar": "أين يمكنني استعارة جهاز كروم بوك؟",
+        "so": "Xaggee ayaan ka amaahan karaa kombiyuutarka Chromebook?",
+        "sw": "Ninaweza kuazima kompyuta ya Chromebook wapi?",
+        "ht": "Ki kote mwen ka prete yon Chromebook?",
+        "vi": "Tôi có thể mượn máy tính Chromebook ở đâu?",
+        "zh": "我在哪里可以借一台 Chromebook 电脑？",
+        "ln": "Wapi nakoki kodefa ordinatɛrɛ ya Chromebook?",
+        "rw": "Nabona he mudasobwa ya Chromebook yo gutira?"
+      }
+    },
+    {
+      "id": "pb-lab-04",
+      "category": "learning-lab",
+      "phonetic": "eye kum-PLEE-tid ten STUD-ee OW-erz",
+      "text": {
+        "en": "I completed ten study hours.",
+        "fr": "J'ai terminé dix heures d'étude.",
+        "pt": "Completei dez horas de estudo.",
+        "es": "Completé diez horas de estudio.",
+        "ar": "لقد أتممت عشر ساعات من الدراسة.",
+        "so": "Waxaan dhammeeyay toban saacadood oo waxbarasho ah.",
+        "sw": "Nimekamilisha saa kumi za masomo.",
+        "ht": "Mwen fin fè dis èdtan etid.",
+        "vi": "Tôi đã hoàn thành mười giờ học.",
+        "zh": "我已经完成了十个小时的学习时长。",
+        "ln": "Nasilisi ngonga zomi ya boyekoli.",
+        "rw": "Narangije amasaha icumi yo kwiga."
+      }
+    },
+    {
+      "id": "pb-lab-05",
+      "category": "learning-lab",
+      "phonetic": "kood yoo help mee log in too this kum-PYOO-ter?",
+      "text": {
+        "en": "Could you help me log in to this computer?",
+        "fr": "Pourriez-vous m'aider à me connecter à cet ordinateur ?",
+        "pt": "Poderia ajudar-me a iniciar sessão neste computador?",
+        "es": "¿Podría ayudarme a iniciar sesión en esta computadora?",
+        "ar": "هل يمكنك مساعدتي في تسجيل الدخول إلى هذا الكمبيوتر؟",
+        "so": "Ma iga caawin kartaa inaan galo kombiyuutarkan?",
+        "sw": "Je, unaweza kunisaidia kuingia kwenye kompyuta hii?",
+        "ht": "Èske ou ka ede m konekte sou òdinatè sa a?",
+        "vi": "Bạn có thể giúp tôi đăng nhập vào máy tính này không?",
+        "zh": "请问您可以帮我登录这台电脑吗？",
+        "ln": "Okoki kosalisa ngai nakɔta na ordinatɛrɛ oyo?",
+        "rw": "Wamfasha kwinjira muri iyi mudasobwa?"
+      }
+    },
+    {
+      "id": "pb-lab-06",
+      "category": "learning-lab",
+      "phonetic": "wut tym duz the LER-ning lab klohz too-DAY?",
+      "text": {
+        "en": "What time does the Learning Lab close today?",
+        "fr": "À quelle heure ferme le laboratoire d'apprentissage aujourd'hui ?",
+        "pt": "A que horas fecha o Laboratório de Aprendizagem hoje?",
+        "es": "¿A qué hora cierra hoy el Laboratorio de Aprendizaje?",
+        "ar": "في أي ساعة يُغلق مختبر التعلّم اليوم؟",
+        "so": "Goorma ayuu xirmayaa Shaybaarka Waxbarashadu maanta?",
+        "sw": "Maabara ya Kujifunza inafungwa saa ngapi leo?",
+        "ht": "A ki lè Laboratwa Aprantisaj la fèmen jodi a?",
+        "vi": "Hôm nay Phòng Học tập đóng cửa lúc mấy giờ?",
+        "zh": "学习实验室今天几点关门？",
+        "ln": "Ndako ya Boyekoli ekokangama na ngonga boni lelo?",
+        "rw": "Laboratwari yo Kwiga ifunga saa ngahe uyu munsi?"
+      }
+    },
+    {
+      "id": "pb-lab-07",
+      "category": "learning-lab",
+      "phonetic": "eye hav a KWES-chun a-BOWT this HOHM-werk",
+      "text": {
+        "en": "I have a question about this homework.",
+        "fr": "J'ai une question au sujet de ce devoir.",
+        "pt": "Tenho uma pergunta sobre este trabalho de casa.",
+        "es": "Tengo una pregunta sobre esta tarea.",
+        "ar": "لديّ سؤال حول هذا الواجب المنزلي.",
+        "so": "Waxaan qabaa su'aal ku saabsan shaqo-gurigan.",
+        "sw": "Nina swali kuhusu kazi hii ya nyumbani.",
+        "ht": "Mwen gen yon kesyon sou devwa sa a.",
+        "vi": "Tôi có một câu hỏi về bài tập về nhà này.",
+        "zh": "我对这份作业有一个问题。",
+        "ln": "Nazali na motuna moko mpo na mosala oyo ya ndako.",
+        "rw": "Mfite ikibazo kuri uyu mukoro wo mu rugo."
+      }
+    },
+    {
+      "id": "pb-lab-08",
+      "category": "learning-lab",
+      "phonetic": "may eye BOR-oh HED-fohnz for LIS-ning PRAK-tis?",
+      "text": {
+        "en": "May I borrow headphones for listening practice?",
+        "fr": "Puis-je emprunter un casque audio pour la pratique d'écoute ?",
+        "pt": "Posso pedir emprestado auscultadores para praticar a audição?",
+        "es": "¿Puedo pedir prestados unos audífonos para practicar comprensión auditiva?",
+        "ar": "هل يمكنني استعارة سماعات الرأس للتدريب على الاستماع؟",
+        "so": "Ma amaahan karaa sameecadaha dhegaha si aan ugu tababarto dhagaysiga?",
+        "sw": "Naomba kuazima vipokea sauti kwa ajili ya mazoezi ya kusikiliza?",
+        "ht": "Èske mwen ka prete kas ekoutè pou m pratike koute?",
+        "vi": "Tôi có thể mượn tai nghe để luyện nghe được không?",
+        "zh": "请问我可以借一副耳机用来练习听力吗？",
+        "ln": "Nakoki kodefa bisaleli ya koyoka mpo na ngalasisi ya koyoka?",
+        "rw": "Nashobora gutira ekuteri zo kwitoza kumva?"
+      }
+    },
+    {
+      "id": "pb-lab-09",
+      "category": "learning-lab",
+      "phonetic": "eye need too tayk my PLAYS-ment test",
+      "text": {
+        "en": "I need to take my placement test.",
+        "fr": "Je dois passer mon test de classement.",
+        "pt": "Preciso de fazer o meu teste de nivelamento.",
+        "es": "Necesito hacer mi examen de ubicación de nivel.",
+        "ar": "أحتاج إلى إجراء اختبار تحديد المستوى.",
+        "so": "Waxaan u baahanahay inaan galo imtixaanka meelaynta heerka.",
+        "sw": "Ninahitaji kufanya mtihani wangu wa kupangiwa daraja.",
+        "ht": "Mwen bezwen pase tès pou konnen nivo mwen an.",
+        "vi": "Tôi cần làm bài kiểm tra xếp lớp.",
+        "zh": "我需要参加我的分班水平测试。",
+        "ln": "Nasengeli kosala momekano mpo na koyeba etambe na ngai ya kelasi.",
+        "rw": "Nkeneye gukora ikizamini cyo kumenya icyiciro nkwiriye."
+      }
+    },
+    {
+      "id": "pb-lab-10",
+      "category": "learning-lab",
+      "phonetic": "kan eye print my STUD-ee OW-erz ser-TIF-i-kit?",
+      "text": {
+        "en": "Can I print my study hours certificate?",
+        "fr": "Puis-je imprimer mon certificat d'heures d'étude ?",
+        "pt": "Posso imprimir o meu certificado de horas de estudo?",
+        "es": "¿Puedo imprimir mi certificado de horas de estudio?",
+        "ar": "هل يمكنني طباعة شهادة ساعات دراستي؟",
+        "so": "Ma daabici karaa shahaadadayda saacadaha waxbarashada?",
+        "sw": "Je, ninaweza kuchapisha cheti changu cha saa za masomo?",
+        "ht": "Èske mwen ka enprime sètifika èdtan etid mwen an?",
+        "vi": "Tôi có thể in giấy chứng nhận giờ học của mình không?",
+        "zh": "我可以打印我的学习时长证书吗？",
+        "ln": "Nakoki kobimisa mokanda na ngai ya ngonga ya boyekoli?",
+        "rw": "Nashobora gusohora icyemezo cyanjye cy'amasaha yo kwiga?"
+      }
+    },
+    {
+      "id": "pb-lab-11",
+      "category": "learning-lab",
+      "phonetic": "eye am STUD-ee-ing for my HY-set di-PLOH-ma",
+      "text": {
+        "en": "I am studying for my HiSET diploma.",
+        "fr": "J'étudie pour obtenir mon diplôme HiSET.",
+        "pt": "Estou a estudar para o meu diploma HiSET.",
+        "es": "Estoy estudiando para mi diploma HiSET.",
+        "ar": "أدرس للحصول على شهادة الثانوية العامة HiSET.",
+        "so": "Waxaan u baranayaa shahaadada dugsiga sare ee HiSET.",
+        "sw": "Ninasoma ili kupata diploma yangu ya HiSET.",
+        "ht": "Mwen ap etidye pou diplòm HiSET mwen an.",
+        "vi": "Tôi đang ôn thi để lấy bằng tốt nghiệp HiSET.",
+        "zh": "我正在为考取 HiSET 高中同等学历文凭而学习。",
+        "ln": "Nazali koyekola mpo na kozwa diplome na ngai ya HiSET.",
+        "rw": "Ndi kwiga kugira ngo mbone impamyabumenyi yanjye ya HiSET."
+      }
+    },
+    {
+      "id": "pb-lab-12",
+      "category": "learning-lab",
+      "phonetic": "eye wil bee AB-sent frum klas too-MOR-oh",
+      "text": {
+        "en": "I will be absent from class tomorrow.",
+        "fr": "Je serai absent en classe demain.",
+        "pt": "Vou faltar à aula amanhã.",
+        "es": "Voy a faltar a clase mañana.",
+        "ar": "سأتغيب عن الصف غداً.",
+        "so": "Berri waan ka maqnaan doonaa fasalka.",
+        "sw": "Sitakuwepo darasani kesho.",
+        "ht": "Mwen p ap kapab vin nan klas demen.",
+        "vi": "Ngày mai tôi sẽ vắng mặt ở lớp học.",
+        "zh": "我明天将缺席课程。",
+        "ln": "Nakozala te na kelasi lobi.",
+        "rw": "Ejo sinzaza mu ishuri."
+      }
+    },
+    {
+      "id": "pb-hlth-01",
+      "category": "health-clinic",
+      "phonetic": "eye need an in-TER-pri-ter in my LANG-gwij",
+      "text": {
+        "en": "I need an interpreter in my language.",
+        "fr": "J'ai besoin d'un interprète dans ma langue.",
+        "pt": "Preciso de um intérprete no meu idioma.",
+        "es": "Necesito un intérprete en mi idioma.",
+        "ar": "أحتاج إلى مترجم فوري بلغتي.",
+        "so": "Waxaan u baahanahay turjubaan ku hadla luqaddayda.",
+        "sw": "Ninahitaji mkalimani wa lugha yangu.",
+        "ht": "Mwen bezwen yon entèprèt nan lang mwen.",
+        "vi": "Tôi cần một thông dịch viên nói ngôn ngữ của tôi.",
+        "zh": "我需要一位讲我母语的口译员。",
+        "ln": "Nasengeli na mobongoli ya maloba na monɔkɔ na ngai.",
+        "rw": "Nkeneye umusemuzi uvuga ururimi rwanjye."
+      }
+    },
+    {
+      "id": "pb-hlth-02",
+      "category": "health-clinic",
+      "phonetic": "eye hav an a-POYNT-ment at ten oh-KLOK",
+      "text": {
+        "en": "I have an appointment at ten o'clock.",
+        "fr": "J'ai un rendez-vous à dix heures.",
+        "pt": "Tenho uma consulta marcada às dez horas.",
+        "es": "Tengo una cita a las diez en punto.",
+        "ar": "لديّ موعد في الساعة العاشرة تماماً.",
+        "so": "Waxaan leeyahay ballan saacadda tobanka.",
+        "sw": "Nina miadi saa nne asubuhi.",
+        "ht": "Mwen gen yon randevou a dizè.",
+        "vi": "Tôi có lịch hẹn lúc mười giờ đúng.",
+        "zh": "我预约了十点钟的门诊。",
+        "ln": "Nazali na bokutani na ngonga ya zomi.",
+        "rw": "Mfite gahunda yo kubonana na muganga saa yine."
+      }
+    },
+    {
+      "id": "pb-hlth-03",
+      "category": "health-clinic",
+      "phonetic": "how MEN-ee tymz a day shood eye tayk this MED-i-sin?",
+      "text": {
+        "en": "How many times a day should I take this medicine?",
+        "fr": "Combien de fois par jour dois-je prendre ce médicament ?",
+        "pt": "Quantas vezes por dia devo tomar este medicamento?",
+        "es": "¿Cuántas veces al día debo tomar esta medicina?",
+        "ar": "كم مرة في اليوم يجب أن أتناول هذا الدواء؟",
+        "so": "Immisa jeer maalintii ayaan qaadanayaa daawadan?",
+        "sw": "Ninapaswa kutumia dawa hii mara ngapi kwa siku?",
+        "ht": "Konbyen fwa pa jou mwen dwe pran medikaman sa a?",
+        "vi": "Tôi nên uống thuốc này mấy lần mỗi ngày?",
+        "zh": "这种药我每天应该服用几次？",
+        "ln": "Nasengeli komɛla nkisi oyo mbala boni na mokolo?",
+        "rw": "Uyu muti ngomba kuwunywa inshuro zingahe ku munsi?"
+      }
+    },
+    {
+      "id": "pb-hlth-04",
+      "category": "health-clinic",
+      "phonetic": "eye hav a FEE-ver and a bad kof",
+      "text": {
+        "en": "I have a fever and a bad cough.",
+        "fr": "J'ai de la fièvre et une forte toux.",
+        "pt": "Estou com febre e uma tosse forte.",
+        "es": "Tengo fiebre y una tos fuerte.",
+        "ar": "أعاني من حمّى وسعال شديد.",
+        "so": "Waxaan qabaa qandho iyo qufac daran.",
+        "sw": "Nina homa na kikohozi kikali.",
+        "ht": "Mwen gen lafyèv ak yon gwo tous.",
+        "vi": "Tôi bị sốt và ho rất nhiều.",
+        "zh": "我发烧了，而且咳嗽得很厉害。",
+        "ln": "Nazali na fɛvɛlɛ mpe kosukosu makasi.",
+        "rw": "Mfite umuriro mwinshi n'inkorora ikomeye."
+      }
+    },
+    {
+      "id": "pb-hlth-05",
+      "category": "health-clinic",
+      "phonetic": "wair iz the NEER-ist FAR-ma-see?",
+      "text": {
+        "en": "Where is the nearest pharmacy?",
+        "fr": "Où se trouve la pharmacie la plus proche ?",
+        "pt": "Onde fica a farmácia mais próxima?",
+        "es": "¿Dónde está la farmacia más cercana?",
+        "ar": "أين توجد أقرب صيدلية؟",
+        "so": "Xaggee ku taallaa farmashiyaha iigu dhow?",
+        "sw": "Duka la dawa la karibu zaidi liko wapi?",
+        "ht": "Ki kote famasi ki pi pre a ye?",
+        "vi": "Hiệu thuốc gần nhất ở đâu?",
+        "zh": "最近的药房在哪里？",
+        "ln": "Esika ya koteka bankisi oyo ezali pene ezali wapi?",
+        "rw": "Farumasi iri hafi kurusha izindi iri he?"
+      }
+    },
+    {
+      "id": "pb-hlth-06",
+      "category": "health-clinic",
+      "phonetic": "eye am a-LER-jik too this med-i-KAY-shun",
+      "text": {
+        "en": "I am allergic to this medication.",
+        "fr": "Je suis allergique à ce médicament.",
+        "pt": "Sou alérgico a este medicamento.",
+        "es": "Soy alérgico a este medicamento.",
+        "ar": "لديّ حساسية من هذا الدواء.",
+        "so": "Xasaasiyad ayaan ku qabaa daawadan.",
+        "sw": "Nina mzio na dawa hii.",
+        "ht": "Mwen gen alèji ak medikaman sa a.",
+        "vi": "Tôi bị dị ứng với loại thuốc này.",
+        "zh": "我对这种药物过敏。",
+        "ln": "Nzoto na ngai eboyaka nkisi oyo.",
+        "rw": "Uyu muti unyatera ubwivumbure bw'umubiri."
+      }
+    },
+    {
+      "id": "pb-hlth-07",
+      "category": "health-clinic",
+      "phonetic": "pleez ryt down thee in-STRUK-shunz for mee",
+      "text": {
+        "en": "Please write down the instructions for me.",
+        "fr": "Veuillez écrire les instructions pour moi.",
+        "pt": "Por favor, escreva as instruções para mim.",
+        "es": "Por favor, escríbame las instrucciones.",
+        "ar": "من فضلك اكتب لي التعليمات على ورقة.",
+        "so": "Fadlan ii qor tilmaamaha.",
+        "sw": "Tafadhali niandikie maelekezo haya.",
+        "ht": "Tanpri ekri enstriksyon yo pou mwen.",
+        "vi": "Xin vui lòng viết hướng dẫn ra giấy giúp tôi.",
+        "zh": "请帮我把注意事项写下来。",
+        "ln": "Nabondeli yo okomela ngai malako na lokasa.",
+        "rw": "Ndagusabye ngo unyandikire amabwiriza."
+      }
+    },
+    {
+      "id": "pb-hlth-08",
+      "category": "health-clinic",
+      "phonetic": "eye need too REE-fil my pri-SKRIP-shun",
+      "text": {
+        "en": "I need to refill my prescription.",
+        "fr": "Je dois renouveler mon ordonnance.",
+        "pt": "Preciso de renovar a minha receita médica.",
+        "es": "Necesito surtir de nuevo mi receta médica.",
+        "ar": "أحتاج إلى إعادة صرف وصفتي الطبية.",
+        "so": "Waxaan u baahanahay inaan dib u buuxsado daawada la ii qoray.",
+        "sw": "Ninahitaji kujaza tena dawa zangu za cheti cha daktari.",
+        "ht": "Mwen bezwen renouvle preskripsyon medikaman mwen an.",
+        "vi": "Tôi cần lấy thêm thuốc theo đơn cũ.",
+        "zh": "我需要续配我的处方药。",
+        "ln": "Nasengeli kozwa lisusu bankisi ya mokanda ya monganga.",
+        "rw": "Nkeneye kongera gufata imiti yanditswe na muganga."
+      }
+    },
+    {
+      "id": "pb-hlth-09",
+      "category": "health-clinic",
+      "phonetic": "duz this KLIN-ik ak-SEPT MAYN-kair?",
+      "text": {
+        "en": "Does this clinic accept MaineCare?",
+        "fr": "Cette clinique accepte-t-elle MaineCare ?",
+        "pt": "Esta clínica aceita o seguro MaineCare?",
+        "es": "¿Esta clínica acepta el seguro MaineCare?",
+        "ar": "هل تقبل هذه العيادة تأمين MaineCare؟",
+        "so": "Rugtan caafimaad ma aqbashaa caymiska MaineCare?",
+        "sw": "Je, kliniki hii inakubali bima ya MaineCare?",
+        "ht": "Èske klinik sa a aksepte asirans MaineCare?",
+        "vi": "Phòng khám này có chấp nhận bảo hiểm MaineCare không?",
+        "zh": "这家诊所接受 MaineCare 医疗保险吗？",
+        "ln": "Lopitalo oyo endimaka asiransi ya MaineCare?",
+        "rw": "Iri vuriro ryemera ubwishingizi bwa MaineCare?"
+      }
+    },
+    {
+      "id": "pb-hlth-10",
+      "category": "health-clinic",
+      "phonetic": "my chyld needz a skool FIZ-i-kul eg-ZAM",
+      "text": {
+        "en": "My child needs a school physical exam.",
+        "fr": "Mon enfant a besoin d'un examen médical scolaire.",
+        "pt": "O meu filho precisa de um exame médico escolar.",
+        "es": "Mi hijo necesita un examen físico para la escuela.",
+        "ar": "يحتاج طفلي إلى فحص طبي للمدرسة.",
+        "so": "Ilmahaygu wuxuu u baahan yahay baaritaan caafimaad oo iskuul.",
+        "sw": "Mtoto wangu anahitaji uchunguzi wa afya wa shule.",
+        "ht": "Pitit mwen bezwen yon egzamen fizik pou lekòl.",
+        "vi": "Con tôi cần khám sức khỏe định kỳ để đi học.",
+        "zh": "我的孩子需要做学校要求的体检。",
+        "ln": "Mwana na ngai asengeli na ekzame ya nzoto mpo na kelasi.",
+        "rw": "Umwana wanjye akeneye isuzuma ry'ubuzima ry'ishuri."
+      }
+    },
+    {
+      "id": "pb-hlth-11",
+      "category": "health-clinic",
+      "phonetic": "eye need too ree-SKEJ-ool my a-POYNT-ment",
+      "text": {
+        "en": "I need to reschedule my appointment.",
+        "fr": "Je dois reporter mon rendez-vous.",
+        "pt": "Preciso de remarcar a minha consulta.",
+        "es": "Necesito cambiar la fecha de mi cita.",
+        "ar": "أحتاج إلى تغيير موعدي إلى وقت آخر.",
+        "so": "Waxaan u baahanahay inaan beddelo waqtiga ballantayda.",
+        "sw": "Ninahitaji kubadilisha tarehe ya miadi yangu.",
+        "ht": "Mwen bezwen chanje dat randevou mwen an.",
+        "vi": "Tôi cần đổi lịch hẹn sang ngày khác.",
+        "zh": "我需要重新安排我的预约时间。",
+        "ln": "Nasengeli kobongola mokolo ya bokutani na ngai.",
+        "rw": "Nkeneye guhindura itariki ya gahunda yanjye."
+      }
+    },
+    {
+      "id": "pb-hlth-12",
+      "category": "health-clinic",
+      "phonetic": "iz this KUV-erd by my helth in-SHOOR-ens?",
+      "text": {
+        "en": "Is this covered by my health insurance?",
+        "fr": "Est-ce couvert par mon assurance maladie ?",
+        "pt": "Isto está coberto pelo meu seguro de saúde?",
+        "es": "¿Esto está cubierto por mi seguro médico?",
+        "ar": "هل يغطي تأميني الصحي هذه الخدمة؟",
+        "so": "Tani ma waxaa daboolaya caymiskayga caafimaadka?",
+        "sw": "Je, hili linagharamiwa na bima yangu ya afya?",
+        "ht": "Èske asirans sante mwen kouvri sa a?",
+        "vi": "Chi phí này có được bảo hiểm y tế của tôi chi trả không?",
+        "zh": "这项费用在我的医疗保险承保范围内吗？",
+        "ln": "Asiransi na ngai ya kolɔngɔnɔ ya nzoto ekofuta likambo oyo?",
+        "rw": "Ibi byishyurwa n'ubwishingizi bwanjye bw'ubuzima?"
+      }
+    },
+    {
+      "id": "pb-work-01",
+      "category": "work-jobs",
+      "phonetic": "eye am a-VAY-la-bul too werk MOR-ning shifts",
+      "text": {
+        "en": "I am available to work morning shifts.",
+        "fr": "Je suis disponible pour travailler le matin.",
+        "pt": "Estou disponível para trabalhar nos turnos da manhã.",
+        "es": "Estoy disponible para trabajar en el turno de la mañana.",
+        "ar": "أنا متاح للعمل في نوبات الصباح.",
+        "so": "Waxaan diyaar u ahay inaan shaqeeyo gelinka hore.",
+        "sw": "Ninapatikana kufanya kazi zamu za asubuhi.",
+        "ht": "Mwen disponib pou m travay nan chif maten yo.",
+        "vi": "Tôi có thể làm việc vào ca buổi sáng.",
+        "zh": "我可以上早班工作。",
+        "ln": "Nazali na ntango mpo na kosala mosala na ntɔngɔ.",
+        "rw": "Nshobora gukora mu masaha ya mu gitondo."
+      }
+    },
+    {
+      "id": "pb-work-02",
+      "category": "work-jobs",
+      "phonetic": "heer iz my REZ-oo-may",
+      "text": {
+        "en": "Here is my resume.",
+        "fr": "Voici mon curriculum vitae.",
+        "pt": "Aqui está o meu currículo.",
+        "es": "Aquí tiene mi currículum.",
+        "ar": "تفضل، هذه سيرتي الذاتية.",
+        "so": "Waa kan warqadda taariikhdayda shaqo.",
+        "sw": "Hii hapa ni wasifu wangu wa kazi.",
+        "ht": "Men rezime travay mwen an.",
+        "vi": "Đây là sơ yếu lý lịch xin việc của tôi.",
+        "zh": "这是我的个人简历。",
+        "ln": "Tala mokanda ya makambo ya mosala na ngai.",
+        "rw": "Dore umwirondoro wanjye w'akazi."
+      }
+    },
+    {
+      "id": "pb-work-03",
+      "category": "work-jobs",
+      "phonetic": "kood yoo shoh mee how too klok in?",
+      "text": {
+        "en": "Could you show me how to clock in?",
+        "fr": "Pourriez-vous me montrer comment pointer à l'arrivée ?",
+        "pt": "Poderia mostrar-me como registar a hora de entrada?",
+        "es": "¿Podría mostrarme cómo marcar la entrada al trabajo?",
+        "ar": "هل يمكنك أن تريني كيفية تسجيل وقت الحضور؟",
+        "so": "Ma i tusi kartaa sida loo diiwaangeliyo waqtiga soo gelista shaqada?",
+        "sw": "Je, unaweza kunionyesha jinsi ya kusajili muda wa kuingia kazini?",
+        "ht": "Èske ou ta ka montre m kijan pou m make lè m rive nan travay la?",
+        "vi": "Bạn có thể chỉ cho tôi cách chấm công vào ca không?",
+        "zh": "请问您可以教我怎么打卡上班吗？",
+        "ln": "Okoki kolakisa ngai ndenge ya kokoma ngonga ya kokɔta mosala?",
+        "rw": "Wanyereka uko nandikisha isaha yo gutangira akazi?"
+      }
+    },
+    {
+      "id": "pb-work-04",
+      "category": "work-jobs",
+      "phonetic": "eye am sik too-DAY and KAN-ot kum too werk",
+      "text": {
+        "en": "I am sick today and cannot come to work.",
+        "fr": "Je suis malade aujourd'hui et je ne peux pas venir travailler.",
+        "pt": "Estou doente hoje e não posso ir trabalhar.",
+        "es": "Hoy estoy enfermo y no puedo ir a trabajar.",
+        "ar": "أنا مريض اليوم ولا أستطيع الحضور إلى العمل.",
+        "so": "Maanta waan xanuunsanahay mana iman karo shaqada.",
+        "sw": "Leo ninaumwa na sitaweza kuja kazini.",
+        "ht": "Mwen malad jodi a epi mwen pa ka vin travay.",
+        "vi": "Hôm nay tôi bị ốm nên không thể đi làm được.",
+        "zh": "我今天生病了，无法来上班。",
+        "ln": "Nazali na bokɔnɔ lelo mpe nakoki koya na mosala te.",
+        "rw": "Uyu munsi ndarwaye kandi sinshobora kuza ku kazi."
+      }
+    },
+    {
+      "id": "pb-work-05",
+      "category": "work-jobs",
+      "phonetic": "wen iz PAY-day and how doo eye set up di-REKT di-POZ-it?",
+      "text": {
+        "en": "When is payday and how do I set up direct deposit?",
+        "fr": "Quand est le jour de paie et comment configurer le dépôt direct ?",
+        "pt": "Quando é o dia de pagamento e como configuro o depósito direto?",
+        "es": "¿Cuándo es el día de pago y cómo configuro el depósito directo?",
+        "ar": "متى يوم صرف الراتب وكيف أُعدّ الإيداع البنكي المباشر؟",
+        "so": "Goorma ayay tahay maalinta mushaharka, sideese loo habeeyaa ku-shubista tooska ah ee bangiga?",
+        "sw": "Siku ya mshahara ni lini na ninawezaje kuweka malipo ya moja kwa moja benki?",
+        "ht": "Kilè jou peman an ye epi kijan pou m mete depo dirèk labank?",
+        "vi": "Ngày trả lương là khi nào và làm sao để đăng ký chuyển khoản trực tiếp?",
+        "zh": "发薪日是什么时候？我该如何办理工资直接存款？",
+        "ln": "Mokolo ya lifuti ezali mokolo nini mpe ndenge nini nasala mpo mbongo ekɔta mbala moko na banki?",
+        "rw": "Umunsi w'umushahara ni ryari kandi nashyiraho nte uburyo bwo guhemberwa kuri banki?"
+      }
+    },
+    {
+      "id": "pb-work-06",
+      "category": "work-jobs",
+      "phonetic": "kood yoo ek-SPLAYN the SAYF-tee roolz for this AIR-ee-a?",
+      "text": {
+        "en": "Could you explain the safety rules for this area?",
+        "fr": "Pourriez-vous expliquer les règles de sécurité de cette zone ?",
+        "pt": "Poderia explicar as regras de segurança para esta área?",
+        "es": "¿Podría explicar las normas de seguridad de esta área?",
+        "ar": "هل يمكنك شرح قواعد السلامة في هذه المنطقة؟",
+        "so": "Ma ii sharxi kartaa xeerarka badbaadada ee aaggan?",
+        "sw": "Je, unaweza kueleza kanuni za usalama za eneo hili?",
+        "ht": "Èske ou ta ka eksplike règ sekirite pou zòn sa a?",
+        "vi": "Bạn có thể giải thích các quy tắc an toàn cho khu vực này không?",
+        "zh": "请问您可以讲解一下这个区域的安全规定吗？",
+        "ln": "Okoki kolimbola mibeko ya libateli mpo na esika oyo?",
+        "rw": "Wansobanurira amategeko y'umutekano agenga aka gace?"
+      }
+    },
+    {
+      "id": "pb-work-07",
+      "category": "work-jobs",
+      "phonetic": "eye hav ek-SPEER-ee-ens WER-king in a teem",
+      "text": {
+        "en": "I have experience working in a team.",
+        "fr": "J'ai de l'expérience dans le travail en équipe.",
+        "pt": "Tenho experiência a trabalhar em equipa.",
+        "es": "Tengo experiencia trabajando en equipo.",
+        "ar": "لديّ خبرة في العمل ضمن فريق.",
+        "so": "Waxaan leeyahay khibrad la-shaqaynta kooxda.",
+        "sw": "Nina uzoefu wa kufanya kazi katika timu.",
+        "ht": "Mwen gen eksperyans k ap travay an ekip.",
+        "vi": "Tôi có kinh nghiệm làm việc theo nhóm.",
+        "zh": "我有团队协作的工作经验。",
+        "ln": "Nazali na mayele ya kosala mosala elongo na basusu.",
+        "rw": "Mfite uburambe mu gukorera hamwe n'abandi mu itsinda."
+      }
+    },
+    {
+      "id": "pb-work-08",
+      "category": "work-jobs",
+      "phonetic": "kan eye trayd shifts with a KOH-wer-ker this FRY-day?",
+      "text": {
+        "en": "Can I trade shifts with a coworker this Friday?",
+        "fr": "Puis-je échanger mon quart de travail avec un collègue ce vendredi ?",
+        "pt": "Posso trocar de turno com um colega nesta sexta-feira?",
+        "es": "¿Puedo intercambiar turnos con un compañero este viernes?",
+        "ar": "هل يمكنني تبادل نوبة العمل مع زميل هذا الجمعة؟",
+        "so": "Ma la beddelan karaa waqtiga shaqada qof ila shaqeeya Jimcahan?",
+        "sw": "Je, ninaweza kubadilishana zamu na mfanyakazi mwenzangu Ijumaa hii?",
+        "ht": "Èske mwen ka chanje chif ak yon kòlèg vandredi sa a?",
+        "vi": "Tôi có thể đổi ca làm với đồng nghiệp vào thứ Sáu này không?",
+        "zh": "本周五我可以和同事调换班次吗？",
+        "ln": "Nakoki kosenzana ngonga ya mosala na moninga ya mosala mokolo ya mitano oyo?",
+        "rw": "Nashobora guhinduranya amasaha y'akazi na mugenzi wanjye uyu wa Gatanu?"
+      }
+    },
+    {
+      "id": "pb-work-09",
+      "category": "work-jobs",
+      "phonetic": "eye need too chek a mi-STAYK on my PAY stub",
+      "text": {
+        "en": "I need to check a mistake on my pay stub.",
+        "fr": "Je dois vérifier une erreur sur ma fiche de paie.",
+        "pt": "Preciso de verificar um erro no meu recibo de salário.",
+        "es": "Necesito revisar un error en mi talón de pago.",
+        "ar": "أحتاج إلى مراجعة خطأ في كشف راتبي.",
+        "so": "Waxaan u baahanahay inaan hubiyo khalad ku jira warqaddayda mushaharka.",
+        "sw": "Ninahitaji kukagua kosa kwenye risiti yangu ya mshahara.",
+        "ht": "Mwen bezwen verifye yon erè sou fich peman mwen an.",
+        "vi": "Tôi cần kiểm tra lại một sai sót trên phiếu lương của mình.",
+        "zh": "我需要核实一下工资单上的一处错误。",
+        "ln": "Nasengeli kotala libunga moko na mokanda na ngai ya lifuti.",
+        "rw": "Nkeneye kugenzura ikosa riri ku nyemezabwishyu y'umushahara wanjye."
+      }
+    },
+    {
+      "id": "pb-work-10",
+      "category": "work-jobs",
+      "phonetic": "wair shood eye poot my pro-TEK-tiv geer?",
+      "text": {
+        "en": "Where should I put my protective gear?",
+        "fr": "Où dois-je ranger mon équipement de protection ?",
+        "pt": "Onde devo guardar o meu equipamento de proteção?",
+        "es": "¿Dónde debo guardar mi equipo de protección?",
+        "ar": "أين يجب أن أضع معدات الحماية الخاصة بي؟",
+        "so": "Xaggee ayaan dhigaa qalabkayga badbaadada?",
+        "sw": "Niweke wapi vifaa vyangu vya kujikinga kazini?",
+        "ht": "Ki kote mwen dwe mete ekipman pwoteksyon mwen an?",
+        "vi": "Tôi nên để đồ bảo hộ lao động ở đâu?",
+        "zh": "我应该把防护装备放在哪里？",
+        "ln": "Nasengeli kotia bisaleli na ngai ya libateli wapi?",
+        "rw": "Ibikoresho byanjye byo kwirinda ku kazi mbishyira he?"
+      }
+    },
+    {
+      "id": "pb-work-11",
+      "category": "work-jobs",
+      "phonetic": "thank yoo for thee IN-ter-vyoo op-er-TOO-ni-tee",
+      "text": {
+        "en": "Thank you for the interview opportunity.",
+        "fr": "Merci pour cette opportunité d'entretien.",
+        "pt": "Obrigado pela oportunidade de entrevista.",
+        "es": "Muchas gracias por la oportunidad de la entrevista.",
+        "ar": "شكراً لكم على فرصة إجراء المقابلة.",
+        "so": "Waad ku mahadsan tahay fursadda waraysiga.",
+        "sw": "Asante kwa fursa hii ya mahojiano.",
+        "ht": "Mèsi anpil pou opòtinite entèvyou sa a.",
+        "vi": "Cảm ơn anh chị đã cho tôi cơ hội phỏng vấn.",
+        "zh": "非常感谢您给予我这次面试机会。",
+        "ln": "Matɔndi mingi mpo na libaku ya masolo oyo ya mosala.",
+        "rw": "Urakoze cyane ku mahirwe y'iki kiganiro cy'akazi."
+      }
+    },
+    {
+      "id": "pb-work-12",
+      "category": "work-jobs",
+      "phonetic": "wen wil eye ri-SEEV nekst weeks werk SKEJ-ool?",
+      "text": {
+        "en": "When will I receive next week's work schedule?",
+        "fr": "Quand recevrai-je mon horaire de travail pour la semaine prochaine ?",
+        "pt": "Quando vou receber o horário de trabalho da próxima semana?",
+        "es": "¿Cuándo recibiré el horario de trabajo de la próxima semana?",
+        "ar": "متى سأستلم جدول العمل للأسبوع القادم؟",
+        "so": "Goorma ayaan heli doonaa jadwalka shaqada ee toddobaadka soo socda?",
+        "sw": "Nitapata lini ratiba ya kazi ya wiki ijayo?",
+        "ht": "Kilè m ap resevwa orè travay pou semèn pwochèn nan?",
+        "vi": "Khi nào tôi sẽ nhận được lịch làm việc của tuần tới?",
+        "zh": "我什么时候能收到下周的排班表？",
+        "ln": "Mokolo nini nakozwa manaka ya mosala ya pɔsɔ ekoya?",
+        "rw": "Nzahabwa ryari gahunda y'akazi y'icyumweru gitaha?"
+      }
+    },
+    {
+      "id": "pb-city-01",
+      "category": "housing-city",
+      "phonetic": "duz this bus goh too KON-gris street?",
+      "text": {
+        "en": "Does this bus go to Congress Street?",
+        "fr": "Ce bus va-t-il vers Congress Street ?",
+        "pt": "Este autocarro vai para a Congress Street?",
+        "es": "¿Este autobús va hacia Congress Street?",
+        "ar": "هل تذهب هذه الحافلة إلى شارع كونغرس؟",
+        "so": "Baskani ma tagaa waddada Congress Street?",
+        "sw": "Je, basi hili linaenda Congress Street?",
+        "ht": "Èske bis sa a ale sou Congress Street?",
+        "vi": "Xe buýt này có đi tới đường Congress không?",
+        "zh": "这趟公交车去国会街（Congress Street）吗？",
+        "ln": "Bisi oyo ekendaka na balabala Congress Street?",
+        "rw": "Iyi bisi ijya ku muhanda wa Congress Street?"
+      }
+    },
+    {
+      "id": "pb-city-02",
+      "category": "housing-city",
+      "phonetic": "the heet in my a-PART-ment iz not WER-king",
+      "text": {
+        "en": "The heat in my apartment is not working.",
+        "fr": "Le chauffage dans mon appartement ne fonctionne pas.",
+        "pt": "O aquecimento no meu apartamento não está a funcionar.",
+        "es": "La calefacción de mi apartamento no está funcionando.",
+        "ar": "التدفئة في شقتي لا تعمل.",
+        "so": "Kuleyliyaha gurigaygu ma shaqaynayo.",
+        "sw": "Mfumo wa joto katika nyumba yangu haufanyi kazi.",
+        "ht": "Chofaj nan apatman mwen an pa mache.",
+        "vi": "Hệ thống sưởi trong căn hộ của tôi bị hỏng rồi.",
+        "zh": "我公寓里的暖气坏了。",
+        "ln": "Masini ya molunge na ndako na ngai ezali kosala te.",
+        "rw": "Icyuma gishyushya mu nzu yanjye ntigikora."
+      }
+    },
+    {
+      "id": "pb-city-03",
+      "category": "housing-city",
+      "phonetic": "wen iz rent doo?",
+      "text": {
+        "en": "When is rent due?",
+        "fr": "Quand le loyer est-il dû ?",
+        "pt": "Qual é a data limite para pagar a renda?",
+        "es": "¿Cuándo se vence el pago de la renta?",
+        "ar": "متى موعد استحقاق الإيجار؟",
+        "so": "Goorma ayaa la bixiyaa kirada guriga?",
+        "sw": "Kodi ya nyumba inapaswa kulipwa lini?",
+        "ht": "Kilè lwaye a dwe peye?",
+        "vi": "Khi nào đến hạn đóng tiền thuê nhà?",
+        "zh": "房租什么时候到期？",
+        "ln": "Mokolo nini tosengeli kofuta ndako?",
+        "rw": "Ubukode bw'inzu bwishyurwa ryari?"
+      }
+    },
+    {
+      "id": "pb-city-04",
+      "category": "housing-city",
+      "phonetic": "how much iz the MET-roh bus fair?",
+      "text": {
+        "en": "How much is the METRO bus fare?",
+        "fr": "Combien coûte le billet de bus METRO ?",
+        "pt": "Quanto custa o bilhete do autocarro METRO?",
+        "es": "¿Cuánto cuesta el pasaje del autobús METRO?",
+        "ar": "كم سعر تذكرة حافلة METRO؟",
+        "so": "Waa imisa qiimaha raaca baska METRO?",
+        "sw": "Nauli ya basi la METRO ni kiasi gani?",
+        "ht": "Konbyen tikè bis METRO a koute?",
+        "vi": "Giá vé xe buýt METRO là bao nhiêu?",
+        "zh": "METRO 公交车票价是多少？",
+        "ln": "Mbongo ya komata bisi ya METRO ezali boni?",
+        "rw": "Igiciro cy'urugendo muri bisi ya METRO ni angahe?"
+      }
+    },
+    {
+      "id": "pb-city-05",
+      "category": "housing-city",
+      "phonetic": "kood yoo tel mee wen wee reech the LY-brer-ee stop?",
+      "text": {
+        "en": "Could you tell me when we reach the library stop?",
+        "fr": "Pourriez-vous m'avertir quand nous arriverons à l'arrêt de la bibliothèque ?",
+        "pt": "Poderia avisar-me quando chegarmos à paragem da biblioteca?",
+        "es": "¿Podría avisarme cuando lleguemos a la parada de la biblioteca?",
+        "ar": "هل يمكنك إخباري عندما نصل إلى محطة المكتبة؟",
+        "so": "Ma ii sheegi kartaa marka aan gaarno joogsiga maktabadda?",
+        "sw": "Je, unaweza kuniambia tukifika kituo cha maktaba?",
+        "ht": "Èske ou ta ka di m lè nou rive nan estasyon bibliyotèk la?",
+        "vi": "Bạn có thể báo giúp tôi khi xe tới trạm thư viện không?",
+        "zh": "请问到图书馆站时可以提醒我一下吗？",
+        "ln": "Okoki koyebisa ngai ntango tokokoma na esika ya kokita ya bibliotɛkɛ?",
+        "rw": "Wambwira nitugera aho bisi ihagarara ku isomero?"
+      }
+    },
+    {
+      "id": "pb-city-06",
+      "category": "housing-city",
+      "phonetic": "thair iz a WAW-ter leek UN-der my KICH-en sink",
+      "text": {
+        "en": "There is a water leak under my kitchen sink.",
+        "fr": "Il y a une fuite d'eau sous l'évier de ma cuisine.",
+        "pt": "Há uma fuga de água debaixo do lava-loiças da minha cozinha.",
+        "es": "Hay una fuga de agua debajo del fregadero de mi cocina.",
+        "ar": "يوجد تسرّب مياه تحت حوض المطبخ.",
+        "so": "Biyo ayaa ka daadanaya hoosta saxanka jikadayda.",
+        "sw": "Kuna uvujaji wa maji chini ya sinki la jiko langu.",
+        "ht": "Gen dlo k ap koule anba evye kwizin mwen an.",
+        "vi": "Nước bị rò rỉ dưới bồn rửa bát trong bếp nhà tôi.",
+        "zh": "我厨房水槽下面在漏水。",
+        "ln": "Mai ezali kotanga na nse ya esika ya kosukola basani na kuku na ngai.",
+        "rw": "Hari amazi ari kuva munsi ya robine yo mu gikoni cyanjye."
+      }
+    },
+    {
+      "id": "pb-city-07",
+      "category": "housing-city",
+      "phonetic": "pleez giv mee a RIT-en ri-SEET for my rent PAY-ment",
+      "text": {
+        "en": "Please give me a written receipt for my rent payment.",
+        "fr": "Veuillez me remettre un reçu écrit pour le paiement de mon loyer.",
+        "pt": "Por favor, dê-me um recibo por escrito do pagamento da minha renda.",
+        "es": "Por favor, deme un recibo por escrito del pago de mi renta.",
+        "ar": "من فضلك أعطني إيصالاً مكتوباً بدفع الإيجار.",
+        "so": "Fadlan i sii rasiid qoran oo caddaynaya bixinta kirada.",
+        "sw": "Tafadhali nipe risiti ya maandishi ya malipo ya kodi yangu.",
+        "ht": "Tanpri ban mwen yon resi ekri pou peman lwaye mwen an.",
+        "vi": "Xin vui lòng cho tôi biên nhận bằng giấy cho khoản tiền thuê nhà.",
+        "zh": "请给我一张房租缴费的书面收据。",
+        "ln": "Nabondeli yo opesa ngai mokanda ya litatoli mpo na lifuti ya ndako.",
+        "rw": "Ndagusabye ngo umpe inyemezabwishyu yanditse y'ubukode nishyuye."
+      }
+    },
+    {
+      "id": "pb-city-08",
+      "category": "housing-city",
+      "phonetic": "wair iz the PORT-land PUB-lik LY-brer-ee?",
+      "text": {
+        "en": "Where is the Portland Public Library?",
+        "fr": "Où se trouve la bibliothèque publique de Portland ?",
+        "pt": "Onde fica a Biblioteca Pública de Portland?",
+        "es": "¿Dónde está la Biblioteca Pública de Portland?",
+        "ar": "أين تقع مكتبة بورتلاند العامة؟",
+        "so": "Xaggee ku taallaa Maktabadda Guud ee Portland?",
+        "sw": "Maktaba ya Umma ya Portland iko wapi?",
+        "ht": "Ki kote Bibliyotèk Piblik Portland lan ye?",
+        "vi": "Thư viện Công cộng Portland ở đâu?",
+        "zh": "波特兰公共图书馆在哪里？",
+        "ln": "Bibliotɛkɛ ya bato nyonso ya Portland ezali wapi?",
+        "rw": "Isomero Rusange rya Portland riri he?"
+      }
+    },
+    {
+      "id": "pb-city-09",
+      "category": "housing-city",
+      "phonetic": "iz thair a PAR-king ban too-NYT bi-KOZ uv snoh?",
+      "text": {
+        "en": "Is there a parking ban tonight because of snow?",
+        "fr": "Y a-t-il une interdiction de stationnement ce soir à cause de la neige ?",
+        "pt": "Há proibição de estacionamento hoje à noite por causa da neve?",
+        "es": "¿Hay prohibición de estacionamiento esta noche por la nieve?",
+        "ar": "هل يوجد حظر لركن السيارات الليلة بسبب الثلج؟",
+        "so": "Caawa ma jiraa mamnuucid baabuur dhigasho barafka awgiis?",
+        "sw": "Je, kuna marufuku ya kuegesha magari usiku huu kwa sababu ya theluji?",
+        "ht": "Èske gen entèdiksyon pou pake machin aswè a poutèt nèj la?",
+        "vi": "Tối nay có lệnh cấm đỗ xe trên đường vì tuyết rơi không?",
+        "zh": "今晚因为下雪有路边禁停令吗？",
+        "ln": "Bapekisi kotɛlɛmisa mituka na butu ya lelo mpo na nɛzɛ?",
+        "rw": "Hari itegeko ribuza guparika imodoka iri joro kubera urubura?"
+      }
+    },
+    {
+      "id": "pb-city-10",
+      "category": "housing-city",
+      "phonetic": "how doo eye get a SIT-ee LY-brer-ee kard?",
+      "text": {
+        "en": "How do I get a city library card?",
+        "fr": "Comment puis-je obtenir une carte de la bibliothèque municipale ?",
+        "pt": "Como faço para obter um cartão da biblioteca municipal?",
+        "es": "¿Cómo puedo obtener una tarjeta de la biblioteca de la ciudad?",
+        "ar": "كيف أحصل على بطاقة مكتبة المدينة؟",
+        "so": "Sideen u heli karaa kaarka maktabadda magaalada?",
+        "sw": "Ninawezaje kupata kadi ya maktaba ya jiji?",
+        "ht": "Kijan mwen ka fè yon kat bibliyotèk lavil la?",
+        "vi": "Làm thế nào để tôi đăng ký thẻ thư viện thành phố?",
+        "zh": "我该如何办理市立图书馆借书证？",
+        "ln": "Ndenge nini nakoki kozwa kalati ya bibliotɛkɛ ya engumba?",
+        "rw": "Nabona nte ikarita y'isomero ry'umujyi?"
+      }
+    },
+    {
+      "id": "pb-city-11",
+      "category": "housing-city",
+      "phonetic": "wair doo eye poot trash and ree-SY-kling bagz?",
+      "text": {
+        "en": "Where do I put trash and recycling bags?",
+        "fr": "Où dois-je déposer les sacs d'ordures et de recyclage ?",
+        "pt": "Onde coloco os sacos de lixo e de reciclagem?",
+        "es": "¿Dónde pongo las bolsas de basura y reciclaje?",
+        "ar": "أين أضع أكياس القمامة وإعادة التدوير؟",
+        "so": "Xaggee ayaan dhigaa bacaha qashinka iyo dib-u-warshadaynta?",
+        "sw": "Ninaweka wapi mifuko ya taka na ya kuchakata tena?",
+        "ht": "Ki kote pou m mete sak fatra ak sak resiklaj yo?",
+        "vi": "Tôi nên để túi rác và đồ tái chế ở đâu?",
+        "zh": "我应该把垃圾袋和可回收物袋放在哪里？",
+        "ln": "Nasengeli kotia basaki ya bosɔtɔ mpe ya biloko ya kozongisa na mosala wapi?",
+        "rw": "Imifuka y'imyanda n'ibikoresho bisubirwamo nyishyira he?"
+      }
+    },
+    {
+      "id": "pb-city-12",
+      "category": "housing-city",
+      "phonetic": "kood yoo send MAYN-te-nens too fiks the dor lok?",
+      "text": {
+        "en": "Could you send maintenance to fix the door lock?",
+        "fr": "Pourriez-vous envoyer le service d'entretien réparer la serrure de la porte ?",
+        "pt": "Poderia enviar a manutenção para arranjar a fechadura da porta?",
+        "es": "¿Podría enviar a mantenimiento para reparar la cerradura de la puerta?",
+        "ar": "هل يمكنك إرسال فريق الصيانة لإصلاح قفل الباب؟",
+        "so": "Ma soo diri kartaa farsamayaqaan si uu u hagaajiyo qufulka albaabka?",
+        "sw": "Je, unaweza kutuma fundi wa matengenezo kutengeneza kufuli la mlango?",
+        "ht": "Èske ou ta ka voye ekip antretyen an repare kadna pòt la?",
+        "vi": "Bạn có thể cử thợ bảo trì đến sửa ổ khóa cửa được không?",
+        "zh": "请问您可以派维修人员来修一下门锁吗？",
+        "ln": "Okoki kotinda moto ya kobongisa biloko mpo abongisa fungola ya ekuke?",
+        "rw": "Wakohereza umukanishi w'inzu ngo asane ingufuri y'urugi?"
+      }
+    },
+    {
+      "id": "pb-pol-01",
+      "category": "everyday-polite",
+      "phonetic": "ek-SKYOOZ mee, kood yoo ri-PEET that?",
+      "text": {
+        "en": "Excuse me, could you repeat that?",
+        "fr": "Excusez-moi, pourriez-vous répéter cela ?",
+        "pt": "Com licença, poderia repetir isso?",
+        "es": "Disculpe, ¿podría repetir eso?",
+        "ar": "عفواً، هل يمكنك إعادة ذلك؟",
+        "so": "Iga raalli noqo, ma ku celin kartaa taas?",
+        "sw": "Samahani, unaweza kurudia hilo?",
+        "ht": "Eskize m, èske ou ta ka repete sa?",
+        "vi": "Xin lỗi, bạn có thể nhắc lại câu đó được không?",
+        "zh": "打扰一下，请问您可以再说一遍吗？",
+        "ln": "Limbisa ngai, okoki kozongela likambo wana?",
+        "rw": "Mbabarira, wasubiramo ibyo uvuze?"
+      }
+    },
+    {
+      "id": "pb-pol-02",
+      "category": "everyday-polite",
+      "phonetic": "thank yoo for HEL-ping mee",
+      "text": {
+        "en": "Thank you for helping me.",
+        "fr": "Merci de m'avoir aidé.",
+        "pt": "Obrigado por me ajudar.",
+        "es": "Gracias por ayudarme.",
+        "ar": "شكراً لك على مساعدتي.",
+        "so": "Waad ku mahadsan tahay caawintaada.",
+        "sw": "Asante kwa kunisaidia.",
+        "ht": "Mèsi paske ou ede mwen.",
+        "vi": "Cảm ơn bạn đã giúp đỡ tôi.",
+        "zh": "谢谢您的帮助。",
+        "ln": "Matɔndi mingi ndenge osalisi ngai.",
+        "rw": "Urakoze cyane kumfasha."
+      }
+    },
+    {
+      "id": "pb-pol-03",
+      "category": "everyday-polite",
+      "phonetic": "how doo yoo spel that werd?",
+      "text": {
+        "en": "How do you spell that word?",
+        "fr": "Comment épelez-vous ce mot ?",
+        "pt": "Como se soletra essa palavra?",
+        "es": "¿Cómo se deletrea esa palabra?",
+        "ar": "كيف تتهجّى هذه الكلمة؟",
+        "so": "Sidee loo hingaadiyaa eraygaas?",
+        "sw": "Neno hilo linaandikwaje herufi kwa herufi?",
+        "ht": "Kijan ou eple mo sa a?",
+        "vi": "Từ đó đánh vần như thế nào?",
+        "zh": "这个单词怎么拼写？",
+        "ln": "Bakomaka liloba wana na balɛtɛlɛ nini?",
+        "rw": "Iryo jambo ryandikwa rite inyuguti ku yindi?"
+      }
+    },
+    {
+      "id": "pb-pol-04",
+      "category": "everyday-polite",
+      "phonetic": "eye am stil LER-ning ING-glish, thank yoo for yor PAY-shens",
+      "text": {
+        "en": "I am still learning English, thank you for your patience.",
+        "fr": "J'apprends encore l'anglais, merci pour votre patience.",
+        "pt": "Ainda estou a aprender inglês, obrigado pela sua paciência.",
+        "es": "Todavía estoy aprendiendo inglés, gracias por su paciencia.",
+        "ar": "ما زلت أتعلّم اللغة الإنجليزية، شكراً لصبرك.",
+        "so": "Weli waxaan baranayaa Ingiriisiga, waad ku mahadsan tahay dulqaadkaaga.",
+        "sw": "Bado ninajifunza Kiingereza, asante kwa uvumilivu wako.",
+        "ht": "Mwen toujou ap aprann pale anglè, mèsi pou pasyans ou.",
+        "vi": "Tôi vẫn đang học tiếng Anh, cảm ơn bạn đã kiên nhẫn.",
+        "zh": "我还在学习英语，感谢您的耐心。",
+        "ln": "Nazali naino koyekola Lingelesi, matɔndi mpo na motema molai na yo.",
+        "rw": "Ndacyiga Icyongereza, urakoze cyane kunyihanganira."
+      }
+    },
+    {
+      "id": "pb-pol-05",
+      "category": "everyday-polite",
+      "phonetic": "kood yoo ryt that fohn NUM-ber down for mee?",
+      "text": {
+        "en": "Could you write that phone number down for me?",
+        "fr": "Pourriez-vous m'écrire ce numéro de téléphone ?",
+        "pt": "Poderia escrever esse número de telefone para mim?",
+        "es": "¿Podría anotarme ese número de teléfono?",
+        "ar": "هل يمكنك كتابة رقم الهاتف هذا لي؟",
+        "so": "Ma ii qori kartaa lambarkaas telefoonka?",
+        "sw": "Je, unaweza kuniandikia nambari hiyo ya simu?",
+        "ht": "Èske ou ta ka ekri nimewo telefòn sa a pou mwen?",
+        "vi": "Bạn có thể viết giúp tôi số điện thoại đó ra giấy không?",
+        "zh": "请问您可以帮我把这个电话号码写下来吗？",
+        "ln": "Okoki kokomela ngai nimero wana ya telefɔnɛ?",
+        "rw": "Wanyandikira iyo nimero ya telefoni?"
+      }
+    },
+    {
+      "id": "pb-pol-06",
+      "category": "everyday-polite",
+      "phonetic": "eye am SOR-ee, eye doo not un-der-STAND yet",
+      "text": {
+        "en": "I am sorry, I do not understand yet.",
+        "fr": "Je suis désolé, je ne comprends pas encore.",
+        "pt": "Desculpe, ainda não compreendo.",
+        "es": "Lo siento, todavía no entiendo.",
+        "ar": "عذراً، لم أفهم بعد.",
+        "so": "Waan ka xumahay, weli ma fahmin.",
+        "sw": "Samahani, bado sijaelewa.",
+        "ht": "Eskize m, mwen poko konprann.",
+        "vi": "Xin lỗi, tôi vẫn chưa hiểu rõ.",
+        "zh": "抱歉，我还不太明白。",
+        "ln": "Limbisa ngai, nasosoli naino te.",
+        "rw": "Mbabarira, sindabyumva neza."
+      }
+    },
+    {
+      "id": "pb-pol-07",
+      "category": "everyday-polite",
+      "phonetic": "kood yoo pleez poynt mee in the ryt di-REK-shun?",
+      "text": {
+        "en": "Could you please point me in the right direction?",
+        "fr": "Pourriez-vous m'indiquer la bonne direction, s'il vous plaît ?",
+        "pt": "Poderia indicar-me a direção certa, por favor?",
+        "es": "¿Podría indicarme la dirección correcta, por favor?",
+        "ar": "هل يمكنك إرشادي إلى الاتجاه الصحيح، من فضلك؟",
+        "so": "Fadlan ma ii tilmaami kartaa jihada saxda ah?",
+        "sw": "Tafadhali unaweza kunionyesha mwelekeo sahihi?",
+        "ht": "Tanpri èske ou ka montre m bon direksyon an?",
+        "vi": "Xin vui lòng chỉ giúp tôi đi hướng nào cho đúng?",
+        "zh": "请问您可以给我指一下正确的方向吗？",
+        "ln": "Nabondeli yo olakisa ngai nzela ya malamu?",
+        "rw": "Wanyereka icyerekezo nyacyo, ndakwinginze?"
+      }
+    },
+    {
+      "id": "pb-pol-08",
+      "category": "everyday-polite",
+      "phonetic": "hav a WUN-der-ful day!",
+      "text": {
+        "en": "Have a wonderful day!",
+        "fr": "Passez une excellente journée !",
+        "pt": "Tenha um excelente dia!",
+        "es": "¡Que tenga un excelente día!",
+        "ar": "أتمنى لك يوماً رائعاً!",
+        "so": "Maalin wanaagsan ku qaado!",
+        "sw": "Uwe na siku njema sana!",
+        "ht": "Pase yon bèl jounen!",
+        "vi": "Chúc bạn một ngày thật tốt lành!",
+        "zh": "祝您今天过得愉快！",
+        "ln": "Olekisa mokolo moko kitoko!",
+        "rw": "Ugire umunsi mwiza cyane!"
+      }
+    },
+    {
+      "id": "pb-pol-09",
+      "category": "everyday-polite",
+      "phonetic": "nys too meet yoo",
+      "text": {
+        "en": "Nice to meet you.",
+        "fr": "Enchanté de faire votre connaissance.",
+        "pt": "Muito prazer em conhecê-lo.",
+        "es": "Mucho gusto en conocerle.",
+        "ar": "تشرّفت بمعرفتك.",
+        "so": "Waan ku faraxsanahay barashadaada.",
+        "sw": "Nimefurahi kukutana nawe.",
+        "ht": "Mwen kontan fè konesans ou.",
+        "vi": "Rất vui được gặp bạn.",
+        "zh": "很高兴认识您。",
+        "ln": "Nazali na esengo ya kokutana na yo.",
+        "rw": "Nishimiye kukumenya."
+      }
+    },
+    {
+      "id": "pb-pol-10",
+      "category": "everyday-polite",
+      "phonetic": "ek-SKYOOZ mee, wair iz the REST-room?",
+      "text": {
+        "en": "Excuse me, where is the restroom?",
+        "fr": "Excusez-moi, où sont les toilettes ?",
+        "pt": "Com licença, onde fica a casa de banho?",
+        "es": "Disculpe, ¿dónde está el baño?",
+        "ar": "عفواً، أين دورة المياه؟",
+        "so": "Iga raalli noqo, xaggee ku yaallaa musqushu?",
+        "sw": "Samahani, choo kiko wapi?",
+        "ht": "Eskize m, ki kote twalèt la ye?",
+        "vi": "Xin lỗi, nhà vệ sinh ở đâu ạ?",
+        "zh": "打扰一下，请问洗手间在哪里？",
+        "ln": "Limbisa ngai, twalɛtɛ ezali wapi?",
+        "rw": "Mbabarira, ubwiherero buri he?"
+      }
+    },
+    {
+      "id": "pb-pol-11",
+      "category": "everyday-polite",
+      "phonetic": "just a MOH-ment, pleez",
+      "text": {
+        "en": "Just a moment, please.",
+        "fr": "Un instant, s'il vous plaît.",
+        "pt": "Só um momento, por favor.",
+        "es": "Un momento, por favor.",
+        "ar": "لحظة واحدة، من فضلك.",
+        "so": "Fadlan sug hal daqiiqo.",
+        "sw": "Subiri kidogo, tafadhali.",
+        "ht": "Tann yon ti moman, tanpri.",
+        "vi": "Xin vui lòng chờ một lát.",
+        "zh": "请稍等片刻。",
+        "ln": "Zela mwa moke, nabondeli yo.",
+        "rw": "Tegereza akanya gato, ndakwinginze."
+      }
+    },
+    {
+      "id": "pb-pol-12",
+      "category": "everyday-polite",
+      "phonetic": "kood yoo chek if eye fild owt this form ko-REKT-lee?",
+      "text": {
+        "en": "Could you check if I filled out this form correctly?",
+        "fr": "Pourriez-vous vérifier si j'ai bien rempli ce formulaire ?",
+        "pt": "Poderia verificar se preenchi este formulário corretamente?",
+        "es": "¿Podría revisar si llené bien este formulario?",
+        "ar": "هل يمكنك التحقّق مما إذا كنت قد ملأت هذا النموذج بشكل صحيح؟",
+        "so": "Ma hubin kartaa inaan si sax ah u buuxiyay foomkan?",
+        "sw": "Je, unaweza kukagua kama nimejaza fomu hii kwa usahihi?",
+        "ht": "Èske ou ta ka verifye si mwen ranpli fòm sa a kòrèkteman?",
+        "vi": "Bạn có thể kiểm tra giúp tôi xem tôi đã điền mẫu đơn này đúng chưa?",
+        "zh": "请问您可以帮我检查一下这张表格填得对不对吗？",
+        "ln": "Okoki kotala soki natondisi mokanda oyo malamu?",
+        "rw": "Wansuzumira niba nujuje iyi fomu neza?"
+      }
+    }
+  ]
+}

@@ -20,7 +20,13 @@
 <script src="packets-lesson.js" defer></script>
 </head>
 <body class="lesson">
-<a class="skip" href="#welcome">Skip to your lesson</a>
+<a class="skip skip-link" href="#welcome">Skip to your lesson</a>
+<div id="lesson-chrome" class="lesson-chrome no-print">
+  <details id="lesson-comfort" class="lesson-comfort">
+    <summary class="btn btn-small">Reading comfort</summary>
+    <div id="lesson-comfort-pop" class="lesson-comfort-pop" role="group" aria-label="Reading comfort"></div>
+  </details>
+</div>
 <main id="welcome" tabindex="-1">
   <img src="packets-mark.svg" alt="" width="48" height="48">
   <h1>My practice</h1>
@@ -40,5 +46,6 @@
   <footer>For teachers · <a href="packets-feedback.html#from-packets-lesson" target="_blank" rel="noopener noreferrer" aria-label="Send feedback (opens in a new tab)">Send feedback</a></footer>
 </main>
 <aside role="status" id="warning" hidden></aside>
+<div id="packets-sr-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>

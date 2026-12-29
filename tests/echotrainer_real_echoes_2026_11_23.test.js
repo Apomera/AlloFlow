@@ -56,8 +56,8 @@ describe('echo timing follows the research', () => {
     expect(SRC).not.toContain('easiest range');
     expect(SRC).not.toContain('Too fast (no echo detect)');
     // a preset for each state, and the soft one uses the curtain's real share
-    expect(SRC).toContain("{ id: 'touch', lbl: t('stem.echotrainer.preset_touch', 'Very close wall (0.5m)'), d: 0.5, s: 343, sr: 98 }");
-    expect(SRC).toContain("{ id: 'curtain', lbl: t('stem.echotrainer.preset_curtain', 'Curtain (2m)'), d: 2, s: 343, sr: 30 }");
+    expect(SRC).toContain("{ id: 'touch', lbl: __alloT('stem.echotrainer.preset_touch', 'Very close wall (0.5m)'), d: 0.5, s: 343, sr: 98 }");
+    expect(SRC).toContain("{ id: 'curtain', lbl: __alloT('stem.echotrainer.preset_curtain', 'Curtain (2m)'), d: 2, s: 343, sr: 30 }");
     expect(SRC).not.toContain('Faint Glass');
   });
 

@@ -96,6 +96,32 @@
             "label": "I looked at a real plant and told someone what it needs",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "pl-reading"
+          },
+          {
+            "resourceRef": "pl-glossary"
+          },
+          {
+            "resourceRef": "pl-anchor"
+          },
+          {
+            "resourceRef": "pl-sort"
+          },
+          {
+            "resourceRef": "pl-frames"
+          },
+          {
+            "resourceRef": "pl-quiz"
+          },
+          {
+            "resourceRef": "pl-memory"
+          },
+          {
+            "resourceRef": "pl-challenge"
+          }
         ]
       },
       "meta": "3rd Grade • 3 goals • observe a real plant"
@@ -129,7 +155,67 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. Four equally sized panels show a bean seed in moist soil developing over time: intact seed; split seed with tiny root; root growing downward and a curved shoot upward; seedling above soil with two seed leaves. Same soil cross-section and orientation, roots below ground at every stage.",
               "caption": "A bean germinates when conditions are suitable. It needs water, oxygen, and a suitable temperature; its stored food supports early growth.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1l67-fff2f731",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "first-root",
+                  "x": 74,
+                  "y": 31,
+                  "label": "First root emerges",
+                  "description": "When water, oxygen, and warmth are right, the seed coat splits and the root grows downward first.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "seed-needs"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "roots-down"
+                  },
+                  "practice": {
+                    "question": "What breaks through the coat of this bean first?",
+                    "first": "A green leaf",
+                    "second": "A tiny root",
+                    "correctIndex": 1,
+                    "hint": "Look for the pale tip pointing down into the soil."
+                  },
+                  "reading": {
+                    "resourceRef": "pl-reading",
+                    "cue": "A small root emerges and grows down",
+                    "glossaryRef": "pl-glossary",
+                    "term": "Root"
+                  }
+                },
+                {
+                  "id": "first-leaves",
+                  "x": 74,
+                  "y": 60,
+                  "label": "Shoot and green leaves",
+                  "description": "Next, the stem pushes up into the light and opens green leaves while branching roots anchor below.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "roots-down"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "roots-down"
+                  },
+                  "practice": {
+                    "question": "Which way does the shoot grow as this bean opens?",
+                    "first": "Up toward the light",
+                    "second": "Down with the roots",
+                    "correctIndex": 0,
+                    "hint": "Follow the curved stem to the green leaves."
+                  },
+                  "reading": {
+                    "resourceRef": "pl-reading",
+                    "cue": "A shoot grows up."
+                  }
+                }
+              ]
             },
             {
               "id": "pl-img-stored-food",
@@ -142,7 +228,55 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. Close-up botanical educational illustration of a germinating bean. Two large pale seed halves remain attached below a tiny green shoot with a short white root below. No fruit, loose food objects or molecular symbols. Pale background and clear anatomy.",
               "caption": "These thick seed leaves are called cotyledons. They store food that supports the young bean plant before its leaves can make enough food.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-awv-2fe33b35",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "cotyledons",
+                  "x": 35,
+                  "y": 48,
+                  "label": "Stored food (cotyledons)",
+                  "description": "Thick seed leaves hold stored food that powers the sprouting bean before its green leaves can make food.",
+                  "practice": {
+                    "question": "Where does a new bean sprout get food before its leaves open?",
+                    "first": "From minerals in the soil",
+                    "second": "From food stored in the seed",
+                    "correctIndex": 1,
+                    "hint": "Look at the two thick halves still attached to the sprout."
+                  },
+                  "reading": {
+                    "resourceRef": "pl-reading",
+                    "cue": "tiny living plant and stored food",
+                    "glossaryRef": "pl-glossary",
+                    "term": "Seed"
+                  }
+                },
+                {
+                  "id": "young-shoot",
+                  "x": 46,
+                  "y": 16,
+                  "label": "First true leaves",
+                  "description": "Once these green leaves open into sunlight, the young plant begins making its own sugars.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "make-food"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "light-need"
+                  },
+                  "practice": {
+                    "question": "What can the new green leaves do in sunlight?",
+                    "first": "Collect sugar from the air",
+                    "second": "Make sugar for the plant",
+                    "correctIndex": 1,
+                    "hint": "Water and a gas from the air become food using light energy."
+                  }
+                }
+              ]
             },
             {
               "id": "pl-img-root-soil",
@@ -155,7 +289,53 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. A small plant in a soil cutaway with fine branching roots running through crumbly soil. Some pore spaces contain tiny water films while other small pore spaces are empty. No underground pool or roots in a large cavern.",
               "caption": "Roots absorb water and dissolved nutrients. Roots also need oxygen in the spaces between soil particles. Water is colored blue here to make the model clear.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-2bgb-9e2b4777",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "root-network",
+                  "x": 48,
+                  "y": 66,
+                  "label": "Branching roots",
+                  "description": "Fine root hairs spread into soil to anchor the plant and take in water and dissolved nutrients.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "roots-down"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "roots-down"
+                  },
+                  "practice": {
+                    "question": "What keeps this seedling from tipping over in a breeze?",
+                    "first": "The stem takes in light",
+                    "second": "Roots grip the soil",
+                    "correctIndex": 1,
+                    "hint": "Trace the branches below the soil line."
+                  }
+                },
+                {
+                  "id": "soil-water",
+                  "x": 80,
+                  "y": 68,
+                  "label": "Water and air spaces",
+                  "description": "Soil spaces hold both liquid water (colored blue here) and air pockets that roots need for oxygen.",
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "seed-needs"
+                  },
+                  "practice": {
+                    "question": "What can fit in the gaps between crumbs of soil?",
+                    "first": "Water and air",
+                    "second": "Only tiny stones",
+                    "correctIndex": 0,
+                    "hint": "Some gaps are blue. What is in the other gaps?"
+                  }
+                }
+              ]
             },
             {
               "id": "pl-img-drainage",
@@ -168,7 +348,59 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. Two identical plain pots in cross-section. Left contains crumbly moist soil and healthy roots with small pore spaces; right contains visibly saturated soil and pooling water near roots. No dead plant as a guaranteed outcome, no colored warning icons. Both plants same species and comparable size.",
               "caption": "Too much water can fill soil spaces and limit oxygen around roots. This comparison shows soil conditions, not a prediction that every flooded plant dies immediately.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1v2b-545c8d80",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "airy-soil",
+                  "x": 26,
+                  "y": 64,
+                  "label": "Moist, drained soil",
+                  "description": "Small air pockets between moist soil crumbs let roots absorb water while still getting oxygen.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "seed-needs"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "seed-check"
+                  },
+                  "practice": {
+                    "question": "Why leave some air in moist soil?",
+                    "first": "Roots need oxygen",
+                    "second": "Roots need sunlight",
+                    "correctIndex": 0,
+                    "hint": "Roots use a gas that is also in the air you breathe."
+                  }
+                },
+                {
+                  "id": "flooded-soil",
+                  "x": 74,
+                  "y": 68,
+                  "label": "Waterlogged soil",
+                  "description": "Standing water fills the air spaces around roots, limiting oxygen and stressing the seedling.",
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "seed-check"
+                  },
+                  "practice": {
+                    "question": "Why might a plant in a flooded pot struggle?",
+                    "first": "Too little air around the roots",
+                    "second": "Too much air around the roots",
+                    "correctIndex": 0,
+                    "hint": "Water can fill spaces that used to hold air."
+                  },
+                  "reading": {
+                    "resourceRef": "pl-reading",
+                    "cue": "If soil stays soaked",
+                    "glossaryRef": "pl-glossary",
+                    "term": "Oxygen"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -304,7 +536,63 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. Two similar young bean plants in identical pots: a green compact plant beside a bright window and a pale elongated seedling in a dim alcove. Plain comparison illustration, no light bulb icons, numbers or labels.",
               "caption": "Young green plants need light to make food. With too little light, seedlings may grow pale and stretched. Other conditions must be controlled in a real test.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-gmf-e163cf18",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "sunny-seedling",
+                  "x": 28,
+                  "y": 48,
+                  "label": "Grown in sunlight",
+                  "description": "With plenty of light, the seedling grows sturdy, compact, and bright green because its leaves can make food.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "light-need"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "light-need"
+                  },
+                  "practice": {
+                    "question": "Which plant shows signs of getting enough light?",
+                    "first": "The thin pale one",
+                    "second": "The sturdy green one",
+                    "correctIndex": 1,
+                    "hint": "Look at the color and strength of the stem as well as its height."
+                  },
+                  "reading": {
+                    "resourceRef": "pl-reading",
+                    "cue": "Sunlight provides light",
+                    "glossaryRef": "pl-glossary",
+                    "term": "Sunlight"
+                  }
+                },
+                {
+                  "id": "dark-seedling",
+                  "x": 75,
+                  "y": 46,
+                  "label": "Grown in the dark",
+                  "description": "Without light, the stem stretches tall and pale because the plant cannot make enough food.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "light-need"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "plant-observation"
+                  },
+                  "practice": {
+                    "question": "A seedling grows taller in the dark. Is height alone a sign of health?",
+                    "first": "No, check its color and stem too",
+                    "second": "Yes, the tallest is always healthiest",
+                    "correctIndex": 0,
+                    "hint": "Compare the pale stem with its shorter green neighbor."
+                  }
+                }
+              ]
             },
             {
               "id": "pl-img-water-comparison",
@@ -317,7 +605,49 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. Two same-species bean plants in matching pots under the same daylight: one upright in moist soil, one with drooping leaves in visibly dry soil. No exaggerated dying face or skull; show a plausible comparison without text.",
               "caption": "Too little water can make a plant wilt. Check the soil and other conditions before deciding why a real plant is drooping.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-rlf-44976272",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "watered-plant",
+                  "x": 28,
+                  "y": 40,
+                  "label": "Watered seedling",
+                  "description": "Water keeps stem and leaf cells firm so leaves stay lifted toward the light.",
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "plant-observation"
+                  },
+                  "practice": {
+                    "question": "What helps the leaves stay lifted after watering?",
+                    "first": "Water filling their cells",
+                    "second": "Extra soil on their tips",
+                    "correctIndex": 0,
+                    "hint": "Think of how a bag stands up as you fill it."
+                  }
+                },
+                {
+                  "id": "wilted-plant",
+                  "x": 74,
+                  "y": 48,
+                  "label": "Wilted in dry soil",
+                  "description": "When soil dries out and cracks, the plant loses water pressure and its leaves droop.",
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "plant-observation"
+                  },
+                  "practice": {
+                    "question": "Which pair of clues suggests this plant needs water?",
+                    "first": "Moist soil and firm leaves",
+                    "second": "Dry soil and drooping leaves",
+                    "correctIndex": 1,
+                    "hint": "Check both the soil surface and the angle of the leaves."
+                  }
+                }
+              ]
             },
             {
               "id": "pl-img-plant-parts",
@@ -349,6 +679,62 @@
                   "anchorX": 61,
                   "anchorY": 18
                 }
+              ],
+              "explore": {
+                "imageHash": "img-1hk7-7000c5e9",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "green-leaves",
+                  "x": 44,
+                  "y": 20,
+                  "label": "Leaves catch light",
+                  "description": "Green leaves capture light energy to make sugars, while the stem supports them and carries materials.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "make-food"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "light-need"
+                  },
+                  "practice": {
+                    "question": "What job do the broad leaves do here?",
+                    "first": "Catch light to help make food",
+                    "second": "Drink most of the soil water",
+                    "correctIndex": 0,
+                    "hint": "Find the flat green parts facing the sun."
+                  },
+                  "reading": {
+                    "resourceRef": "pl-reading",
+                    "cue": "they capture light energy",
+                    "glossaryRef": "pl-glossary",
+                    "term": "Leaf"
+                  }
+                },
+                {
+                  "id": "anchoring-roots",
+                  "x": 48,
+                  "y": 74,
+                  "label": "Roots drink and anchor",
+                  "description": "Roots grow downward to hold the plant steady and pull in water and dissolved minerals.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "roots-down"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "roots-down"
+                  },
+                  "practice": {
+                    "question": "Which two jobs do roots do?",
+                    "first": "Hold the plant and take in water",
+                    "second": "Hold the leaves and catch light",
+                    "correctIndex": 0,
+                    "hint": "Follow the roots into the soil where the water is."
+                  }
+                }
               ]
             },
             {
@@ -362,7 +748,57 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. Close-up of sunlight falling across healthy green leaves on an attached branch. Fine leaf veins and natural textures visible; no glowing sugar cubes or food entering the plant.",
               "caption": "Green leaves capture light energy to make sugars from water and carbon dioxide.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-15v3-1f8c2027",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "sunlight-rays",
+                  "x": 20,
+                  "y": 26,
+                  "label": "Light energy",
+                  "description": "Sunlight provides the energy green leaves need to turn water and carbon dioxide into sugar.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "make-food"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "light-need"
+                  },
+                  "practice": {
+                    "question": "What do these rays supply to the plant?",
+                    "first": "Sugar ready for the leaves",
+                    "second": "Energy for making food",
+                    "correctIndex": 1,
+                    "hint": "Think about what reaches a leaf when the sun comes out."
+                  }
+                },
+                {
+                  "id": "leaf-surface",
+                  "x": 54,
+                  "y": 66,
+                  "label": "Green food-making leaf",
+                  "description": "Broad green leaves spread out to catch light and exchange gases with the air.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "make-food"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "light-need"
+                  },
+                  "practice": {
+                    "question": "How does a wide leaf help this plant?",
+                    "first": "It can catch more light",
+                    "second": "It can anchor more roots",
+                    "correctIndex": 0,
+                    "hint": "Look at the area facing the light."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -467,7 +903,57 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. A raised garden bed with several young plants spaced apart, each surrounded by open soil and room for leaves. No ruler or measurement scale, no claim that all species need identical spacing.",
               "caption": "Growing plants need room for roots and leaves. Appropriate spacing depends on the kind of plant and its mature size.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1j7z-7904eec5",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "spaced-plants",
+                  "x": 25,
+                  "y": 58,
+                  "label": "Room for leaves",
+                  "description": "Giving each seedling space prevents neighboring leaves from shading out sunlight.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "light-need"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "plant-observation"
+                  },
+                  "practice": {
+                    "question": "Why leave a gap between these seedlings?",
+                    "first": "So leaves cover each other more",
+                    "second": "So leaves shade each other less",
+                    "correctIndex": 1,
+                    "hint": "Imagine a large leaf directly above a small one."
+                  }
+                },
+                {
+                  "id": "room-for-roots",
+                  "x": 76,
+                  "y": 58,
+                  "label": "Room in the soil",
+                  "description": "Open soil around each plant gives roots room to spread for water and nutrients.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "roots-down"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "roots-down"
+                  },
+                  "practice": {
+                    "question": "What can roots do with more space in the soil?",
+                    "first": "Crowd together to catch more light",
+                    "second": "Spread out to reach more water",
+                    "correctIndex": 1,
+                    "hint": "Trace the space available on both sides of a root."
+                  }
+                }
+              ]
             },
             {
               "id": "pl-img-nutrients",
@@ -480,7 +966,53 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. A realistic educational soil cutaway around healthy branching plant roots, showing tiny water films among mineral grains. No piles of food, glowing nutrient orbs or fertilizer labels. Natural soil and fine roots are the focus.",
               "caption": "Roots absorb mineral nutrients dissolved in water, not whole stones or lumps of soil. Blue water and enlarged soil details are model aids.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-3hjj-3acba084",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "dissolved-water",
+                  "x": 26,
+                  "y": 72,
+                  "label": "Dissolved nutrients",
+                  "description": "Mineral nutrients dissolve in soil water so roots can take them in — roots never swallow solid stones.",
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "roots-down"
+                  },
+                  "practice": {
+                    "question": "How do minerals move from soil into a root?",
+                    "first": "They dissolve in water",
+                    "second": "They enter as grains of sand",
+                    "correctIndex": 0,
+                    "hint": "Think of salt after it disappears into a glass of water."
+                  }
+                },
+                {
+                  "id": "fine-roots",
+                  "x": 50,
+                  "y": 52,
+                  "label": "Roots absorb water",
+                  "description": "Fine root branches reach through soil spaces to absorb water and minerals for the growing plant.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "roots-down"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "roots-down"
+                  },
+                  "practice": {
+                    "question": "Why can many fine roots help the plant?",
+                    "first": "They keep water away from the plant",
+                    "second": "They touch water in more places",
+                    "correctIndex": 1,
+                    "hint": "Compare one thick branch with all its tiny side branches."
+                  }
+                }
+              ]
             },
             {
               "id": "pl-img-seedling-care",
@@ -493,7 +1025,53 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. A child with an adult gently checking a small potted seedling beside a window, looking at leaves and soil without pulling the plant out. Plain clothing, no writing or logos; safe everyday gardening.",
               "caption": "Observe gently, check soil moisture, and record changes over time. A plant's appearance is evidence to investigate, not a complete diagnosis.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-vg7-c3f4cd4e",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "care-tools",
+                  "x": 22,
+                  "y": 74,
+                  "label": "Gentle care & moisture",
+                  "description": "Checking soil moisture before watering helps avoid both dry wilting and flooded roots.",
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "seed-check"
+                  },
+                  "practice": {
+                    "question": "What should you check before adding water?",
+                    "first": "How wide the pot looks",
+                    "second": "How damp the soil feels",
+                    "correctIndex": 1,
+                    "hint": "A pot can look the same when the soil is wet or dry."
+                  }
+                },
+                {
+                  "id": "observe-leaves",
+                  "x": 47,
+                  "y": 58,
+                  "label": "Observe changes closely",
+                  "description": "Leaf color, stem height, and soil feel give evidence you can record over time.",
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "plant-observation"
+                  },
+                  "practice": {
+                    "question": "Which note records something you can check again tomorrow?",
+                    "first": "I counted four green leaves.",
+                    "second": "I think this plant is happy.",
+                    "correctIndex": 0,
+                    "hint": "Choose a detail another person could count or measure."
+                  },
+                  "reading": {
+                    "resourceRef": "pl-reading",
+                    "cue": "Draw its leaves, check the soil"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -763,22 +1341,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "A seed needs ____, ____, and a suitable ____ to begin growing."
+            "text": "A seed needs ____, ____, and a suitable ____ to begin growing.",
+            "studyKey": "seed-needs"
           },
           {
-            "text": "The ____ grows down to drink water and hold the plant still, and the ____ grows up toward the light."
+            "text": "The ____ grows down to drink water and hold the plant still, and the ____ grows up toward the light.",
+            "studyKey": "roots-down"
           },
           {
-            "text": "Leaves catch ____ and use it to make the plant's own ____."
+            "text": "Leaves catch ____ and use it to make the plant's own ____.",
+            "studyKey": "light-need"
           },
           {
-            "text": "During photosynthesis, green leaves use ____ from the air and release ____."
+            "text": "During photosynthesis, green leaves use ____ from the air and release ____.",
+            "studyKey": "oxygen-release"
           },
           {
-            "text": "My seed did not grow. One possible reason is ____. I could check this by ____."
+            "text": "My seed did not grow. One possible reason is ____. I could check this by ____.",
+            "studyKey": "seed-check"
           },
           {
-            "text": "After ____ days I noticed my plant ____, which tells me ____."
+            "text": "After ____ days I noticed my plant ____, which tells me ____.",
+            "studyKey": "plant-observation"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Plant Scientist |\n|---|---|---|---|\n| Naming the need | Says the plant needs \"stuff\" | Names one or two plant needs | Names several needs, including nutrients and suitable temperature, and explains their roles |\n| Plant words | Everyday words only | Uses 1-2 glossary words correctly | Uses 3+ glossary words correctly, including root and stem |\n| Evidence from watching | No observation | One observation from a real plant | An observation with a day count and what it shows |"
@@ -801,7 +1385,15 @@
               "Being held"
             ],
             "correctAnswer": "Water",
-            "conceptLabel": "seeds need water"
+            "conceptLabel": "seeds need water",
+            "studyKey": "seed-needs",
+            "optionFeedback": [
+              "Seeds cannot hear music — they respond to physical conditions like moisture, air, and warmth.",
+              "Water softens the seed coat and wakes up the young plant inside so germination can begin.",
+              "A seed needs a suitable temperature, oxygen, and water, not a blanket.",
+              "Seeds sprout in soil or damp paper without anyone holding them as long as they have water, air, and warmth."
+            ],
+            "transferPrompt": "Two dry bean seeds sit on a sunny shelf for a week and do not sprout, while two bean seeds on a damp paper towel in a warm room begin growing roots. Explain what made the difference."
           },
           {
             "type": "mcq",
@@ -813,7 +1405,15 @@
               "The flower"
             ],
             "correctAnswer": "The root",
-            "conceptLabel": "plant parts"
+            "conceptLabel": "plant parts",
+            "studyKey": "roots-down",
+            "optionFeedback": [
+              "Leaves grow upward into the light to make food; a different part grows down into soil for water.",
+              "The stem grows upward to support the leaves and carry water from below.",
+              "The root grows downward first to anchor the young plant and absorb water and dissolved nutrients from soil.",
+              "Flowers grow later on mature plants to make new seeds, not underground to drink water."
+            ],
+            "transferPrompt": "Suppose a sprouted bean seed is placed sideways on damp soil. Predict which way the root will curve and which way the shoot will grow, and explain why each direction helps the plant."
           },
           {
             "type": "mcq",
@@ -825,7 +1425,15 @@
               "It grows pale and weak because it cannot make food without light"
             ],
             "correctAnswer": "It grows pale and weak because it cannot make food without light",
-            "conceptLabel": "plants need sunlight"
+            "conceptLabel": "plants need sunlight",
+            "studyKey": "light-need",
+            "optionFeedback": [
+              "Without light, green leaves cannot make food — so darkness weakens the plant rather than helping it grow strong.",
+              "Healthy green color and sturdy growth depend on light; plants kept in the dark turn pale and stretched.",
+              "Water is necessary, but water alone cannot replace the light energy leaves need to make food.",
+              "Without light, green leaves cannot make food, so the plant grows pale, stretched, and weak even when watered."
+            ],
+            "transferPrompt": "A flat wooden board rests on a sunny green lawn for a week. When you lift the board, the grass underneath looks pale yellow. Explain what caused the grass to change."
           },
           {
             "type": "mcq",
@@ -837,7 +1445,15 @@
               "It gets all its food from heat that warms its leaves"
             ],
             "correctAnswer": "It uses light to make sugar from water and carbon dioxide",
-            "conceptLabel": "plants make food"
+            "conceptLabel": "plants make food",
+            "studyKey": "make-food",
+            "optionFeedback": [
+              "Once green leaves open, the plant uses light energy to turn water and carbon dioxide from air into its own sugar food.",
+              "Roots absorb dissolved minerals in water, not ready-made sugar or tiny stones from soil.",
+              "Water is an important ingredient, yet leaves still need light and carbon dioxide from the air to make food.",
+              "Warmth helps plants survive, but leaves use light energy — not just heat — to make sugars."
+            ],
+            "transferPrompt": "A basil plant grows healthy green leaves on a sunny windowsill with its roots in clean water and dissolved minerals, with no soil at all. Explain how the basil plant makes its food."
           },
           {
             "type": "mcq",
@@ -849,7 +1465,15 @@
               "Sunlight"
             ],
             "correctAnswer": "Oxygen",
-            "conceptLabel": "plants make oxygen"
+            "conceptLabel": "plants make oxygen",
+            "studyKey": "oxygen-release",
+            "optionFeedback": [
+              "Smoke comes from fire, not from living leaves making food.",
+              "Plants take in water through roots and release water vapor, but the gas released from making food in light is different.",
+              "While green leaves use light, water, and carbon dioxide to make sugar, they release oxygen gas into the air.",
+              "Sunlight is energy shining onto the leaf, not a gas released by the plant."
+            ],
+            "transferPrompt": "In a bright classroom aquarium, tiny gas bubbles rise from the green leaves of underwater pondweed whenever the lamp is turned on. Name the gas likely being released and explain why light matters."
           },
           {
             "type": "shortAnswer",
@@ -942,6 +1566,62 @@
                   "anchorX": 88,
                   "anchorY": 60
                 }
+              ],
+              "explore": {
+                "imageHash": "img-ljv-d98ec166",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "co2-in",
+                  "x": 22,
+                  "y": 36,
+                  "label": "Carbon dioxide enters",
+                  "description": "During photosynthesis in light, carbon dioxide from the air enters the green leaf to help build sugar.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "make-food"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "oxygen-release"
+                  },
+                  "practice": {
+                    "question": "Which gas enters the leaf to help make sugars?",
+                    "first": "Oxygen",
+                    "second": "Carbon dioxide",
+                    "correctIndex": 1,
+                    "hint": "Look at the arrow pointing into the leaf during food making."
+                  }
+                },
+                {
+                  "id": "o2-out",
+                  "x": 85,
+                  "y": 59,
+                  "label": "Oxygen is released",
+                  "description": "As the leaf makes food in sunlight, it releases oxygen gas into the surrounding air.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "oxygen-release"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "oxygen-release"
+                  },
+                  "practice": {
+                    "question": "Which gas leaves the plant as it makes food in light?",
+                    "first": "Oxygen",
+                    "second": "Carbon dioxide",
+                    "correctIndex": 0,
+                    "hint": "Trace the arrow pointing away from the leaf."
+                  },
+                  "reading": {
+                    "resourceRef": "pl-reading",
+                    "cue": "a plant releases oxygen",
+                    "glossaryRef": "pl-glossary",
+                    "term": "Oxygen"
+                  }
+                }
               ]
             },
             {
@@ -955,7 +1635,53 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. A mature bean plant bearing several green pods alongside one opened dry pod exposing bean seeds. Realistic pod and leaf shapes, no flowers turning directly into unrelated fruit, pale background.",
               "caption": "Beans form seeds inside pods. With suitable conditions, a viable seed can begin another plant's life cycle.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1b1z-24566d44",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "green-pods",
+                  "x": 22,
+                  "y": 58,
+                  "label": "Developing pods",
+                  "description": "A mature bean plant grows green pods that protect new seeds as they form.",
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "plant-observation"
+                  },
+                  "practice": {
+                    "question": "What is developing inside the green pods?",
+                    "first": "New bean seeds",
+                    "second": "New root hairs",
+                    "correctIndex": 0,
+                    "hint": "Compare a closed pod with the one that has opened."
+                  }
+                },
+                {
+                  "id": "open-seed-pod",
+                  "x": 68,
+                  "y": 52,
+                  "label": "Seeds ready to spread",
+                  "description": "When a dry pod splits open, its seeds can start the next generation once conditions are right.",
+                  "check": {
+                    "resourceRef": "pl-quiz",
+                    "itemKey": "seed-needs"
+                  },
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "seed-needs"
+                  },
+                  "practice": {
+                    "question": "What can grow into the next bean plant?",
+                    "first": "The empty pod wall",
+                    "second": "A seed from the pod",
+                    "correctIndex": 1,
+                    "hint": "Find the small beans that can fall out."
+                  }
+                }
+              ]
             },
             {
               "id": "pl-img-compare-fairly",
@@ -968,7 +1694,49 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. Two identical pots with similar young bean plants on the same windowsill, with one small plain watering can nearby. Same pot size, soil level and light. No labels, marks, arrows or claim about experimental results.",
               "caption": "For a fair comparison, use similar plants and keep pot size, soil, light, and temperature alike. Change only the condition you are investigating and record observations.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-ldn-18da5f3f",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "matching-pots",
+                  "x": 26,
+                  "y": 72,
+                  "label": "Keep conditions alike",
+                  "description": "Using similar seedlings, matching pots, and the same soil keeps your investigation fair.",
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "seed-check"
+                  },
+                  "practice": {
+                    "question": "Why use the same kind of pot and soil for both plants?",
+                    "first": "To make both plants grow exactly alike",
+                    "second": "To make the test fair",
+                    "correctIndex": 1,
+                    "hint": "If the soil changed too, it would be harder to explain a difference."
+                  }
+                },
+                {
+                  "id": "controlled-water",
+                  "x": 81,
+                  "y": 74,
+                  "label": "Change only one thing",
+                  "description": "Measure carefully and change only the condition you are testing so you can explain what caused any difference.",
+                  "explain": {
+                    "resourceRef": "pl-frames",
+                    "itemKey": "seed-check"
+                  },
+                  "practice": {
+                    "question": "You are testing how much water a bean needs. What should be different?",
+                    "first": "Only the amount of water",
+                    "second": "Both water and sunlight",
+                    "correctIndex": 0,
+                    "hint": "If two things change, which one caused the difference?"
+                  }
+                }
+              ]
             }
           ]
         }

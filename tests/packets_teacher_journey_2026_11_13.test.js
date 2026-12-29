@@ -82,7 +82,7 @@ describe('the guide for school IT and Find a picture say what is true of every p
     const guidePage = parse('packets-it.html');
     const fact = Object.fromEntries([...guidePage.querySelectorAll('.facts-table tr')].map((row) => [row.querySelector('th').textContent, squash(row.querySelector('td').textContent)]));
     expect(fact['License and code']).toContain('packet_vocab_builder.js (vocabulary practice and checks)');
-    expect(fact["What this site's server can see"]).toContain('the phonics and sound and vocabulary makers ask only for the ones they need'); // 2026-12-09: plain wording (owner)
+    expect(fact["What this site's server can see"]).toContain('the phonics and sound, vocabulary, and Grades 6–12 morphology makers ask only for the ones they need'); // 2026-12-09: plain wording (owner)
     // 2026-11-23: a vocabulary file also plays the recordings stored in it (words, and meanings where the site has them).
     expect(fact['What leaves the device, and when']).toContain('A vocabulary file plays the recordings stored in it (words, and meanings where this site has them, made ahead of time with the same computer voice) and otherwise reads aloud only with a voice that runs on the device');
     expect(fact['The class mailbox kind']).toContain("Files made on this site's maker pages have no mailbox.");
@@ -96,11 +96,15 @@ describe('the guide for school IT and Find a picture say what is true of every p
     // 2026-12-13 (311a3ff572): eight, with packets-drive.html (Send to Google Drive, Docs, Sheets & Forms). The guide names it.
     const others = readdirSync('.').filter((f) => /^packets[\w-]*\.html$/.test(f) && f !== 'packets-pictures.html')
       .filter((f) => /connect-src[^;]*https:\/\//.test(csp(parse(f))));
-    expect(others.sort()).toEqual(['packets-class.html', 'packets-drive.html', 'packets-feedback.html', 'packets-lesson.html', 'packets-open.html', 'packets-read-along.html', 'packets-vocab-lookup.html', 'packets-voice.html']);
+    const expected = ['packets-class.html', 'packets-drive.html', 'packets-feedback.html', 'packets-lesson.html',
+      'packets-open.html', 'packets-read-along.html', 'packets-vocab-lookup.html', 'packets-voice.html',
+      'packets-district-console.html', 'packets-pathway.html', 'packets-story-trail.html'];
+    if (readdirSync('.').includes('packets-math-pathway.html')) expected.push('packets-math-pathway.html');
+    expect(others.sort()).toEqual(expected.sort());
     const guide = squash(parse('packets-it.html').body.textContent);
     for (const f of others) expect(guide, f).toContain(f);
-    // The count Find a picture gives is the count of those pages. (Checked last, so the list above is always checked.)
-    expect(line).toContain('The guide for school IT names the eight other Packets pages that can contact other websites and explains what they send');
+    // Refer to the checked list. The count varies when optional pathway pages are present.
+    expect(line).toContain('The guide for school IT names the other Packets pages that can contact other websites and explains what they send');
   });
 });
 

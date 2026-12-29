@@ -41,7 +41,7 @@
   function show(n){
    at=n;
    // Geometry and captions come only from the validated integer path.
-   plot.innerHTML=JumpLine.graphic(info,trail.slice(0,n+1));
+   setSafeDom(plot,JumpLine.graphic(info,trail.slice(0,n+1)));
    caption.textContent=n?'Jump '+n+' of '+last+' · '+JumpLine.describe(trail[n-1],trail[n]):'Start at '+JumpLine.words(trail[0])+'.';
    for(const b of [start,prev])b.setAttribute('aria-disabled',String(!n));
    for(const b of [next,end])b.setAttribute('aria-disabled',String(n===last));
@@ -62,13 +62,13 @@
    box.append(node('strong','',row.usedMat?'Student shading':'No shading recorded'));
    if(row.usedMat){
     const image=node('div','return-plot');
-    image.innerHTML=StripModel.graphic(rows,selected,rows.length===2);
+    setSafeDom(image,StripModel.graphic(rows,selected,rows.length===2));
     box.append(image,node('div','',StripModel.describe(rows,selected)));
     if(rows.length===2)box.append(node('div','return-edges',StripModel.align(rows,selected)));
    }
   }else if(info.paired){
    const image=node('div','return-plot');
-   image.innerHTML=PairedRows.graphic(mat);
+   setSafeDom(image,PairedRows.graphic(mat));
    box.append(node('strong','',info.title),image,node('div','',PairedRows.describe(mat)));
   }else if(info.jumps)replay(box,row,index);
   else if(info.blocks){
@@ -90,7 +90,7 @@
   }else if(info.digits){
    box.append(node('strong','',row.usedMat?'Student columns':'No digits entered'));
    const record=node('div');
-   record.innerHTML=DigitRows.chart(info.digits,index,'record',mat);
+   setSafeDom(record,DigitRows.chart(info.digits,index,'record',mat));
    box.append(record);
   }else if(info.parts){
    box.append(node('strong','',info.title));
@@ -162,7 +162,7 @@
   if(SheetView.counterKey(card))key.append(node('strong','',SheetView.counterKey(card)));
   for(const [label,t,o] of SheetView.blockSteps(card))key.append(node('div','return-place',label+' · '+PlaceValue.describe([t,o])));
   if(card.stripTask){
-   const image=node('div','return-plot');image.innerHTML=FractionTasks.picture(card);key.append(image);
+   const image=node('div','return-plot');setSafeDom(image,FractionTasks.picture(card));key.append(image);
   }
   const columns=active.columns[i];
   if(columns?.note)key.append(node('div','return-column-note',columns.note));

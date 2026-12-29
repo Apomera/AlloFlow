@@ -9,7 +9,7 @@ import { indexOfOrThrow } from './helpers/anchored_slice.js';
 vi.setConfig({ testTimeout: 60000 });
 afterEach(() => cleanup());
 
-const marker = 'function createSubstrateTexture(T) {';
+const marker = 'function createSubstrateTexture(T, fine) {';
 const scope = {};
 new Function('window', SOURCE.replace(marker, 'global.__round7 = { farMelt: farMelt, waterDepthTerms: waterDepthTerms };\n  ' + marker))(scope);
 const { farMelt, waterDepthTerms } = scope.__round7;
@@ -267,7 +267,7 @@ describe('cost: math whose result cannot show is skipped', () => {
 
   it('keeps derivatives out of the surface branch', () => {
     const t = runtime({ quality: 'low' }), f = compile(t, named(t, 'reef-explore-surface').material, 'basic').fragmentShader;
-    const from = indexOfOrThrow(f, 'if(reefSeaBelow>0.0){'), to = indexOfOrThrow(f, '}', { from: indexOfOrThrow(f, 'vec3(1.0,0.97,0.86)*reefSeaGlow') });
+    const from = indexOfOrThrow(f, 'if(reefSeaBelow>0.0){'), to = indexOfOrThrow(f, '}', { from: indexOfOrThrow(f, 'reefSunTint*reefSeaGlow') });
     expect(from).toBeGreaterThan(0); expect(to).toBeGreaterThan(from);
     expect(f.slice(from, to)).not.toContain('fwidth');
   });

@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "mgp-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "mgp-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "mgp-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "mgp-visual-map-globe",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "mgp-visual-classroom-pos",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "mgp-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "mgp-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "mgp-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "mgp-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "mgp-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "mgp-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "mgp-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,68 @@
                   "anchorX": 50,
                   "anchorY": 74
                 }
+              ],
+              "explore": {
+                "imageHash": "img-khf-f21fe5f0",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "fold-the-map",
+                  "label": "Fold the map",
+                  "description": "The map has flat parts. See the folds?",
+                  "x": 24,
+                  "y": 51,
+                  "check": {
+                    "resourceRef": "mgp-quiz",
+                    "itemKey": "question-a2bb8f85ea"
+                  },
+                  "explain": {
+                    "resourceRef": "mgp-frames",
+                    "itemKey": "frame-e1f92979fb"
+                  },
+                  "reading": {
+                    "resourceRef": "mgp-reading",
+                    "cue": "fold a map",
+                    "glossaryRef": "mgp-glossary",
+                    "term": "Map"
+                  },
+                  "practice": {
+                    "question": "Which could you tuck into a book?",
+                    "first": "The folded map on paper",
+                    "second": "The round globe",
+                    "correctIndex": 0,
+                    "hint": "Trace the edges of the paper with your finger."
+                  }
+                },
+                {
+                  "id": "spin-the-globe",
+                  "label": "Spin the globe",
+                  "description": "On this ball, blue shows water. Green shows land.",
+                  "x": 76,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "mgp-quiz",
+                    "itemKey": "question-a6b32b41c1"
+                  },
+                  "explain": {
+                    "resourceRef": "mgp-frames",
+                    "itemKey": "frame-ce309d1066"
+                  },
+                  "reading": {
+                    "resourceRef": "mgp-reading",
+                    "cue": "spin it to see",
+                    "glossaryRef": "mgp-glossary",
+                    "term": "Water"
+                  },
+                  "practice": {
+                    "question": "Where could a whale swim?",
+                    "first": "In a green part",
+                    "second": "In a blue part",
+                    "correctIndex": 1,
+                    "hint": "Find the color of the sea on the ball."
+                  }
+                }
               ]
             },
             {
@@ -246,6 +354,68 @@
                   "position": "top-right",
                   "anchorX": 81,
                   "anchorY": 36
+                }
+              ],
+              "explore": {
+                "imageHash": "img-faf-24452b2e",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "a-tiny-school",
+                  "label": "A tiny school",
+                  "description": "One little school can stand for a big building.",
+                  "x": 18,
+                  "y": 39,
+                  "check": {
+                    "resourceRef": "mgp-quiz",
+                    "itemKey": "question-fa000f8df9"
+                  },
+                  "explain": {
+                    "resourceRef": "mgp-frames",
+                    "itemKey": "frame-20b2b44e80"
+                  },
+                  "reading": {
+                    "resourceRef": "mgp-reading",
+                    "cue": "simple little pictures",
+                    "glossaryRef": "mgp-glossary",
+                    "term": "Map Symbol"
+                  },
+                  "practice": {
+                    "question": "Why draw the school so small?",
+                    "first": "To fit it on the map",
+                    "second": "To show a toy school",
+                    "correctIndex": 0,
+                    "hint": "Imagine fitting a whole school on one page."
+                  }
+                },
+                {
+                  "id": "look-in-the-key",
+                  "label": "Look in the key",
+                  "description": "The key has wavy blue lines. Find a matching line on the map.",
+                  "x": 81,
+                  "y": 68,
+                  "check": {
+                    "resourceRef": "mgp-quiz",
+                    "itemKey": "question-1661ce775f"
+                  },
+                  "explain": {
+                    "resourceRef": "mgp-frames",
+                    "itemKey": "frame-20b2b44e80"
+                  },
+                  "reading": {
+                    "resourceRef": "mgp-reading",
+                    "cue": "a neat box",
+                    "glossaryRef": "mgp-glossary",
+                    "term": "Map Key"
+                  },
+                  "practice": {
+                    "question": "What looks like the river?",
+                    "first": "The straight gray road",
+                    "second": "The blue line that bends",
+                    "correctIndex": 1,
+                    "hint": "Match the color and shape of the waves in the box."
+                  }
                 }
               ]
             }
@@ -348,6 +518,62 @@
                   "anchorX": 76,
                   "anchorY": 52
                 }
+              ],
+              "explore": {
+                "imageHash": "img-dif-03feb014",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "round-rug",
+                  "label": "Round rug",
+                  "description": "A bird looking down would see the rug as a circle.",
+                  "x": 53,
+                  "y": 51,
+                  "check": {
+                    "resourceRef": "mgp-quiz",
+                    "itemKey": "question-4f781ebc6d"
+                  },
+                  "reading": {
+                    "resourceRef": "mgp-reading",
+                    "cue": "round rug looks",
+                    "glossaryRef": "mgp-glossary",
+                    "term": "Map"
+                  },
+                  "practice": {
+                    "question": "Which looks round from above?",
+                    "first": "The green table",
+                    "second": "The striped rug",
+                    "correctIndex": 1,
+                    "hint": "Follow the outside edge of the rainbow colors."
+                  }
+                },
+                {
+                  "id": "two-tables",
+                  "label": "Two tables",
+                  "description": "Find the two green tables. They sit on the same side of the rug.",
+                  "x": 30,
+                  "y": 58,
+                  "check": {
+                    "resourceRef": "mgp-quiz",
+                    "itemKey": "question-2726f28cd8"
+                  },
+                  "explain": {
+                    "resourceRef": "mgp-frames",
+                    "itemKey": "frame-ceb19d83fa"
+                  },
+                  "reading": {
+                    "resourceRef": "mgp-reading",
+                    "cue": "left, and right"
+                  },
+                  "practice": {
+                    "question": "Where are the two tables?",
+                    "first": "On the left of the rug",
+                    "second": "Right of the rug",
+                    "correctIndex": 0,
+                    "hint": "Start at the rug. Move toward the green shapes."
+                  }
+                }
               ]
             },
             {
@@ -379,6 +605,68 @@
                   "position": "top-right",
                   "anchorX": 77,
                   "anchorY": 53
+                }
+              ],
+              "explore": {
+                "imageHash": "img-c2r-5eba2de4",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "next-to-the-bench",
+                  "label": "Next to the bench",
+                  "description": "The little dog sits by one end of the bench.",
+                  "x": 20,
+                  "y": 67,
+                  "check": {
+                    "resourceRef": "mgp-quiz",
+                    "itemKey": "question-2726f28cd8"
+                  },
+                  "explain": {
+                    "resourceRef": "mgp-frames",
+                    "itemKey": "frame-ceb19d83fa"
+                  },
+                  "reading": {
+                    "resourceRef": "mgp-reading",
+                    "cue": "close by or a long way",
+                    "glossaryRef": "mgp-glossary",
+                    "term": "Near and Far"
+                  },
+                  "practice": {
+                    "question": "Which is closer to the dog?",
+                    "first": "The slide",
+                    "second": "The bench",
+                    "correctIndex": 1,
+                    "hint": "Point to the dog. See what is right beside it."
+                  }
+                },
+                {
+                  "id": "in-the-middle",
+                  "label": "In the middle",
+                  "description": "Look from the bench to the slide. A tree grows along the way.",
+                  "x": 50,
+                  "y": 46,
+                  "check": {
+                    "resourceRef": "mgp-quiz",
+                    "itemKey": "question-2726f28cd8"
+                  },
+                  "explain": {
+                    "resourceRef": "mgp-frames",
+                    "itemKey": "frame-6d46949761"
+                  },
+                  "reading": {
+                    "resourceRef": "mgp-reading",
+                    "cue": "Position words help us",
+                    "glossaryRef": "mgp-glossary",
+                    "term": "Near and Far"
+                  },
+                  "practice": {
+                    "question": "What is between the bench and the slide?",
+                    "first": "The tall tree",
+                    "second": "The little dog",
+                    "correctIndex": 0,
+                    "hint": "Move a finger from the bench toward the slide. Stop in the middle."
+                  }
                 }
               ]
             }
@@ -627,7 +915,8 @@
               "A globe never shows dry green land or blue ocean water"
             ],
             "correctAnswer": "A globe is round like Earth, while a paper map is flat",
-            "conceptLabel": "comparing flat maps vs round globes"
+            "conceptLabel": "comparing flat maps vs round globes",
+            "studyKey": "question-a2bb8f85ea"
           },
           {
             "type": "mcq",
@@ -639,7 +928,8 @@
               "Water such as oceans, lakes, and rivers"
             ],
             "correctAnswer": "Water such as oceans, lakes, and rivers",
-            "conceptLabel": "identifying water vs land on maps and globes"
+            "conceptLabel": "identifying water vs land on maps and globes",
+            "studyKey": "question-a6b32b41c1"
           },
           {
             "type": "mcq",
@@ -651,7 +941,8 @@
               "Under the wooden stand beneath a globe"
             ],
             "correctAnswer": "In the Map Key box on the side of the map",
-            "conceptLabel": "using a map key to read symbols"
+            "conceptLabel": "using a map key to read symbols",
+            "studyKey": "question-1661ce775f"
           },
           {
             "type": "mcq",
@@ -663,7 +954,8 @@
               "Backward while standing outside on the grass"
             ],
             "correctAnswer": "Straight down from high above, like a bird",
-            "conceptLabel": "understanding birds-eye map perspective"
+            "conceptLabel": "understanding birds-eye map perspective",
+            "studyKey": "question-4f781ebc6d"
           },
           {
             "type": "mcq",
@@ -675,7 +967,8 @@
               "Deep below the classroom floor"
             ],
             "correctAnswer": "Near and next to the reading rug",
-            "conceptLabel": "using positional words near far next to"
+            "conceptLabel": "using positional words near far next to",
+            "studyKey": "question-2726f28cd8"
           },
           {
             "type": "mcq",
@@ -687,7 +980,8 @@
               "Mapmakers want to hide where parks and schools are located"
             ],
             "correctAnswer": "Small symbols fit neatly so the whole place fits on one map",
-            "conceptLabel": "purpose of map symbols"
+            "conceptLabel": "purpose of map symbols",
+            "studyKey": "question-fa000f8df9"
           },
           {
             "type": "shortAnswer",
@@ -722,19 +1016,24 @@
         "mode": "list",
         "items": [
           {
-            "text": "A ____ is flat, and a ____ is round like planet Earth."
+            "text": "A ____ is flat, and a ____ is round like planet Earth.",
+            "studyKey": "frame-e1f92979fb"
           },
           {
-            "text": "On the globe, the blue parts show ____ and the green/tan parts show ____."
+            "text": "On the globe, the blue parts show ____ and the green/tan parts show ____.",
+            "studyKey": "frame-ce309d1066"
           },
           {
-            "text": "In my map key, the ____ symbol stands for ____."
+            "text": "In my map key, the ____ symbol stands for ____.",
+            "studyKey": "frame-20b2b44e80"
           },
           {
-            "text": "On my map, the ____ is NEAR / NEXT TO the ____."
+            "text": "On my map, the ____ is NEAR / NEXT TO the ____.",
+            "studyKey": "frame-ceb19d83fa"
           },
           {
-            "text": "The ____ is FAR from the ____, and the ____ is BETWEEN them!"
+            "text": "The ____ is FAR from the ____, and the ____ is BETWEEN them!",
+            "studyKey": "frame-6d46949761"
           }
         ],
         "rubric": "| Skill | 1 — Getting Started | 3 — Growing Map Explorer | 5 — Super Map Maker |\n|---|---|---|---|\n| Maps, Globes & Earth | Points to map or globe | Tells flat vs. round and blue water vs. green land | Clearly compares maps vs. globes and identifies land, water, and bird’s-eye view |\n| Symbols, Key & Position | Draws 1 object on paper | Draws a simple room map with 1–2 symbols | Draws a clear bird’s-eye map with a 3-symbol Map Key and explains locations with position words |"

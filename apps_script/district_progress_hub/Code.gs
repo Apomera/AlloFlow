@@ -22,6 +22,9 @@
  *   4. Deploy -> Web app -> Execute as: Me -> Access: Anyone within your Google Workspace domain.
  */
 
+var MAX_HUB_POST_CHARS = 512 * 1024; // 512 KB payload guard
+var MAX_SHEET_CELL_CHARS = 49000; // Google Sheets 50,000-char cell safety margin
+
 var SHEET_TABS = {
   schools: ['id', 'name', 'created_at'],
   classes: ['id', 'school_id', 'name', 'teacher_id', 'grade_band', 'created_at'],
@@ -401,6 +404,7 @@ function safeJsonParse_(raw, fallback) {
 function sheetCell_(v) {
   if (typeof v === 'number' || typeof v === 'boolean') return v;
   var s = String(v == null ? '' : v);
+  if (s.length > MAX_SHEET_CELL_CHARS) s = s.slice(0, MAX_SHEET_CELL_CHARS);
   if (/^[=+@\t\r]|^-(?!\d+(?:\.\d+)?$)/.test(s)) return "'" + s;
   return s;
 }
@@ -779,7 +783,7 @@ function appendHashParams_(baseHref, params) {
 
 function diLinkForGroup_(step, words, studentCodes, domain, explicitHref, explicitLabel) {
   var isMath = String(domain || '').toLowerCase() === 'math';
-  var s = Math.max(1, Math.min(isMath ? 17 : 16, Math.round(Number(step) || 1)));
+  var s = Math.max(1, Math.min(isMath ? 20 : 16, Math.round(Number(step) || 1)));
   var fallbackInfo = isMath ? mathDiStudioForStep_(s) : (DI_STUDIOS_BY_STEP[s] || DI_STUDIOS_BY_STEP[3]);
   var baseHref = (isMath && isSafeStudioHref_(explicitHref)) ? String(explicitHref).trim() : fallbackInfo.href;
   var label = (isMath && explicitLabel) ? cleanText_(explicitLabel, 80) : fallbackInfo.label;
@@ -3059,7 +3063,11 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    var body = safeJsonParse_((e && e.postData && e.postData.contents) || '{}', {});
+    var rawPost_ = String((e && e.postData && e.postData.contents) || '');
+    if (rawPost_.length > MAX_HUB_POST_CHARS) {
+      return jsonOut_({ ok: false, status: 413, error: 'Request payload exceeds maximum hub size limit (' + MAX_HUB_POST_CHARS + ' chars).' });
+    }
+    var body = safeJsonParse_(rawPost_ || '{}', {});
     var rawParams = (e && e.parameter) || {};
     var token = String(body.token || rawParams.token || '');
     var actor = authActor_(token);

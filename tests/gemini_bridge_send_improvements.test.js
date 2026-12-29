@@ -38,6 +38,7 @@ afterEach(async () => {
   host = null;
   window.__alloFocusTrapStack = [];
   delete window.__alloWriteToSession;
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -54,6 +55,8 @@ function makeHarness(overrides = {}) {
     callGemini: vi.fn(async () => AI_JSON),
     setBridgeSendOpen: vi.fn(),
     setBridgeChatOpen: vi.fn(),
+    updateDoc: vi.fn(async () => {}),
+    audio: vi.fn(),
     setBridgeMessage: vi.fn(),
     setBridgeHistory: vi.fn(),
   };
@@ -64,8 +67,9 @@ function makeHarness(overrides = {}) {
     const [bridgeOverrideGroups, setBridgeOverrideGroups] = React.useState(!!overrides.bridgeOverrideGroups);
     const [bridgeSending, setBridgeSending] = React.useState(false);
     const [bridgeChatOpen, setChatOpen] = React.useState(false);
-    const [bridgeChatMessages, setBridgeChatMessages] = React.useState([]);
+    const [bridgeChatMessages, setBridgeChatMessages] = React.useState(overrides.messages || []);
     return React.createElement(BridgeSendModal, {
+      conversationOnly: overrides.conversationOnly,
       activeSessionAppId: 'app-1',
       activeSessionCode: overrides.activeSessionCode === undefined ? 'ROOM42' : overrides.activeSessionCode,
       appId: 'app-1',
@@ -82,7 +86,7 @@ function makeHarness(overrides = {}) {
       doc: (...parts) => ({ parts }),
       generatedContent: null,
       gradeLevel: '5th Grade',
-      handleAudio: vi.fn(),
+      handleAudio: spies.audio,
       isTeacherMode: true,
       leveledTextLanguage: 'English',
       rosterKey: { groups: overrides.groups === undefined ? GROUPS : overrides.groups },
@@ -98,8 +102,8 @@ function makeHarness(overrides = {}) {
       setBridgeSending,
       setBridgeTermsSaved: () => {},
       t: () => '',
-      theme: 'light',
-      updateDoc: vi.fn(async () => {}),
+      theme: overrides.theme || 'light',
+      updateDoc: spies.updateDoc,
       user: { uid: 'teacher-1' },
       warnLog: () => {},
     });
@@ -232,6 +236,213 @@ describe('Bridge send: settings are controlled state', () => {
 });
 
 describe('Bridge send: Live Chat is its own entry point', () => {
+  it.each([
+    ['light', 'rgb(30, 41, 59)', '#475569'],
+    ['dark', 'rgb(226, 232, 240)', '#cbd5e1'],
+    ['contrast', 'rgb(255, 255, 255)', '#FFFFFF'],
+  ])('keeps both conversation send arrows and fields legible in %s mode', async (theme, ink, hint) => {
+    await mount({ conversationOnly: true, theme });
+    for (const speaker of ['a', 'b']) {
+      const field = host.querySelector('#bridge-f2f-' + speaker + '-input');
+      const send = host.querySelector('#bridge-f2f-' + speaker + '-send');
+      expect(send.style.color).toBe(ink);
+      expect(field.style.color).toBe(ink);
+      expect(field.closest('[style*="--bridge-type-hint"]').style.getPropertyValue('--bridge-type-hint')).toBe(hint);
+      const border = field.style.borderColor;
+      expect(border).toMatch(/^rgb\(/);
+      act(() => field.focus());
+      expect(field.style.borderColor).toBe(border);
+      act(() => field.blur());
+      expect(field.style.borderColor).toBe(border);
+    }
+  });
+
+  it('opens a fresh family conversation without class messages, student delivery controls or broadcast cleanup', async () => {
+    const spies = await mount({ conversationOnly: true, messages: [{ id: '1', text: 'Earlier conversation' }] });
+    expect(host.querySelector('[role="dialog"]').getAttribute('aria-label')).toBe('Family Bridge');
+    expect(host.querySelector('#bridge-f2f-a-input')).toBeTruthy();
+    expect(host.querySelector('#bridge-f2f-b-input')).toBeTruthy();
+    expect(host.querySelector('[data-bridge-mode],#bridge-f2f-open-button')).toBeNull();
+    expect(host.textContent).not.toMatch(/Earlier conversation|Send bilingual content to student devices/);
+    expect(spies.callGemini).not.toHaveBeenCalled();
+    expect(spies.audio).not.toHaveBeenCalled();
+    await click(host.querySelector('[aria-label="Close"]'));
+    expect(spies.setBridgeSendOpen).toHaveBeenCalledWith(false);
+    expect(spies.setBridgeChatOpen).not.toHaveBeenCalled();
+    expect(spies.updateDoc).not.toHaveBeenCalled();
+    expect(spies.setBridgeMessage).not.toHaveBeenCalled();
+  });
+
+  it('keeps the family message fields ahead of the transcript and never logs an unsent setup attempt', async () => {
+    vi.stubGlobal('__alloAiSetupDoorway', () => ({ disabled: true, title: 'Needs AI setup' }));
+    const spies = await mount({ conversationOnly: true });
+    const input = host.querySelector('#bridge-f2f-b-input');
+    const log = host.querySelector('#bridge-f2f-messages');
+    expect(input.compareDocumentPosition(log) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(input.labels[0].textContent).toMatch(/Person B.*Spanish/);
+    await setValue(input, 'Practice on Tuesday');
+    await click(host.querySelector('#bridge-f2f-b-send'));
+    expect(input.value).toBe('Practice on Tuesday');
+    expect(log.textContent).not.toContain('Practice on Tuesday');
+    expect(host.querySelector('[data-bridge-translation-notice]').textContent).toMatch(/Needs AI setup/);
+    expect(host.querySelector('[data-bridge-copy],[data-bridge-download]')).toBeNull();
+    expect(spies.callGemini).not.toHaveBeenCalled();
+    expect(spies.audio).not.toHaveBeenCalled();
+  });
+
+  it('keeps separate family transcript destinations and excludes unsuccessful attempts', async () => {
+    const copy = vi.fn(async () => true);
+    const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const url = vi.fn(() => 'blob:example');
+    vi.stubGlobal('alloCopyText', copy);
+    vi.stubGlobal('URL', { createObjectURL: url, revokeObjectURL: vi.fn() });
+    const spies = await mount({ conversationOnly: true });
+    spies.callGemini.mockResolvedValueOnce('   ').mockResolvedValueOnce('Hola');
+    const input = host.querySelector('#bridge-f2f-a-input');
+    await setValue(input, 'Unsent message');
+    await click(host.querySelector('#bridge-f2f-a-send'));
+    expect(input.value).toBe('Unsent message');
+    expect(host.querySelector('[data-bridge-download]')).toBeNull();
+    await setValue(input, 'Hello');
+    await click(host.querySelector('#bridge-f2f-a-send'));
+    expect(copy).not.toHaveBeenCalled();
+    await click(host.querySelector('[data-bridge-download]'));
+    expect(download).toHaveBeenCalledTimes(1);
+    expect(url).toHaveBeenCalledTimes(1);
+    expect(copy).not.toHaveBeenCalled();
+    await click(host.querySelector('[data-bridge-copy]'));
+    expect(copy).toHaveBeenCalledTimes(1);
+    expect(copy.mock.calls[0][0]).toContain('Hello');
+    expect(copy.mock.calls[0][0]).toContain('Hola');
+    expect(copy.mock.calls[0][0]).not.toContain('Unsent message');
+    expect(download).toHaveBeenCalledTimes(1);
+    expect(spies.updateDoc).not.toHaveBeenCalled();
+  });
+
+  it('lets a teacher retry a failed device setup with no AI connection or implicit resend', async () => {
+    vi.stubGlobal('__alloAiSetupDoorway', () => ({ disabled: true, title: 'Needs AI setup' }));
+    const preload = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    const translate = vi.fn();
+    vi.stubGlobal('__alloLoadPlugin', async () => {
+      vi.stubGlobal('AlloTranslate', { supports: () => true, preload, translate });
+    });
+    const spies = await mount({ conversationOnly: true });
+    const input = host.querySelector('#bridge-f2f-a-input');
+    await setValue(input, 'Keep this draft');
+    await click(host.querySelector('[data-bridge-route-switch]'));
+    const retry = host.querySelector('[data-bridge-route-switch]');
+    expect(retry.textContent).toBe('Retry');
+    await click(retry);
+    expect(preload).toHaveBeenCalledTimes(2);
+    expect(translate).not.toHaveBeenCalled();
+    expect(spies.callGemini).not.toHaveBeenCalled();
+    expect(input.value).toBe('Keep this draft');
+    expect(host.querySelector('[data-bridge-translation-notice]')).toBeNull();
+  });
+
+  it('keeps an unsuccessful local message editable and requires a new send after switching to AI', async () => {
+    const translate = vi.fn(async () => null);
+    vi.stubGlobal('AlloTranslate', { supports: () => true, translate });
+    const spies = await mount({ conversationOnly: true });
+    const input = host.querySelector('#bridge-f2f-a-input');
+    const send = host.querySelector('#bridge-f2f-a-send');
+    const text = 'Could we read together?';
+    await setValue(input, text);
+    await click(send);
+    expect(translate).toHaveBeenCalledWith(text, 'English', 'Spanish');
+    expect(input.value).toBe(text);
+    expect(input.disabled).toBe(false);
+    expect(host.querySelector('#bridge-f2f-messages').textContent).not.toContain(text);
+    expect(host.querySelector('[data-bridge-translation-notice]').textContent).toMatch(/still in the text box/);
+    await click(host.querySelector('[data-bridge-route-switch]'));
+    expect(host.querySelector('[data-bridge-translation-route="ai"]')).toBeTruthy();
+    expect(input.value).toBe(text);
+    expect(spies.callGemini).not.toHaveBeenCalled();
+    expect(spies.audio).not.toHaveBeenCalled();
+    await click(send);
+    expect(spies.callGemini).toHaveBeenCalledTimes(1);
+    expect(spies.updateDoc).not.toHaveBeenCalled();
+  });
+
+  it('only speaks a local translation with a local voice, including replay after switching modes', async () => {
+    const voice = { lang: 'es-MX', localService: true };
+    const speak = vi.fn();
+    vi.stubGlobal('speechSynthesis', { getVoices: () => [{ lang: 'es-ES', localService: false }, voice], speak, cancel: vi.fn() });
+    vi.stubGlobal('SpeechSynthesisUtterance', class FakeUtterance { constructor(text) { this.text = text; } });
+    vi.stubGlobal('AlloTranslate', { supports: () => true, translate: vi.fn(async () => 'Hola') });
+    const spies = await mount({ conversationOnly: true });
+    await setValue(host.querySelector('#bridge-f2f-a-input'), 'Hello');
+    await click(host.querySelector('#bridge-f2f-a-send'));
+    expect(speak).toHaveBeenCalledWith(expect.objectContaining({ text: 'Hola', voice }));
+    await click(host.querySelector('[data-bridge-route-switch]'));
+    const buttons = host.querySelectorAll('#bridge-f2f-messages button');
+    await click(buttons[1]);
+    expect(speak).toHaveBeenCalledTimes(2);
+    await click(buttons[0]);
+    expect(spies.addToast).toHaveBeenCalledWith(expect.stringContaining('No local voice'), 'info');
+    expect(spies.audio).not.toHaveBeenCalled();
+    expect(spies.callGemini).not.toHaveBeenCalled();
+  });
+
+  it('keeps on-device translation selected when a pair becomes unavailable', async () => {
+    let available = true;
+    vi.stubGlobal('AlloTranslate', { supports: () => available, translate: vi.fn() });
+    const spies = await mount({ conversationOnly: true });
+    available = false;
+    const input = host.querySelector('#bridge-f2f-b-input');
+    await setValue(input, 'Hola');
+    await click(host.querySelector('#bridge-f2f-b-send'));
+    expect(input.value).toBe('Hola');
+    expect(host.querySelector('[data-bridge-translation-route="device"]')).toBeTruthy();
+    expect(spies.callGemini).not.toHaveBeenCalled();
+    expect(spies.updateDoc).not.toHaveBeenCalled();
+  });
+
+  it('only requests the local translator on demand and never sends text to its loader', async () => {
+    const preload = vi.fn(async () => false);
+    const loader = vi.fn(async () => {
+      vi.stubGlobal('AlloTranslate', { supports: () => true, preload });
+      return true;
+    });
+    vi.stubGlobal('__alloLoadPlugin', loader);
+    const spies = await mount({ conversationOnly: true });
+    await setValue(host.querySelector('#bridge-f2f-a-input'), 'Keep the draft');
+    expect(loader).not.toHaveBeenCalled();
+    await click(host.querySelector('[data-bridge-route-switch]'));
+    expect(loader).toHaveBeenCalledExactlyOnceWith('translate_loader.js');
+    expect(preload).toHaveBeenCalledExactlyOnceWith('English', 'Spanish');
+    expect(host.querySelector('[data-bridge-translation-notice]')).toBeTruthy();
+    expect(host.querySelector('#bridge-f2f-a-input').value).toBe('Keep the draft');
+    expect(spies.callGemini).not.toHaveBeenCalled();
+    expect(spies.updateDoc).not.toHaveBeenCalled();
+  });
+
+  it('does not start a fallback translation or play audio after leaving a family conversation', async () => {
+    let finish;
+    const previous = window.AlloTranslate;
+    window.AlloTranslate = { supports: () => true, translate: vi.fn(() => new Promise(resolve => { finish = resolve; })) };
+    try {
+      const spies = await mount({ conversationOnly: true });
+      const input = host.querySelector('#bridge-f2f-a-input');
+      await setValue(input, 'How can we support reading at home?');
+      await act(async () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+      expect(window.AlloTranslate.translate).toHaveBeenCalledTimes(1);
+      await click(host.querySelector('[aria-label="Close"]'));
+      await act(async () => { finish(null); });
+      expect(spies.callGemini).not.toHaveBeenCalled();
+      expect(spies.audio).not.toHaveBeenCalled();
+      expect(spies.updateDoc).not.toHaveBeenCalled();
+    } finally { window.AlloTranslate = previous; }
+  });
+
+  it('retains the established broadcast close action in the class panel', async () => {
+    const spies = await mount();
+    await click(host.querySelector('[aria-label="Close"]'));
+    expect(spies.updateDoc).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
+      bridgePayload: { __deleted: true }, bridgeChat: { __deleted: true },
+    });
+  });
+
   it('offers face-to-face as a separate button, not a generation mode', async () => {
     const spies = await mount();
     expect(host.querySelector('[data-bridge-mode="livechat"]')).toBeNull();

@@ -26,7 +26,13 @@ const callback = name => {
   const tail=host.slice(host.indexOf(name+'={')+(name+'={').length);
   return tail.slice(0,tail.search(/^\s+\}\}/m))+'\n}';
 };
-const back = section(host,'onBackToSetup: () => {','},').slice('onBackToSetup: '.length)+'}';
+const back = host.match(/^\s*onBackToSetup: (.*),\s*$/m)[1];
+
+it('offers the setup callback only when the teacher is holding the device', () => {
+  const getBack = new Function('isTeacherMode', 'return ' + back);
+  expect(getBack(false)).toBeUndefined();
+  expect(typeof getBack(true)).toBe('function');
+});
 
 // The production generator is mounted intact. These are the host's actual
 // ownership hooks and launch/review/return callbacks, with unrelated services
@@ -54,6 +60,7 @@ const Host = new Function('React','Generator', `
   }
   const onShowReview=${callback('onShowReview')};
   const onStartGame=${callback('onStartGame')};
+  const isTeacherMode=true;
   const onBackToSetup=${back};
   capture({session:wordSoundsSetupReviewSession,words:wsPreloadedWords,generatedContent,history,onShowReview,onStartGame,
     loadResource:(id,words)=>{setGeneratedContent({id,type:'word-sounds',data:words});setWsPreloadedWords(words);setActiveView('word-sounds-generator');}});

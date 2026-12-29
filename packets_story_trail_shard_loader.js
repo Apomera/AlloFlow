@@ -42,7 +42,11 @@
 
   function fetchJsonWithFallback(win, relPath) {
     if (!win || typeof win.fetch !== 'function') return Promise.resolve(null);
-    var bases = mediaBaseUrls(win);
+    var isFileProto = !!(win.location && win.location.protocol === 'file:');
+    var bases = mediaBaseUrls(win).filter(function (base) {
+      return !(isFileProto && !base);
+    });
+    if (!bases.length) return Promise.resolve(null);
     function attempt(idx) {
       if (idx >= bases.length) return Promise.resolve(null);
       return win.fetch(bases[idx] + relPath, { credentials: 'omit' })

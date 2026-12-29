@@ -265,7 +265,7 @@ function PersonaWorkspaceView({
                             if (!sourceBinding && safeLinks.length === 0 && safeQueries.length === 0) return null;
                             const disclosureCount = safeLinks.length + safeQueries.length + (sourceBinding ? 1 : 0);
                             return (
-                                <details className="mx-3 mb-2 max-h-48 shrink-0 overflow-auto rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-slate-700">
+                                <details data-persona-workspace-sources="true" onKeyDown={(e) => { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="mx-3 mb-2 max-h-48 shrink-0 overflow-auto rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-slate-700">
                                     <summary className="min-h-11 flex items-center cursor-pointer font-bold text-sky-900">
                                         {safeT('persona.verified_sources') || 'Sources and search context'} ({disclosureCount}){indexedSourceParagraphs.length > 0 ? ` · ¶1–¶${indexedSourceParagraphs.length}` : ''}
                                     </summary>
@@ -464,7 +464,8 @@ function PersonaWorkspaceView({
                             <div
                                 role="presentation"
                                 className="no-print print:hidden fixed inset-0 z-[10050] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm"
-                                onMouseDown={(event) => { if (event.target === event.currentTarget && typeof setPersonaTeacherEditor === 'function') setPersonaTeacherEditor(null); }}
+                                onMouseDown={(event) => { event.currentTarget.dataset.backdropDown = event.target === event.currentTarget ? '1' : ''; }}
+                                onClick={(event) => { const ok = event.currentTarget.dataset.backdropDown === '1'; event.currentTarget.dataset.backdropDown = ''; if (ok && event.target === event.currentTarget && typeof setPersonaTeacherEditor === 'function') setPersonaTeacherEditor(null); }}
                             >
                                 <div
                                     ref={personaTeacherEditorRef}
@@ -476,6 +477,8 @@ function PersonaWorkspaceView({
                                         if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229) return;
                                         if (event.defaultPrevented) return;
                                         if (event.key === 'Escape' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                                            if (typeof window !== 'undefined' && window.document && window.document.querySelector('[data-allo-reading-settings]')) return;
+                                            try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
                                             event.preventDefault();
                                             if (typeof event.stopPropagation === 'function') event.stopPropagation();
                                             if (typeof setPersonaTeacherEditor === 'function') setPersonaTeacherEditor(null);
@@ -594,6 +597,7 @@ function PersonaWorkspaceView({
                                                     <label className="space-y-1 text-xs font-bold text-slate-700">
                                                         <span>{(safeT('persona.quest') || 'Quest') + ' ' + (questIndex + 1)}</span>
                                                         <input
+                                                            data-persona-quest-input={questIndex}
                                                             value={quest.text || ''}
                                                             maxLength={500}
                                                             onChange={(event) => {
@@ -633,12 +637,22 @@ function PersonaWorkspaceView({
                                                     </label>
                                                     <button
                                                         type="button"
+                                                        data-persona-remove-quest={questIndex}
                                                         aria-label={(safeT('persona.remove_quest') || 'Remove') + ' ' + (safeT('persona.quest') || 'Quest') + ' ' + (questIndex + 1)}
-                                                        onClick={() => {
+                                                        onClick={(e) => {
                                                             if (typeof updatePersonaTeacherEditor !== 'function') return;
-                                                            updatePersonaTeacherEditor({
-                                                                quests: editorQuests.filter((_, index) => index !== questIndex)
-                                                            });
+                                                            const fieldset = e.currentTarget.closest('fieldset');
+                                                            const nextQuests = editorQuests.filter((_, index) => index !== questIndex);
+                                                            updatePersonaTeacherEditor({ quests: nextQuests });
+                                                            if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+                                                                window.requestAnimationFrame(() => {
+                                                                    if (!fieldset || !fieldset.isConnected) return;
+                                                                    const inputs = fieldset.querySelectorAll('[data-persona-quest-input]');
+                                                                    const nextIdx = questIndex < inputs.length ? questIndex : inputs.length - 1;
+                                                                    const target = (nextIdx >= 0 ? inputs[nextIdx] : null) || fieldset.querySelector('[data-persona-add-quest]');
+                                                                    try { target && typeof target.focus === 'function' && target.focus(); } catch (_) {}
+                                                                });
+                                                            }
                                                         }}
                                                         className="min-h-11 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50"
                                                     >
@@ -648,9 +662,11 @@ function PersonaWorkspaceView({
                                             ))}
                                             <button
                                                 type="button"
+                                                data-persona-add-quest="true"
                                                 disabled={editorQuests.length >= 6}
-                                                onClick={() => {
+                                                onClick={(e) => {
                                                     if (typeof updatePersonaTeacherEditor !== 'function') return;
+                                                    const fieldset = e.currentTarget.closest('fieldset');
                                                     updatePersonaTeacherEditor({
                                                         quests: [...editorQuests, {
                                                             id: 'teacher-q-' + Date.now() + '-' + (editorQuests.length + 1),
@@ -659,6 +675,14 @@ function PersonaWorkspaceView({
                                                             isCompleted: false
                                                         }]
                                                     });
+                                                    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+                                                        window.requestAnimationFrame(() => {
+                                                            if (!fieldset || !fieldset.isConnected) return;
+                                                            const inputs = fieldset.querySelectorAll('[data-persona-quest-input]');
+                                                            const lastInput = inputs[inputs.length - 1];
+                                                            try { lastInput && typeof lastInput.focus === 'function' && lastInput.focus(); } catch (_) {}
+                                                        });
+                                                    }
                                                 }}
                                                 className="min-h-11 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50"
                                             >
@@ -690,12 +714,23 @@ function PersonaWorkspaceView({
                                                     </label>
                                                     <button
                                                         type="button"
+                                                        data-persona-remove-starter-question={qIdx}
                                                         aria-label={'Remove starter question ' + (qIdx + 1)}
-                                                        onClick={() => {
+                                                        onClick={(e) => {
                                                             if (typeof updatePersonaTeacherEditor !== 'function') return;
+                                                            const fieldset = e.currentTarget.closest('fieldset');
                                                             updatePersonaTeacherEditor({
                                                                 suggestedQuestions: editorStarterQuestions.filter((_, idx) => idx !== qIdx)
                                                             });
+                                                            if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+                                                                window.requestAnimationFrame(() => {
+                                                                    if (!fieldset || !fieldset.isConnected) return;
+                                                                    const inputs = fieldset.querySelectorAll('[data-persona-starter-question-input]');
+                                                                    const nextIdx = qIdx < inputs.length ? qIdx : inputs.length - 1;
+                                                                    const target = (nextIdx >= 0 ? inputs[nextIdx] : null) || fieldset.querySelector('[data-persona-add-starter-question]');
+                                                                    try { target && typeof target.focus === 'function' && target.focus(); } catch (_) {}
+                                                                });
+                                                            }
                                                         }}
                                                         className="min-h-11 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1"
                                                     >
@@ -707,11 +742,20 @@ function PersonaWorkspaceView({
                                                 type="button"
                                                 data-persona-add-starter-question
                                                 disabled={editorStarterQuestions.length >= 6}
-                                                onClick={() => {
+                                                onClick={(e) => {
                                                     if (typeof updatePersonaTeacherEditor !== 'function') return;
+                                                    const fieldset = e.currentTarget.closest('fieldset');
                                                     updatePersonaTeacherEditor({
                                                         suggestedQuestions: [...editorStarterQuestions, '']
                                                     });
+                                                    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+                                                        window.requestAnimationFrame(() => {
+                                                            if (!fieldset || !fieldset.isConnected) return;
+                                                            const inputs = fieldset.querySelectorAll('[data-persona-starter-question-input]');
+                                                            const lastInput = inputs[inputs.length - 1];
+                                                            try { lastInput && typeof lastInput.focus === 'function' && lastInput.focus(); } catch (_) {}
+                                                        });
+                                                    }
                                                 }}
                                                 className="min-h-11 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800 hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50"
                                             >

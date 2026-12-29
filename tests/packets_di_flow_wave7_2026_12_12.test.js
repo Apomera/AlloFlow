@@ -337,7 +337,8 @@ describe('5. Wave 7 static hygiene', () => {
   it('keeps packets-open.html CSP & file count intact and all 13 Wave 7 edited JS files free of //word.word', () => {
     const openHtml = read('packets-open.html');
     expect(openHtml).toContain("default-src 'none'");
-    // 2026-12-21: ten since packets_studio_helpers.js joined packets-open.html (e27744eab7).
+    // The shared studio helpers now load before the verifier.
+    expect(openHtml.match(/<script\b[^>]*\bsrc=/g)).toHaveLength(6);
     expect(openHtml).toContain('This page loads ten files');
     const files = [
       'packets-try.js',

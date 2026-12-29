@@ -1,0 +1,900 @@
+{
+  "typingPracticeLink": "./tool-typing-practice.html",
+  "northstarVersion": "Full 14-Module Northstar Digital Literacy Parity",
+  "modules": [
+    {
+      "id": "dl-chromebook",
+      "title": "Computer & Chromebook Basics",
+      "shortTitle": "Chromebook Basics",
+      "northstarArea": "Essential Computer Skills",
+      "northstarStandard": "Basic Computer Skills",
+      "level": "Foundational",
+      "tvmHours": 1.5,
+      "certificateTitle": "Northstar Basic Computer Skills (Chromebook)",
+      "summary": "Master Chromebook keyboard shortcuts, touchpad gestures, Wi-Fi checks, browser tabs, and finding downloaded files cleanly.",
+      "checklist": [
+        "Use two fingers on the touchpad to scroll smoothly and two-finger tap to right-click.",
+        "Use Ctrl+C (Copy), Ctrl+V (Paste), Ctrl+Z (Undo), and Alt+Tab (Switch windows).",
+        "Open the Files app to locate a PDF inside the Downloads folder vs. Google Drive.",
+        "Always click Sign Out on a shared PAE Learning Lab Chromebook when finished."
+      ],
+      "tasks": [
+        {
+          "prompt": "You accidentally deleted a whole paragraph while typing a cover letter on a PAE Chromebook. Which keyboard shortcut brings it back immediately?",
+          "choices": ["Ctrl + Z (Undo)", "Ctrl + P (Print)", "Ctrl + W (Close tab)", "Alt + Q"],
+          "answerIndex": 0,
+          "explanation": "Ctrl + Z immediately undoes your most recent edit or accidental deletion in almost every app."
+        },
+        {
+          "prompt": "You downloaded your resume PDF from a website on a Chromebook and want to upload it to a job application. Which folder holds newly downloaded files?",
+          "choices": ["The Downloads folder inside the Files app", "The Trash bin", "The browser Bookmarks bar", "The Wi-Fi settings menu"],
+          "answerIndex": 0,
+          "explanation": "Web browsers save downloaded PDFs and images straight into the Downloads folder."
+        },
+        {
+          "prompt": "On a Chromebook touchpad without a separate mouse, how do you open the right-click menu?",
+          "choices": ["Tap once with two fingers together on the touchpad", "Press the power button twice", "Shake the screen back and forth", "Hold the Spacebar for ten seconds"],
+          "answerIndex": 0,
+          "explanation": "A two-finger tap (or Alt + single click) opens the right-click context menu on Chromebooks."
+        },
+        {
+          "prompt": "Your browser has fifteen open tabs and the Chromebook feels slow. Which action frees memory safely without turning off the computer?",
+          "choices": ["Close extra browser tabs you no longer need", "Unplug the power adapter immediately", "Delete all files inside Google Drive", "Turn off Wi-Fi permanently"],
+          "answerIndex": 0,
+          "explanation": "Each open web tab uses memory; closing finished tabs immediately improves Chromebook speed."
+        },
+        {
+          "prompt": "You finished studying on a borrowed PAE Learning Lab Chromebook. What is the safest final step before stepping away?",
+          "choices": ["Sign out of your account (or close Guest Mode) so the next learner cannot open your email or downloads", "Leave your Gmail tab open so login is faster tomorrow", "Save your password onto the public desktop", "Close the lid while still signed into your bank website"],
+          "answerIndex": 0,
+          "explanation": "Signing out cleanly protects your personal email, resumes, and accounts on shared lab devices."
+        }
+      ]
+    },
+    {
+      "id": "dl-email",
+      "title": "Email & Attachments",
+      "shortTitle": "Email & Attachments",
+      "northstarArea": "Using Email Professionally",
+      "northstarStandard": "Using Email",
+      "level": "Foundational",
+      "tvmHours": 1.5,
+      "certificateTitle": "Northstar Using Email",
+      "summary": "Write clear subject lines, attach PDF resumes accurately, understand To vs. CC vs. BCC, and avoid Reply-All mistakes.",
+      "checklist": [
+        "Write a clear, specific subject line (for example, 'Application for CNA Position — Alex Rivera').",
+        "Click the paperclip icon to attach a PDF and verify the filename appears before clicking Send.",
+        "Use Reply (not Reply All) when only the sender needs your private answer.",
+        "Check your Spam/Junk folder if a job confirmation email does not appear in Inbox."
+      ],
+      "tasks": [
+        {
+          "prompt": "Which icon in Gmail, Outlook, or Apple Mail lets you add your PDF resume file to an email message?",
+          "choices": ["The paperclip (Attach files) icon", "The trash can icon", "The speaker mute icon", "The star favorite icon"],
+          "answerIndex": 0,
+          "explanation": "The paperclip icon opens your device file picker so you can attach PDFs or photos."
+        },
+        {
+          "prompt": "A coordinator emails 40 adult-education students about Tuesday orientation, and you want to ask a private question about your own schedule. Which button should you click?",
+          "choices": ["Reply (sends only to the coordinator)", "Reply All (sends your private note to all 40 classmates)", "Delete Forever", "Report Spam"],
+          "answerIndex": 0,
+          "explanation": "Reply sends your message privately to the sender only, avoiding sharing private details with all 40 recipients."
+        },
+        {
+          "prompt": "When sending a group community email where recipients should NOT see each other's personal email addresses, which address field should you use?",
+          "choices": ["BCC (Blind Carbon Copy)", "Subject line", "Signature box", "CC (Carbon Copy)"],
+          "answerIndex": 0,
+          "explanation": "BCC hides recipient addresses from one another, protecting everyone's email privacy."
+        },
+        {
+          "prompt": "Which email subject line is best when emailing your resume to a Portland clinic manager?",
+          "choices": ["CNA Application & Resume — Jordan Patel", "hi", "URGENT READ NOW!!!", "(no subject)"],
+          "answerIndex": 0,
+          "explanation": "Including the role name and your name makes your email easy to spot, trust, and file."
+        },
+        {
+          "prompt": "You applied for a job online and the site says 'Check your email to verify your account,' but nothing appears in your Inbox after five minutes. Where should you look next?",
+          "choices": ["Check your Spam / Junk folder and verify you typed your email address without typos", "Create ten brand-new email accounts immediately", "Restart your Wi-Fi router five times", "Send your bank PIN to customer support"],
+          "answerIndex": 0,
+          "explanation": "Automated verification messages frequently land in Spam/Junk or bounce if an email address had a typo."
+        }
+      ]
+    },
+    {
+      "id": "dl-scam-safety",
+      "title": "Internet & Scam Safety",
+      "shortTitle": "Internet & Scam Safety",
+      "northstarArea": "Information Literacy & Cybersecurity",
+      "northstarStandard": "Internet Basics & Cybersecurity",
+      "level": "Foundational",
+      "tvmHours": 1.5,
+      "certificateTitle": "Northstar Internet Basics & Scam Safety",
+      "summary": "Spot phishing texts and fake job scams, inspect real website domains, build strong passphrases, and protect two-factor codes.",
+      "checklist": [
+        "Inspect the real domain name right before .com/.gov/.org (fake sites hide behind lookalike spellings).",
+        "Never pay money, buy gift cards, or cash a stranger check to start a 'remote job.'",
+        "Use a unique 12+ character passphrase for email and banking, and enable two-factor authentication (2FA).",
+        "Never read a 6-digit SMS security code aloud to an unexpected caller."
+      ],
+      "tasks": [
+        {
+          "prompt": "You get a text claiming 'Maine BMV: Your license will be suspended in 2 hours unless you pay $45 at maine-bmv-pay-now.xyz.' What is the clearest scam red flag?",
+          "choices": ["Urgent 2-hour threat plus an unofficial .xyz web address instead of maine.gov", "It arrived on a Tuesday afternoon", "It used capital letters at the start of a sentence", "Official Maine agencies always ask for gift cards by text"],
+          "answerIndex": 0,
+          "explanation": "Official Maine agencies use maine.gov websites and never demand instant payment through random .xyz text links."
+        },
+        {
+          "prompt": "An online 'remote data-entry recruiter' offers $40/hour with no interview and says they will mail you a $2,500 check to deposit and wire $1,800 to their 'equipment vendor.' What should you do?",
+          "choices": ["Stop all contact—this is a classic fake-check job scam where the check bounces and you lose your wired money", "Deposit the check right away and wire the money through Zelle", "Send a photo of your Social Security card to prove loyalty", "Give them your online banking login so they can order a laptop"],
+          "answerIndex": 0,
+          "explanation": "Legitimate employers never ask new hires to deposit checks and send money back to a vendor."
+        },
+        {
+          "prompt": "A caller claiming to be from your bank says, 'I just texted a 6-digit security code to your phone—read it to me so I can cancel a fake charge.' What should you do?",
+          "choices": ["Hang up immediately—never share a 6-digit one-time code, and call the number on the back of your real bank card", "Read the code aloud quickly so the charge cancels", "Text back your ATM PIN to confirm identity", "Click every link the caller texts you"],
+          "answerIndex": 0,
+          "explanation": "Scammers trigger password-reset codes to hijack accounts; real banks never ask you to read out a one-time code."
+        },
+        {
+          "prompt": "Which password is strongest and easiest to remember for your personal email account?",
+          "choices": ["BlueHarbor-Coffee-74!", "password123", "maine2026", "12345678"],
+          "answerIndex": 0,
+          "explanation": "A long passphrase combining unrelated words, numbers, and symbols is far harder to crack than common words."
+        },
+        {
+          "prompt": "You see a padlock icon next to a shopping website address in your browser bar. What does the padlock actually mean?",
+          "choices": ["Connection traffic is encrypted, but you must STILL verify the domain spelling because scam sites can use padlocks too", "The U.S. government personally inspected the store and guarantees every item", "Your password is saved safely forever", "The website offers free shipping to Maine"],
+          "answerIndex": 0,
+          "explanation": "HTTPS/padlock only encrypts the connection—scammers easily get free HTTPS certificates, so always verify the true domain."
+        }
+      ]
+    },
+    {
+      "id": "dl-docs-sheets",
+      "title": "Google Docs & Sheets",
+      "shortTitle": "Docs & Sheets",
+      "northstarArea": "Word Processing & Spreadsheets",
+      "northstarStandard": "Google Docs & Sheets Essentials",
+      "level": "Intermediate",
+      "tvmHours": 1.5,
+      "certificateTitle": "Northstar Cloud Docs & Sheets Essentials",
+      "summary": "Format clean resumes in Docs, export as PDF, set safe Viewer vs. Editor sharing permissions, and build simple Sheets SUM budgets.",
+      "checklist": [
+        "Rename untitled files clearly (for example, 'Samira_Ali_Resume_2026').",
+        "Export resumes via File -> Download -> PDF Document (.pdf) so formatting never shifts on an employer computer.",
+        "Check Share permissions carefully: use 'Viewer' or 'Commenter' when sharing a draft you do not want overwritten.",
+        "Use =SUM(B2:B6) in Sheets to total household expenses or shift hours accurately."
+      ],
+      "tasks": [
+        {
+          "prompt": "You finished typing your resume in Google Docs and want to upload it to an employer portal so fonts and margins never shift. Which download format is best?",
+          "choices": ["PDF Document (.pdf)", "Plain unformatted text (.txt)", "Web Page (.zip)", "Audio file (.mp3)"],
+          "answerIndex": 0,
+          "explanation": "PDF locks your exact layout, margins, and typography so hiring managers see the exact page you designed."
+        },
+        {
+          "prompt": "You want your PAE teacher to suggest edits on your cover letter in Google Docs without permanently deleting your original words. Which sharing permission works best?",
+          "choices": ["Commenter (lets the teacher add margin comments and tracked suggestions)", "Restricted (blocks the teacher from opening it)", "Anyone on the internet can Edit", "Delete file"],
+          "answerIndex": 0,
+          "explanation": "Commenter access allows helpful feedback and suggestions while keeping you in control of accepting changes."
+        },
+        {
+          "prompt": "In Google Sheets or Excel, cells B2 through B5 list your weekly shift hours (8, 7.5, 8, 6.5). Which formula automatically adds all four cells?",
+          "choices": ["=SUM(B2:B5)", "ADD B2 to B5", "=TOTAL(B2-B5)", "B2+B5 only"],
+          "answerIndex": 0,
+          "explanation": "Spreadsheet formulas always start with =, and =SUM(B2:B5) adds every cell in the range from B2 through B5."
+        },
+        {
+          "prompt": "In Google Docs, your headings look uneven because you tapped the Spacebar twenty times to center a title. What is the cleaner formatting tool?",
+          "choices": ["Select the title and click the Center Align toolbar button", "Add thirty extra blank lines above the title", "Shrink the font size down to 4 pt", "Type underscores across the whole line"],
+          "answerIndex": 0,
+          "explanation": "Using the Center Align button keeps titles centered accurately even if margins or fonts change."
+        },
+        {
+          "prompt": "You accidentally typed over a working formula in a shared Google Sheet budget yesterday. How can you inspect or restore an earlier version?",
+          "choices": ["Open File -> Version history -> See version history", "Reinstall Chrome on the Chromebook", "Unplug the computer screen", "Create a new email address"],
+          "answerIndex": 0,
+          "explanation": "Version history lets you view timestamped snapshots and restore earlier versions safely."
+        }
+      ]
+    },
+    {
+      "id": "dl-job-apps",
+      "title": "Online Job Applications",
+      "shortTitle": "Online Job Apps",
+      "northstarArea": "Career Search & Portals",
+      "northstarStandard": "Career Search Skills",
+      "level": "Applied",
+      "tvmHours": 1.5,
+      "certificateTitle": "Northstar Career Search Skills",
+      "summary": "Navigate employer hiring portals, answer required fields accurately, upload PDF resumes, and track applications cleanly.",
+      "checklist": [
+        "Keep a private notes sheet with employer dates, addresses, and two reference phone numbers before starting.",
+        "Watch for red asterisks (*) showing required fields that must be filled before clicking Next.",
+        "Keep your email address professional and check it daily after applying.",
+        "Save confirmation numbers and follow up politely if you have not heard back after 7–10 days."
+      ],
+      "tasks": [
+        {
+          "prompt": "You click 'Submit Application' on a hospital hiring portal, but the page jumps back up and highlights a box marked with a red asterisk (*). Why?",
+          "choices": ["A required field is blank or formatted incorrectly and must be completed before submitting", "The hospital stopped hiring forever", "Your computer monitor is broken", "Your resume has too many skills"],
+          "answerIndex": 0,
+          "explanation": "A red asterisk marks mandatory fields (like phone format or start date) that block submission until fixed."
+        },
+        {
+          "prompt": "An online job form asks for 'References (2 professional contacts).' What should you do BEFORE typing a former supervisor's phone number?",
+          "choices": ["Ask their permission first and confirm their current job title and phone number", "List a stranger from a phone directory", "Type your own phone number twice", "Leave it blank even if required"],
+          "answerIndex": 0,
+          "explanation": "Asking permission ensures your reference expects a call and is ready to speak positively about your work."
+        },
+        {
+          "prompt": "Many employer portals ask you to upload your resume AND fill out work-history boxes. Why is it important to fill out those boxes carefully too?",
+          "choices": ["Applicant tracking systems screen those structured boxes alongside your uploaded resume", "Hiring managers never read dates of employment", "Typing 'see resume' in every box guarantees an instant interview", "Portals delete your application if you enter full sentences"],
+          "answerIndex": 0,
+          "explanation": "Automated HR systems search structured form fields; typing 'see resume' can cause your application to be skipped."
+        },
+        {
+          "prompt": "Which filename looks most professional when uploading your resume to MaineHealth or City of Portland job portals?",
+          "choices": ["Fatima_Hassan_Resume_2026.pdf", "final_final_doc_NEW2(3).docx", "untitled_1.pdf", "my_stuff_lol.jpg"],
+          "answerIndex": 0,
+          "explanation": "Using your full name, 'Resume,' and clean .pdf format helps recruiters find your file instantly."
+        },
+        {
+          "prompt": "After submitting an online application, a confirmation screen displays 'Application ID #84920.' What is a smart next step?",
+          "choices": ["Write down the job title, date applied, and confirmation number in your personal job-search log", "Apply to the exact same posting five more times today", "Delete your confirmation email immediately", "Ignore unknown local 207 phone calls for the next month"],
+          "answerIndex": 0,
+          "explanation": "Tracking applications and answering polite 207 callbacks keeps your job search organized and responsive."
+        }
+      ]
+    },
+    {
+      "id": "dl-telehealth",
+      "title": "Telehealth & MyChart",
+      "shortTitle": "Telehealth & MyChart",
+      "northstarArea": "Telehealth & Patient Portals",
+      "northstarStandard": "Your Digital Footprint & Telehealth",
+      "level": "Applied",
+      "tvmHours": 1.5,
+      "certificateTitle": "Northstar Telehealth & Patient Portals",
+      "summary": "Check in for video clinic visits, test camera and microphone, request medical interpreters, message providers via MyChart, and protect privacy.",
+      "checklist": [
+        "Complete eCheck-In 10–15 minutes early to test your camera, microphone, and speaker.",
+        "Sit in a quiet, well-lit private spot with your medication bottles and questions nearby.",
+        "Request a free qualified medical interpreter right inside your portal message or check-in note.",
+        "Always log out of MyChart completely—especially on a shared family or library device."
+      ],
+      "tasks": [
+        {
+          "prompt": "You have a 2:00 p.m. telehealth video visit with your Portland clinic through MyChart. When is the best time to tap the eCheck-In and video link?",
+          "choices": ["10 to 15 minutes early so you can test audio, camera, and Wi-Fi calmly", "Ten minutes after 2:00 p.m.", "Two days later", "Only after the clinic calls twice"],
+          "answerIndex": 0,
+          "explanation": "Joining 10–15 minutes early gives plenty of buffer to grant camera/microphone permission and fix sound."
+        },
+        {
+          "prompt": "During a telehealth video check-in, your browser pops up a box asking 'Allow this site to use your camera and microphone?' What should you click?",
+          "choices": ["Allow (only while on your verified clinic portal link)", "Block forever", "Close the browser window", "Restart the Chromebook"],
+          "answerIndex": 0,
+          "explanation": "Clicking Allow on your verified clinic portal enables your doctor to see and hear you during the visit."
+        },
+        {
+          "prompt": "Which healthcare situation is appropriate for a non-urgent MyChart portal message rather than calling 911?",
+          "choices": ["Requesting a routine prescription refill or asking a follow-up question about lab results", "Severe sudden chest pain and trouble breathing", "Sudden face drooping and slurred speech", "Uncontrolled heavy bleeding"],
+          "answerIndex": 0,
+          "explanation": "Patient portals can take 1–3 business days for replies; always call 911 immediately for life-threatening emergencies."
+        },
+        {
+          "prompt": "You prefer to speak Portuguese or Arabic during your upcoming video clinic appointment. How do you arrange language support in Maine healthcare clinics?",
+          "choices": ["Message the clinic or note during eCheck-In that you need a qualified medical interpreter at no cost to you", "Skip the appointment because you must bring a paid private translator", "Ask a six-year-old child to translate medical dosages", "Stay silent during the video call"],
+          "answerIndex": 0,
+          "explanation": "Patients have the right to a free qualified medical interpreter for both in-person and telehealth visits."
+        },
+        {
+          "prompt": "You checked your MyChart lab results on a shared computer at the public library. What MUST you do before leaving the desk?",
+          "choices": ["Click Log Out inside MyChart, delete any downloaded lab PDF from Downloads, and close the browser", "Minimize the window so the wallpaper covers it", "Turn off only the monitor screen", "Leave your username saved for next week"],
+          "answerIndex": 0,
+          "explanation": "Logging out and removing any downloaded health PDFs prevents strangers from reading your private medical records."
+        }
+      ]
+    },
+    {
+      "id": "dl-windows",
+      "title": "Windows Basics",
+      "shortTitle": "Windows Basics",
+      "northstarArea": "Essential Computer Skills",
+      "northstarStandard": "Windows",
+      "level": "Foundational",
+      "tvmHours": 1.5,
+      "certificateTitle": "Northstar Windows Basics",
+      "summary": "Navigate the Windows desktop, Start menu, Taskbar, File Explorer, Recycle Bin, and safe sign-out routines used in Maine offices and career centers.",
+      "checklist": [
+        "Open applications and search files quickly using the Windows Start menu and Taskbar search box.",
+        "Navigate File Explorer folders (Desktop, Documents, Downloads, and USB drives) and create clearly named folders.",
+        "Minimize, maximize, snap two windows side by side, and switch open apps with Alt+Tab.",
+        "Restore an accidentally deleted file from the Recycle Bin before emptying it.",
+        "Lock your screen (Windows key + L) when stepping away briefly and Sign Out cleanly on shared PCs."
+      ],
+      "tasks": [
+        {
+          "prompt": "On a Windows computer at the Maine CareerCenter, you accidentally deleted your cover letter from the Documents folder. Where can you usually recover it first?",
+          "choices": [
+            "Open the Start menu and uninstall Microsoft Word",
+            "Open the Recycle Bin on the desktop, right-click the file, and choose Restore",
+            "Turn off the monitor for five minutes",
+            "Clear your web browser bookmarks"
+          ],
+          "answerIndex": 1,
+          "explanation": "Files deleted from a Windows hard drive move into the Recycle Bin first, where you can restore them back to their original folder."
+        },
+        {
+          "prompt": "You want to look at a job posting in Chrome on the left half of your Windows screen while typing your resume on the right half. Which action helps most?",
+          "choices": [
+            "Click the X button to close Chrome permanently",
+            "Turn the computer volume all the way up",
+            "Drag a window to the side edge of the screen (or press Windows key + Left/Right Arrow) to snap windows side by side",
+            "Restart Windows in Safe Mode"
+          ],
+          "answerIndex": 2,
+          "explanation": "Windows Snap arranges two windows neatly side by side so you can read one while typing in the other."
+        },
+        {
+          "prompt": "What is the difference between clicking the Minimize button (—) and the Close button (X) at the top-right corner of a Windows app?",
+          "choices": [
+            "Minimize hides the window down to the Taskbar while keeping your work open; Close exits the app window",
+            "Minimize permanently deletes the program from Windows",
+            "Close shrinks the text size without closing the program",
+            "Both buttons immediately shut down the entire computer"
+          ],
+          "answerIndex": 0,
+          "explanation": "Minimizing keeps your app running on the Taskbar so you can reopen it with one click; Close ends the window."
+        },
+        {
+          "prompt": "Which Windows app lets you view folders like Downloads, Documents, and an inserted USB flash drive?",
+          "choices": [
+            "Calculator",
+            "Paint",
+            "Volume Mixer",
+            "File Explorer (the yellow folder icon on the Taskbar)"
+          ],
+          "answerIndex": 3,
+          "explanation": "File Explorer is the built-in Windows file manager for browsing folders, renaming files, and opening USB drives."
+        },
+        {
+          "prompt": "You are entering patient scheduling notes on a clinic Windows PC and need to step away for two minutes. What is the fastest shortcut to lock the screen?",
+          "choices": [
+            "Press Ctrl + P",
+            "Press Windows key + L to lock the computer immediately",
+            "Tap the Spacebar three times",
+            "Unplug the keyboard"
+          ],
+          "answerIndex": 1,
+          "explanation": "Windows key + L locks the screen instantly so nobody passing by can view private workplace records."
+        }
+      ]
+    },
+    {
+      "id": "dl-macos",
+      "title": "Mac OS Basics",
+      "shortTitle": "Mac OS Basics",
+      "northstarArea": "Essential Computer Skills",
+      "northstarStandard": "Mac OS",
+      "level": "Foundational",
+      "tvmHours": 1.5,
+      "certificateTitle": "Northstar Mac OS Basics",
+      "summary": "Work confidently on Apple Mac computers using the Dock, Finder, Spotlight search, Command shortcuts, window controls, and clean drive ejection.",
+      "checklist": [
+        "Open Finder from the Dock to locate files in Desktop, Documents, Downloads, and iCloud Drive.",
+        "Use Mac Command shortcuts: Command+C (Copy), Command+V (Paste), Command+Z (Undo), and Command+Q (Quit).",
+        "Search apps, PDFs, and settings instantly using Spotlight Search (Command+Space).",
+        "Understand the red (Close window), yellow (Minimize), and green (Full Screen) traffic-light buttons.",
+        "Safely eject a USB flash drive from Finder before unplugging it and Log Out via the Apple menu."
+      ],
+      "tasks": [
+        {
+          "prompt": "On a Mac, which key replaces the Windows Ctrl key for everyday copy (C), paste (V), and undo (Z) shortcuts?",
+          "choices": [
+            "The Command (⌘) key",
+            "The Caps Lock key",
+            "The Escape (Esc) key",
+            "The Function (Fn) key"
+          ],
+          "answerIndex": 0,
+          "explanation": "macOS uses Command (⌘) + C, V, and Z for copy, paste, and undo across almost all Mac apps."
+        },
+        {
+          "prompt": "You clicked the red circle on a Mac browser window, but the app's name still appears in the top menu bar with a small dot under its Dock icon. How do you completely quit the app?",
+          "choices": [
+            "Press the yellow minimize circle twice",
+            "Press Command + Q (or click the app name in the top menu bar and choose Quit)",
+            "Unplug the Mac from the wall outlet",
+            "Drag the Dock icon into a folder"
+          ],
+          "answerIndex": 1,
+          "explanation": "On macOS, the red button often closes only the current window; Command + Q fully quits the application."
+        },
+        {
+          "prompt": "Which built-in Mac app (shown as a smiling blue-and-white face on the Dock) is used to browse your Downloads, Documents, and folders?",
+          "choices": [
+            "Safari",
+            "Calendar",
+            "Finder",
+            "Photos"
+          ],
+          "answerIndex": 2,
+          "explanation": "Finder is the Mac file manager—similar to File Explorer on Windows—for organizing folders and locating saved files."
+        },
+        {
+          "prompt": "Before pulling a USB flash drive containing your resume out of a Mac laptop, what should you do to prevent file damage?",
+          "choices": [
+            "Pull it out quickly while a document is still saving",
+            "Delete every file on the drive first",
+            "Turn the brightness down to zero",
+            "Click the Eject arrow next to the drive in Finder (or right-click the drive and choose Eject) and wait for it to disappear"
+          ],
+          "answerIndex": 3,
+          "explanation": "Ejecting tells macOS to finish writing all data so files on the USB drive are not corrupted."
+        },
+        {
+          "prompt": "What is the fastest keyboard shortcut to open Spotlight Search on a Mac so you can find a saved file or app by typing its name?",
+          "choices": [
+            "Command + Spacebar",
+            "Shift + Delete",
+            "Option + Escape",
+            "Control + Tab"
+          ],
+          "answerIndex": 0,
+          "explanation": "Command + Spacebar opens Spotlight Search anywhere in macOS to launch apps or find files in seconds."
+        }
+      ]
+    },
+    {
+      "id": "dl-word-docs",
+      "title": "Microsoft Word / Google Docs",
+      "shortTitle": "Word & Google Docs",
+      "northstarArea": "Essential Software Skills",
+      "northstarStandard": "Microsoft Word & Google Docs",
+      "level": "Intermediate",
+      "tvmHours": 1.5,
+      "certificateTitle": "Northstar Microsoft Word & Google Docs",
+      "summary": "Build clean workplace letters, resumes, and HiSET essays with consistent headings, bullet lists, margins, headers, spell-check, and PDF export.",
+      "checklist": [
+        "Apply built-in Heading styles, clear 11–12 pt fonts, and readable 1.15–1.5 line spacing.",
+        "Create bulleted or numbered lists instead of manually typing dashes and extra spaces.",
+        "Adjust page margins, page orientation (Portrait vs. Landscape), and add page numbers in the Header/Footer.",
+        "Use Spelling & Grammar check plus Find and Replace (Ctrl+H / Cmd+Shift+H) to proofread accurately.",
+        "Save editable drafts as .docx and export finished resumes or formal letters as .pdf after checking Print Preview."
+      ],
+      "tasks": [
+        {
+          "prompt": "You noticed you misspelled a Portland clinic's street name six times inside a three-page report in Word or Google Docs. What is the fastest, most accurate way to fix every copy?",
+          "choices": [
+            "Delete the entire document and retype it from scratch",
+            "Use Find and Replace to locate every instance and replace it with the correct spelling",
+            "Change the font color to white so the typo disappears",
+            "Print the pages and cross out each mistake with a pen"
+          ],
+          "answerIndex": 1,
+          "explanation": "Find and Replace searches the whole document automatically so you never miss a repeated typo."
+        },
+        {
+          "prompt": "Why is using the built-in Bulleted List button better than typing hyphens (-) and spaces on your resume?",
+          "choices": [
+            "It automatically translates your resume into ten languages",
+            "It doubles the file size so portals reject it",
+            "It keeps indentation and wrapped second lines aligned cleanly across every computer and PDF export",
+            "It removes all punctuation from your sentences"
+          ],
+          "answerIndex": 2,
+          "explanation": "Built-in bullet lists maintain crisp hanging indents and clean spacing even when text wraps or margins change."
+        },
+        {
+          "prompt": "A wavy red underline appears under a word in Microsoft Word or Google Docs, and a wavy blue underline appears under a phrase. What do those lines generally indicate?",
+          "choices": [
+            "Red flags a possible spelling error; blue flags a possible grammar or word-choice suggestion",
+            "The computer is running out of battery",
+            "Both lines mean the text will print in bright red and blue ink",
+            "Your document is locked and cannot be saved"
+          ],
+          "answerIndex": 0,
+          "explanation": "Red underlines alert you to spelling checks, while blue underlines suggest grammar or clarity improvements; neither prints on paper."
+        },
+        {
+          "prompt": "You are creating a wide weekly shift schedule table that does not fit across a narrow vertical page. Which Page Setup option gives you more horizontal width?",
+          "choices": [
+            "Single-line spacing",
+            "Superscript text",
+            "Italic style",
+            "Landscape page orientation"
+          ],
+          "answerIndex": 3,
+          "explanation": "Switching from Portrait (tall) to Landscape (wide) rotates the page horizontally so wide tables fit cleanly."
+        },
+        {
+          "prompt": "You want your name and page number to appear automatically at the bottom of every page of a five-page HiSET research report. Where should you place them?",
+          "choices": [
+            "Inside the document Footer using Insert -> Page numbers",
+            "Typed manually onto the last line of each paragraph",
+            "Inside the file name only",
+            "In a comment box in the right margin"
+          ],
+          "answerIndex": 0,
+          "explanation": "Headers and Footers repeat automatically across every page and update page numbers even if you add or remove paragraphs."
+        }
+      ]
+    },
+    {
+      "id": "dl-excel-sheets",
+      "title": "Microsoft Excel / Google Sheets",
+      "shortTitle": "Excel & Google Sheets",
+      "northstarArea": "Essential Software Skills",
+      "northstarStandard": "Microsoft Excel & Google Sheets",
+      "level": "Intermediate",
+      "tvmHours": 1.5,
+      "certificateTitle": "Northstar Microsoft Excel & Google Sheets",
+      "summary": "Navigate cell addresses, write SUM and AVERAGE formulas, format currency cleanly, sort and filter tables safely, and chart workplace or budget data.",
+      "checklist": [
+        "Identify cell addresses by column letter and row number (such as C4) and widen columns when ### appears.",
+        "Write dynamic formulas starting with = such as =SUM(B2:B10) and =AVERAGE(C2:C10).",
+        "Format numbers properly as Currency ($), Percentage (%), or Date without typing dollar signs manually into formulas.",
+        "Freeze the header row and Sort or Filter a full table without scrambling rows.",
+        "Insert a clean bar or line chart with clear axis titles to visualize monthly expenses or shift hours."
+      ],
+      "tasks": [
+        {
+          "prompt": "In Excel, cell D4 displays `######` instead of your monthly grocery total `$425.50`. What does `######` usually mean and how do you fix it?",
+          "choices": [
+            "The formula is broken and the file is corrupted",
+            "The column is too narrow to show the full number; widen column D by dragging its right border",
+            "The number is negative and deleted",
+            "Excel requires you to type the number in words"
+          ],
+          "answerIndex": 1,
+          "explanation": "A row of ### simply means the numeric value is wider than the current column width; widening the column reveals the number immediately."
+        },
+        {
+          "prompt": "Cells C2 through C6 hold five weekly paycheck amounts. Which formula calculates the average weekly paycheck?",
+          "choices": [
+            "AVERAGE(C2:C6)",
+            "=ADD(C2:C6)/2",
+            "=AVERAGE(C2:C6)",
+            "=MEAN-C2-C6"
+          ],
+          "answerIndex": 2,
+          "explanation": "Every spreadsheet formula must begin with =, and =AVERAGE(C2:C6) computes the arithmetic mean of the range."
+        },
+        {
+          "prompt": "You have a 40-row clinic supply inventory table with column headings in Row 1 (Item, Quantity, Reorder Date). When you scroll down to Row 35, you forget which column is which. Which feature keeps Row 1 visible while scrolling?",
+          "choices": [
+            "Freeze Top Row (View -> Freeze)",
+            "Merge all cells into A1",
+            "Delete rows 2 through 20",
+            "Change the font to white"
+          ],
+          "answerIndex": 0,
+          "explanation": "Freezing the top row locks column headers in place at the top of the screen as you scroll through long tables."
+        },
+        {
+          "prompt": "You want to sort an employee shift schedule alphabetically by Last Name in Column A. What mistake can scramble people's phone numbers and shift times?",
+          "choices": [
+            "Freezing the header row before sorting",
+            "Formatting shift hours as numbers",
+            "Saving the spreadsheet before sorting",
+            "Selecting ONLY Column A instead of the entire table so names move while phone numbers stay behind"
+          ],
+          "answerIndex": 3,
+          "explanation": "Always select the full table (or use Filter/Sort Sheet) so every row's matching columns stay locked together."
+        },
+        {
+          "prompt": "In cell B2 you enter `18` (hourly wage) and in cell C2 you enter `35` (hours worked). Which formula in cell D2 calculates weekly gross pay so it updates automatically if hours change?",
+          "choices": [
+            "=B2*C2",
+            "=18*35 typed as plain text",
+            "B2 x C2",
+            "=SUM(B2-C2)"
+          ],
+          "answerIndex": 0,
+          "explanation": "Using cell references (=B2*C2) lets the spreadsheet recalculate gross pay automatically whenever wage or hours change."
+        }
+      ]
+    },
+    {
+      "id": "dl-slides-ppt",
+      "title": "Microsoft PowerPoint / Google Slides",
+      "shortTitle": "PowerPoint & Slides",
+      "northstarArea": "Essential Software Skills",
+      "northstarStandard": "Microsoft PowerPoint & Google Slides",
+      "level": "Intermediate",
+      "tvmHours": 1.5,
+      "certificateTitle": "Northstar PowerPoint & Google Slides",
+      "summary": "Design clear, accessible slide decks for class projects and workplace briefings using smart layouts, concise bullets, visuals, speaker notes, and Presenter View.",
+      "checklist": [
+        "Choose appropriate slide layouts (Title Slide, Title & Body, Two Columns) instead of drawing raw text boxes everywhere.",
+        "Keep slides scannable with short bullet points (5–7 words per bullet) and large, high-contrast fonts (24 pt+).",
+        "Insert relevant images cleanly, resize from corner handles to avoid stretching, and add descriptive alt text.",
+        "Write talking points in the Speaker Notes pane so the slide stays uncluttered for your audience.",
+        "Rehearse and launch Slideshow / Presenter View smoothly and export a PDF handout when needed."
+      ],
+      "tasks": [
+        {
+          "prompt": "You are preparing a five-minute community presentation for your PAE class. What makes a slide easiest for people in the back row to read?",
+          "choices": [
+            "Pasting a full 300-word essay in 10 pt font onto one slide",
+            "Using 3–5 concise bullet points in large (24 pt+) high-contrast text paired with one clear visual",
+            "Putting yellow text on a bright white background",
+            "Adding ten different spinning animations on every line"
+          ],
+          "answerIndex": 1,
+          "explanation": "Short bullets, generous font sizes, and strong light/dark contrast keep audiences focused on you instead of squinting at walls of text."
+        },
+        {
+          "prompt": "Where should you type detailed reminders, statistics, and exact sentences you want to say aloud without crowding the slide shown on the projector?",
+          "choices": [
+            "In the file name",
+            "Over the top of your main image",
+            "In the Speaker Notes area below the slide",
+            "Inside the trash folder"
+          ],
+          "answerIndex": 2,
+          "explanation": "Speaker Notes appear only on your presenter screen (in Presenter View) or printed notes, keeping the projected slide clean."
+        },
+        {
+          "prompt": "You inserted a photo of Portland's Casco Bay onto a slide and want to make it smaller without distorting or squishing the image. Which handle should you drag?",
+          "choices": [
+            "One of the corner handles so height and width scale proportionally",
+            "Only the top middle handle",
+            "Only the left middle handle",
+            "The browser scrollbar"
+          ],
+          "answerIndex": 0,
+          "explanation": "Dragging a corner handle preserves the photo's aspect ratio so faces and buildings never look stretched or squished."
+        },
+        {
+          "prompt": "You want to share your finished PowerPoint or Google Slides deck with classmates who only have phones and may not have presentation software installed. What is the most reliable format to share?",
+          "choices": [
+            "An executable program (.exe)",
+            "A raw spreadsheet (.csv)",
+            "An unformatted audio file (.wav)",
+            "An exported PDF (.pdf) or a View-Only link"
+          ],
+          "answerIndex": 3,
+          "explanation": "PDF opens cleanly on virtually every phone and computer with locked fonts and layout, and View-Only links prevent accidental edits."
+        },
+        {
+          "prompt": "Before giving a workplace safety briefing on a projector, you want to see your current slide, upcoming slide, timer, and speaker notes on your laptop while the audience sees only the full-screen slide. Which mode should you use?",
+          "choices": [
+            "Presenter View",
+            "Outline Edit Mode",
+            "Zoom 400% Mode",
+            "Print Layout Mode"
+          ],
+          "answerIndex": 0,
+          "explanation": "Presenter View splits your laptop display from the projector so you see notes and the next slide privately."
+        }
+      ]
+    },
+    {
+      "id": "dl-info-literacy",
+      "title": "Information Literacy",
+      "shortTitle": "Information Literacy",
+      "northstarArea": "Using Technology in Daily Life",
+      "northstarStandard": "Information Literacy",
+      "level": "Intermediate",
+      "tvmHours": 1.5,
+      "certificateTitle": "Northstar Information Literacy",
+      "summary": "Search smarter with targeted keywords, separate sponsored ads from official sources, evaluate website credibility and recency, verify claims, and cite ethically.",
+      "checklist": [
+        "Use specific keywords and quotation marks (for example, \"Maine Earned Paid Leave\") to narrow search results.",
+        "Distinguish 'Sponsored' paid ads at the top of search results from official .gov, .edu, and trusted local sites.",
+        "Check who published an article, when it was last updated, and whether it cites verifiable evidence.",
+        "Practice lateral reading by opening a second tab to verify surprising health, legal, or financial claims.",
+        "Paraphrase in your own words and cite original sources instead of copying and pasting text as your own."
+      ],
+      "tasks": [
+        {
+          "prompt": "You search Google for 'renew Maine driver license' and the very first link has the small label 'Sponsored' and charges a $79 'processing service fee.' What should you do?",
+          "choices": [
+            "Pay the $79 fee because the first link is always the government",
+            "Skip the Sponsored ad and scroll to the official maine.gov Bureau of Motor Vehicles website",
+            "Share your credit card number in the site's live chat",
+            "Click five more Sponsored ads to compare prices"
+          ],
+          "answerIndex": 1,
+          "explanation": "Top search slots are often paid 'Sponsored' ads from third-party fee sites; always verify the official .gov domain for government services."
+        },
+        {
+          "prompt": "A viral social-media post claims a brand-new Maine housing grant will hand out $5,000 today if you comment your phone number. What is the best Information Literacy habit called 'lateral reading'?",
+          "choices": [
+            "Comment your phone number right away before it fills up",
+            "Share the post with twenty friends immediately",
+            "Open a new browser tab to search trusted official sites (like mainehousing.org or portlandmaine.gov) to verify whether the program actually exists",
+            "Judge the post only by how many likes and emojis it has"
+          ],
+          "answerIndex": 2,
+          "explanation": "Lateral reading means leaving the suspicious post to check independent, authoritative sources in another tab before trusting or sharing."
+        },
+        {
+          "prompt": "You are writing a HiSET or college bridge paper on Maine solar energy and want to include a statistic from an article on Maine.gov. How do you avoid plagiarism?",
+          "choices": [
+            "Summarize the fact in your own words (or use quotation marks for exact wording) and name the source clearly",
+            "Copy and paste the whole paragraph without naming the source",
+            "Change only one word in the paragraph and claim you wrote it",
+            "Remove the publication date so nobody knows where it came from"
+          ],
+          "answerIndex": 0,
+          "explanation": "Crediting the author or agency and putting ideas in your own words (with quotes for exact phrases) shows honest scholarship."
+        },
+        {
+          "prompt": "Which clue is MOST important when deciding whether a medical article about flu vaccines is trustworthy?",
+          "choices": [
+            "The website has bright flashing banners and pop-up timers",
+            "The article was written in 2004 with no author listed",
+            "The site sells an expensive 'miracle cure' on the same page",
+            "The page is published by a recognized health organization (such as CDC.gov, Maine.gov, or a major hospital), shows a recent update date, and cites medical evidence"
+          ],
+          "answerIndex": 3,
+          "explanation": "Credible health information comes from accountable medical institutions, lists current dates, and does not rely on hype or sales pressure."
+        },
+        {
+          "prompt": "Why does putting quotation marks around a search phrase like \"Portland Adult Education\" give more accurate search results?",
+          "choices": [
+            "It tells the search engine to look for those exact words together in that exact order",
+            "It searches only websites outside the United States",
+            "It turns off all internet security filters",
+            "It hides every .org and .edu website"
+          ],
+          "answerIndex": 0,
+          "explanation": "Quotation marks force exact-phrase matching, filtering out unrelated pages that merely mention one of the words."
+        }
+      ]
+    },
+    {
+      "id": "dl-social-privacy",
+      "title": "Social Media & Privacy",
+      "shortTitle": "Social Media & Privacy",
+      "northstarArea": "Using Technology in Daily Life",
+      "northstarStandard": "Social Media & Your Digital Footprint",
+      "level": "Applied",
+      "tvmHours": 1.5,
+      "certificateTitle": "Northstar Social Media & Privacy",
+      "summary": "Control post privacy settings, avoid oversharing sensitive details, manage a job-ready digital footprint, and block or report impersonators safely.",
+      "checklist": [
+        "Review privacy settings on Facebook, Instagram, WhatsApp, and LinkedIn to choose Public vs. Friends-only audiences.",
+        "Never post photos of IDs, boarding passes, work badges, home keys, or exact real-time home addresses publicly.",
+        "Search your own name periodically to understand what Portland employers can see in your public digital footprint.",
+        "Turn off automatic GPS location tagging on photos you post to public community groups.",
+        "Block and report fake friend requests, cloned accounts, or direct messages asking for money or verification codes."
+      ],
+      "tasks": [
+        {
+          "prompt": "You just passed your Maine driver's license exam and feel excited to celebrate on Facebook or Instagram. Which photo is SAFEST to share?",
+          "choices": [
+            "A close-up photo of your new license showing your address, birth date, and license number",
+            "A celebratory smiling selfie outside the building with NO license card or personal ID numbers visible",
+            "A photo of your car registration and Social Security card",
+            "A live map pinning your exact apartment door"
+          ],
+          "answerIndex": 1,
+          "explanation": "Posting photos of ID cards exposes your full address, date of birth, and ID number to identity thieves; celebrate without showing documents."
+        },
+        {
+          "prompt": "You receive a Facebook Messenger message from an account using your cousin's photo saying, 'My phone broke—please send $200 via Cash App right now, don't call me.' What is the safest action?",
+          "choices": [
+            "Send the $200 right away to be helpful",
+            "Reply with your debit card number so they can buy a phone",
+            "Do NOT send money—call or text your cousin directly on their real saved phone number to check, and report the cloned account if fake",
+            "Share your account password so they can log in"
+          ],
+          "answerIndex": 2,
+          "explanation": "Account cloning is one of the most common social-media scams; always verify money requests through a separate trusted phone call."
+        },
+        {
+          "prompt": "Why do Maine employers sometimes review public social media profiles during hiring?",
+          "choices": [
+            "To see how you communicate publicly and confirm you respect customer/patient privacy and workplace professionalism",
+            "Because employers legally own your personal phone",
+            "To copy your family photos onto company flyers",
+            "To require you to share your private email password"
+          ],
+          "answerIndex": 0,
+          "explanation": "Public posts stay searchable for years; keeping personal accounts set to Friends-only and never posting workplace complaints or client details protects your career."
+        },
+        {
+          "prompt": "In a neighborhood buy/sell group, you post a used winter coat for sale. Which privacy step keeps your family safest?",
+          "choices": [
+            "Post your apartment number and the hours nobody is home",
+            "Share a photo of your bank routing number for payment",
+            "Post your child's school name and daily walking route",
+            "Communicate inside the platform chat and meet during daylight at a busy public spot without sharing your home address"
+          ],
+          "answerIndex": 3,
+          "explanation": "Meeting in a well-lit public place and keeping your home address private protects personal safety during local sales."
+        },
+        {
+          "prompt": "You deleted an angry public comment ten minutes after posting it on a public page. Why should you still think carefully before posting in the future?",
+          "choices": [
+            "Someone may have already taken a screenshot, shared it, or archived it before you deleted it",
+            "Deleting a comment automatically erases everyone else's phone screen",
+            "Social media apps lock your phone for 30 days whenever you delete text",
+            "Public comments are only visible to you for the first hour"
+          ],
+          "answerIndex": 0,
+          "explanation": "Once posted publicly, content can be screenshotted or forwarded in seconds—pausing before posting is the strongest privacy habit."
+        }
+      ]
+    },
+    {
+      "id": "dl-k12-distance",
+      "title": "Supporting K–12 Distance Learning",
+      "shortTitle": "K–12 Distance Learning",
+      "northstarArea": "Using Technology in Daily Life",
+      "northstarStandard": "Supporting K–12 Distance Learning",
+      "level": "Applied",
+      "tvmHours": 1.5,
+      "certificateTitle": "Northstar Supporting K–12 Distance Learning",
+      "summary": "Help Portland Public Schools children succeed on school Chromebooks with Google Classroom, Seesaw, Infinite Campus parent portals, translated teacher apps, and calm study routines.",
+      "checklist": [
+        "Sign in with your child's official school account on their school Chromebook instead of mixing personal accounts.",
+        "Check Google Classroom or Seesaw 'To-Do' and 'Missing' tabs each week to spot upcoming or unsubmitted work.",
+        "Use Infinite Campus and translated school messaging apps (like TalkingPoints or ReachMyTeach) to message teachers in your preferred language.",
+        "Troubleshoot common remote snow-day tech snags: Wi-Fi connection, mute/unmute microphone, camera angle, and charging overnight.",
+        "Set up a quiet, plugged-in homework spot and teach children never to share passwords or join unverified video links."
+      ],
+      "tasks": [
+        {
+          "prompt": "Your fourth-grader tells you they finished all their homework on their Portland Public Schools Chromebook, and you want to verify nothing is overdue. Where is the clearest place to check?",
+          "choices": [
+            "The Chromebook wallpaper settings",
+            "The 'To-Do' / 'Missing' list in Google Classroom (or the parent portal in Infinite Campus)",
+            "The YouTube search history",
+            "The computer clock"
+          ],
+          "answerIndex": 1,
+          "explanation": "Google Classroom's To-Do/Missing view and Infinite Campus show exact assignment due dates, grades, and whether work was clicked 'Turn In.'"
+        },
+        {
+          "prompt": "You speak Portuguese, French, Somali, or Arabic at home and want to ask your child's teacher why a math assignment is marked missing. What is the best way to reach out?",
+          "choices": [
+            "Avoid messaging the school because you are still learning English",
+            "Ask your child to skip math class until next month",
+            "Send a message in your home language using the school's translated parent app (or request a free school interpreter) so the teacher gets your exact question",
+            "Post your child's student ID number on a public social media page"
+          ],
+          "answerIndex": 2,
+          "explanation": "Portland Public Schools uses two-way translated messaging tools and free interpreters so parents can partner with teachers comfortably in their home language."
+        },
+        {
+          "prompt": "During a Maine remote snow-day class on Zoom or Google Meet, the teacher says she can see your child's video but cannot hear them answer. What should you check first?",
+          "choices": [
+            "Check if the microphone icon at the bottom of the meeting window has a red slash through it (Muted) and click to unmute",
+            "Delete all files on the Chromebook",
+            "Turn off the home Wi-Fi router immediately",
+            "Change the screen brightness to maximum"
+          ],
+          "answerIndex": 0,
+          "explanation": "A red slash over the microphone icon means the mic is muted; clicking it once unmutes so the teacher can hear."
+        },
+        {
+          "prompt": "Your child finished typing a reading worksheet in Google Docs inside Google Classroom, closed the tab, and forgot to click 'Turn In.' What does the teacher usually see?",
+          "choices": [
+            "An instant 100% score",
+            "A printed copy on the classroom desk",
+            "Nothing—the document was deleted forever",
+            "The assignment still listed as 'Assigned' or 'Missing' until the student clicks the 'Turn In' button"
+          ],
+          "answerIndex": 3,
+          "explanation": "Google Docs saves automatically, but students still need to click 'Turn In' inside Google Classroom so the teacher knows it is ready to grade."
+        },
+        {
+          "prompt": "What simple evening habit prevents most morning Chromebook problems for K–12 students?",
+          "choices": [
+            "Plugging the Chromebook charger into the wall overnight in a shared family spot and restarting it once a week for updates",
+            "Leaving the Chromebook inside a freezing car trunk overnight",
+            "Sharing the student's school password with friends in group chats",
+            "Never turning off the screen or installing school updates"
+          ],
+          "answerIndex": 0,
+          "explanation": "Charging overnight in a common area ensures a 100% battery for school, supports healthy sleep, and keeps updates running smoothly."
+        }
+      ]
+    }
+  ]
+}

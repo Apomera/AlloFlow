@@ -21,7 +21,7 @@ function bootPathway(hash = '') {
     'packets_pathway_minibooks.js',
     'packets_pathway_soundwall.js',
     'packets_pathway_generators.js',
-    'packets_pathway_returns.js', 'packets_pathway_engine.js',
+    'packets_pathway_returns.js', 'packets_pathway_oral.js', 'packets_pathway_engine.js', 'packets_pathway_reading_tools.js',
     'packets_district_sync.js',
     'packets_pathway_speech.js',
     'packet_pathway_builder.js',
@@ -122,7 +122,9 @@ describe('Lexia-plus V3 UX: Zen Mode, Lantern celebration, warm-up & 6-week tren
         activeMs: mins * 60000,
         items: [
           { word: 'ship', sound: 'step_' + step + '_digraph', correct: true, attempts: 1 },
-          { activity: 'pathway_oral_wcpm', word: 'passage', correct: true, wcpm },
+          { activity: 'pathway_oral_wcpm', word: 'passage', scored: false, practice: true, wcpm, recordedAt: ts,
+            oral_use: 'first', oral_rule: 'oral-reading/2', oral_confirmed: true, oral_timing: 'watch', untimed: false,
+            passage_words: 100, words_read: wcpm, oral_errors: 0, self_corrections: 0, oral_seconds: 60, accuracy_pct: 100 },
         ],
       });
     }
@@ -456,7 +458,9 @@ describe('Lexia-plus V3 UX: Zen Mode, Lantern celebration, warm-up & 6-week tren
     Object.defineProperty(pwDom.window.document, 'visibilityState', { value: 'hidden', configurable: true });
     pwDom.window.document.dispatchEvent(new pwDom.window.Event('visibilitychange'));
     pwDom.window.document.getElementById('pw-weekly-goal').dispatchEvent(new pwDom.window.Event('change'));
-    expect(pwDom.window.document.getElementById('pw-usage-text').textContent).toContain('queued for Wi-Fi');
+    expect(pwDom.window.document.getElementById('pw-usage-text').textContent).toContain('awaiting confirmation');
+    expect(pwDom.window.document.getElementById('pw-hub-status').textContent).toContain('hub.district.edu');
+    expect(pwDom.window.document.getElementById('pw-hub-status').textContent).not.toContain('st_secret');
     expect(pwDom.window.document.getElementById('pw-retry-sync')).toBeTruthy();
 
     dom.window.document.getElementById('dc-note-lang').value = 'es';

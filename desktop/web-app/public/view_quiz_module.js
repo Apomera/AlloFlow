@@ -914,16 +914,82 @@ var _quizCompositionEvents = {
 function _quizIsComposingText(event) {
   return _quizComposingFields.has(event.currentTarget) || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.nativeEvent?.keyCode === 229;
 }
-var _quizDirectAudio = null;
+// Direct audio can arrive after another prompt starts or its button unmounts.
+// Keep a single owner for this fallback. The shared player has its own IDs.
+var _quizDirectRequest = null;
 function _quizStopDirectAudio() {
-  if (_quizDirectAudio) {
+  if (_quizDirectRequest) _quizDirectRequest.stop();
+}
+function _quizRequestClip(tts, clean, isMuted, control) {
+  var audio = null,
+    url = null,
+    finished = false;
+  var request = {
+    stop: stop
+  };
+  _quizDirectRequest = request;
+  function onMute(event) {
+    if (event.detail?.muted) stop();
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('alloflow-mute-changed', onMute);
+    window.addEventListener('alloflow:playback-stopped', stop);
+  }
+  function update(state) {
+    if (control) control.update(state);
+  }
+  function release(value) {
     try {
-      _quizDirectAudio.pause();
+      if (typeof value === 'string' && /^blob:/i.test(value)) URL.revokeObjectURL(value);
     } catch (_) {}
-    _quizDirectAudio = null;
+  }
+  function finish() {
+    if (finished) return;
+    finished = true;
+    if (_quizDirectRequest === request) _quizDirectRequest = null;
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('alloflow-mute-changed', onMute);
+      window.removeEventListener('alloflow:playback-stopped', stop);
+    }
+    if (audio) {
+      audio.onended = null;
+      audio.onerror = null;
+    }
+    release(url);
+    update('idle');
+  }
+  function stop() {
+    if (finished) return;
+    try {
+      if (audio) audio.pause();
+    } catch (_) {}
+    finish();
+  }
+  if (control) control.stop = stop;
+  update('generating');
+  try {
+    Promise.resolve(tts(clean)).then(function (value) {
+      if (finished || _quizDirectRequest !== request) {
+        release(value);
+        return;
+      }
+      url = value;
+      if (isMuted() || typeof url !== 'string' || !/^(?:blob:|data:audio\/|https?:)/i.test(url) || typeof Audio !== 'function') {
+        finish();
+        return;
+      }
+      audio = new Audio(url);
+      audio.onended = finish;
+      audio.onerror = finish;
+      return Promise.resolve(audio.play()).then(function () {
+        if (!finished && _quizDirectRequest === request) update('playing');
+      });
+    }).catch(finish);
+  } catch (_) {
+    finish();
   }
 }
-function _quizSpeakAloud(text, callTTSFn) {
+function _quizSpeakAloud(text, callTTSFn, control) {
   var clean = _quizPlain(text).replace(/\s+/g, ' ').trim();
   if (!clean) return;
   var isMuted = function () {
@@ -933,36 +999,12 @@ function _quizSpeakAloud(text, callTTSFn) {
   if (isMuted()) return;
   try {
     if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
-      window.AlloSpeechPlayer.speak(clean);
+      var player = window.AlloSpeechPlayer;
+      if (control) control.player = player;
+      player.speak(clean);
+      if (control && control.id == null && typeof player.getCurrentId === 'function') control.id = player.getCurrentId();
     } else if (typeof callTTSFn === 'function' || typeof window !== 'undefined' && typeof window.callTTS === 'function') {
-      var tts = typeof callTTSFn === 'function' ? callTTSFn : window.callTTS;
-      Promise.resolve(tts(clean)).then(function (url) {
-        var revokeUrl = function () {
-          try {
-            if (url && /^blob:/i.test(String(url))) URL.revokeObjectURL(url);
-          } catch (_) {}
-        };
-        if (isMuted()) {
-          revokeUrl();
-          return;
-        }
-        if (typeof url === 'string' && /^(?:blob:|data:audio\/|https?:)/i.test(url) && typeof Audio === 'function') {
-          _quizStopDirectAudio();
-          var audio = new Audio(url);
-          _quizDirectAudio = audio;
-          var finishAudio = function () {
-            revokeUrl();
-            if (_quizDirectAudio === audio) _quizDirectAudio = null;
-          };
-          audio.onended = finishAudio;
-          audio.onerror = finishAudio;
-          try {
-            Promise.resolve(audio.play()).catch(finishAudio);
-          } catch (_) {
-            finishAudio();
-          }
-        }
-      }).catch(function () {});
+      _quizRequestClip(typeof callTTSFn === 'function' ? callTTSFn : window.callTTS, clean, isMuted, control);
     } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
       if (!isMuted()) {
         window.speechSynthesis.cancel();
@@ -1055,19 +1097,54 @@ function QuizListenButton(p) {
   var ariaLabel = num != null ? ariaBase + ' ' + num : ariaBase;
   var spokenText = _quizPlain(p.text != null ? p.text : _quizReadAloudText(p.q)).replace(/\s+/g, ' ').trim();
   var [speechStatus, setSpeechStatus] = React.useState('idle');
-  var ownTextRef = React.useRef('');
+  var voiceRef = React.useRef(null);
+  var listenButtonRef = React.useRef(null);
+  function stopOwnVoice(explicit) {
+    var request = voiceRef.current;
+    voiceRef.current = null;
+    if (!request) return;
+    if (request.stop) request.stop();
+    var player = request.player;
+    if (player && typeof player.stop === 'function') {
+      var owns = typeof player.getCurrentId === 'function' ? request.id != null && player.getCurrentId() === request.id : explicit;
+      if (owns) player.stop();
+    }
+  }
+  React.useLayoutEffect(function () {
+    setSpeechStatus('idle');
+    var section = listenButtonRef.current?.closest('details');
+    function toggle() {
+      if (!section.open && voiceRef.current) {
+        stopOwnVoice(false);
+        setSpeechStatus('idle');
+      }
+    }
+    section?.addEventListener('toggle', toggle);
+    return function () {
+      section?.removeEventListener('toggle', toggle);
+      stopOwnVoice(false);
+    };
+  }, [spokenText, p.questionIdx]);
   React.useEffect(function () {
     if (typeof window === 'undefined') return undefined;
-    var sync = function (detail) {
-      var st = detail && typeof detail === 'object' ? detail : window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.getState === 'function' ? window.AlloSpeechPlayer.getState() : null;
-      if (!st || !st.isPlaying || !ownTextRef.current || st.currentText !== ownTextRef.current) {
+    var onState = function (ev) {
+      var request = voiceRef.current;
+      if (!request || !request.player) return;
+      var detail = ev && ev.detail;
+      var st = detail && typeof detail === 'object' ? detail : request.player.getState?.();
+      if (!st || !st.isPlaying) {
+        // speak() can emit idle for the old request before assigning the new ID.
+        if (request.id != null) voiceRef.current = null;
         setSpeechStatus('idle');
         return;
       }
+      if (st.currentText !== request.text || request.id != null && st.currentId !== request.id) {
+        voiceRef.current = null;
+        setSpeechStatus('idle');
+        return;
+      }
+      request.id = st.currentId;
       setSpeechStatus(st.status === 'generating' ? 'generating' : 'playing');
-    };
-    var onState = function (ev) {
-      sync(ev && ev.detail);
     };
     window.addEventListener('allo-speech-state', onState);
     return function () {
@@ -1088,18 +1165,27 @@ function QuizListenButton(p) {
       }
       return;
     }
-    if (isActive && typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') {
-      ownTextRef.current = '';
+    if (isActive) {
+      stopOwnVoice(true);
       setSpeechStatus('idle');
-      window.AlloSpeechPlayer.stop();
       return;
     }
-    ownTextRef.current = spokenText;
-    _quizSpeakAloud(spokenText, p.callTTS);
+    var request = {
+      text: spokenText,
+      id: null,
+      update: function (next) {
+        if (voiceRef.current !== request) return;
+        if (next === 'idle') voiceRef.current = null;
+        setSpeechStatus(next);
+      }
+    };
+    voiceRef.current = request;
+    _quizSpeakAloud(spokenText, p.callTTS, request);
   };
   var icon = useKaraoke ? karaokeActive ? '⏹' : '🔊' : speechStatus === 'generating' ? '⏳' : speechStatus === 'playing' ? '⏹' : '🔊';
   var textLabel = useKaraoke ? karaokeActive ? stopLabel : listenLabel : speechStatus === 'generating' ? loadingLabel : speechStatus === 'playing' ? stopLabel : listenLabel;
   return /*#__PURE__*/React.createElement("button", {
+    ref: listenButtonRef,
     type: "button",
     "data-quiz-listen": p.questionIdx,
     "aria-pressed": isActive,
@@ -1180,9 +1266,22 @@ function AssessmentLearningOptions(p) {
   if (type === 'numeric-response' && (numeric.allowEquivalentUnits || numeric.valueWeight !== 0.5)) configuredCount += 1;
   return /*#__PURE__*/React.createElement("details", {
     "data-quiz-learning-options": true,
+    onKeyDown: function (e) {
+      if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+      var openSelect = e.target && typeof e.target.closest === 'function' ? e.target.closest('select') : null;
+      if (openSelect) {
+        try {
+          if (openSelect.matches(':open')) return;
+        } catch (_) {}
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.open = false;
+      e.currentTarget.querySelector('summary')?.focus();
+    },
     className: "rounded-lg border border-indigo-200 bg-indigo-50/80 p-3"
   }, /*#__PURE__*/React.createElement("summary", {
-    className: "cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-bold text-indigo-950 select-none"
+    className: "min-h-11 cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-bold text-indigo-950 select-none"
   }, /*#__PURE__*/React.createElement("span", null, _quizGradedCopy("quiz.ui.feedback_rationale_scoring_options", "Feedback, rationale & scoring options")), /*#__PURE__*/React.createElement("span", {
     className: "inline-flex items-center gap-1.5"
   }, configuredCount > 0 && /*#__PURE__*/React.createElement("span", {
@@ -1427,11 +1526,21 @@ function AssessmentImmediateExample(p) {
   var prompt = customPrompt || _quizGradedCopy("quiz.ui.describe_a_different_example_of", "Describe a different example of") + " " + (q.conceptLabel || _quizGradedCopy("quiz.ui.this_idea", "this idea")) + (" " + _quizGradedCopy("quiz.ui.and_explain_how_the_idea_applies", "and explain how the idea applies. Use the lesson to check your reasoning."));
   return /*#__PURE__*/React.createElement("details", {
     "data-assessment-transfer": customPrompt ? 'authored' : 'general',
-    className: "mt-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950"
+    className: "mt-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950",
+    onKeyDown: e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.nativeEvent?.isComposing || !e.currentTarget.open) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.open = false;
+      e.currentTarget.querySelector('summary')?.focus({
+        preventScroll: true
+      });
+    }
   }, /*#__PURE__*/React.createElement("summary", {
     className: "cursor-pointer font-bold min-h-11 content-center"
   }, _quizGradedCopy("quiz.ui.apply_this_idea_to_a_new", "Apply this idea to a new example (unscored)")), /*#__PURE__*/React.createElement("p", {
     id: transferFieldId + '-prompt',
+    dir: "auto",
     className: "my-2"
   }, prompt), customPrompt && /*#__PURE__*/React.createElement(QuizListenButton, {
     text: prompt,
@@ -1443,6 +1552,7 @@ function AssessmentImmediateExample(p) {
   }, /*#__PURE__*/React.createElement("p", {
     className: "font-semibold"
   }, _quizGradedCopy("quiz.ui.practice_earlier_task", "This is an earlier example. Check the current instructions before writing a new one. Writing here replaces the earlier text.")), /*#__PURE__*/React.createElement("p", {
+    dir: "auto",
     className: "mt-1 whitespace-pre-wrap break-words"
   }, previous || earlier)), /*#__PURE__*/React.createElement("div", {
     className: "mt-2 block font-semibold"
@@ -1450,6 +1560,7 @@ function AssessmentImmediateExample(p) {
     htmlFor: transferFieldId,
     className: "block"
   }, _quizGradedCopy("quiz.ui.your_new_example", "Your new example")), /*#__PURE__*/React.createElement("textarea", {
+    dir: "auto",
     "aria-describedby": transferFieldId + '-prompt' + (criteria.length ? ' ' + transferFieldId + '-criteria' : ''),
     id: transferFieldId,
     value: response,
@@ -1475,7 +1586,12 @@ function AssessmentImmediateExample(p) {
     callTTS: p.callTTS
   }), /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs"
-  }, _quizGradedCopy("quiz.ui.practice_is_separate_from_your_assessment", "Practice is separate from your assessment score. Compare your example with the lesson, or ask your teacher for feedback.")));
+  }, _quizGradedCopy("quiz.ui.practice_is_separate_from_your_assessment", "Practice is separate from your assessment score. Compare your example with the lesson, or ask your teacher for feedback.")), customPrompt && p.practiceChoices && (q.type || 'mcq') === 'mcq' && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-example-return": "",
+    className: "mt-2 min-h-11 max-w-full rounded-lg border border-indigo-300 bg-white px-3 py-2 font-semibold text-indigo-900",
+    onClick: event => _quizReturnToFeedback(event.currentTarget)
+  }, _quizGradedCopy('quiz.ui.show_choice_feedback', 'See feedback')));
 }
 function _quizChoiceFeedback(q, index) {
   if (!q || q.keyWithheld || !Number.isInteger(index) || index < 0 || !Array.isArray(q.options) || !Array.isArray(q.optionFeedback) || q.options.length !== q.optionFeedback.length || index >= q.options.length || _quizIsAnswerKeyDisputed(q) || _quizKeyCheck(q)?.status === 'stale') return '';
@@ -1500,6 +1616,243 @@ function _quizRecordPracticeAttempt(p, answer, confidence) {
   if (!p.deferFeedback && !p.gradedMode && _quizChoiceFeedback(q, answer.optionIdx)) entry.feedbackOffered = true;
   _quizWriteDraftField(p.draftNamespace, key, 'practiceAttempts', attempts.length >= 10 ? [attempts[0]].concat(attempts.slice(-8), entry) : attempts.concat(entry));
 }
+// The existing practice log already keeps the first response and the latest
+// revisions. Keep optional reflections with the exact choice they describe.
+// Displaying or playing a hint never marks it as helpful.
+function _quizCanReflect(q, settings, withheld) {
+  var delivery = _quizNormalizeDeliverySettings(settings);
+  return !withheld && q && (q.type || 'mcq') === 'mcq' && Array.isArray(q.options) && delivery.feedbackTiming === 'immediate' && !delivery.quickCheckMode && !delivery.timeLimitMinutes && delivery.pacing !== 'one-at-a-time' && _quizTransferAvailable(q) && !q.answerKeyUnderReview && (q.studyKey || q.transferPrompt || Array.isArray(q.optionFeedback));
+}
+function _quizPracticeChoice(q, response) {
+  if (typeof response !== 'string' || !response.trim() || !Array.isArray(q?.options)) return -1;
+  var index = q.options.indexOf(response);
+  return q.options.lastIndexOf(response) === index ? index : -1;
+}
+function _quizFeedbackRef(q, index) {
+  var text = _quizChoiceFeedback(q, index);
+  return text && _quizAssessmentItemSignature({
+    question: text,
+    options: [q.options[index]]
+  });
+}
+function _quizPictureRef(link) {
+  var image = link?.image;
+  if (!image?.panelId || !image.pointId || !image.resourceRef || !link.imageHash) return '';
+  return _quizAssessmentItemSignature({
+    question: link.label,
+    options: [image.resourceRef, image.panelId, image.pointId, link.imageHash, link.description]
+  });
+}
+function _quizPracticeNote(q, attempt) {
+  var note = attempt?.note,
+    index = _quizPracticeChoice(q, attempt?.response);
+  if (!note || index < 0 || note.choice !== index || note.version !== _quizAssessmentItemSignature(q)) return null;
+  var result = {
+    choice: index,
+    version: note.version
+  };
+  if (typeof note.reason === 'string' && note.reason.trim() && note.reason.length <= 1200) {
+    result.reason = note.reason;
+    if (['own', 'help'].includes(note.authorship)) result.authorship = note.authorship;
+  }
+  if (attempt.feedbackOffered && note.feedback && note.feedback === _quizFeedbackRef(q, index)) result.feedback = note.feedback;
+  if (typeof note.picture === 'string' && /^assess-item-v1:[a-z0-9]{1,8}$/.test(note.picture)) result.picture = note.picture;
+  return result.reason || result.feedback || result.picture ? result : null;
+}
+function _quizPracticeRows(q, rows, settings, withheld) {
+  var reflect = _quizCanReflect(q, settings, withheld);
+  return rows.filter(entry => entry && typeof entry.response === 'string').slice(0, 10).map(entry => {
+    var saved = {
+      response: entry.response,
+      confidence: ['knew', 'guessed', 'no-idea'].includes(entry.confidence) ? entry.confidence : null,
+      timestamp: Number.isFinite(entry.timestamp) ? entry.timestamp : 0
+    };
+    if (entry.feedbackOffered === true && !withheld) saved.feedbackOffered = true;
+    var note = reflect && _quizPracticeNote(q, entry);
+    if (note) saved.note = note;
+    return saved;
+  });
+}
+function AssessmentThinking(p) {
+  var q = p.q,
+    key = 'q-' + p.questionIdx,
+    fieldId = React.useId();
+  var [attempts, setAttempts] = _quizUseDraftField(p.draftNamespace, key, 'practiceAttempts', []);
+  var last = Array.isArray(attempts) ? attempts.length - 1 : -1;
+  var attempt = attempts?.[last];
+  if (last < 0 || last >= 10 || _quizPracticeChoice(q, attempt?.response) !== p.selectedOptionIdx) return null;
+  var version = _quizAssessmentItemSignature(q);
+  var note = _quizPracticeNote(q, attempt) || {};
+  // Keep spaces as the learner types. Empty notes are omitted on export.
+  var editing = attempt.note?.version === version && attempt.note?.choice === p.selectedOptionIdx;
+  var reason = editing && typeof attempt.note.reason === 'string' ? attempt.note.reason.slice(0, 1200) : '';
+  var DictationBtn = typeof window !== 'undefined' && (window.AlloModules?.DictationButton || window.AlloDictationButton);
+  function update(index, patch) {
+    var row = attempts[index],
+      choice = _quizPracticeChoice(q, row?.response);
+    if (choice < 0) return;
+    var next = attempts.slice();
+    next[index] = {
+      ...row,
+      note: {
+        ..._quizPracticeNote(q, row),
+        choice,
+        version,
+        ...patch
+      }
+    };
+    setAttempts(next);
+  }
+  function explain(value) {
+    var text = typeof value === 'function' ? value(reason) : value;
+    if (typeof text !== 'string' || text === reason) return;
+    update(last, {
+      reason: text.slice(0, 1200),
+      authorship: undefined
+    });
+  }
+  var visited = p.lessonStudy?.fromPicture?.(p.questionIdx);
+  var pictures = p.lessonStudy?.picturesFor?.(p.questionIdx) || [];
+  var selected = attempts.map(row => _quizPracticeNote(q, row)?.picture);
+  var prompt = _quizGradedCopy('quiz.ui.reason_why', 'Why did you choose this answer?');
+  var dictate = _quizGradedCopy('quiz.ui.dictate_reason', 'Dictate your reasoning');
+  return /*#__PURE__*/React.createElement("details", {
+    "data-assessment-thinking": "",
+    className: "my-2 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900",
+    style: {
+      overflowWrap: 'anywhere'
+    },
+    onKeyDown: e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.nativeEvent?.isComposing || !e.currentTarget.open) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.open = false;
+      e.currentTarget.querySelector('summary')?.focus({
+        preventScroll: true
+      });
+    }
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "min-h-11 cursor-pointer content-center font-bold"
+  }, last > 0 ? _quizGradedCopy('quiz.ui.first_response_and_revisions', 'First response and revisions') : _quizGradedCopy('quiz.ui.my_thinking', 'My thinking (optional)')), /*#__PURE__*/React.createElement("p", {
+    className: "mb-2"
+  }, _quizGradedCopy('quiz.ui.thinking_hint', 'You can tell your teacher what helped and explain your choice. This is optional and unscored.')), /*#__PURE__*/React.createElement("ol", {
+    className: "space-y-2"
+  }, attempts.map((row, index) => {
+    var choice = _quizPracticeChoice(q, row?.response);
+    if (choice < 0) return typeof row?.response === 'string' ? /*#__PURE__*/React.createElement("li", {
+      key: index,
+      dir: "auto"
+    }, row.response) : null;
+    var stored = _quizPracticeNote(q, row) || {};
+    var feedback = row.feedbackOffered && _quizFeedbackRef(q, choice);
+    var picture = stored.picture ? pictures.find(link => _quizPictureRef(link) === stored.picture) : index === last && visited && !selected.includes(_quizPictureRef(visited)) ? visited : null;
+    return /*#__PURE__*/React.createElement("li", {
+      key: index,
+      className: "rounded-lg bg-slate-50 p-2"
+    }, /*#__PURE__*/React.createElement("p", {
+      id: fieldId + '-' + index,
+      className: "font-semibold"
+    }, index === 0 ? _quizGradedCopy('quiz.ui.first_response', 'First response') : _quizGradedCopy('quiz.ui.revision', 'Revision'), ' ', /*#__PURE__*/React.createElement("bdi", {
+      dir: "auto"
+    }, row.response)), index < last && stored.reason && /*#__PURE__*/React.createElement("p", {
+      dir: "auto",
+      className: "whitespace-pre-wrap"
+    }, stored.reason), feedback && /*#__PURE__*/React.createElement("label", {
+      className: "flex min-h-11 cursor-pointer items-center gap-2"
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "checkbox",
+      className: "h-5 w-5 shrink-0",
+      "data-thinking-feedback": index,
+      "aria-describedby": fieldId + '-' + index,
+      checked: stored.feedback === feedback,
+      onChange: e => update(index, {
+        feedback: e.target.checked ? feedback : undefined
+      })
+    }), _quizGradedCopy('quiz.ui.helped_explanation', 'This feedback helped me')), picture && /*#__PURE__*/React.createElement("label", {
+      className: "flex min-h-11 cursor-pointer items-center gap-2"
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "checkbox",
+      className: "h-5 w-5 shrink-0",
+      "data-thinking-picture": index,
+      "aria-describedby": fieldId + '-' + index,
+      checked: !!stored.picture,
+      onChange: e => update(index, {
+        picture: e.target.checked ? _quizPictureRef(picture) : undefined
+      })
+    }), /*#__PURE__*/React.createElement("span", null, _quizGradedCopy('quiz.ui.helped_picture', 'This diagram helped me'), " · ", /*#__PURE__*/React.createElement("bdi", {
+      dir: "auto"
+    }, picture.label))));
+  })), /*#__PURE__*/React.createElement("label", {
+    className: "mt-3 block font-semibold",
+    htmlFor: fieldId
+  }, prompt), /*#__PURE__*/React.createElement("textarea", {
+    id: fieldId,
+    "data-thinking-reason": "",
+    rows: 3,
+    maxLength: 1200,
+    value: reason,
+    dir: "auto",
+    onChange: e => explain(e.target.value),
+    className: "my-2 block w-full min-w-0 rounded-lg border border-slate-400 bg-white p-2 text-slate-900"
+  }), p.allowDictation !== false && (window.AlloFlowVoice ? /*#__PURE__*/React.createElement(QuizVoiceInputButton, {
+    value: reason,
+    onChange: explain,
+    allowDictation: p.allowDictation,
+    label: dictate
+  }) : DictationBtn ? /*#__PURE__*/React.createElement(QuizFallbackDictation, {
+    component: DictationBtn,
+    label: dictate,
+    value: reason,
+    onChange: explain
+  }) : null), !!reason.trim() && /*#__PURE__*/React.createElement("fieldset", {
+    className: "my-2 min-w-0"
+  }, /*#__PURE__*/React.createElement("legend", {
+    className: "font-semibold"
+  }, _quizGradedCopy('quiz.ui.wrote_reason', 'I wrote this explanation…')), /*#__PURE__*/React.createElement("div", {
+    "data-thinking-authorship-group": "true",
+    onKeyDown: _quizRovingButtonsKeyDown,
+    className: "mt-2 flex flex-wrap gap-2"
+  }, [['own', _quizGradedCopy('quiz.ui.reason_own', 'On my own')], ['help', _quizGradedCopy('quiz.ui.reason_help', 'With help')]].map(([value, label]) => /*#__PURE__*/React.createElement("button", {
+    key: value,
+    type: "button",
+    "data-thinking-authorship": value,
+    "aria-pressed": note.authorship === value,
+    onClick: () => update(last, {
+      authorship: note.authorship === value ? undefined : value
+    }),
+    className: 'min-h-11 max-w-full rounded-lg border px-3 py-2 text-sm font-bold ' + (note.authorship === value ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-400 bg-white text-slate-900')
+  }, note.authorship === value && /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "✓ "), label)))));
+}
+function _quizDetailsEscape(e) {
+  if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey || !e.currentTarget.open) return;
+  e.preventDefault();
+  e.stopPropagation();
+  e.currentTarget.open = false;
+  e.currentTarget.querySelector('summary')?.focus({
+    preventScroll: true
+  });
+}
+function _quizRovingButtonsKeyDown(e) {
+  if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+  var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(function (b) {
+    return !b.hidden && b.getAttribute('aria-hidden') !== 'true' && !b.closest('[hidden], [inert]');
+  });
+  var cur = btns.indexOf(e.target);
+  if (cur < 0 || btns.length < 2) return;
+  var rtl = false;
+  try {
+    rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+  } catch (_) {
+    rtl = false;
+  }
+  var nextIdx = cur;
+  if (e.key === 'Home') nextIdx = 0;else if (e.key === 'End') nextIdx = btns.length - 1;else if (e.key === 'ArrowRight' && !rtl || e.key === 'ArrowLeft' && rtl) nextIdx = (cur + 1) % btns.length;else nextIdx = (cur - 1 + btns.length) % btns.length;
+  e.preventDefault();
+  btns[nextIdx]?.focus();
+}
 function AssessmentPracticeHistory(p) {
   function readAttempts() {
     return _quizReadWorkingDraft(p.draftNamespace)?.items?.['q-' + p.questionIdx]?.practiceAttempts || [];
@@ -1521,11 +1874,20 @@ function AssessmentPracticeHistory(p) {
       window.removeEventListener('storage', sync);
     };
   }, [p.draftNamespace, p.questionIdx]);
-  if (!Array.isArray(attempts) || attempts.length < 2) return null;
+  if (!Array.isArray(attempts) || !attempts.length) return null;
+  var latest = attempts[attempts.length - 1];
+  if (p.allowThinking && _quizPracticeChoice(p.q, latest?.response) === p.selectedOptionIdx) {
+    return /*#__PURE__*/React.createElement(AssessmentThinking, _extends({
+      key: JSON.stringify([p.draftNamespace, p.questionIdx, attempts.length, latest.timestamp, latest.response])
+    }, p));
+  }
+  if (attempts.length < 2) return null;
   return /*#__PURE__*/React.createElement("details", {
+    "data-assessment-practice-history": "true",
+    onKeyDown: _quizDetailsEscape,
     className: "my-3 rounded border border-slate-300 bg-slate-50 p-3 text-sm text-slate-800"
   }, /*#__PURE__*/React.createElement("summary", {
-    className: "cursor-pointer font-semibold"
+    className: "min-h-11 cursor-pointer content-center font-semibold"
   }, _quizGradedCopy("quiz.ui.first_response_and_revisions", "First response and revisions")), /*#__PURE__*/React.createElement("ol", {
     className: "mt-2 list-decimal ps-5"
   }, attempts.map((attempt, i) => /*#__PURE__*/React.createElement("li", {
@@ -1544,9 +1906,10 @@ function AssessmentLearningContext(p) {
   if (coverage && strategies && typeof strategies.resolveCriteriaCoverage === 'function') coverage = strategies.resolveCriteriaCoverage(coverage.available || [], coverage.selectedIds || [], (data.questions || []).length, data.questions || []);
   return /*#__PURE__*/React.createElement("details", {
     "data-assessment-learning-context": true,
+    onKeyDown: _quizDetailsEscape,
     className: "mb-4 rounded-xl border border-indigo-200 bg-white p-4 text-sm text-slate-800"
   }, /*#__PURE__*/React.createElement("summary", {
-    className: "cursor-pointer font-bold"
+    className: "min-h-11 cursor-pointer content-center font-bold"
   }, _quizGradedCopy("quiz.ui.learning_targets_and_source_review", "Learning targets and source review")), coverage && /*#__PURE__*/React.createElement("div", {
     className: "mt-3"
   }, /*#__PURE__*/React.createElement("strong", null, _quizGradedCopy("quiz.ui.criteria_sampled_by_this_check", "Criteria sampled by this check")), /*#__PURE__*/React.createElement("ul", {
@@ -1570,9 +1933,11 @@ function AssessmentLearningContext(p) {
     var stale = !q || !strategies || typeof strategies.contentReviewSignature !== 'function' || typeof strategies.contentReviewSignature === 'function' && item.itemSignature !== strategies.contentReviewSignature(q);
     return /*#__PURE__*/React.createElement("details", {
       key: index,
+      "data-assessment-content-review-item": index,
+      onKeyDown: _quizDetailsEscape,
       className: "my-2 rounded border border-slate-300 p-3"
     }, /*#__PURE__*/React.createElement("summary", {
-      className: "cursor-pointer font-semibold"
+      className: "min-h-11 cursor-pointer content-center font-semibold"
     }, _quizGradedCopy("quiz.ui.question", "Question") + " " + (item.questionIdx + 1) + (stale ? " " + _quizGradedCopy("quiz.ui.changed_since_this_review", "— changed since this review") : " " + _quizGradedCopy("quiz.ui.needs_teacher_review", "— needs teacher review"))), !stale && /*#__PURE__*/React.createElement(React.Fragment, null, item.reason && /*#__PURE__*/React.createElement("p", {
       className: "mt-2"
     }, item.reason), item.evidenceQuote && /*#__PURE__*/React.createElement("blockquote", {
@@ -2058,7 +2423,21 @@ function _quizFocusableElements(container) {
 function _quizHandleDialogKeyDown(event, dialogRef, closeDialog) {
   if (!event) return;
   if (event.key === 'Escape') {
-    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (typeof document !== 'undefined' && document.querySelector('[data-allo-reading-settings]')) return;
+    try {
+      if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return;
+    } catch (_) {}
+    var dEl = dialogRef && dialogRef.current;
+    var openDet = event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]') || typeof document !== 'undefined' && document.activeElement && typeof document.activeElement.closest === 'function' && document.activeElement.closest('details[open]');
+    if (openDet && (!dEl || dEl.contains(openDet))) {
+      event.preventDefault();
+      event.stopPropagation();
+      openDet.open = false;
+      var sum = openDet.querySelector(':scope > summary');
+      if (sum && typeof sum.focus === 'function') sum.focus();
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     closeDialog();
@@ -3119,15 +3498,31 @@ function AssessmentDraftStatus(p) {
       window.removeEventListener('beforeunload', beforeLeave);
     };
   }, [p.namespace]);
-  var timeLabel = status.updatedAt ? new Date(status.updatedAt).toLocaleTimeString([], {
-    hour: 'numeric',
-    minute: '2-digit'
-  }) : '';
+  var timeLabel = '';
+  if (status.updatedAt) {
+    var timeFormat = {
+      hour: 'numeric',
+      minute: '2-digit'
+    };
+    var locale = typeof document !== 'undefined' && document.documentElement?.lang || undefined;
+    try {
+      timeLabel = new Date(status.updatedAt).toLocaleTimeString(locale, timeFormat);
+    } catch (_) {
+      timeLabel = new Date(status.updatedAt).toLocaleTimeString([], timeFormat);
+    }
+  }
   var conflict = status.reason === 'conflict';
   var needsAttention = !preview && (status.state === 'error' || status.state === 'restored' || conflict);
-  var message = conflict ? tr('quiz.draft.conflict', 'This answer changed in another tab. Choose which changes to keep.') : status.reason === 'newer-attempt' ? tr('quiz.draft.newer_attempt', 'A newer attempt is open in another tab. Download this draft before switching.') : preview ? tr('quiz.draft.preview', 'Preview responses stay in this preview.') : status.state === 'restored' ? tr('quiz.draft.restored', 'Restored your saved work from this device.') : status.state === 'saved' ? timeLabel ? _quizFill(tr('quiz.draft.saved_at', 'Saved locally at {time}.'), {
-    time: timeLabel
-  }) : tr('quiz.draft.saved', 'Saved locally.') : status.state === 'error' ? tr('quiz.draft.unsaved', 'Your latest answers are not saved on this device.') : status.state === 'pending' ? tr('quiz.draft.saving', 'Saving your answers…') : tr('quiz.draft.automatic', 'Answers save automatically on this device.');
+  var tabSave = !preview && _quizIsSharedStudentDevice();
+  var expiration = tabSave ? tr('quiz.draft.tab_lifetime', 'Closing this tab can erase your draft. Drafts expire after 7 days.') : tr('quiz.draft.expiration', 'Drafts expire after 7 days.');
+  var message;
+  if (conflict) message = tr('quiz.draft.conflict', 'This answer changed in another tab. Choose which changes to keep.');else if (status.reason === 'newer-attempt') message = tr('quiz.draft.newer_attempt', 'A newer attempt is open in another tab. Download this draft before switching.');else if (preview) message = tr('quiz.draft.preview', 'Preview responses stay in this preview.');else if (status.state === 'restored') message = tabSave ? tr('quiz.draft.tab_restored', 'Restored your draft from this tab.') : tr('quiz.draft.restored', 'Restored your saved work from this device.');else if (status.state === 'saved') {
+    if (tabSave) message = timeLabel ? _quizFill(tr('quiz.draft.tab_saved_at', 'Saved in this tab at {time}.'), {
+      time: timeLabel
+    }) : tr('quiz.attempt.saved_tab', 'Saved in this tab');else message = timeLabel ? _quizFill(tr('quiz.draft.saved_at', 'Saved locally at {time}.'), {
+      time: timeLabel
+    }) : tr('quiz.draft.saved', 'Saved locally.');
+  } else if (status.state === 'error') message = tr('quiz.draft.unsaved', 'Your latest answers are not saved on this device.');else if (status.state === 'pending') message = tr('quiz.draft.saving', 'Saving your answers…');else message = tabSave ? tr('quiz.draft.tab_automatic', 'Answers save in this tab.') : tr('quiz.draft.automatic', 'Answers save automatically on this device.');
   if (p.compact && !needsAttention) {
     return /*#__PURE__*/React.createElement("div", {
       "data-assessment-draft-status": true,
@@ -3147,7 +3542,7 @@ function AssessmentDraftStatus(p) {
       "aria-hidden": "true"
     }, "▾")), /*#__PURE__*/React.createElement("div", {
       className: "mt-1.5 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-700 shadow-sm"
-    }, /*#__PURE__*/React.createElement("span", null, tr('quiz.draft.expiration', 'Drafts expire after 7 days.')), /*#__PURE__*/React.createElement("button", {
+    }, /*#__PURE__*/React.createElement("span", null, expiration), /*#__PURE__*/React.createElement("button", {
       type: "button",
       className: "min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-bold text-slate-800 hover:bg-slate-50",
       onClick: p.onDownload
@@ -3162,7 +3557,7 @@ function AssessmentDraftStatus(p) {
     "aria-live": "polite"
   }, /*#__PURE__*/React.createElement("strong", null, message), !preview && /*#__PURE__*/React.createElement("span", {
     className: "ms-1"
-  }, status.state === 'error' ? tr('quiz.draft.recovery_help', 'Keep this page open. Retry saving or download a copy before leaving.') : tr('quiz.draft.expiration', 'Drafts expire after 7 days.'))), !preview && status.state === 'error' && /*#__PURE__*/React.createElement("button", {
+  }, status.state === 'error' ? tr('quiz.draft.recovery_help', 'Keep this page open. Retry saving or download a copy before leaving.') : expiration)), !preview && status.state === 'error' && /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "min-h-11 rounded-lg border border-amber-400 bg-white px-3 py-2 font-bold text-amber-950",
     onClick: function () {
@@ -3456,20 +3851,22 @@ function AssessmentTimerBar(p) {
     "aria-atomic": "true",
     className: "sr-only"
   }, milestoneMsg)), /*#__PURE__*/React.createElement("div", {
+    "data-assessment-timer-actions": "true",
+    onKeyDown: _quizRovingButtonsKeyDown,
     className: "flex items-center gap-2 ms-auto flex-wrap"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: p.onTogglePause,
     disabled: p.expired,
-    className: "text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 disabled:opacity-50"
+    className: "min-h-11 text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, p.running ? _quizGradedCopy("quiz.ui.pause_timer", "Pause timer") : _quizGradedCopy("quiz.ui.resume_timer", "Resume timer")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: p.onExtend,
-    className: "text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
+    className: "min-h-11 text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, '+' + p.extensionMinutes + ' minutes'), p.onReview && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: p.onReview,
-    className: "text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 text-white"
+    className: "min-h-11 text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 text-white focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, _quizGradedCopy('quiz.student.review_submit', 'Review & submit'))), p.expired && /*#__PURE__*/React.createElement("p", {
     className: "basis-full text-xs font-semibold text-rose-900"
   }, _quizGradedCopy("quiz.ui.the_planned_time_has_ended_your", "The planned time has ended. Your work is safe—review it, add time, or submit when ready.")));
@@ -3651,6 +4048,33 @@ function AssessmentReviewDialog(p) {
   }, tr('quiz.review.flagged', 'Flagged')))), /*#__PURE__*/React.createElement("div", {
     role: "group",
     "aria-label": tr('quiz.review.filter_label', 'Filter questions for review'),
+    onKeyDown: function (e) {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowDown') {
+        var firstItem = dialogRef.current?.querySelector('#assessment-review-questions button:not([disabled])');
+        if (firstItem) {
+          e.preventDefault();
+          firstItem.focus();
+        }
+        return;
+      }
+      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+      var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(function (b) {
+        return !b.hidden && !b.closest('[hidden], [inert]');
+      });
+      var cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      var rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+      } catch (_) {
+        rtl = false;
+      }
+      var nextIdx = cur;
+      if (e.key === 'Home') nextIdx = 0;else if (e.key === 'End') nextIdx = btns.length - 1;else if (e.key === 'ArrowRight' && !rtl || e.key === 'ArrowLeft' && rtl) nextIdx = (cur + 1) % btns.length;else nextIdx = (cur - 1 + btns.length) % btns.length;
+      e.preventDefault();
+      btns[nextIdx]?.focus();
+    },
     className: "mb-3 flex flex-wrap gap-2"
   }, [{
     id: 'all',
@@ -3684,6 +4108,17 @@ function AssessmentReviewDialog(p) {
     count: visibleItems.length
   })), /*#__PURE__*/React.createElement("ul", {
     id: "assessment-review-questions",
+    onKeyDown: function (e) {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+      var btns = Array.from(e.currentTarget.querySelectorAll('button[data-assessment-review-question]:not([disabled])'));
+      var cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      var nextIdx = cur;
+      if (e.key === 'Home') nextIdx = 0;else if (e.key === 'End') nextIdx = btns.length - 1;else if (e.key === 'ArrowDown') nextIdx = (cur + 1) % btns.length;else nextIdx = (cur - 1 + btns.length) % btns.length;
+      e.preventDefault();
+      btns[nextIdx]?.focus();
+    },
     className: "space-y-2"
   }, visibleItems.map(function (item) {
     var answeredLabel = item.answered ? tr('quiz.review.answered', 'Answered') : tr('quiz.review.unanswered', 'Unanswered');
@@ -3753,6 +4188,10 @@ function AssessmentReviewDialog(p) {
     className: 'min-h-11 px-4 py-2 rounded-lg text-white text-sm font-black ' + (confirmIncomplete ? 'bg-amber-700 hover:bg-amber-800' : 'bg-indigo-600 hover:bg-indigo-700')
   }, p.preview ? tr('quiz.review.preview_disabled', 'Submission disabled in preview') : confirmIncomplete ? tr('quiz.review.submit_incomplete', 'Submit with unanswered items') : tr('quiz.review.submit', 'Submit assessment')))));
 }
+function _quizSpokenAttemptSummary(receipt) {
+  if (!_quizIsSharedStudentDevice()) return 'Completed attempt saved on this device with ' + receipt.summary.answered + ' of ' + receipt.summary.total + ' questions answered.';
+  return _quizGradedCopy('quiz.attempt.saved_tab', 'Saved in this tab') + '. ' + _quizFill(_quizGradedCopy('quiz.attempt.answered_count', '{answered} of {total} questions answered'), receipt.summary) + '.';
+}
 function AssessmentSubmittedPanel(p) {
   var receipt = p.receipt || {},
     summary = receipt.summary || {},
@@ -3793,6 +4232,12 @@ function AssessmentSubmittedPanel(p) {
       } catch (e) {}
     }
   }, [p.restartError]);
+  var tabSave = _quizIsSharedStudentDevice();
+  var deliveryLabel = received ? tr('quiz.attempt.received', 'Received by teacher') : status === 'sending' ? tr('quiz.attempt.sending', 'Sending to teacher...') : tabSave ? tr('quiz.attempt.saved_tab', 'Saved in this tab') : tr('quiz.attempt.saved_device', 'Saved on this device');
+  var deliveryDetail;
+  if (received) deliveryDetail = tr('quiz.attempt.received_detail', 'Your teacher device confirmed receipt of the responses in this attempt.');else if (!local) deliveryDetail = receipt.delivery?.message || tr('quiz.attempt.pending_detail', 'Teacher receipt is not confirmed. Your completed responses are saved here.');else if (tabSave) deliveryDetail = p.includedInSubmitWork ? tr('quiz.attempt.tab_submit_work', 'Submit Work includes these answers. Keep this tab open until you submit or save a copy.') : tr('quiz.attempt.tab_local', 'No answers were sent to a teacher. Keep this tab open or save a copy before leaving.');else deliveryDetail = p.includedInSubmitWork ? tr('quiz.attempt.local_submit_work', 'Your completed responses are saved on this device and will be included when you use Submit Work.') : tr('quiz.attempt.local_detail', 'Your completed responses are saved here. No teacher delivery was requested.');
+  if (tabSave && pending && status !== 'sending') deliveryDetail += ' ' + tr('quiz.attempt.tab_pending', 'Keep this tab open until your teacher confirms receipt or you save a copy.');
+  var restartPrompt = tabSave ? tr('quiz.attempt.restart_tab', 'Start a new attempt? This clears your answers and any practice examples from this tab. Save what you need first.') : tr('quiz.attempt.restart_confirm', 'Start a new attempt? This clears the responses saved on this device for this assessment. Download them first if you need a copy.');
   return /*#__PURE__*/React.createElement("section", {
     "data-assessment-submitted": true,
     "data-help-key": "quiz_submitted_panel",
@@ -3808,9 +4253,9 @@ function AssessmentSubmittedPanel(p) {
     role: "status",
     "aria-live": "polite",
     className: "mt-2 font-bold"
-  }, received ? tr('quiz.attempt.received', 'Received by teacher') : status === 'sending' ? tr('quiz.attempt.sending', 'Sending to teacher...') : tr('quiz.attempt.saved_device', 'Saved on this device')), /*#__PURE__*/React.createElement("p", {
+  }, deliveryLabel), /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-sm"
-  }, received ? tr('quiz.attempt.received_detail', 'Your teacher device confirmed receipt of the responses in this attempt.') : local ? p.includedInSubmitWork ? tr('quiz.attempt.local_submit_work', 'Your completed responses are saved on this device and will be included when you use Submit Work.') : tr('quiz.attempt.local_detail', 'Your completed responses are saved here. No teacher delivery was requested.') : receipt.delivery?.message || tr('quiz.attempt.pending_detail', 'Teacher receipt is not confirmed. Your completed responses are saved here.')), /*#__PURE__*/React.createElement("p", {
+  }, deliveryDetail), /*#__PURE__*/React.createElement("p", {
     className: "mt-3 text-sm"
   }, _quizFill(tr('quiz.attempt.answered_count', '{answered} of {total} questions answered'), {
     answered: summary.answered || 0,
@@ -3855,7 +4300,7 @@ function AssessmentSubmittedPanel(p) {
     className: "mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
   }, /*#__PURE__*/React.createElement("p", {
     id: "assessment-restart-confirm-text"
-  }, tr('quiz.attempt.restart_confirm', 'Start a new attempt? This clears the responses saved on this device for this assessment. Download them first if you need a copy.')), /*#__PURE__*/React.createElement("div", {
+  }, restartPrompt), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 flex flex-wrap gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -4457,7 +4902,8 @@ function SequenceSenseCard(p) {
   }, /*#__PURE__*/React.createElement("span", {
     className: "inline-block text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700"
   }, _quizGradedCopy("quiz.ui.sequence_sense", "Sequence Sense")), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-1.5 shrink-0"
+    "data-assessment-item-tools": true,
+    className: "flex flex-wrap items-center gap-1.5 max-w-full"
   }, /*#__PURE__*/React.createElement(QuizListenButton, {
     q: q,
     questionIdx: p.questionIdx,
@@ -5052,7 +5498,8 @@ function RelationMismatchCard(p) {
   }, /*#__PURE__*/React.createElement("span", {
     className: "inline-block text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700"
   }, _quizGradedCopy("quiz.ui.relation_mismatch", "Relation Mismatch")), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-1.5 shrink-0"
+    "data-assessment-item-tools": true,
+    className: "flex flex-wrap items-center gap-1.5 max-w-full"
   }, /*#__PURE__*/React.createElement(QuizListenButton, {
     q: q,
     questionIdx: p.questionIdx,
@@ -5220,6 +5667,106 @@ function RelationMismatchCard(p) {
     "aria-label": t("a11y.read_aloud")
   }, _quizGradedCopy("quiz.ui.read_aloud", "🔊 Read aloud"))));
 }
+// Only the user-selected option requests scrolling. Restoring a draft,
+// playing audio or receiving a remote update must not move the page.
+function _quizChoiceViewport(item) {
+  var view = item.ownerDocument.defaultView;
+  var top = view.visualViewport?.offsetTop || 0;
+  var bottom = top + (view.visualViewport?.height || view.innerHeight);
+  var scroller = null;
+  for (var parent = item.parentElement; parent; parent = parent.parentElement) {
+    var overflow = view.getComputedStyle(parent).overflowY;
+    if (!/^(auto|scroll|hidden|clip)$/.test(overflow)) continue;
+    if (!parent.clientHeight) continue;
+    var rect = parent.getBoundingClientRect(),
+      edge = rect.top + parent.clientTop;
+    top = Math.max(top, edge);
+    bottom = Math.min(bottom, edge + parent.clientHeight);
+    if (!scroller && /^(auto|scroll)$/.test(overflow) && parent.scrollHeight > parent.clientHeight) scroller = parent;
+    if (scroller) break;
+  }
+  // Allow for the focus ring and the status line settling after a save.
+  return {
+    top: top + 6,
+    bottom: bottom - 16,
+    scroller: scroller || item.ownerDocument.scrollingElement
+  };
+}
+function _quizRevealChoice(choice) {
+  if (!choice?.isConnected || choice.getAttribute('aria-pressed') !== 'true') return;
+  var item = choice.closest('[id^="assessment-question-"]');
+  var feedback = item?.querySelector('[data-assessment-feedback-actions]') || item?.querySelector('[data-assessment-mcq-result]');
+  if (!feedback || !feedback.getClientRects().length) return;
+  var area = _quizChoiceViewport(choice),
+    selected = choice.getBoundingClientRect();
+  if (!area.scroller || selected.bottom <= area.top || selected.top >= area.bottom) return;
+  // Keep the choice in view even if a wrapped selection label moved
+  // its start under a fixed header. Only scroll as far as we need.
+  var delta = Math.min(selected.top - area.top, Math.max(0, feedback.getBoundingClientRect().bottom - area.bottom));
+  if (delta) area.scroller.scrollTop += Math.sign(delta) * Math.ceil(Math.abs(delta));
+}
+// At large type or on a short screen the remaining choices can fill
+// the viewport. Provide a keyboard stop right after the answer then.
+function AssessmentFeedbackShortcut() {
+  var jumpRef = React.useRef(null);
+  var [needed, setNeeded] = React.useState(false);
+  React.useLayoutEffect(function () {
+    var jump = jumpRef.current,
+      choice = jump?.previousElementSibling;
+    var item = jump?.closest('[id^="assessment-question-"]');
+    var review = item?.querySelector('[data-assessment-choice-review]');
+    if (!review || !choice) return;
+    function measure() {
+      var area = _quizChoiceViewport(choice);
+      var end = review.querySelector('[data-assessment-feedback-actions]') || review.querySelector('[data-assessment-mcq-result]');
+      if (!end || !end.getClientRects().length) {
+        setNeeded(false);
+        return;
+      }
+      var gap = parseFloat(window.getComputedStyle(jump.parentElement).rowGap) || 0;
+      var extra = jump.hidden ? 0 : jump.offsetHeight + gap;
+      setNeeded(end.getBoundingClientRect().bottom - choice.getBoundingClientRect().top - extra > area.bottom - area.top + 1);
+    }
+    measure();
+    var observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    if (observer) {
+      observer.observe(review);
+      observer.observe(choice);
+      var scroll = _quizChoiceViewport(choice).scroller;
+      if (scroll) observer.observe(scroll);
+    }
+    window.addEventListener('resize', measure);
+    return function () {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+  function openFeedback() {
+    _quizReturnToFeedback(jumpRef.current);
+  }
+  return /*#__PURE__*/React.createElement("button", {
+    ref: jumpRef,
+    type: "button",
+    hidden: !needed,
+    "data-assessment-open-feedback": true,
+    className: "col-span-full min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-900",
+    onClick: openFeedback
+  }, _quizGradedCopy('quiz.ui.show_choice_feedback', 'See feedback'));
+}
+function _quizReturnToFeedback(trigger) {
+  var question = trigger?.closest('[id^="assessment-question-"]');
+  var review = question?.querySelector('[data-assessment-choice-review]');
+  if (!review) return;
+  var example = question.querySelector('[data-assessment-transfer="authored"][open]');
+  if (example) example.open = false;
+  review.focus({
+    preventScroll: true
+  });
+  review.scrollIntoView?.({
+    block: 'start',
+    inline: 'nearest'
+  });
+}
 function McqEnhancements(p) {
   var modeStrat = p.modeStrategy || null;
   var allowIDK = !!(modeStrat && modeStrat.render && modeStrat.render.allowIDontKnow);
@@ -5337,6 +5884,26 @@ function McqEnhancements(p) {
   var optionFeedback = feedbackAllowed ? _quizChoiceFeedback(p.q, p.selectedOptionIdx) : '';
   var authoredRationale = showImmediateOutcome && immediateCorrect ? _quizStudentExplanation(p.q, false) || '' : '';
   if (authoredRationale.trim() === optionFeedback) authoredRationale = '';
+  var canRetry = p.practiceChoices && showImmediateOutcome && !immediateCorrect && _quizTransferAvailable(p.q);
+  var studyLink = p.practiceChoices && showImmediateOutcome && _quizTransferAvailable(p.q) ? p.lessonStudy?.forItem(p.questionIdx) : null;
+  var studyTarget = studyLink && (immediateCorrect ? studyLink.writing : studyLink.image);
+  var spokenFeedback = p.practiceChoices ? [optionFeedback, authoredRationale].filter(Boolean).join(' ') : optionFeedback;
+  function reviewChoices(event) {
+    var item = event.currentTarget.closest('[id^="assessment-question-"]');
+    var first = item?.querySelector('[data-assessment-choice]');
+    if (!first || first.getAttribute('aria-disabled') === 'true') return;
+    // Answer changes still go through selectMcqOption. Moving back to
+    // the choices neither clears the response nor counts as an attempt.
+    first.focus({
+      preventScroll: true
+    });
+    var area = _quizChoiceViewport(first);
+    if (area.scroller) {
+      var start = item.getBoundingClientRect().top,
+        control = first.getBoundingClientRect();
+      area.scroller.scrollTop += Math.floor(Math.max(start - area.top, control.bottom - area.bottom));
+    }
+  }
   if (!allowIDK && !allowConfidence && !aiExplainerEnabled && !feedbackAllowed) return null;
   var authoredExample = typeof p.q?.transferPrompt === 'string' && !!p.q.transferPrompt.trim();
   // A second attempt opens the new example even if the learner still needs help.
@@ -5347,7 +5914,10 @@ function McqEnhancements(p) {
     "data-assessment-choice-practice": true,
     className: "mt-3 ms-0 sm:ms-9 space-y-2"
   }, /*#__PURE__*/React.createElement("div", {
-    "data-assessment-choice-review": true
+    "data-assessment-choice-review": true,
+    tabIndex: -1,
+    role: "group",
+    "aria-label": _quizGradedCopy('quiz.ui.show_choice_feedback', 'See feedback')
   }, /*#__PURE__*/React.createElement("div", {
     "data-assessment-option-feedback-status": true,
     role: "status",
@@ -5359,18 +5929,38 @@ function McqEnhancements(p) {
   }, /*#__PURE__*/React.createElement("p", {
     className: "font-bold"
   }, immediateCorrect ? '✓ ' + _quizGradedCopy('quiz.student.status_correct', 'Correct') : _quizGradedCopy('quiz.student.status_not_yet', 'Not yet') + (optionFeedback ? '' : " " + _quizGradedCopy("quiz.ui.review_the_question_and_try_another", "— review the question and try another choice."))), authoredRationale && /*#__PURE__*/React.createElement("div", {
+    dir: "auto",
     className: "mt-1.5 text-sm text-slate-800"
   }, _quizRichBlock(authoredRationale)), optionFeedback && /*#__PURE__*/React.createElement("p", {
     "data-assessment-option-feedback": true,
+    dir: "auto",
     className: "mt-1.5"
   }, _quizRich(optionFeedback))), !showImmediateOutcome && optionFeedback && /*#__PURE__*/React.createElement("p", {
     "data-assessment-option-feedback": true,
     className: "rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950"
-  }, _quizRich(optionFeedback))), optionFeedback && /*#__PURE__*/React.createElement(QuizListenButton, {
-    text: optionFeedback,
+  }, _quizRich(optionFeedback))), (spokenFeedback || canRetry || studyTarget) && /*#__PURE__*/React.createElement("div", {
+    "data-assessment-feedback-actions": true,
+    className: "flex flex-wrap items-center gap-2"
+  }, spokenFeedback && /*#__PURE__*/React.createElement(QuizListenButton, {
+    key: p.selectedOptionIdx,
+    text: spokenFeedback,
     label: _quizGradedCopy('quiz.ui.listen_to_feedback', 'Listen to feedback'),
     callTTS: p.callTTS
-  }), feedbackAllowed && /*#__PURE__*/React.createElement(AssessmentPracticeHistory, p)), showExample && /*#__PURE__*/React.createElement(AssessmentTransferPractice, p), (aiExplainerEnabled || allowIDK) && /*#__PURE__*/React.createElement("div", {
+  }), canRetry && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-assessment-try-choice": true,
+    onClick: reviewChoices,
+    className: "min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50"
+  }, _quizGradedCopy('quiz.ui.try_again', 'Try again')), studyTarget && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-assessment-study": studyTarget.type,
+    "aria-label": !immediateCorrect && studyLink?.label ? _quizGradedCopy('quiz.ui.view_diagram', 'See diagram') + ': ' + studyLink.label : undefined,
+    title: !immediateCorrect ? studyLink?.label || undefined : undefined,
+    onClick: () => p.lessonStudy.travel(studyLink, studyTarget),
+    className: "no-print min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-900 hover:bg-indigo-100"
+  }, immediateCorrect ? _quizGradedCopy('quiz.ui.explain_in_writing', 'Explain in writing') : _quizGradedCopy('quiz.ui.view_diagram', 'See diagram'))), feedbackAllowed && /*#__PURE__*/React.createElement(AssessmentPracticeHistory, _extends({}, p, {
+    allowThinking: !!(p.practiceChoices && showImmediateOutcome && p.draftNamespace && !p.draftNamespace.startsWith('assess-preview:') && !p.hideAnswerGuides && !window.__alloAssessmentMode && _quizCanReflect(p.q, p.deliverySettings, p.keysWithheld))
+  }))), showExample && /*#__PURE__*/React.createElement(AssessmentTransferPractice, p), (aiExplainerEnabled || allowIDK) && /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-2 flex-wrap"
   }, aiExplainerEnabled && !explainer.open && /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -6428,7 +7018,7 @@ function LiveResultsDashboard(p) {
   }, dashboardCopy('quiz.live_grading_retry', 'Retry AI grading'))), canShareResults && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: shareResultsToClass,
-    className: "ms-auto text-xs font-bold px-3 py-1 rounded-full border border-blue-300 bg-white text-blue-700 hover:bg-blue-50 transition-colors motion-reduce:transition-none",
+    className: "ms-auto min-h-11 text-xs font-bold px-3 py-1 rounded-full border border-blue-300 bg-white text-blue-700 hover:bg-blue-50 transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600",
     title: t('quiz.share_results_tooltip') || 'Send anonymous per-question results to every connected student (peer-to-peer, nothing stored)',
     "aria-label": t('quiz.share_results_aria') || 'Share anonymous results with the class'
   }, /*#__PURE__*/React.createElement("span", {
@@ -7278,7 +7868,27 @@ function _quizConfidenceButtons(p) {
   };
   return /*#__PURE__*/React.createElement("div", {
     role: "group",
+    "data-quiz-confidence-group": "true",
     "aria-label": _quizGradedCopy('quiz.student.confidence_before', 'Before checking: how sure are you?'),
+    onKeyDown: function (e) {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+      var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(function (b) {
+        return !b.hidden && !b.closest('[hidden], [inert]');
+      });
+      var cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      var rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+      } catch (_) {
+        rtl = false;
+      }
+      var nextIdx = cur;
+      if (e.key === 'Home') nextIdx = 0;else if (e.key === 'End') nextIdx = btns.length - 1;else if (e.key === 'ArrowRight' && !rtl || e.key === 'ArrowLeft' && rtl) nextIdx = (cur + 1) % btns.length;else nextIdx = (cur - 1 + btns.length) % btns.length;
+      e.preventDefault();
+      btns[nextIdx]?.focus();
+    },
     className: "mt-2 flex items-center gap-2 flex-wrap text-xs"
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-slate-600 font-semibold"
@@ -7291,7 +7901,7 @@ function _quizConfidenceButtons(p) {
       onClick: function () {
         if (!p.grade) p.onChange(level);
       },
-      className: 'min-h-11 px-2 py-1 rounded border transition-colors motion-reduce:transition-none disabled:opacity-70 ' + (p.value === level ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50')
+      className: 'min-h-11 px-3 py-1.5 rounded border transition-colors motion-reduce:transition-none disabled:opacity-70 ' + (p.value === level ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50')
     }, labels[level]);
   }));
 }
@@ -7544,7 +8154,8 @@ function MultiSelectCard(p) {
   }, /*#__PURE__*/React.createElement("span", {
     className: "inline-block text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700"
   }, _quizGradedCopy("quiz.ui.multi_select", "Multi-select")), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-1.5 shrink-0"
+    "data-assessment-item-tools": true,
+    className: "flex flex-wrap items-center gap-1.5 max-w-full"
   }, /*#__PURE__*/React.createElement(QuizListenButton, {
     q: q,
     questionIdx: p.questionIdx,
@@ -7989,7 +8600,8 @@ function AnswerEvidenceCard(p) {
   }, /*#__PURE__*/React.createElement("span", {
     className: "inline-block text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700"
   }, _quizGradedCopy("quiz.ui.answer_evidence", "Answer + evidence")), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-1.5 shrink-0"
+    "data-assessment-item-tools": true,
+    className: "flex flex-wrap items-center gap-1.5 max-w-full"
   }, /*#__PURE__*/React.createElement(QuizListenButton, {
     q: q,
     questionIdx: p.questionIdx,
@@ -8533,7 +9145,8 @@ function NumericResponseCard(p) {
   }, /*#__PURE__*/React.createElement("span", {
     className: "inline-block text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700"
   }, _quizGradedCopy("quiz.ui.numeric_response", "Numeric response")), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-1.5 shrink-0"
+    "data-assessment-item-tools": true,
+    className: "flex flex-wrap items-center gap-1.5 max-w-full"
   }, /*#__PURE__*/React.createElement(QuizListenButton, {
     q: q,
     questionIdx: p.questionIdx,
@@ -8727,7 +9340,8 @@ function PollItemCard(p) {
   }, /*#__PURE__*/React.createElement("span", {
     className: "inline-block text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200"
   }, type === 'likert' ? _quizGradedCopy("quiz.ui.student_voice_scale_ungraded", "Student-voice scale · Ungraded") : _quizGradedCopy("quiz.ui.opinion_poll_ungraded", "Opinion poll · Ungraded")), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-1.5 shrink-0"
+    "data-assessment-item-tools": true,
+    className: "flex flex-wrap items-center gap-1.5 max-w-full"
   }, /*#__PURE__*/React.createElement(QuizListenButton, {
     q: q,
     questionIdx: p.questionIdx,
@@ -12127,7 +12741,8 @@ function FreeformItemCard(p) {
   }, /*#__PURE__*/React.createElement("span", {
     className: "inline-block text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-700"
   }, typeLabel), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-1.5 shrink-0"
+    "data-assessment-item-tools": true,
+    className: "flex flex-wrap items-center gap-1.5 max-w-full"
   }, /*#__PURE__*/React.createElement(QuizListenButton, {
     q: q,
     questionIdx: p.questionIdx,
@@ -13209,7 +13824,7 @@ function _quizAssessmentItemSignature(question, legacy) {
 function _quizPracticeEvidence(question, item, settings, keysWithheld) {
   if (!item) return {};
   var evidence = {};
-  if (Array.isArray(item.practiceAttempts)) evidence.practice = item.practiceAttempts;
+  if (Array.isArray(item.practiceAttempts)) evidence.practice = _quizPracticeRows(question, item.practiceAttempts, settings, keysWithheld);
   if (keysWithheld || typeof item.transferResponse !== 'string' || !item.transferResponse.trim()) return evidence;
   var delivery = _quizNormalizeDeliverySettings(settings);
   if (delivery.feedbackTiming === 'immediate' && !delivery.quickCheckMode && _quizTransferAvailable(question) && item.transferVersion === _quizTransferVersion(question)) {
@@ -13335,11 +13950,7 @@ function _quizProjectResponseCandidate(data, record, context) {
       // Older files carry the prompt, not our local practice version.
       if (typeof row.transferPrompt === 'string' && row.transferPrompt.trim() && typeof q.transferPrompt === 'string' && row.transferPrompt.trim() === q.transferPrompt.trim()) item.transferVersion = _quizTransferVersion(q);
     }
-    if (Array.isArray(row.practice)) item.practiceAttempts = row.practice.filter(entry => entry && typeof entry.response === 'string').slice(0, 10).map(entry => ({
-      response: entry.response,
-      confidence: ['knew', 'guessed', 'no-idea'].includes(entry.confidence) ? entry.confidence : null,
-      timestamp: Number(entry.timestamp) || 0
-    }));
+    if (Array.isArray(row.practice)) item.practiceAttempts = _quizPracticeRows(q, row.practice, data.deliverySettings, data.answerKeysWithheld);
     if (['knew', 'guessed', 'no-idea'].includes(row.confidence)) {
       if (type === 'mcq') items.root.mcqConfidence[index] = row.confidence;else item.confidence = row.confidence;
     }
@@ -13804,6 +14415,7 @@ function _quizReadReviewPractice(ctx) {
 function AssessmentReviewPractice(p) {
   var ctx = p.context;
   var fieldId = React.useId();
+  var exampleField = React.useRef(null);
   var [draft, setDraft] = React.useState(function () {
     return p.cache.current.get(ctx.scope) || _quizReadReviewPractice(ctx);
   });
@@ -13855,6 +14467,7 @@ function AssessmentReviewPractice(p) {
     htmlFor: fieldId,
     className: "mt-3 block font-semibold"
   }, _quizGradedCopy("quiz.ui.practice_example_for_question", "Practice example for question") + " " + (p.index + 1)), /*#__PURE__*/React.createElement("textarea", {
+    ref: exampleField,
     id: fieldId,
     rows: 3,
     value: draft.text,
@@ -13883,7 +14496,25 @@ function AssessmentReviewPractice(p) {
     role: "status",
     "data-review-practice-status": draft.status,
     className: "mt-1 text-sm font-semibold"
-  }, status));
+  }, status), draft.text.trim() && /*#__PURE__*/React.createElement("div", {
+    className: "mt-2 flex flex-wrap items-center gap-2"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-review-practice-select": true,
+    "aria-controls": fieldId,
+    "aria-describedby": fieldId + '-keep',
+    className: "min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-bold text-indigo-900 focus-visible:ring-2 focus-visible:ring-indigo-600",
+    onClick: function () {
+      var field = exampleField.current;
+      if (field) {
+        field.focus();
+        field.select();
+      }
+    }
+  }, _quizGradedCopy('quiz.ui.practice_select', 'Select my example')), /*#__PURE__*/React.createElement("p", {
+    id: fieldId + '-keep',
+    className: "min-w-0 flex-1 basis-48 text-sm"
+  }, _quizGradedCopy('quiz.ui.practice_keep', 'To keep your example, select and copy it before starting again or closing this tab. Your downloaded answers do not include it.'))));
 }
 function AssessmentAttemptFeedback(p) {
   var tr = typeof p.copy === 'function' ? p.copy : _quizPlainCopy;
@@ -14494,7 +15125,8 @@ function DeferredAssessmentItem(p) {
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs font-semibold text-slate-600"
   }, _quizPresentationTypeLabel(type)), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-1.5 shrink-0"
+    "data-assessment-item-tools": true,
+    className: "flex flex-wrap items-center gap-1.5 max-w-full"
   }, /*#__PURE__*/React.createElement(QuizListenButton, {
     q: q,
     questionIdx: p.questionIdx,
@@ -14714,7 +15346,7 @@ function _ensureQuizViewA11yCss() {
   if (document.getElementById('allo-quiz-view-a11y-css')) return;
   var style = document.createElement('style');
   style.id = 'allo-quiz-view-a11y-css';
-  style.textContent = '[data-quiz-view="true"] button,[data-quiz-view="true"] a,[data-quiz-view="true"] summary,[data-quiz-view="true"] [role="button"],[data-quiz-view="true"] [role="tab"],[data-quiz-view="true"] input,[data-quiz-view="true"] select,[data-quiz-view="true"] textarea,[data-quiz-view="true"] label{touch-action:manipulation}' + '[data-quiz-view="true"] [data-quiz-pres-indent]{margin-inline-start:0}' + '[data-quiz-view="true"] [id^="assessment-question-"]{scroll-margin-block-start:1rem}' + '[data-quiz-view="true"] :is(button,input,select,textarea,[tabindex],[role="button"]){scroll-margin-block-end:min(30vh,var(--alloflow-fab-stack-clear,6rem))}' + '[data-quiz-view="true"] :is([data-assess-mcq-prompt],[data-assess-mcq-choice])::placeholder{color:#475569;opacity:1;font-weight:400}' + '[data-quiz-view="true"] [data-assess-mcq-choice]{field-sizing:content;min-height:44px;max-height:16em}' + '[data-quiz-view="true"] [data-assessment-skip]{display:inline-flex;align-items:center;min-block-size:44px;padding:.5rem .875rem;border-radius:.75rem;background:#4338ca;color:white;font-weight:700}' + '[data-quiz-view="true"] [data-quiz-tools-pad]{padding-inline-end:5rem}' + 'body:not(:has(.alloflow-student-tools-launcher)) [data-quiz-view="true"] [data-assessment-learner-flow] [data-quiz-tools-pad]{padding-inline-end:0}' + '@media (max-width:639px){' + ' [data-assessment-learner-flow] [data-assessment-student-view]{padding:.5rem;overflow-wrap:anywhere}' + ' [data-assessment-student-view] [data-quiz-tools-pad]:first-child > div:first-child{flex:1 1 5rem}' + ' [data-assessment-student-view] [data-quiz-tools-pad]:first-child button{padding-inline:.625rem}' + ' [data-assessment-student-view] [data-assessment-jump] summary{font-size:.75rem}' + ' [data-assessment-student-view] [data-assessment-jump][open]{flex-basis:100%}' + ' [data-assessment-student-view] [data-assessment-draft-status]{min-width:0;max-width:100%}' + ' [data-assessment-student-view] [data-quiz-tools-pad] [data-assessment-compact-save]{flex:1 1 8rem;text-align:end}' + ' [data-assessment-learner-flow] [data-quiz-karaoke-bar]{margin-block-end:.5rem}' + '}' + '[data-assessment-choice-practice]:has(> [data-assessment-transfer="authored"][open]) > [data-assessment-choice-review]{display:none}' + '[data-quiz-view="true"] [data-assessment-progress-line]{display:none;pointer-events:none}' + '@media (min-width:768px) and (min-height:38rem){[data-quiz-view="true"] [data-assessment-progress-line]{display:block;position:sticky;top:0;inline-size:100%;block-size:4px;accent-color:#4338ca}}' + '@media (max-width:479px){[data-quiz-view="true"] [data-assessment-learner-flow] [id^="assessment-question-"]{padding:1rem .875rem;min-width:0;overflow-wrap:anywhere}}' + '@media (min-width:768px){[data-quiz-view="true"] [data-quiz-pres-indent]{margin-inline-start:3.5rem}[data-quiz-view="true"] [data-quiz-tools-pad]{padding-inline-end:0}[data-quiz-view="true"] [data-assessment-submit-footer]{padding-inline-end:1rem}}' + '[data-quiz-view="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #fbbf24 !important;outline-offset:2px !important}' + ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}' + '@media screen {' + /* Wave 27A: Quiz & Assessment Hub full Reading-Theme (tinted/dim), Dark & High-Contrast parity */
+  style.textContent = '[data-quiz-view="true"] button,[data-quiz-view="true"] a,[data-quiz-view="true"] summary,[data-quiz-view="true"] [role="button"],[data-quiz-view="true"] [role="tab"],[data-quiz-view="true"] input,[data-quiz-view="true"] select,[data-quiz-view="true"] textarea,[data-quiz-view="true"] label{touch-action:manipulation}' + '[data-quiz-view="true"] [data-quiz-pres-indent]{margin-inline-start:0}' + '[data-quiz-view="true"] [id^="assessment-question-"]{scroll-margin-block-start:1rem}' + '[data-quiz-view="true"] :is(button,input,select,textarea,[tabindex],[role="button"]){scroll-margin-block-end:min(30vh,var(--alloflow-fab-stack-clear,6rem))}' + '[data-quiz-view="true"] :is([data-assess-mcq-prompt],[data-assess-mcq-choice])::placeholder{color:#475569;opacity:1;font-weight:400}' + '[data-quiz-view="true"] [data-assess-mcq-choice]{field-sizing:content;min-height:44px;max-height:16em}' + '[data-quiz-view="true"] [data-assessment-skip]{display:inline-flex;align-items:center;min-block-size:44px;padding:.5rem .875rem;border-radius:.75rem;background:#4338ca;color:white;font-weight:700}' + '[data-quiz-view="true"] [data-quiz-tools-pad]{padding-inline-end:5rem}' + 'body:not(:has(.alloflow-student-tools-launcher)) [data-quiz-view="true"] [data-assessment-learner-flow] [data-quiz-tools-pad]{padding-inline-end:0}' + '@media (max-width:639px){' + ' [data-assessment-learner-flow] [data-assessment-student-view]{padding:.5rem;overflow-wrap:anywhere}' + ' [data-assessment-student-view] [data-quiz-tools-pad]:first-child > div:first-child{flex:1 1 5rem}' + ' [data-assessment-student-view] [data-quiz-tools-pad]:first-child button{padding-inline:.625rem}' + ' [data-assessment-student-view] [data-assessment-jump] summary{font-size:.75rem}' + ' [data-assessment-student-view] [data-assessment-jump][open]{flex-basis:100%}' + ' [data-assessment-student-view] [data-assessment-draft-status]{min-width:0;max-width:100%}' + ' [data-assessment-student-view] [data-quiz-tools-pad] [data-assessment-compact-save]{flex:1 1 8rem;text-align:end}' + ' [data-assessment-learner-flow] [data-quiz-karaoke-bar]{margin-block-end:.5rem}' + '}' + '[data-assessment-choice-practice]:has(> [data-assessment-transfer="authored"][open]) > [data-assessment-choice-review]{display:none}' + '[data-quiz-view="true"] [data-assessment-choice-review]{scroll-margin-block-start:.75rem;overflow-wrap:anywhere}' + '[data-quiz-view="true"] [data-assessment-thinking] label:has(input){min-height:44px;padding-block:4px}' + '[data-quiz-view="true"] [data-assessment-thinking] input[type=checkbox]{width:clamp(20px,1.25rem,32px)!important;height:clamp(20px,1.25rem,32px)!important;min-width:0!important;min-height:0!important;accent-color:#4338ca}' + '[data-quiz-view="true"] [data-assessment-thinking] :is(summary,button,input,textarea):focus-visible{outline:3px solid var(--allo-rt-focus,#4338ca);outline-offset:2px}' + '[data-quiz-view="true"] [data-assessment-thinking] fieldset{min-inline-size:0}' + '[data-quiz-view="true"] [data-assessment-thinking] :is(button,legend),[data-quiz-view="true"] [data-example-return]{max-width:100%;white-space:normal;overflow-wrap:anywhere}' + '@media (forced-colors:active){[data-thinking-authorship][aria-pressed=true]{outline:3px solid Highlight;outline-offset:-4px}}' + '[data-quiz-view="true"] [data-assessment-open-feedback][hidden]{display:none}' + '[data-quiz-view="true"] [data-assessment-open-feedback]{padding:6px 10px;min-height:44px;line-height:1.25;overflow-wrap:anywhere}' + '[data-quiz-view="true"] :is([data-assessment-choice],[data-assessment-open-feedback],[data-assessment-choice-review],[data-assessment-feedback-actions] button):focus-visible{outline:3px solid var(--allo-rt-focus,#4338ca);outline-offset:2px}' + '[data-quiz-view="true"] :is([data-assessment-feedback-actions],[data-assessment-item-tools]) button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}' + '[data-quiz-view="true"] [data-assessment-item-tools]{min-width:0;flex-wrap:wrap;max-width:100%}' + '[data-quiz-view="true"] [id^="assessment-question-"] :has(> [data-assessment-item-tools]){flex-wrap:wrap;gap:.5rem;overflow-wrap:anywhere}' + '[data-quiz-view="true"] [data-assessment-progress-line]{display:none;pointer-events:none}' + '@media (min-width:768px) and (min-height:38rem){[data-quiz-view="true"] [data-assessment-progress-line]{display:block;position:sticky;top:0;inline-size:100%;block-size:4px;accent-color:#4338ca}}' + '@media (max-width:479px){[data-quiz-view="true"] [data-assessment-learner-flow] [id^="assessment-question-"]{padding:min(1rem,16px) min(.875rem,14px);min-width:0;overflow-wrap:anywhere}}' + '@media (min-width:768px){[data-quiz-view="true"] [data-quiz-pres-indent]{margin-inline-start:3.5rem}[data-quiz-view="true"] [data-quiz-tools-pad]{padding-inline-end:0}[data-quiz-view="true"] [data-assessment-submit-footer]{padding-inline-end:1rem}}' + '[data-quiz-view="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #fbbf24 !important;outline-offset:2px !important}' + ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}' + '@media screen {' + /* Wave 27A: Quiz & Assessment Hub full Reading-Theme (tinted/dim), Dark & High-Contrast parity */
   '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(div,section,article,aside,header,footer,details,summary,table,tr,th,td,label,p,span)[class*="bg-white"],' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(div,section,article,aside,details,summary,tr,th,td,p,span):is([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-rose-50"],[class*="bg-rose-100"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-sky-50"],[class*="bg-sky-100"],[class*="bg-teal-50"],[class*="bg-teal-100"],[class*="bg-purple-50"],[class*="bg-purple-100"],[class*="bg-orange-50"],[class*="bg-orange-100"]){background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(thead tr,th){background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,em,li,summary,label,th,td,div){color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] [class*="bg-indigo-900"][class*="bg-indigo-900"] :is(h1,h2,h3,h4,p,span,div){color:#ffffff !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:var(--allo-rt-control,#fffaf5) !important;border:1px solid var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled) :where(span,div,svg){color:#ffffff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)){color-scheme:dark;color:#f1f5f9;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,header,footer,details,summary,table,tr,th,td,label,p,span)[class*="bg-white"]{background-color:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,details,summary,tr,th,td,p,span):is([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-slate-200"]){background-color:#0f172a !important;border-color:#475569 !important;color:#f1f5f9 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,summary,p,span):is([class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-sky-50"],[class*="bg-sky-100"],[class*="bg-purple-50"],[class*="bg-purple-100"]){background-color:#1e1b4b !important;border-color:#818cf8 !important;color:#e0e7ff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,summary,p,span):is([class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-teal-50"],[class*="bg-teal-100"]){background-color:#064e3b !important;border-color:#34d399 !important;color:#d1fae5 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,summary,p,span):is([class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-orange-50"],[class*="bg-orange-100"]){background-color:#451a03 !important;border-color:#fbbf24 !important;color:#fef3c7 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,summary,p,span):is([class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-rose-50"],[class*="bg-rose-100"]){background-color:#450a0a !important;border-color:#f87171 !important;color:#fecaca !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,h5,p,strong,em,li,summary,label,th,td,div){color:#f1f5f9 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-slate-600,.text-slate-700,.text-slate-800,.text-slate-900){color:#e2e8f0 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-indigo-900,.text-indigo-950,.text-sky-700,.text-blue-700,.text-blue-800){color:#c7d2fe !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-emerald-700,.text-emerald-800,.text-emerald-900,.text-green-700,.text-green-800,.text-green-900,.text-teal-700,.text-teal-800){color:#86efac !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-amber-800,.text-amber-900,.text-yellow-800,.text-yellow-900,.text-orange-800,.text-orange-900){color:#fde68a !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-red-700,.text-red-800,.text-red-900,.text-rose-700,.text-rose-800,.text-rose-900){color:#fecaca !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:#0f172a !important;border:1px solid #64748b !important;color:#f8fafc !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(input,textarea)::placeholder{color:#94a3b8 !important;opacity:1 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"]):not(:disabled){background-color:#4338ca !important;border-color:#a5b4fc !important;color:#ffffff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-green-100"]):not(:disabled){background-color:#065f46 !important;border-color:#34d399 !important;color:#ecfdf5 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([class*="bg-rose-700"],[class*="bg-red-100"]):not(:disabled){background-color:#991b1b !important;border-color:#fca5a5 !important;color:#fef2f2 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"]):not(:disabled) :where(span,div,p,strong,em,svg){color:#ffffff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled{background-color:#0f172a !important;border:1px dashed #475569 !important;color:#94a3b8 !important;opacity:1 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled :where(span,div,svg){color:#94a3b8 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)){color-scheme:dark;color:#ffff00;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,header,footer,details,summary,table,tr,th,td,label,p,span):is([class*="bg-white"],[class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-slate-200"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-indigo-800"],[class*="bg-indigo-900"],[class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-rose-50"],[class*="bg-rose-100"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-sky-50"],[class*="bg-sky-100"],[class*="bg-teal-50"],[class*="bg-teal-100"],[class*="bg-purple-50"],[class*="bg-purple-100"],[class*="bg-orange-50"],[class*="bg-orange-100"],[role=dialog]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,h5,p,span,strong,em,li,summary,label,th,td,div,a){color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where([data-quiz-key-check="confirmed"],[class*="bg-green-100"],[class*="bg-emerald-100"]){border-color:#00ff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where([data-quiz-key-check="disputed"],[class*="bg-red-100"],[class*="bg-rose-100"]){border-color:#ff8080 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:not([aria-pressed="true"]):not([aria-current="step"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not(:disabled){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:not([aria-pressed="true"]):not([aria-current="step"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not(:disabled) *{color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(input,textarea)::placeholder{color:#cbd5e1 !important;opacity:1 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled){background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled) :where(span,div,p,strong,em,svg){color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled) svg{color:#000000 !important;stroke:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:hover:not(:disabled){background-color:#ffff00 !important;border-color:#ffff00 !important;color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:hover:not(:disabled) :where(span,div,p,strong,em,svg){color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:hover:not(:disabled) svg{color:#000000 !important;stroke:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled{background-color:#000000 !important;border:2px dashed #94a3b8 !important;color:#cbd5e1 !important;opacity:1 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled :where(span,div,svg){color:#cbd5e1 !important;}' + '}' + '@media (forced-colors: active){[data-quiz-view="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-quiz-view="true"] [aria-pressed="true"],[data-quiz-view="true"] [aria-current="step"]{outline:2px solid Highlight !important;border-color:Highlight !important}}' + '@media (prefers-reduced-motion: reduce){[data-quiz-view="true"],[data-quiz-view="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
   document.head.appendChild(style);
 }
@@ -15070,6 +15702,7 @@ function QuizViewContent(props) {
   // An edit card can be taller than the viewport. Reveal the prompt itself
   // after React inserts it, scoped to this editor (including a second open quiz).
   var assessmentContentRef = React.useRef(null);
+  var pendingPracticeChoice = React.useRef(null);
   var pendingInsertRef = React.useRef(null);
   // The first speakable word adds the audio bar above the questions. Keep
   // the author's cursor in place, including when they erase the last word.
@@ -15788,7 +16421,7 @@ function QuizViewContent(props) {
     setReviewOpen(false);
     setAttemptReceipt(receipt);
     if (activeSessionCode) deliverAssessmentReceipt(receipt);else reportAssessmentCompletion(receipt);
-    if (typeof props.addToast === 'function') props.addToast(_quizGradedCopy("quiz.ui.completed_attempt_saved_on_this_device", "Completed attempt saved on this device."), 'success');
+    if (typeof props.addToast === 'function') props.addToast(_quizIsSharedStudentDevice() ? _quizGradedCopy('quiz.attempt.saved_tab', 'Saved in this tab') : _quizGradedCopy("quiz.ui.completed_attempt_saved_on_this_device", "Completed attempt saved on this device."), 'success');
     return receipt;
   }
   var currentAttemptCount = Number(attemptReceipt && attemptReceipt.attemptNumber) || Number(attemptMeta && attemptMeta.attemptNumber) || 1;
@@ -15895,8 +16528,19 @@ function QuizViewContent(props) {
   var mcqConfidenceState = _quizUseDraftField(draftNamespace, 'root', 'mcqConfidence', {});
   var studentMcqConfidence = mcqConfidenceState[0];
   var setStudentMcqConfidence = mcqConfidenceState[1];
-  function selectMcqOption(qIdx, optIdx, optText, q) {
+  var practiceChoices = !isTeacherMode && !isParentMode && !props.isEditingQuiz && !activeSessionCode && !props.isPresentationMode && !props.isReviewGame && !deferFeedback && !quickCheckActive && !gradedMode && !attemptReceipt;
+  React.useLayoutEffect(function () {
+    var chosen = pendingPracticeChoice.current;
+    pendingPracticeChoice.current = null;
+    if (!chosen || !practiceChoices || !assessmentContentRef.current?.contains(chosen)) return;
+    var item = chosen.closest('[id^="assessment-question-"]');
+    var example = item?.querySelector('[data-assessment-transfer="authored"][open]');
+    if (example) example.open = false;
+    _quizRevealChoice(chosen);
+  }, [studentMcqAnswers, practiceChoices]);
+  function selectMcqOption(qIdx, optIdx, optText, q, choiceElement) {
     if (quickCheckActive && studentMcqAnswers[qIdx] !== undefined && studentMcqAnswers[qIdx] !== null) return;
+    if (practiceChoices && choiceElement && _quizTransferAvailable(q)) pendingPracticeChoice.current = choiceElement;
     if (!deferFeedback) _quizRecordPracticeAttempt({
       draftNamespace: draftNamespace,
       questionIdx: qIdx,
@@ -16876,14 +17520,22 @@ function QuizViewContent(props) {
       if (typeof document !== 'undefined' && document.querySelector && document.querySelector("[role='dialog'][aria-modal='true'], [role='alertdialog'][aria-modal='true']")) return;
       var activeIdx = presentationSlides[presentationCurrent];
       var isInteractiveControl = tag === 'BUTTON' || tag === 'A' || target && typeof target.closest === 'function' && target.closest('button, a[href], [role="button"], [role="switch"]');
+      var rtl = false;
+      try {
+        rtl = getComputedStyle(document.documentElement).direction === 'rtl';
+      } catch (_) {
+        rtl = false;
+      }
+      var isNextKey = rtl ? event.key === 'ArrowLeft' : event.key === 'ArrowRight';
+      var isPrevKey = rtl ? event.key === 'ArrowRight' : event.key === 'ArrowLeft';
       if (event.key === 'Escape' && typeof handleToggleIsPresentationMode === 'function') {
         event.preventDefault();
         handleToggleIsPresentationMode();
-      } else if (!presentationAllQuestions && (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ' && !isInteractiveControl) && presentationCurrent < presentationSlides.length - 1) {
+      } else if (!presentationAllQuestions && (isNextKey || event.key === 'PageDown' || event.key === ' ' && !isInteractiveControl) && presentationCurrent < presentationSlides.length - 1) {
         event.preventDefault();
         setPresentationQuestionIndex(presentationCurrent + 1);
         announceSlide(presentationCurrent + 1);
-      } else if (!presentationAllQuestions && (event.key === 'ArrowLeft' || event.key === 'PageUp') && presentationCurrent > 0) {
+      } else if (!presentationAllQuestions && (isPrevKey || event.key === 'PageUp') && presentationCurrent > 0) {
         event.preventDefault();
         setPresentationQuestionIndex(presentationCurrent - 1);
         announceSlide(presentationCurrent - 1);
@@ -17245,6 +17897,19 @@ function QuizViewContent(props) {
   var explainerPanel = _aiExplainerEnabled && !isTeacherMode && !props.isParentMode ? /*#__PURE__*/React.createElement("details", {
     key: "ai-explainer",
     "data-quiz-explainer": true,
+    onKeyDown: function (ev) {
+      if (ev.key !== 'Escape' || ev.defaultPrevented || !ev.currentTarget.open || _quizIsComposingText(ev)) return;
+      if (ev.target && ev.target.tagName === 'INPUT' && explainerInput) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        setExplainerInput('');
+        return;
+      }
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.currentTarget.open = false;
+      ev.currentTarget.querySelector('summary')?.focus();
+    },
     className: "rounded-xl border border-indigo-200 bg-indigo-50 p-4 mb-6",
     "aria-label": _quizGradedCopy("quiz.ui.ai_concept_explainer", "AI concept explainer")
   }, /*#__PURE__*/React.createElement("summary", {
@@ -17635,10 +18300,12 @@ function QuizViewContent(props) {
     className: "flex flex-wrap items-center gap-2"
   }, deliverySettings.showProgress && reviewProgress && /*#__PURE__*/React.createElement("span", {
     role: "status",
-    "aria-label": quizCopy('quiz.progress_answered', 'answered'),
+    "aria-label": _quizFill(_quizGradedCopy('quiz.attempt.answered_count', '{answered} of {total} questions answered'), reviewProgress),
     "data-assessment-answered-count": true,
     className: "rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-1 text-xs font-bold text-indigo-900"
-  }, reviewProgress.answered + ' / ' + reviewProgress.total), deliverySettings.showProgress && reviewProgress && reviewProgress.unanswered > 0 && /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("bdi", {
+    dir: "ltr"
+  }, reviewProgress.answered + ' / ' + reviewProgress.total)), deliverySettings.showProgress && reviewProgress && reviewProgress.unanswered > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-assessment-unanswered-jump": "true",
     onClick: jumpToNextUnanswered,
@@ -17693,15 +18360,17 @@ function QuizViewContent(props) {
     total: assessmentQuestionCount
   })), deliverySettings.showProgress && stepperItems.length > 0 && stepperItems.length <= 25 && /*#__PURE__*/React.createElement("details", {
     "data-assessment-jump": true,
+    onKeyDown: _quizDetailsEscape,
     className: "min-w-0 max-w-full"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "min-h-11 cursor-pointer content-center text-sm font-bold text-indigo-800"
   }, _quizGradedCopy("quiz.ui.jump_to_question", "Jump to question")), /*#__PURE__*/React.createElement("nav", {
     "aria-label": _quizGradedCopy("quiz.ui.jump_to_question", "Jump to question"),
     "data-assessment-stepper": true,
+    onKeyDown: _quizRovingButtonsKeyDown,
     className: "flex flex-wrap items-center gap-1"
   }, stepperItems.map(function (item) {
-    var isCurrent = item.questionIdx === currentQuestionIdx;
+    var isCurrent = oneQuestionAtATime && item.questionIdx === currentQuestionIdx;
     var stateText = (item.answered ? 'answered' : 'unanswered') + (item.flagged ? ', flagged' : '');
     return /*#__PURE__*/React.createElement("button", {
       key: item.questionIdx,
@@ -17711,10 +18380,10 @@ function QuizViewContent(props) {
       },
       "aria-current": isCurrent ? 'step' : undefined,
       "aria-label": _quizGradedCopy("quiz.ui.question", "Question") + " " + (item.questionIdx + 1) + ', ' + stateText,
-      className: 'min-w-11 h-8 px-1.5 rounded-lg border text-xs font-bold inline-flex items-center justify-center gap-0.5 focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none ' + (isCurrent && oneQuestionAtATime ? 'border-indigo-700 bg-indigo-700 text-white' : item.flagged ? 'border-amber-400 bg-amber-50 text-amber-950 hover:bg-amber-100' + (isCurrent ? ' ring-2 ring-indigo-500' : '') : item.answered ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100' + (isCurrent ? ' ring-2 ring-indigo-500' : '') : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50' + (isCurrent ? ' ring-2 ring-indigo-500' : ''))
+      className: 'min-w-8 h-8 px-1.5 rounded-lg border text-xs font-bold inline-flex items-center justify-center gap-0.5 focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none ' + (isCurrent ? 'border-indigo-700 bg-indigo-700 text-white' : item.flagged ? 'border-amber-400 bg-amber-50 text-amber-950 hover:bg-amber-100' : item.answered ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50')
     }, /*#__PURE__*/React.createElement("span", null, item.questionIdx + 1), item.flagged ? /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
-    }, "⚑") : item.answered && !(isCurrent && oneQuestionAtATime) ? /*#__PURE__*/React.createElement("span", {
+    }, "⚑") : item.answered && !isCurrent ? /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
     }, "✓") : null);
   }))), deliverySettings.showProgress && stepperItems.length > 25 && /*#__PURE__*/React.createElement("label", {
@@ -17726,7 +18395,7 @@ function QuizViewContent(props) {
     onChange: function (e) {
       goToAssessmentQuestion(Number(e.target.value));
     },
-    className: "min-h-11 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800"
+    className: "min-h-9 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800"
   }, stepperItems.map(function (item) {
     return /*#__PURE__*/React.createElement("option", {
       key: item.questionIdx,
@@ -17736,6 +18405,8 @@ function QuizViewContent(props) {
     "data-assessment-kbd-hint": true,
     className: "hidden lg:inline-flex ms-auto text-xs font-medium text-slate-600"
   }, _quizGradedCopy("quiz.ui.kbd_shortcuts_hint", "Keys: 1–4 choose · F flag · [ / ] jump")), oneQuestionAtATime && /*#__PURE__*/React.createElement("div", {
+    "data-assessment-prev-next": "true",
+    onKeyDown: _quizRovingButtonsKeyDown,
     className: "ms-auto flex items-center gap-2"
   }, /*#__PURE__*/React.createElement("span", {
     "data-assessment-kbd-hint": true,
@@ -17746,14 +18417,14 @@ function QuizViewContent(props) {
       goToAssessmentQuestion(currentQuestionIdx - 1);
     },
     disabled: currentQuestionIdx <= 0,
-    className: "min-h-11 text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-900 hover:bg-indigo-50 disabled:opacity-40 transition-colors motion-reduce:transition-none"
+    className: "min-h-11 text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-900 hover:bg-indigo-50 disabled:opacity-40 transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, _quizGradedCopy("quiz.ui.previous", "Previous")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: function () {
       goToAssessmentQuestion(currentQuestionIdx + 1);
     },
     disabled: currentQuestionIdx >= assessmentQuestionCount - 1,
-    className: "min-h-11 text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-900 hover:bg-indigo-50 disabled:opacity-40 transition-colors motion-reduce:transition-none"
+    className: "min-h-11 text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-900 hover:bg-indigo-50 disabled:opacity-40 transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, _quizGradedCopy("quiz.ui.next", "Next"))), compactSaveInNavigation && draftStatusPanel), !props._assessmentPreview && !compactSaveInNavigation && draftStatusPanel) : null;
   var reviewDialog = /*#__PURE__*/React.createElement(AssessmentReviewDialog, {
     preview: !!props._assessmentPreview,
@@ -17843,7 +18514,7 @@ function QuizViewContent(props) {
         state: 'submitted',
         surface: 'quiz',
         actions: canExit ? ['status', 'describe', 'close'] : ['status', 'describe'],
-        message: attemptReceipt.delivery?.status === 'received' ? 'Your teacher device confirmed receipt of this attempt.' : 'Your completed attempt is saved on this device.' + (attemptReceipt.sessionCode ? ' Teacher receipt is not yet confirmed.' : '')
+        message: attemptReceipt.delivery?.status === 'received' ? 'Your teacher device confirmed receipt of this attempt.' : (_quizIsSharedStudentDevice() ? _quizGradedCopy('quiz.attempt.saved_tab', 'Saved in this tab') + '.' : 'Your completed attempt is saved on this device.') + (attemptReceipt.sessionCode ? ' Teacher receipt is not yet confirmed.' : '')
       };
     }
     if (reviewOpen) {
@@ -18274,7 +18945,7 @@ function QuizViewContent(props) {
           message: 'The assessment could not be submitted. The draft remains saved.'
         });
       }
-      var reviewSubmitMessage = 'Completed attempt saved on this device with ' + reviewReceipt.summary.answered + ' of ' + reviewReceipt.summary.total + ' questions answered.';
+      var reviewSubmitMessage = _quizSpokenAttemptSummary(reviewReceipt);
       quizVoiceLastFeedbackRef.current = reviewSubmitMessage;
       return {
         ok: true,
@@ -18319,7 +18990,7 @@ function QuizViewContent(props) {
         message: 'The assessment could not be submitted. The draft remains saved.'
       });
     }
-    var submitMessage = 'Completed attempt saved on this device with ' + receipt.summary.answered + ' of ' + receipt.summary.total + ' questions answered.';
+    var submitMessage = _quizSpokenAttemptSummary(receipt);
     quizVoiceLastFeedbackRef.current = submitMessage;
     return {
       ok: true,
@@ -20425,7 +21096,7 @@ function QuizViewContent(props) {
     className: "space-y-6"
   }, !canPlayAssessmentGames && canToggleTranslations && /*#__PURE__*/React.createElement("div", {
     className: "no-print flex justify-end"
-  }, translationToggle('min-h-11 flex items-center gap-2 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50')), showQuizAudioBar && /*#__PURE__*/React.createElement("div", {
+  }, translationToggle('min-h-11 flex items-center gap-2 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50')), isTeacherMode && !isParentMode && !props._assessmentPreview && !activeSessionCode && !isEditingQuiz && !isPresentationMode && !isReviewGame && !escapeRoomState.isActive && props.adjustmentPanel, showQuizAudioBar && /*#__PURE__*/React.createElement("div", {
     "data-quiz-karaoke-bar": "true",
     className: "no-print flex flex-wrap items-center justify-end gap-2"
   }, /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
@@ -20553,6 +21224,7 @@ function QuizViewContent(props) {
   })) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
     id: 'assessment-q-stem-' + i,
     "data-quiz-question-stem": i,
+    dir: "auto",
     onMouseUp: () => handleQuestionTextSelect(i, q),
     className: "font-bold text-slate-800 px-2 py-1 break-words"
   }, _quizRich(q.question)), q.question_en && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(QuizTranslationText, {
@@ -20638,18 +21310,20 @@ function QuizViewContent(props) {
     role: !isEditingQuiz ? 'group' : undefined,
     "aria-labelledby": !isEditingQuiz ? 'assessment-q-stem-' + i : undefined,
     className: "grid grid-cols-1 sm:grid-cols-2 gap-3 ms-0 sm:ms-9"
-  }, (Array.isArray(q.options) ? q.options : []).map((opt, optIdx) => /*#__PURE__*/React.createElement("div", {
-    key: optIdx,
+  }, (Array.isArray(q.options) ? q.options : []).map((opt, optIdx) => /*#__PURE__*/React.createElement(React.Fragment, {
+    key: optIdx
+  }, /*#__PURE__*/React.createElement("div", {
+    "data-assessment-choice": isEditingQuiz ? undefined : optIdx,
     role: !isEditingQuiz ? 'button' : undefined,
     tabIndex: !isEditingQuiz ? 0 : undefined,
     "aria-pressed": !isEditingQuiz ? studentMcqAnswers[i] === optIdx : undefined,
     "aria-keyshortcuts": !isEditingQuiz && optIdx < 6 ? `${optIdx + 1} ${String.fromCharCode(65 + optIdx)}` : undefined,
     "aria-disabled": !isEditingQuiz && quickCheckActive && studentMcqAnswers[i] !== undefined && studentMcqAnswers[i] !== null ? true : undefined,
-    onClick: !isEditingQuiz ? () => selectMcqOption(i, optIdx, opt, q) : undefined,
+    onClick: !isEditingQuiz ? e => selectMcqOption(i, optIdx, opt, q, e.currentTarget) : undefined,
     onKeyDown: !isEditingQuiz ? e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        selectMcqOption(i, optIdx, opt, q);
+        selectMcqOption(i, optIdx, opt, q, e.currentTarget);
       }
     } : undefined,
     className: `p-2 rounded-lg border text-sm relative group/option ${!isEditingQuiz && quickCheckActive && studentMcqAnswers[i] !== undefined && studentMcqAnswers[i] !== null ? 'cursor-not-allowed' + (studentMcqAnswers[i] !== optIdx ? ' opacity-60' : '') : !isEditingQuiz ? 'cursor-pointer hover:bg-indigo-50/40 transition-colors motion-reduce:transition-none' : ''} ${showQuizAnswers && (isTeacherMode || isParentMode) && _quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) ? 'bg-green-50 border-green-200 ring-1 ring-green-200' : studentMcqAnswers[i] === optIdx ? 'bg-indigo-50 border-indigo-300 ring-2 ring-indigo-400' : 'bg-slate-50 border-slate-100'}`
@@ -20667,6 +21341,7 @@ function QuizViewContent(props) {
   }, "✓ ", quizCopy('quiz.selected_choice', 'Selected')), /*#__PURE__*/React.createElement("div", {
     className: "flex items-start gap-2"
   }, /*#__PURE__*/React.createElement("span", {
+    dir: "ltr",
     className: "shrink-0 whitespace-nowrap text-slate-600"
   }, String.fromCharCode(65 + optIdx), "."), /*#__PURE__*/React.createElement("div", {
     className: "flex-grow min-w-0"
@@ -20689,6 +21364,7 @@ function QuizViewContent(props) {
     rows: getRows(q.options_en[optIdx] || '', 30),
     placeholder: t('common.placeholder_option_trans')
   })) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+    dir: "auto",
     className: `px-1 py-0.5 ${showQuizAnswers && (isTeacherMode || isParentMode) && _quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) ? 'text-green-800 font-medium' : 'text-slate-600'}`
   }, _quizRich(opt)), q.options_en && q.options_en[optIdx] && /*#__PURE__*/React.createElement(QuizTranslationText, {
     as: "p",
@@ -20746,7 +21422,7 @@ function QuizViewContent(props) {
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
     }, "✨ "), isImprovingDistractor[i + ':' + optIdx] ? _quizGradedCopy("quiz.ui.rewriting_2", "rewriting…") : 'improve')));
-  }()))), isEditingQuiz && Array.isArray(q.options) && q.options.length < 6 && typeof props.handleQuizQuestionAction === 'function' && /*#__PURE__*/React.createElement("div", {
+  }()), practiceChoices && studentMcqAnswers[i] === optIdx && _quizTransferAvailable(q) && /*#__PURE__*/React.createElement(AssessmentFeedbackShortcut, null)))), isEditingQuiz && Array.isArray(q.options) && q.options.length < 6 && typeof props.handleQuizQuestionAction === 'function' && /*#__PURE__*/React.createElement("div", {
     className: "ms-0 sm:ms-9 mt-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -20789,6 +21465,11 @@ function QuizViewContent(props) {
     value: "no-idea"
   }, _quizGradedCopy("quiz.ui.i_need_support", "I need support")))), !deferFeedback && !isTeacherMode && !isParentMode && /*#__PURE__*/React.createElement(McqEnhancements, {
     q: q,
+    lessonStudy: props.lessonStudy,
+    practiceChoices: practiceChoices,
+    deliverySettings: deliverySettings,
+    keysWithheld: assessmentData.answerKeysWithheld,
+    allowDictation: allowDictation,
     sourceContext: _quizResolveBoundSource(generatedContent, inputText),
     selectedOptionIdx: studentMcqAnswers[i],
     feedbackShown: studentMcqAnswers[i] !== undefined && studentMcqAnswers[i] !== null,
@@ -22823,7 +23504,7 @@ function FixItDesk(p) {
       "data-fix-it-screen": true,
       role: "region",
       "aria-labelledby": "fix-it-desk-title",
-      className: "fixed inset-0 z-[260] overflow-y-auto overscroll-contain bg-slate-100 p-3 pb-24 sm:p-6 sm:pb-24"
+      className: "fixed inset-0 z-[260] overflow-y-auto overscroll-contain bg-slate-100 p-3 pb-24 sm:p-6 sm:pb-24 text-start"
     }, /*#__PURE__*/React.createElement("div", {
       "data-fix-it-desk": phase,
       className: "mx-auto max-w-3xl space-y-4"
@@ -22874,6 +23555,8 @@ function FixItDesk(p) {
     }), sets > 0 && tr('fix_it_desk.ready_sets', 'Sample answer sets to rank: {count}', {
       count: Math.min(sets, 3)
     })].filter(Boolean).join(' · ')), /*#__PURE__*/React.createElement("div", {
+      "data-fixit-setup-actions": "true",
+      onKeyDown: _quizRovingButtonsKeyDown,
       className: "flex flex-wrap gap-3"
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -22923,9 +23606,10 @@ function FixItDesk(p) {
       className: 'text-base font-bold ' + (aiMessage.ok ? 'text-emerald-900' : 'text-rose-900')
     }, aiMessage.text))), adult && reviewable.length > 0 && /*#__PURE__*/React.createElement("details", {
       "data-fixit-review": true,
+      onKeyDown: _quizDetailsEscape,
       className: "rounded-xl border border-slate-200 bg-white p-5"
     }, /*#__PURE__*/React.createElement("summary", {
-      className: "min-h-11 cursor-pointer text-base font-bold text-slate-900"
+      className: "min-h-11 cursor-pointer content-center text-base font-bold text-slate-900"
     }, tr('fix_it_desk.review_title', 'Teacher check: AI-written answers (shows answers)')), /*#__PURE__*/React.createElement("p", {
       className: "mb-3 mt-2 text-sm text-slate-700"
     }, tr('fix_it_desk.review_help', 'Read these before students play. Clear the box to leave one out.')), /*#__PURE__*/React.createElement("ul", {
@@ -23030,6 +23714,8 @@ function FixItDesk(p) {
     })))))), /*#__PURE__*/React.createElement("p", {
       className: "rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-base text-indigo-950"
     }, /*#__PURE__*/React.createElement("strong", null, tr('fix_it_desk.talk_label', 'Talk about it:'), " "), tr('fix_it_desk.talk', 'What is one tip you would give this student?')), /*#__PURE__*/React.createElement("div", {
+      "data-fixit-done-actions": "true",
+      onKeyDown: _quizRovingButtonsKeyDown,
       className: "flex flex-wrap gap-3"
     }, unfinished && /*#__PURE__*/React.createElement("button", {
       type: "button",

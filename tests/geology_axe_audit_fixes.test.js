@@ -44,7 +44,7 @@ function mount(scene, mode) {
   return container;
 }
 
-const SCENES = ['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision'];
+const SCENES = ['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision', 'formations'];
 const GENERIC = new Set(['DIV', 'SPAN', 'P', 'STRONG', 'EM', 'B', 'I', 'SMALL']);
 
 describe('Geology Explorer after the axe audit', () => {

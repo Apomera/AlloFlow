@@ -1168,7 +1168,11 @@ describe('MathView second-pass source contracts', () => {
     expect(source).toContain('if (!_mathIsSupportedManipulativeTool(tool))');
     expect(source).toContain('function _mathManipulativeResponseAvailability(response)');
     expect(source).toContain("targetCheck.reason === 'invalid-actual'");
-    expect(source).toContain('data-math-manipulative-error={getMathManipulativeResponseAvailability(problem).reason}');
+    const notice = source.slice(source.indexOf('var renderMathToolNotice ='), source.indexOf('var keepTypedChoice ='));
+    expect(notice).toContain('var availability = getMathManipulativeResponseAvailability(problem)');
+    expect(notice).toContain('data-math-manipulative-error={availability.reason}');
+    expect(notice).toContain('_mathManipulativeFallbackMessage(availability)');
+    expect(notice).toContain("availability.reason === 'checker-unavailable' && canLoadChecker");
     expect(source).toContain("reason: 'lab-unavailable'");
     expect(source).toContain('canPrepareMathManipulativeTool(problem.manipulativeResponse.tool, problem.manipulativeResponse.state)');
     expect(source).toContain('if (!canPrepareMathManipulativeTool(tool, target))');

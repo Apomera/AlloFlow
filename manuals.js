@@ -10,6 +10,132 @@
 
     if (!controls || !search || !status || cards.length === 0) return;
 
+    function ensureSrStatus() {
+        let node = document.getElementById('manual-sr-status');
+        if (!node && document.body) {
+            node = document.createElement('div');
+            node.id = 'manual-sr-status';
+            node.className = 'sr-only';
+            node.setAttribute('role', 'status');
+            node.setAttribute('aria-live', 'polite');
+            node.setAttribute('aria-atomic', 'true');
+            document.body.appendChild(node);
+        }
+        if (status) {
+            status.setAttribute('aria-atomic', 'true');
+        }
+        return node;
+    }
+
+    function announce(msg) {
+        const node = ensureSrStatus();
+        if (node) node.textContent = String(msg == null ? '' : msg);
+    }
+
+    function prefersReducedMotion() {
+        try {
+            return !!(window && typeof window.matchMedia === 'function'
+                && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function scrollIntoViewRespectingMotion(node, opts) {
+        if (!node || typeof node.scrollIntoView !== 'function') return;
+        const behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+        const block = (opts && opts.block) || 'start';
+        try { node.scrollIntoView({ behavior: behavior, block: block }); }
+        catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+    }
+
+    function isEditableTarget(target) {
+        if (!target) return false;
+        const tag = target.tagName;
+        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+    }
+
+    function wireRovingButtons(container, selector) {
+        if (!container || container.getAttribute('data-roving-wired') === '1') return;
+        container.setAttribute('data-roving-wired', '1');
+        container.addEventListener('keydown', function (ev) {
+            if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+            const k = ev.key;
+            if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+            const items = Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (n) { return !n.hidden && !n.disabled; });
+            if (items.length < 2) return;
+            const idx = items.indexOf(document.activeElement);
+            if (idx < 0) return;
+            ev.preventDefault();
+            let next = idx;
+            if (k === 'ArrowRight') next = (idx + 1) % items.length;
+            else if (k === 'ArrowLeft') next = (idx - 1 + items.length) % items.length;
+            else if (k === 'Home') next = 0;
+            else if (k === 'End') next = items.length - 1;
+            if (items[next] && typeof items[next].focus === 'function') items[next].focus();
+        });
+    }
+
+    function isCvdActive() {
+        return !!(document.documentElement && document.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+    }
+
+    function applyCvdPalette(on) {
+        const active = !!on;
+        if (document.documentElement) {
+            if (active) document.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+            else document.documentElement.removeAttribute('data-cvd-palette');
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('[data-cvd-toggle="1"]'), function (btn) {
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+        });
+    }
+
+    function toggleCvdPalette() {
+        const next = !isCvdActive();
+        applyCvdPalette(next);
+        announce(next ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    }
+
+    function mountCvdToggle() {
+        let btn = document.getElementById('manual-cvd-toggle');
+        if (btn) {
+            applyCvdPalette(isCvdActive());
+            return btn;
+        }
+        const active = isCvdActive();
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'manual-cvd-toggle';
+        btn.className = 'manual-reset-btn manual-cvd-btn';
+        btn.setAttribute('data-cvd-toggle', '1');
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+        btn.addEventListener('click', toggleCvdPalette);
+        const filterList = controls.querySelector('[data-manual-filters]');
+        if (filterList && filterList.parentNode) {
+            filterList.parentNode.insertBefore(btn, filterList.nextSibling);
+        } else {
+            controls.appendChild(btn);
+        }
+        return btn;
+    }
+
+    function applyManualCues() {
+        filters.forEach(function (btn) {
+            const val = normalize(btn.dataset.manualFilter) || 'all';
+            btn.setAttribute('data-cvd-cue', 'filter-' + val);
+        });
+        cards.forEach(function (card) {
+            const auds = normalize(card.dataset.audience).split(' ').filter(Boolean);
+            const cue = auds.length >= 4 ? 'all-audiences' : (auds[0] || 'general');
+            card.setAttribute('data-cvd-cue', cue);
+            const eyebrow = card.querySelector('.manual-card__eyebrow');
+            if (eyebrow) eyebrow.setAttribute('data-cvd-cue', cue);
+        });
+    }
+
     let activeAudience = 'all';
 
     const resetButton = document.createElement('button');
@@ -68,7 +194,7 @@
         if (!group || !moreButtons.has(group) || expanded.has(group)) return;
         expanded.add(group);
         update(true);
-        target.scrollIntoView();
+        scrollIntoViewRespectingMotion(target, { block: 'start' });
     }
 
     function normalize(value) {
@@ -153,7 +279,10 @@
             : otherMatches
                 ? 'Choose All guides to see matches for other audiences.'
                 : 'No matches. Try one or two words, such as “sound” or “lesson”, or search inside the Teacher Guide.';
-        if (!skipUrlSync) syncUrl();
+        if (!skipUrlSync) {
+            announce(status.textContent);
+            syncUrl();
+        }
     }
 
     filters.forEach(function (button) {
@@ -186,6 +315,42 @@
         }
     });
     controls.hidden = false;
+    ensureSrStatus();
+    mountCvdToggle();
+    applyManualCues();
+    wireRovingButtons(controls.querySelector('[data-manual-filters]'), '[data-manual-filter]');
+    if (document.documentElement && document.documentElement.getAttribute('data-manual-keys-wired') !== '1') {
+        document.documentElement.setAttribute('data-manual-keys-wired', '1');
+        document.addEventListener('keydown', function (event) {
+            if (!event || event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (!event.shiftKey && !event.repeat && (event.key === 'c' || event.key === 'C') && !isEditableTarget(event.target)) {
+                event.preventDefault();
+                toggleCvdPalette();
+                return;
+            }
+            if (event.key === 'Escape') {
+                const openAnswer = document.querySelector('#quick-help details[open]');
+                if (openAnswer) {
+                    event.preventDefault();
+                    openAnswer.open = false;
+                    announce('Closed quick answer.');
+                    const sum = openAnswer.querySelector('summary');
+                    if (sum && typeof sum.focus === 'function') sum.focus();
+                    return;
+                }
+                if (!isEditableTarget(event.target) && (search.value || activeAudience !== 'all')) {
+                    event.preventDefault();
+                    activeAudience = 'all';
+                    search.value = '';
+                    filters.forEach(function (candidate) {
+                        candidate.setAttribute('aria-pressed', String(candidate.dataset.manualFilter === 'all'));
+                    });
+                    update(false);
+                    announce('Search and filters cleared.');
+                }
+            }
+        });
+    }
     applyInitialQuery();
     update(true);
     openHashTarget();
@@ -213,6 +378,7 @@
             const clearSheet = function () { sheet.remove(); };
             window.addEventListener('afterprint', clearSheet, { once: true });
             try {
+                announce('Opening print dialog for quick answers.');
                 window.print();
             } catch (error) {
                 clearSheet();
@@ -226,6 +392,12 @@
         const syncBackBtn = function () {
             backBtn.classList.toggle('visible', window.scrollY > 500);
         };
+        backBtn.addEventListener('click', function (ev) {
+            if (typeof window.scrollTo === 'function') {
+                ev.preventDefault();
+                window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+            }
+        });
         window.addEventListener('scroll', syncBackBtn, { passive: true });
         syncBackBtn();
     }

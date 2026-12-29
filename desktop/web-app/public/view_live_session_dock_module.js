@@ -224,6 +224,58 @@ function LiveSessionDockView(props) {
   const resolvedDockRef = liveDockPanelRef || fallbackDockRef;
   const closeDockRef = React.useRef(setShowLiveDock);
   closeDockRef.current = setShowLiveDock;
+  const pendingDockFocusRef = React.useRef(null);
+  const scheduleDockFocus = resolver => {
+    pendingDockFocusRef.current = resolver;
+  };
+  React.useEffect(() => {
+    const resolver = pendingDockFocusRef.current;
+    if (!resolver) return;
+    pendingDockFocusRef.current = null;
+    const dock = resolvedDockRef.current;
+    if (!dock) return;
+    try {
+      const target = typeof resolver === 'function' ? resolver(dock) : dock.querySelector(resolver);
+      if (target && !target.disabled && typeof target.focus === 'function') target.focus();
+    } catch (_) {}
+  }, [classGoalDraft, openChecklistGoalId, showHavenRewardAudit, showOrganizerReview, rosterFilter, selectedGroupFilter, rosterSearch, quickGroupName, resolvedDockRef]);
+  const dockLayerStateRef = React.useRef({});
+  dockLayerStateRef.current = {
+    confirmStopOrganizer,
+    confirmRemoveGoalId,
+    quickGroupName,
+    classGoalDraft,
+    openChecklistGoalId,
+    showHavenRewardAudit,
+    showOrganizerReview,
+    setConfirmStopOrganizer,
+    setConfirmRemoveGoalId,
+    setQuickGroupName,
+    setClassGoalDraft,
+    setOpenChecklistGoalId,
+    setShowHavenRewardAudit,
+    setShowOrganizerReview,
+    scheduleDockFocus
+  };
+  const handleDockGroupArrowNav = (event, itemSelector = 'button:not([disabled])') => {
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key;
+    if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+    const container = event.currentTarget;
+    if (!container) return;
+    const items = Array.from(container.querySelectorAll(itemSelector)).filter(el => !el.disabled && !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden], [inert]'));
+    if (items.length < 2) return;
+    const idx = items.indexOf(document.activeElement);
+    if (idx === -1) return;
+    const isRtl = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(container).direction === 'rtl' || typeof document !== 'undefined' && document.documentElement?.dir === 'rtl';
+    let nextIdx = idx;
+    if (key === 'Home') nextIdx = 0;else if (key === 'End') nextIdx = items.length - 1;else if (key === 'ArrowRight') nextIdx = isRtl ? (idx - 1 + items.length) % items.length : (idx + 1) % items.length;else if (key === 'ArrowLeft') nextIdx = isRtl ? (idx + 1) % items.length : (idx - 1 + items.length) % items.length;
+    event.preventDefault();
+    event.stopPropagation();
+    try {
+      items[nextIdx].focus();
+    } catch (_) {}
+  };
   React.useEffect(() => {
     const dialog = resolvedDockRef.current;
     if (!dialog || typeof document === 'undefined') return undefined;
@@ -297,7 +349,68 @@ function LiveSessionDockView(props) {
       if (event.key === 'Escape') {
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
         const activeEl = document.activeElement;
+        try {
+          if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return;
+        } catch (_) {}
         if (activeEl && activeEl.tagName === 'INPUT' && activeEl.type === 'search' && String(activeEl.value || '').length > 0) return;
+        const layer = dockLayerStateRef.current || {};
+        if (activeEl && typeof activeEl.matches === 'function' && activeEl.matches('[data-live-dock-quick-group-input="true"]') && String(activeEl.value || '').length > 0) {
+          event.preventDefault();
+          event.stopPropagation();
+          layer.setQuickGroupName?.('');
+          return;
+        }
+        if (layer.confirmStopOrganizer) {
+          event.preventDefault();
+          event.stopPropagation();
+          layer.setConfirmStopOrganizer?.(false);
+          return;
+        }
+        if (layer.confirmRemoveGoalId) {
+          event.preventDefault();
+          event.stopPropagation();
+          layer.setConfirmRemoveGoalId?.('');
+          return;
+        }
+        if (layer.classGoalDraft && typeof layer.setClassGoalDraft === 'function' && activeEl && typeof activeEl.closest === 'function' && activeEl.closest('[data-live-dock-class-goal-draft="true"]')) {
+          event.preventDefault();
+          event.stopPropagation();
+          layer.scheduleDockFocus?.(dock => dock.querySelector('[data-live-dock-add-class-goal="true"]'));
+          layer.setClassGoalDraft(null);
+          return;
+        }
+        if (layer.openChecklistGoalId && typeof layer.setOpenChecklistGoalId === 'function' && activeEl && typeof activeEl.closest === 'function' && activeEl.closest('[data-live-dock-goal-checklist]')) {
+          const targetGoalId = layer.openChecklistGoalId;
+          event.preventDefault();
+          event.stopPropagation();
+          layer.scheduleDockFocus?.(dock => Array.from(dock.querySelectorAll('[data-live-dock-goal-checklist-toggle]')).find(b => b.getAttribute('data-live-dock-goal-checklist-toggle') === String(targetGoalId)));
+          layer.setOpenChecklistGoalId(null);
+          return;
+        }
+        if (layer.showHavenRewardAudit && typeof layer.setShowHavenRewardAudit === 'function' && activeEl && typeof activeEl.closest === 'function' && activeEl.closest('#allohaven-recognition-delivery-audit')) {
+          event.preventDefault();
+          event.stopPropagation();
+          layer.scheduleDockFocus?.(dock => dock.querySelector('[aria-controls="allohaven-recognition-delivery-audit"]'));
+          layer.setShowHavenRewardAudit(false);
+          return;
+        }
+        if (layer.showOrganizerReview && activeEl && typeof activeEl.closest === 'function' && activeEl.closest('[data-live-dock-organizer-review="true"]')) {
+          event.preventDefault();
+          event.stopPropagation();
+          layer.scheduleDockFocus?.(dock => dock.querySelector('[data-live-dock-organizer-review-toggle="true"]'));
+          layer.setShowOrganizerReview?.(false);
+          return;
+        }
+        const openDetails = activeEl && typeof activeEl.closest === 'function' ? activeEl.closest('details[open]') : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          try {
+            openDetails.querySelector(':scope > summary')?.focus();
+          } catch (_) {}
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         if (typeof closeDockRef.current === 'function') closeDockRef.current(false);
@@ -685,7 +798,7 @@ function LiveSessionDockView(props) {
           alignItems: 'center',
           gap: 6,
           width: '100%',
-          textAlign: 'left',
+          textAlign: 'start',
           padding: '0.4rem 0.55rem',
           marginBottom: 6,
           borderRadius: 8,
@@ -714,9 +827,11 @@ function LiveSessionDockView(props) {
       return null;
     }
   })(), props.organizerReflectionRequest && /*#__PURE__*/React.createElement("section", {
+    "data-live-dock-organizer-review": "true",
     className: "my-3"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-live-dock-organizer-review-toggle": "true",
     "aria-expanded": showOrganizerReview,
     onClick: () => setShowOrganizerReview(value => !value),
     className: `min-h-11 rounded-lg border px-4 font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${showOrganizerReview ? 'border-indigo-700 bg-indigo-600 text-white hover:bg-indigo-700' : 'border-indigo-600 bg-white text-indigo-800 hover:bg-indigo-50'}`
@@ -864,6 +979,7 @@ function LiveSessionDockView(props) {
       v1: retryableLiveOrganizerUids.length
     })), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-live-dock-stop-organizer": "true",
       disabled: interactiveOrganizerSync.status === 'stopping',
       onClick: () => {
         if (!confirmStopOrganizer) {
@@ -970,6 +1086,10 @@ function LiveSessionDockView(props) {
     const submitQuickGroup = () => {
       const clean = quickGroupName.trim();
       if (!clean || typeof handleCreateGroup !== 'function') return;
+      const focusedAdd = typeof document !== 'undefined' && document.activeElement?.matches?.('[data-live-dock-quick-group-add="true"]');
+      if (focusedAdd) {
+        scheduleDockFocus(dock => dock.querySelector('[data-live-dock-quick-group-input="true"]'));
+      }
       handleCreateGroup(clean);
       setQuickGroupName('');
     };
@@ -978,23 +1098,29 @@ function LiveSessionDockView(props) {
       "aria-label": t('live_dock.groups_panel_aria') || 'Groups and group resource delivery',
       style: {
         margin: '0.5rem 0',
-        padding: '0.55rem 0.65rem',
+        padding: '0.45rem 0.65rem',
         borderRadius: 10,
         border: '1px solid #c7d2fe',
         background: '#eef2ff',
         display: 'flex',
         flexDirection: 'column',
-        gap: 7
+        gap: 6
       }
-    }, /*#__PURE__*/React.createElement("div", {
+    }, /*#__PURE__*/React.createElement("details", {
+      "data-live-dock-groups-details": "true",
+      open: Boolean(activeGroupsList.length > 0 || quickGroupName.trim()) || undefined
+    }, /*#__PURE__*/React.createElement("summary", {
       style: {
+        minHeight: 44,
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: 6
+        gap: 6,
+        cursor: 'pointer',
+        listStyle: 'none'
       }
-    }, /*#__PURE__*/React.createElement("div", {
+    }, /*#__PURE__*/React.createElement("span", {
       style: {
         fontSize: '0.72rem',
         fontWeight: 900,
@@ -1003,7 +1129,28 @@ function LiveSessionDockView(props) {
       }
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
-    }, "\uD83D\uDC65 "), (t('groups.manage_button') || 'Groups') + ' (' + activeGroupsList.length + ')'), /*#__PURE__*/React.createElement("div", {
+    }, "\uD83D\uDC65 "), (t('groups.manage_button') || 'Groups') + ' (' + activeGroupsList.length + ')'), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '0.66rem',
+        fontWeight: 700,
+        color: '#4338ca'
+      }
+    }, activeGroupsList.length > 0 ? totalStudentsCount + ' · ' + (t('live_dock.filter_all') || 'All') : t('live_dock.add_group_btn') || 'Add group')), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 7,
+        paddingTop: 4
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+        gap: 4
+      }
+    }, /*#__PURE__*/React.createElement("div", {
       style: {
         display: 'flex',
         flexWrap: 'wrap',
@@ -1100,6 +1247,7 @@ function LiveSessionDockView(props) {
       "data-live-dock-group-chips": "true",
       role: "group",
       "aria-label": t('live_dock.group_chips_aria') || 'Filter roster and send resources by group',
+      onKeyDown: event => handleDockGroupArrowNav(event, 'button:not([disabled])'),
       style: {
         display: 'flex',
         flexWrap: 'wrap',
@@ -1216,7 +1364,7 @@ function LiveSessionDockView(props) {
         fontWeight: 800,
         cursor: 'pointer'
       }
-    }, t('live_dock.clear_group_resource') || 'Clear resource') : null));
+    }, t('live_dock.clear_group_resource') || 'Clear resource') : null))));
   })(), sessionData && sessionData.wordSoundsLivePace && sessionData.wordSoundsLivePace.active && /*#__PURE__*/React.createElement("div", {
     "data-live-dock-ws-pace": "true",
     role: "status",
@@ -1286,6 +1434,7 @@ function LiveSessionDockView(props) {
     style: dockGroupLabel
   }, t('live_dock.group_run') || 'Run'), /*#__PURE__*/React.createElement("div", {
     "data-live-dock-run-grid": "true",
+    onKeyDown: event => handleDockGroupArrowNav(event, 'button:not([disabled])'),
     style: {
       display: 'grid',
       gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
@@ -1363,7 +1512,7 @@ function LiveSessionDockView(props) {
     style: {
       fontSize: '0.75rem',
       fontWeight: 800,
-      color: liveSessionQaEnabled ? '#15803d' : '#64748b'
+      color: liveSessionQaEnabled ? '#15803d' : '#475569'
     }
   }, liveSessionQaEnabled ? t('common.on') || 'on' : t('common.off') || 'off')), liveSessionQaEnabled && /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -1458,6 +1607,7 @@ function LiveSessionDockView(props) {
     style: dockGroupLabel
   }, t('live_dock.group_guide') || 'Guide'), /*#__PURE__*/React.createElement("div", {
     "data-live-dock-guide-grid": "true",
+    onKeyDown: event => handleDockGroupArrowNav(event, 'button:not([disabled])'),
     style: {
       display: 'grid',
       gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
@@ -1529,17 +1679,42 @@ function LiveSessionDockView(props) {
     style: {
       minWidth: 0
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: dockGroupLabel
-  }, t('live_dock.group_recognize') || 'Recognize'), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("details", {
+    "data-live-dock-recognize-details": "true",
+    open: Boolean(havenRecognitionConfig.enabled || havenRewardReceipt || showHavenRewardAudit) || undefined,
+    style: {
+      background: '#f0fdf4',
+      border: '1px solid #bbf7d0',
+      borderRadius: 9,
+      padding: '0.35rem 0.45rem'
+    }
+  }, /*#__PURE__*/React.createElement("summary", {
+    style: {
+      minHeight: 44,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 8,
+      cursor: 'pointer',
+      fontSize: '0.72rem',
+      fontWeight: 900,
+      color: '#14532d',
+      letterSpacing: '0.02em'
+    }
+  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\uD83C\uDF3F "), t('live_dock.group_recognize') || 'Recognize'), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: '0.65rem',
+      fontWeight: 800,
+      color: havenRecognitionConfig.enabled ? '#15803d' : '#475569'
+    }
+  }, havenRecognitionConfig.enabled ? t('common.on') || 'on' : t('common.off') || 'off')), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'grid',
       gridTemplateColumns: '1fr auto',
       gap: 6,
-      padding: '0.45rem',
-      background: '#f0fdf4',
-      border: '1px solid #bbf7d0',
-      borderRadius: 9
+      paddingTop: '0.3rem'
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -1835,7 +2010,7 @@ function LiveSessionDockView(props) {
       dateTime: eventDate.toISOString(),
       style: {
         gridColumn: '1 / -1',
-        color: '#64748b'
+        color: '#475569'
       }
     }, eventDate.toLocaleTimeString([], {
       hour: 'numeric',
@@ -1848,13 +2023,11 @@ function LiveSessionDockView(props) {
       lineHeight: 1.35,
       color: '#4d7c0f'
     }
-  }, _alloW2T("live_dock.ui.teacher_only_delivery_audit_no_balances", "Teacher-only delivery audit. No balances, rankings, or behavior notes."))) : null)), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("live_dock.ui.teacher_only_delivery_audit_no_balances", "Teacher-only delivery audit. No balances, rankings, or behavior notes."))) : null))), /*#__PURE__*/React.createElement("div", {
     style: {
       minWidth: 0
     }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: dockGroupLabel
-  }, t('live_dock.group_class_goals') || 'Class Goals'), (() => {
+  }, (() => {
     // Class Goals (docs/GROUP_CONTINGENCY_DESIGN.md, Ring A):
     // whole-class interdependent contingencies, earn-only,
     // teacher-observed. "Met" fans out ONE private group_goal
@@ -1872,15 +2045,42 @@ function LiveSessionDockView(props) {
     }));
     const draft = classGoalDraft;
     const goalBtnDisabled = !havenRecognitionConfig.enabled || havenConfigBusy || havenRewardBusy || Object.keys(rosterEntries).length === 0;
-    return /*#__PURE__*/React.createElement("div", {
+    return /*#__PURE__*/React.createElement("details", {
+      "data-live-dock-goals-details": "true",
+      open: Boolean(activeGoals.length > 0 || draft || openChecklistGoalId) || undefined,
+      style: {
+        background: '#f0f9ff',
+        border: '1px solid #bae6fd',
+        borderRadius: 9,
+        padding: '0.35rem 0.45rem'
+      }
+    }, /*#__PURE__*/React.createElement("summary", {
+      style: {
+        minHeight: 44,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
+        cursor: 'pointer',
+        fontSize: '0.75rem',
+        fontWeight: 900,
+        color: '#0c4a6e',
+        letterSpacing: '0.02em'
+      }
+    }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, "\uD83C\uDFAF "), t('live_dock.group_class_goals') || 'Class Goals'), /*#__PURE__*/React.createElement("span", {
+      style: {
+        fontSize: '0.75rem',
+        fontWeight: 800,
+        color: '#0369a1'
+      }
+    }, activeGoals.length)), /*#__PURE__*/React.createElement("div", {
       style: {
         display: 'flex',
         flexDirection: 'column',
         gap: 6,
-        padding: '0.45rem',
-        background: '#f0f9ff',
-        border: '1px solid #bae6fd',
-        borderRadius: 9
+        paddingTop: '0.3rem'
       }
     }, /*#__PURE__*/React.createElement("p", {
       style: {
@@ -1934,10 +2134,11 @@ function LiveSessionDockView(props) {
         style: {
           display: 'block',
           fontWeight: 700,
-          color: progress.met ? '#0369a1' : '#64748b'
+          color: progress.met ? '#0369a1' : '#475569'
         }
       }, progress.label + (progress.met ? " " + _alloW2T("live_dock.ui.criterion_met_your_call", "· criterion met — your call") : '')) : null), independent ? /*#__PURE__*/React.createElement("button", {
         type: "button",
+        "data-live-dock-goal-checklist-toggle": goal.id,
         onClick: () => {
           if (checklistOpen) {
             setOpenChecklistGoalId(null);
@@ -1983,6 +2184,7 @@ function LiveSessionDockView(props) {
         }
       }, _alloW2T("live_dock.ui.met_2", "🎯 Met · +"), goal.tokens), /*#__PURE__*/React.createElement("button", {
         type: "button",
+        "data-live-dock-remove-goal": goal.id,
         onClick: () => {
           if (confirmRemoveGoalId !== goal.id) {
             setConfirmRemoveGoalId(goal.id);
@@ -2002,13 +2204,14 @@ function LiveSessionDockView(props) {
           border: confirmRemoveGoalId === goal.id ? '1px solid #dc2626' : 'none',
           borderRadius: 6,
           background: confirmRemoveGoalId === goal.id ? '#fee2e2' : 'transparent',
-          color: confirmRemoveGoalId === goal.id ? '#b91c1c' : '#64748b',
+          color: confirmRemoveGoalId === goal.id ? '#b91c1c' : '#475569',
           fontSize: confirmRemoveGoalId === goal.id ? '0.62rem' : '0.72rem',
           fontWeight: 900,
           cursor: 'pointer',
           padding: confirmRemoveGoalId === goal.id ? '0.2rem 0.45rem' : '0.15rem 0.3rem'
         }
       }, confirmRemoveGoalId === goal.id ? _alloW2T("live_dock.ui.remove", "Remove?") : '✕')), checklistOpen ? /*#__PURE__*/React.createElement("div", {
+        "data-live-dock-goal-checklist": goal.id,
         style: {
           display: 'flex',
           flexDirection: 'column',
@@ -2023,6 +2226,8 @@ function LiveSessionDockView(props) {
           color: '#0369a1'
         }
       }, progress ? _alloW2T("live_dock.ui.pre_checked_from_live_progress_adjust", "Pre-checked from live progress — adjust before awarding.") : _alloW2T("live_dock.ui.mark_each_student_who_met_this", "Mark each student who met this goal.")), /*#__PURE__*/React.createElement("div", {
+        "data-live-dock-goal-checklist-items": "true",
+        onKeyDown: event => handleDockGroupArrowNav(event, 'button[role="checkbox"]:not([disabled])'),
         style: {
           display: 'flex',
           flexWrap: 'wrap',
@@ -2046,7 +2251,7 @@ function LiveSessionDockView(props) {
             border: '1px solid ' + (marked ? '#0369a1' : '#cbd5e1'),
             borderRadius: 999,
             background: marked ? '#e0f2fe' : 'white',
-            color: marked ? '#0c4a6e' : '#64748b',
+            color: marked ? '#0c4a6e' : '#475569',
             padding: '0.25rem 0.6rem',
             fontSize: '0.75rem',
             fontWeight: 800,
@@ -2056,7 +2261,7 @@ function LiveSessionDockView(props) {
       }), teamUids.length === 0 ? /*#__PURE__*/React.createElement("span", {
         style: {
           fontSize: '0.75rem',
-          color: '#64748b',
+          color: '#475569',
           fontStyle: 'italic'
         }
       }, _alloW2T("live_dock.ui.no_connected_students_on_this_team", "No connected students on this team.")) : null), /*#__PURE__*/React.createElement("button", {
@@ -2085,10 +2290,11 @@ function LiveSessionDockView(props) {
       style: {
         margin: 0,
         fontSize: '0.75rem',
-        color: '#64748b',
+        color: '#475569',
         fontStyle: 'italic'
       }
     }, _alloW2T("live_dock.ui.no_class_goals_yet_add_one", "No class goals yet — add one to recognize whole-class accomplishments.")) : null, draft ? /*#__PURE__*/React.createElement("div", {
+      "data-live-dock-class-goal-draft": "true",
       style: {
         display: 'flex',
         flexDirection: 'column',
@@ -2475,6 +2681,7 @@ function LiveSessionDockView(props) {
       }
     }, _alloW2T("live_dock.ui.add_goal", "Add goal")))) : /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-live-dock-add-class-goal": "true",
       onClick: () => setClassGoalDraft({
         templateId: 'transition_smooth',
         label: _alloW2T("live_dock.ui.smooth_transition", "Smooth transition"),
@@ -2497,7 +2704,7 @@ function LiveSessionDockView(props) {
         fontWeight: 800,
         cursor: 'pointer'
       }
-    }, _alloW2T("live_dock.ui.add_class_goal", "＋ Add class goal")));
+    }, _alloW2T("live_dock.ui.add_class_goal", "＋ Add class goal"))));
   })())), (() => {
     // Students: delivery status (which resource each student is
     // actually viewing vs their target) + per-student push of the
@@ -2597,8 +2804,10 @@ function LiveSessionDockView(props) {
         marginBottom: 6
       }
     }, attentionCount > 0 && /*#__PURE__*/React.createElement("div", {
+      "data-live-dock-roster-filter-group": "true",
       role: "group",
       "aria-label": t('live_dock.roster_filter_aria') || 'Filter connected students',
+      onKeyDown: event => handleDockGroupArrowNav(event, 'button:not([disabled])'),
       style: {
         display: 'flex',
         flexWrap: 'wrap',
@@ -2658,6 +2867,15 @@ function LiveSessionDockView(props) {
           event.stopPropagation();
           if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation();
           setRosterSearch('');
+        } else if (event.key === 'ArrowDown') {
+          const firstControl = resolvedDockRef.current?.querySelector('[data-live-dock-roster-list="true"] button:not([disabled]), [data-live-dock-roster-list="true"] select:not([disabled])');
+          if (firstControl && typeof firstControl.focus === 'function') {
+            event.preventDefault();
+            event.stopPropagation();
+            try {
+              firstControl.focus();
+            } catch (_) {}
+          }
         }
       },
       "aria-label": t('live_dock.find_student_aria') || 'Find student by codename',
@@ -2697,6 +2915,7 @@ function LiveSessionDockView(props) {
         cursor: 'pointer'
       }
     }, t('common.clear') || 'Clear'))), /*#__PURE__*/React.createElement("div", {
+      "data-live-dock-roster-list": "true",
       style: {
         display: 'flex',
         flexDirection: 'column',
@@ -2720,7 +2939,9 @@ function LiveSessionDockView(props) {
       }
     }, /*#__PURE__*/React.createElement("span", null, t('live_dock.no_matching_students') || 'No students match this filter.'), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-live-dock-roster-reset": "true",
       onClick: () => {
+        scheduleDockFocus(dock => dock.querySelector('[data-live-dock-roster-search="true"]') || dock.querySelector('[data-live-dock-roster-filter="all"]') || dock.querySelector('[data-live-dock-group-chip="all"]') || dock);
         setRosterFilter('all');
         setSelectedGroupFilter('all');
         setRosterSearch('');
@@ -2861,7 +3082,7 @@ function LiveSessionDockView(props) {
         }
       }, entry.name || _alloW2T("live_dock.ui.student", "Student")), /*#__PURE__*/React.createElement("span", {
         style: {
-          color: '#64748b',
+          color: '#475569',
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
@@ -3123,7 +3344,7 @@ function LiveSessionDockView(props) {
   }, (t('live_dock.group_signals') || 'Signals') + (activeSignals.length > 0 ? ' (' + activeSignals.length + ')' : '')), activeSignals.length === 0 ? /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: '0.75rem',
-      color: '#64748b',
+      color: '#475569',
       fontStyle: 'italic',
       margin: '0 0 0.2rem 0'
     }
@@ -3195,13 +3416,13 @@ function LiveSessionDockView(props) {
       cursor: 'pointer',
       fontSize: '0.72rem',
       fontWeight: 700,
-      textAlign: 'right',
+      textAlign: 'end',
       padding: '0.2rem 0.4rem'
     }
   }, t('live_dock.clear_all_signals') || 'Clear all')), /*#__PURE__*/React.createElement("p", {
     style: {
       fontSize: '0.75rem',
-      color: '#64748b',
+      color: '#475569',
       margin: '0.7rem 0 0 0',
       lineHeight: 1.35
     }

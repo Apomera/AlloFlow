@@ -1583,9 +1583,8 @@ const handleLoadProject = (e, deps) => {
                      addToast(deps.successMessage || t('toasts.project_loaded'), "success");
                 }
                 if (hydratedHistory.length > 0) {
-                    // An AlloPack opens on its directions (the run sheet, goals and quest map),
-                    // not on its last resource; a saved project reopens on the last inline-renderable
-                    // resource (skipping overlay/windowed resource types that have no content-pane view).
+                    // Preserve teacher projects' last inline resource. New learner files
+                    // and AlloPacks start with the lesson's directions when present.
                     const _OVERLAY_ONLY_TYPES = new Set([
                         'aac-board', 'readingSet', 'readingBook', 'manipulative-resource',
                         'video-ref', 'video-transcript', 'word-sounds',
@@ -1594,7 +1593,27 @@ const handleLoadProject = (e, deps) => {
                         'litlab-config', 'litlab-submission',
                         'lingua-config', 'lingua-submission'
                     ]);
-                    const lastItem = (rawData && rawData.allopack && hydratedHistory.find((item) => item && item.type === 'directions'))
+                    // A learner bookmark can only select one existing, inline lesson resource.
+                    // Never turn file input directly into a view name or open a staff tool.
+                    const openForLearner = isStudentSave || (learnerFile && deps.studentFileView === true);
+                    const bookmark = openForLearner && studentProject && rawData.learnerResume;
+                    const ref = bookmark && bookmark.resourceRef;
+                    let resumeItem;
+                    if (typeof ref === 'string' && ref.length <= 256 && ref.trim() && !_miscIsBlockedKey(ref)
+                        && ['directions', 'simplified', 'glossary', 'quiz', 'image', 'sentence-frames',
+                            'timeline', 'concept-sort', 'math', 'outline', 'faq', 'anchor-chart',
+                            'note-taking', 'memory-aid', 'applied-challenge', 'dbq'].includes(bookmark.type)) {
+                        const matches = hydratedHistory.filter(item => {
+                            const id = item && (deps.getArtifactResponseId?.(item) ?? item.id);
+                            return (typeof id === 'string' || Number.isFinite(id)) && String(id) === ref;
+                        });
+                        if (matches.length === 1 && matches[0].type === bookmark.type) resumeItem = matches[0];
+                    }
+                    // Legacy flat annotations belong to the page older saves opened. Do not
+                    // move them onto a run sheet when there is no per-resource map.
+                    const directionsFirst = rawData.allopack || (openForLearner && !_legacyFlatStickers.length);
+                    const lastItem = resumeItem
+                        || (directionsFirst && hydratedHistory.find(item => item?.type === 'directions'))
                         || [...hydratedHistory].reverse().find((item) => item && typeof item.type === 'string' && !_OVERLAY_ONLY_TYPES.has(item.type));
                     if (lastItem) {
                         // Restore the whole artifact envelope. Narrowing this to
@@ -1830,7 +1849,7 @@ function handleRestoreView(item, options = {}, deps = {}) {
     // Phase 2 SOFT gate: a once-per-resource friendly tip when the teacher asked students to
     // finish goals first. Purely informational — the open proceeds unconditionally below
     // (hard gates are Phase 3, opt-in, with a recorded escape hatch).
-    if (!isTeacherMode && item && item.id && item.type !== 'directions') {
+    if (!isTeacherMode && item && item.id && item.type !== 'directions' && !options?.fromChoiceBoard && !options?.fromDirectionsTask) {
         try {
             const _sgDir = (Array.isArray(history) ? history : []).find(h => h && h.type === 'directions' && _alloNormalizeDirectionsData(h.data).softGate);
             if (_sgDir && _softGateNudgedRef && _softGateNudgedRef.current && !_softGateNudgedRef.current.has(item.id)) {
@@ -1851,6 +1870,9 @@ function handleRestoreView(item, options = {}, deps = {}) {
         const focusPreview = () => {
             if (typeof document === 'undefined' || document.hidden) return;
             const previewPane = document.getElementById('workspace-preview-pane');
+            // A linked lesson may already have focused its precise destination.
+            // Leave it there. The pane is still the fallback while the view loads.
+            if (options?.focusStudyTarget && previewPane?.contains?.(document.activeElement)) return;
             if (previewPane && previewPane.isConnected && typeof previewPane.focus === 'function') previewPane.focus({ preventScroll: true });
         };
         if (typeof window !== 'undefined' && window.requestAnimationFrame) {
@@ -1858,7 +1880,7 @@ function handleRestoreView(item, options = {}, deps = {}) {
         } else setTimeout(focusPreview, 0);
     }
     setGeneratedContent({ ...item, type: item.type, data: item.data, id: item.id, lessonPlanConfig: item.lessonPlanConfig || null, lessonPlanSequence: item.lessonPlanSequence || [] });
-    setActiveView(item.type === 'word-sounds' ? 'word-sounds-generator' : item.type);
+    if (item.type !== 'word-sounds') setActiveView(item.type);
     setIsMapLocked(false);
     if (item.type === 'word-sounds') {
         // Saved/shared probe resources are anonymous by design. A local
@@ -1896,7 +1918,10 @@ function handleRestoreView(item, options = {}, deps = {}) {
         // Reopening is an explicit fresh run, including the same saved form.
         // Use the shared host boundary so incoming IDs/settings are prepared
         // before launch instead of a timer reading the previous resource.
-        hydrateWordSoundsFromSync({ ...item, wsPreloadedWords: restoredWords }, { openProbe: true, restart: true });
+        // Hydration resolves fixed forms from either row or session metadata.
+        // Only an ordinary teacher reopen should go to the authoring dialog.
+        const destination = hydrateWordSoundsFromSync({ ...item, wsPreloadedWords: restoredWords }, { openProbe: true, restart: true });
+        setActiveView(isTeacherMode && destination === 'setup' ? 'word-sounds-generator' : 'word-sounds');
     }
     if (item.type === 'adventure' && item.data?.snapshot) {
         setAdventureState(prev => ({

@@ -22,7 +22,7 @@ new Function('window', read('word_sounds_take_home_loader.js')).call(lender, len
 const loader = lender.AlloWordSoundsTakeHome;
 
 const PAGE = 'packets-results.html';
-const SCRIPTS = ['packets_results_reader.js', 'packets_followup.js', 'packets-results.js'];
+const SCRIPTS = ['packets_results_reader.js', 'packets_followup.js', 'packets_iep_family.js', 'packets_plaafp.js', 'packets-results.js'];
 const NEW_FILES = [PAGE, ...SCRIPTS, 'packets-results.css'];
 const NAME = 'AlloFlow Packets';
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
@@ -116,6 +116,12 @@ const jsonOf = (result, method = 'sha256') => {
   return JSON.stringify({ ...result, ...(integrity ? { integrity: { ...integrity, note: 'detects accidental edits, not deliberate ones' } } : {}) });
 };
 const nameOf = (result, ext = 'csv') => loader.resultsCsv(result).stem + '.' + ext;
+function writtenPractice(text, sid = 'written-transfer') {
+  const file = practice({ sid, answers: [{ activity: 'comp_reflect', word: 'Explain', target: '', picks: [text], missed: true }] });
+  file.items[0].practice = 'practice';
+  file.activityTitles = { comp_reflect: 'Written Synthesis' };
+  return file;
+}
 // A CSV as it was saved before 2026-11-11: the summary row ends without its title cell. Everything else is the same bytes.
 // 2026-11-17: cells added after the title since then (accuracy_of_attempted_pct) are taken off with it.
 const older = (csv) => { const out = csv.replace(/,"title=(?:[^"]|"")*"(?:,"[^"\r\n]*")*(?=\r\n)/, ''); expect(out).not.toBe(csv); return out; };
@@ -502,6 +508,8 @@ describe('the reader: files that are not results files', () => {
       [csvOf(practice()).split('\r\n').filter((line, i) => !i || line.startsWith('"#')).join('\r\n'), 'no_items'],
       [JSON.stringify({ ...practice(), items: practice().items.map((it) => ({ ...it, responses: [], attempts: 0, correct: false, firstTry: false, done: false })) }), 'nothing_done'],
       [JSON.stringify({ kind: 'alloflow-packet-results-bundle', version: 2, sessions: [] }), 'newer'],
+      [JSON.stringify({ kind: 'packets-reading-return/2', state: 'partial', code: 'K2', assignment: 'a1', answers: {} }), 'reading_partial'],
+      [JSON.stringify({ kind: 'packets-reading-return/2', state: 'complete', code: 'K2', assignment: 'a1', answers: {} }), 'reading_return'],
     ];
     for (const [text, reason] of cases) {
       const got = await refused(text, 'case-' + reason);
@@ -511,7 +519,7 @@ describe('the reader: files that are not results files', () => {
     }
     for (const value of [null, undefined, 5, {}, []]) expect((await reader.read(value, {})).reason).toBe('unreadable');
     expect((await reader.read('x')).name).toBe('file');
-    expect(Object.keys(reader.REASONS).sort()).toEqual(['empty', 'newer', 'no_items', 'not_results', 'nothing_done', 'save_file', 'too_big', 'unreadable', 'web_page']);
+    expect(Object.keys(reader.REASONS).sort()).toEqual(['empty', 'newer', 'no_items', 'not_results', 'nothing_done', 'pause_file', 'reading_partial', 'reading_return', 'save_file', 'teacher_too_big', 'too_big', 'unreadable', 'web_page']);
   });
 
   it('refuses a 5 MB file by its size, without reading into it', async () => {
@@ -730,6 +738,22 @@ describe('parity with the dashboard importer (student_analytics_module.js)', () 
       + ' mathStrands: _AC_MATH_FACT_STRANDS, mathActivities: _AC_MATH_FACT_ACTIVITIES, activityName: _acWsActivityName, strandName: _acWsStrandName};')();
   });
   const NO_SCORE = { '': '', ended_early: 'stopped_early', untimed: 'no_time_limit', too_fast: 'too_fast', unknown: 'score_unreadable', no_score_line: 'no_score_line' };
+  it('preserves complete private writing across CSV, JSON, bundle and the dashboard preview', async () => {
+    for (const length of [80, 81, 260, 261, 1400]) {
+      const text = ("'= Plant | leaf\n  \"水\" 🌱 نمو ").padEnd(length - 2, 'x') + '  ';
+      const file = writtenPractice(text);
+      for (const [data, name] of [[csvOf(file), 'work.csv'], [jsonOf(file), 'work.json']]) {
+        const read = await reader.read(data, { name });
+        expect(read.sessions[0]?.items[0].responses, name + length).toEqual([text]);
+        expect(read.sessions[0]?.integrity, name + length).toBe('ok');
+        const reopened = reader.readBundle(JSON.parse(JSON.stringify(reader.makeBundle({ sessions: read.sessions }))));
+        expect(reopened.sessions[0].items[0].responses).toEqual([text]);
+        const preview = await AC.readFile(new File([data], name));
+        expect(preview.sessions[0]?.writingPreview, name + length).toEqual([text]);
+        expect(preview.sessions[0]?.firstTryItems).toBe(0);
+      }
+    }
+  });
   // Every field both readers produce, side by side. Returns the importer's session.
   const both = async (text, name, lastModified = LAST_CHANGED) => {
     const theirs = await AC.readFile(new File([text], name, { type: name.endsWith('.json') ? 'application/json' : 'text/csv', lastModified }));
@@ -977,9 +1001,9 @@ describe('the page as files', () => {
       else expect(existsSync(address === './' ? 'index.html' : address.replace(/#.*$/, '')), address).toBe(true);
       if (node.tagName !== 'A') loaded.push(address);
     }
-    expect(loaded).toEqual(['packets-mark.svg', 'packets.css', 'packets-results.css', 'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets-results.js']);
+    expect(loaded).toEqual(['packets-mark.svg', 'packets.css', 'packets-results.css', 'packets-evidence.css', 'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets_iep_family.js', 'packets_plaafp.js', 'packets-results.js']);
     const said = [...doc.querySelectorAll('details.proof li')].find((item) => item.textContent.startsWith('This page loads'));
-    expect(said.textContent).toContain('This page loads eleven files, all from this site');
+    expect(said.textContent).toContain('This page loads fourteen files, all from this site');
     expect([...said.querySelectorAll('code')].map((node) => node.textContent)).toEqual(loaded.filter((file) => /\.(?:css|js)$/.test(file)));
     for (const file of SCRIPTS) {
       const source = read(file);
@@ -1228,6 +1252,27 @@ const EIGHT = (page) => [
 ];
 
 describe('teacher return list', () => {
+  it('opens a Step 16 lesson by item and skill without a learner code or typed response in the teaching link', async () => {
+    const p = openPage();
+    try {
+      const result = practice({ sid: 'upper-alert', packetId: 'guided-pathway-step-16', title: 'Reading Stretch',
+        learner: 'Kestrel4', answers: [pick('pathway_needs_teacher', 'example', 'step_16:pu_colon_elaboration', ['written response'], true)] });
+      result.items[0].itemId = 'pu16_gram_1';
+      result.items[0].teachKind = 'needs_teacher';
+      result.items[0].missedSound = 'step_16:pu_colon_elaboration';
+      await p.drop([p.file(JSON.stringify(result), 'step16.json')]);
+      p.view('learner');
+      p.learner('Kestrel4');
+      const panel = p.$('learner-body').querySelector('[data-guided-pathway-alerts]');
+      expect(panel.textContent).toContain('Step 16');
+      const path = panel.querySelector('a[href*="builder=1"]').getAttribute('href');
+      expect(path).toContain('packets-pathway.html#from=results&builder=1&step=16');
+      expect(path).toContain('&skill=pu_colon_elaboration&task=pu16_gram_1');
+      expect(path).not.toMatch(/Kestrel4|written|example|student=/);
+      expect(panel.querySelector('a[href*="#step=16"]')).toBeTruthy();
+    } finally { p.w.close(); }
+  });
+
   it('takes a Packets list first, keeps the result chooser in view and counts only submitted work', async () => {
     const page = openPage(), { $ } = page;
     await page.drop([page.file('Blue Heron7\nQuiet Owl', 'Packets-class-list (1).txt')]);
@@ -2142,6 +2187,44 @@ describe('the page: math fact practice', () => {
 });
 
 describe('the page: take it with you', () => {
+  it('retains one complete attempt across QR and file import order, old QR markers and a restart', async () => {
+    const text = 'Here is the evidence | two sources.\n'.padEnd(1400, 'x');
+    const full = writtenPractice(text);
+    for (const old of [false, true]) for (const qrFirst of [false, true]) {
+      const qr = csvOf(writtenPractice(text.slice(0, 260))).replace(/("#summary",[^\r\n]*)/, '$1,"source=sealed_qr","qr_left_out=0"' + (old ? '' : ',"qr_writing_short=1"'));
+      const first = openPage();
+      const next = openPage();
+      try {
+        await first.drop([qrFirst ? first.file(qr, 'code.csv') : first.file(jsonOf(full), 'original.json')]);
+        first.$('save-bundle').click();
+        const saved = JSON.parse(first.downloads[0].body);
+        if (qrFirst) expect(saved.sessions[0].collectedQr).toBe(true);
+        await next.drop([next.file(first.downloads[0].body, 'work.json'), qrFirst ? next.file(csvOf(full), 'complete.csv') : next.file(qr, 'code.csv')]);
+        next.$('show-results').click();
+        next.$('save-bundle').click();
+        const after = JSON.parse(next.downloads[0].body);
+        expect(after.sessions).toHaveLength(1);
+        expect(after.sessions[0].items[0].responses).toEqual([text]);
+        expect(after.sessions[0].qrShort).toBe(0);
+      } finally { first.w.close(); next.w.close(); }
+    }
+  });
+
+  it('asks for a deliberate choice when two responses conflict', async () => {
+    const p = openPage();
+    try {
+      await p.drop([p.file(csvOf(writtenPractice('First')), 'original.csv'), p.file(csvOf(writtenPractice('Revised')), 'revision.csv')]);
+      const review = p.$('check-body').querySelector('details.no-print');
+      expect(review.textContent).toContain('First');
+      expect(review.textContent).toContain('Revised');
+      review.querySelectorAll('button')[1].click();
+      p.$('show-results').click();
+      p.$('save-bundle').click();
+      const after = JSON.parse(p.downloads[0].body);
+      expect(after.sessions).toHaveLength(1);
+      expect(after.sessions[0].items[0].responses).toEqual(['Revised']);
+    } finally { p.w.close(); }
+  });
   const ready = async (options) => {
     const page = openPage(options);
     await page.drop(EIGHT(page));
@@ -2209,7 +2292,7 @@ describe('the page: take it with you', () => {
     expect([bundle.kind, bundle.version, bundle.sessions.length, bundle.merges, bundle.goals]).toEqual(['alloflow-packet-results-bundle', 1, 7, [{ from: 'redfux3', into: 'redfox3' }],
       [{ learner: 'blueheron7', measure: 'strand\thearing_sounds', value: 90 }]]);
     expect(bundle.savedLocal).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/);
-    expect(page.$('take-said').textContent).toBe('Saved ' + saved.name + '. Drop it on this page later to open where you left off.');
+    expect(page.$('take-said').textContent).toBe('Download requested for ' + saved.name + '. Check the file before clearing this page.');
     page.view('group');
     const before = { rows: page.rows(), line: page.$('results-line').textContent };
     page.dom.window.close();
@@ -2287,10 +2370,138 @@ describe('the page: take it with you', () => {
     expect([later.state(), later.stored(), later.$('keep').checked, later.$('said').textContent]).toEqual(['state-empty', { local: 0, session: 0, cookie: '' }, false, 'The page is clear.']);
     later.dom.window.close();
 
-    // Kept text that is not a bundle is thrown away, and the page starts empty.
+    // An unreadable copy may be recoverable elsewhere. Leave it unchanged.
     const broken = openPage({ before: (w) => w.localStorage.setItem(STORE_KEY, '{"kind":"something else"') });
-    expect([broken.state(), broken.stored().local]).toEqual(['state-empty', 0]);
+    expect([broken.state(), broken.stored().local]).toEqual(['state-empty', 1]);
+    expect(broken.seen('keep-original')).toBe(true);
+    broken.$('keep-original').click();
+    expect(broken.downloads[0].body).toBe('{"kind":"something else"');
+    expect(broken.w.localStorage.getItem(STORE_KEY)).toBe(broken.downloads[0].body);
     broken.dom.window.close();
+  });
+
+  it('retains the first browser copy on a failed second write and retries with the latest edits', async () => {
+    const p = await ready();
+    try {
+      p.$('keep').click();
+      const first = p.w.localStorage.getItem(STORE_KEY);
+      const original = p.w.Storage.prototype.setItem;
+      p.w.Storage.prototype.setItem = () => { throw new p.w.DOMException('Full', 'QuotaExceededError'); };
+      p.view('learner');
+      p.type(p.measure('Hearing sounds').querySelector('input.goal-input'), '70');
+      expect(p.w.localStorage.getItem(STORE_KEY)).toBe(first);
+      expect(p.seen('keep-retry')).toBe(true);
+      expect(p.$('results-storage-message').textContent).toMatch(/unsaved/i);
+      expect(p.$('keep').checked).toBe(false);
+      p.w.Storage.prototype.setItem = original;
+      p.$('keep-retry').click();
+      expect(JSON.parse(p.w.localStorage.getItem(STORE_KEY)).goals[0].value).toBe(70);
+      expect(p.seen('results-storage-warning')).toBe(false);
+      p.w.localStorage.setItem(STORE_KEY, '{"version":9000}');
+      p.type(p.measure('Hearing sounds').querySelector('input.goal-input'), '75');
+      expect(p.w.localStorage.getItem(STORE_KEY)).toBe('{"version":9000}');
+      expect(p.$('results-storage-message').textContent).toMatch(/another tab/);
+    } finally { p.w.close(); }
+  });
+
+  it('verifies the requested download without replacing newer edits or accepting the wrong copy', async () => {
+    const p = await ready();
+    try {
+      p.$('save-bundle').click();
+      const pick = (text) => {
+        const field = p.$('results-verify-file');
+        Object.defineProperty(field, 'files', { configurable: true, value: [p.file(text, 'work.json')] });
+        field.dispatchEvent(new p.w.Event('change'));
+      };
+      pick('{}');
+      await p.until(() => /does not match/.test(p.$('results-verify-said').textContent), 'different file');
+      expect(p.$('results-verify').hidden).toBe(false);
+      pick(p.downloads[0].body);
+      await p.until(() => /Verified/.test(p.$('take-said').textContent), 'verified file');
+      expect(p.$('results-verify').hidden).toBe(true);
+      p.$('save-bundle').click();
+      p.view('learner');
+      p.type(p.measure('Hearing sounds').querySelector('input.goal-input'), '78');
+      expect(p.$('results-verify').hidden).toBe(true);
+      expect(p.reached).toEqual([]);
+    } finally { p.w.close(); }
+  });
+
+  it.each([false, true])('ends a real protected teacher session independently of browser keep=%s', async (keep) => {
+    const p = await ready({ before(w) {
+      w.eval(read('packets_qr_crypto.js'));
+      w.eval(read('packets_rti_vault.js'));
+    } });
+    const $ = p.$;
+    const secret = 'Fictional-Teacher-1-lighthouse';
+    const submit = async (pass) => {
+      await p.until(() => !$('results-vault-dialog').hidden, 'local passphrase prompt');
+      expect($('results-vault-input').value).toBe('');
+      $('results-vault-input').value = pass;
+      $('results-vault-submit').click();
+    };
+    try {
+      if (keep) $('keep').click();
+      const prior = p.w.localStorage.getItem(STORE_KEY);
+      $('lock-bundle').checked = true;
+      $('save-nudge-go').click();
+      await submit(secret);
+      await p.until(() => p.downloads.length || /could not/i.test($('take-said').textContent), 'protected file');
+      expect(p.downloads.length, $('take-said').textContent).toBe(1);
+      const saved = p.downloads[0];
+      expect(JSON.parse(saved.body).kind).toBe('packets-rti-locked/1');
+      const recovery = $('results-recovery-code').textContent;
+      expect(recovery.length).toBeGreaterThanOrEqual(20);
+      expect(saved.body).not.toContain(recovery);
+      expect($('keep').checked).toBe(false);
+      expect(p.w.localStorage.getItem(STORE_KEY)).toBe(prior);
+      if (keep) expect($('results-storage-message').textContent).toContain('unprotected copy');
+      $('keep').click();
+      expect($('keep').checked).toBe(false);
+      expect(p.seen('results-copy-ask')).toBe(true);
+      $('results-copy-cancel').click();
+      expect(p.w.localStorage.getItem(STORE_KEY)).toBe(prior);
+      $('start-over').click();
+      $('start-over-yes').click();
+      expect($('results-recovery-code').textContent).toBe('');
+      expect($('results-vault-input').value).toBe('');
+      expect($('lock-bundle').checked).toBe(false);
+      expect(p.stored().local).toBe(0);
+      const locked = () => p.drop([p.file(saved.body, saved.name)]);
+      const mistaken = locked();
+      await submit('Fictional-Teacher-2-lighthouse');
+      await mistaken;
+      expect(p.state()).toBe('state-check');
+      expect(p.seen('show-results')).toBe(false);
+      const correct = locked();
+      await submit(recovery);
+      await correct;
+      $('show-results').click();
+      expect($('lock-bundle').checked).toBe(true);
+      expect($('keep').checked).toBe(false);
+      expect(p.stored().local).toBe(0);
+      expect($('results-line').textContent).toMatch(/6 results/);
+      p.w.dispatchEvent(new p.w.Event('pagehide'));
+      expect(p.state()).toBe('state-empty');
+      expect($('results-recovery-code').textContent).toBe('');
+      expect($('results-line').textContent).toBe('');
+      expect($('pick-learner').options.length).toBe(0);
+      expect(p.reached).toEqual([]);
+    } finally { p.w.close(); }
+  });
+
+  it('allows a larger private class history without raising the byte limit for individual returns', async () => {
+    const p = await ready();
+    try {
+      p.$('save-bundle').click();
+      const sample = JSON.parse(p.downloads[0].body);
+      const padding = 'ñ'.repeat(reader.MAX_BYTES / 2);
+      const file = JSON.stringify({ ...sample, padding });
+      expect(reader.byteLength(file)).toBeGreaterThan(reader.MAX_BYTES);
+      expect((await reader.read(file)).bundle.sessions.length).toBe(sample.sessions.length);
+      expect((await reader.read(JSON.stringify({ kind: 'alloflow-take-home-result', padding }))).reason).toBe('too_big');
+      expect((await reader.read('x'.repeat(reader.MAX_TEACHER_BYTES + 1))).ok).toBe(false);
+    } finally { p.w.close(); }
   });
 });
 
@@ -2320,9 +2531,12 @@ describe('the page: files that are not what they seem', () => {
     expect(page.downloads[0].body).toContain('"<b>bold</b>.csv"');
     // Nothing from a file became an element, and nothing was reached.
     // 2026-11-17: the page's own "Practice missed ..." links (a.nav-new-tab) and 2026-11-30 #scan-more-qr link are the only links in main.
-    expect(page.d.querySelectorAll('main img, main script, main b, main iframe, main a:not(.nav-new-tab):not(#scan-more-qr)').length).toBe(0);
+    expect(page.d.querySelectorAll('main #results-reading-plan')).toHaveLength(1);
+    expect(page.d.querySelector('#results-reading-plan').getAttribute('href')).toBe('packets-reading-plan.html');
+    expect(page.d.querySelectorAll('main img, main script, main b, main iframe, main a:not(.nav-new-tab):not(#scan-more-qr):not(#results-reading-plan):not([href$="#open-followup"])').length).toBe(0);
+    for (const link of page.d.querySelectorAll('main a[href$="#open-followup"]')) expect(link.getAttribute('href')).toMatch(/^packets-[a-z-]+\.html#open-followup$/);
     for (const link of page.d.querySelectorAll('main a.nav-new-tab:not(#scan-more-qr)')) expect(link.getAttribute('href')).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
-    expect(page.d.querySelectorAll('script').length).toBe(7);
+    expect(page.d.querySelectorAll('script')).toHaveLength(9);
     expect(page.reached).toEqual([]);
     expect(({}).polluted).toBeUndefined();
     page.dom.window.close();

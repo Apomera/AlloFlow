@@ -35,6 +35,7 @@ function launch(f,initial){
     function loadAudioSettings(){return {volume:.5,muted:true};}function loadA11ySettings(){return {colorPalette:'default'};}
     var COLOR_PALETTES={default:{health:{high:'#fff'},stamina:'#fff',hunger:{mid:'#fff'},camo:{high:'#fff'},ink:'#fff'}};
     function clReadableInk(c){return c;}function awardXP(){}function clAnnounce(){}
+    var React={},CephalopodBench={get:function(){return null;}};function CephalopodNotebook(){return null;}function CephalopodFieldGuide(){return null;}
   `+speciesSource+deepSource+leaderboardSource+setupSource+guideSource+renderSource+';return renderHuntSim();');
   const render=()=>nodes(draw(f.window,state,patch=>{state={...state,...(typeof patch==='function'?patch(state):patch)};},h,translate));
   return {render,mode(value){const select=render().find(n=>n.props['aria-label']==='Dive mode');assert.ok(select);select.props.onChange({target:{value}});},best(species,mode){const node=render().find(n=>n.props['data-cl-best-species']===species&&n.props['data-cl-best-mode']===mode);assert.ok(node,species+' '+mode+' record');return node;}};

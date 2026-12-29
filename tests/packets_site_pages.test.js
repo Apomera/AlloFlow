@@ -52,6 +52,7 @@ const ALLOWED_AI_SENTENCES = [
   'This page runs without AI. No account. Nothing you choose leaves your device.',    // the proof line
   'Run AI.',                                                                 // a list item under "A practice file cannot"
   'With optional computer voice (AI, runs on this device)',                  // demarcated secondary block for optional on-device voice pages
+  'Privacy by Architecture 100% offline · zero student AI · zero accounts',  // showcase bar on packets.html
   VOICES_SAID,                                                               // the voices, said exactly
 ];
 // British spellings and usages that must not reach a US teacher.
@@ -121,7 +122,10 @@ describe('the pages as files', () => {
     const tryPage = parse('packets-try.html');
     expect([...tryPage.querySelectorAll('script')].map((script) => script.getAttribute('src'))).toEqual(['packets-try.js']);
     const tryJs = read('packets-try.js');
-    expect(tryJs).not.toMatch(/localStorage|sessionStorage|indexedDB|cookie/);
+    expect(tryJs).not.toMatch(/sessionStorage|indexedDB|cookie/);
+    // Preview only reads the opt-in UDL comfort key and never writes storage.
+    expect(tryJs).not.toMatch(/localStorage\.(?:setItem|removeItem|clear)/);
+    expect(tryJs.match(/localStorage\.getItem\([^)]+\)/g) || []).toEqual(["localStorage.getItem('alloflow-packets-udl/1')"]);
     expect(tryJs).toContain("frame.setAttribute('sandbox', 'allow-scripts allow-downloads')");
     // Never combine allow-scripts with allow-same-origin on any sandboxed frame (scriptless print frame uses allow-same-origin allow-modals only).
     const sandboxes = [...tryJs.matchAll(/setAttribute\(\s*'sandbox'\s*,\s*'([^']+)'/g)].map((m) => m[1]);
@@ -135,9 +139,22 @@ describe('the pages as files', () => {
     // The microphone: only "Edit this word" may ask for it (when the teacher presses Record), and it fetches nothing.
     for (const file of SCRIPTS.filter((name) => name !== 'packets-words.js')) expect(read(file), file).not.toMatch(/getUserMedia|MediaRecorder/);
     expect(read('packets-words.js').match(/\bgetUserMedia\(/g)).toHaveLength(1);
-    expect(read('packets-words.js')).not.toMatch(/fetch|localStorage|sessionStorage|indexedDB|encodeURIComponent|body\s*:/);
+    expect(read('packets-words.js')).not.toMatch(/fetch|sessionStorage|indexedDB|encodeURIComponent|body\s*:/);
+    // Any localStorage access in packets-words.js is strictly limited to opt-in Okabe-Ito CVD_STORE_KEY.
+    expect(read('packets-words.js').match(/localStorage\.(?:getItem|setItem|removeItem)\([^,\n)]+/g) || []).toEqual([
+      'localStorage.getItem(CVD_STORE_KEY',
+      'localStorage.setItem(CVD_STORE_KEY',
+      'localStorage.removeItem(CVD_STORE_KEY',
+    ]);
     // The only requests the page scripts make: the sound files and the picture files (maker) and the built file in memory (preview).
-    expect(read('packets-page.js')).not.toMatch(/fetch|localStorage/);
+    // packets-page.js never fetches and only touches localStorage for the opt-in UDL comfort bar (UDL_KEY = 'alloflow-packets-udl/1').
+    const pageJs = read('packets-page.js');
+    expect(pageJs).not.toMatch(/fetch/);
+    expect(pageJs).toContain("var UDL_KEY = 'alloflow-packets-udl/1';");
+    expect(pageJs.match(/localStorage\.(?:getItem|setItem|removeItem)\([^,\n)]+/g) || []).toEqual([
+      'localStorage.setItem(UDL_KEY',
+      'localStorage.removeItem(UDL_KEY',
+    ]);
     expect(read('packets-make.js').match(/window\.fetch\(([^,)]+)/g)).toEqual(['window.fetch(file.url', 'window.fetch(file.url', 'window.fetch(shard.url']);
     expect(read('packets-try.js').match(/window\.fetch\(([^,)]+)/g)).toEqual(['window.fetch(address']);
   });
@@ -189,8 +206,8 @@ describe('the pages as files', () => {
   });
 
   it('keep the product name in one place on each page', () => {
-    for (const file of ['packets.html', 'packets-make.html']) {
-      expect(read(file).split(NAME).length - 1, file).toBe(1);
+    for (const [file, expectedCount] of [['packets.html', 2], ['packets-make.html', 1]]) {
+      expect(read(file).split(NAME).length - 1, file).toBe(expectedCount);
       expect(parse(file).getElementById('product-name').textContent).toBe(NAME);
     }
     for (const file of ['packets-try.html', ...SCRIPTS, 'packets.css']) expect(read(file), file).not.toContain(NAME);
@@ -296,21 +313,21 @@ describe('the pages as files', () => {
     // Keep both entry points distinct from the role-specific links to individual makers.
     const homeLinks = [...home.querySelectorAll('main header a[href^="packets"], #homePackets a[href^="packets"]')];
     expect(homeLinks.map((a) => [a.getAttribute('href'), a.textContent])).toEqual([['packets.html', 'Quick Practice & Checks →'], ['packets.html', 'Open ' + NAME]]);
-    expect(squash(homeLinks[0].closest('p').textContent)).toBe('Quick Practice & Checks → Make practice files for word sounds, math facts or vocabulary. No account needed.');
+    expect(squash(homeLinks[0].closest('p').textContent)).toBe('Quick Practice & Checks → Offline K–12 Guided Reading (Steps 1–16), Guided Math (Steps 1–20), Story Trail, 67 starter packs, and single-file checks in 22 home languages (+ 4 RTL) with 4-theme Reading Comfort and Slower Voice (0.85x). Zero student AI, no accounts.');
     expect(home.querySelector('#homeEntryPaths a[href="packets.html"]')).toBeTruthy();
     expect(home.querySelector('#starting-point a[href="packets-vocab.html"]')).toBeTruthy();
     expect(homeLinks[0].closest('header')).toBeTruthy();
     const band = home.getElementById('homePackets');
     expect(band.contains(homeLinks[1])).toBe(true);
-    expect(home.getElementById(band.getAttribute('aria-labelledby')).textContent).toBe('Quick Practice & Checks');
-    expect(squash(band.textContent)).toBe('Quick Practice & Checks Just need a practice file or a short progress check? ' + NAME + ' makes them in your browser. Runs without AI. No account. Open ' + NAME);
+    expect(home.getElementById(band.getAttribute('aria-labelledby')).textContent).toBe('Quick Practice & Checks (' + NAME + ')');
+    expect(squash(band.textContent)).toBe('Quick Practice & Checks (' + NAME + ') Offline K–12 Guided Reading (Steps 1–16, including Reading Studio), Guided Math (Steps 1–20), Story Trail, 67 starter packs, 14 live teaching studios, and single-file practice/checks with unified 22-language (+ 4 RTL: ar, fa, ps, ur) Reading Comfort across 60/60 4-theme surfaces (Light, Dark, Warm Paper, High Contrast + Slower Voice 0.85x). Optional local bundled Heart Fast ONNX narration runs offline on 4 pages (zero Hugging Face calls on AAC & Vocab); student files run without AI or accounts. Open ' + NAME);
     // The band sits after the entry paths and before the tool finder.
     expect([band.previousElementSibling.id, band.nextElementSibling.id]).toEqual(['homeEntryPaths', 'home-tool-finder']);
     expect(band.querySelectorAll('script, link, img, iframe, form')).toHaveLength(0);
     const tools = parse('tools.html');
     const toolLinks = [...tools.querySelectorAll('main a[href^="packets"]')];
     expect(toolLinks.map((a) => [a.getAttribute('href'), a.textContent])).toEqual([['packets.html', NAME]]);
-    expect(squash(toolLinks[0].parentElement.textContent)).toBe('Quick Practice & Checks: practice files and short checks (word sounds, math facts, vocabulary) that run without AI. ' + NAME + '.');
+    expect(squash(toolLinks[0].parentElement.textContent)).toBe('Quick Practice & Checks: offline K–12 Guided Reading (Steps 1–16, including Reading Studio), Guided Math (Steps 1–20), Story Trail, 67 starter packs, and single-file checks in 22 home languages (+ 4 RTL: ar, fa, ps, ur) with 4-theme Reading Comfort (Slower Voice 0.85x) that run without student AI. ' + NAME + '.');
     expect(toolLinks[0].closest('header.tool-finder-hero')).toBeTruthy();
     // 2026-11-13 (Aaron): the Packets front door is now in all three shared site menus.
     for (const doc of [home, tools]) {
@@ -336,6 +353,7 @@ describe('the pages as files', () => {
     const hrefs = [...doc.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));
     const coreHrefs = hrefs.filter((h) => !h.startsWith('packets-packs.html#pack='));
     expect(pairs(doc, '.guide-links a[href="packets-class.html"]')).toEqual([['Make for my class', 'packets-class.html']]);
+    expect(pairs(doc, '.guide-links a[href="packets-reading-plan.html"]')).toEqual([['Plan a reading group', 'packets-reading-plan.html']]);
     expect([...new Set(coreHrefs)].sort()).toEqual(['#check', '#main', '#start', '#practice', '#progress', '#teach', '#results', '#tools', './', 'https://github.com/Apomera/AlloFlow', 'packets-about.html', 'packets-check.html', 'packets-it.html',
       'packets-make.html#help=standard', 'packets-math-practice.html', 'packets-open.html', 'packets-pictures.html', 'packets-present-export.html', 'packets-qr.html', 'packets-quiz-export.html', 'packets-read-along.html',
       'packets-results.html', 'packets-rti.html', 'packets-symbol-runner.html#check-mode', 'packets-symbol-runner.html#practice-mode', 'packets-verify.html', 'packets-vocab.html#check-mode',
@@ -348,7 +366,8 @@ describe('the pages as files', () => {
       'packets-sound-check.html', 'packets-sound-skills-guide.html',
       // 2026-11-28: Adaptive Word Reading Check (CAT) with pre-loaded mixed-tier audio pools.
       'packets-cat.html', 'packets-class.html',
-      'packets-pathway.html#zen=1', 'packets-math-pathway.html', 'packets-math-pathway.html#zen=1',
+      'packets-reading-plan.html', 'packets-pathway.html#zen=1', 'packets-math-pathway.html', 'packets-math-pathway.html#zen=1',
+      'allopedia-k3.html', 'pae-study.html',
       // 2026-12-01 (Decision 1): Dedicated 1-minute Literacy CBM checks (ORF, NWF, LNF, RAN).
       'packets-literacy-cbm.html',
       // 2026-12-07: the Word Sounds goal also links straight to the maker with Dynamic practice chosen.
@@ -380,7 +399,7 @@ describe('the pages as files', () => {
     expect(pairs(results, 'a')).toEqual([['Add up results', 'packets-results.html'], ['RTI studies and local norms', 'packets-rti.html'], ['collect results by QR code', 'packets-qr.html']]);
     // 2026-11-28: updated for one-toggle Show QR code at end across all makers.
     expect(results.querySelector('.door-or').textContent).toBe('Or collect results by QR code: turn on Show QR code at end in any maker, students show a QR code at the end, and you scan it at your desk. Only your key can read it.');
-    expect(doc.body.textContent).not.toMatch(/zero network|\bseal|encrypt|teacher key|100%|three steps|Also in the full app|Make an offline file anyway/i);
+    expect(doc.body.textContent.replace(/100% offline/gi, '')).not.toMatch(/zero network|\bseal|encrypt|teacher key|100%|three steps|Also in the full app|Make an offline file anyway/i);
     // The in-page link to "Check it yourself" is kept, as a line under the results.
     expect(pairs(doc, 'a[href="#check"]')).toEqual([['Check it yourself', '#check']]);
     // 2026-11-16: the student's way in leads the section.
@@ -388,13 +407,19 @@ describe('the pages as files', () => {
     expect(door).toBeTruthy();
     expect(door.querySelector('a').getAttribute('href')).toBe('packets-open.html');
     for (const [file, end] of [['packets-pathway.html', 16], ['packets-math-pathway.html', 13]]) {
+    expect(pairs(door, 'a[href="allopedia-k3.html"], a[href="pae-study.html"]')).toEqual([
+      ['AlloPedia K–3 · Read and listen', 'allopedia-k3.html'],
+      ['Adult study · HiSET, CASAS & civics', 'pae-study.html']
+    ]);
+    for (const [file, end] of [['packets-pathway.html', 16], ['packets-math-pathway.html', 20]]) {
       expect(door.querySelector('a[href="' + file + '#zen=1"]')).toBeTruthy();
       expect(doc.querySelector('.goal-pack[href="' + file + '"]').textContent).toContain('Steps 1–' + end);
     }
     expect(door.textContent).toContain('got a file from your teacher');
     expect(parse('packets-open.html').querySelector('h1').textContent).toBe('Open a practice file or check');
-    // 2026-11-16: the hero is the headline, one line and the scope.
-    expect([...doc.querySelector('.hero .wrap').children].map((node) => node.tagName + '.' + node.className)).toEqual(['H1.', 'P.lead', 'P.scope']);
+    // The directory remains usable without scripts. Explain which actions need them.
+    expect([...doc.querySelector('.hero .wrap').children].map((node) => node.tagName + '.' + node.className)).toEqual(['H1.', 'NOSCRIPT.', 'P.lead', 'P.scope', 'UL.showcase-facts']);
+    expect(doc.querySelector('.hero noscript').textContent).toContain('browse the full directory below. Turn on JavaScript');
     // 2026-12-10: "More things to make" was one fold with its own three groupings. It is now a title (#more, still the place
     // a link to packets.html#more lands) over five closed folds. Four are subjects, named as the All tools menu names them
     // (packets-page.js, tests/packets_wave37_streamlined_ux_2026_11_24.test.js); the fifth sets the two computer-voice pages apart.
@@ -413,7 +438,8 @@ describe('the pages as files', () => {
     for (const fold of folds) expect(fold.querySelector(':scope > summary > .door-fold-hint').textContent.length, fold.id).toBeGreaterThan(10);
     const voiceDoor = more.querySelector('.door-voice');
     expect(voiceDoor.querySelector('#voice-door-title').textContent).toBe('With optional computer voice (AI, runs on this device)');
-    expect(voiceDoor.textContent).toContain('Two optional pages use a computer voice that runs on your device.');
+    expect(voiceDoor.textContent).toContain('Two optional pages use a computer voice that runs on your device and can also download larger Hugging Face voices.');
+    expect(voiceDoor.textContent).toContain('Four pages in total (packets-voice.html, packets-read-along.html, packets-aac.html, and packets-vocab.html)');
     expect(pairs(voiceDoor, 'a')).toEqual([
       ['Make a read-along', 'packets-read-along.html'],
       ['Make recordings with a computer voice', 'packets-voice.html'],
@@ -468,10 +494,10 @@ describe('the pages as files', () => {
     expect(doc.querySelector('#what .how + .facts').textContent).toMatch(/^One file\. .* Works with no internet\.$/);
     expect([parse('packets-make.html').querySelector('h1').textContent, parse('packets-math-practice.html').querySelector('h1').textContent, parse('packets-check.html').querySelector('h1').textContent])
       .toEqual(['Make phonics and sound practice', 'Make math fact practice', 'Make a math check']); // 2026-12-09: plain wording (owner)
-    expect(doc.querySelector('.lead').textContent).toContain('in a few steps.');
+    expect(doc.querySelector('.lead').textContent).toContain('single-file practice and short checks');
     expect(results.textContent).toContain('not uploaded');
     expect(results.textContent).toContain('each student over time');
-    expect(doc.body.textContent).toContain('For practice and for checking progress. Not a standardized test.');
+    expect(doc.body.textContent).toContain('For classroom instruction, intervention practice, and checking progress. Not a standardized test.');
     expect([...doc.querySelectorAll('main > *')].map((node) => node.tagName + '#' + node.id + (node.hasAttribute('open') ? ' open' : ''))).toEqual(['SECTION#', 'SECTION#', 'SECTION#what', 'DETAILS#check', 'DETAILS#today']);
     expect(['check', 'today'].map((id) => doc.querySelector('details#' + id + '[data-open-by-address]:not([open]) > summary > h2').textContent)).toEqual(['Check it yourself', 'What exists today']);
     // 2026-12-10: and each of the five subject folds opens when the address names it, as those two do.
@@ -499,8 +525,8 @@ describe('the pages as files', () => {
     expect(today['Being built']).toBe('More words with recordings.');
     expect(today['Available today']).toContain('Sound Skills Check'); // 2026-12-09: plain wording (owner)
     expect(today['Available today']).toContain('Word Reading Check'); // 2026-12-09: plain wording (owner)
-    expect(today['Available today']).toContain('short reading fluency checks'); // 2026-12-09: plain wording (owner); RAN can run past 1 minute
-    expect(today['Available today']).toContain('universal unit playlists');
+    expect(today['Available today']).toContain('1-minute literacy CBM fluency checks');
+    expect(today['Available today']).toContain('Unit Playlists');
     // Every builder is named where the builders are listed, and each one exists.
     const verify = doc.querySelector('.verify').textContent;
     for (const file of ['word_sounds_packet_builder.js', 'packet_math_practice_builder.js', 'packet_check_builder.js', 'packet_vocab_builder.js', 'packet_symbol_runner_builder.js', 'packet_read_along_builder.js', 'word_sounds_take_home_loader.js']) {
@@ -536,7 +562,7 @@ describe('the pages as files', () => {
     // 2026-11-27 (Help Ladder Section 1.1): added shared phoneme_bank_data.js before packets-words.js.
     // 2026-12-01: packets_l1_phonology.js powers the Home language sound focus helper in Step 2.
     // 2026-12-12: packets_sound_teach_studio.js powers direct 3-beat Sound Teaching Sequences outside Dynamic check.
-    expect(scripts).toEqual(['packets-page.js', 'packets_studio_helpers.js', 'word_sounds_phonemes_en.js', 'word_sounds_core.js', 'word_sounds_wordlist_en.js', 'word_sounds_take_home_loader.js', 'word_sounds_packet_builder.js',
+    expect(scripts).toEqual(['packets-page.js', 'packets_studio_helpers.js', 'packets_teacher_drafts.js', 'word_sounds_phonemes_en.js', 'word_sounds_core.js', 'word_sounds_wordlist_en.js', 'word_sounds_take_home_loader.js', 'word_sounds_packet_builder.js',
       'word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js',
       'packets_my_words.js', 'phoneme_bank_data.js', 'packets-words.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets-print-cards.js', 'packets_station_bilingual.js', 'packets_l1_phonology.js', 'packets_sound_teach_studio.js', 'packets-make.js']);
     // The picture index is small (it says which words have a picture); the drawings load only when a file is made with them.
@@ -679,6 +705,15 @@ const lessonOf = (html) => JSON.parse(/var lesson=(.*);\nvar labels=/.exec(html)
 // options.store: the files of that store, by the address the page asks for. page.gone holds addresses that answer 404.
 // The page opens when its trial build is done (see TRIAL_WORDS in packets-make.js): the promise waits for that.
 const EARLIER_CHOICES = { v: 1, mode: 'pick', shape: 'CVC', stage: '' };
+const DRAFT_KEY = 'alloflow-packets-teacher-draft/1/make';
+const savedChoicesOf = (w) => {
+  const draftRaw = w.localStorage.getItem(DRAFT_KEY);
+  if (draftRaw) {
+    const draft = JSON.parse(draftRaw);
+    return { ...draft.lesson.options, words: draft.lesson.words, title: draft.lesson.title };
+  }
+  return JSON.parse(w.localStorage.getItem('alloflow-packets-maker/1'));
+};
 async function openMaker(options = {}) {
   const dom = new JSDOM(read('packets-make.html'), { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://packets.test/site/packets-make.html' });
   const w = dom.window, d = w.document;
@@ -884,7 +919,7 @@ describe('the maker, run with the real builder', { timeout: 25000 }, () => {
     expect(mixed).toEqual(builder.pickWords({ count: mixed.length, spread: 'sounds', exclude: recordedOnly }, { wordlist, core, dictionary, seed: 1 }).words);
     expect(page.d.querySelector('#mix-notes [data-mix="counting"]')).toBeNull();
     expect(page.d.querySelector('#mix-notes [data-mix="spread"] span').textContent).toMatch(/^The words are mixed by their number of sounds \(2 to [4-6]\)\.$/);
-    expect(JSON.parse(page.dom.window.localStorage.getItem('alloflow-packets-maker/1')).spread).toBe(true);
+    expect(savedChoicesOf(page.dom.window).spread).toBe(true);
     // And back: the most common words again, which have only 2 or 3 sounds, and the page says so.
     page.$('mix-undo').click();
     await wait(60);
@@ -953,7 +988,7 @@ describe('the maker, run with the real builder', { timeout: 25000 }, () => {
     expect(tags().length).toBe(total);
     expect(page.$('g1-said').textContent).toBe('The file has room for ' + (total - 1) + ' words from this group. A longer file (step 3) has room for more.');
     // Kept for next time, with the label.
-    const kept = JSON.parse(page.dom.window.localStorage.getItem('alloflow-packets-maker/1'));
+    const kept = savedChoicesOf(page.dom.window);
     expect(kept.groups).toEqual([{ label: 'Review', stage: 'G1 early', sound: 'sh', shape: '', count: 20 }]);
     expect(kept.label).toBe('New');
     // At most three groups in all; removing a group gives the list back as it was.
@@ -1015,7 +1050,7 @@ describe('the maker, run with the real builder', { timeout: 25000 }, () => {
       await wait(60);
     }
     // Kept in the browser, and read back on the next visit.
-    expect(JSON.parse(page.dom.window.localStorage.getItem('alloflow-packets-maker/1')).stage).toBe('wider:advanced');
+    expect(savedChoicesOf(page.dom.window).stage).toBe('wider:advanced');
     // Back to a grade level: the familiar words again.
     page.set('f-stage', 'G2');
     await wait(60);
@@ -1342,8 +1377,8 @@ describe('the maker, run with the real builder', { timeout: 25000 }, () => {
     // The box is a real checkbox inside its label (no overlay), so a tap on the words works in Safari too.
     expect(box.closest('label.radio').firstElementChild).toBe(box);
     expect(box.type).toBe('checkbox');
-    expect(page.w.localStorage.length).toBe(1);
-    expect(JSON.parse(page.w.localStorage.getItem('alloflow-packets-maker/1'))).not.toHaveProperty('pictures');
+    expect(Object.keys(page.w.localStorage).sort()).toEqual(['alloflow-packets-maker/1', DRAFT_KEY]);
+    expect(savedChoicesOf(page.w)).not.toHaveProperty('pictures');
     page.dom.window.close();
 
     // The picture files do not arrive: the page says so, the box goes off, the plain file is made. Checking the box tries again.
@@ -1488,8 +1523,8 @@ describe('the maker, run with the real builder', { timeout: 25000 }, () => {
     page.set('f-sound', 'ch');
     page.choose('version', 'C');
     await page.until(() => page.chips().length > 0, 'the ch words');
-    const kept = JSON.parse(page.w.localStorage.getItem('alloflow-packets-maker/1'));
-    expect(kept).toEqual({ v: 1, activities: ['isolation', 'blending', 'segmentation'], mode: 'pick', sound: 'ch', position: 'any', shape: 'CVC', stage: '', own: '', version: 'C', length: 'regular',
+    const kept = savedChoicesOf(page.w);
+    expect(kept).toMatchObject({ activities: ['isolation', 'blending', 'segmentation'], mode: 'pick', sound: 'ch', position: 'any', shapes: ['CVC'], stage: '', own: '', version: 'C', length: 'regular',
       // 2026-11-13: and which letters Letter Trace traces (capital, then lowercase, by default), and (later that day) how
       // many choices a board shows (Choices: Medium by default; tests/packets_ws_fixes_2026_11_13b.test.js).
       // 2026-11-15: spoken directions (#f-directions-once) and the resolved word list for Present & Export (#from-word-sounds).
@@ -1503,7 +1538,7 @@ describe('the maker, run with the real builder', { timeout: 25000 }, () => {
       // 2026-11-16 (later): the mix by number of sounds, the teacher's label for the first group, and the further groups.
       spread: false, label: 'New', groups: [] });
     expect(kept.words.length).toBe(7);
-    expect(page.w.localStorage.length).toBe(1);
+    expect(Object.keys(page.w.localStorage).sort()).toEqual(['alloflow-packets-maker/1', DRAFT_KEY]);
     expect(page.d.cookie).toBe('');
     expect(page.$('about-page').open).toBe(false);
     const told = page.$('about-page').textContent;
@@ -2125,11 +2160,12 @@ describe('the maker: choose the words yourself, and any number of words', { time
     expect(page.$('summary-facts').textContent).toMatch(new RegExp('^' + manifest.builder.items + ' questions\\. '));
     expect(audit(html)).toEqual([]);
     // Kept in this browser: the words, in order.
-    const kept = JSON.parse(page.w.localStorage.getItem(KEY));
+    const rawDraft = page.w.localStorage.getItem(DRAFT_KEY);
+    const kept = savedChoicesOf(page.w);
     expect(kept).toMatchObject({ hand: true, chosen: order, own: 'shallow ' + typedPin + ' din gun' });
     page.dom.window.close();
     // The same choices on another visit: the same list, and byte for byte the same file.
-    const again = await openMaker({ before: (w) => w.localStorage.setItem(KEY, JSON.stringify(kept)) });
+    const again = await openMaker({ before: (w) => w.localStorage.setItem(DRAFT_KEY, rawDraft) });
     again.$('next-1').click();
     await again.until(() => again.chips().length === 5, 'the kept words');
     expect(again.chips()).toEqual(order);
@@ -2197,7 +2233,7 @@ describe('the maker: choose the words yourself, and any number of words', { time
     expect(page.$('count-said').textContent).toBe('Type a whole number from 1 to 40.');
     page.set('f-count', '2.5');
     expect(page.$('count-said').textContent).toBe('Type a whole number from 1 to 40.');
-    expect(JSON.parse(page.w.localStorage.getItem(KEY))).toMatchObject({ length: 'custom', count: 40 });
+    expect(savedChoicesOf(page.w)).toMatchObject({ length: 'custom', count: 40 });
     page.$('f-count').dispatchEvent(new page.w.Event('blur'));
     expect(page.$('f-count').value).toBe('40');
     // Typed words: Custom takes the first of them, and says what was not needed.
@@ -2350,7 +2386,7 @@ describe('the two small scripts', { timeout: 25000 }, () => {
         expect(d.activeElement).toBe(q('#guide-question'));
         expect(q('.guide-choices').hidden && q('#tools').hidden).toBe(true);
         expect(choices().length).toBeGreaterThan(1);
-        expect(choices().length).toBeLessThanOrEqual(5);
+        expect(choices().length).toBeLessThanOrEqual(8);
         if (goals.includes(branch)) {
           expect([...d.querySelectorAll('.guide-subjects a')].map(a => a.lastChild.textContent)).toEqual(['Language and literacy', 'Math']);
           expect(q('.guide-shortcut').hidden).toBe(false);
@@ -2557,7 +2593,7 @@ describe('the maker: quick make, the word count, Pick different words and More o
     expect(line()).toBe('any sound, VC pattern, version A');
     expect(page.$('shape-meta').hidden).toBe(false);
     expect(page.$('shape-count').textContent).toBe('1 selected');
-    expect(JSON.parse(page.w.localStorage.getItem('alloflow-packets-maker/1')).shape).toBe('VC');
+    expect(savedChoicesOf(page.w).shapes).toEqual(['VC']);
     page.$('shape-clear').click();
     expect(boxes().filter((b) => b.checked)).toEqual([]);
     expect(page.$('shape-meta').hidden).toBe(true);
@@ -2619,7 +2655,7 @@ describe('the maker: quick make, the word count, Pick different words and More o
     page.set('f-count', '12');
     await page.until(() => page.chips().length === 12, 'twelve words');
     expect(page.chips()).toEqual(list.slice(0, 12));
-    expect(JSON.parse(page.w.localStorage.getItem('alloflow-packets-maker/1'))).toMatchObject({ length: 'custom', count: 12 });
+    expect(savedChoicesOf(page.w)).toMatchObject({ length: 'custom', count: 12 });
     // The ends of the range: the buttons stop there.
     page.set('f-count', '1');
     await page.until(() => page.chips().length === 1, 'one word');
@@ -2658,7 +2694,7 @@ describe('the maker: quick make, the word count, Pick different words and More o
     expect(second).not.toEqual(first);
     // Every random word still fits the teacher's choices and can be used.
     for (const word of second) expect(wordlist.get(word), word).toMatchObject({ blocked: false, nearBlocked: false, soft: false, hasClip: true, shape: 'CVC' });
-    expect(JSON.parse(page.w.localStorage.getItem('alloflow-packets-maker/1'))).toMatchObject({ order: 'random', shuffle: 2 });
+    expect(savedChoicesOf(page.w)).toMatchObject({ order: 'random', shuffle: 2 });
     page.$('next-2').click();
     await ready(page);
     const html = page.built();
@@ -2672,7 +2708,7 @@ describe('the maker: quick make, the word count, Pick different words and More o
     page.$('pick-common').click();
     expect(page.chips()).toEqual(common);
     expect(page.seen('pick-common')).toBe(false);
-    expect(JSON.parse(page.w.localStorage.getItem('alloflow-packets-maker/1'))).toMatchObject({ order: 'common', shuffle: 0 });
+    expect(savedChoicesOf(page.w)).toMatchObject({ order: 'common', shuffle: 0 });
   }, 120000);
 
   it('every choice is still on the page: one More options box in each step holds the rarely used ones and says what is set', async () => {

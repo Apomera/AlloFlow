@@ -104,6 +104,38 @@
             "label": "I explained checks and balances to someone using a real example from the news",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ct-reading"
+          },
+          {
+            "resourceRef": "ct-glossary"
+          },
+          {
+            "resourceRef": "ct-anchor"
+          },
+          {
+            "resourceRef": "ct-timeline"
+          },
+          {
+            "resourceRef": "ct-sort"
+          },
+          {
+            "resourceRef": "ct-quiz"
+          },
+          {
+            "resourceRef": "ct-frames"
+          },
+          {
+            "resourceRef": "ct-memory"
+          },
+          {
+            "resourceRef": "ct-challenge"
+          },
+          {
+            "resourceRef": "ct-faq"
+          }
         ]
       },
       "meta": "8th Grade • 4 goals • argument-focused"
@@ -138,7 +170,59 @@
               "decorative": false,
               "imagenPrompt": "Use case: historical-scene. Asset: one educational historical illustration for a Grade 8 Constitution lesson. A warm, grounded watercolor and ink scene of the Philadelphia Constitutional Convention in the summer of 1787. Adult male delegates in historically plausible late eighteenth-century coats and waistcoats, seated and talking around wood tables in the Pennsylvania State House assembly room, with papers, quills and inkpots. The tall windows and shutters are closed; soft summer light slips through narrow gaps. Convey a hot room and serious deliberation, without depicting a famous person as an exact portrait. All papers entirely blank. Muted warm earth colors and restrained detail, clear educational storybook composition. Leave subtle clean margins. No modern suits, electrical lights, microphone, computer, present-day flag, contemporary furniture, readable writing, numbers, titles, labels, logos or watermark. Artwork is an interpretive scene, not a claimed documentary reconstruction.",
               "caption": "Philadelphia, summer 1787: delegates debated the structure and powers of the federal government. This interpretive scene is not a documentary reconstruction.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-26qz-10dcceed",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "delegates-debate",
+                  "x": 32,
+                  "y": 36,
+                  "label": "Debating compromises",
+                  "description": "In Philadelphia in 1787, delegates clashed over representation, federal power, and slavery — producing compromises like the two-chamber Congress and the Three-Fifths Compromise.",
+                  "check": {
+                    "resourceRef": "ct-quiz",
+                    "itemKey": "great-compromise"
+                  },
+                  "practice": {
+                    "question": "What question divided large and small states at the convention?",
+                    "first": "Which city had the largest meeting hall",
+                    "second": "How states would be represented in Congress",
+                    "correctIndex": 1,
+                    "hint": "Think about whether a larger population should mean more votes."
+                  }
+                },
+                {
+                  "id": "draft-documents",
+                  "x": 52,
+                  "y": 66,
+                  "label": "Replacing the Articles",
+                  "description": "Delegates drafted a stronger national framework because the Articles of Confederation could neither tax nor enforce laws — while building checks to restrain power.",
+                  "check": {
+                    "resourceRef": "ct-quiz",
+                    "itemKey": "articles-weakness"
+                  },
+                  "explain": {
+                    "resourceRef": "ct-frames",
+                    "itemKey": "articles-weakness"
+                  },
+                  "practice": {
+                    "question": "What concern led delegates to propose a stronger national framework?",
+                    "first": "The national government lacked power to carry out key tasks.",
+                    "second": "The national government already controlled every state decision.",
+                    "correctIndex": 0,
+                    "hint": "Compare what the national government was asked to do with what it could enforce."
+                  },
+                  "reading": {
+                    "resourceRef": "ct-reading",
+                    "cue": "The Articles had produced",
+                    "glossaryRef": "ct-glossary",
+                    "term": "Constitution"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -391,6 +475,96 @@
                   "position": "bottom-center",
                   "anchorX": 50,
                   "anchorY": 75
+                }
+              ],
+              "explore": {
+                "imageHash": "img-a93-355072db",
+                "aspectRatio": 1.325
+              },
+              "explorePoints": [
+                {
+                  "id": "legislative-branch",
+                  "x": 12,
+                  "y": 22,
+                  "label": "Legislative (Congress)",
+                  "description": "Congress makes federal laws, confirms judicial nominations in the Senate, and can override a presidential veto with a two-thirds vote in both chambers.",
+                  "check": {
+                    "resourceRef": "ct-quiz",
+                    "itemKey": "veto-override"
+                  },
+                  "explain": {
+                    "resourceRef": "ct-frames",
+                    "itemKey": "veto-override"
+                  },
+                  "practice": {
+                    "question": "Which body can vote to override a presidential veto?",
+                    "first": "Both houses of Congress",
+                    "second": "The President’s Cabinet",
+                    "correctIndex": 0,
+                    "hint": "Trace the check that goes back to the lawmakers."
+                  },
+                  "reading": {
+                    "resourceRef": "ct-reading",
+                    "cue": "legislative branch",
+                    "glossaryRef": "ct-glossary",
+                    "term": "Legislative"
+                  }
+                },
+                {
+                  "id": "executive-branch",
+                  "x": 88,
+                  "y": 22,
+                  "label": "Executive (President)",
+                  "description": "The President enforces laws, may veto bills passed by Congress, and nominates federal judges — checked by congressional overrides and Senate confirmation.",
+                  "check": {
+                    "resourceRef": "ct-quiz",
+                    "itemKey": "veto-override"
+                  },
+                  "explain": {
+                    "resourceRef": "ct-frames",
+                    "itemKey": "veto-override"
+                  },
+                  "practice": {
+                    "question": "Which action lets a president oppose a bill sent by Congress?",
+                    "first": "Casting a vote in each house",
+                    "second": "Vetoing the bill",
+                    "correctIndex": 1,
+                    "hint": "Identify the executive power in the diagram."
+                  },
+                  "reading": {
+                    "resourceRef": "ct-reading",
+                    "cue": "executive branch",
+                    "glossaryRef": "ct-glossary",
+                    "term": "Executive"
+                  }
+                },
+                {
+                  "id": "judicial-branch",
+                  "x": 50,
+                  "y": 76,
+                  "label": "Judicial (Courts)",
+                  "description": "Federal courts review laws and executive actions under the Constitution, checking both Congress and the President.",
+                  "check": {
+                    "resourceRef": "ct-quiz",
+                    "itemKey": "slow-design"
+                  },
+                  "explain": {
+                    "resourceRef": "ct-frames",
+                    "itemKey": "veto-override"
+                  },
+                  "practice": {
+                    "question": "Which branch can assess whether a law conflicts with the Constitution in a case?",
+                    "first": "Executive",
+                    "second": "Judicial",
+                    "correctIndex": 1,
+                    "hint": "Find the branch represented by federal courts."
+                  },
+                  "reading": {
+                    "resourceRef": "ct-reading",
+                    "cue": "judicial branch",
+                    "glossaryRef": "ct-glossary",
+                    "term": "Judicial"
+                  }
                 }
               ]
             }
@@ -830,7 +1004,15 @@
               "Because they expected the country to stay small and rural for a long time"
             ],
             "correctAnswer": "So that no single group could seize control quickly or act unchecked",
-            "conceptLabel": "purpose of checks"
+            "conceptLabel": "purpose of checks",
+            "studyKey": "slow-design",
+            "optionFeedback": [
+              "Even after railroads and telegraphs arrived, the Constitution’s divided powers still intentionally require agreement across branches.",
+              "Dividing authority across branches and chambers slows action so no single faction can quickly seize unchecked control.",
+              "The framers were fixing a system where states ignored national laws — they wanted binding national law with checks, not state vetoes.",
+              "The framers expected the republic to grow and built checks specifically to guard a large, diverse country against concentrated power."
+            ],
+            "transferPrompt": "A student council proposes letting the council president pass new school rules immediately without a council vote so decisions happen faster. Use the framers’ reasoning to evaluate the tradeoff between speed and safeguards."
           },
           {
             "type": "mcq",
@@ -842,7 +1024,15 @@
               "Send it to the states for ratification"
             ],
             "correctAnswer": "Override the veto with a two-thirds vote in both chambers",
-            "conceptLabel": "veto and override"
+            "conceptLabel": "veto and override",
+            "studyKey": "veto-override",
+            "optionFeedback": [
+              "Courts review whether laws match the Constitution; they cannot sign bills into law.",
+              "A presidential veto is a powerful check, yet Congress still has a constitutional counter-check.",
+              "Congress can override a presidential veto if two-thirds of both the House and the Senate vote to pass the bill again.",
+              "State ratification is used for constitutional amendments, not for overriding an ordinary presidential veto."
+            ],
+            "transferPrompt": "Suppose the House passes a bill by a slim 51% majority and the President vetoes it. Explain why overriding the veto is difficult and how that reflects checks and balances."
           },
           {
             "type": "mcq",
@@ -854,7 +1044,15 @@
               "The national government could not tax or enforce its own laws"
             ],
             "correctAnswer": "The national government could not tax or enforce its own laws",
-            "conceptLabel": "articles weakness"
+            "conceptLabel": "articles weakness",
+            "studyKey": "articles-weakness",
+            "optionFeedback": [
+              "The Articles of Confederation did not create a strong executive President at all — that was part of why enforcement failed.",
+              "There was no national court system under the Articles to resolve disputes between states.",
+              "Election dates were not the core breakdown; the national government lacked basic authority to raise funds or enforce laws.",
+              "Because the Confederation Congress could not tax or enforce its laws, the national government could not pay war debts or keep states coordinated."
+            ],
+            "transferPrompt": "Imagine a neighborhood association that can vote on repair budgets but has no power to collect dues or enforce agreements. Explain how that mirrors the weakness of the Articles of Confederation."
           },
           {
             "type": "mcq",
@@ -866,7 +1064,15 @@
               "A rule that the President must come from a small state"
             ],
             "correctAnswer": "A House based on population and a Senate with equal seats per state",
-            "conceptLabel": "great compromise"
+            "conceptLabel": "great compromise",
+            "studyKey": "great-compromise",
+            "optionFeedback": [
+              "The Great Compromise created a two-chamber Congress: House seats based on state population and two Senate seats per state.",
+              "A single chamber with one vote per state was the New Jersey Plan (and the old Articles), which large states rejected.",
+              "The Constitution did not create a council of state governors to veto Congress.",
+              "Presidents can come from any state regardless of population size."
+            ],
+            "transferPrompt": "Two clubs with 100 members and 15 members are merging into one student federation and disagree over voting power. Design a two-chamber compromise inspired by the Great Compromise and explain the tradeoff."
           },
           {
             "type": "mcq",
@@ -878,7 +1084,15 @@
               "It gave women the same federal political and voting rights as property-owning men"
             ],
             "correctAnswer": "It counted three-fifths of enslaved people for representation and taxes without granting them the vote",
-            "conceptLabel": "constitution limits and exclusions"
+            "conceptLabel": "constitution limits and exclusions",
+            "studyKey": "original-flaws",
+            "optionFeedback": [
+              "The original 1787 Constitution left voting qualifications mostly to states, excluding women, enslaved people, and many non-property-holders.",
+              "Slavery was not outlawed nationwide until the 13th Amendment in 1865, nearly eighty years later.",
+              "The Three-Fifths Compromise counted three-fifths of enslaved people for state representation and direct taxes without granting them rights or the vote.",
+              "Women did not gain nationwide constitutional protection for voting rights until the 19th Amendment in 1920."
+            ],
+            "transferPrompt": "Explain how the Constitution’s amendment process allowed later generations to confront and repair major exclusions in the original 1787 document, citing one specific amendment."
           },
           {
             "type": "shortAnswer",
@@ -913,22 +1127,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "The ____ branch can check the ____ branch by ____."
+            "text": "The ____ branch can check the ____ branch by ____.",
+            "studyKey": "veto-override"
           },
           {
-            "text": "The framers separated powers because they assumed ____."
+            "text": "The framers separated powers because they assumed ____.",
+            "studyKey": "slow-design"
           },
           {
-            "text": "The Articles of Confederation failed because ____, which we can see in ____."
+            "text": "The Articles of Confederation failed because ____, which we can see in ____.",
+            "studyKey": "articles-weakness"
           },
           {
-            "text": "One thing the original Constitution got wrong was ____, and it was later repaired by ____."
+            "text": "One thing the original Constitution got wrong was ____, and it was later repaired by ____.",
+            "studyKey": "original-flaws"
           },
           {
-            "text": "I think a slow government is ____ because ____."
+            "text": "I think a slow government is ____ because ____.",
+            "studyKey": "slow-opinion"
           },
           {
-            "text": "If I could add one amendment, it would ____, because ____."
+            "text": "If I could add one amendment, it would ____, because ____.",
+            "studyKey": "new-amendment"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Historian |\n|---|---|---|---|\n| Evidence | Opinion only | One fact from the lesson | Multiple specific facts, correctly used |\n| Vocabulary | Everyday words | Some civic terms | Precise civic terms used naturally |\n| Argument | States a side | Gives one reason | Gives reasons AND addresses the strongest objection |"

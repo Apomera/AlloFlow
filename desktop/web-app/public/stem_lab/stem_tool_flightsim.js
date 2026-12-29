@@ -16166,6 +16166,34 @@ function getFlightCityLayout(city) {
     return next;
   }
 
+  function FlightSimSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#0c4a6e', color: '#e0f2fe', border: '1px solid #38bdf8', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#f0f9ff', color: '#0369a1', border: '1px solid #0284c7', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-flightsim-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 12px', marginTop: 8, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-flightsim-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
   window.StemLab.registerTool('flightSim', {
     icon: '\u2708\uFE0F',
     label: 'SkySchool',
@@ -17239,6 +17267,36 @@ function getFlightCityLayout(city) {
       var flightFullscreenExitPendingRef = useRef(null);
       var flightFullscreenDeckRef = useRef(null);
       var flightFullscreenRefCallback = useRef(null);
+      useEffect(function() {
+        if (typeof window === 'undefined') return;
+        function syncDeckRoom() {
+          var el = flightFullscreenDeckRef.current || document.getElementById('skyschool-flight-container');
+          if (!el) return;
+          var noteLink = document.querySelector('[role=complementary] > a[href="/app/"]');
+          var note = noteLink && noteLink.parentElement;
+          if (!note) {
+            el.removeAttribute('data-flightsim-inset');
+            el.style.removeProperty('--fs-deck-room');
+            return;
+          }
+          var rect = el.getBoundingClientRect();
+          var topInset = Math.max(0, Math.min(220, Math.round(rect.top)));
+          var bottomLimit = Math.min(window.innerHeight, Math.round(note.getBoundingClientRect().top));
+          var room = Math.max(260, Math.round(bottomLimit - topInset - 10));
+          el.style.setProperty('--fs-deck-room', room + 'px');
+          el.setAttribute('data-flightsim-inset', 'true');
+        }
+        syncDeckRoom();
+        var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(syncDeckRoom) : null;
+        if (mo) mo.observe(document.body, { childList: true, subtree: true });
+        window.addEventListener('resize', syncDeckRoom);
+        window.addEventListener('scroll', syncDeckRoom, { passive: true });
+        return function() {
+          if (mo) mo.disconnect();
+          window.removeEventListener('resize', syncDeckRoom);
+          window.removeEventListener('scroll', syncDeckRoom);
+        };
+      }, [d.mode]);
       var [flightConfigUi, setFlightConfigUi] = useState({ flaps: 0, brake: false });
       var brakeLatchedRef = useRef(false);
       var webglCanvasRef = useRef(null);
@@ -33700,6 +33758,7 @@ function getFlightCityLayout(city) {
       }, [view]);
 
       // ── MENU VIEW ──
+      var _fsViewEl = (function() {
       if (view === 'menu') {
         var menuSectionHeadStyle = { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px', fontWeight: 800, color: '#7dd3fc', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 9px', paddingBottom: '6px', borderBottom: '1px solid rgba(125,211,252,0.16)' };
         // ── Progressive disclosure ──
@@ -35901,7 +35960,7 @@ function getFlightCityLayout(city) {
           height: 'calc(100vh - 80px)', minHeight: '500px', maxHeight: 'calc(100vh - 80px)', borderRadius: '14px', overflow: 'hidden', background: 'radial-gradient(circle at 50% 28%, #172554 0%, #071426 48%, #020617 100%)', display: 'flex', flexDirection: 'column', border: '1px solid rgba(125,211,252,0.3)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 -80px 100px rgba(2,6,23,0.32), 0 24px 60px rgba(2,6,23,0.42)' } },
           renderGeoQuiz(),
           renderSprint(),
-          h('style', null, '#skyschool-flight-container:fullscreen,#skyschool-flight-container:-webkit-full-screen{width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;max-height:none!important;border-radius:0!important;border:0!important}#skyschool-flight-container .skyschool-command-rail button{transition:transform .14s ease,filter .14s ease}#skyschool-flight-container .skyschool-command-rail button:hover{transform:translateX(2px);filter:brightness(1.1)}#skyschool-flight-container .skyschool-command-rail button:focus-visible{outline:3px solid #f8fafc;outline-offset:2px}#skyschool-flight-container canvas[role="application"]:focus-visible{outline:3px solid #f8fafc;outline-offset:-3px}@media(max-width:820px){#skyschool-flight-container{min-height:0!important;height:calc(100dvh - 80px)!important;max-height:calc(100dvh - 80px)!important;border-radius:10px!important}.skyschool-hud-dock{top:62px!important;left:8px!important;right:8px!important;width:auto!important}.skyschool-command-rail{width:auto!important;max-width:none!important;align-self:stretch!important;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))!important}.skyschool-rail-collapsed{grid-template-columns:1fr!important;align-self:flex-start!important}.skyschool-command-rail .skyschool-rail-label{grid-column:1/-1}.skyschool-command-rail button{justify-content:center}.skyschool-status-rail{flex-direction:row!important;flex-wrap:wrap!important;column-gap:14px!important;align-items:center!important}.skyschool-tutorial-card{top:auto!important;left:8px!important;right:8px!important;bottom:auto!important;top:142px!important;transform:none!important;width:auto!important;max-width:none!important;max-height:46vh!important;overflow:auto!important}}#skyschool-flight-container .skyschool-caption-short{display:none}@media(max-width:600px){#skyschool-flight-container .skyschool-caption-short{display:inline}#skyschool-flight-container .skyschool-caption-long{display:none}}@media(max-height:520px){#skyschool-flight-container [data-flight-predict="open"]{display:none!important}}@media(max-height:580px){#skyschool-flight-container{min-height:0!important;height:max(280px,calc(100dvh - 80px))!important;max-height:max(280px,calc(100dvh - 80px))!important}}@media(max-height:480px){#skyschool-flight-container .skyschool-tutorial-card{top:72px!important;left:244px!important;right:152px!important;bottom:auto!important;width:auto!important;max-width:none!important;max-height:none!important;overflow:hidden!important;padding:4px 8px!important;border-width:1px!important;display:flex!important;flex-direction:row-reverse;align-items:center;gap:6px}#skyschool-flight-container .skyschool-tutorial-card [data-flight-tutorial-title],#skyschool-flight-container .skyschool-tutorial-card [data-first-flight-guide],#skyschool-flight-container .skyschool-tutorial-card [data-flight-tutorial-extra],#skyschool-flight-container .skyschool-tutorial-card details,#skyschool-flight-container .skyschool-tutorial-card ol{display:none!important}#skyschool-flight-container .skyschool-tutorial-card>div:first-child{margin:0!important}#skyschool-flight-container .skyschool-tutorial-card>div:not(:first-child){display:none!important}#skyschool-flight-container .skyschool-tutorial-card [data-flight-current-cue]{margin:0!important;font-size:11px!important;line-height:1.35!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}}'),
+          h('style', null, '#skyschool-flight-container[data-flightsim-inset="true"]:not(:fullscreen){min-height:260px!important;height:clamp(260px,var(--fs-deck-room,calc(100dvh - 80px)),calc(100dvh - 80px))!important;max-height:var(--fs-deck-room,calc(100dvh - 80px))!important}#skyschool-flight-container:fullscreen,#skyschool-flight-container:-webkit-full-screen{width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;max-height:none!important;border-radius:0!important;border:0!important}#skyschool-flight-container .skyschool-command-rail button{transition:transform .14s ease,filter .14s ease}#skyschool-flight-container .skyschool-command-rail button:hover{transform:translateX(2px);filter:brightness(1.1)}#skyschool-flight-container .skyschool-command-rail button:focus-visible{outline:3px solid #f8fafc;outline-offset:2px}#skyschool-flight-container canvas[role="application"]:focus-visible{outline:3px solid #f8fafc;outline-offset:-3px}@media(max-width:820px){#skyschool-flight-container{min-height:0!important;height:calc(100dvh - 80px)!important;max-height:calc(100dvh - 80px)!important;border-radius:10px!important}.skyschool-hud-dock{top:62px!important;left:8px!important;right:8px!important;width:auto!important}.skyschool-command-rail{width:auto!important;max-width:none!important;align-self:stretch!important;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))!important}.skyschool-rail-collapsed{grid-template-columns:1fr!important;align-self:flex-start!important}.skyschool-command-rail .skyschool-rail-label{grid-column:1/-1}.skyschool-command-rail button{justify-content:center}.skyschool-status-rail{flex-direction:row!important;flex-wrap:wrap!important;column-gap:14px!important;align-items:center!important}.skyschool-tutorial-card{top:auto!important;left:8px!important;right:8px!important;bottom:auto!important;top:142px!important;transform:none!important;width:auto!important;max-width:none!important;max-height:46vh!important;overflow:auto!important}}#skyschool-flight-container .skyschool-caption-short{display:none}@media(max-width:600px){#skyschool-flight-container .skyschool-caption-short{display:inline}#skyschool-flight-container .skyschool-caption-long{display:none}}@media(max-height:520px){#skyschool-flight-container [data-flight-predict="open"]{display:none!important}}@media(max-height:580px){#skyschool-flight-container{min-height:0!important;height:max(280px,calc(100dvh - 80px))!important;max-height:max(280px,calc(100dvh - 80px))!important}}@media(max-height:480px){#skyschool-flight-container .skyschool-tutorial-card{top:72px!important;left:244px!important;right:152px!important;bottom:auto!important;width:auto!important;max-width:none!important;max-height:none!important;overflow:hidden!important;padding:4px 8px!important;border-width:1px!important;display:flex!important;flex-direction:row-reverse;align-items:center;gap:6px}#skyschool-flight-container .skyschool-tutorial-card [data-flight-tutorial-title],#skyschool-flight-container .skyschool-tutorial-card [data-first-flight-guide],#skyschool-flight-container .skyschool-tutorial-card [data-flight-tutorial-extra],#skyschool-flight-container .skyschool-tutorial-card details,#skyschool-flight-container .skyschool-tutorial-card ol{display:none!important}#skyschool-flight-container .skyschool-tutorial-card>div:first-child{margin:0!important}#skyschool-flight-container .skyschool-tutorial-card>div:not(:first-child){display:none!important}#skyschool-flight-container .skyschool-tutorial-card [data-flight-current-cue]{margin:0!important;font-size:11px!important;line-height:1.35!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}}'),
           h('style', null, '#skyschool-flight-container [data-flight-tap-controls] summary:focus-visible,#skyschool-flight-container [data-flight-tap-controls] input:focus-visible{outline:3px solid #f8fafc;outline-offset:2px}#skyschool-flight-container [data-flight-tap-controls] :disabled{opacity:.65;cursor:default}#skyschool-flight-container [data-flight-tap-controls] summary,#skyschool-flight-container [data-flight-tap-controls] input,#skyschool-flight-container [data-flight-tap-controls] button{scroll-margin:8px}#skyschool-flight-container .skyschool-hud-dock:has([data-flight-tap-controls][open]){scroll-padding:8px}@media(max-height:600px){#skyschool-flight-container .skyschool-hud-dock:has([data-flight-tap-controls][open]){max-height:calc(100% - 90px)!important}}'),
           threeLoaded && h('canvas', {
             ref: webglCanvasRef,
@@ -35914,6 +35973,7 @@ function getFlightCityLayout(city) {
           h('canvas', {
             ref: canvasRef,
             role: 'application',
+            'aria-keyshortcuts': tkRotor ? 'w s a d q e + - Space i' : 'w s a d + - [ ] x v q f Space i',
             'aria-label': tkRotor ? __alloT('stem.flightsim.rotor_cockpit_label_v2', 'Rotorcraft flight display. W/S move forward or back, A/D move sideways, Q/E turn the nose, + and − rotor power, Space pause, I info.')
               : d.thirdPerson !== false
                 ? __alloT('stem.flightsim.flight_simulator_chase_view', "Flight simulator, chase camera behind the aircraft. W/S pitch, A/D steer on the ground or bank in flight, + and − throttle, brackets control flaps, X wheel brakes, V change camera, Q quiz, F forces, Space pause, I info.")
@@ -36018,6 +36078,7 @@ function getFlightCityLayout(city) {
                 style: { minWidth: '28px', minHeight: '26px', padding: '0 6px', borderRadius: '7px', background: 'rgba(56,189,248,0.14)', border: '1px solid rgba(125,211,252,0.3)', color: '#e0f2fe', fontSize: '11px', fontWeight: 900, lineHeight: 1, cursor: 'pointer' }
               }, railOpen ? '\u2039\u2039' : '\u203A\u203A'),
               !railOpen && h('button', { type: 'button',
+                'aria-keyshortcuts': sprintResultReady ? undefined : 'Space',
                 onClick: function() { if (!replaySprint()) setFlightPaused(!pausedRef.current); },
                 'aria-label': sprintResultReady ? __alloT('stem.flightsim.replay_geography_sprint', 'Replay geography sprint') : pausedUi ? __alloT('stem.flightsim.label_resume_flight', "Resume flight") : __alloT('stem.flightsim.label_pause_flight', "Pause flight"),
                 'aria-pressed': sprintResultReady ? undefined : pausedUi,
@@ -36054,6 +36115,7 @@ function getFlightCityLayout(city) {
               style: flightGlassButton(fullscreenActive, '#22d3ee')
             }, fullscreenActive ? __alloT('stem.flightsim.exit_fullscreen', '\u26F6 Exit Fullscreen') : __alloT('stem.flightsim.fullscreen', '\u26F6 Fullscreen')),
             railOpen && h('button', { type: 'button',
+              'aria-keyshortcuts': sprintResultReady ? undefined : 'Space',
               onClick: function() { if (!replaySprint()) setFlightPaused(!pausedRef.current); },
               'aria-label': sprintResultReady ? __alloT('stem.flightsim.replay_geography_sprint', 'Replay geography sprint') : pausedUi ? __alloT('stem.flightsim.label_resume_flight', "Resume flight") : __alloT('stem.flightsim.label_pause_flight', "Pause flight"),
               'aria-pressed': sprintResultReady ? undefined : pausedUi,
@@ -36061,7 +36123,7 @@ function getFlightCityLayout(city) {
             }, sprintResultReady ? __alloT('stem.flightsim.replay_geography_sprint', 'Replay geography sprint') : pausedUi ? __alloT('stem.flightsim.caption_resume', "▶ Resume") : __alloT('stem.flightsim.caption_pause', "⏸ Pause")),
             railOpen && renderTapFlightControls(),
             railOpen && h('div', { 'data-flight-status-reader': 'true', style: { gridColumn: '1 / -1', minWidth: 0 } },
-              h('button', { ref: flightStatusButtonRef, type: 'button', 'data-flight-read-status': 'true', 'aria-controls': 'skyschool-flight-status',
+              h('button', { ref: flightStatusButtonRef, type: 'button', 'data-flight-read-status': 'true', 'aria-keyshortcuts': 'i', 'aria-controls': 'skyschool-flight-status',
                 onClick: function(event) { requestFlightStatus(statusSession, statusControls, event.currentTarget); },
                 style: Object.assign({}, flightGlassButton(false, '#7dd3fc'), { minHeight: '44px', width: '100%', boxSizing: 'border-box', overflowWrap: 'anywhere', scrollMargin: '8px' })
               }, __alloT('stem.flightsim.read_flight_status', 'Read flight status')),
@@ -36074,16 +36136,16 @@ function getFlightCityLayout(city) {
               disabled: pausedUi || !!sprintRef.current.active || sprintResultReady || assistanceGroundedUi && !assistanceActive,
               style: Object.assign({}, flightGlassButton(assistanceActive, '#86efac'), { minHeight: '44px' })
             }, __alloT('stem.flightsim.hold_current_flight', 'Hold current flight')),
-            railOpen && !tkRotor && !sprintRef.current.active && !sprintResultReady && h('button', { type: 'button', onClick: function() { triggerGeoQuiz(flightRef.current); }, 'data-flight-open-quiz': 'true', style: Object.assign({}, flightGlassButton(false, '#fbbf24'), { minHeight: '44px' }) }, __alloT('stem.flightsim.quiz', 'Quiz')),
+            railOpen && !tkRotor && !sprintRef.current.active && !sprintResultReady && h('button', { type: 'button', onClick: function() { triggerGeoQuiz(flightRef.current); }, 'data-flight-open-quiz': 'true', 'aria-keyshortcuts': 'q', style: Object.assign({}, flightGlassButton(false, '#fbbf24'), { minHeight: '44px' }) }, __alloT('stem.flightsim.quiz', 'Quiz')),
             railOpen && assistanceActive && h('p', { id: 'skyschool-assistance-targets', role: 'status',
               style: { gridColumn: '1 / -1', margin: '2px 0', padding: '8px', borderRadius: '8px', background: '#064e3b', color: '#d1fae5', fontSize: '12px', lineHeight: 1.5 }
             }, assistanceTargets),
             railOpen && h('button', { type: 'button', onClick: function() { setFlightHelp(true); }, style: Object.assign({}, flightGlassButton(false, '#7dd3fc'), { minHeight: '44px' }) }, __alloT('stem.flightsim.help_reference_title', 'Controls and help')),
-            railOpen && h('button', { type: 'button', onClick: function() { upd('thirdPerson', !d.thirdPerson); },
+            railOpen && h('button', { type: 'button', 'aria-keyshortcuts': 'v', onClick: function() { upd('thirdPerson', !d.thirdPerson); },
               'aria-label': d.thirdPerson ? __alloT('stem.flightsim.label_switch_to_cockpit', "Switch to Cockpit View") : __alloT('stem.flightsim.label_switch_to_chase_cam', "Switch to Chase Cam"),
               style: flightGlassButton(!!d.thirdPerson, '#818cf8')
             }, d.thirdPerson ? __alloT('stem.flightsim.caption_cockpit_view', "🎥 Cockpit View") : __alloT('stem.flightsim.caption_chase_cam', "🎥 Chase Cam")),
-            railOpen && !sprintRef.current.active && !sprintResultReady && h('button', { type: 'button', onClick: function() { upd('showForces', !d.showForces); },
+            railOpen && !sprintRef.current.active && !sprintResultReady && h('button', { type: 'button', 'aria-keyshortcuts': 'f', onClick: function() { upd('showForces', !d.showForces); },
               'aria-label': d.showForces ? __alloT('stem.flightsim.label_hide_forces', "Forces ON — hide force vectors") : __alloT('stem.flightsim.label_show_forces', "Forces — show force vectors"),
               'aria-pressed': !!d.showForces,
               title: __alloT('stem.flightsim.tip_force_vectors', "Force vectors on the aircraft"),
@@ -36119,10 +36181,10 @@ function getFlightCityLayout(city) {
               })
             ),
             railOpen && currentAC.flapDetents && h('div', { style: { gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '5px' } },
-              h('button', { type: 'button', onClick: function() { changeFlapDetent(-1); }, disabled: flightConfigUi.flaps <= 0, 'aria-label': __alloT('stem.flightsim.retract_flaps_one_detent', 'Retract flaps one detent'), style: flightGlassButton(flightConfigUi.flaps > 0, '#fbbf24') }, 'FLAPS −'),
-              h('button', { type: 'button', onClick: function() { changeFlapDetent(1); }, disabled: flightConfigUi.flaps >= currentAC.flapDetents[currentAC.flapDetents.length - 1], 'aria-label': __alloT('stem.flightsim.extend_flaps_one_detent', 'Extend flaps one detent'), style: flightGlassButton(flightConfigUi.flaps > 0, '#fbbf24') }, 'FLAPS +')
+              h('button', { type: 'button', 'aria-keyshortcuts': '[', onClick: function() { changeFlapDetent(-1); }, disabled: flightConfigUi.flaps <= 0, 'aria-label': __alloT('stem.flightsim.retract_flaps_one_detent', 'Retract flaps one detent'), style: flightGlassButton(flightConfigUi.flaps > 0, '#fbbf24') }, 'FLAPS −'),
+              h('button', { type: 'button', 'aria-keyshortcuts': ']', onClick: function() { changeFlapDetent(1); }, disabled: flightConfigUi.flaps >= currentAC.flapDetents[currentAC.flapDetents.length - 1], 'aria-label': __alloT('stem.flightsim.extend_flaps_one_detent', 'Extend flaps one detent'), style: flightGlassButton(flightConfigUi.flaps > 0, '#fbbf24') }, 'FLAPS +')
             ),
-            railOpen && !currentAC.isHelicopter && !currentAC.isDrone && h('button', { type: 'button', onClick: toggleWheelBrake, 'data-flight-brakes': 'true', title: flightConfigUi.brake ? __alloT('stem.flightsim.label_release_brakes', "Release wheel brakes") : __alloT('stem.flightsim.label_set_brakes', "Set wheel brakes"), 'aria-pressed': flightConfigUi.brake, style: flightGlassButton(flightConfigUi.brake, '#ef4444') }, flightConfigUi.brake ? __alloT('stem.flightsim.chip_brakes_set', "🛑 Brakes SET") : __alloT('stem.flightsim.chip_wheel_brakes', "◉ Wheel Brakes")),
+            railOpen && !currentAC.isHelicopter && !currentAC.isDrone && h('button', { type: 'button', 'aria-keyshortcuts': 'x', onClick: toggleWheelBrake, 'data-flight-brakes': 'true', title: flightConfigUi.brake ? __alloT('stem.flightsim.label_release_brakes', "Release wheel brakes") : __alloT('stem.flightsim.label_set_brakes', "Set wheel brakes"), 'aria-pressed': flightConfigUi.brake, style: flightGlassButton(flightConfigUi.brake, '#ef4444') }, flightConfigUi.brake ? __alloT('stem.flightsim.chip_brakes_set', "🛑 Brakes SET") : __alloT('stem.flightsim.chip_wheel_brakes', "◉ Wheel Brakes")),
             railOpen && h('button', { type: 'button', onClick: function() {
               var types = WEATHER_TYPES;
               var wx = weatherRef.current;
@@ -38681,6 +38743,76 @@ function getFlightCityLayout(city) {
 
       // Fallback
       return h('div', { style: { padding: '24px', textAlign: 'center', color: '#94a3b8' } }, __alloT('stem.flightsim.loading_skyschool', 'Loading SkySchool...'));
+      })();
+      var exportFlightSimSheetHtml = function() {
+        var esc = function(s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        };
+        var aircraftVal = (typeof d.aircraft === 'string' && d.aircraft) ? d.aircraft : 'cessna172';
+        var airportVal = (typeof d.airport === 'string' && d.airport)
+          ? d.airport
+          : ((typeof d.departureAirport === 'string' && d.departureAirport) ? d.departureAirport : 'KJFK');
+        var activityVal = selectedLesson || selectedChallenge || (typeof d.learnTopic === 'string' && d.learnTopic) || 'Free Flight';
+        var completedLessonsCount = Object.keys(normalizeFlightLessonCompletions(d.completedLessons)).length;
+        var flightMins = Math.floor(totalFlightTime / 60);
+        var flightSecs = Math.round(totalFlightTime % 60);
+        var metaRows = [
+          ['Active Mode', String(view || 'menu')],
+          ['Selected Aircraft', aircraftVal],
+          ['Departure / Active Airport', airportVal],
+          ['Active Lesson / Challenge', String(activityVal)],
+          ['Airports Visited', String(visitedAirports.length)],
+          ['Flight Time & Lessons', String(flightMins) + ' min ' + String(flightSecs) + ' s \u00B7 ' + String(completedLessonsCount) + ' lessons completed']
+        ].map(function(r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>SkySchool Flight Simulator Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0369a1;margin:0 0 6px;}h2{color:#0284c7;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0f9ff;}.box{border:1.5px solid #0284c7;border-radius:8px;padding:12px;background:#f0f9ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+          '<h1>AlloFlow SkySchool Flight Simulator Lab Sheet</h1>' +
+          '<p>Zero-PII printable offline aerodynamics &amp; navigation log \u00B7 Four forces of flight, critical angle of attack, and stall recovery.</p>' +
+          '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Aerodynamics &amp; Flight Mechanics Reference</h2><table><thead><tr><th>Concept</th><th>Physical Principle</th></tr></thead><tbody>' +
+          '<tr><td><strong>Four Forces</strong></td><td>Steady level flight balances Lift = Weight and Thrust = Drag.</td></tr>' +
+          '<tr><td><strong>Critical Angle of Attack (AoA)</strong></td><td>Airflow separates when AoA exceeds the wing\'s critical angle (~15\u00B0), regardless of airspeed or pitch attitude.</td></tr>' +
+          '<tr><td><strong>Stall Recovery</strong></td><td>Lower nose to reduce AoA below critical, apply smooth power, and level wings before climbing back.</td></tr>' +
+          '</tbody></table>' +
+          '<div class="box"><strong>Student Flight Log &amp; Aerodynamics Reflection</strong>' +
+          '<p>1. Explain why exceeding critical angle of attack causes a stall even when engine power is applied:<br>________________________________________________________________________</p>' +
+          '<p>2. Record one navigation or landing adjustment you tested in SkySchool and how it changed your flight path:<br>________________________________________________________________________</p></div>' +
+          '</main></body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-flightsim-lab-sheet.html';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+          var srMsg = __alloT('stem.flightsim.sr_sheet_exported', 'Exported printable zero-PII SkySchool Flight Simulator Lab Sheet (.html).');
+          if (typeof ctx.announceToSR === 'function') ctx.announceToSR(srMsg);
+          if (typeof addToast === 'function') addToast(__alloT('stem.flightsim.toast_sheet_exported', 'Flight Simulator Lab Sheet (.html) downloaded'), 'success');
+        } catch (_) {}
+      };
+      return h(
+        React.Fragment,
+        null,
+        _fsViewEl,
+        h(FlightSimSheetExportBar, {
+          React: React,
+          isDark: !!ctx.isDark && !ctx.isContrast,
+          isContrast: !!ctx.isContrast,
+          onExport: exportFlightSimSheetHtml,
+          ariaLabel: __alloT('stem.flightsim.export_lab_sheet_aria', 'Export printable zero-PII SkySchool Flight Simulator Lab Sheet HTML'),
+          label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.flightsim.export_lab_sheet', 'Lab Sheet (.html)')
+        })
+      );
     }
   });
 

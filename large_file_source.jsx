@@ -617,7 +617,7 @@ try { _ensureLargeFileA11yCss(); } catch (_) {}
 const LargeFileTranscriptionModal = React.memo(({
     isOpen,
     file,
-    onClose = () => {},
+    onClose: rawOnClose = () => {},
     onConfirm = () => {},
     onBackendChange,
     geminiAvailable,
@@ -628,10 +628,11 @@ const LargeFileTranscriptionModal = React.memo(({
     t
 }) => { if (typeof t === 'function') _alloE2PropT = t; 
     const dialogRef = React.useRef(null);
+    const dragFromInsideRef = React.useRef(false);
     const processingRef = React.useRef(isProcessing);
-    const closeRef = React.useRef(onClose);
+    const closeRef = React.useRef(rawOnClose);
     processingRef.current = isProcessing;
-    closeRef.current = onClose;
+    closeRef.current = rawOnClose;
 
     const voice = typeof window !== 'undefined' ? window.AlloFlowVoice : null;
     const iosCanvas = !!(voice && typeof voice.isIosCanvasVoiceSurface === 'function' && voice.isIosCanvasVoiceSurface());
@@ -697,6 +698,18 @@ const LargeFileTranscriptionModal = React.memo(({
     }, []);
     const stopLfSpeechRef = React.useRef(stopLfSpeech);
     stopLfSpeechRef.current = stopLfSpeech;
+    const handleLfClose = () => {
+        dragFromInsideRef.current = false;
+        stopLfSpeechRef.current?.();
+        if (typeof closeRef.current === 'function') closeRef.current();
+    };
+    const onClose = () => {
+        if (dragFromInsideRef.current) {
+            dragFromInsideRef.current = false;
+            return;
+        }
+        handleLfClose();
+    };
     React.useEffect(() => {
         lfMountedRef.current = true;
         const syncRs = () => {
@@ -806,6 +819,22 @@ const LargeFileTranscriptionModal = React.memo(({
             if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
             if (!isTopTrap()) return;
             if (event.key === 'Escape') {
+                try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
+                if (dialog.querySelector('[data-large-file-listen="true"][aria-pressed="true"]')) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (typeof stopLfSpeechRef.current === 'function') stopLfSpeechRef.current();
+                    return;
+                }
+                const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+                if (openDetails && dialog.contains(openDetails)) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    openDetails.open = false;
+                    const sum = openDetails.querySelector(':scope > summary');
+                    if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+                    return;
+                }
                 if (!processingRef.current) {
                     event.preventDefault();
                     event.stopPropagation();
@@ -851,6 +880,7 @@ const LargeFileTranscriptionModal = React.memo(({
             data-large-file-backdrop="true"
             className="fixed inset-0 z-[99999] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none no-print print:hidden"
             role="presentation"
+            onMouseDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) { dragFromInsideRef.current = true; return; } dragFromInsideRef.current = (e.target !== e.currentTarget); }}
             onClick={() => { if (!isProcessing) onClose(); }}
         >
             <div
@@ -862,13 +892,13 @@ const LargeFileTranscriptionModal = React.memo(({
                 <button
                     type="button"
                     aria-label={t?.('common.close') || 'Close'}
-                    onClick={() => { stopLfSpeech(); onClose(); }} data-help-key="dashboard_close_btn"
+                    onClick={handleLfClose} data-help-key="dashboard_close_btn"
                     disabled={isProcessing}
-                    className="absolute top-4 right-4 min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-full text-slate-600 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="absolute top-4 end-4 min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-full text-slate-600 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     <span className="text-xl" aria-hidden="true">{'\u00D7'}</span>
                 </button>
-                <div className="flex items-center gap-3 mb-4 pr-10">
+                <div className="flex items-center gap-3 mb-4 pe-10">
                     <div className="bg-amber-100 p-3 rounded-full">
                         <span className="text-2xl" aria-hidden="true">{isVideo ? '\uD83C\uDFAC' : '\uD83C\uDFB5'}</span>
                     </div>
@@ -881,7 +911,22 @@ const LargeFileTranscriptionModal = React.memo(({
                         <p className="text-sm text-slate-600 font-medium break-words">{file.name || _alloE2T("large_file.ui.untitled_media_file", "Untitled media file")}</p>
                     </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5 mb-3">
+                <div data-large-file-header-actions="true" onKeyDown={(e) => {
+                    if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                    const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true');
+                    const cur = btns.indexOf(e.target);
+                    if (cur < 0 || btns.length < 2) return;
+                    let rtl = false;
+                    try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                    let next = cur;
+                    if (e.key === 'Home') next = 0;
+                    else if (e.key === 'End') next = btns.length - 1;
+                    else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+                    else next = (cur - 1 + btns.length) % btns.length;
+                    e.preventDefault();
+                    btns[next]?.focus();
+                }} className="flex flex-wrap items-center gap-1.5 mb-3">
                     {canOpenLfReadingSettings && (
                         <button
                             type="button"
@@ -904,7 +949,7 @@ const LargeFileTranscriptionModal = React.memo(({
                     >{isSpeaking ? _alloE2T('common.stop', 'Stop') : _alloE2T('common.listen', 'Listen')}</button>
                 </div>
                 <div id="large-file-description" className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
-                    <p className="text-sm text-amber-800 leading-relaxed">
+                    <p className="text-sm text-amber-950 leading-relaxed">
                         {bt(isVideo
                             ? (t?.('large_file.description_video') ||
                                 `This video is ${fileSizeMB} MB. The audio will be extracted and split into ~${estimatedChunks} smaller 4-minute chunks for transcription, then combined.`)
@@ -981,10 +1026,25 @@ const LargeFileTranscriptionModal = React.memo(({
                         </div>
                     </div>
                 )}
-                <div className="flex flex-col sm:flex-row gap-3 justify-end">
+                <div data-large-file-footer-actions="true" onKeyDown={(e) => {
+                    if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                    const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true');
+                    const cur = btns.indexOf(e.target);
+                    if (cur < 0 || btns.length < 2) return;
+                    let rtl = false;
+                    try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                    let next = cur;
+                    if (e.key === 'Home') next = 0;
+                    else if (e.key === 'End') next = btns.length - 1;
+                    else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+                    else next = (cur - 1 + btns.length) % btns.length;
+                    e.preventDefault();
+                    btns[next]?.focus();
+                }} className="flex flex-col sm:flex-row gap-3 justify-end">
                     <button
                         type="button"
-                        onClick={onClose}
+                        onClick={handleLfClose}
                         disabled={isProcessing}
                         className="min-h-11 px-4 py-2 rounded-lg text-slate-700 font-bold hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
                     >

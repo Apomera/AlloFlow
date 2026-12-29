@@ -80,9 +80,9 @@ describe('Echo Navigator — environment picker is translatable', () => {
     const source = read();
     // ENVIRONMENTS and ENV_UNLOCK are module-scope tables with no translator in
     // scope, so the picker resolves them by id when it renders.
-    expect(source).toMatch(/var envName = t\('stem\.echotrainer\.env_' \+ env\.id \+ '_name', env\.name\)/);
-    expect(source).toMatch(/var envDesc = t\('stem\.echotrainer\.env_' \+ env\.id \+ '_desc', env\.desc\)/);
-    expect(source).toMatch(/var envHint = t\('stem\.echotrainer\.unlock_' \+ env\.id/);
+    expect(source).toMatch(/var envName = __alloT\('stem\.echotrainer\.env_' \+ env\.id \+ '_name', env\.name\)/);
+    expect(source).toMatch(/var envDesc = __alloT\('stem\.echotrainer\.env_' \+ env\.id \+ '_desc', env\.desc\)/);
+    expect(source).toMatch(/var envHint = __alloT\('stem\.echotrainer\.unlock_' \+ env\.id/);
   });
 
   it('uses the localised values in every place the picker shows them', () => {

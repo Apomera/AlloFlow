@@ -933,14 +933,16 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
 
     // Doc 11: StudentAnalytics RTI Meeting Summary
     const saRtiBody = sliceBetween(saRaw, "var _rtiTextInk =", "_saOpenOrDownloadReport(html");
-    const saRtiHtml = docFn('saEscapeReportText', 'studentName', 'dateStr', 'seasonLabel', 'tierResult', 'benchmarkRows', 'daRows', 'interventionRows', 'recommendation', `${saRtiBody}\nreturn html;`)(
+    const planSection = '<section><h2>Progress in this plan</h2><p>3 of 4 current readings</p></section>';
+    const saRtiHtml = docFn('saEscapeReportText', 'studentName', 'dateStr', 'seasonLabel', 'tierResult', 'benchmarkRows', 'daRows', 'interventionRows', 'recommendation', 'meetingGoalHtml', `${saRtiBody}\nreturn html;`)(
       esc, 'Azure Fox', 'April 12, 2026', 'Spring',
       { bg: '#fef9c3', color: '#d97706', border: '#fcd34d', emoji: '🟡', label: 'Review group 2 — check supports' },
       '<tr><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;font-weight:600">ORF (WCPM)</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;text-align:center;font-weight:700;color:#334155">118</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;text-align:center">130</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">Educator review</td></tr>',
       '<tr><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">Apr 10</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">Reading</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">0.82</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">High</td></tr>',
       '<tr><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">Repeated Reading</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">3x/wk</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">15 min</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">2026-03-01</td></tr>',
-      'Educator review required before changing instruction.'
+      'Educator review required before changing instruction.', planSection
     );
+    expect(saRtiHtml).toContain(planSection);
 
     // Doc 12: StudentAnalytics Class Screening Report
     const saClassBody = sliceBetween(saRaw, "var _csTextInk =", "_saOpenOrDownloadReport(html");
@@ -954,14 +956,15 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
 
     // Doc 13: StudentAnalytics Student Progress Report
     const saProgressBody = sliceBetween(saRaw, "const tierColors = {\n        1: {\n          bg: '#dcfce7',\n          color: '#166534'", "_saOpenOrDownloadReport(html");
-    const saProgressHtml = docFn('rti', 's', 'student', 'date', 'calculateRunningRecordMetrics', 'saEscapeReportText', 't', `${saProgressBody}\nreturn html;`)(
+    const saProgressHtml = docFn('rti', 's', 'student', 'date', 'calculateRunningRecordMetrics', 'saEscapeReportText', 't', 'parentGoalHtml', `${saProgressBody}\nreturn html;`)(
       { tier: 2, emoji: '🟡', reasons: ['Fluency developing'], recommendations: ['Practice repeated reading 10 minutes nightly.'] },
       { quizAvg: 84, wsAccuracy: 72, fluencyWCPM: 112, labelChallengeAvg: 90, totalActivities: 12, gamesPlayed: 5, selToolsUsed: 3, selReflectionCount: 2, selStationsCompleted: 2, selStationsTotal: 3 },
       { name: 'Azure Fox', data: { fluencyAssessments: [{ wcpm: 112, date: '2026-04-10', wordData: [{ word: 'wetlands', status: 'correct' }], insertions: [] }] } },
       'April 12, 2026',
       () => ({ accuracy: 92, substitutions: 2, omissions: 1, insertions: 0, selfCorrections: 2, errorRate: 18, scRate: '2:3' }),
-      esc, () => 'Student Progress Report'
+      esc, () => 'Student Progress Report', planSection
     );
+    expect(saProgressHtml).toContain(planSection);
 
     // Doc 14: StudentAnalytics My Learning Journey
     const saJourneyBody = sliceBetween(saRaw, "const growthCard = (label, startVal, endVal, unit) => {", "const blob = new Blob");

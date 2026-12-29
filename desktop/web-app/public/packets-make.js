@@ -16,7 +16,7 @@
 
   var STORE_KEY = 'alloflow-packets-maker/1';
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
-  var SHARED_BI_LANGS = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
+  var SHARED_BI_LANGS = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
   var NWF_STARTER_CVC_WORDS = ['cat', 'map', 'bed', 'pig', 'dog', 'sun', 'hat', 'net', 'red', 'top'];
   var SOUND_CACHE = 'alloflow-packets-sounds-v1';
   var TRY_PAGE = 'packets-try.html';
@@ -213,6 +213,103 @@
   };
   var setText = function (id, text) { var node = $(id); if (node) node.textContent = text; };
   var show = function (id, on) { var node = $(id); if (node) node.hidden = !on; };
+
+  function ensureSrStatus() {
+    var node = $('make-sr-status');
+    if (!node && doc && doc.body) {
+      node = doc.createElement('div');
+      node.id = 'make-sr-status';
+      node.className = 'sr-only';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      doc.body.appendChild(node);
+    }
+    var mkSaid = $('making-said');
+    if (mkSaid) {
+      if (!mkSaid.getAttribute('aria-live')) mkSaid.setAttribute('aria-live', 'polite');
+      mkSaid.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+  function announce(msg) {
+    var node = ensureSrStatus();
+    if (node) node.textContent = String(msg == null ? '' : msg);
+  }
+  function prefersReducedMotion() {
+    try {
+      return !!(window && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'start';
+    try { node.scrollIntoView({ behavior: behavior, block: block }); }
+    catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+  }
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+  }
+  function wireRovingButtons(container, selector) {
+    if (!container || container.getAttribute('data-roving-wired') === '1') return;
+    container.setAttribute('data-roving-wired', '1');
+    container.addEventListener('keydown', function (ev) {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      var k = ev.key;
+      if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+      var items = Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (n) { return !n.hidden && !n.disabled; });
+      if (items.length < 2) return;
+      var idx = items.indexOf(doc.activeElement);
+      if (idx < 0) return;
+      ev.preventDefault();
+      var next = idx;
+      if (k === 'ArrowRight') next = (idx + 1) % items.length;
+      else if (k === 'ArrowLeft') next = (idx - 1 + items.length) % items.length;
+      else if (k === 'Home') next = 0;
+      else if (k === 'End') next = items.length - 1;
+      if (items[next] && typeof items[next].focus === 'function') items[next].focus();
+    });
+  }
+  function isCvdActive() {
+    return !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  }
+  function applyCvdPalette(on) {
+    var active = !!on;
+    if (doc && doc.documentElement) {
+      if (active) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else doc.documentElement.removeAttribute('data-cvd-palette');
+    }
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-cvd-toggle="1"]'), function (btn) {
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+    });
+  }
+  function toggleCvdPalette() {
+    var next = !isCvdActive();
+    applyCvdPalette(next);
+    announce(next ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+  function mountCvdPaletteToggle() {
+    if ($('make-cvd-toggle')) return $('make-cvd-toggle');
+    var host = doc.querySelector('.maker-tools') || $('step-1');
+    if (!host) return null;
+    var active = isCvdActive();
+    var btn = el('button', 'btn btn-small', active ? 'Colorblind palette: On' : 'Colorblind palette');
+    btn.type = 'button';
+    btn.id = 'make-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.addEventListener('click', toggleCvdPalette);
+    host.appendChild(btn);
+    applyCvdPalette(active);
+    return btn;
+  }
   var count = function (n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); };
   var megabytes = function (bytes) { return (bytes / 1e6).toFixed(1); };
   var fileSize = function (bytes) { return bytes >= 1e6 ? megabytes(bytes) + ' MB' : Math.max(1, Math.round(bytes / 1000)) + ' KB'; };
@@ -796,11 +893,162 @@
   // ---------------------------------------------------------------------------
   // What this page keeps: the last choices, in this browser only
   // ---------------------------------------------------------------------------
+  var makerDraft = null, draftItemEdits = null, draftImports = false, quietMakerDraft = false, applyingDraftItems = false;
+  var makerLibraryFailed = false;
+  function draftWordList() {
+    var words = state.mode === 'own' ? typedNow() : state.hand ? state.chosen : wordsForHandoff();
+    return words.filter(function (word) { return word && word.length < 300 && !/^(?:__proto__|prototype|constructor)$/.test(word); });
+  }
+  function draftItemIds(lesson) {
+    return lesson.blocks.map(function (b) {
+      return [b.activity, b.items.map(function (item, i) { return JSON.stringify([itemEditKey(b, item, i), item.word, item.target]); })];
+    });
+  }
+  // Match edited choices to the precise items they came from, after the regular builder checks.
+  function saveItemChanges() {
+    if (applyingDraftItems || !makerDraft || !baseLesson || !baseResult) return;
+    var pending = [];
+    Array.prototype.forEach.call(doc.querySelectorAll('#ws-item-list [data-ie-edit]'), function (field) {
+      if (field.value !== field.defaultValue) pending.push({ key: field.getAttribute('data-ie-edit'),
+        index: field.getAttribute('data-ie-choice-idx'), text: field.value });
+    });
+    draftItemEdits = itemEditStats().hasEdits || pending.length
+      ? { ids: draftItemIds(baseLesson), changes: itemEdits, pending: pending } : null;
+    if (makerDraft) remember();
+  }
+  function restoreItemChanges() {
+    var itemData = draftItemEdits;
+    if (!itemData || !baseLesson || !baseResult) return;
+    if (JSON.stringify(itemData.ids) !== JSON.stringify(draftItemIds(baseLesson))) {
+      setText('ws-item-editor-said', 'This lesson has different questions. Saved edits remain in the draft until you edit this set.');
+      return;
+    }
+    itemEdits = itemData.changes;
+    applyingDraftItems = true;
+    try { applyItemEdits('Restored edits from the teacher draft. Check the choices before sharing.'); }
+    finally { applyingDraftItems = false; }
+    itemData.pending.forEach(function (change) {
+      Array.prototype.forEach.call(doc.querySelectorAll('#ws-item-list [data-ie-edit]'), function (field) {
+        if (field.getAttribute('data-ie-edit') === change.key && field.getAttribute('data-ie-choice-idx') === change.index) field.value = change.text;
+      });
+    });
+  }
+  function setupMakerDraft() {
+    var h = window.AlloPacketTeacherDrafts;
+    if (!h) return;
+    var sample = defaults();
+    delete sample.learner;
+    function beforeReview() {
+      if (!myWords) return;
+      var selected = draftWordList();
+      return myWords.getMany(selected).then(function (entries) {
+        makerLibraryFailed = false;
+        selected.forEach(function (w) {
+          if (entries && entries[w]) mine[w] = entries[w];
+        });
+      }, function () { makerLibraryFailed = true; });
+    }
+    function capture(media) {
+      var words = draftWordList();
+      if (makerLibraryFailed && words.length) media.omit('Could not check My words for selected pictures and recordings');
+      return { options: h.pick(state, Object.keys(sample)), words: words, title: titleForHandoff(),
+        pictures: picturesChoice, split: state.splitFor && state.splitFor.own === state.own ? state.splitFor : null,
+        preview: { omit: previewOmit, seeds: previewSeeds, hidden: words.filter(function (w) { return !!previewNoPicture[w]; }) },
+        items: draftItemEdits,
+        materials: words.map(function (w) { return h.wordAsset(media, w, mineOf(w)); }) };
+    }
+    function strings(rows) { return Array.isArray(rows) && rows.length < 5000 && rows.every(function (s) { return typeof s === 'string'; }); }
+    function all(obj, predicate) { return h.object(obj) && Object.keys(obj).every(function (k) { return predicate(obj[k], k); }); }
+    function on(v) { return v === true; }
+    function validItems(itemData) {
+      if (!itemData) return itemData === null;
+      if (!h.exact(itemData, 'ids changes pending') || !Array.isArray(itemData.ids)) return false;
+      var e = itemData.changes, allowed = [];
+      if (!itemData.ids.every(function (pair) {
+        if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== 'string' || !strings(pair[1])) return false;
+        allowed.push(pair[0]);
+        return true;
+      })) return false;
+      function candidate(c) {
+        return all(c, function (v, k) { return /^(?:text|label|audio)$/.test(k) && typeof v === 'string' &&
+          v.length < 300 && (k !== 'audio' || !/^(?:data|https?|javascript|file|blob):/i.test(v)); });
+      }
+      return h.exact(e, 'sectionOrder omitted distractorEdits removedChoices addedChoices') && strings(e.sectionOrder) &&
+        JSON.stringify(e.sectionOrder.slice().sort()) === JSON.stringify(allowed.sort()) && all(e.omitted, on) &&
+        all(e.distractorEdits, function (d) { return all(d, candidate); }) &&
+        all(e.removedChoices, function (r) { return all(r, on); }) &&
+        all(e.addedChoices, function (a) { return Array.isArray(a) && a.length < 50 && a.every(candidate); }) &&
+        Array.isArray(itemData.pending) && itemData.pending.every(function (p) { return h.shape(p, { key: '', index: '', text: '' }); });
+    }
+    function valid(data, refs) {
+      if (!h.exact(data, 'options words title pictures split preview items materials') || !h.object(data.options)) return false;
+      var x = data.options, preview = data.preview;
+      if (!h.shape(Object.assign({}, x, { mixSeed: null, segExtraChips: '' }), sample) ||
+          !(x.mixSeed === null || Number.isSafeInteger(x.mixSeed)) || !(x.segExtraChips === '' || segChipCount(x.segExtraChips)) ||
+          !(x.questionOrder === null || strings(x.questionOrder)) || !/^(own|pick)$/.test(x.mode) || !/^[ABC]$/.test(x.version) ||
+          ![x.activities, x.shapes, x.stages, x.removed, x.chosen, x.warmupSounds, x.homeLanguages, x.followUpSkip].every(strings) ||
+          x.activities.some(function (a) { return order.indexOf(a) < 0; }) ||
+          !x.groups.every(function (g) { return h.shape(g, { label: '', stage: '', sound: '', shape: '', count: 0 }); }) ||
+          !strings(data.words) || typeof data.title !== 'string' || !/^(?:on|off)?$/.test(data.pictures) ||
+          !h.exact(preview, 'omit seeds hidden') || !all(preview.omit, on) || !all(preview.seeds, Number.isSafeInteger) || !strings(preview.hidden)) return false;
+      if (data.split !== null && (!h.exact(data.split, 'per own groups') || !Number.isInteger(data.split.per) ||
+          data.split.own !== x.own || !all(data.split.groups, strings))) return false;
+      return validItems(data.items) && Array.isArray(data.materials) && data.materials.length === data.words.length &&
+        data.materials.every(function (r, i) { return h.readWordAsset(refs, r).word === data.words[i]; });
+    }
+    function apply(data, refs, startup) {
+      quietMakerDraft = true;
+      makerLibraryFailed = false;
+      draftImports = !startup;
+      state = Object.assign(defaults(), data.options);
+      if (data.split) state.splitFor = data.split;
+      fromFile = Object.create(null);
+      data.materials.forEach(function (r) {
+        var entry = h.readWordAsset(refs, r);
+        fromFile[entry.word] = entry;
+      });
+      draftItemEdits = data.items;
+      picturesChoice = data.pictures;
+      picturesNote = '';
+      resetPreview(true);
+      previewOmit = data.preview.omit;
+      previewSeeds = data.preview.seeds;
+      previewOwnPic = Object.create(null);
+      previewNoPicture = Object.create(null);
+      data.preview.hidden.forEach(function (w) { previewNoPicture[w] = true; });
+      clearTimeout(ownTimer);
+      clearTimeout(pickTimer);
+      picked = null;
+      pickRun++;
+      $('f-own').value = state.own;
+      if (!startup) {
+        lessonTab = null;
+        clearBuilt();
+        syncHelpUi();
+        syncExtraOptionsUi();
+        syncStationBilingualUi();
+        drawOwn();
+        goTo(1, true);
+      }
+    }
+    var followupMode = !!(window.AlloPacketHandoff && window.AlloPacketHandoff.followup && window.AlloPacketHandoff.followup.isEditor());
+    makerDraft = h.mount({ editor: 'make', local: !lessonDraftTab && !followupMode, beforeReview: beforeReview,
+      fields: 'f-keep-word-starts f-only-pictures', capture: capture, validate: valid, apply: apply,
+      picture: function (uri) { return !!normalizeDraftPictureUri(uri); },
+      note: 'The draft includes the selected words and lesson edits. A lesson opened from Lesson Map stays in this tab until you request a file.' });
+    if (makerDraft && !followupMode) makerDraft.loadLocal();
+    ['input', 'change', 'click'].forEach(function (event) {
+      doc.addEventListener(event, function (e) {
+        if (makerDraft && !$('teacher-draft').contains(e.target)) quietMakerDraft = false;
+      }, true);
+    });
+  }
   function wordsForHandoff() {
     try { return typeof fileWords === 'function' ? fileWords() : []; } catch (_) { return []; }
   }
   function remember() {
     // A draft brought from a lesson belongs to this tab. Preserve the maker's own saved draft.
+    if (makerDraft) return quietMakerDraft ? false : makerDraft.saveLocal();
     if (lessonDraftTab) return;
     try {
       var shapesNow = activeShapes(), stagesNow = cleanStages(state.stages);
@@ -2076,6 +2324,7 @@
     var stored = Object.prototype.hasOwnProperty.call(mine, word) ? mine[word] : null;
     var file = Object.prototype.hasOwnProperty.call(fromFile, word) ? fromFile[word] : null;
     if (!file) return stored;
+    if (draftImports) return file;
     var out = { word: word };
     if (stored) Object.keys(stored).forEach(function (key) { out[key] = stored[key]; });
     OWN_PARTS.forEach(function (part) { if (!out[part] && file[part]) out[part] = file[part]; });
@@ -2790,10 +3039,12 @@
         var url = '';
         try { url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })); } catch (_) { url = ''; }
         if (!url) { setText('my-words-said', 'This browser cannot save files from a page.'); return; }
+        var nowD = new Date();
+        var localDay = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
         var link = document.createElement('a');
-        link.href = url; link.download = 'my-words__' + new Date().toISOString().slice(0, 10) + '.json'; link.hidden = true;
+        link.href = url; link.download = 'my-words__' + localDay + '.json'; link.hidden = true;
         document.body.appendChild(link); link.click(); document.body.removeChild(link);
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
         setText('my-words-said', 'Saved ' + count(data.words.length, 'word') + ' as a file.');
       }, function () { setText('my-words-said', 'My words could not be read.'); });
     });
@@ -2939,6 +3190,7 @@
       words.forEach(function (word) {
         var entry = Object.prototype.hasOwnProperty.call(found, word) ? found[word] : null;
         var file = Object.prototype.hasOwnProperty.call(fromFile, word) ? fromFile[word] : null;
+        if (draftImports && file) entry = null;
         var off = !!previewNoPicture[word];
         if (!entry && !file && !off) return;
         var part = function (name) { return (entry && entry[name]) || (file && file[name]) || null; };
@@ -5218,6 +5470,7 @@
     if (at < 0 || to < 0 || to >= keys.length) return;
     keys.splice(to, 0, keys.splice(at, 1)[0]);
     state.questionOrder = keys;
+    remember();
     drawOrder();
     setText('order-said', list[at].label + ': now ' + (to + 1) + ' of ' + keys.length + '.');
     drawLengths();
@@ -6123,7 +6376,13 @@
         tpLink.hidden = true;
       }
     }
-    setText('making-said', 'The file is ready: ' + count(total, 'question') + ', ' + fileSize(built.bytes) + '.');
+    var readyMsg = 'The file is ready: ' + count(total, 'question') + ', ' + fileSize(built.bytes) + '.';
+    setText('making-said', readyMsg);
+    announce(readyMsg);
+    var sumEl = $('summary');
+    if (sumEl) sumEl.setAttribute('data-cvd-cue', 'ready');
+    var bpEl = $('build-problem');
+    if (bpEl) bpEl.setAttribute('data-cvd-cue', 'error');
     drawBatch();
     openPendingScript();
   }
@@ -6141,6 +6400,7 @@
       origManifest.learnerLabel = learnerNow;
       renderStep3Output(origLesson, origManifest, origBaseHtml, origFinalHtml, baseResult.outLines.slice());
       drawItemEditor(focusSpec);
+      saveItemChanges();
       if (announcement) setText('ws-item-editor-said', announcement);
       return;
     }
@@ -6195,6 +6455,7 @@
     if (stats.removed > 0) nextOut.push(count(stats.removed, 'item') + ' removed in Review & customize items.');
     renderStep3Output(editedLesson, editedManifest, nextBaseHtml, nextFinalHtml, nextOut);
     drawItemEditor(focusSpec);
+    saveItemChanges();
     if (announcement) setText('ws-item-editor-said', announcement);
   }
   function drawItemEditor(focusSpec) {
@@ -6314,7 +6575,8 @@
                 if (entry.editable) {
                   var inp = el('input', 'ws-ie-dist-input' + (choiceSpec.singleLetter ? ' ws-ie-dist-letter' : ''));
                   inp.type = 'text';
-                  inp.value = entry.display;
+                  inp.defaultValue = inp.value = entry.display;
+                  inp.addEventListener('input', saveItemChanges);
                   inp.maxLength = choiceSpec.singleLetter ? 1 : 24;
                   inp.setAttribute('autocomplete', 'off');
                   inp.setAttribute('spellcheck', 'false');
@@ -6858,6 +7120,7 @@
     renderStep3Output(result.lesson || null, manifest || null, baseHtml, result.html, out);
     drawFollowUps(result.followUps);
     drawItemEditor();
+    restoreItemChanges();
   }
   function saveFile() {
     if (!built) return;
@@ -7275,6 +7538,8 @@
     if (typeof result.orderSeed === 'number') fresh.mixSeed = result.orderSeed;
     state = fresh;
     picked = null;
+    draftImports = false;
+    draftItemEdits = null;
     fromFile = result.own && typeof result.own === 'object' ? result.own : {};
     var n = result.words.length;
     // 2026-12-09: a file with different words in each activity: the switch is on, and the length is each activity's words.
@@ -7672,6 +7937,14 @@
   }
   function takeHandedDraft() {
     var handoff = window.AlloPacketHandoff;
+    if (handoff && handoff.followup && typeof handoff.followup.isEditor === 'function' && handoff.followup.isEditor() && typeof handoff.followup.mount === 'function') {
+      handoff.followup.mount(doc, 'word_sounds', function (draft) {
+        if (draft && draft.kind === 'cbm_nwf') { applyCbmNwfDraft(draft); return true; }
+        if (draft && draft.kind === 'word_sounds' && Array.isArray(draft.words) && draft.words.length) { applyWordSoundsDraft(draft); return true; }
+        return false;
+      });
+      return;
+    }
     var draftHash = (handoff && handoff.DRAFT_HASH) || '#import-draft';
     if (!handoff || typeof handoff.takeDraft !== 'function' || window.location.hash !== draftHash) return;
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
@@ -7717,6 +7990,9 @@
       var n = Number(tab.getAttribute('data-go'));
       if (n === step) tab.setAttribute('aria-current', 'step'); else tab.removeAttribute('aria-current');
       tab.classList.toggle('is-done', n < step);
+      var cue = n === step ? 'current' : (n < step ? 'done' : 'upcoming');
+      tab.setAttribute('data-cvd-cue', cue);
+      tab.setAttribute('data-make-step-cue', cue);
     });
     var name = productName();
     doc.title = (name ? name + ': ' : '') + 'Make phonics and sound practice, step ' + step + ' of 3';
@@ -7727,7 +8003,11 @@
       $('f-keep-word-starts').focus();
     } else if (!quiet && !stayed) {
       var heading = $('step-' + step + '-title');
-      if (heading) { heading.focus(); if (typeof heading.scrollIntoView === 'function') heading.scrollIntoView({ block: 'start' }); }
+      if (heading) {
+        announce('Step ' + step + ' of 3: ' + String(heading.textContent || '').trim());
+        heading.focus();
+        scrollIntoViewRespectingMotion(heading, { block: 'start' });
+      }
     }
   }
 
@@ -7765,8 +8045,11 @@
       radio.addEventListener('change', function () {
         if (!radio.checked) return;
         state.helpMode = radio.value;
+        var hBox = $('help-mode-box');
+        if (hBox) hBox.setAttribute('data-cvd-cue', state.helpMode || 'standard');
         syncHelpUi();
         remember();
+        announce('Help mode: ' + state.helpMode + '.');
         if (step === 3) makeSoon(0);
       });
     });
@@ -8020,6 +8303,7 @@
         btn.type = 'button';
         btn.className = 'btn btn-small';
         btn.setAttribute('data-class-recipe', rec.id);
+        btn.setAttribute('data-cvd-cue', rec.helpMode || 'standard');
         btn.setAttribute('aria-pressed', 'false');
         btn.textContent = rec.label;
         btn.addEventListener('click', function () {
@@ -8037,12 +8321,15 @@
           buttons.forEach(function (other) {
             other.setAttribute('aria-pressed', String(other === btn));
           });
-          status.textContent = 'Applied recipe: ' + rec.label + '. Press Make this file to build, or adjust options below.';
+          var rMsg = 'Applied recipe: ' + rec.label + '. Press Make this file to build, or adjust options below.';
+          status.textContent = rMsg;
+          announce(rMsg);
         });
         buttons.push(btn);
         row.appendChild(btn);
       });
 
+      wireRovingButtons(row, 'button[data-class-recipe]');
       wrap.appendChild(topBar);
       wrap.appendChild(row);
       wrap.appendChild(status);
@@ -8052,12 +8339,13 @@
     $('f-title').addEventListener('input', function () {
       state.title = this.value;
       state.titleEdited = !!this.value.trim();
+      remember();
       makeSoon(700);
     });
     $('f-title').addEventListener('blur', function () { if (!state.titleEdited) this.value = autoTitle(); });
     wireBatch();
     wireItemEditor();
-    $('f-pictures').addEventListener('change', function () { picturesChoice = this.checked ? 'on' : 'off'; picturesNote = ''; makeSoon(0); drawLengths(); });
+    $('f-pictures').addEventListener('change', function () { picturesChoice = this.checked ? 'on' : 'off'; picturesNote = ''; remember(); makeSoon(0); drawLengths(); });
     if ($('f-repeat-missed')) $('f-repeat-missed').addEventListener('change', function () { state.repeatMissed = this.checked; this.parentNode.classList.toggle('is-on', this.checked); remember(); makeSoon(0); drawLengths(); });
     // 2026-12-07 (round 4): no score at the end (step 3); extra chips in Break it Down and matched second try (step 1).
     if ($('f-hide-score')) $('f-hide-score').addEventListener('change', function () { state.hideEndScore = this.checked; this.parentNode.classList.toggle('is-on', this.checked); remember(); makeSoon(0); drawLengths(); });
@@ -8235,7 +8523,7 @@
             var ps = typeof parsedUdl.pageSize === 'string' ? parsedUdl.pageSize.trim().toLowerCase() : '';
             if (ps === 'a4' || ps === 'letter') udl.pageSize = ps;
             var bi = typeof parsedUdl.bilingualLang === 'string' ? parsedUdl.bilingualLang.trim().toLowerCase() : '';
-            if (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') udl.bilingualLang = bi;
+            if (SHARED_BI_LANGS.indexOf(bi) >= 0) udl.bilingualLang = bi;
           }
         }
       } catch (_) {}
@@ -8502,6 +8790,8 @@
       closeMores();
       // What came from an opened file, and the code names for each student, go too.
       fromFile = {};
+      draftImports = false;
+      draftItemEdits = null;
       show('reopen-note', false);
       if ($('f-batch-names')) $('f-batch-names').value = '';
       syncStationBilingualUi();
@@ -8998,6 +9288,7 @@
       ? window.AlloPacketHandoff.takeLessonTab('maker') : null;
     lessonDraftTab = !!lessonTab;
     state = lessonDraftTab ? defaults() : recall();
+    setupMakerDraft();
     if (lessonTab) {
       if (lessonTab.words) { state.mode = 'own'; state.own = lessonTab.words; }
       state.homeLanguages = cleanHomeLanguages(lessonTab.languages);
@@ -9037,6 +9328,40 @@
     if (carriedLearners.length || carriedFromCtx) {
       renderContextReturnBanner(carriedLearners, carriedFromCtx);
     }
+    ensureSrStatus();
+    mountCvdPaletteToggle();
+    var hBoxInit = $('help-mode-box');
+    if (hBoxInit) hBoxInit.setAttribute('data-cvd-cue', (state && state.helpMode) || 'standard');
+    wireRovingButtons(doc.querySelector('nav[aria-label="Steps"] .steps'), '.step-tab');
+    wireRovingButtons(doc.querySelector('#quick .quick-recipes'), 'button[data-recipe]');
+    doc.addEventListener('keydown', function (ev) {
+      if (!ev || ev.defaultPrevented || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (doc.body && doc.body.classList.contains('pc-on')) return;
+      if ((ev.key === 'c' || ev.key === 'C') && !isEditableTarget(ev.target)) {
+        ev.preventDefault();
+        toggleCvdPalette();
+        return;
+      }
+      if (ev.key === 'Escape') {
+        var rNote = $('reopen-note');
+        if (rNote && !rNote.hidden) {
+          ev.preventDefault();
+          reopenPending = null;
+          show('reopen-note', false);
+          announce('Closed file notice.');
+          if ($('reopen-choose') && typeof $('reopen-choose').focus === 'function') $('reopen-choose').focus();
+          return;
+        }
+        var oEditor = $('order-editor');
+        if (oEditor && !oEditor.hidden) {
+          ev.preventDefault();
+          oEditor.hidden = true;
+          drawOrder();
+          announce('Closed question order editor.');
+          if ($('order-edit') && typeof $('order-edit').focus === 'function') $('order-edit').focus();
+        }
+      }
+    });
     if (myWords) {
       wireMyWords();
       // Another tab (Find a picture) or this one changed the store: read it again.

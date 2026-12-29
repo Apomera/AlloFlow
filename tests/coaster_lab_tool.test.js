@@ -1864,7 +1864,7 @@ describe('coaster lab — the train is a length, not a point', () => {
     // the rendered card is honest about the boundary of the model
     // the rigid-train energy statement, shared by the sim, the HUD and the camera
     expect(src).toContain('function trainSpeed2(yRef){');
-    expect(src).toContain('return Math.max(0, sim.v * sim.v + 2 * G0 * (yRef - ySum / TRAIN_CARS));');
+    expect(src).toContain('return Math.max(0, sim.v * sim.v + 2 * world.g * (yRef - ySum / TRAIN_CARS));');
     expect(src).toContain('const vSeat2 = trainSpeed2(yRef);');
     expect(src).toContain('Certification and the headline figures above use the point-mass physics your');
     expect(src).toContain('html += renderSeatCard(tele);');
@@ -1907,7 +1907,9 @@ describe('coaster lab — you can ride any row, and shape hills to win rows', ()
     const hudEnd = indexOfOrThrow(src, '\n}', { from: miniMapAt, file: p, label: 'end of updateHUD' });
     const hud = src.slice(s, hudEnd);
     expect(hud).toContain('// the reference point itself — left bit-for-bit as it always was');
-    expect(hud).toContain('gV = tr0.upY + sim.v * sim.v * tr0.kUp / G0;');
+    // w is local gravity over Earth's: exactly 1 except on a Lab visit to another world
+    expect(hud).toContain('w = world.g / G0');
+    expect(hud).toContain('gV = w * tr0.upY + sim.v * sim.v * tr0.kUp / G0;');
   });
 
   it.each(TOOL_PATHS)('%s: the riders are posed by their own row, and stand down when told to', (p) => {
@@ -2131,7 +2133,7 @@ describe('coaster lab — you can ride any row, and shape hills to win rows', ()
   it.each(TOOL_PATHS)('%s: Scenic camera composes alternating trackside views and honors steady motion', (p) => {
     const src = readFileSync(resolve(process.cwd(), p), 'utf8');
     for (const marker of [
-      "const CAMERA_MODES = ['orbit', 'onboard', 'chase', 'scenic']", "scenic: 'Scenic'", "camMode === 'scenic'",
+      "const CAMERA_MODES = ['orbit', 'onboard', 'chase', 'scenic', 'film']", "scenic: 'Scenic'", "camMode === 'scenic'",
       'const sideSign = shot % 2 ? 1 : -1;', 'camera.position.lerp(_chase, reducedMotion() ? 1 : 0.055);',
       "camMode === 'scenic' ? 58", 'Cycle camera: orbit, onboard, chase, scenic',
     ]) expect(src).toContain(marker);
@@ -2161,7 +2163,7 @@ describe('coaster lab — you can ride any row, and shape hills to win rows', ()
     const src = readFileSync(resolve(process.cwd(), p), 'utf8');
     for (const marker of [
       'function telemetryIndexAtDistance(pts, targetS){', 'function bindTelemetryCharts(tele){',
-      "for(const id of ['chV', 'chG', 'chL'])", "cv.dataset.scrubbable = 'true';",
+      "for(const id of ['chV', 'chG', 'chL', 'chH'])", "cv.dataset.scrubbable = 'true';",
       "cv.addEventListener('pointerdown'", "cv.addEventListener('pointermove'",
       'applyTelemetryFrame(telemetryIndexAtDistance(tele.trace, targetS));',
       'keyboard users can use the ride-position slider.',
@@ -2174,7 +2176,7 @@ describe('coaster lab — you can ride any row, and shape hills to win rows', ()
     for (const marker of [
       'id="clab-nodeBankDelta"', 'const selectionBankFrame = new THREE.Group()',
       'new THREE.PlaneGeometry(5.4, 1.7)', 'selectionBankBasis.makeBasis(side, up, tangent);',
-      'bankDelta: actualBank - bank', "bankGap < 2 ? 'Matched'",
+      'bankDelta: actualSignedBank * turnSign - bank', "bankGap < 2 ? 'Matched'",
       'selectionBankMat.color.setHex(cfg.rail);',
       'selectionBankFrame.visible = selectionGuide.visible && !!selectionBankFrame.userData.ready;',
     ]) expect(src).toContain(marker);
@@ -2219,7 +2221,7 @@ it.each(TOOL_PATHS)('%s: WCAG cues remain visible, non-color dependent, and prog
     "(gvHot ? ' LIMIT' : '')", "(glHot ? ' LIMIT' : '')",
     'id="clab-nodeLens" role="group" aria-label="No track node selected"',
     "lens.setAttribute('aria-label', `${d.section} node.",
-    "rootEl.setAttribute('aria-keyshortcuts', 'Space R C X P H')",
+    "rootEl.setAttribute('aria-keyshortcuts', 'Space R C X P H L K S')",
     'if(e.target !== rootEl) return;',
     "chainBtn.setAttribute('aria-pressed', String(prop.mode === 'chain'))",
     "e.target.setAttribute('aria-pressed', String(audio.enabled))",

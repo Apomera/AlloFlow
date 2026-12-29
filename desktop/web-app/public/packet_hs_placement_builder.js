@@ -5,12 +5,12 @@
 //   - Section B: Grammar & Academic Syntax (8 items across Zones 1-3)
 //   - Section C: Comprehension & Context Vocabulary (8 items across 1 Hi-Lo + 1 Grade-Level passage)
 // Ends with an independent per-strand Practice Track Recommendation Card (Foundational Bridge,
-// Intermediate Builder, or Advanced HS Reader) plus an automatic Word Reading Check (packets-cat.html)
+// Intermediate Builder, or Advanced Reader) plus an automatic Word Reading Check (packets-cat.html)
 // nudge if Word Study Zone 1 < 60%. Zero elementary grade labels; honest non-standardized disclaimer.
 (function (root) {
   'use strict';
 
-  var VERSION = 1;
+  var VERSION = 2;
   var ACTIVITY_IDS = ['hs_placement_item', 'hs_placement_summary'];
 
   function getLoader(opts) {
@@ -47,21 +47,21 @@
     bridge: {
       id: 'bridge',
       label: 'Foundational Bridge',
-      packRange: 'High School Track 1 (Foundational Bridge · Weeks 1–6)',
+      packRange: 'Reading Track 1 (Foundational Bridge · Weeks 1–6)',
       packPrefix: 'oer_hs_t1_w',
       summary: 'Focus on syllable division, core sentence foundations, and high-interest accessible passages.',
     },
     builder: {
       id: 'builder',
       label: 'Intermediate Builder',
-      packRange: 'High School Track 2 (Intermediate Builder · Weeks 1–6)',
+      packRange: 'Reading Track 2 (Intermediate Builder · Weeks 1–6)',
       packPrefix: 'oer_hs_t2_w',
       summary: 'Focus on academic affixes & spelling shifts, clause combining & punctuation, and mixed-level texts.',
     },
     advanced: {
       id: 'advanced',
-      label: 'Advanced HS Reader',
-      packRange: 'High School Track 3 (Advanced HS Reader · Weeks 1–6)',
+      label: 'Advanced Reader',
+      packRange: 'Reading Track 3 (Advanced Reader · Weeks 1–6)',
       packPrefix: 'oer_hs_t3_w',
       summary: 'Focus on Greek/Latin roots & prefixes, clear sentence structure, and grade-level literary & paired-argument texts.',
     },
@@ -107,6 +107,9 @@
         pct: pct,
         zone1Pct: z1Pct,
         track: track,
+        provisional: true,
+        complete: total === 8,
+        needsTeacherCheck: true,
         trackLabel: TRACKS[track].label,
         packRange: TRACKS[track].packRange,
         summary: TRACKS[track].summary,
@@ -131,243 +134,108 @@
     '[P2] Rather than abandoning electric buses in cold climates, several northern transit agencies adapted their operations. Mechanics preheat buses while they remain plugged into depot chargers overnight, install fast overhead charging arms at major transfer hubs, and retain a small reserve of hybrid buses for extreme polar cold snaps. Together, these strategies cut winter route cancellations sharply while still slashing annual diesel exhaust along busy school corridors.',
   ].join('\n\n');
 
-  var PLACEMENT_ITEMS = [
-    // SECTION A: Word Study & Multisyllabic Decoding (8 items: 3 Z1, 3 Z2, 2 Z3)
-    {
-      id: 'pl-ws-1', strand: 'word_study', strandLabel: 'Section A · Word Study', zone: 1,
-      prompt: 'Which syllable split correctly divides "submit"?',
-      choices: ['sub · mit', 'su · bmit', 'subm · it', 's · ubmit'],
-      target: 'sub · mit',
+  // A form has eight items per strand. The first authoring value is the key.
+  // IDs belong to the authored option, never to its position on the screen.
+  var CHECK_FORMS = {
+    A: {
+      passages: [['A library for tools', PASSAGE_HILO], ['Keeping winter buses running', PASSAGE_HS]],
+      rows: [
+        ['Split “submit” between the two middle consonants.', 'sub · mit', 'su · bmit', 'subm · it', 's · ubmit'],
+        ['Which split keeps the last consonant and le together in “candle”?', 'can · dle', 'cand · le', 'ca · ndle', 'candl · e'],
+        ['A rapid test gives a result before the bus leaves. What does rapid mean?', 'quick to finish', 'easy to repeat', 'hard to measure', 'ready to collect'],
+        ['How does a witness contradict an earlier statement?', 'Say the opposite', 'Restate the point', 'Explain the wording', 'Read the words aloud'],
+        ['Add -ing to “occur”. Which spelling is correct?', 'occurring', 'ocuring', 'occuring', 'occurreing'],
+        ['Add -able to “rely”. Which spelling is correct?', 'reliable', 'relyable', 'relieble', 'relyible'],
+        ['What does irreversible mean?', 'Unable to be undone', 'Hard to carry out', 'Ready to be repeated', 'Slow to change course'],
+        ['Which energy source fits the roots in geothermal?', 'Heat inside Earth', 'Motion of ocean waves', 'Light from the sun', 'Wind across a field'],
+        ['Which joins the ideas into one complete sentence?', 'The bus ran late, but we made it.', 'The bus ran late, we made it.', 'Although the bus ran late and we made it.', 'The bus running late, still on time.'],
+        ['Yesterday the stack of lab notebooks ___ beside the sink.', 'was', 'were', 'are', 'have been'],
+        ['Which sentence keeps the verbs in past tense?', 'We tested the hose and logged the result.', 'We test the hose and logged the result.', 'We tested the hose and log the result.', 'We test the hose and will log the result.'],
+        ['Show the result. The motor overheated, ___ we added vents.', 'so', 'but', 'or', 'yet'],
+        ['Which sentence uses the opening clause correctly?', 'Although it rained, the buses ran.', 'Although it rained, but the buses ran.', 'Although it rained the buses ran.', 'Although it rained, the buses running.'],
+        ['Which sentence sets off the extra information about kelp?', 'Kelp, a brown alga, shelters fish.', 'Kelp, a brown alga shelters fish.', 'Kelp a brown alga, shelters fish.', 'Kelp, a brown alga, shelters, fish.'],
+        ['Which sentence makes it clear who used the microscope?', 'Using a microscope, we saw the cells.', 'Using a microscope, the cells came into view.', 'The cells moved, using a microscope.', 'Using a microscope, motion was visible.'],
+        ['Which list has parallel verb forms?', 'Trees cool streets, filter water and trap dust.', 'Trees cool streets, filtering water and trap dust.', 'Trees cool streets, filter water and to trap dust.', 'Trees cooling streets, filter water and trap dust.'],
+        ['Which idea connects both paragraphs?', 'Sharing tools can cut costs and waste.', 'Safety lessons make tool repairs easier.', 'Volunteers can earn money repairing drills.', 'Families save time by storing tools at home.'],
+        ['What must a member do before borrowing a tool?', 'Complete a short safety check', 'Pay a deposit for the repair', 'Wait until the end of the year', 'Volunteer at the repair counter'],
+        ['Why mention the months that tools sit unused?', 'To show how borrowing can cut the cost per use', 'To set a deadline for returning a drill', 'To explain why repairs take months to finish', 'To show when the lending program is closed'],
+        ['Who benefits most when a member returns a clean tool on time?', 'The next person who needs it', 'The shop that sold the drill', 'The person selling new shelves', 'The supplier of library cards'],
+        ['What reduces range before the first stop?', 'Heating the cabin and battery', 'Changing drivers at the depot', 'Charging during the route', 'Waiting at crowded transfer hubs'],
+        ['Why preheat while the bus is plugged in?', 'To keep battery power for the bus route', 'To shorten the route past schools', 'To warm the reserve fleet at the hub', 'To increase the number of charging stops'],
+        ['What does “retain” mean in the second paragraph?', 'Keep available', 'Order in advance', 'Send for repair', 'Replace in stages'],
+        ['Which conclusion best reflects the passage?', 'Winter adjustments can preserve service and cut exhaust.', 'Reserve buses replace the need for charging in winter.', 'Longer winter routes limit energy lost to heating.', 'Moving stops closer can preserve battery range.']
+      ]
     },
-    {
-      id: 'pl-ws-2', strand: 'word_study', strandLabel: 'Section A · Word Study', zone: 1,
-      prompt: 'How should the word "obstacle" be divided into syllables?',
-      choices: ['ob · sta · cle', 'obs · tac · le', 'ob · stac · le', 'o · bsta · cle'],
-      target: 'ob · sta · cle',
-    },
-    {
-      id: 'pl-ws-3', strand: 'word_study', strandLabel: 'Section A · Word Study', zone: 1,
-      prompt: 'In the sentence "City planners use rapid testing to spot hot blocks," what does "rapid" mean?',
-      choices: ['Happening quickly or moving at high speed', 'Lasting for several decades without change', 'Measured strictly during freezing nights', 'Written in large print along a wall'],
-      target: 'Happening quickly or moving at high speed',
-    },
-    {
-      id: 'pl-ws-4', strand: 'word_study', strandLabel: 'Section A · Word Study', zone: 2,
-      prompt: 'Knowing that contra- means "against" and dict means "say," what does "contradict" mean?',
-      choices: ['To state the opposite of an earlier claim', 'To copy a paragraph word for word', 'To speak softly during a group meeting', 'To translate a manual into another language'],
-      target: 'To state the opposite of an earlier claim',
-    },
-    {
-      id: 'pl-ws-5', strand: 'word_study', strandLabel: 'Section A · Word Study', zone: 2,
-      prompt: 'Which spelling correctly adds "-ing" to "occur"?',
-      choices: ['occurring', 'ocuring', 'occuring', 'occurreing'],
-      target: 'occurring',
-    },
-    {
-      id: 'pl-ws-6', strand: 'word_study', strandLabel: 'Section A · Word Study', zone: 2,
-      prompt: 'Which spelling correctly adds "-able" to "rely"?',
-      choices: ['reliable', 'relyable', 'relieble', 'relyible'],
-      target: 'reliable',
-    },
-    {
-      id: 'pl-ws-7', strand: 'word_study', strandLabel: 'Section A · Word Study', zone: 3,
-      prompt: 'Using the prefix ir- ("not"), root vers ("turn"), and ending -ible ("able to be"), what does "irreversible" mean?',
-      choices: ['Not able to be undone or changed back', 'Simple to repeat every single week', 'Moving rapidly along a circular track', 'Visible only through a lab microscope'],
-      target: 'Not able to be undone or changed back',
-    },
-    {
-      id: 'pl-ws-8', strand: 'word_study', strandLabel: 'Section A · Word Study', zone: 3,
-      prompt: 'Using roots geo ("earth") and therm ("heat"), what is "geothermal" energy?',
-      choices: ['Energy drawn from natural heat stored inside Earth', 'Power produced exclusively by ocean waves', 'Electricity generated by rooftop wind blades', 'Light captured by dark asphalt parking lots'],
-      target: 'Energy drawn from natural heat stored inside Earth',
-    },
+    B: {
+      passages: [
+        ['A second shift at the garden', '[P1] Most helpers at the school garden used to arrive on Saturday mornings. They planted every bed, but by Wednesday many seedlings had wilted. The soil under the surface was dry.\n\n[P2] The garden club moved half the volunteers to Wednesday afternoons. They checked the soil and watered only the beds that needed it. After a month, more seedlings survived. The club had the same number of helpers and spent less money on replacement plants.'],
+        ['The quiet side of the station', '[P1] Residents near a station asked for a barrier to reduce train noise at night. A vendor demonstrated a solid panel beside the nearest house. A meter there recorded a sharp drop in noise. Across the tracks, however, a second meter recorded a rise. Sound was bouncing off the smooth surface.\n\n[P2] The town tested a panel with a rough, absorbent lining. The drop at the nearest house was smaller, but readings fell on both sides. Before ordering the panels, the council requested a longer trial. The first tests had included only passenger trains, although freight trains accounted for most complaints.']
+      ],
+      rows: [
+        ['Divide “basket” between the two middle consonants.', 'bas · ket', 'ba · sket', 'bask · et', 'b · asket'],
+        ['Which split keeps the last consonant and le together in “bundle”?', 'bun · dle', 'bund · le', 'bu · ndle', 'bundl · e'],
+        ['A brief pause lasted just a few seconds. What does brief mean?', 'short', 'steady', 'quiet', 'sudden'],
+        ['What do you do when you misjudge a distance?', 'Estimate it incorrectly', 'Measure it a second time', 'Compare it with a map', 'Record it in smaller units'],
+        ['Add -ing to “begin”. Which spelling is correct?', 'beginning', 'begining', 'beggining', 'beginnning'],
+        ['Add -able to “deny”. Which spelling is correct?', 'deniable', 'denyable', 'denieble', 'denyible'],
+        ['What does inflexible mean in “an inflexible rule”?', 'Hard to change', 'Easy to overlook', 'Ready to apply', 'Useful for a while'],
+        ['What does the root in “aquatic” tell you about a habitat?', 'It is in water', 'It is under soil', 'It is above ground', 'It is among trees'],
+        ['Which complete sentence explains why we walked?', 'We missed the train, so we walked.', 'We missed the train, we walked.', 'Because we missed the train and walked.', 'We missing the train, walking home.'],
+        ['Last night the box of cables ___ under the desk.', 'was', 'were', 'are', 'have been'],
+        ['Which sentence keeps the action in the past?', 'I packed the bags and shut the door.', 'I pack the bags and shut the door.', 'I packed the bags and close the door.', 'I pack the bags and will close the door.'],
+        ['Show a contrast. The path was steep, ___ we kept going.', 'but', 'so', 'or', 'for'],
+        ['Which sentence correctly joins the time clause to the main clause?', 'When we arrived, the gym was full.', 'When we arrived the gym was full.', 'When we arrived, and the gym was full.', 'When we arrived, the gym being full.'],
+        ['Which sentence sets off the extra information about Mars?', 'Mars, the red planet, has two moons.', 'Mars, the red planet has two moons.', 'Mars the red planet, has two moons.', 'Mars, the red planet, has, two moons.'],
+        ['Which sentence identifies who held the camera?', 'Holding the camera, Jo filmed the race.', 'Holding the camera, the race began.', 'The race began, holding the camera.', 'Holding the camera, a bell sounded.'],
+        ['Which sentence uses parallel verb forms?', 'We plan routes, check maps and radio home.', 'We plan routes, checking maps and radio home.', 'We plan routes, check maps and to radio home.', 'We planning routes, check maps and radio home.'],
+        ['Which change helped the garden most?', 'Spreading visits across the week', 'Filling more beds on Saturdays', 'Replacing the oldest plants first', 'Recruiting a larger team of helpers'],
+        ['How did the volunteers decide when to water?', 'They checked the garden soil.', 'They counted the beds.', 'They compared plant prices.', 'They timed the visits.'],
+        ['Why mention that the number of volunteers stayed the same?', 'To separate scheduling from adding people', 'To explain the shortage of replacement plants', 'To compare the sizes of different garden beds', 'To justify an increase in Saturday helpers'],
+        ['Why did the club spend less on plants?', 'Fewer seedlings needed replacing.', 'More people donated seedlings.', 'Helpers paid for beds themselves.', 'The club left half the beds empty.'],
+        ['Why did noise rise across the tracks?', 'The smooth panel reflected sound.', 'The second meter was moved closer.', 'More freight trains used the station.', 'The lining directed sound across.'],
+        ['Why might the council prefer the lined panel?', 'Noise fell on both sides of the railway.', 'The nearest house had the biggest drop.', 'The test included the loudest trains.', 'The vendor measured the full station.'],
+        ['What does “accounted for” mean in the final sentence?', 'Were the cause of', 'Kept records of', 'Responded to', 'Reduced the number of'],
+        ['What would most improve the next trial?', 'Measure both sides during freight traffic.', 'Test more panels beside the nearest house.', 'Repeat the demonstration on passenger trains.', 'Check the smooth surface from a single point.']
+      ]
+    }
+  };
 
-    // SECTION B: Grammar & Academic Syntax (8 items: 3 Z1, 3 Z2, 2 Z3)
-    {
-      id: 'pl-gr-1', strand: 'grammar', strandLabel: 'Section B · Grammar & Syntax', zone: 1,
-      prompt: 'Which option fixes the punctuation error in "The bus ran late, we still reached first period on time"?',
-      choices: [
-        'The bus ran late, but we still reached first period on time.',
-        'The bus ran late we still reached first period on time.',
-        'Because the bus ran late, and we still reached first period on time.',
-        'Running late, we still reaching first period on time.',
-      ],
-      target: 'The bus ran late, but we still reached first period on time.',
-    },
-    {
-      id: 'pl-gr-2', strand: 'grammar', strandLabel: 'Section B · Grammar & Syntax', zone: 1,
-      prompt: 'Choose the verb that best completes the sentence: "The stack of lab notebooks ___ beside the sink."',
-      choices: ['was', 'were', 'are', 'have been'],
-      target: 'was',
-    },
-    {
-      id: 'pl-gr-3', strand: 'grammar', strandLabel: 'Section B · Grammar & Syntax', zone: 1,
-      prompt: 'Which sentence keeps verb tense consistent throughout?',
-      choices: [
-        'The crew checked the gauges, tested the valve, and logged the pressure.',
-        'The crew checked the gauges, tests the valve, and logged the pressure.',
-        'The crew checks the gauges, tested the valve, and logs the pressure.',
-        'The crew checking the gauges, tested the valve, and logged the pressure.',
-      ],
-      target: 'The crew checked the gauges, tested the valve, and logged the pressure.',
-    },
-    {
-      id: 'pl-gr-4', strand: 'grammar', strandLabel: 'Section B · Grammar & Syntax', zone: 2,
-      prompt: 'Choose the best connecting word: "The prototype overheated during trial one, ___ engineers added cooling vents."',
-      choices: ['so', 'but', 'because', 'unless'],
-      target: 'so',
-    },
-    {
-      id: 'pl-gr-5', strand: 'grammar', strandLabel: 'Section B · Grammar & Syntax', zone: 2,
-      prompt: 'Which sentence is written and punctuated correctly?',
-      choices: [
-        'Although evening buses run less often, free student passes boosted attendance.',
-        'Although evening buses run less often, but free student passes boosted attendance.',
-        'Although evening buses run less often; free student passes boosted attendance.',
-        'Although evening buses run less often free student passes boosted attendance.',
-      ],
-      target: 'Although evening buses run less often, free student passes boosted attendance.',
-    },
-    {
-      id: 'pl-gr-6', strand: 'grammar', strandLabel: 'Section B · Grammar & Syntax', zone: 2,
-      prompt: 'Which sentence uses commas correctly around the extra description?',
-      choices: [
-        'Giant kelp, a fast-growing brown algae, shelters coastal fish.',
-        'Giant kelp, a fast-growing brown algae shelters coastal fish.',
-        'Giant kelp a fast-growing brown algae, shelters coastal fish.',
-        'Giant kelp, a fast-growing brown algae, shelters, coastal fish.',
-      ],
-      target: 'Giant kelp, a fast-growing brown algae, shelters coastal fish.',
-    },
-    {
-      id: 'pl-gr-7', strand: 'grammar', strandLabel: 'Section B · Grammar & Syntax', zone: 3,
-      prompt: 'Which revision fixes the unclear sentence "Peering through the microscope, the pond cells swam rapidly"?',
-      choices: [
-        'Peering through the microscope, the students watched the pond cells swim rapidly.',
-        'Peering through the microscope, the slide showed pond cells swimming rapidly.',
-        'The pond cells swam rapidly, peering through the microscope.',
-        'Peering through the microscope, rapid movement was visible in the cells.',
-      ],
-      target: 'Peering through the microscope, the students watched the pond cells swim rapidly.',
-    },
-    {
-      id: 'pl-gr-8', strand: 'grammar', strandLabel: 'Section B · Grammar & Syntax', zone: 3,
-      prompt: 'Which sentence keeps the list items in a matching form?',
-      choices: [
-        'Urban trees cool sidewalks, filter stormwater, and trap airborne dust.',
-        'Urban trees cool sidewalks, filtering stormwater, and they trap airborne dust.',
-        'Urban trees cool sidewalks, filter stormwater, and to trap airborne dust.',
-        'Urban trees cooling sidewalks, filter stormwater, and trap airborne dust.',
-      ],
-      target: 'Urban trees cool sidewalks, filter stormwater, and trap airborne dust.',
-    },
+  function placementItems(form, seed) {
+    var bank = CHECK_FORMS[form], state = form === 'B' ? 23519 : 5591;
+    String(seed || '').split('').forEach(function (ch) { state = (Math.imul(31, state) + ch.charCodeAt(0)) >>> 0; });
+    function shuffle(values) {
+      for (var i = values.length - 1; i > 0; i--) {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        var j = Math.floor((state / 4294967296) * (i + 1));
+        var swap = values[i]; values[i] = values[j]; values[j] = swap;
+      }
+      return values;
+    }
+    var slots;
+    return bank.rows.map(function (row, i) {
+      var s = Math.floor(i / 8), n = i % 8;
+      if (!n) slots = shuffle([0, 1, 2, 3, 0, 1, 2, 3]);
+      var id = 'pl-' + ['ws', 'gr', 'cp'][s] + '-' + (n + 1) + '-v2' + form;
+      var order = shuffle([1, 2, 3]);
+      order.splice(slots[n], 0, 0);
+      var item = {
+        id: id, strand: ['word_study', 'grammar', 'comprehension'][s],
+        strandLabel: ['Section A · Word Study', 'Section B · Grammar', 'Section C · Comprehension'][s],
+        zone: n < 3 ? 1 : n < 6 ? 2 : 3,
+        prompt: row[0], target: row[1],
+        choices: order.map(function (k) { return row[k + 1]; }),
+        optionIds: order.map(function (k) { return id + '-' + k; }),
+        targetId: id + '-0'
+      };
+      if (s === 2) {
+        var text = bank.passages[n < 4 ? 0 : 1];
+        item.passageTitle = text[0]; item.passage = text[1];
+      }
+      return item;
+    });
+  }
 
-    // SECTION C: Reading Comprehension & Context Vocabulary (8 items: 4 Hi-Lo Z1/Z2 + 4 HS Z2/Z3)
-    {
-      id: 'pl-cp-1', strand: 'comprehension', strandLabel: 'Section C · Comprehension (Passage 1)', zone: 1,
-      passageTitle: 'The Oakridge Tool Library',
-      passage: PASSAGE_HILO,
-      prompt: 'What is the central idea of "The Oakridge Tool Library"?',
-      choices: [
-        'Sharing neighborhood tools saves families money and reduces waste from rarely used gear.',
-        'Power drills cost less than library cards in most neighborhoods.',
-        'Volunteers repair broken household shelves inside residents’ homes for free.',
-        'Most home tools are used every single day throughout the year.',
-      ],
-      target: 'Sharing neighborhood tools saves families money and reduces waste from rarely used gear.',
-    },
-    {
-      id: 'pl-cp-2', strand: 'comprehension', strandLabel: 'Section C · Comprehension (Passage 1)', zone: 1,
-      passageTitle: 'The Oakridge Tool Library',
-      passage: PASSAGE_HILO,
-      prompt: 'According to Paragraph 2, what must members complete before borrowing a tool?',
-      choices: [
-        'A five-minute safety check with a volunteer mechanic',
-        'A seventy-dollar cash deposit for each power drill',
-        'An eleven-month membership waiting period',
-        'A written essay explaining their shelf repair plan',
-      ],
-      target: 'A five-minute safety check with a volunteer mechanic',
-    },
-    {
-      id: 'pl-cp-3', strand: 'comprehension', strandLabel: 'Section C · Comprehension (Passage 1)', zone: 1,
-      passageTitle: 'The Oakridge Tool Library',
-      passage: PASSAGE_HILO,
-      prompt: 'Why does the author mention that most home tools sit unused for eleven months a year?',
-      choices: [
-        'To show why sharing tools makes more financial and environmental sense than every household buying its own.',
-        'To argue that sewing machines break faster than power drills.',
-        'To prove that closets are too small to store neighborhood tools.',
-        'To explain why the library only opens on Friday afternoons.',
-      ],
-      target: 'To show why sharing tools makes more financial and environmental sense than every household buying its own.',
-    },
-    {
-      id: 'pl-cp-4', strand: 'comprehension', strandLabel: 'Section C · Comprehension (Passage 1)', zone: 2,
-      passageTitle: 'The Oakridge Tool Library',
-      passage: PASSAGE_HILO,
-      prompt: 'In Paragraph 2, why does returning tools clean and on time matter most to the community?',
-      choices: [
-        'It keeps shared equipment available and ready for the next neighbor who needs it.',
-        'It lowers the retail price of drills sold at hardware stores.',
-        'It replaces the need for volunteer safety checks.',
-        'It prevents local landfills from accepting paper library cards.',
-      ],
-      target: 'It keeps shared equipment available and ready for the next neighbor who needs it.',
-    },
-    {
-      id: 'pl-cp-5', strand: 'comprehension', strandLabel: 'Section C · Comprehension (Passage 2)', zone: 2,
-      passageTitle: 'Running Electric Buses in Freezing Winters',
-      passage: PASSAGE_HS,
-      prompt: 'According to Paragraph 1, why do electric buses lose driving range on subfreezing mornings?',
-      choices: [
-        'Warming the passenger cabin and battery pack consumes substantial power before the route even starts.',
-        'Depot chargers stop delivering electricity whenever temperatures drop below freezing.',
-        'Overhead charging arms freeze shut at every downtown transfer hub.',
-        'Diesel exhaust slows down lithium-ion motors along school corridors.',
-      ],
-      target: 'Warming the passenger cabin and battery pack consumes substantial power before the route even starts.',
-    },
-    {
-      id: 'pl-cp-6', strand: 'comprehension', strandLabel: 'Section C · Comprehension (Passage 2)', zone: 3,
-      passageTitle: 'Running Electric Buses in Freezing Winters',
-      passage: PASSAGE_HS,
-      prompt: 'Why do mechanics preheat buses while they are still plugged into depot chargers overnight?',
-      choices: [
-        'Drawing heating power from the depot grid preserves onboard battery range for the actual passenger route.',
-        'Overnight preheating eliminates the need for bus routes during winter.',
-        'Plugged-in buses require no cabin heat once passengers board.',
-        'Depot chargers only operate when temperatures stay above freezing.',
-      ],
-      target: 'Drawing heating power from the depot grid preserves onboard battery range for the actual passenger route.',
-    },
-    {
-      id: 'pl-cp-7', strand: 'comprehension', strandLabel: 'Section C · Comprehension (Passage 2)', zone: 3,
-      passageTitle: 'Running Electric Buses in Freezing Winters',
-      passage: PASSAGE_HS,
-      prompt: 'In Paragraph 2, what does "retain" mean in "retain a small reserve of hybrid buses"?',
-      choices: [
-        'Keep on hand for backup use rather than getting rid of completely',
-        'Sell immediately to fund overhead charging arms',
-        'Convert into diesel-only vehicles during autumn',
-        'Park permanently outdoors during cold snaps',
-      ],
-      target: 'Keep on hand for backup use rather than getting rid of completely',
-    },
-    {
-      id: 'pl-cp-8', strand: 'comprehension', strandLabel: 'Section C · Comprehension (Passage 2)', zone: 3,
-      passageTitle: 'Running Electric Buses in Freezing Winters',
-      passage: PASSAGE_HS,
-      prompt: 'What overall argument does the author make about electric transit in cold regions?',
-      choices: [
-        'Cold weather creates real range limits, yet practical operational adaptations let agencies keep service reliable while cutting diesel exhaust.',
-        'Northern cities should avoid electric buses until winter temperatures disappear.',
-        'Hybrid buses produce zero exhaust compared with all-electric fleets.',
-        'Transfer hubs cannot safely install overhead charging equipment.',
-      ],
-      target: 'Cold weather creates real range limits, yet practical operational adaptations let agencies keep service reliable while cutting diesel exhaust.',
-    },
-  ];
+  var PLACEMENT_ITEMS = placementItems('A');
 
   // ---------------------------------------------------------------------------
   // Embedded CSS & Self-Contained Adapters
@@ -406,8 +274,9 @@
     '.hp-cat-callout{padding:12px 14px;border-radius:12px;border:2px solid #b45309;background:#fffbeb;color:#451a03;display:grid;gap:4px}',
     '.hp-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '.hp-actions button{min-height:46px}',
+    '.hp-read-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '@media (forced-colors:active){.hp-strand-card,.hp-cat-callout,.hp-choice[aria-pressed="true"]{forced-color-adjust:none;border:2px solid Highlight}}',
-    '@media print{.hp-actions{display:none!important}.hp-strand-card,.hp-cat-callout{break-inside:avoid}}',
+    '@media print{.hp-actions,.hp-read-row{display:none!important}.hp-strand-card,.hp-cat-callout{break-inside:avoid}}',
   ].join('\n');
 
   function renderPlacementItem(item, ctx) {
@@ -463,13 +332,16 @@
           click: function () {
             if (locked || ctx.isDone()) return;
             locked = true;
-            var isRight = String(ch).trim().toLowerCase() === expected.toLowerCase();
+            var isRight = item.targetId && Array.isArray(item.optionIds)
+              ? item.optionIds[idx] === item.targetId
+              : String(ch).trim().toLowerCase() === expected.toLowerCase();
             buttons.forEach(function (b, bi) {
               b.disabled = true;
               if (bi === idx) b.setAttribute('aria-pressed', 'true');
             });
             if (ctx.sessionCache) {
               if (!Array.isArray(ctx.sessionCache.hsPlacementScores)) ctx.sessionCache.hsPlacementScores = [];
+              ctx.sessionCache.hsPlacementScores = ctx.sessionCache.hsPlacementScores.filter(function (r) { return r.id !== item.id; });
               ctx.sessionCache.hsPlacementScores.push({
                 id: item.id,
                 strand: item.strand,
@@ -526,10 +398,45 @@
       if (doc && typeof doc.removeEventListener === 'function') doc.removeEventListener('keydown', onPlacementKey);
     }
 
-    return {
+    var baseHandle = {
       stop: function (lock) { cleanupKey(); if (lock !== false) { locked = true; buttons.forEach(function (b) { b.disabled = true; }); } },
       reveal: function () { cleanupKey(); locked = true; buttons.forEach(function (b) { b.disabled = true; }); },
     };
+    if (ctx && typeof ctx.readAloud === 'function') {
+      var cleanSpeech = function (raw) {
+        return String(raw == null ? '' : raw)
+          .replace(/\[P\d+\]\s*/g, '')
+          .replace(/_{2,}/g, ' blank ')
+          .replace(/\s*\u00b7\s*/g, ', ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      };
+      return ctx.readAloud({
+        handle: baseHandle,
+        rowClass: 'hp-read-row',
+        wrapSelector: '.hp-wrap',
+        anchorSelectors: ['.hp-prompt', '.hp-passage'],
+        getParts: function () {
+          var parts = [];
+          var add = function (s) {
+            var t = cleanSpeech(s);
+            if (t && parts.indexOf(t) < 0) parts.push(t);
+          };
+          if (item.passageTitle) add(item.passageTitle);
+          if (item.passage) add(item.passage);
+          add(item.prompt || 'Choose the best answer.');
+          choices.forEach(function (ch, idx) {
+            var ltr = letters.charAt(idx) || String(idx + 1);
+            add('Option ' + ltr + ': ' + String(ch));
+          });
+          return parts;
+        },
+        getText: function () {
+          return this.getParts().map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
+        },
+      });
+    }
+    return baseHandle;
   }
 
   function renderPlacementSummary(item, ctx) {
@@ -538,7 +445,7 @@
     var trackInfo = {
       bridge: { label: 'Foundational Bridge', range: 'Track 1 · Foundational Bridge (Weeks 1–6)', tip: 'Start with syllable division, core sentence foundations, and high-interest accessible passages.' },
       builder: { label: 'Intermediate Builder', range: 'Track 2 · Intermediate Builder (Weeks 1–6)', tip: 'Start with academic affixes & spelling shifts, clause combining & commas, and mixed-level texts.' },
-      advanced: { label: 'Advanced HS Reader', range: 'Track 3 · Advanced HS Reader (Weeks 1–6)', tip: 'Start with Greek/Latin roots & prefixes, clear sentence structure, and grade-level multi-genre texts.' },
+      advanced: { label: 'Advanced Reader', range: 'Track 3 · Advanced Reader (Weeks 1–6)', tip: 'Start with Greek/Latin roots & assimilated prefixes, advanced syntax (modifiers/parallelism), and grade-level multi-genre texts.' },
     };
     var strandSpecs = [
       { id: 'word_study', name: 'Strand 1 · Word Study & Morphology' },
@@ -549,25 +456,38 @@
     var summaryTokens = [];
 
     var wrap = el('div', { class: 'hp-wrap', 'data-hs-placement-summary': '' });
-    wrap.appendChild(el('p', { class: 'hp-prompt', text: 'Your Per-Strand High School Reading Practice Profile' }));
+    wrap.appendChild(el('p', { class: 'hp-prompt', text: 'Your Reading Practice Profile' }));
     wrap.appendChild(el('p', {
       class: 'hp-note',
-      text: 'Informal practice-track finder only — not a standardized test. Each strand places independently so you can practice right where it helps most.',
+      text: 'Practice suggestions only. Before changing groups, check a new word, a sentence and a different passage with your teacher.',
     }));
 
     var grid = el('div', { class: 'hp-card-grid' });
-    var plainLines = ['3-Strand Reading Practice-Track Summary (Informal, Not Standardized)'];
+    var plainLines = ['3-Strand Reading Practice-Track Summary (Informal, Not Standardized)', 'Teacher confirmation on a new task is needed before regrouping.'];
     strandSpecs.forEach(function (sp) {
       var mine = rows.filter(function (r) { return r && r.strand === sp.id; });
-      var total = mine.length || 8;
+      var total = mine.length;
       var correct = mine.filter(function (r) { return !!r.correct; }).length;
-      var pct = Math.round((100 * correct) / total);
+      var pct = total ? Math.round((100 * correct) / total) : 0;
       var z1 = mine.filter(function (r) { return Number(r.zone) === 1; });
       var z1Pct = z1.length ? Math.round((100 * z1.filter(function (r) { return !!r.correct; }).length) / z1.length) : pct;
       var z3 = mine.filter(function (r) { return Number(r.zone) === 3; });
       var z3Pct = z3.length ? Math.round((100 * z3.filter(function (r) { return !!r.correct; }).length) / z3.length) : pct;
       var tr = (pct < 60 || z1Pct < 60) ? 'bridge' : ((pct >= 80 && z3Pct >= 50) ? 'advanced' : 'builder');
       if (sp.id === 'word_study' && z1.length > 0 && z1Pct < 60) recommendCat = true;
+      if (total !== 8) {
+        var note = sp.name + ' · ' + total + ' of 8 recorded. Finish a full check before choosing a track.';
+        plainLines.push(note);
+        var pending = el('div', { class: 'hp-strand-card' }, [
+          el('p', { role: 'status', text: note }),
+          el('div', { class: 'hp-bar', role: 'progressbar', 'aria-label': sp.name + ' questions answered',
+            'aria-valuemin': '0', 'aria-valuemax': '8', 'aria-valuenow': String(Math.min(8, total)) },
+            [el('div', { class: 'hp-fill' })])
+        ]);
+        pending.querySelector('.hp-fill').style.width = String(Math.min(100, total * 12.5)) + '%';
+        grid.appendChild(pending);
+        return;
+      }
       summaryTokens.push(sp.id + ':' + tr + ':' + correct + '/' + total);
       var info = trackInfo[tr];
       plainLines.push('- ' + sp.name + ': ' + info.label + ' (' + correct + '/' + total + ', ' + pct + '% — Start: ' + info.range + ')');
@@ -589,7 +509,7 @@
           el('span', { class: 'hp-strand-track', text: info.label }),
         ]),
         bar,
-        el('p', { class: 'hp-strand-meta', text: 'Items right: ' + correct + ' of ' + total + ' (' + pct + '%) \u00b7 Suggested starting point: ' + info.range }),
+        el('p', { class: 'hp-strand-meta', text: 'Items right: ' + correct + ' of ' + total + ' (' + pct + '%) \u00b7 Try with your teacher · ' + info.range }),
         el('p', { class: 'hp-strand-meta', text: info.tip }),
       ]));
     });
@@ -643,7 +563,7 @@
 
     wrap.appendChild(el('div', { class: 'hp-next-box', 'data-placement-next-steps': '1' }, [
       el('strong', { text: 'How to start your weekly practice' }),
-      el('span', { text: '1. Click Finish below, then download your results CSV or JSON file.  2. Open My Reading Progress (packets-my-progress.html) and drop your results file to unlock your 3-Tile Launchpad & 12-Week Journey Map.  3. Download your suggested Track bundle in Reading Pathways (packets-packs.html).' }),
+      el('span', { text: '1. Click Finish below, then download your results CSV or JSON file.  2. Open My Reading Progress (packets-my-progress.html) and drop your results file to unlock your 3-Tile Launchpad & 12-Week Journey Map.  3. Check the suggestions with your teacher on new material before choosing a weekly bundle.' }),
     ]));
 
     var copyStatus = el('p', { class: 'hp-copy-status', role: 'status', 'aria-live': 'polite', text: '' });
@@ -693,10 +613,37 @@
     wrap.appendChild(copyStatus);
     ctx.root.appendChild(wrap);
 
-    return {
+    var baseHandle = {
       stop: function (lock) { if (lock !== false) { locked = true; doneBtn.disabled = true; } },
       reveal: function () { locked = true; doneBtn.disabled = true; },
     };
+    if (ctx && typeof ctx.readAloud === 'function') {
+      var cleanSum = function (raw) {
+        return String(raw == null ? '' : raw)
+          .replace(/\s*\u00b7\s*/g, ', ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      };
+      return ctx.readAloud({
+        handle: baseHandle,
+        rowClass: 'hp-read-row',
+        wrapSelector: '.hp-wrap',
+        anchorSelectors: ['.hp-note', '.hp-prompt'],
+        getParts: function () {
+          var parts = [];
+          plainLines.forEach(function (line) {
+            var t = cleanSum(line);
+            if (t && parts.indexOf(t) < 0) parts.push(t);
+          });
+          if (chosenGoal) parts.push(cleanSum('Personal Monthly Focus Goal: ' + chosenGoal));
+          return parts;
+        },
+        getText: function () {
+          return this.getParts().map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
+        },
+      });
+    }
+    return baseHandle;
   }
 
   var ADAPTERS = {
@@ -714,21 +661,23 @@
 
   function buildLesson(options) {
     var opts = options && typeof options === 'object' ? options : {};
-    var items = PLACEMENT_ITEMS.map(function (it, idx) {
+    var form = /^(?:form )?b$/i.test(String(opts.placementForm || opts.form || '')) ? 'B' : 'A';
+    var items = placementItems(form, opts.seed || opts.codeName || opts.learner).map(function (it, idx) {
       return Object.assign({}, it, {
         choices: Array.isArray(it.choices) ? it.choices.slice() : [],
         word: it.strand + '_z' + it.zone,
         maxAttempts: 1,
         introNotice: idx === 0
-          ? 'Informal Practice-Track Finder (about 8–10 minutes, not a standardized test). Answer each question once to see your independent starting track across Word Study, Grammar, and Comprehension.'
+          ? 'Informal reading check · Form ' + form + ' (about 8–10 minutes). Choose once for each question. Your teacher will help you choose practice after a second example.'
           : undefined,
       });
     });
-    var title = str(opts.title, 80) || 'High School Reading Practice-Track Finder (3 Strands)';
+    var title = (str(opts.title, 65) || 'Reading Practice-Track Finder (3 Strands)') + ' · Form ' + form;
     var lesson = {
       schema: 'alloflow-take-home-lesson/v2',
-      lessonId: 'hs-reading-placement-v1',
-      revision: 1,
+      lessonId: 'hs-reading-placement-v2-' + form,
+      revision: VERSION,
+      form: form,
       title: title,
       mode: 'practice',
       measure: 'hs_reading_placement',
@@ -740,10 +689,12 @@
       meta: {
         kind: 'hs_placement',
         version: VERSION,
+        form: form,
         measure: 'hs_reading_placement',
       },
     };
     if (!lesson.learner) delete lesson.learner;
+    if (opts.deviceVoice === true || opts.readAloud === true) lesson.deviceVoice = true;
     return lesson;
   }
 
@@ -754,7 +705,8 @@
       throw new Error('AlloWordSoundsTakeHome.buildHtml is required.');
     }
     var lesson = opts.lesson || buildLesson(opts);
-    var html = loader.buildHtml(lesson, {
+    var wantVoice = opts.deviceVoice === true || opts.readAloud === true || lesson.deviceVoice === true || lesson.readAloud === true;
+    var buildOpts = {
       extraAdapters: ADAPTERS,
       extraCss: EXTRA_CSS,
       homeLanguages: opts.homeLanguages,
@@ -763,7 +715,12 @@
       qrPublicKey: opts.qrPublicKey || '',
       builderMeta: Object.assign({}, lesson.meta),
       credits: ['AlloFlow Packets 3-Strand High School Reading Practice-Track Finder (Informal, Zero AI at runtime)'],
-    });
+    };
+    if (wantVoice) {
+      lesson = Object.assign({}, lesson, { deviceVoice: true });
+      buildOpts.readAloud = true;
+    }
+    var html = loader.buildHtml(lesson, buildOpts);
     var name = slug(lesson.title, 44) + (lesson.learner ? '__' + slug(lesson.learner, 24) : '') + '.html';
     return {
       html: html,

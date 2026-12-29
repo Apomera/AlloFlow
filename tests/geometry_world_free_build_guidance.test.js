@@ -6,7 +6,7 @@ import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url), THREE = require('../vendor/three-r128/three.min.js');
 const source = readFileSync('stem_lab/stem_tool_geometryworld.js', 'utf8');
-const enter = new Function('engine', 'lesson', sliceBetween(source, '          // Free Build is immediately interactive.', '          // Reset undo stacks on lesson load', { file: 'stem_lab/stem_tool_geometryworld.js', label: 'Free Build entry block' }));
+const enter = new Function('engine', 'lesson', 'geometryArrivalView', sliceBetween(source, '        engine.beginArrival = function(lesson) {', '        engine.finishArrival = function() {', { file: 'stem_lab/stem_tool_geometryworld.js', label: 'arrival start' }) + sliceBetween(source, '          // Free Build is immediately interactive.', '          // Reset undo stacks on lesson load', { file: 'stem_lab/stem_tool_geometryworld.js', label: 'Free Build entry block' }));
 
 describe('Free Build arrives ready for direct input', () => {
   function fixture() {
@@ -33,11 +33,13 @@ describe('Free Build arrives ready for direct input', () => {
     const expected = new THREE.Vector3(0.5, 6 - 7.6, -2.5).normalize();
     expect(engine.camera.getWorldDirection(new THREE.Vector3()).distanceTo(expected)).toBeLessThan(1e-8);
   });
-  it('retains the authored lesson fly-in', () => {
-    const engine = fixture();
-    enter(engine, { spawnPoint: [4, 3, 9], ground: { y: 0 } });
-    expect(engine.camera.position.toArray()).toEqual([4, 18, 1]);
-    expect(engine._entryAnim).toEqual({ targetX: 4, targetY: 3, targetZ: 9, progress: 0 });
+  it('flies into an authored lesson from behind and above its start', () => {
+    const engine = fixture(), view = { eye: { x: 4, y: 2.6, z: 9 }, look: { x: 4, y: 2.6, z: 17 }, from: { x: 4, y: 9.6, z: 0 }, over: { x: 4, y: 2, z: 14 } }, lesson = { spawnPoint: [4, 3, 9], ground: { y: 0 } };
+    const arrivalView = vi.fn((_lesson, solid) => { expect([solid(0, 0, 0), solid(1, 0, 0)]).toEqual([true, false]); return view; });
+    enter(engine, lesson, arrivalView);
+    expect(arrivalView.mock.calls[0][0]).toBe(lesson);
+    expect(engine.camera.position.toArray()).toEqual([4, 9.6, 0]);
+    expect(engine._entryAnim).toEqual({ view, progress: 0 });
   });
 });
 

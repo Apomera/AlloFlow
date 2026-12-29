@@ -34,6 +34,7 @@ function Harness({options}) {
  isFocusReaderActive:focus,setIsFocusReaderActive:setFocus,handleCloseSpeedReader:()=>setFocus(false),isCrawlReaderActive:crawl,setIsCrawlReaderActive:setCrawl,isKaraokeOverlayActive:karaoke,setIsKaraokeOverlayActive:setKaraoke,
  isChunkReaderActive:chunk,setIsChunkReaderActive:setChunk,setChunkReaderIdx:setChunkIdx,setChunkReaderAutoPlay:setChunkAuto,setChunkReaderSpeed:setChunkSpeed,setChunkReaderMood:setChunkMood,chunkReaderIdx:chunkIdx,chunkReaderAutoPlay:chunkAuto,chunkReaderSpeed:chunkSpeed,chunkReaderMood:chunkMood,playbackRate:1,setPlaybackRate:noop,lineHeight:1.5,setLineHeight:noop,letterSpacing:0,setLetterSpacing:noop,handleGeneratePOSData:noop,
  ImmersiveToolbar:AlloModules.ImmersiveToolbar,ImmersiveWord:AlloModules.ImmersiveWord,FocusReaderOverlay:AlloModules.FocusReaderOverlay,PerspectiveCrawlOverlay:AlloModules.PerspectiveCrawlOverlay,KaraokeReaderOverlay:AlloModules.KaraokeReaderOverlay,ErrorBoundary:({children})=>children};
+ if(options.readerProps) Object.assign(props,options.readerProps);
  return h('div',{className:'theme-'+(options.shell||'light')+' allo-docsuite'},h(AlloModules.AppStyles.AppStyles),h('div',{'data-reading-theme':options.theme||'default','data-allo-anno-host':'true'},h(AlloModules.SimplifiedView,props)));
 }
 let serial=0;

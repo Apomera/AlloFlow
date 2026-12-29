@@ -322,9 +322,16 @@ function PlanningInputsSummary(props) {
       className: "min-h-11 rounded-lg border border-indigo-600 px-3 py-2 text-sm font-semibold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
     }, label('open', 'Open current resource'))), row.previews.length > 0 && /*#__PURE__*/React.createElement("details", {
       "data-planning-summary-preview": true,
+      onKeyDown: e => {
+        if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.currentTarget.open = false;
+        e.currentTarget.querySelector('summary')?.focus();
+      },
       className: "mt-2 rounded-md border border-slate-200 bg-slate-50/80 text-xs text-slate-700"
     }, /*#__PURE__*/React.createElement("summary", {
-      className: "cursor-pointer select-none px-2.5 py-1.5 font-semibold text-indigo-800 hover:text-indigo-950 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      className: "min-h-11 flex items-center cursor-pointer select-none px-2.5 py-1.5 font-semibold text-indigo-800 hover:text-indigo-950 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
     }, label('view_summary', 'View supplied summary'), row.totalChars > 0 ? ` (${row.totalChars.toLocaleString()} chars)` : ''), /*#__PURE__*/React.createElement("div", {
       className: "space-y-2 border-t border-slate-200 px-2.5 py-2"
     }, row.previews.map((pv, pIdx) => /*#__PURE__*/React.createElement("div", {
@@ -337,6 +344,14 @@ function PlanningInputsSummary(props) {
   };
   return /*#__PURE__*/React.createElement("details", {
     key: String(props.resource?.id),
+    "data-planning-recorded-inputs": true,
+    onKeyDown: e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.open = false;
+      e.currentTarget.querySelector('summary')?.focus();
+    },
     onToggle: event => setExpanded(event.currentTarget.open ? resourceKey : null),
     className: "mb-4 rounded-xl border border-indigo-200 bg-white/80 text-slate-900"
   }, /*#__PURE__*/React.createElement("summary", {
@@ -1188,6 +1203,14 @@ function LessonPlanScriptLines({
     }, lt('ask_aloud', 'Ask aloud'), ":"), " ", /*#__PURE__*/React.createElement("span", {
       className: "whitespace-pre-wrap"
     }, text(step.checkQuestion))), support.length > 0 && /*#__PURE__*/React.createElement("details", {
+      "data-lesson-script-support": true,
+      onKeyDown: e => {
+        if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.currentTarget.open = false;
+        e.currentTarget.querySelector('summary')?.focus();
+      },
       className: "mt-1"
     }, /*#__PURE__*/React.createElement("summary", {
       className: "min-h-11 cursor-pointer rounded py-3 text-xs leading-5 font-bold text-indigo-800 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
@@ -1232,7 +1255,14 @@ function LessonPlanOverview({
   const sections = [[tr('overview_objectives', 'Objectives'), list(data.objectives)], [tr('overview_materials', 'Materials'), list(data.materialsNeeded).map(safeNormMat)], [tr('overview_assessment', 'Assessment and success criteria'), assessment]];
   return /*#__PURE__*/React.createElement("details", {
     className: "mb-4 rounded-xl border border-indigo-200 bg-white text-slate-900",
-    "data-lesson-overview": true
+    "data-lesson-overview": true,
+    onKeyDown: e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.open = false;
+      e.currentTarget.querySelector('summary')?.focus();
+    }
   }, /*#__PURE__*/React.createElement("summary", {
     className: "min-h-11 cursor-pointer rounded-xl px-4 py-3 font-bold focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, tr('overview', 'Lesson at a glance')), /*#__PURE__*/React.createElement("div", {
@@ -1630,7 +1660,7 @@ function LessonPlanView(props) {
         e.stopPropagation();
         lpAudio.playFrom(idx);
       },
-      className: "no-print ml-auto shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold normal-case tracking-normal text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      className: "no-print ms-auto shrink-0 min-h-11 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold normal-case tracking-normal text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
     }, "🔊"), /*#__PURE__*/React.createElement("span", null, t('common.listen') || 'Listen'));
@@ -1677,7 +1707,16 @@ function LessonPlanView(props) {
   var jumpToLessonSection = function (sectionId) {
     setActiveJumpSection(sectionId);
     var target = typeof document !== 'undefined' ? document.getElementById(sectionId) : null;
-    if (!target || typeof target.scrollIntoView !== 'function') return;
+    if (!target) return;
+    try {
+      var tag = target.tagName ? target.tagName.toUpperCase() : '';
+      var nativelyFocusable = tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if (!nativelyFocusable && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      if (typeof target.focus === 'function') target.focus({
+        preventScroll: true
+      });
+    } catch (_) {}
+    if (typeof target.scrollIntoView !== 'function') return;
     var reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     target.scrollIntoView({
       behavior: reduce ? 'auto' : 'smooth',
@@ -1866,10 +1905,27 @@ function LessonPlanView(props) {
       }
     }
   };
+  const handleLessonPlanActionsKeyDown = e => {
+    if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+    const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && b.getAttribute('aria-hidden') !== 'true' && !b.closest('[hidden], [inert]'));
+    const cur = btns.indexOf(e.target);
+    if (cur < 0 || btns.length < 2) return;
+    let rtl = false;
+    try {
+      rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    } catch (_) {
+      rtl = false;
+    }
+    let nextIdx = cur;
+    if (e.key === 'Home') nextIdx = 0;else if (e.key === 'End') nextIdx = btns.length - 1;else if (e.key === 'ArrowRight' && !rtl || e.key === 'ArrowLeft' && rtl) nextIdx = (cur + 1) % btns.length;else nextIdx = (cur - 1 + btns.length) % btns.length;
+    e.preventDefault();
+    btns[nextIdx]?.focus();
+  };
   return /*#__PURE__*/React.createElement("div", {
     "data-lesson-plan": "true",
     "data-help-key": "lesson_plan_workspace",
-    className: "min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pe-0 sm:pe-2 pb-10"
+    className: "min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pe-0 sm:pe-2 pb-10 text-start"
   }, audienceView && !['study', 'family'].includes(generatedContent.config?.generationInputs?.mode) && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "rounded-lg border border-slate-300 p-3 text-sm"
@@ -1897,20 +1953,26 @@ function LessonPlanView(props) {
   }, [generatedContent.data.unitPath.title, generatedContent.data.unitPath.index && generatedContent.data.unitPath.count ? `node ${generatedContent.data.unitPath.index} of ${generatedContent.data.unitPath.count}` : '', generatedContent.data.unitPath.label].filter(Boolean).join(' · '))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-x-3 gap-y-1 break-words text-sm font-bold text-indigo-700"
   }, /*#__PURE__*/React.createElement("span", null, t('lesson_plan.topic_label'), ": ", sourceTopic || tl('lesson_plan.topic_general', 'General')), /*#__PURE__*/React.createElement("span", null, t('lesson_plan.grade_label'), ": ", gradeLevel))), /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap gap-2 no-print"
+    "data-lesson-plan-actions": "true",
+    role: "toolbar",
+    "aria-label": headerTitle,
+    onKeyDown: handleLessonPlanActionsKeyDown,
+    className: "flex flex-wrap items-center gap-2 no-print"
   }, !audienceView && /*#__PURE__*/React.createElement("button", {
     id: "lp-edit-plan-btn",
     "data-help-key": "lesson_plan_edit_toggle",
     type: "button",
     "aria-pressed": !!isEditingLessonPlan,
     onClick: toggleLessonPlanEditing,
-    className: `flex min-h-11 items-center gap-1 text-sm font-bold px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm ${isEditingLessonPlan ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-white text-indigo-600 hover:bg-indigo-100 border border-indigo-200'}`,
-    title: t('lesson_plan.edit_plan')
+    className: `flex min-h-11 items-center gap-1 text-sm font-bold px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isEditingLessonPlan ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-white text-indigo-600 hover:bg-indigo-100 border border-indigo-200'}`,
+    title: t('lesson_plan.edit_plan') || 'Edit plan'
   }, isEditingLessonPlan ? /*#__PURE__*/React.createElement(CheckCircle2, {
-    size: 14
+    size: 14,
+    "aria-hidden": "true"
   }) : /*#__PURE__*/React.createElement(Pencil, {
-    size: 14
-  }), isEditingLessonPlan ? t('common.done') : t('common.edit')), /*#__PURE__*/React.createElement("button", {
+    size: 14,
+    "aria-hidden": "true"
+  }), isEditingLessonPlan ? t('common.done') || 'Done' : t('common.edit') || 'Edit'), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-lesson-plan-listen": "true",
     "data-help-key": "lesson_plan_listen",
@@ -1943,7 +2005,7 @@ function LessonPlanView(props) {
     type: "button",
     onClick: handleExportPDF,
     "data-help-key": "export_pdf_button",
-    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 border border-indigo-600 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm",
+    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 border border-indigo-600 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
     "data-lesson-plan-print-pdf": true,
     title: t('lesson_plan.print_pdf_tooltip') || 'Opens the print window. Choose Save as PDF there to keep a file.'
   }, /*#__PURE__*/React.createElement(Printer, {
@@ -1954,7 +2016,7 @@ function LessonPlanView(props) {
     onClick: printLessonSummary,
     "data-lesson-plan-print-summary": true,
     "data-help-key": "lesson_plan_print_summary",
-    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm",
+    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
     title: t('lesson_plan.print_summary_tooltip') || 'Prints the objectives, success criteria, materials and timing on one page.'
   }, /*#__PURE__*/React.createElement(Printer, {
     size: 14,
@@ -1965,17 +2027,21 @@ function LessonPlanView(props) {
     disabled: !canDownloadLessonHtml,
     "data-lesson-plan-download-summary": "true",
     "data-help-key": "lesson_plan_download_html",
-    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed",
+    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
     title: tr('lesson_plan.download_summary_html_title', 'Download the 1-page lesson summary as an offline-safe HTML file.')
-  }, "📄 Download HTML") : /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "📄"), " Download HTML") : /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: downloadLessonSummaryHtml,
     disabled: !canDownloadLessonHtml,
     "data-lesson-plan-download-study": "true",
     "data-help-key": "lesson_plan_download_html",
-    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed",
+    className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
     title: tr('lesson_plan.download_study_guide_html_title', 'Download a clean offline-safe HTML study guide.')
-  }, "📄 Study Guide HTML"))), !audienceView && /*#__PURE__*/React.createElement(LessonPlanOverview, {
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "📄"), " Study Guide HTML"))), !audienceView && /*#__PURE__*/React.createElement(LessonPlanOverview, {
     plan: generatedContent,
     t: t,
     BilingualFieldRenderer: BilingualFieldRenderer,
@@ -2016,6 +2082,23 @@ function LessonPlanView(props) {
       "data-lesson-plan-jump-nav": true,
       "data-lesson-plan-jump": "true",
       "aria-label": tl('lesson_plan.jump_nav_aria', 'Jump to lesson section'),
+      onKeyDown: e => {
+        if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+        const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && !b.closest('[hidden], [inert]'));
+        const cur = btns.indexOf(e.target);
+        if (cur < 0 || btns.length < 2) return;
+        let rtl = false;
+        try {
+          rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+        } catch (_) {
+          rtl = false;
+        }
+        let nextIdx = cur;
+        if (e.key === 'Home') nextIdx = 0;else if (e.key === 'End') nextIdx = btns.length - 1;else if (e.key === 'ArrowRight' && !rtl || e.key === 'ArrowLeft' && rtl) nextIdx = (cur + 1) % btns.length;else nextIdx = (cur - 1 + btns.length) % btns.length;
+        e.preventDefault();
+        btns[nextIdx]?.focus();
+      },
       className: "sticky top-0 z-20 mb-4 flex flex-wrap items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/95 backdrop-blur-sm px-3 py-2 shadow-sm no-print"
     }, /*#__PURE__*/React.createElement("span", {
       className: "text-xs font-bold text-indigo-800 me-1"
@@ -2635,7 +2718,7 @@ function LessonPlanView(props) {
     className: "mt-8 pt-8 border-t-2 border-dashed border-slate-200"
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-sm font-black text-slate-600 uppercase tracking-widest mb-4 text-center"
-  }, t('progression.title')), !progressionData ? /*#__PURE__*/React.createElement("button", {
+  }, t('progression.title') || 'Learning Progression'), !progressionData ? /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-help-key": "lesson_plan_progression",
     "aria-busy": !!isGeneratingProgression,
@@ -2651,7 +2734,7 @@ function LessonPlanView(props) {
     className: "rotate-90"
   }), /*#__PURE__*/React.createElement("span", {
     className: "font-bold text-sm"
-  }, isGeneratingProgression ? t('progression.analyzing_btn') : t('progression.analyze_btn')), /*#__PURE__*/React.createElement("span", {
+  }, isGeneratingProgression ? t('progression.analyzing_btn') || 'Analyzing learning progression…' : t('progression.analyze_btn') || 'Analyze Learning Progression'), /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-normal text-slate-700"
   }, t('progression.helper_text'))) : /*#__PURE__*/React.createElement("div", {
     className: "animate-in motion-reduce:animate-none slide-in-from-bottom-4 space-y-4"
@@ -2659,12 +2742,12 @@ function LessonPlanView(props) {
     className: "flex justify-between items-center mb-2 px-2"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "text-xs font-bold text-indigo-900 uppercase tracking-wider"
-  }, t('progression.recommended_header')), /*#__PURE__*/React.createElement("button", {
+  }, t('progression.recommended_header') || 'Recommended Progression'), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    "aria-label": t('common.close'),
+    "aria-label": t('common.close') || 'Close',
     onClick: handleSetProgressionDataToNull,
     className: "min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-indigo-600 p-1 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
-    title: t('common.close')
+    title: t('common.close') || 'Close'
   }, /*#__PURE__*/React.createElement(X, {
     size: 20
   }))), /*#__PURE__*/React.createElement("div", {

@@ -3232,6 +3232,26 @@ window.StemLab = window.StemLab || {
         ];
       }
     };
+  function StatsLabPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-statslab-export': 'sheet',
+      'data-sl-focusable': 'true',
+      className: p.className,
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      style: p.style
+    }, p.label);
+  }
+
   window.StemLab.registerTool('statsLab', {
     icon: '\uD83D\uDCF6',
     label: 'Statistics Lab',
@@ -4140,7 +4160,62 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'sl-hero-pills', 'aria-label': __alloT('stem.statslab.hero_telemetry_aria', 'Active analysis telemetry') },
             h('span', { className: 'sl-telemetry-pill' }, __alloT('stem.statslab.pill_stage', 'Stage'), ' ', h('strong', null, analysisStage + '/4')),
             h('span', { className: 'sl-telemetry-pill' }, __alloT('stem.statslab.pill_alpha', 'α'), ' ', h('strong', null, '0.05')),
-            h('span', { className: 'sl-telemetry-pill' }, __alloT('stem.statslab.pill_runs', 'Tests'), ' ', h('strong', null, String((typeof d.testsRun === 'number' && isFinite(d.testsRun)) ? d.testsRun : 0)))
+            h('span', { className: 'sl-telemetry-pill' }, __alloT('stem.statslab.pill_runs', 'Tests'), ' ', h('strong', null, String((typeof d.testsRun === 'number' && isFinite(d.testsRun)) ? d.testsRun : 0))),
+            h(StatsLabPrintSheetBtn, {
+              React: React,
+              className: 'sl-telemetry-pill',
+              ariaLabel: __alloT('stem.statslab.export_lab_sheet_aria', 'Export printable zero-PII Statistics Lab Sheet HTML'),
+              label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.statslab.export_lab_sheet', 'Lab Sheet (.html)'),
+              style: { minHeight: 44, cursor: 'pointer', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: 5 },
+              onExport: function() {
+                var esc = function(s) {
+                  return String(s == null ? '' : s)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                };
+                var runs = (typeof d.testsRun === 'number' && isFinite(d.testsRun)) ? d.testsRun : 0;
+                var lr = d.lastResult && typeof d.lastResult === 'object' ? d.lastResult : null;
+                var lastSummary = lr
+                  ? ('Test: ' + String(d.lastTestType || d.selectedTest || 'Analysis') + (typeof lr.p === 'number' && isFinite(lr.p) ? (' \u00B7 p = ' + lr.p.toFixed(4)) : '') + (typeof lr.stat === 'number' && isFinite(lr.stat) ? (' \u00B7 stat = ' + lr.stat.toFixed(3)) : ''))
+                  : 'No test run recorded yet';
+                var metaRows = [
+                  ['Active Workspace Mode', String(d.mode || 'home')],
+                  ['Evidence Stage', String(analysisStage) + ' / 4'],
+                  ['Selected Statistical Test', String(d.selectedTest || 'Not selected yet')],
+                  ['Sample Dataset', String(d.sampleId || 'Custom / none')],
+                  ['Significance Threshold (\u03B1)', String((d.powerInputs && d.powerInputs.alpha) || 0.05)],
+                  ['Hypothesis Tests Run', String(runs)],
+                  ['Latest Numeric Output', lastSummary]
+                ].map(function(r) {
+                  return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                }).join('');
+                var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                  '<meta name="referrer" content="no-referrer"><title>Statistics Lab Sheet</title>' +
+                  '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#3730a3;margin:0 0 6px;}h2{color:#312e81;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;width:36%;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+                  '<h1>AlloFlow Statistics Lab — Printable Lab Sheet</h1>' +
+                  '<p>Zero-PII offline printable inferential statistics worksheet \u00B7 Hypothesis testing, p-values, effect size, confidence intervals, and APA write-ups.</p>' +
+                  '<div class="hdr"><span>Student: ________________________</span><span>Date: ______________</span><span>Class / Period: ____________</span></div>' +
+                  '<table><tbody>' + metaRows + '</tbody></table>' +
+                  '<div class="box"><strong>Student Statistical Reasoning &amp; APA Reflection</strong>' +
+                  '<p>1. State your null (H\u2080) and alternative (H\u2081) hypotheses and check the key assumptions (independence, normality/sample size, variance):<br>________________________________________________________________________<br>________________________________________________________________________</p>' +
+                  '<p>2. Interpret both statistical significance (p vs. \u03B1) and practical significance (effect size / confidence interval) in plain context:<br>________________________________________________________________________<br>________________________________________________________________________</p></div>' +
+                  '<p class="note">Zero-PII printable worksheet. Offline strict-CSP HTML (no scripts, no external links, no student personal data).</p></body></html>';
+                try {
+                  var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                  var url = URL.createObjectURL(blob);
+                  var a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'alloflow-statslab-lab-sheet.html';
+                  a.rel = 'noopener noreferrer';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                  if (ctx && typeof ctx.announceToSR === 'function') ctx.announceToSR(__alloT('stem.statslab.sr_sheet_exported', 'Exported printable zero-PII Statistics Lab Sheet (.html).'));
+                  if (typeof addToast === 'function') addToast(__alloT('stem.statslab.toast_sheet_exported', 'Statistics Lab Sheet (.html) downloaded'), 'success');
+                } catch (_) {}
+              }
+            })
           )
         ),
 

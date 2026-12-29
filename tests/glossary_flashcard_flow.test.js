@@ -169,6 +169,34 @@ describe('glossary evidence by meaning and language', () => {
   const meanings = '[data-flashcard-meanings]';
   const pairedDeck = [deck[0], { ...deck[1], example: 'My bank keeps my coins safe.' }];
   const chooseSentence = (v, part) => [...v.container.querySelectorAll('[data-meaning-choice]')].find(el => el.textContent.includes(part));
+  it.each([
+    ['already fits', 260, 515, 0],
+    ['feedback below the card window', 380, 636, 100],
+    ['long response would hide the choice', 80, 900, 72],
+  ])('reveals feedback in the card without losing the choice when %s', async (_, choiceTop, responseBottom, scroll) => {
+    vi.useFakeTimers();
+    const v = mount({ ...study, isInteractiveFlashcards: true, isFlashcardFlipped: true }, {}, pairedDeck);
+    const details = v.container.querySelector(meanings);
+    await click(details.querySelector('summary'));
+    const dialog = details.closest('[data-glossary-flashcard-dialog]');
+    const response = details.querySelector('[data-meaning-response]');
+    const selected = chooseSentence(v, 'boats');
+    vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue({ top: 0, bottom: 544 });
+    vi.spyOn(selected, 'getBoundingClientRect').mockReturnValue({ top: choiceTop, bottom: choiceTop + 70 });
+    vi.spyOn(response, 'getBoundingClientRect').mockReturnValue({ bottom: responseBottom });
+    const before = JSON.stringify(v.state());
+    selected.focus();
+    await click(selected);
+    expect(response.textContent).toContain(deck[0].def);
+    expect(document.activeElement).toBe(selected);
+    expect(dialog.scrollTop).toBe(scroll);
+    expect(JSON.stringify(v.state())).toBe(before);
+    await click(details.querySelector('[data-meaning-swap]'));
+    expect(response.textContent).toBe('');
+    expect(document.activeElement).toBe(details.querySelector('[data-meaning-prompt]'));
+    expect(dialog.scrollTop).toBe(scroll);
+  });
+
   it('offers optional practice only after the scored answer and leaves even an earlier miss unchanged', async () => {
     vi.useFakeTimers();
     const handleSpeak = vi.fn();
@@ -302,6 +330,41 @@ describe('glossary evidence by meaning and language', () => {
     expect(status.textContent).toBe('');
     expect(handleSpeak).toHaveBeenCalledTimes(2);
     expect(audit(v).checkedCount).toBe(0);
+  });
+
+  it('shows a late playback error only on the requesting card and can replay in place', async () => {
+    vi.useFakeTimers();
+    let fail;
+    const playbackDone = new Promise(resolve => { fail = resolve; });
+    const handleSpeak = vi.fn().mockResolvedValueOnce({ playbackDone }).mockResolvedValueOnce({ playbackDone: Promise.resolve() });
+    const v = mount({ ...study, isInteractiveFlashcards: true, handleSpeak }, {}, deck);
+    await advance(5);
+    const front = v.container.querySelector('[data-flashcard-face="front"] button[data-flashcard-speech-btn]');
+    const status = v.container.querySelector('[data-flashcard-speech-status]');
+    front.focus();
+    await click(front);
+    expect(status.textContent).toBe('');
+    await act(async () => { fail({ audioUnavailable: true }); });
+    expect(status.textContent).toContain('try again');
+    expect(document.activeElement).toBe(front);
+    await click(front);
+    expect(status.textContent).toBe('');
+    expect(handleSpeak).toHaveBeenCalledTimes(2);
+    expect(audit(v).checkedCount).toBe(0);
+  });
+
+  it('ignores the old recording after the same Listen button is used again', async () => {
+    vi.useFakeTimers();
+    let fail;
+    const first = new Promise(resolve => { fail = resolve; });
+    const handleSpeak = vi.fn().mockResolvedValueOnce({ playbackDone: first }).mockResolvedValueOnce({ playbackDone: Promise.resolve() });
+    const v = mount({ ...study, isInteractiveFlashcards: true, handleSpeak }, {}, deck);
+    const front = v.container.querySelector('[data-flashcard-face="front"] button[data-flashcard-speech-btn]');
+    await click(front);
+    await click(front);
+    await act(async () => { fail({ audioUnavailable: true }); });
+    expect(v.container.querySelector('[data-flashcard-speech-status]').textContent).toBe('');
+    expect(v.state().flashcardIndex).toBe(0);
   });
 
   it('does not announce a delayed audio failure on the next card or after a successful request', async () => {

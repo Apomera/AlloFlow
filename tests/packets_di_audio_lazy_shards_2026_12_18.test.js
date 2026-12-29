@@ -274,10 +274,11 @@ describe('Lazy per-studio DI audio shards (2026-12-18)', () => {
   });
 
   it('registers packets_di_audio_shards/index.js and every shard in build_packets_site.cjs plan()', () => {
+    // The full site plan reads the dependency graph for every page.
     const plan = site.plan({});
     expect(plan.files.has('packets_di_audio_shards/index.js')).toBe(true);
     for (const meta of shardIndex.shards) {
       expect(plan.files.has(meta.url), meta.url).toBe(true);
     }
-  });
+  }, 90000);
 });

@@ -245,22 +245,25 @@ describe('persistent history artifact instance identity', () => {
     const deps = { ...api, getFilteredHistory: () => rows, generatedContent: structuredClone(rows[1]),
       setIsMapLocked() {}, setStickers() {}, stopPlayback() {}, setActiveView() {}, t: key => key,
       setGeneratedContent: item => { opened.push(item); deps.generatedContent = item; }, _alloFollowResourceLive() {} };
-    const footer = new Function('getFilteredHistory', 'generatedContent', 'getArtifactInstanceId', 'findArtifactInstanceIndex',
+    const footer = new Function('getFilteredHistory', 'generatedContent', 'getArtifactInstanceId', 'findArtifactInstanceIndex', 'studentActivityFocus',
       between(read('AlloFlowANTI.txt'), 'const filteredHistory = getFilteredHistory();', 'const isSyncMode =') +
-      '\nreturn [currentResourceIndex, hasPrevResource, hasNextResource];');
-    const position = () => footer(deps.getFilteredHistory, deps.generatedContent, api.getArtifactInstanceId, api.findArtifactInstanceIndex);
+      '\nreturn [currentResourceIndex, hasPrevResource, hasNextResource, singleStudentResource];');
+    const position = (focused = true) => footer(deps.getFilteredHistory, deps.generatedContent, api.getArtifactInstanceId, api.findArtifactInstanceIndex, focused);
     const move = direction => create(deps).handleNavigateResource(direction);
-    expect(position()).toEqual([1, true, false]);
+    expect(position()).toEqual([1, true, false, false]);
     move('next');
     expect(opened).toHaveLength(0);
     move('prev');
-    expect(position()).toEqual([0, false, true]);
+    expect(position()).toEqual([0, false, true, false]);
     move('next');
     expect(opened).toEqual(rows);
     deps.getFilteredHistory = () => [rows[0], { id: 'third', type: 'quiz' }];
-    expect(position()).toEqual([-1, false, false]);
+    expect(position()).toEqual([-1, false, false, false]);
     move('next');
     expect(opened).toHaveLength(2);
+    deps.getFilteredHistory = () => [rows[1]];
+    expect(position()).toEqual([0, false, false, true]);
+    expect(position(false)).toEqual([0, false, false, false]);
   });
 
   it.each([

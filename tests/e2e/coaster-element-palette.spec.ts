@@ -14,11 +14,11 @@ test('illustrated cards preview, insert, undo, and respect the available node bu
   await harness.mount(page, {}, "document.querySelector('[aria-label=\"Coaster Lab 3-D designer\"]')._lab");
   const state = () => page.evaluate(() => (document.querySelector('[aria-label="Coaster Lab 3-D designer"]') as any)._lab.elementPresentation());
   const card = (kind: string) => page.locator('.clab-element-btn[data-element="' + kind + '"]');
-  await expect(page.locator('.clab-element-btn svg[aria-hidden="true"]')).toHaveCount(5);
+  await expect(page.locator('.clab-element-btn svg[aria-hidden="true"]')).toHaveCount(6);
   await expect(card('hill')).toBeDisabled();
   await page.locator('.clab-edit-track').first().click();
   const initial = (await state()).nodes;
-  for(const [kind, count] of [['hill', 3], ['drop', 4], ['turn-left', 3], ['turn-right', 3], ['loop', 10]] as const){
+  for(const [kind, count] of [['hill', 3], ['drop', 4], ['turn-left', 3], ['turn-right', 3], ['loop', 10], ['roll', 5]] as const){
     await expect(card(kind)).toBeEnabled();
     await expect(card(kind).locator('.clab-element-cost')).toHaveText('+' + count + ' nodes');
     await card(kind).focus();
@@ -27,6 +27,8 @@ test('illustrated cards preview, insert, undo, and respect the available node bu
   await page.locator('#clab-elementPalette').screenshot({ path: testInfo.outputPath('illustrated-track-palette.png') });
   await card('hill').press('Enter');
   await expect.poll(state).toMatchObject({ nodes: initial + 3, previewVisible: false });
+  await page.waitForTimeout(500);   // the hover preview starts after 110 ms and must not appear over the finished piece
+  expect(await state()).toMatchObject({ nodes: initial + 3, previewVisible: false });
   await expect(page.locator('#clab-nodeBudget')).toHaveAttribute('aria-valuetext', (initial + 3) + ' of 80 nodes used; ' + (77 - initial) + ' free');
   await page.locator('#clab-btnUndo').click();
   await expect.poll(state).toMatchObject({ nodes: initial });
@@ -45,7 +47,7 @@ test('illustrated cards preview, insert, undo, and respect the available node bu
   await page.locator('#clab-elementPalette').screenshot({ path: testInfo.outputPath('track-palette-near-limit.png') });
   await card('drop').click();
   await expect.poll(state).toMatchObject({ nodes: 80 });
-  for(const kind of ['hill', 'drop', 'turn-left', 'turn-right', 'loop']) await expect(card(kind)).toBeDisabled();
+  for(const kind of ['hill', 'drop', 'turn-left', 'turn-right', 'loop', 'roll']) await expect(card(kind)).toBeDisabled();
   await expect(page.locator('#clab-nodeBudgetText')).toHaveText('80 / 80 · 0 free');
   expect(errors).toEqual([]);
 });

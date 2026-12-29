@@ -654,7 +654,575 @@ function _vpFormatLabelHint(text, tier) {
   return '';
 }
 
-const VisualPanelGrid = React.memo(({ visualPlan, onRefinePanel, onAnimatePanel, onRegenerateFrame, onDeleteFrame, onDuplicateFrame, onReorderFrame, onSetPanelFps, onUpdateLabel, onUpdatePanel, language, onSpeak, t = (k) => k, initialAnnotations, onAnnotationsChange, isTeacherMode, onChallengeSubmit, callGemini, readOnlyDrawings, onRetryFailed }) => { if (typeof t === 'function') _alloW2PropT = t; 
+// Picture lessons also load without Games. Keep this layout independent of
+// its optional grid rules and measure columns against the lesson, not the screen.
+const _vpStudyCss = `
+[data-visual-study] {
+    --vp-paper:var(--allo-rt-surface,#fff); --vp-ink:var(--allo-rt-fg,#172554);
+    --vp-link:var(--allo-rt-link,#3730a3); --vp-line:var(--allo-rt-border,#cbd5e1);
+    container:vp-lesson / inline-size; color:var(--vp-ink); overflow-wrap:anywhere;
+}
+[data-visual-study] [data-visual-tools-toggle] {
+    display:flex; align-items:center; gap:.5rem; inline-size:100%; min-block-size:44px;
+    padding:6px 10px; margin-block-end:6px; text-align:start; line-height:1.35;
+    font-size:.9375rem; font-weight:650; color:var(--vp-link); background:var(--vp-paper);
+    border:1px solid var(--vp-line); border-radius:10px;
+}
+[data-visual-study] [data-visual-tools-toggle] span {flex:1 1 auto}
+[data-visual-study] [data-visual-tools-toggle] svg {flex:none}
+[data-visual-study] .vp-tools-short {display:none}
+[data-visual-study] .visual-grid-controls[hidden],
+[data-visual-study] .visual-panel-actions[hidden] {display:none!important}
+[data-visual-study] .visual-grid-controls :is(button, [role=radio]),
+[data-visual-study] .visual-panel-actions button {min-block-size:44px; min-inline-size:44px; white-space:normal}
+[data-visual-study] .visual-grid-controls div {max-inline-size:100%;flex-wrap:wrap}
+[data-visual-study] .visual-grid-controls button {max-inline-size:100%;font-size:.875rem!important}
+[data-visual-study] .visual-grid-controls [role=radio] {min-inline-size:32px; min-block-size:32px; flex:none}
+[data-visual-study] .visual-panel-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;margin:0}
+@container vp-lesson (min-width:36rem) {
+    [data-visual-study] .visual-panel-grid:is(.layout-comparison,.layout-before-after) {
+        grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:.75rem;
+    }
+}
+[data-visual-study] .visual-panel {background:var(--vp-paper);color:var(--vp-ink);border:1px solid var(--vp-line);border-radius:12px;overflow:hidden;margin:0}
+[data-visual-study] [data-visual-plan-title] {margin:.55rem 0;line-height:1.35;font-size:1.0625rem;font-weight:750;text-align:center;text-wrap:balance}
+@container vp-lesson (max-width: 15rem) {
+    [data-visual-study] [data-visual-tools-toggle] {gap:6px;line-height:1.2}
+    [data-visual-study] .vp-tools-short {display:inline}
+    [data-visual-study] .vp-tools-full {display:none}
+    [data-visual-study] [data-visual-plan-title] {font-size:1rem;margin:8px 0;line-height:1.2}
+}
+[data-visual-study] .visual-caption {background:var(--vp-paper);border-top:1px solid var(--vp-line);flex-wrap:wrap;padding:.625rem;color:var(--vp-ink);font:inherit;line-height:1.5}
+[data-visual-study] .visual-caption [aria-pressed] {display:block;min-block-size:44px;text-align:start;inline-size:100%}
+[data-visual-study] .visual-caption [dir=auto] {display:block;text-align:start;width:100%}
+[data-visual-study] [data-vp-accessible-summary] {font-size:1rem!important}
+[data-visual-study] [data-vp-accessible-summary] summary {min-height:44px!important;font-size:.9375rem;line-height:1.4}
+[data-visual-study] [data-vp-accessible-summary] ol {margin-inline:1rem 0!important}
+[data-visual-study] .vp-listen {display:block;color:var(--vp-link);font-size:.875rem;font-weight:700;margin-block-end:.25rem;text-decoration:underline;text-underline-offset:3px}
+[data-visual-study] :is(button,[role=button],summary):focus-visible {outline:3px solid var(--allo-rt-focus,#4338ca);outline-offset:2px}
+[data-visual-study] [data-visual-tools-toggle]:hover, [data-visual-study] .visual-caption [aria-pressed]:hover {box-shadow:inset 0 0 0 1px currentColor}
+[data-visual-study] .vp-markers {position:absolute;inset:0;pointer-events:none;z-index:4}
+[data-visual-study] .vp-hotspot {
+    position:absolute; transform:translate(-50%,-50%); pointer-events:auto;
+    display:grid; place-items:center; width:44px; height:44px; border-radius:50%; cursor:pointer;
+}
+[data-visual-study] .vp-index {
+    display:inline-grid;place-content:center;box-sizing:border-box;flex:none;
+    width:25px;height:25px;border:2px solid #fff;border-radius:50%;background:#233887;
+    color:#fff!important;font:bold 14px/1 system-ui;box-shadow:0 0 0 1px #233887;
+}
+[data-visual-study] .vp-hotspot .vp-index { position:relative; box-shadow:0 0 0 1px #172554,0 2px 5px #0f172a55; }
+[data-visual-study] .vp-stem {
+    position:absolute; left:50%; top:50%; height:2px; border-radius:2px; background:#172554;
+    transform-origin:0 50%; box-shadow:0 0 0 1px #fff; pointer-events:none;
+}
+[data-visual-study] .vp-halo {
+    position:absolute; width:10px; height:10px; transform:translate(-50%,-50%); border-radius:50%;
+    border:2px solid #fff; background:#233887; box-shadow:0 0 0 1px #172554; pointer-events:none;
+}
+[data-visual-study] .vp-hotspot:is(:hover,[data-active],[data-focused]) .vp-halo,
+[data-visual-study] .vp-markers > .vp-halo {
+    width:40px; height:40px; background:transparent; border:3px solid white;
+    box-shadow:0 0 0 3px #075d51,inset 0 0 0 2px #075d51;
+}
+[data-visual-study] .vp-hotspot:is(:hover,[data-active],[data-focused]) .vp-index,
+[data-visual-study] .vp-points button[aria-pressed=true] .vp-index {background:#075d51}
+[data-visual-study] .vp-guide {padding:.625rem;text-align:start;font-size:1rem;line-height:1.5}
+[data-visual-study] .vp-points, [data-visual-study] .vp-steps {display:flex;align-items:stretch;gap:.45rem;flex-wrap:wrap}
+[data-visual-study] .vp-guide button {
+    display:flex;justify-content:center;align-items:center;gap:.375rem;
+    font-size:.9375rem;line-height:1.35;font-weight:650;min-height:44px;max-width:100%;min-width:0;
+    border:1px solid var(--vp-line);border-radius:10px;padding:6px 9px;
+    background:var(--vp-paper);color:var(--vp-link);white-space:normal;overflow-wrap:anywhere;
+}
+[data-visual-study] .vp-guide button:hover {border-color:currentColor}
+[data-visual-study] .vp-points button {flex:1 1 auto}
+[data-visual-study] .vp-points button[aria-pressed=true] {
+    border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor;
+    text-decoration:underline;text-underline-offset:4px;
+}
+[data-visual-study] .vp-note {margin-block:.75rem 0;padding-inline-start:.65rem;border-inline-start:3px solid var(--vp-link)}
+[data-visual-study] .vp-steps {margin-block-start:.75rem}
+[data-visual-study] .vp-steps button {flex:1 1 auto}
+[data-visual-study] .vp-practice-ready [data-vp-link=check] {color:var(--vp-link);background:var(--vp-paper)}
+[data-visual-study] .vp-steps:not(.vp-practice-ready) [data-vp-link=check] {background:var(--allo-rt-link,#3730a3);color:var(--allo-rt-surface,#fff)}
+[data-visual-study] .vp-guide .vp-note {
+    padding:.75rem .875rem; border-radius:0 .75rem .75rem 0; background:var(--allo-rt-surface-muted,#f0f5ff);
+    color:var(--vp-ink); font-size:1rem; line-height:1.55; overflow-wrap:anywhere;
+}
+[data-visual-study] .vp-note:dir(rtl) {border-radius:.75rem 0 0 .75rem}
+[data-visual-study] [data-vp-practice] { margin-block-start:.65rem; border:1px solid var(--vp-line); border-radius:.65rem; overflow-wrap:anywhere; }
+[data-visual-study] [data-vp-practice] summary { cursor:pointer; padding:.65rem .8rem; min-height:44px; font-weight:700; color:var(--vp-link); }
+[data-visual-study] [data-vp-practice]:not([open]) summary { border-radius:.6rem; background:var(--vp-link); color:var(--vp-paper); }
+[data-visual-study] [data-vp-practice] > div { padding:0 .65rem .7rem; line-height:1.55; color:var(--vp-ink); }
+[data-visual-study] [data-vp-practice] [role=group] { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.5rem; margin-block:.65rem .3rem; }
+[data-visual-study] [data-vp-practice] [aria-pressed=true] { outline:2px solid currentColor; outline-offset:-3px; text-decoration:underline; text-underline-offset:3px; }
+[data-visual-study] [data-vp-practice] .vp-practice-tools { display:flex; flex-wrap:wrap; column-gap:.5rem; }
+[data-visual-study] [data-vp-practice] .vp-practice-tools button { border-color:transparent; text-decoration:underline; }
+[data-visual-study] [data-vp-practice] .vp-practice-tools button[hidden] { display:none; }
+[data-visual-study] [data-vp-practice] [role=status] p { padding:.6rem .8rem; background:var(--allo-rt-surface-muted,#f0f5ff); border-inline-start:3px solid var(--vp-link); }
+[data-visual-study] .vp-extras {
+    display:flex; align-items:flex-start; flex-wrap:wrap; justify-content:space-between;
+    padding:.125rem .625rem .375rem; gap:.25rem .75rem;
+}
+[data-visual-study] .vp-extras details {flex:1 1 auto; min-width:0; max-width:100%}
+[data-visual-study] .vp-extras details[open] {flex-basis:100%}
+[data-visual-study] .vp-extras :is(summary,button), [data-vp-large] button {
+    min-height:44px; min-width:44px; max-width:100%; padding:.4rem; color:var(--vp-link);
+    font-size:.9375rem; font-weight:650; line-height:1.35; cursor:pointer; white-space:normal;
+    overflow-wrap:anywhere; text-align:start; border-radius:.625rem;
+}
+[data-visual-study] .vp-extras button, [data-vp-large] button {display:inline-flex; align-items:center; justify-content:center; gap:.4rem}
+[data-visual-study] .vp-extras svg {flex:none}
+[data-visual-study] .vp-extras ul {margin:0; padding:0; list-style:none; color:var(--vp-ink)}
+[data-visual-study] .vp-extras li {border-top:1px solid var(--vp-line); line-height:1.5; padding:.35rem}
+[data-visual-study] .vp-extras li button {justify-content:flex-start; width:100%; padding:.25rem}
+[data-visual-study] .vp-extras button:hover {text-decoration:underline}
+[data-visual-study] [data-vp-large] {
+    position:fixed; inset:0; margin:auto; padding:0; color:var(--vp-ink); background:var(--vp-paper);
+    border:1px solid var(--vp-line); border-radius:1rem; width:min(76rem,96vw); max-width:96vw;
+    max-height:94vh; max-height:94dvh; overscroll-behavior:contain; overflow:auto;
+}
+[data-vp-large]::backdrop {background:rgba(2,6,23,.78)}
+[data-vp-large] header {display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; padding:.5rem; background:var(--vp-paper); border-bottom:1px solid var(--vp-line)}
+[data-vp-large] header button, [data-vp-large] .vp-points button {border:1px solid var(--vp-line); padding-inline:.7rem}
+[data-vp-large] header button:disabled {opacity:.55; cursor:default}
+[data-vp-large] [data-vp-close] {margin-inline-start:auto}
+[data-vp-large] .vp-pan {overflow:auto; max-height:64vh; max-height:64dvh; direction:ltr; background:var(--allo-rt-surface-muted,#f1f5f9)}
+[data-vp-large] .vp-pan:focus-visible {outline:3px solid var(--vp-link); outline-offset:-3px}
+[data-vp-large] .vp-pan img {inline-size:100%; height:auto; display:block}
+[data-vp-large] .vp-points {padding:.625rem}
+[data-vp-large] .vp-points button[aria-pressed=true] {box-shadow:inset 0 0 0 2px currentColor}
+@media (min-height:36rem) {
+    [data-vp-large] header {position:sticky; inset-block-start:0; z-index:6}
+    [data-vp-large] {scroll-padding-block-start:max(72px,5rem)}
+}
+@media print {
+    [data-visual-study] .vp-extras > button, [data-visual-study] [data-vp-large] {display:none!important}
+    [data-visual-study] .vp-extras details::details-content {content-visibility:visible}
+    [data-visual-study] .vp-extras details:not([open]) > ul {display:block}
+}
+@media (forced-colors:active) {
+    [data-visual-study] .vp-index {forced-color-adjust:none;background:Canvas!important;color:CanvasText!important;border-color:CanvasText}
+    [data-visual-study] .vp-hotspot:is(:hover,[data-active],[data-focused]) {forced-color-adjust:none;border-color:Highlight;outline:2px solid Canvas}
+}
+@media print {
+    [data-visual-study] :is(.vp-listen,[data-visual-tools-toggle],.visual-grid-controls,.visual-panel-actions,.vp-guide,.vp-markers) {display:none!important}
+}
+`;
+
+// Keep targets at least 44px apart on one axis. Move the number, never
+// the point it identifies. A full grid guarantees room on dense diagrams.
+function pictureMarkerLayout(points, size) {
+    if (!size || size.w < 44 || size.h < 44) return [];
+    const {w,h} = size;
+    const clamp = (v, max) => Math.max(22, Math.min(max - 22, v));
+    const anchors = points.map(p => ({ x:p.x*w/100, y:p.y*h/100 }));
+    const fit = grid => {
+        const placed = [];
+        for (const a of anchors) {
+            let best = null, cost = Infinity;
+            const tryAt = (cx,cy) => {
+                const x = clamp(cx,w), y = clamp(cy,h);
+                if (placed.some(b => Math.abs(b.x-x)<44 && Math.abs(b.y-y)<44)) return;
+                const dx = a.x-x, dy = a.y-y, length = Math.hypot(dx,dy);
+                const score = Math.abs(length-34) + (dy < 0 ? 4 : 0) +
+                    (anchors.some(b => Math.hypot(b.x-x,b.y-y)<26) ? 80 : 0);
+                if (score < cost) {
+                    best = {x,y,dx,dy,length,angle:Math.atan2(dy,dx)};
+                    cost = score;
+                }
+            };
+            if (grid) {
+                for(let y=22; y<=h-22; y+=44) for(let x=22; x<=w-22; x+=44) tryAt(x,y);
+            } else {
+                for (const d of [34,48,66]) for (let j=0;j<8;j++) {
+                    const angle=(j-2)*Math.PI/4;
+                    tryAt(a.x+d*Math.cos(angle),a.y+d*Math.sin(angle));
+                }
+            }
+            if (!best) return null;
+            placed.push(best);
+        }
+        return placed;
+    };
+    return fit(false) || fit(true) || [];
+}
+
+// Labels activate the same buttons as the text list. Measure the pixels
+// of the actual picture, including the offsets from object-fit:contain.
+function PictureMarkers({ points, prefix, selected, focused, locator }) {
+    const layer = React.useRef(null);
+    const [size, setSize] = React.useState(null);
+    React.useLayoutEffect(() => {
+        const img = layer.current?.parentElement?.querySelector('img');
+        if (!img) return;
+        const measure = () => {
+            if (!img.naturalWidth || !img.naturalHeight || !img.clientWidth || !img.clientHeight) {
+                setSize(null);
+                return;
+            }
+            const scale = Math.min(img.clientWidth / img.naturalWidth, img.clientHeight / img.naturalHeight);
+            const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+            setSize({ w, h, x: img.offsetLeft + (img.clientWidth - w) / 2, y: img.offsetTop + (img.clientHeight - h) / 2 });
+        };
+        measure();
+        img.addEventListener('load', measure);
+        img.addEventListener('error', measure);
+        const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+        if (observer) observer.observe(img);
+        else window.addEventListener('resize', measure);
+        return () => {
+            observer?.disconnect();
+            img.removeEventListener('load', measure);
+            img.removeEventListener('error', measure);
+            window.removeEventListener('resize', measure);
+        };
+    }, []);
+    const targets = pictureMarkerLayout(points,size);
+    const highlighted = locator || points.find((p,i)=>focused===prefix+i) || selected;
+    return <div className="vp-markers" ref={layer} aria-hidden="true">
+        {targets.map(({x,y,dx,dy,length,angle},i) =>
+            <label key={points[i].image.pointId} className="vp-hotspot" htmlFor={prefix + i}
+                data-active={points[i] === selected ? '' : undefined}
+                data-focused={focused === prefix + i ? '' : undefined}
+                style={{left:size.x+x,top:size.y+y}}>
+                <span className="vp-stem" style={{width:Math.max(0,length-4),transform:'translateY(-50%) rotate('+angle+'rad)'}}/>
+                <span className="vp-halo" style={{left:22+dx,top:22+dy}}/>
+                <b className="vp-index">{i+1}</b>
+            </label>)}
+        {size && (locator || !targets.length) && highlighted && <span className="vp-halo"
+            style={{left:size.x+size.w*highlighted.x/100,top:size.y+size.h*highlighted.y/100}}/>}
+    </div>;
+}
+
+// Local practice is deliberately separate from a teacher's quiz. Answering
+// here never changes a response, a grade, or a completion counter.
+function PicturePractice({point, prefix, speak, speaking, stop}) {
+    const [choice, choose] = React.useState('');
+    const [hint, showHint] = React.useState(false);
+    const {question, first, second, correctIndex, hint:clue} = point.practice;
+    const answers = [first,second];
+    const answer = answers[correctIndex];
+    const retry = !!choice && choice !== answer;
+    const describe = choice === answer
+        ? _alloW2T('visual_panel.ui.practice_right','That’s right.') + ' ' + point.description
+        : (retry ? _alloW2T('visual_panel.ui.practice_retry','Try again.') + ' ' : '') + (hint || retry ? clue : '');
+    const id = prefix + 'practice-';
+    return <details data-vp-practice="" onToggle={e=>{ if (!e.currentTarget.open && speaking) stop(); }}
+        onKeyDown={e=>{
+            if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || _vpIsImeComposing(e)) return;
+            e.preventDefault(); e.stopPropagation();
+            e.currentTarget.open = false;
+            e.currentTarget.querySelector('summary')?.focus();
+        }}>
+        <summary>{_alloW2T('visual_panel.ui.practice','Try a question')}</summary>
+        <div>
+            <p id={id+'question'} dir="auto">{question}</p>
+            <div role="group" aria-labelledby={id+'question'}>
+                {answers.map((item, ansIdx)=><button key={item} type="button" aria-pressed={choice===item}
+                    aria-describedby={id+'feedback'}
+                    onKeyDown={event=>{
+                        if (_vpIsImeComposing(event) || answers.length < 2) return;
+                        const rtl = typeof getComputedStyle === 'function' && getComputedStyle(event.currentTarget).direction === 'rtl';
+                        const nextKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+                        const prevKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+                        let nextIdx = -1;
+                        if (event.key === nextKey || event.key === 'ArrowDown') nextIdx = (ansIdx + 1) % answers.length;
+                        else if (event.key === prevKey || event.key === 'ArrowUp') nextIdx = (ansIdx - 1 + answers.length) % answers.length;
+                        else if (event.key === 'Home') nextIdx = 0;
+                        else if (event.key === 'End') nextIdx = answers.length - 1;
+                        if (nextIdx < 0) return;
+                        event.preventDefault();
+                        event.currentTarget.parentElement?.querySelectorAll('button')[nextIdx]?.focus();
+                    }}
+                    onClick={()=>{if (speaking) stop(); choose(item);}}>
+                    <bdi>{item}</bdi>
+                </button>)}
+            </div>
+            <div className="vp-practice-tools">
+                {speak && <button type="button" aria-pressed={speaking}
+                    onClick={()=>speak([question, ...answers, describe].filter(Boolean).join('  '))}>
+                    {speaking ? _alloW2T('visual_panel.ui.stop_explanation','Stop') : _alloW2T('visual_panel.ui.practice_listen','Listen to question')}
+                </button>}
+                <button type="button" aria-expanded={!!(retry||hint)} aria-controls={id+'feedback'}
+                    hidden={!!choice} onClick={()=>showHint(v=>!v)}>
+                    {hint ? _alloW2T('visual_panel.ui.practice_hide','Hide hint') : _alloW2T('visual_panel.ui.practice_hint','Get a hint')}
+                </button>
+            </div>
+            <div role="status" aria-atomic="true" id={id+'feedback'}>{describe && <p dir="auto">{describe}</p>}</div>
+        </div>
+    </details>;
+}
+
+function PictureObservation({ point, evidence }) {
+    const note = point && evidence.observation(point);
+    const summary = React.useRef(null);
+    const [drafts, setDrafts] = React.useState(() => new Map());
+    const Shelf = evidence.Shelf;
+    if (!note || !Shelf) return null;
+    const value = drafts.get(note.id) ?? note.saved;
+    const saved = !!note.saved && value.trim() === note.saved;
+    const blocked = !note.saved && evidence.full;
+    const label = _alloW2T('resource_nav.evidence_note', 'My observation');
+    const close = event => {
+        if (event.key !== 'Escape' || event.defaultPrevented || !event.currentTarget.open || _vpIsImeComposing(event)) return;
+        event.preventDefault(); event.stopPropagation();
+        const closest = event.target.closest('details[open]') || event.currentTarget;
+        closest.open = false;
+        closest.querySelector('summary')?.focus();
+    };
+    return <details key={note.id} data-evidence="" data-evidence-picture="" onKeyDown={close}>
+        <summary ref={summary}>{label}{saved && <span className="ev-stored"> · {_alloW2T('resource_nav.evidence_stored', 'Saved')}</span>}</summary>
+        <label>
+            <span>{_alloW2T('resource_nav.evidence_notice', 'What do you notice?')} <bdi>{point.label}</bdi></span>
+            <textarea data-evidence-input="" dir="auto" rows={3} maxLength={500} value={value}
+                onKeyDown={event => {
+                    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !_vpIsImeComposing(event)) {
+                        event.preventDefault();
+                        if (!blocked && value.trim() && !saved) {
+                            note.save(value);
+                            setDrafts(prev => { const next = new Map(prev); next.delete(note.id); return next; });
+                        }
+                    }
+                }}
+                onChange={event => {
+                    const next = event.target.value;
+                    setDrafts(prev => new Map(prev).set(note.id, next));
+                }} />
+        </label>
+        <div data-evidence-actions="">
+            <button type="button" data-evidence-store="" aria-disabled={!!(blocked || !value.trim() || saved)}
+                onClick={() => {
+                    if (blocked || !value.trim() || saved) return;
+                    note.save(value);
+                    setDrafts(prev => { const next = new Map(prev); next.delete(note.id); return next; });
+                }}>
+                {_alloW2T('resource_nav.evidence_store', 'Save observation')}
+            </button>
+            <span role="status">{blocked ? _alloW2T('resource_nav.evidence_limit', 'Remove a note to make room for another.')
+                : saved ? _alloW2T('resource_nav.evidence_stored', 'Saved')
+                : drafts.has(note.id) && (note.saved || value) && _alloW2T('resource_nav.evidence_unsaved', 'Not saved yet')}</span>
+        </div>
+        {evidence.cards.length > 0 ? <details data-evidence="" data-evidence-review="">
+            <summary>{_alloW2T('resource_nav.evidence_title', 'My evidence')} · {evidence.cards.length}</summary>
+            <Shelf evidence={evidence} label={_alloW2T} onEmpty={() => summary.current?.focus()} />
+        </details> : <p>{_alloW2T('resource_nav.evidence_private', 'These notes clear when you close the lesson or switch roles or learners.')}</p>}
+    </details>;
+}
+
+function PictureGuide({ points, prefix, selected, pick, setFocused, speak, speaking, practiceSpeaking, stop, lessonStudy }) {
+    const label = _alloW2T('visual_panel.ui.explore', 'Explore the illustration');
+    const returnType = lessonStudy.returnTo?.type;
+    const selectedIndex = selected ? points.indexOf(selected) : -1;
+    const onPointKeyDown = (event, index) => {
+        if (_vpIsImeComposing(event) || points.length < 2) return;
+        const rtl = typeof getComputedStyle === 'function' && getComputedStyle(event.currentTarget).direction === 'rtl';
+        const nextKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+        const prevKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+        let nextIndex = -1;
+        if (event.key === nextKey || event.key === 'ArrowDown') nextIndex = (index + 1) % points.length;
+        else if (event.key === prevKey || event.key === 'ArrowUp') nextIndex = (index - 1 + points.length) % points.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = points.length - 1;
+        if (nextIndex < 0) return;
+        event.preventDefault();
+        document.getElementById(prefix + nextIndex)?.focus();
+    };
+    const onGuideKeyDown = event => {
+        if (event.key !== 'Escape' || event.defaultPrevented || _vpIsImeComposing(event) || !selected) return;
+        event.preventDefault();
+        event.stopPropagation();
+        pick(selected);
+        if (selectedIndex >= 0) document.getElementById(prefix + selectedIndex)?.focus();
+    };
+    return <div className="vp-guide" onKeyDown={onGuideKeyDown}>
+        <div role="group" aria-label={label} className="vp-points">
+            {points.map((point, i) => <button key={point.image.pointId} type="button" id={prefix + i}
+                aria-labelledby={prefix + i + '-name'} aria-pressed={point === selected}
+                data-lesson-point={point.image.panelIndex + '-' + i} aria-controls={prefix + 'note'}
+                onFocus={() => setFocused(prefix + i)} onBlur={() => setFocused(null)}
+                onKeyDown={event => onPointKeyDown(event, i)}
+                onClick={() => pick(point)}>
+                <b className="vp-index" aria-hidden="true">{i + 1}</b>
+                <bdi id={prefix + i + '-name'}>{point.label}</bdi>
+            </button>)}
+        </div>
+        <div id={prefix + 'note'} role="status" aria-atomic="true">
+            {selected && <p className="vp-note" dir="auto">{selected.description}</p>}
+        </div>
+        {selected && <div className={selected.practice ? "vp-steps vp-practice-ready" : "vp-steps"}>
+            {speak && <button type="button" data-vp-link="listen" aria-pressed={speaking} onClick={()=>speak()}>
+                {speaking ? _alloW2T('visual_panel.ui.stop_explanation', 'Stop') : _alloW2T('visual_panel.ui.listen_explanation', 'Listen')}
+            </button>}
+            {selected.check && <button type="button" data-vp-link="check" onClick={() => lessonStudy.travel(selected, selected.check)}>
+                {returnType === 'quiz' && selected.check.itemKey === lessonStudy.returnTo.itemKey && selected.check.resourceRef === lessonStudy.returnTo.resourceRef
+                    ? _alloW2T('visual_panel.ui.return_question', 'Return to question') : selected.practice ? _alloW2T('visual_panel.ui.related_quiz', 'Related quiz') : _alloW2T('visual_panel.ui.check', 'Check')}
+            </button>}
+            {selected.writing && <button type="button" data-vp-link="explain" onClick={() => lessonStudy.travel(selected, selected.writing)}>
+                {returnType === 'sentence-frames' && selected.writing.itemKey === lessonStudy.returnTo.itemKey && selected.writing.resourceRef === lessonStudy.returnTo.resourceRef
+                    ? _alloW2T('visual_panel.ui.return_draft', 'Return to writing') : _alloW2T('visual_panel.ui.explain', 'Explain')}
+            </button>}
+        </div>}
+        {lessonStudy.evidence && <PictureObservation key={lessonStudy.evidence.context} point={selected} evidence={lessonStudy.evidence} />}
+        {selected?.practice && <PicturePractice key={JSON.stringify([selected.imageHash,selected.image.pointId,selected.practice])}
+            point={selected} prefix={prefix} speak={speak} speaking={practiceSpeaking} stop={stop} />}
+    </div>;
+}
+
+// In learner mode the original labels are a key below the picture.
+// The teacher's saved positions, handwriting and challenges remain intact.
+function pictureKey(panel, panelIdx, anchors, userLabels) {
+    const builtIn = Array.isArray(panel.labels) ? panel.labels : [];
+    return builtIn.concat(userLabels || []).map((label, i) => {
+        const text = typeof label === 'string' ? label : label?.text;
+        if (typeof text !== 'string' || !text.trim()) return null;
+        const a = i < builtIn.length && anchors[panelIdx + '-' + i];
+        const x = a?.x ?? label.anchorX, y = a?.y ?? label.anchorY;
+        const point = [x,y].every(n=>Number.isFinite(n) && n>=0 && n<=100) ? {x,y} : null;
+        return {text, point};
+    }).filter(Boolean);
+}
+
+function PictureMagnifier({src,alt,points,selected,prefix,change,close,highlight}) {
+    const dialog = React.useRef(null), viewport = React.useRef(null);
+    const zoomOutRef = React.useRef(null), zoomInRef = React.useRef(null);
+    const [zoom,setZoom] = React.useState(1.5);
+    const [cursor,setCursor] = React.useState(null);
+    React.useLayoutEffect(() => {
+        const node = dialog.current;
+        if (node && typeof node.showModal === 'function') node.showModal();
+        else if (node) node.setAttribute('open', '');
+        return () => { if (node?.open) { if (typeof node.close === 'function') node.close(); else node.removeAttribute('open'); } };
+    }, []);
+    React.useLayoutEffect(() => {
+        const area = viewport.current, image = area?.querySelector('img');
+        if (!area || !image) return;
+        const center = () => {
+            const focus = highlight?.point || points.find((point,i)=>cursor===prefix+i) || selected;
+            area.scrollLeft = area.scrollWidth*(focus?.x ?? 50)/100-area.clientWidth/2;
+            area.scrollTop = area.scrollHeight*(focus?.y ?? 50)/100-area.clientHeight/2;
+        };
+        center();
+        const ro = typeof ResizeObserver==='function' ? new ResizeObserver(center) : null;
+        ro?.observe(image);
+        image.addEventListener('load',center);
+        return () => { ro?.disconnect(); image.removeEventListener('load',center); };
+    }, [zoom,selected?.image?.pointId,cursor,highlight]);
+    const stepZoom = (delta, fromButton) => {
+        const next = Math.max(1, Math.min(3, Math.round((zoom + delta) * 10) / 10));
+        if (next === zoom) return;
+        setZoom(next);
+        // Keep keyboard focus in the zoom controls when a button disables at a bound.
+        if (fromButton === 'out' && next <= 1) {
+            requestAnimationFrame(() => zoomInRef.current?.focus({ preventScroll: true }));
+        } else if (fromButton === 'in' && next >= 3) {
+            requestAnimationFrame(() => zoomOutRef.current?.focus({ preventScroll: true }));
+        }
+    };
+    const onPanKeyDown = event => {
+        if (_vpIsImeComposing(event) || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key === '+' || event.key === '=') { event.preventDefault(); stepZoom(0.5); }
+        else if (event.key === '-' || event.key === '_') { event.preventDefault(); stepZoom(-0.5); }
+        else if (event.key === '0') { event.preventDefault(); setZoom(1.5); }
+    };
+    const onPointKeyDown = (event, index) => {
+        if (_vpIsImeComposing(event) || points.length < 2) return;
+        const rtl = typeof getComputedStyle === 'function' && getComputedStyle(event.currentTarget).direction === 'rtl';
+        const nextKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+        const prevKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+        let nextIndex = -1;
+        if (event.key === nextKey || event.key === 'ArrowDown') nextIndex = (index + 1) % points.length;
+        else if (event.key === prevKey || event.key === 'ArrowUp') nextIndex = (index - 1 + points.length) % points.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = points.length - 1;
+        if (nextIndex < 0) return;
+        event.preventDefault();
+        document.getElementById(prefix + nextIndex)?.focus();
+    };
+    const title = _alloW2T('visual_panel.ui.enlarge','Enlarge picture');
+    return <dialog data-vp-large="" ref={dialog} aria-label={highlight ? title + " · " + highlight.text : title}
+        onCancel={event=>{ event.preventDefault(); close(); }}
+        onKeyDown={event=>{
+            if (event.key==='Escape' && !_vpIsImeComposing(event)) {
+                event.preventDefault(); event.stopPropagation(); close();
+            }
+        }}
+        onClick={event=>{ if (event.target === dialog.current) close(); }}>
+        <header>
+            <button ref={zoomOutRef} type="button" aria-label={_alloW2T('visual_panel.ui.smaller','Zoom out')} disabled={zoom<=1} onClick={()=>stepZoom(-0.5, 'out')}>−</button>
+            <output dir="ltr">{zoom*100}%</output>
+            <button ref={zoomInRef} type="button" aria-label={_alloW2T('visual_panel.ui.larger','Zoom in')} disabled={zoom>=3} onClick={()=>stepZoom(0.5, 'in')}>+</button>
+            <button type="button" data-vp-close="" onClick={close}>{_alloW2T('common.close','Close')}</button>
+        </header>
+        {highlight && <p dir="auto" style={{padding:'.5rem 1rem', fontWeight:700}}>{highlight.text}</p>}
+        <div role="region" ref={viewport} className="vp-pan" tabIndex={0} onKeyDown={onPanKeyDown} aria-label={_alloW2T('visual_panel.ui.move_image','Scroll to explore the picture')}>
+            <div style={{width:(zoom*100)+'%',position:'relative'}}>
+                <img src={src} alt={alt}/>
+                {(!!points.length || highlight) && <PictureMarkers points={points} prefix={prefix} selected={selected} focused={cursor} locator={highlight?.point}/>}
+            </div>
+        </div>
+        {!!points.length && <div className="vp-points" role="group" aria-label={_alloW2T('visual_panel.ui.explore','Explore the illustration')}>
+            {points.map((point,i)=><button key={point.image.pointId} type="button" id={prefix+i} aria-pressed={point===selected}
+                onFocus={()=>setCursor(prefix+i)} onBlur={()=>setCursor(null)} onKeyDown={event=>onPointKeyDown(event, i)} onClick={()=>change(point)}>
+                <b className="vp-index" aria-hidden="true">{i+1}</b><bdi>{point.label}</bdi>
+            </button>)}
+        </div>}
+        <p role="status" dir="auto" style={{padding:'0 1rem .75rem'}}>{highlight ? alt : selected?.description || alt}</p>
+    </dialog>;
+}
+
+function PictureExtras({labels,src,alt,points,selected,prefix,pick}) {
+    const trigger = React.useRef(null);
+    const [open,setOpen] = React.useState(null);
+    // A key can be several screens below its picture. Show the chosen
+    // location in the same magnifier without changing the learner’s point.
+    const view = (event, highlight = null) => {
+        trigger.current = event.currentTarget;
+        setOpen({highlight});
+    };
+    const enlarge = _alloW2T('visual_panel.ui.enlarge','Enlarge picture');
+    const close = () => {
+        setOpen(null);
+        trigger.current?.focus({preventScroll:true});
+    };
+    return <div className="vp-extras">
+        <button type="button" data-vp-enlarge="" aria-haspopup="dialog" onClick={event=>view(event)}>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg>
+            {enlarge}
+        </button>
+        {!!labels.length && <details data-vp-key=""
+            onKeyDown={event=>{
+                if (event.defaultPrevented || _vpIsImeComposing(event)) return;
+                if (event.key === 'Escape' && event.currentTarget.open) {
+                    event.preventDefault(); event.stopPropagation(); event.currentTarget.open = false;
+                    event.currentTarget.querySelector('summary')?.focus();
+                    return;
+                }
+                if (event.currentTarget.open && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+                    const btns = Array.from(event.currentTarget.querySelectorAll('ul button:not([disabled])'));
+                    const idx = btns.indexOf(event.target);
+                    if (idx < 0 || btns.length < 2) return;
+                    event.preventDefault();
+                    const next = event.key === 'Home' ? 0 : event.key === 'End' ? btns.length - 1
+                        : (idx + (event.key === 'ArrowDown' ? 1 : -1) + btns.length) % btns.length;
+                    btns[next]?.focus();
+                }
+            }}>
+            <summary>{_alloW2T('visual_panel.ui.picture_labels','Picture labels')} ({labels.length})</summary>
+            <ul>{labels.map(({text,point},i)=><li key={i}>
+                {point ? <button type="button" aria-haspopup="dialog" onClick={event=>view(event,labels[i])}>
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+                    <bdi>{text}</bdi>
+                </button> : <bdi>{text}</bdi>}
+            </li>)}</ul>
+        </details>}
+        {open && <PictureMagnifier src={src} alt={alt} highlight={open.highlight}
+            points={open.highlight ? [] : points} selected={selected} prefix={prefix+'large-'} change={pick} close={close}/>}
+    </div>;
+}
+
+const VisualPanelGrid = React.memo(({ visualPlan, onRefinePanel, onAnimatePanel, onRegenerateFrame, onDeleteFrame, onDuplicateFrame, onReorderFrame, onSetPanelFps, onUpdateLabel, onUpdatePanel, language, onSpeak, t = (k) => k, initialAnnotations, onAnnotationsChange, isTeacherMode, onChallengeSubmit, callGemini, readOnlyDrawings, onRetryFailed, studyPicture, lessonStudy, studyPlaybackId, stopStudyPlayback }) => { if (typeof t === 'function') _alloW2PropT = t;
     const [labelsHidden, setLabelsHidden] = React.useState(false);
     const [answerKeyRevealed, setAnswerKeyRevealed] = React.useState(false);
     const [confirmClearDrawings, setConfirmClearDrawings] = React.useState(false);
@@ -897,6 +1465,44 @@ const VisualPanelGrid = React.memo(({ visualPlan, onRefinePanel, onAnimatePanel,
     const [keepCorrectOnRetry, setKeepCorrectOnRetry] = React.useState(true);
     const isStudentChallenge = !isTeacherMode && challengeMode;
     const isFillBlank = challengeType === 'fill-blank';
+    // Only the learner's picture viewer gets a disclosure. Challenges,
+    // document editing and embedded teacher previews keep their controls.
+    const studyMode = !!studyPicture && !isTeacherMode && !isStudentChallenge;
+    const [toolsOpen, setToolsOpen] = React.useState(false);
+    const [pickedPoints, setPickedPoints] = React.useState({});
+
+    const [focusedPoint, setFocusedPoint] = React.useState(null);
+    const viewOnly = studyMode && !toolsOpen;
+    const toolsButton = React.useRef(null);
+    const studyId = React.useId();
+    const stopPointSpeech = () => {
+        if (typeof speakingCaptionIdx !== 'string' || !speakingCaptionIdx.startsWith(studyId + '-point-')) return;
+        if (studyPlaybackId === speakingCaptionIdx && typeof stopStudyPlayback === 'function') stopStudyPlayback();
+        setSpeakingCaptionIdx(null);
+    };
+    const closeTools = () => {
+        // Cancel placement, never the strokes or labels already saved.
+        setDrawingMode(null);
+        setCurrentPath(null);
+        setDrawingStart(null);
+        setDrawingCurrent(null);
+        setAddingLabelPanel(null);
+        setPlacingLabel(null);
+        setConfirmClearDrawings(false);
+        setEditingLabel(null);
+        setEditingCaptionIdx(null);
+        setToolsOpen(false);
+        toolsButton.current?.focus({ preventScroll: true });
+        toolsButton.current?.scrollIntoView?.({ block: 'nearest' });
+    };
+    const onStudyKey = (event) => {
+        if (event.key !== 'Escape' || event.defaultPrevented || _vpIsImeComposing(event) ||
+            event.ctrlKey || event.metaKey || event.altKey || !toolsOpen) return;
+        if (event.target.closest?.('input,textarea,[contenteditable="true"],[role="dialog"]')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        closeTools();
+    };
     const wordBankListId = React.useMemo(() => 'vp-wordbank-' + Math.random().toString(36).slice(2, 9), []);
     const wordBankTerms = React.useMemo(() => {
         const panels = Array.isArray(visualPlan?.panels) ? visualPlan.panels : [];
@@ -2225,7 +2831,7 @@ Return ONLY valid JSON:
                         <g key={idx} className="leader-line-group">
                             {dist >= 5 && <line x1={pt.x} y1={pt.y} x2={tx} y2={ty}
                                   stroke={isHintHighlighted ? "#15803d" : "#6366f1"} strokeWidth={isHintHighlighted ? "0.9" : "0.5"} strokeDasharray={isHintHighlighted ? undefined : "2 1.5"} opacity={isHintHighlighted ? 0.95 : 0.6} />}
-                            <circle className="anchor-dot" cx={tx} cy={ty} r={isHintHighlighted ? "2.6" : "1.8"}
+                            {!viewOnly && <circle className="anchor-dot" cx={tx} cy={ty} r={isHintHighlighted ? "2.6" : "1.8"}
                                     fill={isHintHighlighted ? "#15803d" : "#6366f1"} stroke="white" strokeWidth="0.4" opacity={isHintHighlighted ? "0.95" : "0"}
                                     style={{ cursor: 'grab', pointerEvents: 'all', touchAction: 'none', transition: 'opacity 0.2s, r 0.15s' }}
                                     onPointerDown={(e) => handleAnchorMouseDown(panelIdx, pt.key, pt.type, e)}
@@ -2236,7 +2842,7 @@ Return ONLY valid JSON:
                                     onMouseLeave={(e) => { if (!isHintHighlighted && document.activeElement !== e.target) { e.target.setAttribute('opacity', '0'); e.target.setAttribute('r', '1.8'); } }}
                                     onFocus={(e) => { e.target.setAttribute('opacity', '0.95'); e.target.setAttribute('r', '2.4'); }}
                                     onBlur={(e) => { if (!isHintHighlighted) { e.target.setAttribute('opacity', '0'); e.target.setAttribute('r', '1.8'); } }}
-                            />
+                            />}
                         </g>
                     );
                 })}
@@ -2347,11 +2953,26 @@ Return ONLY valid JSON:
     }, [showComparison, challengeResult, hasVisualPanels]);
     if (!hasVisualPanels) return null;
     return (
-        <div data-visual-panel-grid="">
+        <div data-visual-panel-grid="" data-visual-study={studyMode ? (viewOnly ? 'explore' : 'annotate') : undefined}
+             onKeyDown={studyMode ? onStudyKey : undefined}>
+            {studyMode && <>
+                <style>{_vpStudyCss}</style>
+                <button type="button" ref={toolsButton} className="no-print" data-visual-tools-toggle=""
+                    aria-expanded={toolsOpen} aria-controls={studyId}
+                    title={_alloW2T('visual_panel.ui.annotate_export', 'Annotate and export')}
+                    onClick={toolsOpen ? closeTools : () => { stopPointSpeech(); setToolsOpen(true); }}>
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+                        <path d="M4 16 17 3l4 4L8 20l-5 1 1-5Zm10-10 4 4M13 21h8" />
+                    </svg>
+                    <span className="vp-tools-full">{_alloW2T('visual_panel.ui.annotate_export', 'Annotate and export')}</span>
+                    <span className="vp-tools-short">{_alloW2T('visual_panel.ui.annotate', 'Annotate')}</span>
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d={toolsOpen ? 'M3 10l5-5 5 5' : 'M3 6l5 5 5-5'} /></svg>
+                </button>
+            </>}
             <p id="visual-label-move-instructions" className="sr-only">{_alloW2T("visual_panel.ui.use_arrow_keys_to_move_labels", "Use arrow keys to move labels and leader-line anchors. Hold Shift for a larger step.")}</p>
             <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{labelMoveStatus}</div>
             <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{exportStatus}</div>
-            <div className="visual-grid-controls" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '8px 12px', background: 'var(--allo-rt-surface, linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%))', borderRadius: '10px', border: '1px solid var(--allo-rt-border, #e2e8f0)', marginBottom: '8px', alignItems: 'center' }}>
+            <div id={studyMode ? studyId : undefined} className="visual-grid-controls" hidden={viewOnly} style={{ display: viewOnly ? 'none' : 'flex', flexWrap: 'wrap', gap: '6px', padding: '8px 12px', background: 'var(--allo-rt-surface, linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%))', borderRadius: '10px', border: '1px solid var(--allo-rt-border, #e2e8f0)', marginBottom: '8px', alignItems: 'center' }}>
                 {!isStudentChallenge && (
                 <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
                     <button type="button"
@@ -2548,7 +3169,8 @@ Return ONLY valid JSON:
                     </div>
                 )}
             </div>
-            {visualPlan.title && <div style={{ textAlign: 'center', margin: '0 0 10px 0', padding: '8px 16px', background: 'var(--allo-rt-surface, linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #c7d2fe 100%))', borderRadius: '10px', border: '1px solid rgba(99,102,241,0.2)' }}>
+            {studyMode && visualPlan.title && <h3 data-visual-plan-title="" dir="auto">{String(visualPlan.title)}</h3>}
+            {!studyMode && visualPlan.title && <div style={{ textAlign: 'center', margin: '0 0 10px 0', padding: '8px 16px', background: 'var(--allo-rt-surface, linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #c7d2fe 100%))', borderRadius: '10px', border: '1px solid rgba(99,102,241,0.2)' }}>
                 <h3 style={{ fontSize: '15px', fontWeight: 800, color: 'var(--allo-rt-fg, #312e81)', margin: 0, letterSpacing: '0.02em', fontFamily: "'Inter','Segoe UI',system-ui,sans-serif" }}>{String(visualPlan.title)}</h3>
                 {typeof visualPlan.layout === 'string' && visualPlan.layout && <span style={{ fontSize: '0.75rem', color: 'var(--allo-rt-link, #4338ca)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{visualPlan.layout.replace('-', ' ')} {_alloW2T("visual_panel.ui.view", "view")}</span>}
             </div>}
@@ -2593,9 +3215,26 @@ Return ONLY valid JSON:
                     const panelIdx = orderedPanelIndices[displayIdx] !== undefined ? orderedPanelIndices[displayIdx] : displayIdx;
                     const panelCaptionRaw = captionOverrides[panelIdx] || panel.caption;
                     const panelCaptionStr = typeof panelCaptionRaw === 'string' ? panelCaptionRaw : '';
+                    const points = viewOnly && !labelsHidden && !imageOverrides[panelIdx] && !isAnimatedPanel(panel)
+                        ? (lessonStudy?.points(panelIdx) || []) : [];
+                    const pointPrefix = studyId + '-point-' + panelIdx + '-';
+                    const still = viewOnly && !labelsHidden && !isAnimatedPanel(panel) && !panel.failed && !panel.decorative
+                        ? _vpSafeImageUrl(imageOverrides[panelIdx] || panel.imageUrl) : '';
+                    const keyLabels = still ? pictureKey(panel, panelIdx, aiLabelAnchors, userLabels[panelIdx]) : [];
+
+                    const initial = lessonStudy?.target?.panelIndex === panelIdx ? lessonStudy.target.pointId : '';
+                    const selected = points.find(p => p.image.pointId === (pickedPoints[panelIdx] ?? initial));
+                    const speechKey = selected ? pointPrefix + selected.image.pointId : '';
+                    const pick = (point) => {
+
+                        stopPointSpeech();
+                        const active = selected === point;
+                        setPickedPoints(prev => ({ ...prev, [panelIdx]: active ? '' : point.image.pointId }));
+                        if (!active) lessonStudy.usePoint(point);
+                    };
                     return (
                     <React.Fragment key={panel.id || panelIdx}>
-                        <figure className="visual-panel" style={{ position: "relative" }} aria-label={_alloW2T("visual_panel.ui.diagram_panel", "Diagram panel {v1}{v2}", { v1: displayIdx + 1, v2: panel.role ? ': ' + panel.role : '' })}>
+                        <figure className="visual-panel" data-visual-panel-index={panelIdx} style={{ position: "relative" }} aria-label={_alloW2T("visual_panel.ui.diagram_panel", "Diagram panel {v1}{v2}", { v1: displayIdx + 1, v2: panel.role ? ': ' + panel.role : '' })}>
                             {panel.role && (
                                 <span className="visual-panel-role" style={{ display: "block", textAlign: "center", fontWeight: 800 }}>
                                     {panel.role === 'before' ? _alloW2T("visual_panel.ui.before", "⬅️ Before") :
@@ -2683,12 +3322,12 @@ Return ONLY valid JSON:
                                                 <div style={{ position: 'absolute', bottom: 6, left: 6, display: 'flex', gap: 2, background: 'rgba(15,23,42,0.65)', color: 'white', borderRadius: 12, padding: '2px 4px', alignItems: 'center', fontSize: '0.75rem', fontWeight: 600, zIndex: 5 }}>
                                                     {paused ? (
                                                         <>
-                                                            <button type="button" onClick={(e) => { e.stopPropagation(); stepFrame(panelIdx, panel, -1); }} aria-label={t('common.previous_frame') || 'Previous frame'} title={t('common.previous_frame') || 'Previous frame'} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', minWidth: 24, minHeight: 24, padding: '2px 6px', fontSize: 12 }}>◀</button>
+                                                            <button type="button" onClick={(e) => { e.stopPropagation(); stepFrame(panelIdx, panel, -1); }} aria-label={t('common.previous_frame') || 'Previous frame'} title={t('common.previous_frame') || 'Previous frame'} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', minWidth: 44, minHeight: 44, padding: '2px 6px', fontSize: 12, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>◀</button>
                                                             <span aria-live="polite">{frameIdx + 1}/{panel.frames.length}</span>
-                                                            <button type="button" onClick={(e) => { e.stopPropagation(); stepFrame(panelIdx, panel, +1); }} aria-label={t('common.next_frame') || 'Next frame'} title={t('common.next_frame') || 'Next frame'} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', minWidth: 24, minHeight: 24, padding: '2px 6px', fontSize: 12 }}>▶</button>
+                                                            <button type="button" onClick={(e) => { e.stopPropagation(); stepFrame(panelIdx, panel, +1); }} aria-label={t('common.next_frame') || 'Next frame'} title={t('common.next_frame') || 'Next frame'} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', minWidth: 44, minHeight: 44, padding: '2px 6px', fontSize: 12, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>▶</button>
                                                         </>
                                                     ) : (
-                                                        <button type="button" onClick={(e) => { e.stopPropagation(); togglePlayPause(panelIdx, panel); }} aria-label={t('common.pause_animation') || 'Pause animation'} title={t('common.pause_animation') || 'Pause animation'} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', minHeight: 24, padding: '2px 8px', fontSize: 12 }}>⏸ {panel.frames.length}f</button>
+                                                        <button type="button" onClick={(e) => { e.stopPropagation(); togglePlayPause(panelIdx, panel); }} aria-label={t('common.pause_animation') || 'Pause animation'} title={t('common.pause_animation') || 'Pause animation'} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', minWidth: 44, minHeight: 44, padding: '2px 8px', fontSize: 12, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>⏸ {panel.frames.length}f</button>
                                                     )}
                                                 </div>
                                                 {renderAltField(panel, panelIdx)}
@@ -2699,7 +3338,7 @@ Return ONLY valid JSON:
                                     const altTextMod = typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.AltText : null;
                                     return (
                                         <>
-                                            {safeImgSrc && <img src={safeImgSrc} alt={panel.decorative ? '' : (((!overrideUrl || !panelDescriptionStale(panel, overrideUrl, altTextMod)) && panel.alt) || panel.caption || _alloW2T("visual_panel.ui.panel", "Panel {v1}", { v1: panelIdx + 1 }))} role={panel.decorative ? 'presentation' : undefined} loading="lazy" style={{ width: '100%', display: 'block', maxHeight: '320px', objectFit: 'contain', background: 'var(--allo-rt-surface, #f8fafc)' }} />}
+                                            {safeImgSrc && <img src={safeImgSrc} alt={panel.decorative ? '' : (((!overrideUrl || !panelDescriptionStale(panel, overrideUrl, altTextMod)) && panel.alt) || panel.caption || _alloW2T("visual_panel.ui.panel", "Panel {v1}", { v1: panelIdx + 1 }))} role={panel.decorative ? 'presentation' : undefined} loading="lazy" style={{ width: '100%', display: 'block', aspectRatio: points[0]?.aspectRatio ? 'auto ' + points[0].aspectRatio : undefined, maxHeight: '320px', objectFit: 'contain', background: 'var(--allo-rt-surface, #f8fafc)' }} />}
                                             {renderAltField(panel, panelIdx)}
                                         </>
                                     );
@@ -2716,8 +3355,9 @@ Return ONLY valid JSON:
                                     <div className="animate-spin motion-reduce:animate-none" style={{ width: 24, height: 24, border: '3px solid var(--allo-rt-border, #cbd5e1)', borderTopColor: '#6366f1', borderRadius: '50%' }} />
                                 </div>
                             )}
-                            {!labelsHidden && (!isStudentChallenge || isFillBlank) && renderLeaderLines(panel, panelIdx)}
+                            {!still && !labelsHidden && (!isStudentChallenge || isFillBlank) && renderLeaderLines(panel, panelIdx)}
                             {renderDrawingSVG(panelIdx)}
+                            {points.length > 0 && <PictureMarkers points={points} prefix={pointPrefix} selected={selected} focused={focusedPoint} />}
                             {isStudentChallenge && renderStudentLeaderLines(panelIdx)}
                             {/* Self-Test Peek: when labelsHidden is on in non-challenge study mode, show tap-to-peek <details> pills */}
                             {labelsHidden && !isStudentChallenge && Array.isArray(panel.labels) && panel.labels.map((label, labelIdx) => {
@@ -2729,8 +3369,8 @@ Return ONLY valid JSON:
                                 const overridePos = aiLabelPositions[panelIdx + '-' + labelIdx];
                                 const pos = overridePos ? { position: 'absolute', left: overridePos.left, top: overridePos.top } : defaultPos;
                                 return (
-                                    <details key={`peek-ai-${labelIdx}`} data-vp-peek-label={panelIdx + '-' + labelIdx} style={{ ...pos, zIndex: 4, background: 'var(--allo-rt-surface, rgba(248,250,252,0.94))', border: '2px dashed #6366f1', borderRadius: '8px', padding: '4px 10px', fontSize: '12px', fontWeight: 700, color: 'var(--allo-rt-fg, #1e1b4b)', boxShadow: '0 2px 8px rgba(99,102,241,0.18)' }}>
-                                        <summary style={{ cursor: 'pointer', listStyle: 'none', minHeight: '24px', display: 'inline-flex', alignItems: 'center', gap: '4px' }} aria-label={_alloW2T("visual_panel.ui.peek_hidden_label", "Peek at hidden label {v1} on panel {v2}", { v1: labelIdx + 1, v2: panelIdx + 1 })}>
+                                    <details key={`peek-ai-${labelIdx}`} data-vp-peek-label={panelIdx + '-' + labelIdx} onKeyDown={(e) => { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || _vpIsImeComposing(e)) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} style={{ ...pos, zIndex: 4, background: 'var(--allo-rt-surface, rgba(248,250,252,0.94))', border: '2px dashed #6366f1', borderRadius: '8px', padding: '4px 10px', fontSize: '12px', fontWeight: 700, color: 'var(--allo-rt-fg, #1e1b4b)', boxShadow: '0 2px 8px rgba(99,102,241,0.18)' }}>
+                                        <summary style={{ cursor: 'pointer', listStyle: 'none', minHeight: '44px', display: 'inline-flex', alignItems: 'center', gap: '4px' }} aria-label={_alloW2T("visual_panel.ui.peek_hidden_label", "Peek at hidden label {v1} on panel {v2}", { v1: labelIdx + 1, v2: panelIdx + 1 })}>
                                             <span aria-hidden="true">?</span>
                                             <span>{_alloW2T("visual_panel.ui.peek_label", "Reveal")}</span>
                                         </summary>
@@ -2741,8 +3381,8 @@ Return ONLY valid JSON:
                             {labelsHidden && !isStudentChallenge && (userLabels[panelIdx] || []).map((uLabel, uIdx) => {
                                 if (!uLabel || !String(uLabel.text || '').trim()) return null;
                                 return (
-                                    <details key={`peek-user-${uLabel.id}`} data-vp-peek-label={`user-${panelIdx}-${uLabel.id}`} style={{ position: 'absolute', left: `${uLabel.x}%`, top: `${uLabel.y}%`, zIndex: 4, background: 'var(--allo-rt-surface, rgba(248,250,252,0.94))', border: '2px dashed #8b5cf6', borderRadius: '8px', padding: '4px 10px', fontSize: '12px', fontWeight: 700, color: 'var(--allo-rt-fg, #1e1b4b)', boxShadow: '0 2px 8px rgba(139,92,246,0.18)' }}>
-                                        <summary style={{ cursor: 'pointer', listStyle: 'none', minHeight: '24px', display: 'inline-flex', alignItems: 'center', gap: '4px' }} aria-label={_alloW2T("visual_panel.ui.peek_hidden_label", "Peek at hidden label {v1} on panel {v2}", { v1: uIdx + 1, v2: panelIdx + 1 })}>
+                                    <details key={`peek-user-${uLabel.id}`} data-vp-peek-label={`user-${panelIdx}-${uLabel.id}`} onKeyDown={(e) => { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || _vpIsImeComposing(e)) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} style={{ position: 'absolute', left: `${uLabel.x}%`, top: `${uLabel.y}%`, zIndex: 4, background: 'var(--allo-rt-surface, rgba(248,250,252,0.94))', border: '2px dashed #8b5cf6', borderRadius: '8px', padding: '4px 10px', fontSize: '12px', fontWeight: 700, color: 'var(--allo-rt-fg, #1e1b4b)', boxShadow: '0 2px 8px rgba(139,92,246,0.18)' }}>
+                                        <summary style={{ cursor: 'pointer', listStyle: 'none', minHeight: '44px', display: 'inline-flex', alignItems: 'center', gap: '4px' }} aria-label={_alloW2T("visual_panel.ui.peek_hidden_label", "Peek at hidden label {v1} on panel {v2}", { v1: uIdx + 1, v2: panelIdx + 1 })}>
                                             <span aria-hidden="true">?</span>
                                             <span>{_alloW2T("visual_panel.ui.peek_label", "Reveal")}</span>
                                         </summary>
@@ -2750,7 +3390,7 @@ Return ONLY valid JSON:
                                     </details>
                                 );
                             })}
-                            {Array.isArray(panel.labels) && !(labelsHidden || (isStudentChallenge && !isFillBlank && !answerKeyRevealed)) && panel.labels.map((label, labelIdx) => {
+                            {!still && Array.isArray(panel.labels) && !(labelsHidden || (isStudentChallenge && !isFillBlank && !answerKeyRevealed)) && panel.labels.map((label, labelIdx) => {
                                 if (label == null) return null;
                                 const labelText = typeof label === 'string' ? label : String((label && label.text) || '');
                                 const labelPosition = label && typeof label === 'object' ? label.position : '';
@@ -2802,7 +3442,7 @@ Return ONLY valid JSON:
                                                 {hintStr && <div data-vp-label-hint={fillKey} style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--allo-rt-link, #4338ca)', letterSpacing: '0.03em' }}>{hintStr}</div>}
                                                 {challengeSubmitted && fillVerdictRes?.note && <div data-vp-inline-note={fillKey} style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--allo-rt-muted, #475569)', maxWidth: '180px', textAlign: 'center', lineHeight: 1.3 }}>{fillVerdictRes.note}</div>}
                                             </>
-                                        ) : isEditing ? (
+                                        ) : viewOnly ? <span dir="auto">{labelText}</span> : isEditing ? (
                                             <input
                                                 autoFocus
                                                 defaultValue={labelText}
@@ -2847,7 +3487,7 @@ Return ONLY valid JSON:
                                     </div>
                                 );
                             })}
-                            {!(labelsHidden || (isStudentChallenge && !isFillBlank && !answerKeyRevealed)) && (userLabels[panelIdx] || []).map((uLabel, uIdx) => {
+                            {!still && !(labelsHidden || (isStudentChallenge && !isFillBlank && !answerKeyRevealed)) && (userLabels[panelIdx] || []).map((uLabel, uIdx) => {
                                 if (!uLabel) return null;
                                 const fillKey = 'user-' + panelIdx + '-' + uLabel.id;
                                 const isUserFillBlank = isStudentChallenge && isFillBlank && !answerKeyRevealed;
@@ -2893,7 +3533,7 @@ Return ONLY valid JSON:
                                             {uHintStr && <div data-vp-label-hint={fillKey} style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--allo-rt-link, #4338ca)', letterSpacing: '0.03em' }}>{uHintStr}</div>}
                                             {challengeSubmitted && uVerdictRes?.note && <div data-vp-inline-note={fillKey} style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--allo-rt-muted, #475569)', maxWidth: '180px', textAlign: 'center', lineHeight: 1.3 }}>{uVerdictRes.note}</div>}
                                         </>
-                                    ) : isEditingUser ? (
+                                    ) : viewOnly ? <span dir="auto">{uLabel.text}</span> : isEditingUser ? (
                                         <input
                                             autoFocus
                                             defaultValue={uLabel.text}
@@ -2979,7 +3619,7 @@ Return ONLY valid JSON:
                                 </div>
                                 );
                             })}
-                            <div className="visual-panel-actions">
+                            <div className="visual-panel-actions" hidden={viewOnly && !isAnimatedPanel(panel)}>
                                 {isTeacherMode && onRefinePanel && (
                                 <button type="button"
                                     aria-label={t('common.refine_this_panel')}
@@ -3066,6 +3706,23 @@ Return ONLY valid JSON:
                                 )}
                             </div>
                             </div>
+                            {points.length > 0 && <PictureGuide points={points} prefix={pointPrefix} selected={selected}
+                                pick={pick} setFocused={setFocusedPoint} lessonStudy={lessonStudy}
+                                speaking={speakingCaptionIdx === speechKey}
+                                practiceSpeaking={speakingCaptionIdx === speechKey + ':practice'} stop={stopPointSpeech}
+                                speak={typeof onSpeak === 'function' && selected ? practiceText => {
+                                    if (_vpIsGlobalMuted()) return;
+                                    const playback = practiceText ? speechKey + ':practice' : speechKey;
+                                    if (studyPlaybackId === playback && typeof stopStudyPlayback === 'function') {
+                                        stopPointSpeech();
+                                        return;
+                                    }
+                                    setSpeakingCaptionIdx(speakingCaptionIdx === playback ? null : playback);
+                                    onSpeak(practiceText || selected.description, playback, 0, false, language || null);
+                                } : null} />}
+                        {still && <PictureExtras src={still} labels={keyLabels}
+                            alt={(!imageOverrides[panelIdx] && typeof panel.alt === 'string' && panel.alt) || panelCaptionStr}
+                            points={points} selected={selected} prefix={pointPrefix} pick={pick} />}
                             {panelCaptionStr && (
                             editingCaptionIdx === panelIdx ? (
                                 <div style={{ padding: '4px 8px', background: 'var(--allo-rt-surface, #f8fafc)', borderTop: '1px solid var(--allo-rt-border, #e0e7ff)' }}>
@@ -3088,10 +3745,18 @@ Return ONLY valid JSON:
                                 <figcaption
                                     className="visual-caption"
                                     style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', textAlign: 'center', transition: 'background 0.2s', background: speakingCaptionIdx === panelIdx ? 'var(--allo-rt-surface, linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%))' : 'var(--allo-rt-surface, #f8fafc)', color: 'var(--allo-rt-fg, #1e293b)' }}
-                                    onDoubleClick={(e) => { e.stopPropagation(); if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); setSpeakingCaptionIdx(null); setEditingCaptionIdx(panelIdx); }}
-                                    title={t('common.click_to_hear_u2022_double_click_to_edit')}
+                                    onDoubleClick={viewOnly ? undefined : (e) => { e.stopPropagation(); if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); setSpeakingCaptionIdx(null); setEditingCaptionIdx(panelIdx); }}
+                                    title={viewOnly ? undefined : t('common.click_to_hear_u2022_double_click_to_edit')}
                                 >
-                                    <span
+                                    {studyMode ? <>
+                                        {typeof onSpeak === 'function' && <button type="button" className="vp-listen"
+                                            aria-pressed={speakingCaptionIdx === panelIdx} onClick={() => handleCaptionTTS(panelIdx)}>
+                                            {speakingCaptionIdx === panelIdx
+                                                ? _alloW2T('visual_panel.ui.stop_explanation', 'Stop')
+                                                : _alloW2T('visual_panel.ui.listen_caption', 'Listen to caption')}
+                                        </button>}
+                                        <span dir="auto">{_vpRenderCaption(panelCaptionStr)}</span>
+                                    </> : <span
                                         role="button"
                                         tabIndex={0}
                                         aria-pressed={speakingCaptionIdx === panelIdx}
@@ -3100,10 +3765,10 @@ Return ONLY valid JSON:
                                         onKeyDown={(e) => { if (_vpIsImeComposing(e)) return; if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCaptionTTS(panelIdx); } }}
                                         style={{ cursor: 'pointer', borderRadius: '4px', padding: '2px 4px' }}
                                     >
-                                        {_vpRenderCaption(panelCaptionStr)}
+                                        <span dir="auto">{_vpRenderCaption(panelCaptionStr)}</span>
                                         {speakingCaptionIdx === panelIdx && <span aria-hidden="true" style={{ marginLeft: '6px', fontSize: '0.75rem' }}>🔊</span>}
-                                    </span>
-                                    {!isStudentChallenge && (
+                                    </span>}
+                                    {!isStudentChallenge && !viewOnly && (
                                         <span
                                             role="button"
                                             tabIndex={0}
@@ -3355,11 +4020,11 @@ Return ONLY valid JSON:
                             return (
                                 <li key={panel.id || panelIdx}>
                                     <strong>{panel.title || _alloW2T("visual_panel.ui.panel", "Panel {v1}", { v1: displayIdx + 1 })}</strong>
-                                    {cap ? `: ${cap}` : ''}
-                                    {desc && desc !== cap && <div style={{ color: 'var(--allo-rt-muted, #475569)', marginTop: '2px' }}>{desc}</div>}
+                                    {cap && <div dir="auto">{cap}</div>}
+                                    {desc && desc !== cap && <div dir="auto" style={{ color: 'var(--allo-rt-muted, #475569)', marginTop: '2px' }}>{desc}</div>}
                                     {panelLabels.length > 0 && (
                                         <div style={{ color: 'var(--allo-rt-link, #4338ca)', marginTop: '2px', fontWeight: 600 }}>
-                                            {_alloW2T("visual_panel.ui.labels_prefix", "Labels:")} {panelLabels.join(' • ')}
+                                            {_alloW2T("visual_panel.ui.labels_prefix", "Labels:")} <bdi>{panelLabels.join(' • ')}</bdi>
                                         </div>
                                     )}
                                 </li>

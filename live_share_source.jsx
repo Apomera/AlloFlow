@@ -5002,6 +5002,7 @@ const LIVE_SHARE_THEME_CSS = `
 :is(.theme-contrast, [data-reading-theme="highContrast"]) :is(.allo-live-share-dialog, [data-live-share-student-workspace], [data-live-share-student-bar]) button:is(.bg-indigo-700, .bg-emerald-700, [aria-pressed="true"]):hover:not(:disabled):not([aria-disabled="true"]) * { color: #fef08a !important; }
 :is(.theme-contrast, [data-reading-theme="highContrast"]) :is(.allo-live-share-dialog, [data-live-share-student-workspace], [data-live-share-student-bar]) button:is(:disabled, [aria-disabled="true"]) { background: #000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }
 :is(.theme-contrast, [data-reading-theme="highContrast"]) :is(.allo-live-share-dialog, [data-live-share-student-workspace], [data-live-share-student-bar]) button:is(:disabled, [aria-disabled="true"]) * { color: #cbd5e1 !important; }
+:is(.allo-live-share-dialog, [data-live-share-student-workspace], [data-live-share-student-bar]) :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }
 @media (forced-colors: active) {
   .allo-live-share-dialog,
   .allo-live-share-card,
@@ -5009,10 +5010,11 @@ const LIVE_SHARE_THEME_CSS = `
   [data-live-share-student-bar] .allo-live-share-student-strip-warn,
   [data-live-share-student-pulse],
   [data-live-share-student-workspace],
-  [data-live-share-student-bar] .allo-live-share-student-chip { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; }
+  [data-live-share-student-bar] .allo-live-share-student-chip { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; forced-color-adjust: auto; }
   :is(.allo-live-share-dialog, [data-live-share-student-bar], [data-live-share-student-workspace], [data-live-share-student-join]) :where(button, input, select, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }
   :is(.allo-live-share-dialog, [data-live-share-student-bar], [data-live-share-student-workspace], [data-live-share-student-join]) button:is([aria-pressed="true"], [aria-selected="true"]) { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; }
   .allo-live-share-color-swatch[aria-pressed="true"] { forced-color-adjust: none; outline: 3px solid Highlight !important; outline-offset: 2px !important; }
+  :is(.allo-live-share-dialog, [data-live-share-student-bar], [data-live-share-student-workspace], [data-live-share-student-join]) :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible,
   :is(.allo-live-share-dialog, [data-live-share-student-bar], [data-live-share-student-workspace], [data-live-share-student-join]) :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -5032,6 +5034,60 @@ const LIVE_SHARE_THEME_CSS = `
   [data-live-share-student-join] { display: none !important; }
 }
 `;
+
+function ensureLiveShareA11yCss() {
+  try {
+    if (typeof document === 'undefined' || !document.head) return null;
+    let style = document.getElementById('allo-live-share-a11y-css');
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'allo-live-share-a11y-css';
+      style.textContent = LIVE_SHARE_THEME_CSS;
+      document.head.appendChild(style);
+    }
+    return style;
+  } catch (_) {
+    return null;
+  }
+}
+
+function ensureLiveShareStatusRegion() {
+  try {
+    if (typeof document === 'undefined' || !document.body) return null;
+    let region = document.getElementById('allo-live-share-status');
+    if (!region) {
+      region = document.createElement('div');
+      region.id = 'allo-live-share-status';
+      region.setAttribute('role', 'status');
+      region.setAttribute('aria-live', 'polite');
+      region.setAttribute('aria-atomic', 'true');
+      region.setAttribute('data-live-share-status-region', 'true');
+      region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
+      document.body.appendChild(region);
+    }
+    return region;
+  } catch (_) {
+    return null;
+  }
+}
+
+function announceLiveShareStatus(message) {
+  const clean = String(message == null ? '' : message).trim();
+  if (!clean) return '';
+  try {
+    const region = ensureLiveShareStatusRegion();
+    if (region) {
+      region.textContent = '';
+      region.textContent = clean;
+    }
+    if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') {
+      window.announceToSR(clean);
+    }
+  } catch (_) {}
+  return clean;
+}
+
+ensureLiveShareA11yCss();
 
 function _lsSvgToDataUrl(svgText) {
   const s = String(svgText || '').trim();
@@ -5331,6 +5387,15 @@ function LiveSharePanel(props) {
       if (ev.defaultPrevented) return;
       if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key !== 'Escape') return;
+      if (typeof document !== 'undefined' && document.querySelector('[data-allo-reading-settings]')) return;
+      try { if (ev.target && typeof ev.target.matches === 'function' && ev.target.matches('select:open')) return; } catch (_) {}
+      const openDetails = (ev.target && typeof ev.target.closest === 'function' && ev.target.closest('details[open]')) || (typeof document !== 'undefined' && document.activeElement && typeof document.activeElement.closest === 'function' && document.activeElement.closest('details[open]'));
+      if (openDetails) {
+        ev.preventDefault();
+        openDetails.open = false;
+        openDetails.querySelector(':scope > summary')?.focus?.();
+        return;
+      }
       if (shortcutsOpen) {
         ev.preventDefault();
         setShortcutsOpen(false);
@@ -6701,7 +6766,7 @@ function LiveSharePanel(props) {
                 </div>
               )}
               {isDefaultMatchmakerDisabled() && (
-                <div data-live-share-policy-notice role="status" className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+                <div data-live-share-policy-notice role="status" aria-live="polite" aria-atomic="true" className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
                   <strong>{tx('live_share.policy_title', 'Managed district policy active:')}</strong>{' '}
                   {tx('live_share.relay_policy_body', 'The default shared test relay is disabled. Enter your district\'s self-hosted Cloudflare Worker URL below (or use Class Mailbox).')}
                 </div>
@@ -6737,7 +6802,7 @@ function LiveSharePanel(props) {
                 </p>
               )}
               {(blurRelayCheck.checking || blurRelayCheck.result) && (
-                <div data-live-share-blur-relay-status role="status" className="text-xs">
+                <div data-live-share-blur-relay-status role="status" aria-live="polite" aria-atomic="true" className="text-xs">
                   {blurRelayCheck.checking ? (
                     <span className="font-semibold text-slate-600">{tx('live_share.checking_relay', 'Checking relay…')}</span>
                   ) : blurRelayCheck.result && blurRelayCheck.result.status === 'ok' ? (
@@ -6816,7 +6881,7 @@ function LiveSharePanel(props) {
                   </button>
                 </div>
                 {selfTestState.result && (
-                  <div data-live-share-selftest-result role="status" className="space-y-1.5 pt-1 border-t border-indigo-200/70 text-xs">
+                  <div data-live-share-selftest-result role="status" aria-live="polite" aria-atomic="true" className="space-y-1.5 pt-1 border-t border-indigo-200/70 text-xs">
                     <div className="flex flex-wrap gap-1.5">
                       <span className={`rounded-full px-2 py-0.5 text-xs font-black ${selfTestState.result.dataChannelOk ? 'bg-emerald-100 text-emerald-950' : 'bg-rose-100 text-rose-900'}`}>
                         {selfTestState.result.dataChannelOk ? tx('live_share.test_channel', '✓ DataChannel ({ms} ms)', { ms: selfTestState.result.rttMs }) : tx('live_share.test_no_channel', '✕ DataChannel blocked')}
@@ -6951,7 +7016,7 @@ function LiveSharePanel(props) {
                 )}
               </section>
               {hubState.reconnecting && (
-                <div data-live-share-reconnecting role="status" className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
+                <div data-live-share-reconnecting role="status" aria-live="polite" aria-atomic="true" className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
                   {tx('live_share.reconnecting_wifi', 'Wi-Fi hiccup — reconnecting to matchmaker for new students. Existing direct student links stay open.')}
                 </div>
               )}
@@ -7192,7 +7257,7 @@ function LiveSharePanel(props) {
                     )}
                   </div>
                   {targetMode === 'custom' && activeTargetPeerIds.length === 0 && !exactTargetedGroup && verifiedCount > 0 && (
-                    <p data-live-share-target-empty-note role="status" className="text-xs font-semibold text-amber-900">
+                    <p data-live-share-target-empty-note role="status" aria-live="polite" aria-atomic="true" className="text-xs font-semibold text-amber-900">
                       {tx('live_share.target_none_selected', 'Select at least one student or group to push')}
                     </p>
                   )}
@@ -8640,6 +8705,8 @@ function LiveShareStudentJoin(props) {
     const onKeyDown = (e) => {
       if (e.defaultPrevented) return;
       if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229)) {
+        if (typeof document !== 'undefined' && document.querySelector('[data-allo-reading-settings]')) return;
+        try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {}
         e.preventDefault();
         onExit();
       }
@@ -9129,7 +9196,7 @@ function LiveShareStudentJoin(props) {
                       </span>
                     )}
                     {clientState.groupWorkspace.locked && (
-                      <span data-live-share-student-workspace-locked role="status" className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-950 border border-amber-400">
+                      <span data-live-share-student-workspace-locked role="status" aria-live="polite" aria-atomic="true" className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-950 border border-amber-400">
                         🔒 {tx('live_share.workspace_paused_badge', 'Paused by teacher')}
                       </span>
                     )}
@@ -9501,11 +9568,11 @@ function LiveShareStudentJoin(props) {
               </div>
             </div>
           ) : clientState?.status === 'teacher_offline' ? (
-            <div role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-950">
+            <div role="status" aria-live="polite" aria-atomic="true" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-950">
               {tx('live_share.offline_device', 'Teacher appears offline — your open work stays safe on this device.')}
             </div>
           ) : clientState?.status === 'ended' ? (
-            <div role="status" className="space-y-2 rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs text-slate-800">
+            <div role="status" aria-live="polite" aria-atomic="true" className="space-y-2 rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs text-slate-800">
               <strong>{tx('live_share.session_ended', 'Class session ended.')}</strong>
               <div>
                 <button type="button" onClick={onExit} className="mt-1 min-h-11 rounded-lg bg-indigo-700 px-3 py-1 font-bold text-white">{tx('live_share.return_home', 'Return to AlloFlow')}</button>
@@ -9682,5 +9749,9 @@ const LiveShareView = {
   formatLiveShareSelfTestReport,
   optimizePackMediaForP2P,
   getSavedLiveShareRoomState,
-  decodeLiveSharePack: _lsDefaultDecodePack
+  decodeLiveSharePack: _lsDefaultDecodePack,
+  ensureA11yCss: ensureLiveShareA11yCss,
+  ensureStatusRegion: ensureLiveShareStatusRegion,
+  announceStatus: announceLiveShareStatus,
+  LIVE_SHARE_THEME_CSS
 };

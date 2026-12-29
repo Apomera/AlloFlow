@@ -94,6 +94,7 @@ function loadMatcher() {
   const code = [
     'var _searchAliasMap = ' + extractObject(source, 'var _searchAliasMap = {') + ';',
     extractFunction(source, '_normalizeToolSearchText'),
+    extractFunction(source, '_stemToolNameHit'),
     extractFunction(source, '_stemToolCatalogText'),
     extractFunction(source, '_localStemToolMatches'),
     'this.localMatches = _localStemToolMatches;',
@@ -108,6 +109,13 @@ function loadMatcher() {
     '  return { matches: _stemToolSearchMatches, phrase: _searchLower };',
     '}',
     'this.makeMatcher = makeMatcher;',
+    // Exercise the actual ranking, station and category passes in order.
+    'this.grid = function(_stemToolSearch, _allStemTools, _activeStation, chip) {',
+    '  var _stemToolSectionRef = {}, d = { _categoryFilter: chip }, t = function () {};',
+    source.slice(source.indexOf('var _searchLower = _normalizeToolSearchText(_stemToolSearch);'),
+      source.indexOf('var _cardIndex = 0;', source.indexOf('var _filteredTools = _searchLower'))),
+    '  return _filteredTools.map(function (item) { return item.id; });',
+    '};',
     'this.haystack = _stemToolSearchHaystack;',
     'this.aliasMap = _searchAliasMap;'
   ].join('\n');
@@ -121,6 +129,35 @@ function aliasTools(sandbox) {
 }
 
 describe('STEM hub tool search', () => {
+  it('finds the avian labs by the activity names learners see before plugins load', () => {
+    const hub = readHost();
+    const matcher = loadMatcher();
+    const queries = {
+      birdLab: ['Bird Lab', 'Bird Detective', 'I-Spy', '3D Observatory'],
+      raptorHunt: ['Raptor Lab', 'Raptor Hunt', 'Ridge Run', 'Flight School', 'Ride the Thermal']
+    };
+    const cards = Object.keys(queries).map(id => {
+      const start = hub.indexOf("{ id: '" + id + "', icon:");
+      expect(start).toBeGreaterThan(0);
+      const tile = extractBalanced(hub, start, '{', '}');
+      return runInNewContext('(' + tile + ')', { t: (_, fallback) => fallback });
+    });
+    const index = JSON.parse(readFileSync('tool_index.json', 'utf8'));
+    for (const data of [null, index]) {
+      matcher.window.ALLO_TOOL_INDEX = data;
+      for (const [id, names] of Object.entries(queries)) {
+        for (const name of names) {
+          expect(matcher.grid(name, cards)[0], name).toBe(id);
+          expect(matcher.localMatches(name, cards)[0]?.id, name).toBe(id);
+        }
+      }
+    }
+    for (const list of [cards, index.tools]) {
+      expect(list.find(t => t.id === 'birdLab').desc).toContain('Bird Detective');
+      expect(list.find(t => t.id === 'raptorHunt').desc).toContain('Ridge Run');
+    }
+  });
+
   it('lifts the shipped matcher, normalizer and alias table', () => {
     const sandbox = loadMatcher();
     expect(Object.keys(sandbox.aliasMap).length).toBeGreaterThan(20);
@@ -215,6 +252,43 @@ describe('STEM hub tool search', () => {
 });
 
 describe('STEM hub search ranking', () => {
+  const tools = [
+    { id: 'math', label: 'Math', category: true, chip: 'math' },
+    { id: 'numberLine', label: 'Number Line', desc: 'Show fractions' },
+    { id: 'fractionViz', label: 'Fraction Lab', aliases: ['fractions'], desc: 'Compare fractions' },
+    { id: 'parts', label: 'Parts', desc: 'Use fractions' },
+    { id: 'science', label: 'Science', category: true, chip: 'science' },
+    { id: 'chemistry', label: 'Mixtures', desc: 'Plot fractions' }
+  ];
+
+  it.each(['fraction', '  FRACTIONS!  '])('puts a name or declared alias before mentions for %s', query => {
+    const { grid, localMatches } = loadMatcher();
+    expect(grid(query, tools)).toEqual(['math', 'fractionViz', 'numberLine', 'parts', 'science', 'chemistry']);
+    expect(localMatches(query, tools.filter(tool => !tool.category))[0].id).toBe('fractionViz');
+    expect(grid('', tools)).toEqual(tools.map(tool => tool.id));
+  });
+
+  it('keeps exact titles, station limits and active chips in force', () => {
+    const { grid } = loadMatcher();
+    expect(grid('fraction lab', tools)).toEqual(['fractionViz']);
+    expect(grid('fraction lab', tools, { tools: ['numberLine'] })).toEqual([]);
+    expect(grid('fraction', tools, { tools: ['numberLine'] })).toEqual(['math', 'numberLine']);
+    expect(grid('fraction', tools, null, 'science')).toEqual(['science', 'chemistry']);
+  });
+
+  it('orders localized titles, exact phrases and scattered mentions within their section', () => {
+    const { grid } = loadMatcher();
+    const cards = [
+      { id: 'scattered', desc: 'cycle of water' },
+      { id: 'phrase', desc: 'learn the water cycle' },
+      { id: 'title', label: 'Water Cycle Explorer' },
+      { id: 'later', label: 'Water Cycle 2', ready: false }
+    ];
+    expect(grid('water cycle', cards)).toEqual(['title', 'phrase', 'later', 'scattered']);
+    expect(grid('概率', [{ id: 'desc', desc: '概率' }, { id: 'tool', label: '概率实验' }])).toEqual(['tool', 'desc']);
+    expect(grid('probabilite', [{ id: 'other', desc: 'probabilité' }, { id: 'main', label: 'Probabilité du jour' }])).toEqual(['main', 'other']);
+  });
+
   // The ranking pass floats exact-phrase hits to the top of their own section.
   // It is inline in the render, so this test pins the invariant it must hold:
   // a header is never separated from the tiles that follow it.

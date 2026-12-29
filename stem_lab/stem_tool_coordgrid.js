@@ -1269,6 +1269,157 @@ window.StemLab = window.StemLab || {
     });
   }
 
+  // ── Okabe-Ito CVD Control Bar & Strict-CSP Zero-PII Printable Lab Sheet (Coordinate Grid) ──
+  function _cgEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _cgQuadrantTag(p) {
+    var x = Number(p && p.x);
+    var y = Number(p && p.y);
+    if (!isFinite(x) || !isFinite(y)) return 'Axis';
+    if (x === 0 && y === 0) return '\u2605 Origin (0, 0)';
+    if (x === 0) return '\u2605 Y-Axis';
+    if (y === 0) return '\u2605 X-Axis';
+    if (x > 0 && y > 0) return '\u25CF Quadrant I (+, +)';
+    if (x < 0 && y > 0) return '\u25B2 Quadrant II (\u2212, +)';
+    if (x < 0 && y < 0) return '\u25A0 Quadrant III (\u2212, \u2212)';
+    return '\u25C6 Quadrant IV (+, \u2212)';
+  }
+  function _exportCoordGridLabSheetHtml(opts) {
+    var pts = Array.isArray(opts.points) ? opts.points : [];
+    var lines = Array.isArray(opts.lines) ? opts.lines : [];
+    var rangeLabel = opts.rangeLabel || '-10..10';
+    var levelLabel = opts.levelLabel || 'Explore';
+    var cvdLabel = opts.cvdSafe ? 'Okabe-Ito Colorblind-Safe + Marker Shapes' : 'Standard';
+    var metaRows = [
+      ['Plane Range', rangeLabel],
+      ['Skill Band', levelLabel],
+      ['Plotted Points', String(pts.length)],
+      ['Line Segments', String(lines.length)],
+      ['Palette Mode', cvdLabel]
+    ].map(function(r) {
+      return '<tr><th>' + _cgEscHtml(r[0]) + '</th><td>' + _cgEscHtml(r[1]) + '</td></tr>';
+    }).join('');
+    var pointRows = pts.length ? pts.slice(0, 40).map(function(p, idx) {
+      var lbl = (p && p.label) ? String(p.label) : ('P' + (idx + 1));
+      var coords = '(' + (p && isFinite(p.x) ? p.x : 0) + ', ' + (p && isFinite(p.y) ? p.y : 0) + ')';
+      return '<tr><td><strong>' + _cgEscHtml(lbl) + '</strong></td><td>' + _cgEscHtml(coords) + '</td><td>' + _cgEscHtml(_cgQuadrantTag(p)) + '</td></tr>';
+    }).join('') : '<tr><td colspan="3">No points plotted yet \u2014 record ordered pairs (x, y) during your investigation.</td></tr>';
+    var quadRows = [
+      ['\u25CF Quadrant I (+, +)', 'x > 0, y > 0', 'Circle marker (#0072B2)'],
+      ['\u25B2 Quadrant II (\u2212, +)', 'x < 0, y > 0', 'Triangle marker (#E69F00)'],
+      ['\u25A0 Quadrant III (\u2212, \u2212)', 'x < 0, y < 0', 'Square marker (#D55E00)'],
+      ['\u25C6 Quadrant IV (+, \u2212)', 'x > 0, y < 0', 'Diamond marker (#009E73)'],
+      ['\u2605 Origin & Axes', 'x = 0 or y = 0', 'Star marker (#CC79A7)']
+    ].map(function(r) {
+      return '<tr><td><strong>' + _cgEscHtml(r[0]) + '</strong></td><td>' + _cgEscHtml(r[1]) + '</td><td>' + _cgEscHtml(r[2]) + '</td></tr>';
+    }).join('');
+    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+      '<meta name="referrer" content="no-referrer"><title>Coordinate Grid Lab Sheet</title>' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0e7490;margin:0 0 6px;}h2{color:#155e75;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#ecfeff;}.box{border:1.5px solid #0891b2;border-radius:8px;padding:12px;background:#f0f9ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+      '<h1>AlloFlow Coordinate Grid Lab Sheet</h1><p>Zero-PII printable offline math lab sheet \u00B7 Okabe-Ito quadrant &amp; point marker shape cues included.</p>' +
+      '<table><tbody>' + metaRows + '</tbody></table>' +
+      '<h2>Plotted Ordered Pairs</h2><table><thead><tr><th>Point</th><th>Ordered Pair (x, y)</th><th>Quadrant / Marker Cue</th></tr></thead><tbody>' + pointRows + '</tbody></table>' +
+      '<h2>Okabe-Ito Quadrant &amp; Point Shape Key</h2><table><thead><tr><th>Region</th><th>Sign Rule</th><th>Non-Color Cue</th></tr></thead><tbody>' + quadRows + '</tbody></table>' +
+      '<div class="box"><strong>Reflection Prompt:</strong> Choose two plotted points and explain how the sign of x and y determines their quadrant, slope, and distance without relying on color alone.</div>' +
+      '</body></html>';
+    try {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'coordinate-grid-lab-sheet.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+    } catch (_) {}
+  }
+  function CoordGridCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var mt = R.useState(false);
+    var mounted = mt[0];
+    var setMounted = mt[1];
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var barRef = R.useRef(null);
+    R.useEffect(function() { setMounted(true); }, []);
+    R.useEffect(function() {
+      if (!mounted) return;
+      try {
+        var rootEl = barRef.current && typeof barRef.current.closest === 'function'
+          ? barRef.current.closest('[data-coordinate-theme]')
+          : null;
+        if (rootEl) {
+          rootEl.setAttribute('data-coordgrid-tool', 'true');
+          rootEl.setAttribute('data-cvd-palette', active ? 'okabe-ito' : 'standard');
+        }
+      } catch (_) {}
+    }, [mounted, active]);
+    if (!mounted) return null;
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('[data-coordinate-theme]')
+          : null;
+        if (rootEl) {
+          rootEl.setAttribute('data-coordgrid-tool', 'true');
+          rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+        }
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'q1', txt: '\u25CF Quadrant I (+, +)', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'q2', txt: '\u25B2 Quadrant II (\u2212, +)', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'q3', txt: '\u25A0 Quadrant III (\u2212, \u2212)', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'q4', txt: '\u25C6 Quadrant IV (+, \u2212)', bg: '#009E73', fg: '#ffffff' },
+      { k: 'orig', txt: '\u2605 Origin / Axes (0, 0)', bg: '#CC79A7', fg: '#0f172a' },
+      { k: 'seg', txt: '\u2501 Line Segment (Dashed/Solid)', bg: '#56B4E9', fg: '#0f172a' }
+    ];
+    return el('div', {
+      ref: barRef,
+      className: 'cvd-bar coordgrid-cvd-bar',
+      'data-coordgrid-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 12, background: props.cardBg || '#f8fafc', border: '1px solid ' + (props.borderColor || '#94a3b8') }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid ' + (props.borderColor || '#64748b'), background: props.btnBg || '#ffffff', color: props.btnInk || '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      el('button', {
+        type: 'button',
+        'data-coordgrid-export': 'sheet',
+        'aria-label': 'Export Coordinate Grid Lab Sheet as printable HTML',
+        onClick: function() { if (typeof props.onExportSheet === 'function') props.onExportSheet(active); },
+        style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid ' + (props.borderColor || '#64748b'), background: props.btnBg || '#ffffff', color: props.btnInk || '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, '\u2B07 Export Lab Sheet (.html)'),
+      active && el('div', {
+        'data-coordgrid-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito quadrant and point marker shape cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
   window.StemLab.registerTool('coordinate', {
     icon: '\uD83D\uDCCD', label: 'Coordinate Grid',
     _core: Object.assign({}, CG_CORE, CG_MORE),
@@ -6071,6 +6222,36 @@ window.StemLab = window.StemLab || {
             )
           )
         ),
+        h(CoordGridCvdBar, {
+          React: React,
+          initial: !!(ctx.toolData && ctx.toolData._coordGrid && ctx.toolData._coordGrid._cvdPalette),
+          cardBg: GP.card,
+          borderColor: GP.cardBorder,
+          btnBg: GP.btnBg,
+          btnInk: GP.btnInk,
+          onToggle: function(next) {
+            if (typeof ctx.setToolData === 'function') {
+              ctx.setToolData(function(prev) {
+                var safe = (prev && typeof prev === 'object') ? prev : {};
+                var cur = (safe._coordGrid && typeof safe._coordGrid === 'object') ? safe._coordGrid : {};
+                return Object.assign({}, safe, { _coordGrid: Object.assign({}, cur, { _cvdPalette: next }) });
+              });
+            }
+            say(next
+              ? 'Okabe-Ito colorblind-safe quadrant and point marker shapes enabled.'
+              : 'Standard Coordinate Grid palette restored.');
+          },
+          onExportSheet: function(isCvd) {
+            _exportCoordGridLabSheetHtml({
+              points: gridPoints,
+              lines: gridLines,
+              rangeLabel: viewRange.min >= 0 ? 'QI (0..10)' : (fmt(viewRange.min) + '..' + fmt(viewRange.max)),
+              levelLabel: LEVEL_NAMES[cgLevel] || String(cgLevel),
+              cvdSafe: isCvd
+            });
+            say('Coordinate Grid printable lab sheet downloaded as HTML.');
+          }
+        }),
         // "Start here" path for the band
         renderPath(),
         h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },

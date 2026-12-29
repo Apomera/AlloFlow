@@ -121,6 +121,7 @@
   var Eye = _icons.Eye || function(){ return null; };
   var EyeOff = _icons.EyeOff || function(){ return null; };
   var Save = _icons.Save || function(){ return null; };
+  var Download = _icons.Download || function(){ return null; };
   var Rocket = _icons.Rocket || function(){ return null; };
   var Settings = _icons.Settings || function(){ return null; };
   var Puzzle = _icons.Puzzle || function(){ return null; };
@@ -2308,6 +2309,167 @@ ESCAPE_TYPE_CONTRACT + '\n' +
   }
 
   // ═══════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════
+  // STRICT-CSP, ZERO-PII PRINTABLE CLASSROOM SUMMARY / CERTIFICATE
+  // ═══════════════════════════════════════════════════════════════
+
+  var ESCAPE_SUMMARY_CSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+
+  function _erEscapeHtml(raw) {
+    return String(raw == null ? '' : raw)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function _erFormatPuzzleAnswerPlain(puzzle) {
+    if (!puzzle || typeof puzzle !== 'object') return '';
+    if (puzzle.type === 'mcq' && Array.isArray(puzzle.options) && Number.isInteger(puzzle.correctIndex)) {
+      return _erMd().plain(puzzle.options[puzzle.correctIndex] || '');
+    }
+    if (puzzle.type === 'sequence' && Array.isArray(puzzle.items)) {
+      var ordered = isIndexOrder(puzzle.correctOrder, puzzle.items.length, 0)
+        ? puzzle.correctOrder.map(function(i) { return puzzle.items[i]; })
+        : puzzle.items;
+      return ordered.map(function(item) { return _erMd().plain(item); }).join(' \u2192 ');
+    }
+    if (puzzle.type === 'matching' && Array.isArray(puzzle.pairs)) {
+      return puzzle.pairs.map(function(pr) { return _erMd().plain(pr && pr.left) + ' \u2194 ' + _erMd().plain(pr && pr.right); }).join('; ');
+    }
+    return _erMd().plain(puzzle.answer || puzzle.correctAnswer || '');
+  }
+
+  function buildEscapeRoomSummaryHtml(state, options) {
+    var s = state && typeof state === 'object' ? state : {};
+    var opts = options && typeof options === 'object' ? options : {};
+    var isVictory = Boolean(s.isEscaped);
+    var timed = s.timerEnabled !== false;
+    var maxTime = Number.isFinite(s.maxTime) ? Math.max(0, Math.floor(s.maxTime)) : 300;
+    var safeLeft = Number.isFinite(opts.escapeTimeLeft) ? Math.max(0, Math.floor(opts.escapeTimeLeft)) : 0;
+    var timeTaken = Math.max(0, maxTime - safeLeft);
+    var minutes = Math.floor(timeTaken / 60);
+    var seconds = timeTaken % 60;
+    var timeLabel = timed ? (minutes + ':' + String(seconds).padStart(2, '0')) : 'Untimed';
+    var puzzles = Array.isArray(s.puzzles) ? s.puzzles.filter(Boolean) : [];
+    var totalPuzzles = Number.isFinite(s.totalPuzzles) ? s.totalPuzzles : puzzles.length;
+    var isSolved = function(id) {
+      if (_erSolvedHas(s, id)) return true;
+      return Array.isArray(s.solvedPuzzles) && s.solvedPuzzles.indexOf(id) !== -1;
+    };
+    var puzzlesSolved = _erSolvedSize(s) || (Array.isArray(s.solvedPuzzles) ? s.solvedPuzzles.length : 0);
+    var wrongAttempts = Number.isFinite(s.wrongAttempts) ? s.wrongAttempts : 0;
+    var hintsUsed = Number.isFinite(s.totalHintsUsed) ? s.totalHintsUsed : 0;
+    var totalXP = Number.isFinite(s.xpEarned) ? s.xpEarned : 0;
+    var ratingLabel = !isVictory
+      ? 'Classroom Escape Summary'
+      : (wrongAttempts === 0 && hintsUsed === 0 ? 'Perfect Escape!' : (wrongAttempts <= 2 && hintsUsed <= 1 ? 'Great Job!' : 'Good Effort!'));
+    var roomTheme = _erMd().plain((s.room && s.room.theme) || 'Classroom Escape Challenge');
+    var roomDesc = _erMd().plain((s.room && s.room.description) || '');
+    var docTitle = (isVictory ? 'Classroom Escape Certificate' : 'Classroom Escape Summary') + ' \u2014 ' + roomTheme;
+    var showUnsolved = !isVictory;
+    var debriefList = showUnsolved ? puzzles : puzzles.filter(function(p) { return isSolved(p.id); });
+    var puzzleRows = debriefList.map(function(puzzle, idx) {
+      var solved = isSolved(puzzle.id);
+      var promptText = _erMd().plain(puzzle.question || puzzle.prompt || ('Puzzle ' + (idx + 1)));
+      var ansText = _erFormatPuzzleAnswerPlain(puzzle);
+      var expText = _erMd().plain(puzzle.explanation || '');
+      return '<li class="item">' +
+        '<div class="item-head"><span class="item-title">' + (idx + 1) + '. ' + _erEscapeHtml(promptText) + '</span>' +
+        '<span class="badge ' + (solved ? 'badge-ok' : 'badge-rev') + '">' + (solved ? 'Solved' : 'Review') + '</span></div>' +
+        (ansText ? '<p class="item-ans"><strong>Key idea:</strong> ' + _erEscapeHtml(ansText) + '</p>' : '') +
+        (expText ? '<p class="item-exp">' + _erEscapeHtml(expText) + '</p>' : '') +
+        '</li>';
+    });
+    var fdp = s.finalDoorPuzzle;
+    if (fdp && (isVictory || showUnsolved)) {
+      puzzleRows.push(
+        '<li class="item item-door">' +
+        '<div class="item-head"><span class="item-title">Final Door Synthesis</span>' +
+        '<span class="badge ' + (isVictory ? 'badge-ok' : 'badge-rev') + '">' + (isVictory ? 'Unlocked' : 'Review') + '</span></div>' +
+        (fdp.sentence || fdp.question ? '<p class="item-exp">' + _erEscapeHtml(_erMd().plain(fdp.sentence || fdp.question)) + '</p>' : '') +
+        (fdp.answer ? '<p class="item-ans"><strong>Key idea:</strong> ' + _erEscapeHtml(_erMd().plain(fdp.answer)) + '</p>' : '') +
+        (fdp.explanation ? '<p class="item-exp">' + _erEscapeHtml(_erMd().plain(fdp.explanation)) + '</p>' : '') +
+        '</li>'
+      );
+    }
+
+    return [
+      '<!doctype html>',
+      '<html lang="en">',
+      '<head>',
+      '<meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + ESCAPE_SUMMARY_CSP + '">',
+      '<meta name="referrer" content="no-referrer">',
+      '<title>' + _erEscapeHtml(docTitle) + '</title>',
+      '<style>',
+      '*{box-sizing:border-box}body{margin:0;padding:24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f8fafc;color:#0f172a;line-height:1.5}',
+      '.sheet{max-width:780px;margin:0 auto;background:#ffffff;border:4px double #4338ca;border-radius:16px;padding:32px}',
+      '.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4338ca;margin:0 0 6px}',
+      'h1{margin:0 0 6px;font-size:28px;color:#1e1b4b}.subtitle{margin:0 0 18px;color:#334155;font-size:15px}',
+      '.cert-line{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0 20px;padding:12px 16px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:10px;font-size:14px}',
+      '.cert-line span{flex:1 1 220px}',
+      '.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:20px 0}',
+      '.stat{border:1px solid #cbd5e1;border-radius:10px;padding:12px;text-align:center;background:#f8fafc}',
+      '.stat-val{font-size:22px;font-weight:800;color:#0f172a}.stat-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#475569;margin-top:4px}',
+      'h2{margin:24px 0 10px;font-size:18px;color:#1e293b;border-bottom:1px solid #e2e8f0;padding-bottom:6px}',
+      '.items{list-style:none;padding:0;margin:0;display:grid;gap:10px}',
+      '.item{border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;background:#ffffff;break-inside:avoid}',
+      '.item-door{border-color:#d97706;background:#fffbeb}',
+      '.item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}',
+      '.item-title{font-weight:700;color:#0f172a}.badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}',
+      '.badge-ok{background:#dcfce7;color:#166534}.badge-rev{background:#fef3c7;color:#92400e}',
+      '.item-ans{margin:6px 0 0;font-size:13px;color:#065f46}.item-exp{margin:4px 0 0;font-size:13px;color:#334155}',
+      'footer{margin-top:24px;padding-top:12px;border-top:1px solid #e2e8f0;font-size:12px;color:#475569;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}',
+      '@media print{body{background:#ffffff;padding:0}.sheet{border:3px double #1e1b4b;box-shadow:none;max-width:none}}',
+      '</style>',
+      '</head>',
+      '<body>',
+      '<main class="sheet">',
+      '<p class="eyebrow">' + _erEscapeHtml(isVictory ? 'Classroom Escape Certificate' : 'Classroom Escape Summary') + '</p>',
+      '<h1>' + _erEscapeHtml(ratingLabel) + '</h1>',
+      '<p class="subtitle"><strong>' + _erEscapeHtml(roomTheme) + '</strong>' + (roomDesc ? ' \u2014 ' + _erEscapeHtml(roomDesc) : '') + '</p>',
+      '<div class="cert-line"><span><strong>Participant / Team:</strong> ________________________</span><span><strong>Date:</strong> ________________</span></div>',
+      '<section class="stats" aria-label="Performance summary">',
+      '<div class="stat"><div class="stat-val">' + _erEscapeHtml(timeLabel) + '</div><div class="stat-lbl">' + (timed ? 'Time Taken' : 'Time Mode') + '</div></div>',
+      '<div class="stat"><div class="stat-val">' + puzzlesSolved + '/' + totalPuzzles + '</div><div class="stat-lbl">Puzzles Solved</div></div>',
+      '<div class="stat"><div class="stat-val">' + wrongAttempts + '</div><div class="stat-lbl">Wrong Attempts</div></div>',
+      '<div class="stat"><div class="stat-val">' + hintsUsed + '</div><div class="stat-lbl">Hints Used</div></div>',
+      (s.isTrial ? '' : '<div class="stat"><div class="stat-val">+' + totalXP + ' XP</div><div class="stat-lbl">XP Earned</div></div>'),
+      '</section>',
+      (puzzleRows.length ? '<h2>Learning Debrief</h2><ol class="items">' + puzzleRows.join('') + '</ol>' : ''),
+      '<footer><span>AlloFlow Classroom Escape Summary</span><span>Offline printable record \u00b7 No personal student data included</span></footer>',
+      '</main>',
+      '</body>',
+      '</html>'
+    ].join('\n');
+  }
+
+  function downloadEscapeRoomSummaryHtml(state, options) {
+    var html = buildEscapeRoomSummaryHtml(state, options);
+    var themeRaw = state && state.room && state.room.theme ? String(state.room.theme) : 'classroom-escape';
+    var slug = themeRaw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'classroom-escape';
+    var filename = 'escape-room-' + (state && state.isEscaped ? 'certificate' : 'summary') + '-' + slug + '.html';
+    try {
+      if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined' && document.body) {
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.rel = 'noopener noreferrer';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      }
+    } catch (_) {}
+    return { filename: filename, html: html };
+  }
+
+  // ═══════════════════════════════════════════════════════════════
   // COMPONENT: EscapeRoomGameplay
   // ═══════════════════════════════════════════════════════════════
 
@@ -2341,6 +2503,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
     var sequenceControlsRef = useRef({});
     var matchGridRef = useRef(null);
     var sequenceNoticeState = useState(''), sequenceNotice = sequenceNoticeState[0], setSequenceNotice = sequenceNoticeState[1];
+    var summaryNoticeState = useState(''), summaryNotice = summaryNoticeState[0], setSummaryNotice = summaryNoticeState[1];
     var mcqChoiceState = useState(null), mcqChoice = mcqChoiceState[0], setMcqChoice = mcqChoiceState[1];
     var scrambleTileOrderState = useState(null), scrambleTileOrder = scrambleTileOrderState[0], setScrambleTileOrder = scrambleTileOrderState[1];
     useEffect(function() {
@@ -2494,7 +2657,19 @@ ESCAPE_TYPE_CONTRACT + '\n' +
           )
         ),
         renderLearningDebrief(false),
-        h('div', { className: 'flex gap-4 mt-4' },
+        h('div', { className: 'flex flex-wrap justify-center gap-4 mt-4' },
+          h('button', {
+            type: 'button',
+            'data-escape-room-download-summary': 'true',
+            'aria-label': tr(t, 'escape_room.download_certificate', 'Download Printable Certificate (.html)'),
+            onClick: function() {
+              downloadEscapeRoomSummaryHtml(escapeRoomState, { escapeTimeLeft: escapeTimeLeft });
+              var msg = tr(t, 'escape_room.certificate_downloaded', 'Printable classroom escape certificate downloaded.');
+              setSummaryNotice(msg);
+              try { if (typeof window.alloAnnounce === 'function') window.alloAnnounce(msg); } catch (_) {}
+            },
+            className: 'bg-emerald-700 text-white px-6 py-3 rounded-full font-bold hover:bg-emerald-800 transition-colors motion-reduce:transition-none flex items-center gap-2'
+          }, h(Download, { size: 18, 'aria-hidden': 'true' }), tr(t, 'escape_room.download_certificate', 'Printable Certificate (.html)')),
           h('button', {
             type: 'button',
             'aria-label': t('escape_room.play_again'),
@@ -2509,7 +2684,8 @@ ESCAPE_TYPE_CONTRACT + '\n' +
             },
             className: 'bg-slate-700 text-white px-6 py-3 rounded-full font-bold hover:bg-slate-600 transition-colors motion-reduce:transition-none'
           }, escapeRoomState.isTrial ? (t('escape_room.back_to_preview') || 'Back to preview') : (t('escape_room.close') || 'Close'))
-        )
+        ),
+        h('p', { 'data-escape-room-summary-status': 'true', role: 'status', 'aria-live': 'polite', className: summaryNotice ? 'text-xs font-semibold text-emerald-300' : 'sr-only' }, summaryNotice)
       );
     };
 
@@ -2521,13 +2697,26 @@ ESCAPE_TYPE_CONTRACT + '\n' +
         h('p', { className: 'text-purple-300' }, t('escape_room.xp_earned', { xp: escapeRoomState.xpEarned || 0 })),
         renderLearningDebrief(true),
         h('div', { className: 'flex flex-wrap gap-3 justify-center' },
+          h('button', {
+            type: 'button',
+            'data-escape-room-download-summary': 'true',
+            'aria-label': tr(t, 'escape_room.download_summary', 'Download Printable Summary (.html)'),
+            onClick: function() {
+              downloadEscapeRoomSummaryHtml(escapeRoomState, { escapeTimeLeft: escapeTimeLeft });
+              var msg = tr(t, 'escape_room.summary_downloaded', 'Printable classroom escape summary downloaded.');
+              setSummaryNotice(msg);
+              try { if (typeof window.alloAnnounce === 'function') window.alloAnnounce(msg); } catch (_) {}
+            },
+            className: 'bg-emerald-700 text-white px-6 py-3 rounded-full font-bold hover:bg-emerald-800 focus:ring-2 focus:ring-emerald-300 flex items-center gap-2'
+          }, h(Download, { size: 18, 'aria-hidden': 'true' }), tr(t, 'escape_room.download_summary', 'Printable Summary (.html)')),
           h('button', { type: 'button', onClick: function() { handlers.resetEscapeRoom({ replay: true }); }, className: 'bg-purple-600 text-white px-6 py-3 rounded-full font-bold focus:ring-2 focus:ring-purple-300' }, t('escape_room.play_again')),
           h('button', { type: 'button', onClick: function() {
             if (escapeRoomState.isTrial) handlers.resetEscapeRoom();
             else setEscapeRoomState(function(prev) { return Object.assign({}, prev, { isActive: false }); });
           }, className: 'bg-slate-700 text-white px-6 py-3 rounded-full font-bold focus:ring-2 focus:ring-slate-300' },
             escapeRoomState.isTrial ? (t('escape_room.back_to_preview') || 'Back to preview') : t('escape_room.close'))
-        )
+        ),
+        h('p', { 'data-escape-room-summary-status': 'true', role: 'status', 'aria-live': 'polite', className: summaryNotice ? 'text-xs font-semibold text-emerald-300' : 'sr-only' }, summaryNotice)
       );
     };
 
@@ -4089,7 +4278,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
   window.AlloModules.createEscapeRoomEngine = createEscapeRoomEngine;
   window.AlloModules.EscapeRoomGameplay = EscapeRoomGameplay;
   window.AlloModules.EscapeRoomDialogs = EscapeRoomDialogs;
-  window.AlloModules.EscapeRoomData = { prepare: prepareEscapeRoomData, process: processEscapeRoomPuzzles, parse: parseEscapeRoomJson, toSaved: savedEscapeRoomFrom, hintLadder: escapeHintLadder, hintLevel: escapeHintLevel };
+  window.AlloModules.EscapeRoomData = { prepare: prepareEscapeRoomData, process: processEscapeRoomPuzzles, parse: parseEscapeRoomJson, toSaved: savedEscapeRoomFrom, hintLadder: escapeHintLadder, hintLevel: escapeHintLevel, buildSummaryHtml: buildEscapeRoomSummaryHtml, downloadSummaryHtml: downloadEscapeRoomSummaryHtml, SUMMARY_CSP: ESCAPE_SUMMARY_CSP };
   window.AlloModules.useEscapeRoomTimer = useEscapeRoomTimer;
   window.AlloModules.startEscapeRoomClock = startEscapeRoomClock;
   window.AlloModules.EscapeRoomModule = true;

@@ -91,7 +91,7 @@ describe('Character Strong Parity — 30-Week Scripted Advisory Scope & Sequence
     const modulesDir = path.resolve(ROOT, 'desktop/web-app/node_modules');
     const React = require(path.join(modulesDir, 'react'));
     const ReactDOMClient = require(path.join(modulesDir, 'react-dom/client'));
-    const { act } = require(path.join(modulesDir, 'react-dom/test-utils'));
+    const { act } = React;
     global.IS_REACT_ACT_ENVIRONMENT = true;
     window.React = global.React = React;
     const Icon = () => React.createElement('span', { 'aria-hidden': 'true' });
@@ -132,6 +132,18 @@ describe('Character Strong Parity — 30-Week Scripted Advisory Scope & Sequence
     expect(teacher.host.querySelector('#sel-hub-scope-band')).not.toBeNull();
     expect(teacher.host.querySelector('#sel-hub-scope-lang').querySelectorAll('option')).toHaveLength(12);
     expect(teacher.host.querySelector('#sel-hub-scope-week').querySelectorAll('option')).toHaveLength(30);
+    await act(async () => { toggleBtn.click(); });
+    expect(teacher.host.querySelector('#sel-hub-scope-week')).toBeNull();
+    delete window.AlloSelScopeSequence30Wk;
+    let requests = 0;
+    window.__alloLazyAdvisory = () => { requests++; };
+    await act(async () => { toggleBtn.click(); });
+    expect(requests).toBe(1);
+    expect(teacher.host.querySelector('#sel-hub-scope-week')).toBeNull();
+    window.AlloSelScopeSequence30Wk = scope;
+    window.dispatchEvent(new window.Event('alloflow:advisory-ready'));
+    expect(teacher.host.querySelectorAll('#sel-hub-scope-week option')).toHaveLength(30);
+    delete window.__alloLazyAdvisory;
     await act(async () => { teacher.root.unmount(); });
     teacher.host.remove();
 

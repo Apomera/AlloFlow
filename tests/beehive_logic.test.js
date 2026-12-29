@@ -626,8 +626,8 @@ describe('canvas diagrams agree with their own labels', () => {
     // axis reading "40 ms (≈ 9 wingbeats)". A learner counting peaks to check
     // the 230 Hz figure would have got the wrong answer.
     expect(SRC_TEXT).not.toContain('wx * 0.17');
-    expect(SRC_TEXT).toMatch(/var oscMs = 40, oscHz = 230;/);
-    expect(SRC_TEXT).toMatch(/oscCycles = oscMs \* oscHz \/ 1000/);
+    expect(SRC_TEXT).toContain('ms = 40, hz = 230, beats = ms * hz / 1000;');
+    expect(SRC_TEXT).toContain('var a = i / (ww - 16) * beats * TAU'); // the trace is drawn from that count
     // 40 ms at 230 Hz is 9.2 cycles, so the caption must round to 9.
     expect(Math.round(40 * 230 / 1000)).toBe(9);
   });
@@ -637,27 +637,29 @@ describe('canvas diagrams agree with their own labels', () => {
     // is only h + gap (15-16px for the covers and the excluder), so 'Outer
     // Cover' and 'Inner Cover' were drawn on top of each other. The leader
     // line still points at the true layer; only the text slides down.
-    // Plain substring checks, not regex — the text is full of parentheses and
-    // dots, and escaping them through a patch script is how this test got
-    // written with an unterminated group in the first place.
-    expect(SRC_TEXT).toContain('lhLastLabelY');
-    expect(SRC_TEXT).toContain('labelY = Math.max(anchorY, lhLastLabelY + 21)');
+    // beehive_live_scene.test.js also measures the drawn labels of every diagram.
+    expect(SRC_TEXT).toContain('var ly = Math.max(cy, lastY + 34); lastY = ly;');
+    expect(SRC_TEXT).toContain('dgText(lay.name, x0 - 40, ly - 2');
     expect(SRC_TEXT).not.toContain('fillText(lay.name, lhX - lhW - 14, curY');
   });
 
   it('leaves room for every row of the thermoregulation year-chart', () => {
     // The band was 68px and had to hold a title, a 36px chart, a month axis
     // and a caption: the month letters landed at y=526 and the caption at
-    // y=524, printed through each other. These constants are pinned because
-    // the collision is invisible to every other check.
-    expect(SRC_TEXT).toContain('var gX = 20, gY = stripY + 18, gW = W - 170, gH = 32;');
+    // y=524, printed through each other. The band is now 82px tall, and
+    // beehive_live_scene.test.js measures the drawn labels as well.
+    const band = SRC_TEXT.match(/var sY = H - (\d+), gX = 44, gY = sY \+ (\d+), gW = W - 214, gH = (\d+);/);
+    expect(band, 'year-chart band').toBeTruthy();
+    const months = +band[2] + +band[3] + 10;
+    expect(SRC_TEXT).toContain('gY + gH + 10, \'9px system-ui\'');
+    expect(+band[1] - months).toBeGreaterThanOrEqual(16); // the caption's own line under the months
     expect(SRC_TEXT).not.toContain('var gX = 20, gY = stripY + 18, gW = W - 170, gH = 36;');
   });
 
   it('keeps the waggle panel title clear of the virtual-sun marker', () => {
     // The sun disc is pinned 20px above the comb, so a comb starting 40px
     // below the panel top put the disc exactly on the title's baseline.
-    expect(SRC_TEXT).toContain('combY = pY + 62, combW = pW2 - 40, combH = pH2 - 82');
+    expect(SRC_TEXT).toContain('combY = pY + 62, combW = pW2 - 84, combH = pH2 - 82');
   });
 
   it('states the venom chart on one denominator', () => {

@@ -1616,7 +1616,7 @@ function FabStack(props) {
         "data-help-key": "fab_toggle"
       },
       /* @__PURE__ */ React.createElement(Wrench, { size: isFabDocked && !isFabExpanded ? 18 : 20, "aria-hidden": "true" }),
-      !(isFabDocked && !isFabExpanded) && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-black" }, toolsTitle),
+      (!isFabDocked || isFabExpanded || props.placeLauncher && (activeView === "sentence-frames" || activeView === "concept-sort")) && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-black" }, toolsTitle),
       !dictationIsActive && activeToolCount > 0 && /* @__PURE__ */ React.createElement(
         "span",
         {

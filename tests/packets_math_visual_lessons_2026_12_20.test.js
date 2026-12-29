@@ -1072,12 +1072,12 @@ describe('Visual math reviews across days', () => {
     expect(tryJs).toContain('if (ke.isComposing || ke.keyCode === 229) return;');
     const mbLite = read('packets_mailbox_lite_turnin.js');
     expect(mbLite).toContain('async function copyTextSafe(text)');
-    expect((mbLite.match(/await copyTextSafe\(/g) || []).length).toBe(3);
-    expect(tryJs).toContain('function copyTextOffline(text, onOk, onFail)');
-    expect(tryJs).toContain("copyTryBtn.textContent = 'Copied tally';");
-    expect(tryJs).toContain("copyTryBtn.textContent = 'Copy unavailable';");
-    expect(tryJs).toContain("copyBtn.textContent = 'Tally copied';");
-    expect(tryJs).toContain("copyBtn.textContent = 'Copy unavailable';");
+    // Check the two setup files as well as each web and student-link copy action.
+    expect(Array.from(mbLite.matchAll(/await copyTextSafe\(([^)]+)\)/g), m => m[1]).sort()).toEqual([
+      'state.generatedCode', 'state.generatedManifest', 'studentLinkInput.value', 'text', 'url',
+    ]);
+    expect(tryJs).toContain("copyTryBtn.textContent = okFb2 ? 'Copied tally' : 'Copy unavailable';");
+    expect(tryJs).toContain("copyBtn.textContent = okFb1 ? 'Tally copied' : 'Copy unavailable';");
     const audioRefJs = read('packets_di_audio_refresher.js');
     expect(audioRefJs).toContain("root.addEventListener('pagehide', stopAudio);");
     expect(audioRefJs).toContain('window.addEventListener("pagehide", function(){');
@@ -3164,8 +3164,10 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     expect(mrSrc).toContain('panel.__mrLesson = prevLesson;');
 
     const qzSrc = read('packets_quiz_export.js');
+    expect(qzSrc).toContain('var safeRev=function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;};');
     expect(qzSrc).toContain('JSON.parse(snapEl.textContent||"{}",safeRev)');
-    expect(qzSrc).toContain('JSON.parse(rawSaved,safeRev)');
+    expect(qzSrc).toContain('stored=snap&&snap.items&&snap.items[storeKey]');
+    expect(qzSrc).toContain('typeof stored==="string"&&stored?JSON.parse(stored,safeRev):null');
 
     const swSrc = read('packets-open-sw.js');
     expect(swSrc).toContain('event.origin !== sw.location.origin');

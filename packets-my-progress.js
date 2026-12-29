@@ -70,6 +70,66 @@
     },
   };
 
+  var LAUNCHPAD_RTL = { ar: 1, fa: 1, ps: 1, ur: 1 };
+  // Compact 22-language (+ English) localization for #device-pathways-launchpad.
+  // [title, subSaved, subEmpty, weekPrefix, goalMet, minLeftSuffix, ready, stepWord, dayWord, readTitle, readDesc, startRead, contStep, readBook, mathTitle, mathDesc, startMath, storyTitle, storyDesc, openStory, contStory]
+  var LAUNCHPAD_I18N = {
+    en: ['My Learning Launchpad', 'Pick up right where you left off across Guided Reading, Guided Math, and Story Trail on this device.', 'Start an offline self-paced pathway below, or drop saved CSV/JSON results files underneath.', 'This week on this device', 'Weekly goal reached!', 'min to reach weekly goal', 'Ready', 'Step', 'Day', 'Guided Reading Pathway', 'Phonics, decoding, vocabulary, comprehension, and decodable mini-books (Steps 1\u201316).', 'Start Guided Reading', 'Continue Step', 'Read Mini-Book', 'Guided Math Pathway', 'Visual manipulatives, fact fluency warm-ups, and spiral review (Steps 1\u201320).', 'Start Guided Math', 'Wordwright\u2019s Cottage & Story Trail', 'Cozy 3-stop phonics, vocabulary, and math adventures with illustrated village storybooks.', 'Open Story Trail', 'Continue Story Trail'],
+    es: ['Mi panel de aprendizaje', 'Contin\u00faa justo donde lo dejaste en Lectura Guiada, Matem\u00e1ticas Guiadas y Sendero de Cuentos en este dispositivo.', 'Comienza una ruta sin conexi\u00f3n abajo o suelta archivos CSV/JSON de resultados debajo.', 'Esta semana en este dispositivo', '\u00a1Meta semanal alcanzada!', 'min para alcanzar la meta semanal', 'Listo', 'Paso', 'D\u00eda', 'Ruta de Lectura Guiada', 'Fon\u00e9tica, decodificaci\u00f3n, vocabulario, comprensi\u00f3n y minilibros decodificables (Pasos 1\u201316).', 'Comenzar Lectura Guiada', 'Continuar Paso', 'Leer Minilibro', 'Ruta de Matem\u00e1ticas Guiadas', 'Manipulativos visuales, pr\u00e1ctica de hechos y repaso en espiral (Pasos 1\u201320).', 'Comenzar Matem\u00e1ticas Guiadas', 'Caba\u00f1a de Palabras y Sendero de Cuentos', 'Aventuras de 3 paradas en fon\u00e9tica, vocabulario y matem\u00e1ticas con cuentos ilustrados.', 'Abrir Sendero de Cuentos', 'Continuar Sendero de Cuentos'],
+    pt: ['Meu painel de aprendizagem', 'Continue exatamente de onde parou em Leitura Guiada, Matem\u00e1tica Guiada e Trilha de Hist\u00f3rias neste dispositivo.', 'Inicie uma trilha offline abaixo ou solte arquivos CSV/JSON de resultados abaixo.', 'Esta semana neste dispositivo', 'Meta semanal alcan\u00e7ada!', 'min para atingir a meta semanal', 'Pronto', 'Etapa', 'Dia', 'Trilha de Leitura Guiada', 'Fon\u00e9tica, decodifica\u00e7\u00e3o, vocabul\u00e1rio, compreens\u00e3o e minilivros decodific\u00e1veis (Etapas 1\u201316).', 'Iniciar Leitura Guiada', 'Continuar Etapa', 'Ler Minilivro', 'Trilha de Matem\u00e1tica Guiada', 'Manipulativos visuais, aquecimentos e revis\u00e3o em espiral (Etapas 1\u201320).', 'Iniciar Matem\u00e1tica Guiada', 'Cabana das Palavras e Trilha de Hist\u00f3rias', 'Aventuras de 3 paradas com fon\u00e9tica, vocabul\u00e1rio, matem\u00e1tica e livros ilustrados.', 'Abrir Trilha de Hist\u00f3rias', 'Continuar Trilha de Hist\u00f3rias'],
+    fr: ['Mon tableau d\u2019apprentissage', 'Reprenez o\u00f9 vous vous \u00eates arr\u00eat\u00e9 en Lecture guid\u00e9e, Math\u00e9matiques guid\u00e9es et Sentier des histoires sur cet appareil.', 'Commencez un parcours hors ligne ci-dessous ou d\u00e9posez vos fichiers CSV/JSON de r\u00e9sultats.', 'Cette semaine sur cet appareil', 'Objectif hebdomadaire atteint !', 'min pour atteindre l\u2019objectif', 'Pr\u00eat', '\u00c9tape', 'Jour', 'Parcours de lecture guid\u00e9e', 'Phon\u00e9tique, d\u00e9codage, vocabulaire, compr\u00e9hension et mini-livres d\u00e9codables (\u00c9tapes 1\u201316).', 'Commencer la lecture guid\u00e9e', 'Continuer l\u2019\u00e9tape', 'Lire le mini-livre', 'Parcours de math\u00e9matiques guid\u00e9es', 'Outils visuels, entra\u00eenements rapides et r\u00e9vision en spirale (\u00c9tapes 1\u201320).', 'Commencer les math\u00e9matiques guid\u00e9es', 'Chalet des mots et Sentier des histoires', 'Aventures en 3 \u00e9tapes de lecture, vocabulaire et math\u00e9matiques avec histoires illustr\u00e9es.', 'Ouvrir le Sentier des histoires', 'Continuer le Sentier des histoires'],
+    ar: ['\u0644\u0648\u062d\u0629 \u0627\u0644\u062a\u0639\u0644\u0645 \u0627\u0644\u062e\u0627\u0635\u0629 \u0628\u064a', '\u0623\u0643\u0645\u0644 \u0645\u0646 \u062d\u064a\u062b \u062a\u0648\u0642\u0641\u062a \u0641\u064a \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0645\u0648\u062c\u0647\u0629 \u0648\u0627\u0644\u0631\u064a\u0627\u0636\u064a\u0627\u062a \u0627\u0644\u0645\u0648\u062c\u0647\u0629 \u0648\u0645\u0633\u0627\u0631 \u0627\u0644\u0642\u0635\u0635 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632.', '\u0627\u0628\u062f\u0623 \u0645\u0633\u0627\u0631\u064b\u0627 \u0630\u0627\u062a\u064a\u064b\u0627 \u0628\u062f\u0648\u0646 \u0625\u0646\u062a\u0631\u0646\u062a \u0623\u062f\u0646\u0627\u0647\u060c \u0623\u0648 \u0623\u0633\u0642\u0637 \u0645\u0644\u0641\u0627\u062a \u0627\u0644\u0646\u062a\u0627\u0626\u062c CSV/JSON \u0623\u0633\u0641\u0644\u0647.', '\u0647\u0630\u0627 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632', '\u062a\u0645 \u062a\u062d\u0642\u064a\u0642 \u0627\u0644\u0647\u062f\u0641 \u0627\u0644\u0623\u0633\u0628\u0648\u0639\u064a!', '\u062f\u0642\u064a\u0642\u0629 \u0644\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0627\u0644\u0647\u062f\u0641 \u0627\u0644\u0623\u0633\u0628\u0648\u0639\u064a', '\u062c\u0627\u0647\u0632', '\u062e\u0637\u0648\u0629', '\u064a\u0648\u0645', '\u0645\u0633\u0627\u0631 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0645\u0648\u062c\u0647\u0629', '\u0627\u0644\u0635\u0648\u062a\u064a\u0627\u062a \u0648\u0627\u0644\u0645\u0641\u0631\u062f\u0627\u062a \u0648\u0627\u0644\u0641\u0647\u0645 \u0648\u0643\u062a\u064a\u0628\u0627\u062a \u0627\u0644\u0642\u0631\u0627\u0621\u0629 (\u0627\u0644\u062e\u0637\u0648\u0627\u062a 1\u201316).', '\u0627\u0628\u062f\u0623 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0645\u0648\u062c\u0647\u0629', '\u0645\u062a\u0627\u0628\u0639\u0629 \u0627\u0644\u062e\u0637\u0648\u0629', '\u0627\u0642\u0631\u0623 \u0627\u0644\u0643\u062a\u064a\u0628', '\u0645\u0633\u0627\u0631 \u0627\u0644\u0631\u064a\u0627\u0636\u064a\u0627\u062a \u0627\u0644\u0645\u0648\u062c\u0647\u0629', '\u0646\u0645\u0627\u0630\u062c \u0628\u0635\u0631\u064a\u0629 \u0648\u062a\u0645\u0627\u0631\u064a\u0646 \u0633\u0631\u064a\u0639\u0629 \u0648\u0645\u0631\u0627\u062c\u0639\u0629 \u062f\u0648\u0631\u064a\u0629 (\u0627\u0644\u062e\u0637\u0648\u0627\u062a 1\u201320).', '\u0627\u0628\u062f\u0623 \u0627\u0644\u0631\u064a\u0627\u0636\u064a\u0627\u062a \u0627\u0644\u0645\u0648\u062c\u0647\u0629', '\u0643\u0648\u062e \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0648\u0645\u0633\u0627\u0631 \u0627\u0644\u0642\u0635\u0635', '\u0645\u063a\u0627\u0645\u0631\u0627\u062a \u0645\u0646 3 \u0645\u062d\u0637\u0627\u062a \u0641\u064a \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0648\u0627\u0644\u0645\u0641\u0631\u062f\u0627\u062a \u0648\u0627\u0644\u0631\u064a\u0627\u0636\u064a\u0627\u062a \u0645\u0639 \u0642\u0635\u0635 \u0645\u0635\u0648\u0631\u0629.', '\u0627\u0641\u062a\u062d \u0645\u0633\u0627\u0631 \u0627\u0644\u0642\u0635\u0635', '\u0645\u062a\u0627\u0628\u0639\u0629 \u0645\u0633\u0627\u0631 \u0627\u0644\u0642\u0635\u0635'],
+    vi: ['B\u1ea3ng kh\u1edfi \u0111\u1ed9ng h\u1ecdc t\u1eadp', 'Ti\u1ebfp t\u1ee5c ngay n\u01a1i b\u1ea1n d\u1eebng l\u1ea1i trong L\u1ed9 tr\u00ecnh \u0110\u1ecdc, To\u00e1n v\u00e0 H\u00e0nh tr\u00ecnh Truy\u1ec7n tr\u00ean thi\u1ebft b\u1ecb n\u00e0y.', 'B\u1eaft \u0111\u1ea7u m\u1ed9t l\u1ed9 tr\u00ecnh t\u1ef1 h\u1ecdc ngo\u1ea1i tuy\u1ebfn b\u00ean d\u01b0\u1edbi, ho\u1eb7c th\u1ea3 t\u1ec7p k\u1ebft qu\u1ea3 CSV/JSON \u1edf ph\u00eda d\u01b0\u1edbi.', 'Tu\u1ea7n n\u00e0y tr\u00ean thi\u1ebft b\u1ecb n\u00e0y', '\u0110\u00e3 \u0111\u1ea1t m\u1ee5c ti\u00eau tu\u1ea7n!', 'ph\u00fat \u0111\u1ec3 \u0111\u1ea1t m\u1ee5c ti\u00eau tu\u1ea7n', 'S\u1eb5n s\u00e0ng', 'B\u01b0\u1edbc', 'Ng\u00e0y', 'L\u1ed9 tr\u00ecnh \u0110\u1ecdc c\u00f3 h\u01b0\u1edbng d\u1eabn', 'Ng\u1eef \u00e2m, gi\u1ea3i m\u00e3 t\u1eeb, t\u1eeb v\u1ef1ng, \u0111\u1ecdc hi\u1ec3u v\u00e0 s\u00e1ch nh\u1ecf (B\u01b0\u1edbc 1\u201316).', 'B\u1eaft \u0111\u1ea7u \u0110\u1ecdc', 'Ti\u1ebfp t\u1ee5c B\u01b0\u1edbc', '\u0110\u1ecdc s\u00e1ch nh\u1ecf', 'L\u1ed9 tr\u00ecnh To\u00e1n c\u00f3 h\u01b0\u1edbng d\u1eabn', 'M\u00f4 h\u00ecnh tr\u1ef1c quan, kh\u1edfi \u0111\u1ed9ng t\u00ednh nh\u1ea9m v\u00e0 \u00f4n t\u1eadp xo\u1eafn \u1ed1c (B\u01b0\u1edbc 1\u201320).', 'B\u1eaft \u0111\u1ea7u To\u00e1n', 'Ng\u00f4i nh\u00e0 T\u1eeb ng\u1eef & H\u00e0nh tr\u00ecnh Truy\u1ec7n', 'Chuy\u1ebfn phi\u00eau l\u01b0u 3 ch\u1eb7ng v\u1ec1 ng\u1eef \u00e2m, t\u1eeb v\u1ef1ng v\u00e0 to\u00e1n v\u1edbi truy\u1ec7n tranh.', 'M\u1edf H\u00e0nh tr\u00ecnh Truy\u1ec7n', 'Ti\u1ebfp t\u1ee5c H\u00e0nh tr\u00ecnh Truy\u1ec7n'],
+    zh: ['\u6211\u7684\u5b66\u4e60\u542f\u52a8\u53f0', '\u5728\u6b64\u8bbe\u5907\u4e0a\u7ee7\u7eed\u5f15\u5bfc\u9605\u8bfb\u3001\u5f15\u5bfc\u6570\u5b66\u548c\u6545\u4e8b\u4e4b\u65c5\u7684\u8fdb\u5ea6\u3002', '\u5728\u4e0b\u65b9\u5f00\u59cb\u79bb\u7ebf\u81ea\u4e3b\u5b66\u4e60\u8def\u7ebf\uff0c\u6216\u5728\u4e0b\u9762\u62d6\u5165\u5df2\u4fdd\u5b58\u7684 CSV/JSON \u7ed3\u679c\u6587\u4ef6\u3002', '\u672c\u5468\u5728\u6b64\u8bbe\u5907\u4e0a', '\u5df2\u8fbe\u6210\u672c\u5468\u76ee\u6807\uff01', '\u5206\u949f\u5373\u53ef\u8fbe\u6210\u672c\u5468\u76ee\u6807', '\u5c31\u7eea', '\u7b2c', '\u7b2c', '\u5f15\u5bfc\u9605\u8bfb\u8def\u7ebf', '\u81ea\u7136\u62fc\u8bfb\u3001\u89e3\u7801\u3001\u8bcd\u6c47\u3001\u7406\u89e3\u4e0e\u53ef\u62fc\u8bfb\u5c0f\u4e66\uff08\u7b2c 1\u201316 \u6b65\uff09\u3002', '\u5f00\u59cb\u5f15\u5bfc\u9605\u8bfb', '\u7ee7\u7eed\u6b65\u9aa4', '\u9605\u8bfb\u5c0f\u4e66', '\u5f15\u5bfc\u6570\u5b66\u8def\u7ebf', '\u53ef\u89c6\u5316\u6559\u5177\u3001\u53e3\u7b97\u70ed\u8eab\u4e0e\u87ba\u65cb\u590d\u4e60\uff08\u7b2c 1\u201320 \u6b65\uff09\u3002', '\u5f00\u59cb\u5f15\u5bfc\u6570\u5b66', '\u8bcd\u8bed\u5c0f\u5c4b\u4e0e\u6545\u4e8b\u4e4b\u65c5', '3 \u7ad9\u62fc\u8bfb\u3001\u8bcd\u6c47\u4e0e\u6570\u5b66\u5192\u9669\u53ca\u63d2\u753b\u6545\u4e8b\u4e66\u3002', '\u6253\u5f00\u6545\u4e8b\u4e4b\u65c5', '\u7ee7\u7eed\u6545\u4e8b\u4e4b\u65c5'],
+    so: ['Barta Bilowga Waxbarashadayda', 'Ka sii wad halkii aad maraysay ee Akhriska la Hago, Xisaabta la Hago, iyo Waddada Sheekada.', 'Hoos ka bilow waddo offline ah, ama ku rid faylasha natiijada CSV/JSON.', 'Usbuucan qalabkan', 'Hadafka usbuuca waa la gaaray!', 'daqiiqo si loo gaaro hadafka', 'Diyaar', 'Tallaabo', 'Maalin', 'Waddada Akhriska la Hago', 'Dhawaaqyada, erayada, fahamka, iyo buugaag yaryar (Tallaabooyinka 1\u201316).', 'Bilow Akhriska', 'Sii wad Tallaabada', 'Akhri Buugga Yar', 'Waddada Xisaabta la Hago', 'Qalab muuqaal ah, xisaab degdeg ah, iyo dib-u-eegis (Tallaabooyinka 1\u201320).', 'Bilow Xisaabta', 'Aqalka Erayada iyo Waddada Sheekada', 'Safar 3-joogsi ah oo akhris, erayo, iyo xisaab leh oo wata buugaag sawir leh.', 'Fur Waddada Sheekada', 'Sii wad Waddada Sheekada'],
+    ht: ['Pano Aprantisaj Mwen', 'Kontinye kote ou te rete nan Lekti Gide, Matematik Gide, ak Santye Istwa sou apar\u00e8y sa a.', 'K\u00f2manse yon chemen \u00f2fline anba a, oswa lage fichye rezilta CSV/JSON anba.', 'Sem\u00e8n sa a sou apar\u00e8y sa a', 'Objektif sem\u00e8n nan atenn!', 'min pou atenn objektif sem\u00e8n nan', 'Pare', 'Etap', 'Jou', 'Chemen Lekti Gide', 'Son, dechifre, vokabil\u00e8, konpreyansyon, ak ti liv (Etap 1\u201316).', 'K\u00f2manse Lekti Gide', 'Kontinye Etap', 'Li Ti Liv', 'Chemen Matematik Gide', 'Zouti vizy\u00e8l, pratik rapid, ak revizyon espiral (Etap 1\u201320).', 'K\u00f2manse Matematik Gide', 'Ti Kay Mo yo ak Santye Istwa', 'Avanti 3 ar\u00e8 nan son, vokabil\u00e8, ak matematik ak liv istwa ilistre.', 'Louvri Santye Istwa', 'Kontinye Santye Istwa'],
+    sw: ['Kituo Changu cha Kujifunza', 'Endelea ulipoishia katika Kusoma kwa Mwongozo, Hisabati kwa Mwongozo, na Njia ya Hadithi.', 'Anza njia ya kujifunza nje ya mtandao hapa chini, au dondosha faili za CSV/JSON.', 'Wiki hii kwenye kifaa hiki', 'Lengo la wiki limefikiwa!', 'dakika kufikia lengo la wiki', 'Tayari', 'Hatua', 'Siku', 'Njia ya Kusoma kwa Mwongozo', 'Sauti, kusoma maneno, msamiati, ufahamu, na vitabu vidogo (Hatua 1\u201316).', 'Anza Kusoma', 'Endelea Hatua', 'Soma Kitabu Kidogo', 'Njia ya Hisabati kwa Mwongozo', 'Vifaa vya kuona, mazoezi ya haraka, na marudio (Hatua 1\u201320).', 'Anza Hisabati', 'Nyumba ya Maneno na Njia ya Hadithi', 'Safari ya vituo 3 vya kusoma, msamiati, na hisabati na vitabu vyenye picha.', 'Fungua Njia ya Hadithi', 'Endelea Njia ya Hadithi'],
+    fa: ['\u0635\u0641\u062d\u0647 \u0634\u0631\u0648\u0639 \u06cc\u0627\u062f\u06af\u06cc\u0631\u06cc \u0645\u0646', '\u0627\u0632 \u0647\u0645\u0627\u0646\u200c\u062c\u0627 \u06a9\u0647 \u0645\u062a\u0648\u0642\u0641 \u0634\u062f\u06cc\u062f \u062f\u0631 \u062e\u0648\u0627\u0646\u062f\u0646\u060c \u0631\u06cc\u0627\u0636\u06cc \u0648 \u0645\u0633\u06cc\u0631 \u062f\u0627\u0633\u062a\u0627\u0646 \u0627\u062f\u0627\u0645\u0647 \u062f\u0647\u06cc\u062f.', '\u06cc\u06a9 \u0645\u0633\u06cc\u0631 \u0622\u0641\u0644\u0627\u06cc\u0646 \u0631\u0627 \u062f\u0631 \u067e\u0627\u06cc\u06cc\u0646 \u0634\u0631\u0648\u0639 \u06a9\u0646\u06cc\u062f \u06cc\u0627 \u0641\u0627\u06cc\u0644\u200c\u0647\u0627\u06cc \u0646\u062a\u06cc\u062c\u0647 CSV/JSON \u0631\u0627 \u0628\u06cc\u0646\u062f\u0627\u0632\u06cc\u062f.', '\u0627\u06cc\u0646 \u0647\u0641\u062a\u0647 \u062f\u0631 \u0627\u06cc\u0646 \u062f\u0633\u062a\u06af\u0627\u0647', '\u0647\u062f\u0641 \u0647\u0641\u062a\u06af\u06cc \u062d\u0627\u0635\u0644 \u0634\u062f!', '\u062f\u0642\u06cc\u0642\u0647 \u062a\u0627 \u0647\u062f\u0641 \u0647\u0641\u062a\u06af\u06cc', '\u0622\u0645\u0627\u062f\u0647', '\u06af\u0627\u0645', '\u0631\u0648\u0632', '\u0645\u0633\u06cc\u0631 \u062e\u0648\u0627\u0646\u062f\u0646 \u0647\u062f\u0627\u06cc\u062a\u200c\u0634\u062f\u0647', '\u0622\u0648\u0627\u0634\u0646\u0627\u0633\u06cc\u060c \u0648\u0627\u0698\u06af\u0627\u0646\u060c \u062f\u0631\u06a9 \u0645\u0637\u0644\u0628 \u0648 \u06a9\u062a\u0627\u0628\u0686\u0647\u200c\u0647\u0627 (\u06af\u0627\u0645\u200c\u0647\u0627\u06cc 1\u201316).', '\u0634\u0631\u0648\u0639 \u062e\u0648\u0627\u0646\u062f\u0646', '\u0627\u062f\u0627\u0645\u0647 \u06af\u0627\u0645', '\u062e\u0648\u0627\u0646\u062f\u0646 \u06a9\u062a\u0627\u0628\u0686\u0647', '\u0645\u0633\u06cc\u0631 \u0631\u06cc\u0627\u0636\u06cc \u0647\u062f\u0627\u06cc\u062a\u200c\u0634\u062f\u0647', '\u0627\u0628\u0632\u0627\u0631\u0647\u0627\u06cc \u062f\u06cc\u062f\u0627\u0631\u06cc\u060c \u062a\u0645\u0631\u06cc\u0646 \u0633\u0631\u06cc\u0639 \u0648 \u0645\u0631\u0648\u0631 \u0645\u0627\u0631\u067e\u06cc\u0686\u06cc (\u06af\u0627\u0645\u200c\u0647\u0627\u06cc 1\u201320).', '\u0634\u0631\u0648\u0639 \u0631\u06cc\u0627\u0636\u06cc', '\u06a9\u0644\u0628\u0647 \u0648\u0627\u0698\u0647\u200c\u0647\u0627 \u0648 \u0645\u0633\u06cc\u0631 \u062f\u0627\u0633\u062a\u0627\u0646', '\u0645\u0627\u062c\u0631\u0627\u062c\u0648\u06cc\u06cc \u06f3 \u0627\u06cc\u0633\u062a\u06af\u0627\u0647\u06cc \u062e\u0648\u0627\u0646\u062f\u0646\u060c \u0648\u0627\u0698\u06af\u0627\u0646 \u0648 \u0631\u06cc\u0627\u0636\u06cc \u0628\u0627 \u06a9\u062a\u0627\u0628\u200c\u0647\u0627\u06cc \u0645\u0635\u0648\u0631.', '\u0628\u0627\u0632 \u06a9\u0631\u062f\u0646 \u0645\u0633\u06cc\u0631 \u062f\u0627\u0633\u062a\u0627\u0646', '\u0627\u062f\u0627\u0645\u0647 \u0645\u0633\u06cc\u0631 \u062f\u0627\u0633\u062a\u0627\u0646'],
+    ln: ['Esika na ngai ya koyekola', 'Koba esika otikaki na Bot\u00e1ngi, Mit\u00e1ngo, mpe Nzela ya Masolo na apareyi oyo.', 'Banda nzela ya koyekola awa na nse, to tya bafisy\u00e9 CSV/JSON na nse.', 'P\u0254s\u0254 oyo na apareyi oyo', 'Mokano ya p\u0254s\u0254 ekokisami!', 'miniti mpo na kokokisa mokano', 'Ebongisami', 'Etambe', 'Mokolo', 'Nzela ya Bot\u00e1ngi', 'Mingongo, maloba, bososoli mpe babuku mike (Bitambe 1\u201316).', 'Banda Bot\u00e1ngi', 'Koba Etambe', 'T\u00e1nga Mwana-Buku', 'Nzela ya Mit\u00e1ngo', 'Biloko ya komona, komekama mpe bozongeli (Bitambe 1\u201320).', 'Banda Mit\u00e1ngo', 'Ndako ya Maloba mpe Nzela ya Masolo', 'Mobembo ya bisika 3 ya bot\u00e1ngi, maloba mpe mit\u00e1ngo na babuku ya bililingi.', 'Fungola Nzela ya Masolo', 'Koba Nzela ya Masolo'],
+    rw: ['Aho ntangirira kwiga', 'Komeza aho wari ugeze mu Gusoma, Imibare, n\u2019Inzira y\u2019Inkuru kuri iki gikoresho.', 'Tangira inzira yo kwiga utari kuri murandasi hasi, cyangwa ushyiremo dosiye za CSV/JSON.', 'Iki cyumweru kuri iki gikoresho', 'Intego y\u2019icyumweru yagezweho!', 'min kugera ku ntego y\u2019icyumweru', 'Byiteguye', 'Intambwe', 'Umunsi', 'Inzira yo Gusoma', 'Amajwi, gusoma amagambo, inyunguramagambo, n\u2019udutabo (Intambwe 1\u201316).', 'Tangira Gusoma', 'Komeza Intambwe', 'Soma Agatabo', 'Inzira y\u2019Imibare', 'Ibikoresho bigaragara, imyitozo yihuse, n\u2019isubiramo (Intambwe 1\u201320).', 'Tangira Imibare', 'Inzu y\u2019Amagambo n\u2019Inzira y\u2019Inkuru', 'Urugendo rw\u2019aho bahagarara 3 rwo gusoma, amagambo, n\u2019imibare hamwe n\u2019ibitabo by\u2019amashusho.', 'Fungura Inzira y\u2019Inkuru', 'Komeza Inzira y\u2019Inkuru'],
+    rn: ['Aho ntangurira kwiga', 'Bandanya aho wari ugeze mu Gusoma, Ibiharuro, n\u2019Inzira y\u2019Inkuru kuri iki gikoresho.', 'Tangura inzira yo kwiga ata internet hasi, canke ushiremwo dosiye za CSV/JSON.', 'Iyi ndwi kuri iki gikoresho', 'Intumbero y\u2019indwi yashitsweko!', 'min kugira ushike ku ntumbero', 'Vyiteguye', 'Intambwe', 'Umunsi', 'Inzira yo Gusoma', 'Amajwi, gusoma amajambo, gutahura, n\u2019udutabo (Intambwe 1\u201316).', 'Tangura Gusoma', 'Bandanya Intambwe', 'Soma Agatabo', 'Inzira y\u2019Ibiharuro', 'Ibikoresho biboneka, imyimenyerezo yihuta, n\u2019isubiramwo (Intambwe 1\u201320).', 'Tangura Ibiharuro', 'Inzu y\u2019Amajambo n\u2019Inzira y\u2019Inkuru', 'Urugendo rw\u2019ibibanza 3 rwo gusoma, amajambo, n\u2019ibiharuro hamwe n\u2019ibitabo vy\u2019amashusho.', 'Ugurura Inzira y\u2019Inkuru', 'Bandanya Inzira y\u2019Inkuru'],
+    ps: ['\u0632\u0645\u0627 \u062f \u0632\u062f\u0647 \u06a9\u0693\u06d0 \u067e\u064a\u0644 \u067e\u0627\u06bc\u0647', '\u0644\u0647 \u0647\u0645\u062f\u06d0 \u0681\u0627\u064a \u0685\u062e\u0647 \u067e\u0647 \u0644\u0648\u0633\u062a\u0644\u0648\u060c \u0631\u064a\u0627\u0636\u064a \u0627\u0648 \u062f \u06a9\u064a\u0633\u0648 \u0644\u0627\u0631 \u06a9\u06d0 \u062f\u0648\u0627\u0645 \u0648\u0631\u06a9\u0693\u0626.', '\u0644\u0627\u0646\u062f\u06d0 \u0622\u0641\u0644\u0627\u064a\u0646 \u0644\u0627\u0631 \u067e\u064a\u0644 \u06a9\u0693\u0626\u060c \u064a\u0627 \u062f CSV/JSON \u067e\u0627\u064a\u0644\u0648 \u0641\u0627\u064a\u0644\u0648\u0646\u0647 \u0648\u0627\u0686\u0648\u0626.', '\u062f\u0627 \u0627\u0648\u0646\u06cd \u067e\u0647 \u062f\u06d0 \u0648\u0633\u064a\u0644\u0647 \u06a9\u06d0', '\u062f \u0627\u0648\u0646\u06cd \u0645\u0648\u062e\u0647 \u062a\u0631\u0644\u0627\u0633\u0647 \u0634\u0648\u0647!', '\u062f\u0642\u064a\u0642\u06d0 \u062f \u0627\u0648\u0646\u06cd \u0645\u0648\u062e\u06d0 \u062a\u0647', '\u0686\u0645\u062a\u0648', '\u067e\u0693\u0627\u0648', '\u0648\u0631\u0681', '\u062f \u0644\u0627\u0631\u069a\u0648\u062f \u0644\u0648\u0633\u062a\u0644\u0648 \u0644\u0627\u0631', '\u063a\u0698\u0648\u0646\u0647\u060c \u0644\u063a\u062a\u0648\u0646\u0647\u060c \u067e\u0648\u0647\u06d0\u062f\u0646\u0647 \u0627\u0648 \u0648\u0693\u0648\u06a9\u064a \u06a9\u062a\u0627\u0628\u0648\u0646\u0647 (\u067e\u0693\u0627\u0648\u0648\u0646\u0647 1\u201316).', '\u0644\u0648\u0633\u062a\u0644 \u067e\u064a\u0644 \u06a9\u0693\u0626', '\u067e\u0693\u0627\u0648 \u062a\u0647 \u062f\u0648\u0627\u0645 \u0648\u0631\u06a9\u0693\u0626', '\u0648\u0693\u0648\u06a9\u06cc \u06a9\u062a\u0627\u0628 \u0648\u0644\u0648\u0644\u0626', '\u062f \u0644\u0627\u0631\u069a\u0648\u062f \u0631\u064a\u0627\u0636\u064a \u0644\u0627\u0631', '\u0628\u0635\u0631\u064a \u0645\u0627\u0689\u0644\u0648\u0646\u0647\u060c \u0686\u067c\u06a9 \u062a\u0645\u0631\u064a\u0646 \u0627\u0648 \u062a\u06a9\u0631\u0627\u0631\u064a \u0628\u064a\u0627\u06a9\u062a\u0646\u0647 (\u067e\u0693\u0627\u0648\u0648\u0646\u0647 1\u201320).', '\u0631\u064a\u0627\u0636\u064a \u067e\u064a\u0644 \u06a9\u0693\u0626', '\u062f \u06a9\u0644\u0645\u0648 \u06a9\u0648\u067c\u0647 \u0627\u0648 \u062f \u06a9\u064a\u0633\u0648 \u0644\u0627\u0631', '\u062f \u0644\u0648\u0633\u062a\u0644\u0648\u060c \u0644\u063a\u062a\u0648\u0646\u0648 \u0627\u0648 \u0631\u064a\u0627\u0636\u064a \u06f3-\u062a\u0645\u0681\u0627\u064a \u0633\u0641\u0631 \u0644\u0647 \u0627\u0646\u0681\u0648\u0631\u064a\u0632 \u06a9\u064a\u0633\u0648 \u0633\u0631\u0647.', '\u062f \u06a9\u064a\u0633\u0648 \u0644\u0627\u0631 \u067e\u0631\u0627\u0646\u064a\u0632\u0626', '\u062f \u06a9\u064a\u0633\u0648 \u0644\u0627\u0631 \u062a\u0647 \u062f\u0648\u0627\u0645 \u0648\u0631\u06a9\u0693\u0626'],
+    uk: ['\u041c\u043e\u044f \u043f\u0430\u043d\u0435\u043b\u044c \u043d\u0430\u0432\u0447\u0430\u043d\u043d\u044f', '\u041f\u0440\u043e\u0434\u043e\u0432\u0436\u0443\u0439\u0442\u0435 \u0437 \u0442\u043e\u0433\u043e \u043c\u0456\u0441\u0446\u044f, \u0434\u0435 \u0437\u0443\u043f\u0438\u043d\u0438\u043b\u0438\u0441\u044f, \u0443 \u0447\u0438\u0442\u0430\u043d\u043d\u0456, \u043c\u0430\u0442\u0435\u043c\u0430\u0442\u0438\u0446\u0456 \u0442\u0430 \u0421\u0442\u0435\u0436\u0446\u0456 \u0456\u0441\u0442\u043e\u0440\u0456\u0439.', '\u041f\u043e\u0447\u043d\u0456\u0442\u044c \u043e\u0444\u043b\u0430\u0439\u043d-\u043c\u0430\u0440\u0448\u0440\u0443\u0442 \u043d\u0438\u0436\u0447\u0435 \u0430\u0431\u043e \u043f\u0435\u0440\u0435\u0442\u044f\u0433\u043d\u0456\u0442\u044c \u0444\u0430\u0439\u043b\u0438 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0456\u0432 CSV/JSON.', '\u0426\u044c\u043e\u0433\u043e \u0442\u0438\u0436\u043d\u044f \u043d\u0430 \u0446\u044c\u043e\u043c\u0443 \u043f\u0440\u0438\u0441\u0442\u0440\u043e\u0457', '\u0422\u0438\u0436\u043d\u0435\u0432\u0443 \u0446\u0456\u043b\u044c \u0434\u043e\u0441\u044f\u0433\u043d\u0443\u0442\u043e!', '\u0445\u0432 \u0434\u043e \u0442\u0438\u0436\u043d\u0435\u0432\u043e\u0457 \u0446\u0456\u043b\u0456', '\u0413\u043e\u0442\u043e\u0432\u043e', '\u041a\u0440\u043e\u043a', '\u0414\u0435\u043d\u044c', '\u041c\u0430\u0440\u0448\u0440\u0443\u0442 \u0447\u0438\u0442\u0430\u043d\u043d\u044f', '\u0424\u043e\u043d\u0435\u0442\u0438\u043a\u0430, \u0441\u043b\u043e\u0432\u043d\u0438\u043a, \u0440\u043e\u0437\u0443\u043c\u0456\u043d\u043d\u044f \u0442\u0430 \u043c\u0456\u043d\u0456-\u043a\u043d\u0438\u0436\u043a\u0438 (\u041a\u0440\u043e\u043a\u0438 1\u201316).', '\u041f\u043e\u0447\u0430\u0442\u0438 \u0447\u0438\u0442\u0430\u043d\u043d\u044f', '\u041f\u0440\u043e\u0434\u043e\u0432\u0436\u0438\u0442\u0438 \u043a\u0440\u043e\u043a', '\u0427\u0438\u0442\u0430\u0442\u0438 \u043c\u0456\u043d\u0456-\u043a\u043d\u0438\u0436\u043a\u0443', '\u041c\u0430\u0440\u0448\u0440\u0443\u0442 \u043c\u0430\u0442\u0435\u043c\u0430\u0442\u0438\u043a\u0438', '\u0412\u0456\u0437\u0443\u0430\u043b\u044c\u043d\u0456 \u043c\u043e\u0434\u0435\u043b\u0456, \u0440\u043e\u0437\u043c\u0438\u043d\u043a\u0430 \u0442\u0430 \u043f\u043e\u0432\u0442\u043e\u0440\u0435\u043d\u043d\u044f (\u041a\u0440\u043e\u043a\u0438 1\u201320).', '\u041f\u043e\u0447\u0430\u0442\u0438 \u043c\u0430\u0442\u0435\u043c\u0430\u0442\u0438\u043a\u0443', '\u0425\u0430\u0442\u0438\u043d\u043a\u0430 \u0441\u043b\u0456\u0432 \u0456 \u0421\u0442\u0435\u0436\u043a\u0430 \u0456\u0441\u0442\u043e\u0440\u0456\u0439', '\u041f\u0440\u0438\u0433\u043e\u0434\u0438 \u0437 3 \u0437\u0443\u043f\u0438\u043d\u043a\u0430\u043c\u0438 \u0437 \u0447\u0438\u0442\u0430\u043d\u043d\u044f, \u0441\u043b\u0456\u0432 \u0456 \u043c\u0430\u0442\u0435\u043c\u0430\u0442\u0438\u043a\u0438 \u0442\u0430 \u0456\u043b\u044e\u0441\u0442\u0440\u043e\u0432\u0430\u043d\u0456 \u043a\u0430\u0437\u043a\u0438.', '\u0412\u0456\u0434\u043a\u0440\u0438\u0442\u0438 \u0421\u0442\u0435\u0436\u043a\u0443 \u0456\u0441\u0442\u043e\u0440\u0456\u0439', '\u041f\u0440\u043e\u0434\u043e\u0432\u0436\u0438\u0442\u0438 \u0421\u0442\u0435\u0436\u043a\u0443 \u0456\u0441\u0442\u043e\u0440\u0456\u0439'],
+    ru: ['\u041c\u043e\u044f \u043f\u0430\u043d\u0435\u043b\u044c \u043e\u0431\u0443\u0447\u0435\u043d\u0438\u044f', '\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0430\u0439\u0442\u0435 \u0441 \u0442\u043e\u0433\u043e \u043c\u0435\u0441\u0442\u0430, \u0433\u0434\u0435 \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u043b\u0438\u0441\u044c, \u0432 \u0447\u0442\u0435\u043d\u0438\u0438, \u043c\u0430\u0442\u0435\u043c\u0430\u0442\u0438\u043a\u0435 \u0438 \u0422\u0440\u043e\u043f\u0435 \u0438\u0441\u0442\u043e\u0440\u0438\u0439.', '\u041d\u0430\u0447\u043d\u0438\u0442\u0435 \u043e\u0444\u043b\u0430\u0439\u043d-\u043c\u0430\u0440\u0448\u0440\u0443\u0442 \u043d\u0438\u0436\u0435 \u0438\u043b\u0438 \u043f\u0435\u0440\u0435\u0442\u0430\u0449\u0438\u0442\u0435 \u0444\u0430\u0439\u043b\u044b \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u043e\u0432 CSV/JSON.', '\u041d\u0430 \u044d\u0442\u043e\u0439 \u043d\u0435\u0434\u0435\u043b\u0435 \u043d\u0430 \u044d\u0442\u043e\u043c \u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u0435', '\u041d\u0435\u0434\u0435\u043b\u044c\u043d\u0430\u044f \u0446\u0435\u043b\u044c \u0434\u043e\u0441\u0442\u0438\u0433\u043d\u0443\u0442\u0430!', '\u043c\u0438\u043d \u0434\u043e \u043d\u0435\u0434\u0435\u043b\u044c\u043d\u043e\u0439 \u0446\u0435\u043b\u0438', '\u0413\u043e\u0442\u043e\u0432\u043e', '\u0428\u0430\u0433', '\u0414\u0435\u043d\u044c', '\u041c\u0430\u0440\u0448\u0440\u0443\u0442 \u0447\u0442\u0435\u043d\u0438\u044f', '\u0424\u043e\u043d\u0435\u0442\u0438\u043a\u0430, \u0441\u043b\u043e\u0432\u0430\u0440\u044c, \u043f\u043e\u043d\u0438\u043c\u0430\u043d\u0438\u0435 \u0438 \u043c\u0438\u043d\u0438-\u043a\u043d\u0438\u0436\u043a\u0438 (\u0428\u0430\u0433\u0438 1\u201316).', '\u041d\u0430\u0447\u0430\u0442\u044c \u0447\u0442\u0435\u043d\u0438\u0435', '\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u0448\u0430\u0433', '\u0427\u0438\u0442\u0430\u0442\u044c \u043c\u0438\u043d\u0438-\u043a\u043d\u0438\u0436\u043a\u0443', '\u041c\u0430\u0440\u0448\u0440\u0443\u0442 \u043c\u0430\u0442\u0435\u043c\u0430\u0442\u0438\u043a\u0438', '\u041d\u0430\u0433\u043b\u044f\u0434\u043d\u044b\u0435 \u043c\u043e\u0434\u0435\u043b\u0438, \u0440\u0430\u0437\u043c\u0438\u043d\u043a\u0430 \u0438 \u043f\u043e\u0432\u0442\u043e\u0440\u0435\u043d\u0438\u0435 (\u0428\u0430\u0433\u0438 1\u201320).', '\u041d\u0430\u0447\u0430\u0442\u044c \u043c\u0430\u0442\u0435\u043c\u0430\u0442\u0438\u043a\u0443', '\u0414\u043e\u043c\u0438\u043a \u0441\u043b\u043e\u0432 \u0438 \u0422\u0440\u043e\u043f\u0430 \u0438\u0441\u0442\u043e\u0440\u0438\u0439', '\u041f\u0440\u0438\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u044f \u0438\u0437 3 \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u043e\u043a \u043f\u043e \u0447\u0442\u0435\u043d\u0438\u044e, \u0441\u043b\u043e\u0432\u0430\u043c \u0438 \u043c\u0430\u0442\u0435\u043c\u0430\u0442\u0438\u043a\u0435 \u0441 \u0441\u043a\u0430\u0437\u043a\u0430\u043c\u0438.', '\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0422\u0440\u043e\u043f\u0443 \u0438\u0441\u0442\u043e\u0440\u0438\u0439', '\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u0422\u0440\u043e\u043f\u0443 \u0438\u0441\u0442\u043e\u0440\u0438\u0439'],
+    hi: ['\u092e\u0947\u0930\u093e \u0932\u0930\u094d\u0928\u093f\u0902\u0917 \u0932\u0949\u0928\u094d\u091a\u092a\u0948\u0921', '\u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930 \u092a\u0920\u0928, \u0917\u0923\u093f\u0924 \u0914\u0930 \u0938\u094d\u091f\u094b\u0930\u0940 \u091f\u094d\u0930\u0947\u0932 \u0935\u0939\u0940\u0902 \u0938\u0947 \u091c\u093e\u0930\u0940 \u0930\u0916\u0947\u0902 \u091c\u0939\u093e\u0901 \u0906\u092a\u0928\u0947 \u091b\u094b\u0921\u093c\u093e \u0925\u093e\u0964', '\u0928\u0940\u091a\u0947 \u0911\u092b\u093c\u0932\u093e\u0907\u0928 \u092a\u093e\u0925\u0935\u0947 \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902, \u092f\u093e CSV/JSON \u092a\u0930\u093f\u0923\u093e\u092e \u092b\u093c\u093e\u0907\u0932\u0947\u0902 \u0921\u094d\u0930\u0949\u092a \u0915\u0930\u0947\u0902\u0964', '\u0907\u0938 \u0938\u092a\u094d\u0924\u093e\u0939 \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930', '\u0938\u093e\u092a\u094d\u0924\u093e\u0939\u093f\u0915 \u0932\u0915\u094d\u0937\u094d\u092f \u092a\u0942\u0930\u093e \u0939\u0941\u0906!', '\u092e\u093f\u0928\u091f \u0938\u093e\u092a\u094d\u0924\u093e\u0939\u093f\u0915 \u0932\u0915\u094d\u0937\u094d\u092f \u0915\u0947 \u0932\u093f\u090f', '\u0924\u0948\u092f\u093e\u0930', '\u091a\u0930\u0923', '\u0926\u093f\u0928', '\u0917\u093e\u0907\u0921\u0947\u0921 \u0930\u0940\u0921\u093f\u0902\u0917 \u092a\u093e\u0925\u0935\u0947', '\u0927\u094d\u0935\u0928\u093f, \u0936\u092c\u094d\u0926\u093e\u0935\u0932\u0940, \u0938\u092e\u091d \u0914\u0930 \u092e\u093f\u0928\u0940-\u092c\u0941\u0915 (\u091a\u0930\u0923 1\u201316)\u0964', '\u0930\u0940\u0921\u093f\u0902\u0917 \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902', '\u091a\u0930\u0923 \u091c\u093e\u0930\u0940 \u0930\u0916\u0947\u0902', '\u092e\u093f\u0928\u0940-\u092c\u0941\u0915 \u092a\u0922\u093c\u0947\u0902', '\u0917\u093e\u0907\u0921\u0947\u0921 \u0917\u0923\u093f\u0924 \u092a\u093e\u0925\u0935\u0947', '\u0926\u0943\u0936\u094d\u092f \u092e\u0949\u0921\u0932, \u0924\u094d\u0935\u0930\u093f\u0924 \u0905\u092d\u094d\u092f\u093e\u0938 \u0914\u0930 \u092a\u0941\u0928\u0930\u093e\u0935\u0943\u0924\u094d\u0924\u093f (\u091a\u0930\u0923 1\u201320)\u0964', '\u0917\u0923\u093f\u0924 \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902', '\u0936\u092c\u094d\u0926 \u0915\u0941\u091f\u0940\u0930 \u0914\u0930 \u0938\u094d\u091f\u094b\u0930\u0940 \u091f\u094d\u0930\u0947\u0932', '\u091a\u093f\u0924\u094d\u0930 \u0915\u0939\u093e\u0928\u093f\u092f\u094b\u0902 \u0915\u0947 \u0938\u093e\u0925 3-\u092a\u0921\u093c\u093e\u0935 \u092a\u0920\u0928, \u0936\u092c\u094d\u0926\u093e\u0935\u0932\u0940 \u0914\u0930 \u0917\u0923\u093f\u0924 \u092f\u093e\u0924\u094d\u0930\u093e\u0964', '\u0938\u094d\u091f\u094b\u0930\u0940 \u091f\u094d\u0930\u0947\u0932 \u0916\u094b\u0932\u0947\u0902', '\u0938\u094d\u091f\u094b\u0930\u0940 \u091f\u094d\u0930\u0947\u0932 \u091c\u093e\u0930\u0940 \u0930\u0916\u0947\u0902'],
+    bn: ['\u0986\u09ae\u09be\u09b0 \u09b6\u09c7\u0996\u09be\u09b0 \u09b2\u099e\u09cd\u099a\u09aa\u09cd\u09af\u09be\u09a1', '\u098f\u0987 \u09a1\u09bf\u09ad\u09be\u0987\u09b8\u09c7 \u09aa\u09dc\u09be, \u0997\u09a3\u09bf\u09a4 \u098f\u09ac\u0982 \u09b8\u09cd\u099f\u09cb\u09b0\u09bf \u099f\u09cd\u09b0\u09c7\u0987\u09b2 \u09af\u09c7\u0996\u09be\u09a8\u09c7 \u09b6\u09c7\u09b7 \u0995\u09b0\u09c7\u099b\u09c7\u09a8 \u09b8\u09c7\u0996\u09be\u09a8 \u09a5\u09c7\u0995\u09c7\u0987 \u09b6\u09c1\u09b0\u09c1 \u0995\u09b0\u09c1\u09a8\u0964', '\u09a8\u09bf\u099a\u09c7 \u0985\u09ab\u09b2\u09be\u0987\u09a8 \u09aa\u09be\u09a5\u0993\u09df\u09c7 \u09b6\u09c1\u09b0\u09c1 \u0995\u09b0\u09c1\u09a8, \u0985\u09a5\u09ac\u09be CSV/JSON \u09ab\u09b2\u09be\u09ab\u09b2 \u09ab\u09be\u0987\u09b2 \u09a1\u09cd\u09b0\u09aa \u0995\u09b0\u09c1\u09a8\u0964', '\u098f\u0987 \u09b8\u09aa\u09cd\u09a4\u09be\u09b9\u09c7 \u098f\u0987 \u09a1\u09bf\u09ad\u09be\u0987\u09b8\u09c7', '\u09b8\u09be\u09aa\u09cd\u09a4\u09be\u09b9\u09bf\u0995 \u09b2\u0995\u09cd\u09b7\u09cd\u09af \u09aa\u09c2\u09b0\u09cd\u09a3!', '\u09ae\u09bf\u09a8\u09bf\u099f \u09ac\u09be\u0995\u09bf \u09b8\u09be\u09aa\u09cd\u09a4\u09be\u09b9\u09bf\u0995 \u09b2\u0995\u09cd\u09b7\u09cd\u09af\u09c7', '\u09aa\u09cd\u09b0\u09b8\u09cd\u09a4\u09c1\u09a4', '\u09a7\u09be\u09aa', '\u09a6\u09bf\u09a8', '\u0997\u09be\u0987\u09a1\u09c7\u09a1 \u09b0\u09bf\u09a1\u09bf\u0982 \u09aa\u09be\u09a5\u0993\u09df\u09c7', '\u09a7\u09cd\u09ac\u09a8\u09bf, \u09b6\u09ac\u09cd\u09a6\u09ad\u09be\u09a3\u09cd\u09a1\u09be\u09b0, \u09ac\u09cb\u09a7\u0997\u09ae\u09cd\u09af\u09a4\u09be \u098f\u09ac\u0982 \u09ae\u09bf\u09a8\u09bf-\u09ac\u0987 (\u09a7\u09be\u09aa 1\u201316)\u0964', '\u09aa\u09dc\u09be \u09b6\u09c1\u09b0\u09c1 \u0995\u09b0\u09c1\u09a8', '\u09a7\u09be\u09aa \u099a\u09be\u09b2\u09bf\u09df\u09c7 \u09af\u09be\u09a8', '\u09ae\u09bf\u09a8\u09bf-\u09ac\u0987 \u09aa\u09dc\u09c1\u09a8', '\u0997\u09be\u0987\u09a1\u09c7\u09a1 \u0997\u09a3\u09bf\u09a4 \u09aa\u09be\u09a5\u0993\u09df\u09c7', '\u09a6\u09c3\u09b6\u09cd\u09af\u09ae\u09be\u09a8 \u09ae\u09a1\u09c7\u09b2, \u09a6\u09cd\u09b0\u09c1\u09a4 \u0985\u09a8\u09c1\u09b6\u09c0\u09b2\u09a8 \u098f\u09ac\u0982 \u09aa\u09c1\u09a8\u09b0\u09be\u09ac\u09c3\u09a4\u09cd\u09a4\u09bf (\u09a7\u09be\u09aa 1\u201320)\u0964', '\u0997\u09a3\u09bf\u09a4 \u09b6\u09c1\u09b0\u09c1 \u0995\u09b0\u09c1\u09a8', '\u09b6\u09ac\u09cd\u09a6\u0995\u09c1\u099f\u09bf\u09b0 \u0993 \u09b8\u09cd\u099f\u09cb\u09b0\u09bf \u099f\u09cd\u09b0\u09c7\u0987\u09b2', '\u099b\u09ac\u09bf\u09b8\u09b9 \u0997\u09b2\u09cd\u09aa\u09c7\u09b0 \u09ac\u0987\u09df\u09c7\u09b0 \u09b8\u09be\u09a5\u09c7 \u09e9-\u09a7\u09be\u09aa\u09c7\u09b0 \u09aa\u09dc\u09be, \u09b6\u09ac\u09cd\u09a6 \u0993 \u0997\u09a3\u09bf\u09a4 \u0985\u09ad\u09bf\u09af\u09be\u09a8\u0964', '\u09b8\u09cd\u099f\u09cb\u09b0\u09bf \u099f\u09cd\u09b0\u09c7\u0987\u09b2 \u0996\u09c1\u09b2\u09c1\u09a8', '\u09b8\u09cd\u099f\u09cb\u09b0\u09bf \u099f\u09cd\u09b0\u09c7\u0987\u09b2 \u099a\u09be\u09b2\u09bf\u09df\u09c7 \u09af\u09be\u09a8'],
+    ur: ['\u0645\u06cc\u0631\u0627 \u0644\u0631\u0646\u0646\u06af \u0644\u0627\u0646\u0686 \u067e\u06cc\u0688', '\u0627\u0633 \u0688\u06cc\u0648\u0627\u0626\u0633 \u067e\u0631 \u067e\u0691\u06be\u0646\u06d2\u060c \u0631\u06cc\u0627\u0636\u06cc \u0627\u0648\u0631 \u0633\u0679\u0648\u0631\u06cc \u0679\u0631\u06cc\u0644 \u0648\u06c1\u06cc\u06ba \u0633\u06d2 \u062c\u0627\u0631\u06cc \u0631\u06a9\u06be\u06cc\u06ba \u062c\u06c1\u0627\u06ba \u0622\u067e \u0646\u06d2 \u0686\u06be\u0648\u0691\u0627 \u062a\u06be\u0627\u06d4', '\u0646\u06cc\u0686\u06d2 \u0622\u0641 \u0644\u0627\u0626\u0646 \u067e\u0627\u062a\u06be \u0648\u06d2 \u0634\u0631\u0648\u0639 \u06a9\u0631\u06cc\u06ba\u060c \u06cc\u0627 CSV/JSON \u0646\u062a\u0627\u0626\u062c \u0641\u0627\u0626\u0644\u06cc\u06ba \u0688\u0627\u0644\u06cc\u06ba\u06d4', '\u0627\u0633 \u06c1\u0641\u062a\u06d2 \u0627\u0633 \u0688\u06cc\u0648\u0627\u0626\u0633 \u067e\u0631', '\u06c1\u0641\u062a\u06c1 \u0648\u0627\u0631 \u06c1\u062f\u0641 \u0645\u06a9\u0645\u0644!', '\u0645\u0646\u0679 \u06c1\u0641\u062a\u06c1 \u0648\u0627\u0631 \u06c1\u062f\u0641 \u06a9\u06d2 \u0644\u06cc\u06d2', '\u062a\u06cc\u0627\u0631', '\u0645\u0631\u062d\u0644\u06c1', '\u062f\u0646', '\u06af\u0627\u0626\u06cc\u0688\u0688 \u0631\u06cc\u0688\u0646\u06af \u067e\u0627\u062a\u06be \u0648\u06d2', '\u0635\u0648\u062a\u06cc\u0627\u062a\u060c \u0627\u0644\u0641\u0627\u0638\u060c \u062a\u0641\u06c1\u06cc\u0645 \u0627\u0648\u0631 \u0645\u0646\u06cc \u06a9\u062a\u0627\u0628\u06cc\u06ba (\u0645\u0631\u0627\u062d\u0644 1\u201316)\u06d4', '\u067e\u0691\u06be\u0646\u0627 \u0634\u0631\u0648\u0639 \u06a9\u0631\u06cc\u06ba', '\u0645\u0631\u062d\u0644\u06c1 \u062c\u0627\u0631\u06cc \u0631\u06a9\u06be\u06cc\u06ba', '\u0645\u0646\u06cc \u06a9\u062a\u0627\u0628 \u067e\u0691\u06be\u06cc\u06ba', '\u06af\u0627\u0626\u06cc\u0688\u0688 \u0631\u06cc\u0627\u0636\u06cc \u067e\u0627\u062a\u06be \u0648\u06d2', '\u0628\u0635\u0631\u06cc \u0645\u0627\u0688\u0644\u060c \u062a\u06cc\u0632 \u0645\u0634\u0642 \u0627\u0648\u0631 \u062f\u06c1\u0631\u0627\u0626\u06cc (\u0645\u0631\u0627\u062d\u0644 1\u201320)\u06d4', '\u0631\u06cc\u0627\u0636\u06cc \u0634\u0631\u0648\u0639 \u06a9\u0631\u06cc\u06ba', '\u0627\u0644\u0641\u0627\u0638 \u06a9\u0627 \u06a9\u0627\u0679\u062c \u0627\u0648\u0631 \u0633\u0679\u0648\u0631\u06cc \u0679\u0631\u06cc\u0644', '\u062a\u0635\u0648\u06cc\u0631\u06cc \u06a9\u06c1\u0627\u0646\u06cc\u0648\u06ba \u06a9\u06d2 \u0633\u0627\u062a\u06be 3 \u0645\u0631\u0627\u062d\u0644 \u06a9\u0627 \u067e\u0691\u06be\u0646\u06d2\u060c \u0627\u0644\u0641\u0627\u0638 \u0627\u0648\u0631 \u0631\u06cc\u0627\u0636\u06cc \u06a9\u0627 \u0633\u0641\u0631\u06d4', '\u0633\u0679\u0648\u0631\u06cc \u0679\u0631\u06cc\u0644 \u06a9\u06be\u0648\u0644\u06cc\u06ba', '\u0633\u0679\u0648\u0631\u06cc \u0679\u0631\u06cc\u0644 \u062c\u0627\u0631\u06cc \u0631\u06a9\u06be\u06cc\u06ba'],
+    ne: ['\u092e\u0947\u0930\u094b \u0938\u093f\u0915\u093e\u0907 \u0932\u0928\u094d\u091a\u092a\u094d\u092f\u093e\u0921', '\u092f\u0938 \u0909\u092a\u0915\u0930\u0923\u092e\u093e \u092a\u0920\u0928, \u0917\u0923\u093f\u0924 \u0930 \u0915\u0925\u093e \u092f\u093e\u0924\u094d\u0930\u093e \u0924\u092a\u093e\u0908\u0902\u0932\u0947 \u091b\u094b\u0921\u0947\u0915\u0948 \u0920\u093e\u0909\u0901\u092c\u093e\u091f \u0928\u093f\u0930\u0928\u094d\u0924\u0930 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d\u0964', '\u0924\u0932 \u0905\u092b\u0932\u093e\u0907\u0928 \u092e\u093e\u0930\u094d\u0917 \u0938\u0941\u0930\u0941 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d, \u0935\u093e CSV/JSON \u0928\u0924\u093f\u091c\u093e \u092b\u093e\u0907\u0932\u0939\u0930\u0942 \u0930\u093e\u0916\u094d\u0928\u0941\u0939\u094b\u0938\u094d\u0964', '\u092f\u0938 \u0939\u092a\u094d\u0924\u093e \u092f\u0938 \u0909\u092a\u0915\u0930\u0923\u092e\u093e', '\u0938\u093e\u092a\u094d\u0924\u093e\u0939\u093f\u0915 \u0932\u0915\u094d\u0937\u094d\u092f \u092a\u0942\u0930\u093e \u092d\u092f\u094b!', '\u092e\u093f\u0928\u0947\u091f \u0938\u093e\u092a\u094d\u0924\u093e\u0939\u093f\u0915 \u0932\u0915\u094d\u0937\u094d\u092f\u0915\u093e \u0932\u093e\u0917\u093f', '\u0924\u092f\u093e\u0930', '\u091a\u0930\u0923', '\u0926\u093f\u0928', '\u0928\u093f\u0930\u094d\u0926\u0947\u0936\u093f\u0924 \u092a\u0920\u0928 \u092e\u093e\u0930\u094d\u0917', '\u0927\u094d\u0935\u0928\u093f, \u0936\u092c\u094d\u0926\u092d\u0923\u094d\u0921\u093e\u0930, \u092c\u094b\u0927 \u0930 \u0938\u093e\u0928\u093e \u0915\u093f\u0924\u093e\u092c\u0939\u0930\u0942 (\u091a\u0930\u0923 1\u201316)\u0964', '\u092a\u0920\u0928 \u0938\u0941\u0930\u0941 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d', '\u091a\u0930\u0923 \u0928\u093f\u0930\u0928\u094d\u0924\u0930 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d', '\u0938\u093e\u0928\u094b \u0915\u093f\u0924\u093e\u092c \u092a\u0922\u094d\u0928\u0941\u0939\u094b\u0938\u094d', '\u0928\u093f\u0930\u094d\u0926\u0947\u0936\u093f\u0924 \u0917\u0923\u093f\u0924 \u092e\u093e\u0930\u094d\u0917', '\u0926\u0943\u0936\u094d\u092f \u092e\u094b\u0921\u0947\u0932, \u091b\u093f\u091f\u094b \u0905\u092d\u094d\u092f\u093e\u0938 \u0930 \u092a\u0941\u0928\u0930\u093e\u0935\u0932\u094b\u0915\u0928 (\u091a\u0930\u0923 1\u201320)\u0964', '\u0917\u0923\u093f\u0924 \u0938\u0941\u0930\u0941 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d', '\u0936\u092c\u094d\u0926 \u0915\u0941\u091f\u0940\u0930 \u0930 \u0915\u0925\u093e \u092f\u093e\u0924\u094d\u0930\u093e', '\u091a\u093f\u0924\u094d\u0930 \u0915\u0925\u093e\u0939\u0930\u0942\u0938\u0901\u0917\u0948 \u0969-\u092c\u093f\u0938\u094c\u0928\u0940 \u092a\u0920\u0928, \u0936\u092c\u094d\u0926 \u0930 \u0917\u0923\u093f\u0924 \u092f\u093e\u0924\u094d\u0930\u093e\u0964', '\u0915\u0925\u093e \u092f\u093e\u0924\u094d\u0930\u093e \u0916\u094b\u0932\u094d\u0928\u0941\u0939\u094b\u0938\u094d', '\u0915\u0925\u093e \u092f\u093e\u0924\u094d\u0930\u093e \u0928\u093f\u0930\u0928\u094d\u0924\u0930 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d'],
+    ko: ['\ub098\uc758 \ud559\uc2b5 \ub7f0\uce58\ud328\ub4dc', '\uc774 \uae30\uae30\uc5d0\uc11c \uc77d\uae30, \uc218\ud559, \uc774\uc57c\uae30 \ud0d0\ud5d8\uc744 \uc774\uc5b4\uc11c \ud559\uc2b5\ud558\uc138\uc694.', '\uc544\ub798\uc5d0\uc11c \uc624\ud504\ub77c\uc778 \uc790\uae30\uc8fc\ub3c4 \ud559\uc2b5\uc744 \uc2dc\uc791\ud558\uac70\ub098 CSV/JSON \uacb0\uacfc \ud30c\uc77c\uc744 \ub193\uc73c\uc138\uc694.', '\uc774\ubc88 \uc8fc \uc774 \uae30\uae30\uc5d0\uc11c', '\uc8fc\uac04 \ubaa9\ud45c \ub2ec\uc131!', '\ubd84 \ub0a8\uc74c (\uc8fc\uac04 \ubaa9\ud45c)', '\uc900\ube44\ub428', '\ub2e8\uacc4', '\uc77c\ucc28', '\uc77d\uae30 \ud559\uc2b5 \uacbd\ub85c', '\ud30c\ub2c9\uc2a4, \uc5b4\ud718, \ub3c5\ud574 \ubc0f \ubbf8\ub2c8\ubd81 (1\u201316\ub2e8\uacc4).', '\uc77d\uae30 \uc2dc\uc791', '\ub2e8\uacc4 \uc774\uc5b4\ud558\uae30', '\ubbf8\ub2c8\ubd81 \uc77d\uae30', '\uc218\ud559 \ud559\uc2b5 \uacbd\ub85c', '\uc2dc\uac01 \uad50\uad6c, \uc5f0\uc0b0 \uc6cc\ubc0d\uc5c5 \ubc0f \ub098\uc120\ud615 \ubcf5\uc2b5 (1\u201320\ub2e8\uacc4).', '\uc218\ud559 \uc2dc\uc791', '\ub2e8\uc5b4 \uc624\ub450\ub9c9 & \uc774\uc57c\uae30 \ud0d0\ud5d8', '\uadf8\ub9bc \ub3d9\ud654\ucc45\uacfc \ud568\uaed8\ud558\ub294 3\ub2e8\uacc4 \uc77d\uae30\u00b7\uc5b4\ud718\u00b7\uc218\ud559 \ubaa8\ud5d8.', '\uc774\uc57c\uae30 \ud0d0\ud5d8 \uc5f4\uae30', '\uc774\uc57c\uae30 \ud0d0\ud5d8 \uc774\uc5b4\ud558\uae30'],
+    tl: ['Aking Learning Launchpad', 'Ituloy kung saan ka tumigil sa Guided Reading, Guided Math, at Story Trail sa device na ito.', 'Magsimula ng offline na landas sa ibaba, o ihulog ang mga CSV/JSON results file sa ilalim.', 'Ngayong linggo sa device na ito', 'Naabot ang lingguhang layunin!', 'min para maabot ang lingguhang layunin', 'Handa', 'Hakbang', 'Araw', 'Guided Reading Pathway', 'Phonics, pagbasa, bokabularyo, pag-unawa, at mini-books (Hakbang 1\u201316).', 'Simulan ang Guided Reading', 'Ituloy ang Hakbang', 'Basahin ang Mini-Book', 'Guided Math Pathway', 'Mga visual model, mabilisang pagsasanay, at spiral review (Hakbang 1\u201320).', 'Simulan ang Guided Math', 'Wordwright\u2019s Cottage at Story Trail', '3-stop na pakikipagsapalaran sa pagbasa, bokabularyo, at math na may mga kuwentong may larawan.', 'Buksan ang Story Trail', 'Ituloy ang Story Trail'],
+  };
+
+  function getLaunchpadStrings(lang) {
+    var c = String(lang || 'en').trim().toLowerCase().split(/[-_]/)[0];
+    var arr = own(LAUNCHPAD_I18N, c) ? LAUNCHPAD_I18N[c] : LAUNCHPAD_I18N.en;
+    var code = own(LAUNCHPAD_I18N, c) ? c : 'en';
+    return {
+      code: code,
+      rtl: !!LAUNCHPAD_RTL[code],
+      title: arr[0],
+      subSaved: arr[1],
+      subEmpty: arr[2],
+      weekPrefix: arr[3],
+      goalMet: arr[4],
+      minLeftSuffix: arr[5],
+      ready: arr[6],
+      stepWord: arr[7],
+      dayWord: arr[8],
+      readTitle: arr[9],
+      readDesc: arr[10],
+      startRead: arr[11],
+      contStep: arr[12],
+      readBook: arr[13],
+      mathTitle: arr[14],
+      mathDesc: arr[15],
+      startMath: arr[16],
+      storyTitle: arr[17],
+      storyDesc: arr[18],
+      openStory: arr[19],
+      contStory: arr[20],
+    };
+  }
+
   var TRACK_LABELS = {
     bridge: 'Foundational Bridge',
     builder: 'Intermediate Builder',
@@ -261,6 +321,224 @@
     var n = finiteNum(value);
     if (n === null) return 0;
     return Math.max(0, Math.min(100, Math.round(n)));
+  }
+
+  function sumWeeklyLogMinutes(weeklyLog, now) {
+    if (!weeklyLog || typeof weeklyLog !== 'object' || Array.isArray(weeklyLog)) return 0;
+    var d = now instanceof Date ? new Date(now.getTime()) : (Number.isFinite(now) ? new Date(now) : new Date());
+    d.setHours(12, 0, 0, 0);
+    var totalSec = 0;
+    for (var i = 0; i < 7; i += 1) {
+      var key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      if (own(weeklyLog, key)) {
+        var secs = finiteNum(weeklyLog[key]);
+        if (secs !== null && secs > 0) totalSec += Math.min(86400, secs);
+      }
+      d.setDate(d.getDate() - 1);
+    }
+    return Math.round(totalSec / 60);
+  }
+
+  function countDueRetention(retention, now) {
+    if (!retention || typeof retention !== 'object' || Array.isArray(retention)) return 0;
+    var ts = now instanceof Date ? now.getTime() : (Number.isFinite(now) ? now : Date.now());
+    var count = 0;
+    Object.keys(retention).forEach(function (k) {
+      if (!own(retention, k)) return;
+      var rec = retention[k];
+      if (rec && typeof rec === 'object' && finiteNum(rec.nextReviewAt) > 0 && Number(rec.nextReviewAt) <= ts) {
+        count += 1;
+      }
+    });
+    return count;
+  }
+
+  function listStorageKeys(storage) {
+    var keys = [];
+    if (!storage) return keys;
+    try {
+      if (typeof storage.length === 'number' && typeof storage.key === 'function') {
+        for (var i = 0; i < storage.length; i += 1) {
+          var k = storage.key(i);
+          if (typeof k === 'string') keys.push(k);
+        }
+      }
+    } catch (_) {}
+    return keys;
+  }
+
+  function parseReadingBackpackRecord(pr, now) {
+    if (!pr || typeof pr !== 'object' || pr.kind !== 'alloflow-reading-pathway-backpack') return null;
+    var masteredR = 0;
+    if (pr.milestones && typeof pr.milestones === 'object') {
+      Object.keys(pr.milestones).forEach(function (k) {
+        if (own(pr.milestones, k) && pr.milestones[k] && pr.milestones[k].mastered) masteredR += 1;
+      });
+    }
+    var weeklyR = sumWeeklyLogMinutes(pr.weeklyLog, now);
+    return {
+      learnerCode: cleanText(pr.learnerCode, 40),
+      currentStep: Math.max(1, Math.min(16, Math.round(Number(pr.currentStep) || 1))),
+      masteredCount: masteredR,
+      weeklyMinutes: weeklyR,
+      activeMinutes: Math.max(0, Math.round((Number(pr.activeSeconds) || 0) / 60)),
+      dueReviewCount: countDueRetention(pr.skillRetention, now),
+      needsTeacherCount: Array.isArray(pr.needsTeacherQueue) ? pr.needsTeacherQueue.length : 0,
+    };
+  }
+
+  function parseMathBackpackRecord(pm, now) {
+    if (!pm || typeof pm !== 'object' || pm.kind !== 'alloflow-math-pathway-backpack') return null;
+    var masteredM = 0;
+    if (pm.milestones && typeof pm.milestones === 'object') {
+      Object.keys(pm.milestones).forEach(function (k) {
+        if (own(pm.milestones, k) && pm.milestones[k] && pm.milestones[k].mastered) masteredM += 1;
+      });
+    }
+    var weeklyM = sumWeeklyLogMinutes(pm.weeklyLog, now);
+    var activeAlertsM = Array.isArray(pm.needsTeacherQueue)
+      ? pm.needsTeacherQueue.filter(function (a) { return a && !a.resolved; }).length : 0;
+    return {
+      learnerCode: cleanText(pm.learnerCode, 40),
+      currentStep: Math.max(1, Math.min(20, Math.round(Number(pm.currentStep) || 1))),
+      masteredCount: masteredM,
+      weeklyMinutes: weeklyM,
+      activeMinutes: Math.max(0, Math.round((Number(pm.activeSeconds) || 0) / 60)),
+      dueReviewCount: countDueRetention(pm.skillRetention, now),
+      needsTeacherCount: activeAlertsM,
+    };
+  }
+
+  function readDevicePathwaySnapshots(storage, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var now = o.now;
+    var goalMin = normalizeGoalMinutes(o.weeklyGoalMin || DEFAULT_WEEKLY_GOAL_MIN);
+    var result = {
+      reading: null,
+      math: null,
+      story: null,
+      kioskReading: [],
+      kioskMath: [],
+      openPackets: null,
+      hasAnySaved: false,
+      combinedWeeklyMinutes: 0,
+      goalMin: goalMin,
+      goalPct: 0,
+      goalMet: false,
+    };
+    if (!storage || typeof storage.getItem !== 'function') return result;
+
+    try {
+      var rawR = storage.getItem('alloflow-packets-pathway/1');
+      if (rawR) {
+        var recR = parseReadingBackpackRecord(safeJsonParse(rawR), now);
+        if (recR) {
+          result.reading = recR;
+          result.hasAnySaved = true;
+          result.combinedWeeklyMinutes += recR.weeklyMinutes;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      var rawM = storage.getItem('alloflow-packets-math-pathway/1') || storage.getItem('alloflow-math-pathway/1');
+      if (rawM) {
+        var recM = parseMathBackpackRecord(safeJsonParse(rawM), now);
+        if (recM) {
+          result.math = recM;
+          result.hasAnySaved = true;
+          result.combinedWeeklyMinutes += recM.weeklyMinutes;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      var rawS = storage.getItem('alloflow-story-trail-cottage/1');
+      if (rawS) {
+        var ps = safeJsonParse(rawS);
+        if (ps && typeof ps === 'object' && (Number(ps.day) > 1 || (Array.isArray(ps.unlockedIds) && ps.unlockedIds.length) || (Array.isArray(ps.completedStories) && ps.completedStories.length) || (ps.weeklyLog && Object.keys(ps.weeklyLog).length))) {
+          var weeklyS = sumWeeklyLogMinutes(ps.weeklyLog, now);
+          var placedCount = (ps.placed && typeof ps.placed === 'object') ? Object.keys(ps.placed).length : 0;
+          result.story = {
+            day: Math.max(1, Math.round(Number(ps.day) || 1)),
+            keepsakesCount: Math.max(placedCount, Array.isArray(ps.unlockedIds) ? ps.unlockedIds.length : 0),
+            storiesCount: Array.isArray(ps.completedStories) ? ps.completedStories.length : 0,
+            weeklyMinutes: weeklyS,
+            activeMinutes: Math.max(0, Math.round((Number(ps.activeSeconds) || 0) / 60)),
+          };
+          result.hasAnySaved = true;
+          result.combinedWeeklyMinutes += weeklyS;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      var allKeys = listStorageKeys(storage);
+      allKeys.forEach(function (k) {
+        if (k.indexOf('alloflow-packets-pathway/1/') === 0) {
+          var kr = parseReadingBackpackRecord(safeJsonParse(storage.getItem(k)), now);
+          if (kr) {
+            kr.slotKey = k;
+            if (!kr.learnerCode) kr.learnerCode = cleanText(k.slice('alloflow-packets-pathway/1/'.length), 40);
+            result.kioskReading.push(kr);
+            result.hasAnySaved = true;
+          }
+        } else if (k.indexOf('alloflow-packets-math-pathway/1/') === 0) {
+          var km = parseMathBackpackRecord(safeJsonParse(storage.getItem(k)), now);
+          if (km) {
+            km.slotKey = k;
+            if (!km.learnerCode) km.learnerCode = cleanText(k.slice('alloflow-packets-math-pathway/1/'.length), 40);
+            result.kioskMath.push(km);
+            result.hasAnySaved = true;
+          }
+        }
+      });
+    } catch (_) {}
+
+    try {
+      var rawOpen = storage.getItem('alloflow-packets-progress/1');
+      if (rawOpen) {
+        var parsedOpen = safeJsonParse(rawOpen);
+        var openArr = Array.isArray(parsedOpen)
+          ? parsedOpen
+          : (parsedOpen && Array.isArray(parsedOpen.records) ? parsedOpen.records : []);
+        if (openArr.length) {
+          var learnerSet = Object.create(null);
+          var latestTitle = '';
+          var latestDate = '';
+          openArr.forEach(function (rec) {
+            if (!rec || typeof rec !== 'object') return;
+            var code = cleanText(rec.learner || rec.learnerCode || rec.code, 40);
+            if (code) learnerSet[code] = true;
+            var t = cleanText(rec.title || rec.lessonTitle || rec.packetTitle || rec.name, 80);
+            if (t) latestTitle = t;
+            var dt = cleanText(rec.date || rec.finishedLocal || rec.finishedAt || rec.at, 24);
+            if (dt) latestDate = dt.slice(0, 10);
+          });
+          result.openPackets = {
+            count: openArr.length,
+            learners: Object.keys(learnerSet),
+            latestTitle: latestTitle,
+            latestDate: latestDate,
+          };
+          result.hasAnySaved = true;
+        }
+      }
+    } catch (_) {}
+
+    result.goalPct = Math.min(100, Math.round((result.combinedWeeklyMinutes / Math.max(1, goalMin)) * 100));
+    result.goalMet = result.combinedWeeklyMinutes >= goalMin;
+    return result;
+  }
+
+  function normalizePresetGoal(goalMin) {
+    var n = normalizeGoalMinutes(goalMin);
+    return WEEKLY_GOAL_OPTIONS.indexOf(n) >= 0 ? n : DEFAULT_WEEKLY_GOAL_MIN;
+  }
+
+  // Compare local calendar days, even when a clock change makes a day 23 or 25 hours.
+  function localDayMs(dt) {
+    return Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate());
   }
 
   function formatDate(iso) {
@@ -813,6 +1091,278 @@
     return out.slice(-20);
   }
 
+  function isGuidedMathPathwaySession(s) {
+    if (!s || typeof s !== 'object') return false;
+    if (/^(?:guided-math-pathway|hs-math-rti)(?:-|$)/i.test(s.packetId || '')) return true;
+    var list = Array.isArray(s.items) ? s.items : [];
+    return list.length > 0 && list.some(function (it) {
+      return it && /^(?:guided_math_pathway|math_pathway|hs_rti_problem)$/i.test(it.activity || '');
+    });
+  }
+
+  function extractMathStepFromSession(s) {
+    if (!s || typeof s !== 'object') return 0;
+    var direct = Number(s.pathwayStep || s.currentStep || 0);
+    if (Number.isFinite(direct) && direct >= 1 && direct <= 20) return Math.round(direct);
+    var pidMatch = String(s.packetId || '').match(/(?:step|s)[-_]?(\d{1,2})\b/i);
+    if (pidMatch) {
+      var pStep = Number(pidMatch[1]);
+      if (pStep >= 1 && pStep <= 20) return pStep;
+    }
+    var titleMatch = String(s.title || '').match(/\bstep\s+(\d{1,2})\b/i);
+    if (titleMatch) {
+      var tStep = Number(titleMatch[1]);
+      if (tStep >= 1 && tStep <= 20) return tStep;
+    }
+    var list = Array.isArray(s.items) ? s.items : [];
+    var highest = 0;
+    list.forEach(function (it) {
+      if (!it || typeof it !== 'object') return;
+      var st = Number(it.step || 0);
+      if (!st && typeof it.target === 'string') {
+        var m = it.target.match(/\bstep[_-]?(\d{1,2})\b/i);
+        if (m) st = Number(m[1]);
+      }
+      if (Number.isFinite(st) && st >= 1 && st <= 20 && st > highest) highest = Math.round(st);
+    });
+    return highest;
+  }
+
+  function summarizeMathBackpack(pm, sourceName) {
+    if (!pm || typeof pm !== 'object' || pm.kind !== 'alloflow-math-pathway-backpack') return null;
+    var mastered = 0;
+    if (pm.milestones && typeof pm.milestones === 'object') {
+      Object.keys(pm.milestones).forEach(function (k) {
+        if (own(pm.milestones, k) && pm.milestones[k] && pm.milestones[k].mastered) mastered += 1;
+      });
+    }
+    var step = Math.max(1, Math.min(20, Math.round(Number(pm.currentStep) || 1)));
+    var history = Array.isArray(pm.attemptHistory) ? pm.attemptHistory : [];
+    var attempted = history.length;
+    var correct = 0;
+    var firstTry = 0;
+    history.forEach(function (h) {
+      if (!h || typeof h !== 'object') return;
+      if (h.correct === true) correct += 1;
+      if (h.correct === true && (h.independent === true || (!h.helpLevel && (Number(h.attempts) || 1) <= 1))) firstTry += 1;
+    });
+    var weeklyMinutes = sumWeeklyLogMinutes(pm.weeklyLog);
+    var activeMinutes = Math.max(0, Math.round((Number(pm.activeSeconds) || 0) / 60));
+    var dueReviewCount = countDueRetention(pm.skillRetention);
+    var needsTeacherCount = Array.isArray(pm.needsTeacherQueue)
+      ? pm.needsTeacherQueue.filter(function (a) { return a && !a.resolved; }).length : 0;
+    return {
+      source: 'backpack',
+      sourceFile: cleanText(sourceName, 120),
+      learnerCode: cleanText(pm.learnerCode, 60),
+      currentStep: step,
+      masteredCount: mastered,
+      attempted: attempted,
+      correct: correct,
+      firstTry: firstTry,
+      firstTryPct: attempted > 0 ? clampPct(Math.round((firstTry / attempted) * 100)) : null,
+      weeklyMinutes: weeklyMinutes,
+      activeMinutes: activeMinutes,
+      dueReviewCount: dueReviewCount,
+      needsTeacherCount: needsTeacherCount,
+      sessionCount: 1,
+      dateLabel: '',
+    };
+  }
+
+  function normalizeDroppedBackpack(parsed, sourceName) {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    var extNorm = null;
+    try {
+      var sh = (root && root.AlloStudioHelpers) || (typeof window !== 'undefined' && window && window.AlloStudioHelpers);
+      if (sh && typeof sh.normalizeBackpack === 'function') extNorm = sh.normalizeBackpack(parsed, sourceName);
+    } catch (_) { extNorm = null; }
+
+    if (parsed.kind === 'alloflow-math-pathway-backpack') {
+      var mSnap = summarizeMathBackpack(parsed, sourceName);
+      return mSnap ? { domain: 'math', kind: parsed.kind, snapshot: mSnap, normalized: extNorm } : null;
+    }
+
+    if (parsed.kind === 'alloflow-reading-pathway-backpack') {
+      var step = Math.max(1, Math.min(16, Math.round(Number((extNorm && extNorm.currentStep) || parsed.currentStep) || 1)));
+      var learner = cleanText((extNorm && extNorm.learnerCode) || parsed.learnerCode, 60);
+      var rawHist = Array.isArray(parsed.attemptHistory) ? parsed.attemptHistory : [];
+      var items = rawHist.slice(-MAX_COMPACT_ITEMS).map(function (h, idx) {
+        if (!h || typeof h !== 'object') return null;
+        var hStep = Math.max(1, Math.min(16, Math.round(Number(h.step) || step)));
+        var help = Math.min(2, Math.max(0, Math.round(Number(h.helpLevel || h.help_level) || 0)));
+        return {
+          itemId: cleanText(h.itemId || ('bp-' + hStep + '-' + (idx + 1)), 64),
+          activity: 'pathway_step',
+          word: cleanText(h.word || h.prompt || ('Step ' + hStep), 48),
+          target: 'step_' + hStep + (h.skill ? '_' + cleanText(h.skill, 40) : ''),
+          correct: h.correct === true,
+          firstTry: h.correct === true && (h.independent === true || (help === 0 && (Number(h.attempts) || 1) <= 1)),
+          practice: false,
+          attempted: true,
+          tries: Math.max(1, Math.round(Number(h.attempts) || 1)),
+          timeMs: Math.max(0, Math.round(Number(h.ms) || 0)),
+          helpLevel: help,
+          supports: '',
+        };
+      }).filter(Boolean);
+      if (!items.length) {
+        items.push({
+          itemId: 'bp-step-' + step,
+          activity: 'pathway_step',
+          word: 'Step ' + step,
+          target: 'step_' + step,
+          correct: true,
+          firstTry: true,
+          practice: false,
+          attempted: true,
+          tries: 1,
+          timeMs: 0,
+          helpLevel: 0,
+          supports: '',
+        });
+      }
+      var dateStr = '';
+      if (parsed.weeklyLog && typeof parsed.weeklyLog === 'object') {
+        var logDates = Object.keys(parsed.weeklyLog).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).sort();
+        if (logDates.length) dateStr = logDates[logDates.length - 1];
+      }
+      var activeSec = Math.max(0, Math.round(Number((extNorm && extNorm.activeSeconds) || parsed.activeSeconds) || 0));
+      var rSession = {
+        sessionId: 'reading-backpack-' + (learner ? learner.replace(/[^a-z0-9_-]/gi, '').slice(0, 24) : 'reader') + '-s' + step + '-' + rawHist.length,
+        learner: learner,
+        title: 'Guided Reading Pathway Backpack (Step ' + step + ')',
+        packetId: 'pathway-step-' + step,
+        pathwayStep: step,
+        mode: 'practice',
+        date: dateStr,
+        activeS: activeSec,
+        sourceFile: cleanText(sourceName, 120),
+        items: items,
+      };
+      return { domain: 'reading', kind: parsed.kind, session: rSession, normalized: extNorm };
+    }
+
+    if (parsed.kind === 'alloflow-story-trail-cottage-save') {
+      var cot = (parsed.cottage && typeof parsed.cottage === 'object') ? parsed.cottage : parsed;
+      var day = Math.max(1, Math.round(Number((extNorm && extNorm.day) || cot.day) || 1));
+      var sLearner = cleanText((extNorm && extNorm.learnerCode) || cot.learnerCode || parsed.learnerCode, 60);
+      var sDate = cleanText((parsed.exportedAt || '').slice(0, 10), 20);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(sDate) && cot.weeklyLog && typeof cot.weeklyLog === 'object') {
+        var sDates = Object.keys(cot.weeklyLog).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).sort();
+        if (sDates.length) sDate = sDates[sDates.length - 1];
+      }
+      var stories = Array.isArray(cot.completedStories) ? cot.completedStories : [];
+      var unlocked = Array.isArray(cot.unlockedIds) ? cot.unlockedIds : [];
+      var sItems = stories.slice(-MAX_COMPACT_ITEMS).map(function (stId, idx) {
+        return {
+          itemId: 'cottage-story-' + (idx + 1),
+          activity: 'plank_build',
+          word: cleanText(typeof stId === 'string' ? stId : ('story_' + (idx + 1)), 48),
+          target: cleanText(typeof stId === 'string' ? stId : ('story_' + (idx + 1)), 48),
+          correct: true,
+          firstTry: true,
+          practice: false,
+          attempted: true,
+          tries: 1,
+          timeMs: 0,
+          supports: '',
+        };
+      });
+      var stSession = {
+        sessionId: 'story-trail-cottage-' + (sLearner ? sLearner.replace(/[^a-z0-9_-]/gi, '').slice(0, 24) : 'reader') + '-d' + day + '-' + stories.length + '-' + unlocked.length,
+        learner: sLearner,
+        title: 'Wordwright\u2019s Cottage Save (Day ' + day + ')',
+        packetId: 'story-trail-phonics-day-' + day,
+        trailSubject: 'phonics',
+        trailStep: Math.min(16, day),
+        mode: 'practice',
+        date: sDate,
+        activeS: Math.max(0, Math.round(Number((extNorm && extNorm.activeSeconds) || cot.activeSeconds) || 0)),
+        sourceFile: cleanText(sourceName, 120),
+        items: sItems,
+        summary: {
+          done: stories.length || unlocked.length,
+          given: stories.length || unlocked.length,
+          attempted: sItems.length,
+          correct: sItems.length,
+          firstTry: sItems.length,
+          accuracyPct: sItems.length ? 100 : null,
+          firstTryPct: sItems.length ? 100 : null,
+        },
+      };
+      return { domain: 'reading', kind: parsed.kind, session: stSession, normalized: extNorm };
+    }
+
+    return null;
+  }
+
+  function summarizeMathResultSession(s, sourceName) {
+    if (!isGuidedMathPathwaySession(s)) return null;
+    var items = (Array.isArray(s.items) ? s.items : []).filter(function (it) {
+      return it && typeof it === 'object' && it.attempted !== false && it.practice !== true && it.scored !== false;
+    });
+    var attempted = items.length || Math.max(0, Math.round(finiteNum(s.summary && s.summary.attempted) || 0));
+    var correct = items.length
+      ? items.filter(function (it) { return it.correct === true; }).length
+      : Math.max(0, Math.round(finiteNum(s.summary && s.summary.correct) || 0));
+    var firstTry = items.length
+      ? items.filter(function (it) { return it.correct === true && it.firstTry === true; }).length
+      : Math.max(0, Math.round(finiteNum(s.summary && s.summary.firstTry) || 0));
+    var activeSec = finiteNum(s.activeS) !== null ? Math.max(0, Number(s.activeS))
+      : (finiteNum(s.durationS) !== null ? Math.max(0, Number(s.durationS)) : 0);
+    return {
+      source: 'results',
+      sourceFile: cleanText(sourceName || s.sourceFile, 120),
+      learnerCode: cleanText(s.learner, 60),
+      currentStep: extractMathStepFromSession(s) || 1,
+      masteredCount: 0,
+      attempted: attempted,
+      correct: correct,
+      firstTry: firstTry,
+      firstTryPct: attempted > 0 ? clampPct(Math.round((firstTry / attempted) * 100)) : null,
+      weeklyMinutes: 0,
+      activeMinutes: Math.max(0, Math.round(activeSec / 60)),
+      dueReviewCount: 0,
+      needsTeacherCount: 0,
+      sessionCount: 1,
+      dateLabel: cleanText(s.date, 20),
+    };
+  }
+
+  function mergeMathSnapshots(prev, next) {
+    if (!next) return prev || null;
+    if (!prev) return Object.assign({}, next);
+    if (next.source === 'backpack' && prev.source !== 'backpack') {
+      return Object.assign({}, next, {
+        sessionCount: (prev.sessionCount || 0) + 1,
+        dateLabel: next.dateLabel || prev.dateLabel || '',
+      });
+    }
+    var attempted = (prev.attempted || 0) + (next.attempted || 0);
+    var correct = (prev.correct || 0) + (next.correct || 0);
+    var firstTry = (prev.firstTry || 0) + (next.firstTry || 0);
+    return {
+      source: prev.source === 'backpack' || next.source === 'backpack' ? 'backpack' : 'results',
+      sourceFile: next.sourceFile || prev.sourceFile || '',
+      learnerCode: next.learnerCode || prev.learnerCode || '',
+      currentStep: Math.max(prev.currentStep || 1, next.currentStep || 1),
+      masteredCount: Math.max(prev.masteredCount || 0, next.masteredCount || 0),
+      attempted: attempted,
+      correct: correct,
+      firstTry: firstTry,
+      firstTryPct: attempted > 0 ? clampPct(Math.round((firstTry / attempted) * 100)) : null,
+      weeklyMinutes: Math.max(prev.weeklyMinutes || 0, next.weeklyMinutes || 0),
+      activeMinutes: prev.source === 'backpack' || next.source === 'backpack'
+        ? Math.max(prev.activeMinutes || 0, next.activeMinutes || 0)
+        : ((prev.activeMinutes || 0) + (next.activeMinutes || 0)),
+      dueReviewCount: Math.max(prev.dueReviewCount || 0, next.dueReviewCount || 0),
+      needsTeacherCount: Math.max(prev.needsTeacherCount || 0, next.needsTeacherCount || 0),
+      sessionCount: (prev.sessionCount || 0) + (next.sessionCount || 1),
+      dateLabel: next.dateLabel || prev.dateLabel || '',
+    };
+  }
+
   function compactSession(s, opts) {
     if (!s || typeof s !== 'object') return null;
     if (mathSession(s) && !(opts && opts.allowMath)) return null;
@@ -1253,47 +1803,85 @@
     return earned;
   }
 
+  var PORTFOLIO_LANG_ORDER = ['en', 'es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
+  var PORTFOLIO_LANG_META = {
+    en: { name: 'English', nativeName: 'English', rtl: false, kicker: 'Informal Self-Paced Reading Practice Summary', title: 'Reading Progress Certificate', unifiedTitle: 'Unified Student Learning Portfolio', preparedFor: 'Prepared for', sessions: 'Sessions Completed', activeTime: 'Active Reading Time', days: 'Practice Days', weeklyGoal: 'Weekly Goal', milestones: 'Completed Skill Milestones', strands: 'Reading Strand Summary', mathHeading: 'Guided Math Pathway Snapshot', storyHeading: 'Story Trail Highlights', openPacketsHeading: 'Saved Practice File Wins', agencyHeading: 'Practice Reflection & Focus Goal', dateLabel: 'Date', initialsLabel: 'Student / Mentor Initials', footer: 'Informal Self-Paced Reading Practice Summary \u2014 for personal reading reflection only; not a standardized test, school grade, or official credential. Generated offline in your browser with nothing uploaded.' },
+    es: { name: 'Spanish', nativeName: 'Espa\u00f1ol', rtl: false, kicker: 'Resumen informal de pr\u00e1ctica autodirigida', title: 'Portafolio de Progreso del Estudiante', unifiedTitle: 'Portafolio Unificado de Aprendizaje', preparedFor: 'Preparado para', sessions: 'Sesiones completadas', activeTime: 'Tiempo activo de lectura', days: 'D\u00edas de pr\u00e1ctica', weeklyGoal: 'Meta semanal', milestones: 'Logros de pr\u00e1ctica completados', strands: 'Resumen por \u00e1rea de lectura', mathHeading: 'Resumen de Ruta de Matem\u00e1ticas Guiadas', storyHeading: 'Destacados de Sendero de Cuentos', openPacketsHeading: 'Archivos de pr\u00e1ctica guardados', agencyHeading: 'Reflexi\u00f3n y meta de enfoque', dateLabel: 'Fecha', initialsLabel: 'Iniciales del estudiante / mentor', footer: 'Resumen informal de pr\u00e1ctica autodirigida \u2014 solo para reflexi\u00f3n personal; no es una prueba estandarizada ni calificaci\u00f3n escolar. Generado sin conexi\u00f3n en su navegador.' },
+    pt: { name: 'Portuguese', nativeName: 'Portugu\u00eas', rtl: false, kicker: 'Resumo informal de pr\u00e1tica autodirigida', title: 'Portf\u00f3lio de Progresso do Estudante', unifiedTitle: 'Portf\u00f3lio Unificado de Aprendizagem', preparedFor: 'Preparado para', sessions: 'Sess\u00f5es conclu\u00eddas', activeTime: 'Tempo ativo de leitura', days: 'Dias de pr\u00e1tica', weeklyGoal: 'Meta semanal', milestones: 'Marcos de pr\u00e1tica conclu\u00eddos', strands: 'Resumo por eixo de leitura', mathHeading: 'Resumo da Trilha de Matem\u00e1tica Guiada', storyHeading: 'Destaques da Trilha de Hist\u00f3rias', openPacketsHeading: 'Arquivos de pr\u00e1tica salvos', agencyHeading: 'Reflex\u00e3o e meta de foco', dateLabel: 'Data', initialsLabel: 'Iniciais do estudante / mentor', footer: 'Resumo informal de pr\u00e1tica autodirigida \u2014 apenas para reflex\u00e3o pessoal; n\u00e3o \u00e9 um teste padronizado nem nota escolar. Gerado offline no navegador.' },
+    fr: { name: 'French', nativeName: 'Fran\u00e7ais', rtl: false, kicker: 'R\u00e9sum\u00e9 informel de pratique autonome', title: 'Portfolio de progr\u00e8s de l\u2019\u00e9l\u00e8ve', unifiedTitle: 'Portfolio unifi\u00e9 d\u2019apprentissage', preparedFor: 'Pr\u00e9par\u00e9 pour', sessions: 'S\u00e9ances termin\u00e9es', activeTime: 'Temps actif de lecture', days: 'Jours de pratique', weeklyGoal: 'Objectif hebdomadaire', milestones: '\u00c9tapes de pratique accomplies', strands: 'R\u00e9sum\u00e9 par domaine de lecture', mathHeading: 'Aper\u00e7u du parcours de math\u00e9matiques', storyHeading: 'Points forts du Sentier des histoires', openPacketsHeading: 'Fichiers de pratique enregistr\u00e9s', agencyHeading: 'R\u00e9flexion et objectif de pratique', dateLabel: 'Date', initialsLabel: 'Initiales \u00e9l\u00e8ve / mentor', footer: 'R\u00e9sum\u00e9 informel de pratique autonome \u2014 pour r\u00e9flexion personnelle uniquement; ni test standardis\u00e9 ni note scolaire. G\u00e9n\u00e9r\u00e9 hors ligne dans le navigateur.' },
+    ar: { name: 'Arabic', nativeName: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', rtl: true, kicker: '\u0645\u0644\u062e\u0635 \u062a\u062f\u0631\u064a\u0628 \u0630\u0627\u062a\u064a \u063a\u064a\u0631 \u0631\u0633\u0645\u064a', title: '\u0645\u0644\u0641 \u062a\u0642\u062f\u0645 \u0627\u0644\u0637\u0627\u0644\u0628', unifiedTitle: '\u0645\u0644\u0641 \u0627\u0644\u062a\u0639\u0644\u0645 \u0627\u0644\u0645\u0648\u062d\u062f \u0644\u0644\u0637\u0627\u0644\u0628', preparedFor: '\u0623\u064f\u0639\u062f\u0651 \u0644\u0640', sessions: '\u0627\u0644\u062c\u0644\u0633\u0627\u062a \u0627\u0644\u0645\u0643\u062a\u0645\u0644\u0629', activeTime: '\u0648\u0642\u062a \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0646\u0634\u0637', days: '\u0623\u064a\u0627\u0645 \u0627\u0644\u062a\u062f\u0631\u064a\u0628', weeklyGoal: '\u0627\u0644\u0647\u062f\u0641 \u0627\u0644\u0623\u0633\u0628\u0648\u0639\u064a', milestones: '\u0625\u0646\u062c\u0627\u0632\u0627\u062a \u0627\u0644\u0645\u0647\u0627\u0631\u0627\u062a', strands: '\u0645\u0644\u062e\u0635 \u0645\u062d\u0627\u0648\u0631 \u0627\u0644\u0642\u0631\u0627\u0621\u0629', mathHeading: '\u0645\u0644\u062e\u0635 \u0645\u0633\u0627\u0631 \u0627\u0644\u0631\u064a\u0627\u0636\u064a\u0627\u062a \u0627\u0644\u0645\u0648\u062c\u0647\u0629', storyHeading: '\u0623\u0628\u0631\u0632 \u0645\u062d\u0637\u0627\u062a \u0645\u0633\u0627\u0631 \u0627\u0644\u0642\u0635\u0635', openPacketsHeading: '\u0645\u0644\u0641\u0627\u062a \u0627\u0644\u062a\u062f\u0631\u064a\u0628 \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0629', agencyHeading: '\u062a\u0623\u0645\u0644 \u0627\u0644\u062a\u062f\u0631\u064a\u0628 \u0648\u0647\u062f\u0641 \u0627\u0644\u062a\u0631\u0643\u064a\u0632', dateLabel: '\u0627\u0644\u062a\u0627\u0631\u064a\u062e', initialsLabel: '\u062a\u0648\u0642\u064a\u0639 \u0627\u0644\u0637\u0627\u0644\u0628 / \u0627\u0644\u0645\u0631\u0634\u062f', footer: '\u0645\u0644\u062e\u0635 \u062a\u062f\u0631\u064a\u0628 \u0630\u0627\u062a\u064a \u063a\u064a\u0631 \u0631\u0633\u0645\u064a \u2014 \u0644\u0644\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0634\u062e\u0635\u064a\u0629 \u0641\u0642\u0637\u060c \u0648\u0644\u064a\u0633 \u0627\u062e\u062a\u0628\u0627\u0631\u064b\u0627 \u0645\u0639\u064a\u0627\u0631\u064a\u064b\u0627 \u0623\u0648 \u062f\u0631\u062c\u0629 \u0645\u062f\u0631\u0633\u064a\u0629.' },
+    vi: { name: 'Vietnamese', nativeName: 'Ti\u1ebfng Vi\u1ec7t', rtl: false, kicker: 'T\u00f3m t\u1eaft luy\u1ec7n t\u1eadp t\u1ef1 h\u1ecdc kh\u00f4ng ch\u00ednh th\u1ee9c', title: 'H\u1ed3 s\u01a1 ti\u1ebfn b\u1ed9 h\u1ecdc t\u1eadp', unifiedTitle: 'H\u1ed3 s\u01a1 h\u1ecdc t\u1eadp t\u1ed5ng h\u1ee3p c\u1ee7a h\u1ecdc sinh', preparedFor: 'D\u00e0nh cho', sessions: 'Bu\u1ed5i \u0111\u00e3 ho\u00e0n th\u00e0nh', activeTime: 'Th\u1eddi gian \u0111\u1ecdc ch\u1ee7 \u0111\u1ed9ng', days: 'Ng\u00e0y luy\u1ec7n t\u1eadp', weeklyGoal: 'M\u1ee5c ti\u00eau tu\u1ea7n', milestones: 'C\u1ed9t m\u1ed1c k\u1ef9 n\u0103ng \u0111\u00e3 \u0111\u1ea1t', strands: 'T\u00f3m t\u1eaft c\u00e1c m\u1ea3ng \u0111\u1ecdc', mathHeading: 'L\u1ed9 tr\u00ecnh To\u00e1n c\u00f3 h\u01b0\u1edbng d\u1eabn', storyHeading: '\u0110i\u1ec3m n\u1ed5i b\u1eadt H\u00e0nh tr\u00ecnh Truy\u1ec7n', openPacketsHeading: 'T\u1ec7p luy\u1ec7n t\u1eadp \u0111\u00e3 l\u01b0u', agencyHeading: 'T\u1ef1 nh\u1eadn x\u00e9t v\u00e0 m\u1ee5c ti\u00eau t\u1eadp trung', dateLabel: 'Ng\u00e0y', initialsLabel: 'Ch\u1eef k\u00fd h\u1ecdc sinh / ng\u01b0\u1eddi h\u01b0\u1edbng d\u1eabn', footer: 'T\u00f3m t\u1eaft luy\u1ec7n t\u1eadp kh\u00f4ng ch\u00ednh th\u1ee9c \u2014 ch\u1ec9 d\u00f9ng \u0111\u1ec3 t\u1ef1 theo d\u00f5i, kh\u00f4ng ph\u1ea3i b\u00e0i ki\u1ec3m tra chu\u1ea9n h\u00f3a hay \u0111i\u1ec3m s\u1ed1.' },
+    zh: { name: 'Simplified Chinese', nativeName: '\u7b80\u4f53\u4e2d\u6587', rtl: false, kicker: '\u975e\u6b63\u5f0f\u81ea\u4e3b\u7ec3\u4e60\u6458\u8981', title: '\u5b66\u751f\u5b66\u4e60\u8fdb\u5c55\u6863\u6848', unifiedTitle: '\u5b66\u751f\u7efc\u5408\u5b66\u4e60\u6210\u957f\u6863\u6848', preparedFor: '\u5b66\u751f', sessions: '\u5df2\u5b8c\u6210\u7ec3\u4e60', activeTime: '\u6709\u6548\u9605\u8bfb\u65f6\u957f', days: '\u7ec3\u4e60\u5929\u6570', weeklyGoal: '\u6bcf\u5468\u76ee\u6807', milestones: '\u5df2\u5b8c\u6210\u6280\u80fd\u91cc\u7a0b\u7891', strands: '\u9605\u8bfb\u6a21\u5757\u6458\u8981', mathHeading: '\u5f15\u5bfc\u6570\u5b66\u8def\u7ebf\u5feb\u7167', storyHeading: '\u6545\u4e8b\u4e4b\u65c5\u4eae\u70b9', openPacketsHeading: '\u5df2\u4fdd\u5b58\u7684\u7ec3\u4e60\u6587\u4ef6', agencyHeading: '\u7ec3\u4e60\u53cd\u601d\u4e0e\u4e13\u6ce8\u76ee\u6807', dateLabel: '\u65e5\u671f', initialsLabel: '\u5b66\u751f / \u5bfc\u5e08\u7b7e\u540d', footer: '\u975e\u6b63\u5f0f\u81ea\u4e3b\u7ec3\u4e60\u6458\u8981 \u2014 \u4ec5\u4f9b\u4e2a\u4eba\u5b66\u4e60\u53cd\u601d\uff0c\u975e\u6807\u51c6\u5316\u6d4b\u8bd5\u6216\u5b66\u6821\u6210\u7ee9\u3002' },
+    so: { name: 'Somali', nativeName: 'Soomaali', rtl: false, kicker: 'Soo koobidda tababarka waxbarashada ee aan rasmiga ahayn', title: 'Faylka Horumarka Ardayga', unifiedTitle: 'Faylka Waxbarashada ee Midaysan', preparedFor: 'Waxaa loo diyaariyay', sessions: 'Fadhiyada la dhammeeyay', activeTime: 'Waqtiga akhriska', days: 'Maalmaha tababarka', weeklyGoal: 'Hadafka toddobaadka', milestones: 'Guulaha xirfadaha', strands: 'Soo koobidda qeybaha akhriska', mathHeading: 'Waddada Xisaabta la Hago', storyHeading: 'Waddada Sheekada', openPacketsHeading: 'Faylasha tababarka ee la keydiyay', agencyHeading: 'Dib-u-milicsiga iyo hadafka diiradda', dateLabel: 'Taariikhda', initialsLabel: 'Saxiixa ardayga / macallinka', footer: 'Soo koobid tababar aan rasmi ahayn \u2014 loogu talagalay dib-u-milicsi shaqsi ah; ma aha imtixaan rasmi ah ama darajo dugsi.' },
+    ht: { name: 'Haitian Creole', nativeName: 'Krey\u00f2l Ayisyen', rtl: false, kicker: 'Rezime pratik endepandan enf\u00f2m\u00e8l', title: 'P\u00f2tfolyo Pwogr\u00e8 El\u00e8v', unifiedTitle: 'P\u00f2tfolyo Aprantisaj Inifye', preparedFor: 'Prepare pou', sessions: 'Sesyon ki fini', activeTime: 'Tan lekti aktif', days: 'Jou pratik', weeklyGoal: 'Objektif sem\u00e8n nan', milestones: 'Etap konpetans ki fini', strands: 'Rezime dom\u00e8n lekti', mathHeading: 'Ap\u00e8si Chemen Matematik Gide', storyHeading: 'Pwen f\u00f2 Santye Istwa', openPacketsHeading: 'Fichye pratik ki sove', agencyHeading: 'Refleksyon ak objektif konsantrasyon', dateLabel: 'Dat', initialsLabel: 'Inisyal el\u00e8v / konseye', footer: 'Rezime pratik enf\u00f2m\u00e8l \u2014 pou refleksyon p\u00e8son\u00e8l s\u00e8lman; se pa yon t\u00e8s estanda ni yon n\u00f2t lek\u00f2l.' },
+    sw: { name: 'Swahili', nativeName: 'Kiswahili', rtl: false, kicker: 'Muhtasari usio rasmi wa mazoezi binafsi', title: 'Jalada la Maendeleo ya Mwanafunzi', unifiedTitle: 'Jalada Jumuishi la Kujifunza', preparedFor: 'Imeandaliwa kwa', sessions: 'Vipindi vilivyokamilika', activeTime: 'Muda wa kusoma', days: 'Siku za mazoezi', weeklyGoal: 'Lengo la wiki', milestones: 'Hatua za ujuzi zilizokamilika', strands: 'Muhtasari wa nyanja za kusoma', mathHeading: 'Muhtasari wa Njia ya Hisabati', storyHeading: 'Vivutio vya Njia ya Hadithi', openPacketsHeading: 'Faili za mazoezi zilizohifadhiwa', agencyHeading: 'Tafakari na lengo la kuzingatia', dateLabel: 'Tarehe', initialsLabel: 'Saini ya mwanafunzi / mshauri', footer: 'Muhtasari usio rasmi wa mazoezi \u2014 kwa tafakari binafsi pekee; si mtihani rasmi wala alama ya shule.' },
+    fa: { name: 'Farsi / Dari', nativeName: '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc', rtl: true, kicker: '\u062e\u0644\u0627\u0635\u0647 \u063a\u06cc\u0631\u0631\u0633\u0645\u06cc \u062a\u0645\u0631\u06cc\u0646 \u062e\u0648\u062f\u0622\u0645\u0648\u0632', title: '\u067e\u0631\u0648\u0646\u062f\u0647 \u067e\u06cc\u0634\u0631\u0641\u062a \u062f\u0627\u0646\u0634\u200c\u0622\u0645\u0648\u0632', unifiedTitle: '\u067e\u0631\u0648\u0646\u062f\u0647 \u06cc\u06a9\u067e\u0627\u0631\u0686\u0647 \u06cc\u0627\u062f\u06af\u06cc\u0631\u06cc \u062f\u0627\u0646\u0634\u200c\u0622\u0645\u0648\u0632', preparedFor: '\u062a\u0647\u06cc\u0647\u200c\u0634\u062f\u0647 \u0628\u0631\u0627\u06cc', sessions: '\u062c\u0644\u0633\u0627\u062a \u062a\u06a9\u0645\u06cc\u0644\u200c\u0634\u062f\u0647', activeTime: '\u0632\u0645\u0627\u0646 \u0641\u0639\u0627\u0644 \u062e\u0648\u0627\u0646\u062f\u0646', days: '\u0631\u0648\u0632\u0647\u0627\u06cc \u062a\u0645\u0631\u06cc\u0646', weeklyGoal: '\u0647\u062f\u0641 \u0647\u0641\u062a\u06af\u06cc', milestones: '\u062f\u0633\u062a\u0627\u0648\u0631\u062f\u0647\u0627\u06cc \u0645\u0647\u0627\u0631\u062a\u06cc', strands: '\u062e\u0644\u0627\u0635\u0647 \u0645\u062d\u0648\u0631\u0647\u0627\u06cc \u062e\u0648\u0627\u0646\u062f\u0646', mathHeading: '\u0646\u0645\u0627\u06cc \u0645\u0633\u06cc\u0631 \u0631\u06cc\u0627\u0636\u06cc \u0647\u062f\u0627\u06cc\u062a\u200c\u0634\u062f\u0647', storyHeading: '\u0646\u06a9\u0627\u062a \u0628\u0631\u062c\u0633\u062a\u0647 \u0645\u0633\u06cc\u0631 \u062f\u0627\u0633\u062a\u0627\u0646', openPacketsHeading: '\u0641\u0627\u06cc\u0644\u200c\u0647\u0627\u06cc \u062a\u0645\u0631\u06cc\u0646 \u0630\u062e\u06cc\u0631\u0647\u200c\u0634\u062f\u0647', agencyHeading: '\u0628\u0627\u0632\u062a\u0627\u0628 \u062a\u0645\u0631\u06cc\u0646 \u0648 \u0647\u062f\u0641 \u062a\u0645\u0631\u06a9\u0632', dateLabel: '\u062a\u0627\u0631\u06cc\u062e', initialsLabel: '\u0627\u0645\u0636\u0627\u06cc \u062f\u0627\u0646\u0634\u200c\u0622\u0645\u0648\u0632 / \u0645\u0631\u0628\u06cc', footer: '\u062e\u0644\u0627\u0635\u0647 \u063a\u06cc\u0631\u0631\u0633\u0645\u06cc \u062a\u0645\u0631\u06cc\u0646 \u062e\u0648\u062f\u0622\u0645\u0648\u0632 \u2014 \u0641\u0642\u0637 \u0628\u0631\u0627\u06cc \u0645\u0631\u0648\u0631 \u0634\u062e\u0635\u06cc\u061b \u0622\u0632\u0645\u0648\u0646 \u0627\u0633\u062a\u0627\u0646\u062f\u0627\u0631\u062f \u06cc\u0627 \u0646\u0645\u0631\u0647 \u0645\u062f\u0631\u0633\u0647 \u0646\u06cc\u0633\u062a.' },
+    ln: { name: 'Lingala', nativeName: 'Ling\u00e1la', rtl: false, kicker: 'Bozongeli ya komesana na kelasi te', title: 'Mokanda ya Bokoli ya Moyekoli', unifiedTitle: 'Mokanda moko ya Bokoli ya Koyekola', preparedFor: 'Ebongisami mpo na', sessions: 'Bikala bisili', activeTime: 'Ntango ya bot\u00e1ngi', days: 'Mikolo ya komesana', weeklyGoal: 'Mokano ya p\u0254s\u0254', milestones: 'Bitambe bilongi', strands: 'Bozongeli ya bot\u00e1ngi', mathHeading: 'Nzela ya Mit\u00e1ngo', storyHeading: 'Nzela ya Masolo', openPacketsHeading: 'Bafisy\u00e9 ya komesana bibombami', agencyHeading: 'Likanisi mpe mokano ya bolandi', dateLabel: 'Mokolo', initialsLabel: 'Elembo ya moyekoli / molakisi', footer: 'Bozongeli ya komesana kaka \u2014 ezali ekizam\u025b ya leta te mpe noti ya kelasi te.' },
+    rw: { name: 'Kinyarwanda', nativeName: 'Ikinyarwanda', rtl: false, kicker: 'Incamake y\u2019imyitozo yo kwiga', title: 'Dosiye y\u2019Iterambere ry\u2019Umunyeshuri', unifiedTitle: 'Dosiye Ihuriweho y\u2019Iterambere', preparedFor: 'Yateguriwe', sessions: 'Amasomo yarangiye', activeTime: 'Igihe cyo gusoma', days: 'Iminsi y\u2019imyitozo', weeklyGoal: 'Intego y\u2019icyumweru', milestones: 'Intambwe zagezweho', strands: 'Incamake y\u2019ibice byo gusoma', mathHeading: 'Inzira y\u2019Imibare', storyHeading: 'Inzira y\u2019Inkuru', openPacketsHeading: 'Dosiye z\u2019imyitozo zabitswe', agencyHeading: 'Isuzuma ry\u2019umunyeshuri n\u2019intego', dateLabel: 'Itariki', initialsLabel: 'Umukono w\u2019umunyeshuri / umwarimu', footer: 'Incamake y\u2019imyitozo gusa \u2014 si ikizamini rusange cyangwa amanota y\u2019ishuri.' },
+    rn: { name: 'Kirundi', nativeName: 'Ikirundi', rtl: false, kicker: 'Incamake y\u2019imyimenyerezo yo kwiga', title: 'Dosiye y\u2019Iterambere ry\u2019Umunyeshure', unifiedTitle: 'Dosiye Ihuriweko y\u2019Iterambere', preparedFor: 'Yateguriwe', sessions: 'Ivyigwa vyarangiye', activeTime: 'Umwanya wo gusoma', days: 'Imisi y\u2019imyimenyerezo', weeklyGoal: 'Intumbero y\u2019indwi', milestones: 'Intambwe zashitsweko', strands: 'Incamake yo gusoma', mathHeading: 'Inzira y\u2019Ibiharuro', storyHeading: 'Inzira y\u2019Inkuru', openPacketsHeading: 'Dosiye z\u2019imyimenyerezo zabitswe', agencyHeading: 'Iciyumviro n\u2019intumbero', dateLabel: 'Itariki', initialsLabel: 'Umukono w\u2019umunyeshure / umwigisha', footer: 'Incamake y\u2019imyimenyerezo gusa \u2014 si ikibazo c\u2019ishure canke amanota.' },
+    ps: { name: 'Pashto', nativeName: '\u067e\u069a\u062a\u0648', rtl: true, kicker: '\u062f \u062e\u067e\u0644\u0648\u0627\u06a9\u0647 \u062a\u0645\u0631\u064a\u0646 \u063a\u064a\u0631\u0631\u0633\u0645\u064a \u0644\u0646\u0689\u064a\u0632', title: '\u062f \u0632\u062f\u0647 \u06a9\u0648\u0648\u0646\u06a9\u064a \u062f \u067e\u0631\u0645\u062e\u062a\u06ab \u062f\u0648\u0633\u064a\u0647', unifiedTitle: '\u062f \u0632\u062f\u0647 \u06a9\u0693\u06d0 \u06ab\u0689 \u067e\u0648\u0631\u067c\u0641\u0648\u0644\u064a\u0648', preparedFor: '\u0686\u0645\u062a\u0648 \u0634\u0648\u06d0 \u062f', sessions: '\u0628\u0634\u067e\u0693\u06d0 \u0634\u0648\u06d0 \u0646\u0627\u0633\u062a\u06d0', activeTime: '\u062f \u0644\u0648\u0633\u062a\u0644\u0648 \u0641\u0639\u0627\u0644 \u0648\u062e\u062a', days: '\u062f \u062a\u0645\u0631\u064a\u0646 \u0648\u0631\u0681\u06d0', weeklyGoal: '\u062f \u0627\u0648\u0646\u06cd \u0645\u0648\u062e\u0647', milestones: '\u0628\u0634\u067e\u0693 \u0634\u0648\u064a \u067e\u0693\u0627\u0648\u0648\u0646\u0647', strands: '\u062f \u0644\u0648\u0633\u062a\u0644\u0648 \u0628\u0631\u062e\u0648 \u0644\u0646\u0689\u064a\u0632', mathHeading: '\u062f \u0631\u064a\u0627\u0636\u064a \u0644\u0627\u0631\u06d0 \u0644\u0646\u0689\u064a\u0632', storyHeading: '\u062f \u06a9\u064a\u0633\u0648 \u0644\u0627\u0631\u06d0 \u0644\u0646\u0689\u064a\u0632', openPacketsHeading: '\u062e\u0648\u0646\u062f\u064a \u0634\u0648\u064a \u062a\u0645\u0631\u064a\u0646 \u0641\u0627\u064a\u0644\u0648\u0646\u0647', agencyHeading: '\u062f \u062a\u0645\u0631\u064a\u0646 \u0646\u0638\u0631 \u0627\u0648 \u062f \u067e\u0627\u0645\u0644\u0631\u0646\u06d0 \u0645\u0648\u062e\u0647', dateLabel: '\u0646\u06d0\u067c\u0647', initialsLabel: '\u062f \u0632\u062f\u0647 \u06a9\u0648\u0648\u0646\u06a9\u064a / \u0644\u0627\u0631\u069a\u0648\u062f \u0644\u0627\u0633\u0644\u064a\u06a9', footer: '\u062f \u062e\u067e\u0644\u0648\u0627\u06a9\u0647 \u062a\u0645\u0631\u064a\u0646 \u063a\u064a\u0631\u0631\u0633\u0645\u064a \u0644\u0646\u0689\u064a\u0632 \u2014 \u0645\u0639\u064a\u0627\u0631\u064a \u0627\u0632\u0645\u0648\u064a\u0646\u0647 \u064a\u0627 \u062f \u069a\u0648\u0648\u0646\u0681\u064a \u0646\u0645\u0631\u0647 \u0646\u0647 \u062f\u0647.' },
+    uk: { name: 'Ukrainian', nativeName: '\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430', rtl: false, kicker: '\u041d\u0435\u0444\u043e\u0440\u043c\u0430\u043b\u044c\u043d\u0438\u0439 \u043f\u0456\u0434\u0441\u0443\u043c\u043e\u043a \u0441\u0430\u043c\u043e\u0441\u0442\u0456\u0439\u043d\u043e\u0457 \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u0438', title: '\u041f\u043e\u0440\u0442\u0444\u043e\u043b\u0456\u043e \u043f\u0440\u043e\u0433\u0440\u0435\u0441\u0443 \u0443\u0447\u043d\u044f', unifiedTitle: '\u0404\u0434\u0438\u043d\u0435 \u043d\u0430\u0432\u0447\u0430\u043b\u044c\u043d\u0435 \u043f\u043e\u0440\u0442\u0444\u043e\u043b\u0456\u043e', preparedFor: '\u041f\u0456\u0434\u0433\u043e\u0442\u043e\u0432\u043b\u0435\u043d\u043e \u0434\u043b\u044f', sessions: '\u0417\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u043e \u0437\u0430\u043d\u044f\u0442\u044c', activeTime: '\u0410\u043a\u0442\u0438\u0432\u043d\u0438\u0439 \u0447\u0430\u0441 \u0447\u0438\u0442\u0430\u043d\u043d\u044f', days: '\u0414\u043d\u0456\u0432 \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u0438', weeklyGoal: '\u0422\u0438\u0436\u043d\u0435\u0432\u0430 \u0446\u0456\u043b\u044c', milestones: '\u0414\u043e\u0441\u044f\u0433\u043d\u0435\u043d\u0456 \u043d\u0430\u0432\u0438\u0447\u043a\u0438', strands: '\u041f\u0456\u0434\u0441\u0443\u043c\u043e\u043a \u0437\u0430 \u043d\u0430\u043f\u0440\u044f\u043c\u0430\u043c\u0438 \u0447\u0438\u0442\u0430\u043d\u043d\u044f', mathHeading: '\u041c\u0430\u0440\u0448\u0440\u0443\u0442 \u043c\u0430\u0442\u0435\u043c\u0430\u0442\u0438\u043a\u0438', storyHeading: '\u0421\u0442\u0435\u0436\u043a\u0430 \u0456\u0441\u0442\u043e\u0440\u0456\u0439', openPacketsHeading: '\u0417\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u0456 \u0444\u0430\u0439\u043b\u0438 \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u0438', agencyHeading: '\u0420\u0435\u0444\u043b\u0435\u043a\u0441\u0456\u044f \u0442\u0430 \u0444\u043e\u043a\u0443\u0441-\u0446\u0456\u043b\u044c', dateLabel: '\u0414\u0430\u0442\u0430', initialsLabel: '\u0406\u043d\u0456\u0446\u0456\u0430\u043b\u0438 \u0443\u0447\u043d\u044f / \u043d\u0430\u0441\u0442\u0430\u0432\u043d\u0438\u043a\u0430', footer: '\u041d\u0435\u0444\u043e\u0440\u043c\u0430\u043b\u044c\u043d\u0438\u0439 \u043f\u0456\u0434\u0441\u0443\u043c\u043e\u043a \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u0438 \u2014 \u043d\u0435 \u0441\u0442\u0430\u043d\u0434\u0430\u0440\u0442\u0438\u0437\u043e\u0432\u0430\u043d\u0438\u0439 \u0442\u0435\u0441\u0442 \u0456 \u043d\u0435 \u0448\u043a\u0456\u043b\u044c\u043d\u0430 \u043e\u0446\u0456\u043d\u043a\u0430.' },
+    ru: { name: 'Russian', nativeName: '\u0420\u0443\u0441\u0441\u043a\u0438\u0439', rtl: false, kicker: '\u041d\u0435\u0444\u043e\u0440\u043c\u0430\u043b\u044c\u043d\u044b\u0439 \u043e\u0442\u0447\u0435\u0442 \u043e \u0441\u0430\u043c\u043e\u0441\u0442\u043e\u044f\u0442\u0435\u043b\u044c\u043d\u043e\u0439 \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u0435', title: '\u041f\u043e\u0440\u0442\u0444\u043e\u043b\u0438\u043e \u043f\u0440\u043e\u0433\u0440\u0435\u0441\u0441\u0430 \u0443\u0447\u0435\u043d\u0438\u043a\u0430', unifiedTitle: '\u0415\u0434\u0438\u043d\u043e\u0435 \u0443\u0447\u0435\u0431\u043d\u043e\u0435 \u043f\u043e\u0440\u0442\u0444\u043e\u043b\u0438\u043e', preparedFor: '\u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043b\u0435\u043d\u043e \u0434\u043b\u044f', sessions: '\u0417\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u043e \u0437\u0430\u043d\u044f\u0442\u0438\u0439', activeTime: '\u0410\u043a\u0442\u0438\u0432\u043d\u043e\u0435 \u0432\u0440\u0435\u043c\u044f \u0447\u0442\u0435\u043d\u0438\u044f', days: '\u0414\u043d\u0435\u0439 \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u0438', weeklyGoal: '\u041d\u0435\u0434\u0435\u043b\u044c\u043d\u0430\u044f \u0446\u0435\u043b\u044c', milestones: '\u0414\u043e\u0441\u0442\u0438\u0433\u043d\u0443\u0442\u044b\u0435 \u043d\u0430\u0432\u044b\u043a\u0438', strands: '\u0421\u0432\u043e\u0434\u043a\u0430 \u043f\u043e \u0440\u0430\u0437\u0434\u0435\u043b\u0430\u043c \u0447\u0442\u0435\u043d\u0438\u044f', mathHeading: '\u041c\u0430\u0440\u0448\u0440\u0443\u0442 \u043c\u0430\u0442\u0435\u043c\u0430\u0442\u0438\u043a\u0438', storyHeading: '\u0422\u0440\u043e\u043f\u0430 \u0438\u0441\u0442\u043e\u0440\u0438\u0439', openPacketsHeading: '\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043d\u044b\u0435 \u0444\u0430\u0439\u043b\u044b \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u0438', agencyHeading: '\u0420\u0435\u0444\u043b\u0435\u043a\u0441\u0438\u044f \u0438 \u0446\u0435\u043b\u044c \u0432\u043d\u0438\u043c\u0430\u043d\u0438\u044f', dateLabel: '\u0414\u0430\u0442\u0430', initialsLabel: '\u0418\u043d\u0438\u0446\u0438\u0430\u043b\u044b \u0443\u0447\u0435\u043d\u0438\u043a\u0430 / \u043d\u0430\u0441\u0442\u0430\u0432\u043d\u0438\u043a\u0430', footer: '\u041d\u0435\u0444\u043e\u0440\u043c\u0430\u043b\u044c\u043d\u044b\u0439 \u043e\u0442\u0447\u0435\u0442 \u043e \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u0435 \u2014 \u043d\u0435 \u0441\u0442\u0430\u043d\u0434\u0430\u0440\u0442\u0438\u0437\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0439 \u0442\u0435\u0441\u0442 \u0438 \u043d\u0435 \u0448\u043a\u043e\u043b\u044c\u043d\u0430\u044f \u043e\u0446\u0435\u043d\u043a\u0430.' },
+    hi: { name: 'Hindi', nativeName: '\u0939\u093f\u0928\u094d\u0926\u0940', rtl: false, kicker: '\u0905\u0928\u094c\u092a\u091a\u093e\u0930\u093f\u0915 \u0938\u094d\u0935-\u0905\u092d\u094d\u092f\u093e\u0938 \u0938\u093e\u0930\u093e\u0902\u0936', title: '\u091b\u093e\u0924\u094d\u0930 \u092a\u094d\u0930\u0917\u0924\u093f \u092a\u094b\u0930\u094d\u091f\u092b\u094b\u0932\u093f\u092f\u094b', unifiedTitle: '\u090f\u0915\u0940\u0915\u0943\u0924 \u091b\u093e\u0924\u094d\u0930 \u0905\u0927\u093f\u0917\u092e \u092a\u094b\u0930\u094d\u091f\u092b\u094b\u0932\u093f\u092f\u094b', preparedFor: '\u0915\u0947 \u0932\u093f\u090f \u0924\u0948\u092f\u093e\u0930', sessions: '\u092a\u0942\u0930\u094d\u0923 \u0938\u0924\u094d\u0930', activeTime: '\u0938\u0915\u094d\u0930\u093f\u092f \u092a\u0920\u0928 \u0938\u092e\u092f', days: '\u0905\u092d\u094d\u092f\u093e\u0938 \u0915\u0947 \u0926\u093f\u0928', weeklyGoal: '\u0938\u093e\u092a\u094d\u0924\u093e\u0939\u093f\u0915 \u0932\u0915\u094d\u0937\u094d\u092f', milestones: '\u092a\u0942\u0930\u094d\u0923 \u0915\u094c\u0936\u0932 \u091a\u0930\u0923', strands: '\u092a\u0920\u0928 \u0915\u094d\u0937\u0947\u0924\u094d\u0930 \u0938\u093e\u0930\u093e\u0902\u0936', mathHeading: '\u0917\u093e\u0907\u0921\u0947\u0921 \u0917\u0923\u093f\u0924 \u092a\u093e\u0925\u0935\u0947', storyHeading: '\u0938\u094d\u091f\u094b\u0930\u0940 \u091f\u094d\u0930\u0947\u0932', openPacketsHeading: '\u0938\u0939\u0947\u091c\u0940 \u0917\u0908 \u0905\u092d\u094d\u092f\u093e\u0938 \u092b\u093c\u093e\u0907\u0932\u0947\u0902', agencyHeading: '\u0905\u092d\u094d\u092f\u093e\u0938 \u091a\u093f\u0902\u0924\u0928 \u0914\u0930 \u092b\u094b\u0915\u0938 \u0932\u0915\u094d\u0937\u094d\u092f', dateLabel: '\u0924\u093f\u0925\u093f', initialsLabel: '\u091b\u093e\u0924\u094d\u0930 / \u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u0915 \u0939\u0938\u094d\u0924\u093e\u0915\u094d\u0937\u0930', footer: '\u0905\u0928\u094c\u092a\u091a\u093e\u0930\u093f\u0915 \u0905\u092d\u094d\u092f\u093e\u0938 \u0938\u093e\u0930\u093e\u0902\u0936 \u2014 \u092f\u0939 \u0915\u094b\u0908 \u092e\u093e\u0928\u0915\u0940\u0915\u0943\u0924 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u092f\u093e \u0938\u094d\u0915\u0942\u0932 \u0917\u094d\u0930\u0947\u0921 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964' },
+    bn: { name: 'Bengali', nativeName: '\u09ac\u09be\u0982\u09b2\u09be', rtl: false, kicker: '\u0985\u09a8\u09be\u09a8\u09c1\u09b7\u09cd\u09a0\u09be\u09a8\u09bf\u0995 \u09b8\u09cd\u09ac-\u0985\u09a8\u09c1\u09b6\u09c0\u09b2\u09a8 \u09b8\u09be\u09b0\u09be\u0982\u09b6', title: '\u09b6\u09bf\u0995\u09cd\u09b7\u09be\u09b0\u09cd\u09a5\u09c0\u09b0 \u0985\u0997\u09cd\u09b0\u0997\u09a4\u09bf \u09aa\u09cb\u09b0\u09cd\u099f\u09ab\u09cb\u09b2\u09bf\u0993', unifiedTitle: '\u09b8\u09ae\u09a8\u09cd\u09ac\u09bf\u09a4 \u09b6\u09bf\u0995\u09cd\u09b7\u09be\u09b0\u09cd\u09a5\u09c0 \u09aa\u09cb\u09b0\u09cd\u099f\u09ab\u09cb\u09b2\u09bf\u0993', preparedFor: '\u09aa\u09cd\u09b0\u09b8\u09cd\u09a4\u09c1\u09a4\u0995\u09c3\u09a4', sessions: '\u09b8\u09ae\u09cd\u09aa\u09a8\u09cd\u09a8 \u09b8\u09c7\u09b6\u09a8', activeTime: '\u09b8\u0995\u09cd\u09b0\u09bf\u09df \u09aa\u09dc\u09be\u09b0 \u09b8\u09ae\u09df', days: '\u0985\u09a8\u09c1\u09b6\u09c0\u09b2\u09a8\u09c7\u09b0 \u09a6\u09bf\u09a8', weeklyGoal: '\u09b8\u09be\u09aa\u09cd\u09a4\u09be\u09b9\u09bf\u0995 \u09b2\u0995\u09cd\u09b7\u09cd\u09af', milestones: '\u0985\u09b0\u09cd\u099c\u09bf\u09a4 \u09a6\u0995\u09cd\u09b7\u09a4\u09be \u09ae\u09be\u0987\u09b2\u09ab\u09b2\u0995', strands: '\u09aa\u09a0\u09a8 \u09ac\u09bf\u09ad\u09be\u0997 \u09b8\u09be\u09b0\u09be\u0982\u09b6', mathHeading: '\u0997\u09be\u0987\u09a1\u09c7\u09a1 \u0997\u09a3\u09bf\u09a4 \u09aa\u09be\u09a5\u0993\u09df\u09c7', storyHeading: '\u09b8\u09cd\u099f\u09cb\u09b0\u09bf \u099f\u09cd\u09b0\u09c7\u0987\u09b2', openPacketsHeading: '\u09b8\u0982\u09b0\u0995\u09cd\u09b7\u09bf\u09a4 \u0985\u09a8\u09c1\u09b6\u09c0\u09b2\u09a8 \u09ab\u09be\u0987\u09b2', agencyHeading: '\u0985\u09a8\u09c1\u09b6\u09c0\u09b2\u09a8 \u09ae\u09a4\u09be\u09ae\u09a4 \u0993 \u09b2\u0995\u09cd\u09b7\u09cd\u09af', dateLabel: '\u09a4\u09be\u09b0\u09bf\u0996', initialsLabel: '\u09b6\u09bf\u0995\u09cd\u09b7\u09be\u09b0\u09cd\u09a5\u09c0 / \u09b6\u09bf\u0995\u09cd\u09b7\u0995\u09c7\u09b0 \u09b8\u09cd\u09ac\u09be\u0995\u09cd\u09b7\u09b0', footer: '\u0985\u09a8\u09be\u09a8\u09c1\u09b7\u09cd\u09a0\u09be\u09a8\u09bf\u0995 \u0985\u09a8\u09c1\u09b6\u09c0\u09b2\u09a8 \u09b8\u09be\u09b0\u09be\u0982\u09b6 \u2014 \u098f\u099f\u09bf \u09ae\u09be\u09a8\u09b8\u09ae\u09cd\u09ae\u09a4 \u09aa\u09b0\u09c0\u0995\u09cd\u09b7\u09be \u09ac\u09be \u09b8\u09cd\u0995\u09c1\u09b2\u09c7\u09b0 \u09a8\u09ae\u09cd\u09ac\u09b0 \u09a8\u09df\u0964' },
+    ur: { name: 'Urdu', nativeName: '\u0627\u0631\u062f\u0648', rtl: true, kicker: '\u063a\u06cc\u0631 \u0631\u0633\u0645\u06cc \u062e\u0648\u062f\u0645\u062e\u062a\u0627\u0631 \u0645\u0634\u0642 \u06a9\u0627 \u062e\u0644\u0627\u0635\u06c1', title: '\u0637\u0627\u0644\u0628 \u0639\u0644\u0645 \u06a9\u06cc \u067e\u06cc\u0634 \u0631\u0641\u062a \u06a9\u0627 \u067e\u0648\u0631\u0679 \u0641\u0648\u0644\u06cc\u0648', unifiedTitle: '\u0645\u062a\u062d\u062f\u06c1 \u062a\u0639\u0644\u06cc\u0645\u06cc \u067e\u0648\u0631\u0679 \u0641\u0648\u0644\u06cc\u0648', preparedFor: '\u062a\u06cc\u0627\u0631 \u06a9\u0631\u062f\u06c1 \u0628\u0631\u0627\u0626\u06d2', sessions: '\u0645\u06a9\u0645\u0644 \u0633\u06cc\u0634\u0646\u0632', activeTime: '\u0641\u0639\u0627\u0644 \u0645\u0637\u0627\u0644\u0639\u06c1 \u06a9\u0627 \u0648\u0642\u062a', days: '\u0645\u0634\u0642 \u06a9\u06d2 \u062f\u0646', weeklyGoal: '\u06c1\u0641\u062a\u06c1 \u0648\u0627\u0631 \u06c1\u062f\u0641', milestones: '\u0645\u06a9\u0645\u0644 \u0645\u06c1\u0627\u0631\u062a\u06cc \u0645\u0631\u0627\u062d\u0644', strands: '\u0645\u0637\u0627\u0644\u0639\u06c1 \u06a9\u06d2 \u0634\u0639\u0628\u0648\u06ba \u06a9\u0627 \u062e\u0644\u0627\u0635\u06c1', mathHeading: '\u06af\u0627\u0626\u06cc\u0688\u0688 \u0631\u06cc\u0627\u0636\u06cc \u067e\u0627\u062a\u06be \u0648\u06d2', storyHeading: '\u0633\u0679\u0648\u0631\u06cc \u0679\u0631\u06cc\u0644', openPacketsHeading: '\u0645\u062d\u0641\u0648\u0638 \u0645\u0634\u0642 \u0641\u0627\u0626\u0644\u06cc\u06ba', agencyHeading: '\u0645\u0634\u0642 \u06a9\u0627 \u062c\u0627\u0626\u0632\u06c1 \u0627\u0648\u0631 \u062a\u0648\u062c\u06c1 \u06a9\u0627 \u06c1\u062f\u0641', dateLabel: '\u062a\u0627\u0631\u06cc\u062e', initialsLabel: '\u0637\u0627\u0644\u0628 \u0639\u0644\u0645 / \u0631\u06c1\u0646\u0645\u0627 \u062f\u0633\u062a\u062e\u0637', footer: '\u063a\u06cc\u0631 \u0631\u0633\u0645\u06cc \u0645\u0634\u0642 \u06a9\u0627 \u062e\u0644\u0627\u0635\u06c1 \u2014 \u06cc\u06c1 \u0645\u0639\u06cc\u0627\u0631\u06cc \u0627\u0645\u062a\u062d\u0627\u0646 \u06cc\u0627 \u0627\u0633\u06a9\u0648\u0644 \u06af\u0631\u06cc\u0688 \u0646\u06c1\u06cc\u06ba \u06c1\u06d2\u06d4' },
+    ne: { name: 'Nepali', nativeName: '\u0928\u0947\u092a\u093e\u0932\u0940', rtl: false, kicker: '\u0905\u0928\u094c\u092a\u091a\u093e\u0930\u093f\u0915 \u0938\u094d\u0935-\u0905\u092d\u094d\u092f\u093e\u0938 \u0938\u093e\u0930\u093e\u0902\u0936', title: '\u0935\u093f\u0926\u094d\u092f\u093e\u0930\u094d\u0925\u0940 \u092a\u094d\u0930\u0917\u0924\u093f \u092a\u094b\u0930\u094d\u091f\u092b\u094b\u0932\u093f\u092f\u094b', unifiedTitle: '\u090f\u0915\u0940\u0915\u0943\u0924 \u0938\u093f\u0915\u093e\u0907 \u092a\u094b\u0930\u094d\u091f\u092b\u094b\u0932\u093f\u092f\u094b', preparedFor: '\u0915\u094b \u0932\u093e\u0917\u093f \u0924\u092f\u093e\u0930', sessions: '\u092a\u0942\u0930\u093e \u092d\u090f\u0915\u093e \u0938\u0924\u094d\u0930', activeTime: '\u0938\u0915\u094d\u0930\u093f\u092f \u092a\u0920\u0928 \u0938\u092e\u092f', days: '\u0905\u092d\u094d\u092f\u093e\u0938\u0915\u093e \u0926\u093f\u0928', weeklyGoal: '\u0938\u093e\u092a\u094d\u0924\u093e\u0939\u093f\u0915 \u0932\u0915\u094d\u0937\u094d\u092f', milestones: '\u092a\u0942\u0930\u093e \u0938\u0940\u092a \u091a\u0930\u0923', strands: '\u092a\u0920\u0928 \u0915\u094d\u0937\u0947\u0924\u094d\u0930 \u0938\u093e\u0930\u093e\u0902\u0936', mathHeading: '\u0928\u093f\u0930\u094d\u0926\u0947\u0936\u093f\u0924 \u0917\u0923\u093f\u0924 \u092e\u093e\u0930\u094d\u0917', storyHeading: '\u0915\u0925\u093e \u092f\u093e\u0924\u094d\u0930\u093e', openPacketsHeading: '\u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 \u0905\u092d\u094d\u092f\u093e\u0938 \u092b\u093e\u0907\u0932', agencyHeading: '\u0905\u092d\u094d\u092f\u093e\u0938 \u0938\u092e\u0940\u0915\u094d\u0937\u093e \u0930 \u0932\u0915\u094d\u0937\u094d\u092f', dateLabel: '\u092e\u093f\u0924\u093f', initialsLabel: '\u0935\u093f\u0926\u094d\u092f\u093e\u0930\u094d\u0925\u0940 / \u0936\u093f\u0915\u094d\u0937\u0915 \u0939\u0938\u094d\u0924\u093e\u0915\u094d\u0937\u0930', footer: '\u0905\u0928\u094c\u092a\u091a\u093e\u0930\u093f\u0915 \u0905\u092d\u094d\u092f\u093e\u0938 \u0938\u093e\u0930\u093e\u0902\u0936 \u2014 \u092f\u094b \u092e\u093e\u0928\u0915\u0940\u0915\u0943\u0924 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0935\u093e \u0935\u093f\u0926\u094d\u092f\u093e\u0932\u092f \u0917\u094d\u0930\u0947\u0921 \u0939\u094b\u0907\u0928\u0964' },
+    ko: { name: 'Korean', nativeName: '\ud55c\uad6d\uc5b4', rtl: false, kicker: '\ube44\uacf5\uc2dd \uc790\uae30\uc8fc\ub3c4 \uc5f0\uc2b5 \uc694\uc57d', title: '\ud559\uc0dd \ud559\uc2b5 \uc9c4\ud589 \ud3ec\ud2b8\ud3f4\ub9ac\uc624', unifiedTitle: '\ud1b5\ud569 \ud559\uc2b5 \ud3ec\ud2b8\ud3f4\ub9ac\uc624', preparedFor: '\ud559\uc0dd', sessions: '\uc644\ub8cc\ud55c \uc138\uc158', activeTime: '\uc77d\uae30 \ud65c\ub3d9 \uc2dc\uac04', days: '\uc5f0\uc2b5 \uc77c\uc218', weeklyGoal: '\uc8fc\uac04 \ubaa9\ud45c', milestones: '\uc644\ub8cc\ud55c \uae30\uc220 \ub2e8\uacc4', strands: '\uc77d\uae30 \uc601\uc5ed \uc694\uc57d', mathHeading: '\uc218\ud559 \ud559\uc2b5 \uacbd\ub85c \uc694\uc57d', storyHeading: '\uc774\uc57c\uae30 \ud0d0\ud5d8 \ud558\uc774\ub77c\uc774\ud2b8', openPacketsHeading: '\uc800\uc7a5\ub41c \uc5f0\uc2b5 \ud30c\uc77c', agencyHeading: '\uc5f0\uc2b5 \uc131\ucc30 \ubc0f \uc9d1\uc911 \ubaa9\ud45c', dateLabel: '\ub0a0\uc9dc', initialsLabel: '\ud559\uc0dd / \uba58\ud1a0 \uc11c\uba85', footer: '\ube44\uacf5\uc2dd \uc5f0\uc2b5 \uc694\uc57d \u2014 \ud45c\uc900\ud654 \uc2dc\ud5d8\uc774\ub098 \ud559\uad50 \uc131\uc801\uc774 \uc544\ub2d9\ub2c8\ub2e4.' },
+    tl: { name: 'Tagalog', nativeName: 'Tagalog', rtl: false, kicker: 'Impormal na buod ng sariling pagsasanay', title: 'Portfolio ng Pag-unlad ng Mag-aaral', unifiedTitle: 'Pinagsamang Portfolio ng Pagkatuto', preparedFor: 'Inihanda para kay', sessions: 'Natapos na sesyon', activeTime: 'Aktibong oras sa pagbasa', days: 'Araw ng pagsasanay', weeklyGoal: 'Lingguhang layunin', milestones: 'Natapos na kasanayan', strands: 'Buod ng mga bahagi ng pagbasa', mathHeading: 'Guided Math Pathway', storyHeading: 'Story Trail', openPacketsHeading: 'Mga naka-save na practice file', agencyHeading: 'Pagninilay at layuning pokus', dateLabel: 'Petsa', initialsLabel: 'Lagda ng mag-aaral / gabay', footer: 'Impormal na buod ng pagsasanay \u2014 hindi pamantayang pagsusulit o marka sa paaralan.' },
+  };
+
+  var UDL_FEELINGS = [
+    { id: 'ready', label: 'Ready to keep going' },
+    { id: 'getting_hang', label: 'Getting the hang of it' },
+    { id: 'teacher_checkin', label: 'Want a teacher check-in' },
+  ];
+  var UDL_FOCUS_GOALS = [
+    { id: 'hear_again', label: 'Use Hear Again' },
+    { id: 'worked_example', label: 'Check a Worked Example first' },
+    { id: 'take_my_time', label: 'Take my time' },
+  ];
+
+  function listPortfolioLanguages() {
+    return PORTFOLIO_LANG_ORDER.map(function (c) {
+      var m = PORTFOLIO_LANG_META[c];
+      return { code: c, name: m.name, nativeName: m.nativeName, dir: m.rtl ? 'rtl' : 'ltr' };
+    });
+  }
+
+  function getPortfolioStrings(lang) {
+    var c = String(lang || 'en').trim().toLowerCase().split(/[-_]/)[0];
+    var code = own(PORTFOLIO_LANG_META, c) ? c : 'en';
+    var m = PORTFOLIO_LANG_META[code];
+    return Object.assign({ code: code, dir: m.rtl ? 'rtl' : 'ltr' }, m);
+  }
+
   function buildCertificateHtml(summary, options) {
     var sum = summary && typeof summary === 'object' ? summary : summarizeSessions([]);
     var opts = options && typeof options === 'object' ? options : {};
+    var pStr = getPortfolioStrings(opts.lang || 'en');
     var snap = sum.snapshot || {};
     var weekly = opts.weekly || snap.weekly || computeWeeklyMinutes([], opts.weeklyGoalMin || DEFAULT_WEEKLY_GOAL_MIN);
     var milestones = Array.isArray(opts.milestones) ? opts.milestones : detectMilestones(sum, weekly);
-    var gp = sum.guidedPathway || snap.guidedPathway || null;
-    var gmp = sum.guidedMathPathway || snap.guidedMathPathway || null;
-    var hasReadingData = Boolean(
-      (snap.sessionCount || 0) > 0
-      || gp
-      || (Array.isArray(sum.strandList) && sum.strandList.some(function (st) { return st && st.items > 0; }))
-    );
-    var hasMathData = Boolean(sum.hasMathData || gmp || (snap.mathSessionCount || 0) > 0);
-    var mathOnly = hasMathData && !hasReadingData;
-    var bothDomains = hasMathData && hasReadingData;
-    var studentName = cleanText(opts.studentName || opts.learner || snap.learner, 60)
-      || (mathOnly ? 'Self-Paced Math Learner' : (bothDomains ? 'Self-Paced Learner' : 'Self-Paced Reader'));
+    var studentName = cleanText(opts.studentName || opts.learner || snap.learner, 60) || 'Self-Paced Reader';
     var latestHistoryDate = (Array.isArray(sum.history) && sum.history[0] && sum.history[0].date) || '';
     var dateLabel = cleanText(opts.dateLabel, 40)
       || (opts.date ? formatDate(opts.date) : '')
       || (latestHistoryDate ? formatDate(latestHistoryDate) : formatDate(new Date().toISOString().slice(0, 10)));
+    var mathSnap = (opts.mathSnapshot && typeof opts.mathSnapshot === 'object') ? opts.mathSnapshot : null;
+    var storyItem = opts.storyTrail || (Array.isArray(sum.storyTrails) && sum.storyTrails.length ? sum.storyTrails[0] : null);
+    var openPkts = (opts.openPackets && typeof opts.openPackets === 'object' && opts.openPackets.count > 0) ? opts.openPackets : null;
+    var focusGoalText = cleanText(opts.focusGoal, 90);
+    var feelingText = cleanText(opts.feeling, 90);
+    var hasUnifiedExtras = !!(mathSnap || storyItem || openPkts || focusGoalText || feelingText);
+    var docTitleText = hasUnifiedExtras ? pStr.unifiedTitle : pStr.title;
     var trackLine = cleanText(opts.trackLabel, 80)
-      || (mathOnly
-        ? (snap.mathPlacement && snap.mathPlacement.overallTrackLabel
-          ? ('Math Track: ' + snap.mathPlacement.overallTrackLabel)
-          : 'Self-Paced Math Practice')
-        : (snap.placement && snap.placement.overallTrackLabel
-          ? ('Reading Track: ' + snap.placement.overallTrackLabel)
-          : (bothDomains ? 'Self-Paced Reading & Math Practice' : 'Self-Paced Reading Practice')));
+      || (snap.placement && snap.placement.overallTrackLabel ? ('Reading Track: ' + snap.placement.overallTrackLabel) : 'Self-Paced Reading Practice');
 
-    var emptyMilestoneCopy = mathOnly
-      ? 'Add completed math results files to record earned skill milestones.'
-      : (bothDomains
-        ? 'Add completed reading or math results files to record earned skill milestones.'
-        : 'Add completed reading results files to record earned strand milestones.');
     var milestoneHtml = milestones.length
       ? ('<ul class="cert-milestones">' + milestones.map(function (m) {
         return '<li class="cert-badge"><strong>' + escHtml(m.label) + '</strong><span>' + escHtml(m.detail) + '</span></li>';
       }).join('') + '</ul>')
-      : ('<p class="cert-empty">' + emptyMilestoneCopy + '</p>');
+      : '<p class="cert-empty">Add completed reading results files to record earned strand milestones.</p>';
 
     var activeStrands = (Array.isArray(sum.strandList) ? sum.strandList : []).filter(function (st) {
       return st && st.items > 0;
@@ -1308,43 +1896,80 @@
         + '</tbody></table>')
       : '';
 
-    var activeMathStrands = hasMathData
-      ? (Array.isArray(sum.mathStrandList) ? sum.mathStrandList : []).filter(function (st) { return st && st.items > 0; })
-      : [];
-    var mathStrandsHtml = activeMathStrands.length
-      ? ('<table class="cert-table" aria-label="Math strand summary">'
-        + '<thead><tr><th scope="col">Math Strand</th><th scope="col">Sessions</th><th scope="col">First-Try Accuracy</th></tr></thead>'
-        + '<tbody>'
-        + activeMathStrands.map(function (st) {
-          return '<tr><td>' + escHtml(st.label) + '</td><td>' + escHtml(String(st.sessions)) + '</td><td>' + escHtml(st.firstTryPct + '% (' + st.firstTry + '/' + st.items + ')') + '</td></tr>';
-        }).join('')
-        + '</tbody></table>')
-      : '';
-
-    var pathwayHtml = '';
-    if (gp || gmp) {
-      var pwCards = [];
-      if (gp) {
-        var rStepCert = Math.max(1, Math.min(16, gp.latestStep || gp.highestStep || 1));
-        pwCards.push('<div class="cert-stat"><span class="cert-stat-label">Guided Reading Pathway</span><span class="cert-stat-val">Step ' + escHtml(String(rStepCert)) + ' / 16</span></div>');
+    var mathHtml = '';
+    var gmpCert = sum.guidedMathPathway || snap.guidedMathPathway || null;
+    var activeMathStrands = (Array.isArray(sum.mathStrandList) ? sum.mathStrandList : []).filter(function (st) {
+      return st && st.items > 0;
+    });
+    if (mathSnap) {
+      var mathBits = [];
+      if (mathSnap.currentStep) mathBits.push('Step ' + mathSnap.currentStep + ' of 20');
+      if (mathSnap.masteredCount > 0) mathBits.push(countWord(mathSnap.masteredCount, 'mastered badge'));
+      if (mathSnap.firstTryPct !== null && mathSnap.firstTryPct !== undefined && mathSnap.attempted > 0) {
+        mathBits.push(mathSnap.firstTry + ' of ' + mathSnap.attempted + ' first-try (' + mathSnap.firstTryPct + '%)');
       }
-      if (gmp) {
-        var mStepCert = Math.max(1, Math.min(17, gmp.latestStep || gmp.highestStep || 1));
-        var mMetaCert = own(MATH_STEP_META, mStepCert) ? MATH_STEP_META[mStepCert] : null;
-        pwCards.push('<div class="cert-stat"><span class="cert-stat-label">Guided Math Pathway</span><span class="cert-stat-val">Step ' + escHtml(String(mStepCert)) + ' / 17' + (mMetaCert ? (' \u2014 ' + escHtml(mMetaCert.title)) : '') + '</span></div>');
-      }
-      pathwayHtml = '<h2 class="cert-section-title">Guided Pathway Progress</h2><section class="cert-stats" aria-label="Guided Pathway Progress">' + pwCards.join('') + '</section>';
+      if (mathSnap.weeklyMinutes > 0) mathBits.push(mathSnap.weeklyMinutes + ' min this week');
+      else if (mathSnap.activeMinutes > 0) mathBits.push(mathSnap.activeMinutes + ' min logged');
+      mathHtml = '<h2 class="cert-section-title">' + escHtml(pStr.mathHeading) + '</h2>'
+        + '<div class="cert-domain-box"><p>' + escHtml(mathBits.length ? mathBits.join(' \u00b7 ') : 'Guided Math Pathway active') + '</p></div>';
+    } else if (sum.hasMathData || gmpCert || activeMathStrands.length) {
+      var hmBits = [];
+      if (gmpCert && gmpCert.latestStep) hmBits.push('Step ' + gmpCert.latestStep + ' of 20');
+      if (snap.mathSessionCount > 0) hmBits.push(countWord(snap.mathSessionCount, 'math session'));
+      var hmTable = activeMathStrands.length
+        ? ('<table class="cert-table" aria-label="Math strand summary">'
+          + '<thead><tr><th scope="col">Math Strand</th><th scope="col">Sessions</th><th scope="col">First-Try Accuracy</th></tr></thead>'
+          + '<tbody>'
+          + activeMathStrands.map(function (st) {
+            return '<tr><td>' + escHtml(st.label) + '</td><td>' + escHtml(String(st.sessions)) + '</td><td>' + escHtml(st.firstTryPct + '% (' + st.firstTry + '/' + st.items + ')') + '</td></tr>';
+          }).join('')
+          + '</tbody></table>')
+        : '';
+      mathHtml = '<h2 class="cert-section-title">' + escHtml(pStr.mathHeading) + '</h2>'
+        + (hmBits.length ? ('<div class="cert-domain-box"><p>' + escHtml(hmBits.join(' \u00b7 ')) + '</p></div>') : '')
+        + hmTable;
     }
 
+    var storyHtml = '';
+    if (storyItem) {
+      var stBits = [];
+      if (storyItem.day) stBits.push('Day ' + storyItem.day);
+      if (storyItem.title) stBits.push(storyItem.title);
+      if (storyItem.stopsDone || storyItem.completedStops) stBits.push(String(storyItem.stopsDone || storyItem.completedStops) + ' stops completed');
+      if (storyItem.dateLabel || storyItem.date) stBits.push(storyItem.dateLabel || formatDate(storyItem.date));
+      storyHtml = '<h2 class="cert-section-title">' + escHtml(pStr.storyHeading) + '</h2>'
+        + '<div class="cert-domain-box"><p>' + escHtml(stBits.join(' \u00b7 ') || 'Story Trail progress recorded') + '</p></div>';
+    }
+
+    var openPacketsHtml = '';
+    if (openPkts) {
+      var opBits = [countWord(openPkts.count, 'saved packet result')];
+      if (openPkts.latestTitle) opBits.push('Latest: ' + openPkts.latestTitle);
+      if (openPkts.latestDate) opBits.push(openPkts.latestDate);
+      openPacketsHtml = '<h2 class="cert-section-title">' + escHtml(pStr.openPacketsHeading) + '</h2>'
+        + '<div class="cert-domain-box"><p>' + escHtml(opBits.join(' \u00b7 ')) + '</p></div>';
+    }
+
+    var agencyHtml = '';
+    if (feelingText || focusGoalText) {
+      var agBits = [];
+      if (feelingText) agBits.push('Check-in: ' + feelingText);
+      if (focusGoalText) agBits.push('Next focus goal: ' + focusGoalText);
+      agencyHtml = '<h2 class="cert-section-title">' + escHtml(pStr.agencyHeading) + '</h2>'
+        + '<div class="cert-domain-box"><p>' + escHtml(agBits.join(' \u00b7 ')) + '</p></div>';
+    }
+
+    var certCvdOn = opts.cvdPalette === true;
     var css = [
       '@page { size: landscape; margin: 0.5in; }',
       '* { box-sizing: border-box; }',
+      certCvdOn ? ':root { --cvd-blue: #0072B2; --cvd-vermillion: #D55E00; --cvd-green: #009E73; --cvd-orange: #E69F00; --cvd-sky: #56B4E9; --cvd-purple: #CC79A7; }' : '',
       'body { margin: 0; padding: 1.5rem; background: #f4f6f9; color: #162033; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.45; }',
-      '.cert-frame { max-width: 58rem; margin: 0 auto; padding: 2rem 2.25rem; background: #ffffff; border: 4px double #1d3557; border-radius: 10px; }',
+      '.cert-frame { max-width: 58rem; margin: 0 auto; padding: 2rem 2.25rem; background: #ffffff; border: 4px double ' + (certCvdOn ? 'var(--cvd-blue, #0072B2)' : '#1d3557') + '; border-radius: 10px; }',
       '.cert-kicker { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #3d5a80; }',
       '.cert-title { margin: 0.35rem 0 0; font-family: Georgia, "Times New Roman", serif; font-size: 2rem; line-height: 1.2; color: #162033; }',
       '.cert-track { margin: 0.3rem 0 0; font-size: 0.98rem; color: #475569; }',
-      '.cert-recipient { margin: 1.25rem 0 1rem; padding: 0.9rem 1.15rem; background: #f8fafc; border-left: 4px solid #1d3557; }',
+      '.cert-recipient { margin: 1.25rem 0 1rem; padding: 0.9rem 1.15rem; background: #f8fafc; border-inline-start: 4px solid ' + (certCvdOn ? 'var(--cvd-green, #009E73)' : '#1d3557') + '; }',
       '.cert-presented { display: block; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #475569; }',
       '.cert-name { display: block; margin-top: 0.2rem; font-family: Georgia, "Times New Roman", serif; font-size: 1.75rem; font-weight: 700; color: #162033; }',
       '.cert-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin: 1rem 0; }',
@@ -1352,94 +1977,66 @@
       '.cert-stat-label { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }',
       '.cert-stat-val { display: block; margin-top: 0.15rem; font-size: 1.2rem; font-weight: 700; color: #162033; font-variant-numeric: tabular-nums; }',
       '.cert-section-title { margin: 1.15rem 0 0.5rem; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #1d3557; }',
+      '.cert-domain-box { padding: 0.65rem 0.9rem; background: #f8fafc; border: 1px solid #cbd5e1; border-inline-start: 4px solid ' + (certCvdOn ? 'var(--cvd-green, #009E73)' : '#1d3557') + '; border-radius: 6px; }',
+      '.cert-domain-box p { margin: 0; font-size: 0.92rem; color: #162033; }',
       '.cert-milestones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.55rem; }',
-      '.cert-badge { padding: 0.55rem 0.75rem; border: 1.5px solid #1d3557; border-radius: 6px; background: #f8fafc; }',
+      '.cert-badge { padding: 0.55rem 0.75rem; border: 1.5px solid ' + (certCvdOn ? 'var(--cvd-blue, #0072B2)' : '#1d3557') + '; border-radius: 6px; background: #f8fafc; }',
       '.cert-badge strong { display: block; font-size: 0.92rem; color: #162033; }',
       '.cert-badge span { display: block; margin-top: 0.1rem; font-size: 0.82rem; color: #475569; }',
       '.cert-empty { margin: 0; color: #475569; font-size: 0.9rem; }',
       '.cert-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.88rem; }',
-      '.cert-table th, .cert-table td { padding: 0.45rem 0.65rem; border: 1px solid #cbd5e1; text-align: left; }',
+      '.cert-table th, .cert-table td { padding: 0.45rem 0.65rem; border: 1px solid #cbd5e1; text-align: start; }',
       '.cert-table th { background: #f1f5f9; color: #162033; }',
       '.cert-meta-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 1.35rem; padding-top: 0.9rem; border-top: 1px solid #cbd5e1; font-size: 0.9rem; color: #334155; }',
       '.cert-footer { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px dashed #cbd5e1; font-size: 0.8rem; color: #475569; }',
+      ':focus-visible { outline: 3px solid #000000; outline-offset: 2px; }',
       '@media (max-width: 40rem) { .cert-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }',
-      '@media print { body { padding: 0; background: #ffffff; } .cert-frame { border-color: #162033; print-color-adjust: exact; -webkit-print-color-adjust: exact; } }',
-      '@media (forced-colors: active) { .cert-frame, .cert-stat, .cert-badge, .cert-table th, .cert-table td { border-color: CanvasText; } }',
-    ].join('\n');
-
-    var certDocTitle = mathOnly
-      ? ('Math Progress Certificate \u2014 ' + escHtml(studentName))
-      : (bothDomains
-        ? ('Reading & Math Progress Certificate \u2014 ' + escHtml(studentName))
-        : ('Reading Progress Certificate \u2014 ' + escHtml(studentName)));
-    var certKicker = mathOnly
-      ? 'Informal Self-Paced Math Practice Summary'
-      : (bothDomains
-        ? 'Informal Self-Paced Reading &amp; Math Practice Summary'
-        : 'Informal Self-Paced Reading Practice Summary');
-    var certHeading = mathOnly
-      ? 'Math Progress Certificate'
-      : (bothDomains
-        ? 'Reading &amp; Math Progress Certificate'
-        : 'Reading Progress Certificate');
-    var totalSessStat = mathOnly
-      ? String(snap.mathSessionCount || (gmp ? gmp.sessions : 0))
-      : (bothDomains
-        ? String((snap.sessionCount || 0) + (snap.mathSessionCount || 0))
-        : String(snap.sessionCount || 0));
-    var activeTimeLabel = mathOnly
-      ? 'Active Math Time'
-      : (bothDomains ? 'Active Practice Time' : 'Active Reading Time');
-    var statsAriaLabel = mathOnly
-      ? 'Math summary totals'
-      : (bothDomains ? 'Reading and math summary totals' : 'Reading summary totals');
-    var certGoalMin = normalizePresetGoal((weekly && weekly.goalMin) || opts.weeklyGoalMin || DEFAULT_WEEKLY_GOAL_MIN);
-    var certWeeklyMin = (mathOnly && snap.mathWeekly) ? (snap.mathWeekly.weeklyMinutes || 0) : (weekly.weeklyMinutes || 0);
-    var certFooter = mathOnly
-      ? 'Informal Self-Paced Math Practice Summary \u2014 for personal math reflection only; not a standardized test, school grade, or official credential. Generated offline in your browser with nothing uploaded.'
-      : (bothDomains
-        ? 'Informal Self-Paced Reading &amp; Math Practice Summary \u2014 for personal practice reflection only; not a standardized test, school grade, or official credential. Generated offline in your browser with nothing uploaded.'
-        : 'Informal Self-Paced Reading Practice Summary \u2014 for personal reading reflection only; not a standardized test, school grade, or official credential. Generated offline in your browser with nothing uploaded.');
+      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none; transition: none; scroll-behavior: auto; } }',
+      '@media print { body { padding: 0; background: #ffffff; } .cert-frame, .cert-recipient, .cert-badge, .cert-domain-box { border-color: #162033; print-color-adjust: exact; -webkit-print-color-adjust: exact; } }',
+      '@media (forced-colors: active) { .cert-frame, .cert-stat, .cert-badge, .cert-domain-box, .cert-table th, .cert-table td { border-color: CanvasText; } }',
+    ].filter(Boolean).join('\n');
 
     return [
       '<!doctype html>',
-      '<html lang="en">',
+      '<html lang="' + escHtml(pStr.code) + '"' + (pStr.rtl ? ' dir="rtl"' : '') + (certCvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>',
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
       '<meta http-equiv="Content-Security-Policy" content="' + CERT_CSP + '">',
       '<meta name="referrer" content="no-referrer">',
-      '<title>' + certDocTitle + '</title>',
+      '<title>' + escHtml(docTitleText) + ' \u2014 ' + escHtml(studentName) + '</title>',
       '<style>',
       css,
       '</style>',
       '</head>',
       '<body>',
       '<main class="cert-frame">',
-      '<p class="cert-kicker">' + certKicker + '</p>',
-      '<h1 class="cert-title">' + certHeading + '</h1>',
+      '<p class="cert-kicker">' + escHtml(pStr.kicker) + '</p>',
+      '<h1 class="cert-title">' + escHtml(docTitleText) + '</h1>',
       '<p class="cert-track">' + escHtml(trackLine) + '</p>',
       '<div class="cert-recipient">',
-      '<span class="cert-presented">Prepared for</span>',
+      '<span class="cert-presented">' + escHtml(pStr.preparedFor) + '</span>',
       '<span class="cert-name">' + escHtml(studentName) + '</span>',
       '</div>',
-      '<section class="cert-stats" aria-label="' + statsAriaLabel + '">',
-      '<div class="cert-stat"><span class="cert-stat-label">Sessions Completed</span><span class="cert-stat-val">' + escHtml(totalSessStat) + '</span></div>',
-      '<div class="cert-stat"><span class="cert-stat-label">' + activeTimeLabel + '</span><span class="cert-stat-val">' + escHtml(snap.totalMinutesLabel || '0 min') + '</span></div>',
-      '<div class="cert-stat"><span class="cert-stat-label">Practice Days</span><span class="cert-stat-val">' + escHtml(String(snap.distinctDays || 0)) + '</span></div>',
-      '<div class="cert-stat"><span class="cert-stat-label">Weekly Goal</span><span class="cert-stat-val">' + escHtml(certWeeklyMin + ' / ' + certGoalMin + ' min') + '</span></div>',
+      '<section class="cert-stats" aria-label="Reading summary totals">',
+      '<div class="cert-stat"><span class="cert-stat-label">' + escHtml(pStr.sessions) + '</span><span class="cert-stat-val">' + escHtml(String(snap.sessionCount || 0)) + '</span></div>',
+      '<div class="cert-stat"><span class="cert-stat-label">' + escHtml(pStr.activeTime) + '</span><span class="cert-stat-val">' + escHtml(snap.totalMinutesLabel || '0 min') + '</span></div>',
+      '<div class="cert-stat"><span class="cert-stat-label">' + escHtml(pStr.days) + '</span><span class="cert-stat-val">' + escHtml(String(snap.distinctDays || 0)) + '</span></div>',
+      '<div class="cert-stat"><span class="cert-stat-label">' + escHtml(pStr.weeklyGoal) + '</span><span class="cert-stat-val">' + escHtml(weekly.known === false ? 'Check dates' : weekly.weeklyMinutes + ' / ' + weekly.goalMin + ' min') + '</span></div>',
       '</section>',
-      pathwayHtml,
-      '<h2 class="cert-section-title">Completed Skill Milestones</h2>',
+      '<h2 class="cert-section-title">' + escHtml(pStr.milestones) + '</h2>',
       milestoneHtml,
-      strandsHtml ? ('<h2 class="cert-section-title">Reading Strand Summary</h2>' + strandsHtml) : '',
-      mathStrandsHtml ? ('<h2 class="cert-section-title">Math Strand Summary</h2>' + mathStrandsHtml) : '',
+      strandsHtml ? ('<h2 class="cert-section-title">' + escHtml(pStr.strands) + '</h2>' + strandsHtml) : '',
+      mathHtml,
+      storyHtml,
+      openPacketsHtml,
+      agencyHtml,
       '<div class="cert-meta-row">',
-      '<span>Date: <strong>' + escHtml(dateLabel) + '</strong></span>',
-      '<span>Student / Mentor Initials: ________________________</span>',
+      '<span>' + escHtml(pStr.dateLabel) + ': <strong>' + escHtml(dateLabel) + '</strong></span>',
+      '<span>' + escHtml(pStr.initialsLabel) + ': ________________________</span>',
       '</div>',
       '<footer class="cert-footer">',
-      certFooter,
+      escHtml(pStr.footer),
       '</footer>',
       '</main>',
       '</body>',
@@ -3351,7 +3948,9 @@
     }
     var weeklyGoalSelect = doc.getElementById('weekly-goal-select');
     var certNameInput = doc.getElementById('cert-name');
+    var portfolioLangSelect = doc.getElementById('portfolio-lang');
     var downloadCertBtn = doc.getElementById('download-certificate');
+    var portfolioLangManual = false;
     var toggleMathBtn = doc.getElementById('toggle-math-view');
     var downloadMathPlanBtn = doc.getElementById('download-math-plan');
     var downloadWritingPortBtn = doc.getElementById('download-writing-portfolio');
@@ -3371,10 +3970,15 @@
     var state = {
       sessions: [],
       byId: Object.create(null),
+      mathSnapshot: null,
+      mathSessionIds: Object.create(null),
       remember: false,
       busy: false,
+      readerEpoch: 0,
       weeklyGoalMin: DEFAULT_WEEKLY_GOAL_MIN,
       lastSummary: null,
+      cvdPalette: false,
+      udlReflection: { feeling: '', focusGoal: '' },
     };
 
     var $ = function (id) { return doc.getElementById(id); };
@@ -3394,10 +3998,94 @@
       if (textVal != null) node.textContent = textVal;
       return node;
     };
-    var say = function (msg) {
+    function ensureSrStatus() {
       var live = $('said');
-      if (live) live.textContent = msg;
+      if (!live && doc && doc.body) {
+        live = doc.createElement('p');
+        live.id = 'said';
+        live.className = 'sr-only';
+        doc.body.appendChild(live);
+      }
+      if (live) {
+        if (!live.classList.contains('sr-only')) live.classList.add('sr-only');
+        live.setAttribute('role', 'status');
+        live.setAttribute('aria-live', 'polite');
+        live.setAttribute('aria-atomic', 'true');
+      }
+      return live;
+    }
+    var say = function (msg) {
+      var live = ensureSrStatus();
+      if (live) live.textContent = msg == null ? '' : String(msg);
     };
+    function prefersReducedMotion() {
+      try {
+        return !!(win && typeof win.matchMedia === 'function'
+          && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (_) {
+        return false;
+      }
+    }
+    function scrollIntoViewRespectingMotion(node, opts) {
+      if (!node || typeof node.scrollIntoView !== 'function') return;
+      var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+      var block = (opts && opts.block) || 'nearest';
+      try {
+        node.scrollIntoView({ behavior: behavior, block: block });
+      } catch (_) {
+        try { node.scrollIntoView(); } catch (__) {}
+      }
+    }
+    function isEditableTarget(target) {
+      if (!target) return false;
+      var tag = target.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+    }
+    var TIER_CUES = {
+      advance: { label: '[Ready]', color: '#009E73', dash: 'none' },
+      parallel: { label: '[Steady]', color: '#0072B2', dash: '6 3' },
+      reteach: { label: '[Review]', color: '#D55E00', dash: '2 3' },
+      none: { label: '[Start]', color: '#56B4E9', dash: '4 4' },
+    };
+    function applyCvdPalette(on) {
+      var active = !!on;
+      if (doc && doc.documentElement) {
+        if (active) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('progress-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+      }
+    }
+    function toggleCvdPalette() {
+      state.cvdPalette = !state.cvdPalette;
+      applyCvdPalette(state.cvdPalette);
+      if (state.lastSummary) render();
+      say(state.cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    }
+    function mountCvdPaletteToggle() {
+      if ($('progress-cvd-toggle') || !doc) return $('progress-cvd-toggle');
+      var lead = doc.querySelector('.progress-lead');
+      var host = null;
+      if (lead && lead.parentNode) {
+        host = el('div', 'progress-a11y-bar no-print');
+        lead.parentNode.insertBefore(host, lead.nextSibling);
+      } else {
+        host = doc.querySelector('.dashboard-tools') || $('drop-section') || doc.querySelector('main');
+      }
+      if (!host) return null;
+      var btn = el('button', 'btn btn-small', state.cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette');
+      btn.type = 'button';
+      btn.id = 'progress-cvd-toggle';
+      btn.setAttribute('data-cvd-toggle', '1');
+      btn.setAttribute('aria-pressed', state.cvdPalette ? 'true' : 'false');
+      btn.addEventListener('click', toggleCvdPalette);
+      host.appendChild(btn);
+      applyCvdPalette(state.cvdPalette);
+      return btn;
+    }
 
     function getStorage() {
       try { return win.localStorage; } catch (_) { return null; }
@@ -3469,7 +4157,7 @@
       var st = getStorage();
       try {
         if (!st) throw new Error('Storage unavailable');
-        if (!state.sessions.length) {
+        if (!state.sessions.length && !state.mathSnapshot) {
           return;
         }
         var payload = {
@@ -3477,6 +4165,10 @@
           savedAt: new Date().toISOString(),
           weeklyGoalMin: normalizePresetGoal(state.weeklyGoalMin),
           sessions: state.sessions.slice(0, MAX_STORED_SESSIONS).map(compactStoredSession).filter(Boolean),
+          mathSnapshot: state.mathSnapshot ? Object.assign({}, state.mathSnapshot) : null,
+          udlReflection: (state.udlReflection && (state.udlReflection.feeling || state.udlReflection.focusGoal))
+            ? { feeling: cleanText(state.udlReflection.feeling, 60), focusGoal: cleanText(state.udlReflection.focusGoal, 90) }
+            : null,
         };
         st.setItem(STORAGE_KEY, JSON.stringify(payload));
       } catch (_) {
@@ -3499,7 +4191,7 @@
       if (!raw) return false;
       var parsed = null;
       try { parsed = safeJsonParse(raw); } catch (_) { parsed = null; }
-      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.sessions) || !parsed.sessions.length) {
+      if (!parsed || typeof parsed !== 'object' || ((!Array.isArray(parsed.sessions) || !parsed.sessions.length) && !parsed.mathSnapshot)) {
         eraseStorageOnly();
         return false;
       }
@@ -3548,7 +4240,16 @@
         state.byId[c.sessionId] = true;
         state.sessions.push(c);
       });
-      if (!state.sessions.length) {
+      if (parsed.mathSnapshot && typeof parsed.mathSnapshot === 'object') {
+        state.mathSnapshot = mergeMathSnapshots(null, parsed.mathSnapshot);
+      }
+      if (parsed.udlReflection && typeof parsed.udlReflection === 'object') {
+        state.udlReflection = {
+          feeling: cleanText(parsed.udlReflection.feeling, 60),
+          focusGoal: cleanText(parsed.udlReflection.focusGoal, 90),
+        };
+      }
+      if (!state.sessions.length && !state.mathSnapshot) {
         eraseStorageOnly();
         return false;
       }
@@ -5145,7 +5846,228 @@
       host.appendChild(table);
     }
 
+    function resolveLaunchpadLang() {
+      try {
+        if (win && win.AlloPacketUdl && typeof win.AlloPacketUdl.getLang === 'function') {
+          return win.AlloPacketUdl.getLang();
+        }
+        var raw = win && win.localStorage && win.localStorage.getItem('alloflow-packets-udl/1');
+        if (raw) {
+          var parsed = safeJsonParse(raw);
+          if (parsed && parsed.lang) return String(parsed.lang);
+        }
+      } catch (_) {}
+      return 'en';
+    }
+
+    function renderDeviceLaunchpad() {
+      var host = $('device-pathways-launchpad');
+      if (!host) return;
+      host.textContent = '';
+      var storage = null;
+      try { storage = win && win.localStorage; } catch (_) {}
+      var devSnap = readDevicePathwaySnapshots(storage, { weeklyGoalMin: state.weeklyGoalMin });
+      var L = getLaunchpadStrings(resolveLaunchpadLang());
+      if (L.rtl) host.setAttribute('dir', 'rtl');
+      else host.removeAttribute('dir');
+      host.setAttribute('data-launchpad-lang', L.code);
+      host.setAttribute('aria-label', L.title);
+
+      var head = el('div', 'device-launchpad-head');
+      var headText = el('div', '');
+      var title = el('h2', 'device-launchpad-title', L.title);
+      title.id = 'device-launchpad-title';
+      headText.appendChild(title);
+      headText.appendChild(el('p', 'hint', devSnap.hasAnySaved ? L.subSaved : L.subEmpty));
+      head.appendChild(headText);
+      host.appendChild(head);
+
+      if (devSnap.hasAnySaved) {
+        var barWrap = el('div', 'device-weekly-bar');
+        barWrap.setAttribute('data-device-weekly-goal', '1');
+        var barHead = el('div', 'device-weekly-bar-head');
+        barHead.appendChild(el('strong', '', L.weekPrefix + ': ' + devSnap.combinedWeeklyMinutes + ' / ' + devSnap.goalMin + ' min'));
+        barHead.appendChild(el('span', 'hint', devSnap.goalMet
+          ? L.goalMet
+          : (Math.max(0, devSnap.goalMin - devSnap.combinedWeeklyMinutes) + ' ' + L.minLeftSuffix)));
+        barWrap.appendChild(barHead);
+        var prog = el('progress', 'device-weekly-progress');
+        prog.max = devSnap.goalMin;
+        prog.value = Math.min(devSnap.goalMin, devSnap.combinedWeeklyMinutes);
+        prog.setAttribute('aria-label', L.weekPrefix + ': ' + devSnap.combinedWeeklyMinutes + ' / ' + devSnap.goalMin + ' min');
+        barWrap.appendChild(prog);
+        host.appendChild(barWrap);
+      }
+
+      var grid = el('div', 'device-launchpad-grid');
+
+      function addCard(kind, titleText, metaText, badgeText, primaryLabel, primaryHref, secondaryLabel, secondaryHref) {
+        var card = el('article', 'device-pathway-card');
+        card.setAttribute('data-device-pathway', kind);
+        var cHead = el('div', 'device-pathway-card-head');
+        cHead.appendChild(el('h3', '', titleText));
+        if (badgeText) cHead.appendChild(el('span', 'device-pathway-badge', badgeText));
+        card.appendChild(cHead);
+        card.appendChild(el('p', 'hint', metaText));
+        var acts = el('div', 'device-pathway-actions');
+        var pLink = el('a', 'btn btn-primary btn-small', primaryLabel);
+        pLink.href = primaryHref;
+        acts.appendChild(pLink);
+        if (secondaryLabel && secondaryHref) {
+          var sLink = el('a', 'btn btn-small', secondaryLabel);
+          sLink.href = secondaryHref;
+          acts.appendChild(sLink);
+        }
+        card.appendChild(acts);
+        grid.appendChild(card);
+      }
+
+      if (devSnap.reading) {
+        var r = devSnap.reading;
+        var rMeta = L.stepWord + ' ' + r.currentStep + ' / 16 \u00b7 ' + countWord(r.masteredCount, 'badge')
+          + (r.weeklyMinutes ? (' \u00b7 ' + r.weeklyMinutes + ' min') : '')
+          + (r.dueReviewCount ? (' \u00b7 ' + countWord(r.dueReviewCount, 'review') + ' due') : '');
+        var rHref = 'packets-pathway.html#step=' + r.currentStep + '&zen=1';
+        addCard('reading', L.readTitle, rMeta, L.stepWord + ' ' + r.currentStep,
+          L.contStep + ' ' + r.currentStep, rHref, L.readBook, rHref + '&book=1');
+      } else {
+        addCard('reading', L.readTitle, L.readDesc,
+          L.ready, L.startRead, 'packets-pathway.html#zen=1');
+      }
+
+      if (devSnap.math) {
+        var m = devSnap.math;
+        var mMeta = L.stepWord + ' ' + m.currentStep + ' / 20 \u00b7 ' + countWord(m.masteredCount, 'badge')
+          + (m.weeklyMinutes ? (' \u00b7 ' + m.weeklyMinutes + ' min') : '')
+          + (m.dueReviewCount ? (' \u00b7 ' + countWord(m.dueReviewCount, 'spiral review') + ' due') : '');
+        addCard('math', L.mathTitle, mMeta, L.stepWord + ' ' + m.currentStep,
+          L.contStep + ' ' + m.currentStep, 'packets-math-pathway.html#step=' + m.currentStep + '&zen=1');
+      } else {
+        addCard('math', L.mathTitle, L.mathDesc,
+          L.ready, L.startMath, 'packets-math-pathway.html#zen=1');
+      }
+
+      if (devSnap.story) {
+        var s = devSnap.story;
+        var sMeta = L.dayWord + ' ' + s.day + ' \u00b7 ' + countWord(s.keepsakesCount, 'keepsake')
+          + (s.storiesCount ? (' \u00b7 ' + countWord(s.storiesCount, 'storybook')) : '')
+          + (s.weeklyMinutes ? (' \u00b7 ' + s.weeklyMinutes + ' min') : '');
+        addCard('story', L.storyTitle, sMeta, L.dayWord + ' ' + s.day,
+          L.contStory, 'packets-story-trail.html');
+      } else {
+        addCard('story', L.storyTitle, L.storyDesc,
+          L.ready, L.openStory, 'packets-story-trail.html');
+      }
+
+      if (devSnap.openPackets && devSnap.openPackets.count > 0) {
+        var op = devSnap.openPackets;
+        var opMeta = countWord(op.count, 'saved packet result')
+          + (op.latestTitle ? (' \u00b7 Latest: ' + op.latestTitle) : '')
+          + (op.latestDate ? (' (' + op.latestDate + ')') : '');
+        addCard('open-packets', 'Open a practice file', opMeta, countWord(op.count, 'result'),
+          'Open saved files', 'packets-open.html');
+      }
+
+      host.appendChild(grid);
+
+      if ((devSnap.kioskReading && devSnap.kioskReading.length) || (devSnap.kioskMath && devSnap.kioskMath.length)) {
+        var kWrap = el('div', 'device-kiosk-slots');
+        kWrap.setAttribute('data-device-kiosk-slots', '1');
+        kWrap.appendChild(el('p', 'hint', 'Saved kiosk learner slots on this device:'));
+        var kRow = el('div', 'device-pathway-actions');
+        (devSnap.kioskReading || []).slice(0, 12).forEach(function (kr) {
+          var a = el('a', 'btn btn-small', (kr.learnerCode || 'Reader') + ' · Reading ' + L.stepWord + ' ' + kr.currentStep);
+          a.href = 'packets-pathway.html#step=' + kr.currentStep + '&zen=1' + (kr.learnerCode ? '&student=' + encodeURIComponent(kr.learnerCode) : '');
+          kRow.appendChild(a);
+        });
+        (devSnap.kioskMath || []).slice(0, 12).forEach(function (km) {
+          var a = el('a', 'btn btn-small', (km.learnerCode || 'Learner') + ' · Math ' + L.stepWord + ' ' + km.currentStep);
+          a.href = 'packets-math-pathway.html#step=' + km.currentStep + '&zen=1' + (km.learnerCode ? '&student=' + encodeURIComponent(km.learnerCode) : '');
+          kRow.appendChild(a);
+        });
+        kWrap.appendChild(kRow);
+        host.appendChild(kWrap);
+      }
+
+      host.hidden = false;
+    }
+
+    function renderMathPathwaySnapshot() {
+      var host = $('math-pathway-snapshot');
+      if (!host) return;
+      host.textContent = '';
+      var snap = state.mathSnapshot;
+      if (!snap) {
+        host.hidden = true;
+        return;
+      }
+      var head = el('div', 'placement-head');
+      var titleEl = el('h2', 'math-pathway-snapshot-title', 'Math Pathway Snapshot' + (snap.currentStep ? ' · Step ' + snap.currentStep + ' of 20' : ''));
+      head.appendChild(titleEl);
+      var metaTag = snap.learnerCode ? snap.learnerCode : (snap.source === 'backpack' ? 'Math Backpack' : 'Guided Math Results');
+      if (snap.dateLabel) metaTag += ' · ' + snap.dateLabel;
+      head.appendChild(el('span', 'placement-date', metaTag));
+      host.appendChild(head);
+
+      host.appendChild(el('p', 'hint', 'Math practice stays separate from reading time and reading strand scores.'));
+
+      var stats = el('div', 'math-pathway-snapshot-stats');
+      stats.appendChild(el('span', 'math-pathway-snapshot-chip', 'Current step: Step ' + snap.currentStep + ' of 20'));
+      if (snap.masteredCount > 0) {
+        stats.appendChild(el('span', 'math-pathway-snapshot-chip', countWord(snap.masteredCount, 'mastered badge')));
+      }
+      if (snap.firstTryPct !== null && snap.attempted > 0) {
+        stats.appendChild(el('span', 'math-pathway-snapshot-chip', snap.firstTry + ' of ' + snap.attempted + ' first-try (' + snap.firstTryPct + '%)'));
+      }
+      if (snap.weeklyMinutes > 0) {
+        stats.appendChild(el('span', 'math-pathway-snapshot-chip', snap.weeklyMinutes + ' min this week'));
+      } else if (snap.activeMinutes > 0) {
+        stats.appendChild(el('span', 'math-pathway-snapshot-chip', snap.activeMinutes + ' min logged'));
+      }
+      if (snap.dueReviewCount > 0) {
+        stats.appendChild(el('span', 'math-pathway-snapshot-chip', countWord(snap.dueReviewCount, 'spiral review') + ' due'));
+      }
+      if (snap.needsTeacherCount > 0) {
+        stats.appendChild(el('span', 'math-pathway-snapshot-chip', countWord(snap.needsTeacherCount, 'teacher check-in') + ' queued'));
+      }
+      host.appendChild(stats);
+
+      var actions = el('div', 'math-pathway-snapshot-actions no-print');
+      var contHref = 'packets-math-pathway.html#step=' + snap.currentStep + '&zen=1'
+        + (snap.learnerCode ? '&student=' + encodeURIComponent(snap.learnerCode) : '');
+      var contLink = el('a', 'btn btn-primary btn-small', 'Continue Step ' + snap.currentStep + ' in Guided Math');
+      contLink.setAttribute('href', contHref);
+      actions.appendChild(contLink);
+
+      var resultsLink = el('a', 'btn btn-small', 'Open Add up results');
+      resultsLink.setAttribute('href', 'packets-results.html');
+      actions.appendChild(resultsLink);
+
+      var clearBtn = el('button', 'btn btn-small', 'Clear math snapshot');
+      clearBtn.type = 'button';
+      clearBtn.setAttribute('data-clear-math-snapshot', '1');
+      clearBtn.addEventListener('click', function () {
+        state.mathSnapshot = null;
+        state.mathSessionIds = Object.create(null);
+        if (state.remember && !state.sessions.length) {
+          state.remember = false;
+          rememberBox.checked = false;
+          eraseStorageOnly();
+        } else {
+          persistIfOptedIn();
+        }
+        render();
+        say('Cleared Math Pathway Snapshot from this tab.');
+      });
+      actions.appendChild(clearBtn);
+
+      host.appendChild(actions);
+      host.hidden = false;
+    }
+
     function render() {
+      renderDeviceLaunchpad();
+      renderMathPathwaySnapshot();
       var localTyping = readLocalTypingSummary('');
       var localStem = readLocalStemLabsSummary(localTyping ? localTyping.learner : '');
       var hasLocalOnly = state.sessions.length === 0 && !!(localTyping || (localStem && localStem.length));
@@ -5207,6 +6129,7 @@
       renderLaunchpad(summary);
       renderWeeklyGoal(summary.snapshot.weekly, summary.snapshot.mathWeekly, summary.snapshot.sessionCount);
       renderMilestones(summary.milestones);
+      renderUdlReflectionPanel();
       renderPlacement(summary.snapshot.placement);
       renderMathPlacement(summary.snapshot.mathPlacement);
       renderGuidedPathway(summary.guidedPathway, activeLearnerName);
@@ -5347,6 +6270,11 @@
           }
           var mpwSess = parseMathPathwayFile(rawText, fileName);
           if (mpwSess) {
+            var mpwBpParsed = safeJsonParse(String(rawText || '').trim());
+            var mpwBpNorm = mpwBpParsed ? normalizeDroppedBackpack(mpwBpParsed, fileName) : null;
+            if (mpwBpNorm && mpwBpNorm.domain === 'math' && mpwBpNorm.snapshot) {
+              state.mathSnapshot = mergeMathSnapshots(state.mathSnapshot, mpwBpNorm.snapshot);
+            }
             if (readerCodes(state.sessions.concat([mpwSess])).length > 1) {
               problems.push('My Progress shows one reader at a time. Open group results in Add up results, or use a file for this reader.');
               continue;
@@ -5360,6 +6288,21 @@
             state.sessions.push(mpwSess);
             added += 1;
             continue;
+          }
+          var rawTrimmedForBp = String(rawText || '').trim();
+          if (rawTrimmedForBp.charAt(0) === '{') {
+            var cotParsed = safeJsonParse(rawTrimmedForBp);
+            var cotNorm = cotParsed && cotParsed.kind === 'alloflow-story-trail-cottage-save'
+              ? normalizeDroppedBackpack(cotParsed, fileName) : null;
+            if (cotNorm && cotNorm.session) {
+              var cotCompact = compactStoredSession(cotNorm.session);
+              if (cotCompact && !own(state.byId, cotCompact.sessionId) && state.sessions.length < MAX_STORED_SESSIONS) {
+                state.byId[cotCompact.sessionId] = true;
+                state.sessions.push(cotCompact);
+                added += 1;
+              }
+              continue;
+            }
           }
           var res = await reader.read(rawText, { name: fileName, lastModified: itemEntry.lastModified });
           if (!res || !res.ok) {
@@ -5394,6 +6337,10 @@
             }
             state.byId[compact.sessionId] = true;
             state.sessions.push(compact);
+            if (isGuidedMathPathwaySession(sess) && !own(state.mathSessionIds, compact.sessionId)) {
+              state.mathSessionIds[compact.sessionId] = true;
+              state.mathSnapshot = mergeMathSnapshots(state.mathSnapshot, summarizeMathResultSession(sess));
+            }
             added += 1;
           });
         }
@@ -5791,9 +6738,14 @@
       if (certNameInput) certNameInput.value = '';
       var certSaid = $('certificate-said');
       if (certSaid) certSaid.textContent = '';
+      state.readerEpoch++;
+      state.busy = false;
       state.sessions = [];
       state.byId = Object.create(null);
+      state.mathSnapshot = null;
+      state.mathSessionIds = Object.create(null);
       state.lastSummary = null;
+      state.udlReflection = { feeling: '', focusGoal: '' };
       showNotice([]);
       render();
       var msg = removed ? 'Saved progress erased from this device and cleared from this tab.'
@@ -6037,14 +6989,105 @@
       });
     }
 
+    function populatePortfolioLangSelect() {
+      if (!portfolioLangSelect) return;
+      var active = resolveLaunchpadLang();
+      if (!portfolioLangSelect.options.length) {
+        listPortfolioLanguages().forEach(function (fl) {
+          var opt = doc.createElement('option');
+          opt.value = fl.code;
+          opt.setAttribute('data-lang-dir', fl.dir);
+          opt.textContent = fl.code === 'en' ? 'English' : (fl.name + ' (' + fl.nativeName + ')');
+          portfolioLangSelect.appendChild(opt);
+        });
+        portfolioLangSelect.addEventListener('change', function () {
+          portfolioLangManual = true;
+        });
+      }
+      if (!portfolioLangManual) portfolioLangSelect.value = own(PORTFOLIO_LANG_META, active) ? active : 'en';
+    }
+
+    function renderUdlReflectionPanel() {
+      var host = $('udl-reflection-panel');
+      if (!host) return;
+      host.textContent = '';
+      var head = el('div', 'goal-panel-head');
+      var h3 = el('h3', '', 'My practice check-in & focus goal (optional)');
+      h3.id = 'udl-reflection-title';
+      head.appendChild(h3);
+      host.appendChild(head);
+      host.appendChild(el('p', 'hint', 'Optional self-check for your own planning. Never graded and stays in this tab unless you turn on device saving.'));
+
+      host.appendChild(el('p', 'hint', 'How did practice feel?'));
+      var feelRow = el('div', 'device-pathway-actions');
+      feelRow.setAttribute('role', 'group');
+      feelRow.setAttribute('aria-label', 'How did practice feel');
+      UDL_FEELINGS.forEach(function (item) {
+        var isOn = state.udlReflection.feeling === item.label;
+        var b = el('button', 'btn btn-small' + (isOn ? ' btn-primary' : ''), item.label);
+        b.type = 'button';
+        b.setAttribute('data-udl-feeling', item.id);
+        b.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          state.udlReflection.feeling = (state.udlReflection.feeling === item.label) ? '' : item.label;
+          persistIfOptedIn();
+          renderUdlReflectionPanel();
+          say(state.udlReflection.feeling ? ('Check-in noted: ' + state.udlReflection.feeling + '.') : 'Check-in cleared.');
+        });
+        feelRow.appendChild(b);
+      });
+      host.appendChild(feelRow);
+
+      host.appendChild(el('p', 'hint', 'Pick a focus goal for next time:'));
+      var goalRow = el('div', 'device-pathway-actions');
+      goalRow.setAttribute('role', 'group');
+      goalRow.setAttribute('aria-label', 'Pick a focus goal for next time');
+      UDL_FOCUS_GOALS.forEach(function (item) {
+        var isOn = state.udlReflection.focusGoal === item.label;
+        var b = el('button', 'btn btn-small' + (isOn ? ' btn-primary' : ''), item.label);
+        b.type = 'button';
+        b.setAttribute('data-udl-focus-goal', item.id);
+        b.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          state.udlReflection.focusGoal = (state.udlReflection.focusGoal === item.label) ? '' : item.label;
+          persistIfOptedIn();
+          renderUdlReflectionPanel();
+          say(state.udlReflection.focusGoal ? ('Focus goal set: ' + state.udlReflection.focusGoal + '.') : 'Focus goal cleared.');
+        });
+        goalRow.appendChild(b);
+      });
+      host.appendChild(goalRow);
+
+      var statusText = '';
+      if (state.udlReflection.feeling || state.udlReflection.focusGoal) {
+        var parts = [];
+        if (state.udlReflection.feeling) parts.push('Check-in: ' + state.udlReflection.feeling);
+        if (state.udlReflection.focusGoal) parts.push('Focus goal: ' + state.udlReflection.focusGoal);
+        statusText = parts.join(' \u00b7 ') + ' (included in your printable portfolio).';
+      }
+      var stLine = el('p', 'hint', statusText);
+      stLine.id = 'udl-reflection-status';
+      stLine.setAttribute('role', 'status');
+      host.appendChild(stLine);
+    }
+
     function downloadCertificate() {
-      if (!state.sessions.length) return '';
+      if (!state.sessions.length && !state.mathSnapshot) return '';
       var summary = state.lastSummary || summarizeSessions(state.sessions, { weeklyGoalMin: state.weeklyGoalMin });
       var typedName = certNameInput ? cleanText(certNameInput.value, 60) : '';
+      var selectedLang = portfolioLangSelect ? String(portfolioLangSelect.value || 'en') : resolveLaunchpadLang();
+      var devSnap = readDevicePathwaySnapshots(getStorage());
       var certHtml = buildCertificateHtml(summary, {
-        studentName: typedName || summary.snapshot.learner || '',
+        lang: selectedLang,
+        studentName: typedName || summary.snapshot.learner || (state.mathSnapshot && state.mathSnapshot.learnerCode) || '',
         weeklyGoalMin: state.weeklyGoalMin,
         weekly: summary.snapshot.weekly,
+        cvdPalette: state.cvdPalette,
+        mathSnapshot: state.mathSnapshot || null,
+        storyTrail: (Array.isArray(summary.storyTrails) && summary.storyTrails.length ? summary.storyTrails[0] : (devSnap && devSnap.story ? devSnap.story : null)),
+        openPackets: devSnap && devSnap.openPackets ? devSnap.openPackets : null,
+        feeling: state.udlReflection ? state.udlReflection.feeling : '',
+        focusGoal: state.udlReflection ? state.udlReflection.focusGoal : '',
       });
       var dateStamp = (summary.history[0] && summary.history[0].date) || new Date().toISOString().slice(0, 10);
       var isCertMathOnly = (summary.snapshot.sessionCount || 0) === 0 && summary.hasMathData;
@@ -6466,6 +7509,66 @@
       });
     });
 
+    function wireRovingBar(bar) {
+      if (!bar) return;
+      bar.addEventListener('keydown', function (ev) {
+        var btns = bar.querySelectorAll('button');
+        if (!btns.length) return;
+        var cur = Array.prototype.indexOf.call(btns, doc.activeElement);
+        if (cur < 0) return;
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
+          ev.preventDefault();
+          var targetIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? btns.length - 1 : (cur + (ev.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+          if (btns[targetIdx] && typeof btns[targetIdx].focus === 'function') btns[targetIdx].focus();
+        }
+      });
+    }
+    Array.prototype.forEach.call(doc.querySelectorAll('.band-switch, .dashboard-tools'), wireRovingBar);
+
+    doc.addEventListener('keydown', function (ev) {
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      if (ev.key === 'Escape') {
+        var copyBox = $('copy-box');
+        if (copyBox && !copyBox.hidden) {
+          ev.preventDefault();
+          copyBox.hidden = true;
+          if ($('copy-said')) $('copy-said').textContent = '';
+          if (copyBtn && typeof copyBtn.focus === 'function') copyBtn.focus();
+          say('Closed summary box.');
+          return;
+        }
+        var notice = $('import-notice');
+        if (notice && !notice.hidden) {
+          ev.preventDefault();
+          notice.hidden = true;
+          say('Closed import notice.');
+          return;
+        }
+        return;
+      }
+      if ((ev.key === 'c' || ev.key === 'C') && !isEditableTarget(ev.target)) {
+        ev.preventDefault();
+        toggleCvdPalette();
+      }
+    });
+
+    ensureSrStatus();
+    mountCvdPaletteToggle();
+
+    function refreshReadingDay() {
+      if (doc.hidden || !state.lastSummary) return;
+      var last = state.lastSummary.snapshot.weekly.windowEndDate;
+      if (last !== isoFromUtcMs(localDayMs(new Date()))) render();
+    }
+    doc.addEventListener('visibilitychange', refreshReadingDay);
+    if (win && win.addEventListener) {
+      win.addEventListener('pageshow', refreshReadingDay);
+      win.addEventListener('alloflow-udl-change', function () {
+        renderDeviceLaunchpad();
+        populatePortfolioLangSelect();
+      });
+    }
+    populatePortfolioLangSelect();
     restoreIfSaved();
     render();
 
@@ -6473,6 +7576,8 @@
       handleFiles: handleFiles,
       render: render,
       getSessions: function () { return state.sessions.slice(); },
+      getMathSnapshot: function () { return state.mathSnapshot ? Object.assign({}, state.mathSnapshot) : null; },
+      getUdlReflection: function () { return Object.assign({}, state.udlReflection); },
       isRemembering: function () { return !!state.remember; },
       getWeeklyGoalMin: function () { return state.weeklyGoalMin; },
       getLastSummary: function () { return state.lastSummary; },
@@ -6897,6 +8002,17 @@
     recommendMathNextStep: recommendMathNextStep,
     computeWeeklyMinutes: computeWeeklyMinutes,
     computeMathWeeklyMinutes: computeMathWeeklyMinutes,
+    readDevicePathwaySnapshots: readDevicePathwaySnapshots,
+    summarizeMathBackpack: summarizeMathBackpack,
+    normalizeDroppedBackpack: normalizeDroppedBackpack,
+    isGuidedMathPathwaySession: isGuidedMathPathwaySession,
+    LAUNCHPAD_I18N: LAUNCHPAD_I18N,
+    getLaunchpadStrings: getLaunchpadStrings,
+    PORTFOLIO_LANG_ORDER: PORTFOLIO_LANG_ORDER.slice(),
+    listPortfolioLanguages: listPortfolioLanguages,
+    getPortfolioStrings: getPortfolioStrings,
+    UDL_FEELINGS: UDL_FEELINGS,
+    UDL_FOCUS_GOALS: UDL_FOCUS_GOALS,
     detectMilestones: detectMilestones,
     buildCertificateHtml: buildCertificateHtml,
     selectAdaptivePackTargets: selectAdaptivePackTargets,

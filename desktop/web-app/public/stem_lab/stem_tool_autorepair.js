@@ -22730,20 +22730,32 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var V = (cfg && cfg.viewer) || UH3D;
         var st3 = (V.status() === 'failed') ? 'failed' : (d.uh3dStatus || 'idle');
         var live = st3 === 'ready';
-        function ctl(aria, glyph, fn, action, title) {
+        function ctl(aria, glyph, fn, action, title, shortcut) {
           return h('button', { type: 'button', key: aria, 'data-ar-focusable': true, 'aria-label': aria,
             'data-ar-bay-action': action || null,
+            'aria-keyshortcuts': shortcut || undefined,
             title: title || aria,
             disabled: !live, onClick: fn,
             style: btnGhost({ opacity: live ? 1 : 0.45, cursor: live ? 'pointer' : 'not-allowed', minWidth: 34 }) }, glyph);
         }
-        return h('div', { className: 'ar-bay-controls' },
-          ctl('Rotate view left', '⟲', function () { V.nudge(-0.28, 0); }, 'rotate-left'),
-          ctl('Rotate view right', '⟳', function () { V.nudge(0.28, 0); }, 'rotate-right'),
-          ctl('Tilt view up', '▲', function () { V.nudge(0, 0.16); }, 'tilt-up'),
-          ctl('Tilt view down', '▼', function () { V.nudge(0, -0.16); }, 'tilt-down'),
-          ctl('Zoom in', '＋', function () { V.zoom(-0.5); }, 'zoom-in'),
-          ctl('Zoom out', '－', function () { V.zoom(0.5); }, 'zoom-out'),
+        return h('div', { className: 'ar-bay-controls', onKeyDown: function (e) {
+          if (!live || !e || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          var k = String(e.key || '').toLowerCase();
+          if (e.key === 'ArrowLeft') { e.preventDefault(); V.nudge(-0.28, 0); }
+          else if (e.key === 'ArrowRight') { e.preventDefault(); V.nudge(0.28, 0); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); V.nudge(0, 0.16); }
+          else if (e.key === 'ArrowDown') { e.preventDefault(); V.nudge(0, -0.16); }
+          else if (k === '+' || k === '=') { e.preventDefault(); V.zoom(-0.5); }
+          else if (k === '-') { e.preventDefault(); V.zoom(0.5); }
+          else if (k === 'f' && cfg && cfg.selected) { e.preventDefault(); V.focus(cfg.selected); }
+          else if (k === '0') { e.preventDefault(); if (V.returnToScene) V.returnToScene(); else V.reset(); }
+        } },
+          ctl('Rotate view left', '⟲', function () { V.nudge(-0.28, 0); }, 'rotate-left', null, 'ArrowLeft'),
+          ctl('Rotate view right', '⟳', function () { V.nudge(0.28, 0); }, 'rotate-right', null, 'ArrowRight'),
+          ctl('Tilt view up', '▲', function () { V.nudge(0, 0.16); }, 'tilt-up', null, 'ArrowUp'),
+          ctl('Tilt view down', '▼', function () { V.nudge(0, -0.16); }, 'tilt-down', null, 'ArrowDown'),
+          ctl('Zoom in', '＋', function () { V.zoom(-0.5); }, 'zoom-in', null, '+'),
+          ctl('Zoom out', '－', function () { V.zoom(0.5); }, 'zoom-out', null, '-'),
           cfg && cfg.selected && ctl(
             'Focus view on ' + (cfg.selectedLabel || cfg.selected),
             '◎ Focus',
@@ -22751,12 +22763,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               V.focus(cfg.selected);
               arAnnounce(__alloFill(__alloT('stem.autorepair.sr_focused_the_3d_view_on', 'Focused the 3D view on {value1}'), { value1: (cfg.selectedLabel || cfg.selected) }));
             },
-            'focus-selected'
+            'focus-selected', null, 'f'
           ),
           ctl('Return to the whole engine bay', '⌂', function () {
             if (V.returnToScene) V.returnToScene(); else V.reset();
             arAnnounce(__alloT('stem.autorepair.sr_returned_to_the_whole_engine_bay', 'Returned to the whole engine bay'));
-          }, 'return-scene', 'Reset the view'),
+          }, 'return-scene', 'Reset the view', '0'),
           cfg && cfg.extra
         );
       }

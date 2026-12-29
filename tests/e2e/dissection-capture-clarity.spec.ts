@@ -190,10 +190,11 @@ test('keyboard Capture copies clean anatomy before guides and full canvas after 
   for (const [index, frame] of [clean, full].entries()) { const record = records[index]; restored(record); expect(record.result).toBe(true); expect(record.stageCopies).toBe(1); expect([record.width, record.height]).toEqual([220, 264]); expect(record.jpegAtCopy).toBe(frame.image); }
   expect(records[0].contents).toBe('specimen'); expect(records[1].contents).toBe('canvas');
   // These labels are emitted by native fixed HUD and optical panels after the clean copy.
-  expect(records[0].textBeforeCopy.some((s: string) => s === 'ANATOMICAL AXIS' || s.startsWith('MACRO ') || s.startsWith('FOCUS:'))).toBe(false);
+  expect(records[0].textBeforeCopy.some((s: string) => s === 'ANATOMICAL AXIS' || s === 'ANTERIOR' || s.startsWith('MACRO ') || s.startsWith('FOCUS:'))).toBe(false);
   expect(records[0].textAfterCopy.some((s: string) => s === 'ANATOMICAL AXIS')).toBe(false);
   expect(records[0].textAfterCopy.some((s: string) => s.startsWith('MACRO '))).toBe(true);
-  expect(records[1].textBeforeCopy.some((s: string) => s === 'ANATOMICAL AXIS')).toBe(true);
+  // The first capture opens the comparison, and a drawing below 480 px carries the compact axis sign.
+  expect(records[1].textBeforeCopy.some((s: string) => s === 'ANATOMICAL AXIS' || s === 'ANTERIOR')).toBe(true);
   expect(records[1].textBeforeCopy.some((s: string) => s.startsWith('MACRO '))).toBe(true); expect(full.image).not.toBe(clean.image);
   expect(await proof(page)).toEqual(before); expect((await state(page)).visualEvidence.slice(0, 3)).toEqual(frames);
   await writeFile(`${out}/keyboard-stage-proof.json`, JSON.stringify(records.map(({ jpegAtCopy, pngAtCopy, ...record }: any) => ({ ...record, imageLength: jpegAtCopy.length })), null, 2));
@@ -202,7 +203,8 @@ test('keyboard Capture copies clean anatomy before guides and full canvas after 
 test('Capture refreshes offscreen anatomy and the latest camera without replacing the visible bitmap', async ({ page }) => {
   test.skip(baseline); await mount(page, {}, 1440, 1180); await painted(page); await observeNativeCapture(page);
   await page.setViewportSize({ width: 1440, height: 320 });
-  await page.addStyleTag({ content: '#diss-lab-tools {margin-bottom:360px!important;}' });
+  // The tools stand beside the specimen on a wide page, so the specimen is pushed below them.
+  await page.addStyleTag({ content: '#diss-lab-tools {margin-bottom:360px!important;} .diss-stage__body {margin-top:1600px!important;}' });
   await capture(page).scrollIntoViewIfNeeded(); await expect(capture(page)).toBeInViewport();
   await expect.poll(async () => source(page).evaluate((c: any) => { const box = c.getBoundingClientRect(); return box.bottom <= 0 || box.top >= window.innerHeight; })).toBe(true);
   await expect.poll(async () => source(page).evaluate((c: any) => c._dissInViewport)).toBe(false);

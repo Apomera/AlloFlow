@@ -119,6 +119,8 @@ function openResultsPage() {
   for (const script of d.querySelectorAll('script[src]')) {
     w.eval(read(script.getAttribute('src')));
   }
+  // Exercise redirectDraft directly in JSDOM where window.open tab handoff cannot open a real browser tab.
+  w.AlloPacketHandoff.followup = null;
   w.AlloPacketHandoff.redirectDraft = (draft, href, openNewTab) => {
     const clean = handoff.sanitizeDraft(draft);
     if (!clean) return Promise.reject(new Error('Invalid draft payload.'));

@@ -136,6 +136,166 @@ describe('Private practice after released quiz feedback', () => {
     practiceKeys().forEach(key => sessionStorage.removeItem(key));
   });
 
+  it('drops a practice recording that arrives after a confirmed retake', async () => {
+    let finish;
+    const callTTS = vi.fn(() => new Promise(resolve => { finish = resolve; }));
+    const play = vi.fn().mockResolvedValue(undefined);
+    const make = vi.fn(function Audio() { this.play = play; this.pause = vi.fn(); });
+    const revoke = vi.fn();
+    vi.stubGlobal('AlloSpeechPlayer', undefined);
+    vi.stubGlobal('Audio', make);
+    vi.stubGlobal('URL', { revokeObjectURL: revoke });
+    try {
+      await begin('after-submit', { callTTS });
+      await submit(0);
+      await click(find('[data-assessment-review-practice] summary'));
+      await click(find('[data-assessment-review-practice] [aria-label="Listen to the new example"]'));
+      expect(callTTS).toHaveBeenCalledWith(makeQuestion().transferPrompt);
+      await click(find('[data-assessment-start-another]'));
+      await click(find('[data-assessment-restart-yes]'));
+      expect(find('#assessment-question-0')).toBeTruthy();
+      await act(async () => finish('blob:retired-example'));
+      expect(play).not.toHaveBeenCalled();
+      expect(revoke).toHaveBeenCalledWith('blob:retired-example');
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('gives the latest listen choice priority and releases retired object URLs exactly once', async () => {
+    const later = [];
+    const callTTS = vi.fn(() => new Promise(resolve => later.push(resolve)));
+    const audio = [];
+    const revoke = vi.fn();
+    vi.stubGlobal('AlloSpeechPlayer', undefined);
+    vi.stubGlobal('Audio', function Audio(url) {
+      this.url = url;
+      this.play = vi.fn().mockResolvedValue(undefined);
+      this.pause = vi.fn();
+      audio.push(this);
+    });
+    vi.stubGlobal('URL', { revokeObjectURL: revoke });
+    try {
+      await begin('after-submit', { callTTS });
+      await submit(0);
+      await click(find('[data-assessment-review-practice] summary'));
+      const prompt = find('[data-assessment-review-practice] [aria-label="Listen to the new example"]');
+      const list = find('[data-assessment-review-practice] [aria-label="Listen to the checklist"]');
+      await click(prompt);
+      await click(list);
+      await act(async () => later[1]('blob:checklist'));
+      await act(async () => later[0]('blob:prompt'));
+      expect(audio.map(clip => clip.url)).toEqual(['blob:checklist']);
+      expect(audio[0].pause).not.toHaveBeenCalled();
+      expect(revoke).toHaveBeenCalledWith('blob:prompt');
+      expect(list.getAttribute('aria-pressed')).toBe('true');
+      expect(prompt.getAttribute('aria-pressed')).toBe('false');
+      const lateEnd = audio[0].onended;
+      await click(list);
+      expect(audio[0].pause).toHaveBeenCalledTimes(1);
+      await act(async () => { lateEnd(); });
+      expect(list.getAttribute('aria-pressed')).toBe('false');
+      expect(revoke.mock.calls.map(([url]) => url)).toEqual(['blob:prompt', 'blob:checklist']);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('can stop direct speech while the audio file is still in progress', async () => {
+    let finish;
+    const callTTS = () => new Promise(resolve => { finish = resolve; });
+    const Audio = vi.fn();
+    vi.stubGlobal('AlloSpeechPlayer', undefined);
+    vi.stubGlobal('Audio', Audio);
+    try {
+      await begin('after-submit', { callTTS });
+      await submit(0);
+      await click(find('[data-assessment-review-practice] summary'));
+      const prompt = find('[data-assessment-review-practice] [aria-label="Listen to the new example"]');
+      await click(prompt);
+      expect(prompt.getAttribute('aria-busy')).toBe('true');
+      await click(prompt);
+      await act(async () => finish('data:audio/webm;base64,Zg=='));
+      expect(Audio).not.toHaveBeenCalled();
+      expect(prompt.getAttribute('aria-pressed')).toBe('false');
+      expect(prompt.hasAttribute('aria-busy')).toBe(false);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it.each([true, false])('stops only the current practice voice on retake (same request %s)', async same => {
+    let id = 0;
+    const stop = vi.fn();
+    const speak = vi.fn(text => {
+      ++id;
+      window.dispatchEvent(new CustomEvent('allo-speech-state', { detail: { isPlaying: true, status: 'generating', currentText: text, currentId: id } }));
+      return Promise.resolve(id);
+    });
+    vi.stubGlobal('AlloSpeechPlayer', { speak, stop, getCurrentId: () => id });
+    try {
+      await begin();
+      await submit(0);
+      await click(find('[data-assessment-review-practice] summary'));
+      const listen = find('[data-assessment-review-practice] [aria-label="Listen to the new example"]');
+      await click(listen);
+      expect(listen.getAttribute('aria-busy')).toBe('true');
+      if (!same) {
+        await act(async () => { await speak(makeQuestion().transferPrompt); });
+        expect(listen.getAttribute('aria-pressed')).toBe('false');
+      }
+      await click(find('[data-assessment-start-another]'));
+      await click(find('[data-assessment-restart-yes]'));
+      expect(stop).toHaveBeenCalledTimes(same ? 1 : 0);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it.each(['close', 'mute', 'stop'])('releases the practice clip when the learner chooses %s', async action => {
+    const pause = vi.fn(), revoke = vi.fn();
+    vi.stubGlobal('AlloSpeechPlayer', undefined);
+    vi.stubGlobal('Audio', function Audio() {
+      this.play = vi.fn().mockResolvedValue(undefined);
+      this.pause = pause;
+    });
+    vi.stubGlobal('URL', { revokeObjectURL: revoke });
+    try {
+      await begin('after-submit', { callTTS: vi.fn().mockResolvedValue('blob:active-practice') });
+      await submit(0);
+      const section = find('[data-assessment-review-practice]');
+      await click(section.querySelector('summary'));
+      const prompt = section.querySelector('[aria-label="Listen to the new example"]');
+      await click(prompt);
+      expect(prompt.getAttribute('aria-pressed')).toBe('true');
+      await act(async () => {
+        if (action === 'close') {
+          section.open = false;
+          section.dispatchEvent(new Event('toggle'));
+        } else if (action === 'mute') {
+          window.dispatchEvent(new CustomEvent('alloflow-mute-changed', { detail: { muted: true } }));
+        } else {
+          window.dispatchEvent(new CustomEvent('alloflow:playback-stopped'));
+        }
+      });
+      expect(pause).toHaveBeenCalledTimes(1);
+      expect(prompt.getAttribute('aria-pressed')).toBe('false');
+      expect(revoke).toHaveBeenCalledExactlyOnceWith('blob:active-practice');
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it('lets a student select a private example for copying without editing it or the receipt', async () => {
+    await begin();
+    await submit(0);
+    await click(find('[data-assessment-review-practice] summary'));
+    expect(find('[data-review-practice-select]')).toBeNull();
+    const example = response + '\nThe wholes are the same size.';
+    await write(field(), example);
+    const control = find('[data-review-practice-select]');
+    expect(control.textContent).toBe('Select my example');
+    expect(control.getAttribute('aria-controls')).toBe(field().id);
+    expect(document.getElementById(control.getAttribute('aria-describedby')).textContent).toContain('downloaded answers');
+    const stored = [JSON.stringify(localStorage), JSON.stringify(sessionStorage)];
+    await click(control);
+    expect(document.activeElement).toBe(field());
+    expect(field().value.slice(field().selectionStart, field().selectionEnd)).toBe(example);
+    expect([JSON.stringify(localStorage), JSON.stringify(sessionStorage)]).toEqual(stored);
+    await write(field(), '');
+    expect(find('[data-review-practice-select]')).toBeNull();
+  });
+
   it('restores a labeled draft and criteria only for the same learner, tab and attempt, preserving the receipt byte for byte', async () => {
     await begin();
     await submit(0);

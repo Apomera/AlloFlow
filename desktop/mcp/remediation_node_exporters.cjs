@@ -736,6 +736,26 @@ function hardenEpubPackageFiles(files) {
   return files;
 }
 
+// Expand Latin presentation ligatures and preserve two printed hyphens.
+// Applying NFKC to a whole document could also change fractions and math.
+function brailleTypography(html, win) {
+  if (!/[\uFB00-\uFB06\u2010\u2011\u2000-\u200A\u202F\u205F]|&#|&(?:[a-z]+lig|hyphen|dash|puncsp|numsp|thinsp|hairsp|ensp|emsp(?:13|14)?|MediumSpace);/i.test(html)) return html;
+  const doc = new win.DOMParser().parseFromString(html, 'text/html');
+  const walker = doc.createTreeWalker(doc.body, win.NodeFilter.SHOW_TEXT);
+  const expand = value => value.replace(/[\u2000-\u200A\u202F\u205F]/g, ' ').replace(/[\u2010\u2011]/g, '-').replace(/[\uFB00-\uFB06]/g, ch => ch.normalize('NFKC'));
+  let changed = false;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.parentElement?.closest('script,style,svg,math')) continue;
+    const after = expand(node.data);
+    if (after !== node.data) { node.data = after; changed = true; }
+  }
+  for (const img of doc.body.querySelectorAll('img[alt]')) {
+    const after = expand(img.alt);
+    if (after !== img.alt) { img.alt = after; changed = true; }
+  }
+  return changed ? doc.documentElement.outerHTML : html;
+}
+
 async function exportAltFormatNode(opts) {
   const o = opts || {};
   const format = ALT_FORMATS[String(o.format || '').toLowerCase()];
@@ -764,7 +784,7 @@ async function exportAltFormatNode(opts) {
   const sourceHtml = normalized.html;
 
   if (format === 'brf') {
-    const r = A.braille(sourceHtml, o.builderOptions || undefined);
+    const r = A.braille(brailleTypography(sourceHtml, loaded.runtime.window), o.builderOptions || undefined);
     const buf = Buffer.from(r.brf, 'ascii');
     const omissionSummary = r.omissionSummary || {
       hasOmissions: r.dropped > 0,
@@ -817,6 +837,7 @@ async function exportAltFormatNode(opts) {
   const pkg = format === 'epub' ? A.epub(sourceHtml, builderOpts) : A.daisy(sourceHtml, builderOpts);
   if (format === 'epub' && pkg && pkg.files) {
     hardenEpubPackageFiles(pkg.files);
+    require('./remediation_delivery_files.cjs').offlineShowcaseLinks(pkg.files);
   }
   const errs = ((pkg && pkg.validation && pkg.validation.issues) || []).filter((i) => i.severity === 'error');
   const preEncoded = pkg && pkg.binaryFiles && typeof pkg.binaryFiles === 'object' ? pkg.binaryFiles : null;
@@ -965,9 +986,10 @@ function inspectBrailleExportNode(opts) {
     normalizeTypography: o.normalizeTypography,
     _window: loaded.runtime.dom && loaded.runtime.dom.window,
   });
+  const sourceHtml = brailleTypography(normalized.html, loaded.runtime.window);
   const summary = typeof A.brailleOmissionSummary === 'function'
-    ? A.brailleOmissionSummary(normalized.html, o.builderOptions || undefined)
-    : A.braille(normalized.html, o.builderOptions || undefined).omissionSummary;
+    ? A.brailleOmissionSummary(sourceHtml, o.builderOptions || undefined)
+    : A.braille(sourceHtml, o.builderOptions || undefined).omissionSummary;
   return {
     supported: true,
     executionEngine: 'node-fast',
@@ -1190,6 +1212,7 @@ function assembleReadAlongEpubFilesNode(opts) {
   );
   const files = ctx.__alloBuildReadAlongEpubFn({ plan: o.plan, durations: o.durations });
   hardenEpubPackageFiles(files);
+  require('./remediation_delivery_files.cjs').offlineShowcaseLinks(files);
   return { supported: true, executionEngine: 'node-fast', files };
 }
 

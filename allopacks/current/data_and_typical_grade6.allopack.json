@@ -106,6 +106,48 @@
             "label": "I brought a real statistic and worked out what it does not tell me",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "dg-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "dg-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "dg-outline",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "dg-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "dg-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "dg-math",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "dg-quiz",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "dg-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "dg-faq",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "dg-challenge",
+            "instruction": 10
+          }
         ]
       },
       "meta": "6th Grade • 4 goals • bring a real statistic you have seen"
@@ -153,7 +195,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: Five stacks of two, three, three, four and eight squares become five equal stacks of four squares below.",
               "caption": "Mean as equal sharing: 20 squares across five groups gives four each. The upper and lower panels show before and after, not forty squares together. The mean need not be an observed value in other data sets.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-883-2c6f1907",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "unequal-piles",
+                  "label": "Unequal piles",
+                  "description": "The five stacks contain 2, 3, 3, 4 and 8 squares. Moving squares between stacks keeps the total the same.",
+                  "x": 71,
+                  "y": 26,
+                  "check": {
+                    "resourceRef": "dg-quiz",
+                    "itemKey": "question-21ddc6e221"
+                  },
+                  "reading": {
+                    "resourceRef": "dg-reading",
+                    "cue": "An equal-sharing picture",
+                    "glossaryRef": "dg-glossary",
+                    "term": "Mean"
+                  },
+                  "practice": {
+                    "question": "How many squares must the tallest stack give away to end with four?",
+                    "first": "3",
+                    "second": "4",
+                    "correctIndex": 1,
+                    "hint": "Count only the part above the target height of four."
+                  }
+                },
+                {
+                  "id": "equal-shares",
+                  "label": "Equal shares",
+                  "description": "The lower stacks show four squares per group. Think about what happens if you add one square to each stack.",
+                  "x": 45,
+                  "y": 80,
+                  "check": {
+                    "resourceRef": "dg-quiz",
+                    "itemKey": "question-21ddc6e221"
+                  },
+                  "reading": {
+                    "resourceRef": "dg-reading",
+                    "cue": "sum of the values divided",
+                    "glossaryRef": "dg-glossary",
+                    "term": "Centre"
+                  },
+                  "practice": {
+                    "question": "If each of five stacks gains one square, how does the mean change?",
+                    "first": "It increases by 5.",
+                    "second": "It increases by 1.",
+                    "correctIndex": 1,
+                    "hint": "The total has grown by five. Share that increase among all five groups."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -312,7 +408,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: Four dots cluster near the left end of a number line and one dot is far to the right.",
               "caption": "Data 4,5,6,7,100. Axis 0–100 in ten-unit ticks. Values 4–7 are close on this shared horizontal scale; 100 is far away. Thin stems locate close values; vertical offsets prevent overlap and do not encode a second variable. Mean 24.4, median 6. These are invented practice values.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-7nr-12fdc252",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "find-the-middle",
+                  "label": "Find the middle",
+                  "description": "In 4, 5, 6, 7, 100, four values sit very close together on this scale. The middle observation is the third in order.",
+                  "x": 16,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "dg-quiz",
+                    "itemKey": "question-21ddc6e221"
+                  },
+                  "reading": {
+                    "resourceRef": "dg-reading",
+                    "cue": "For a value near the cluster",
+                    "glossaryRef": "dg-glossary",
+                    "term": "Median"
+                  },
+                  "practice": {
+                    "question": "If the largest value doubles, which value will still be third?",
+                    "first": "6",
+                    "second": "7",
+                    "correctIndex": 0,
+                    "hint": "Write the list in order. The last entry is still last."
+                  }
+                },
+                {
+                  "id": "a-distant-point",
+                  "label": "A distant point",
+                  "description": "A single high value contributes to the sum just like the others. The mean can land far from most observations.",
+                  "x": 88,
+                  "y": 61,
+                  "check": {
+                    "resourceRef": "dg-quiz",
+                    "itemKey": "question-0852ea4c3f"
+                  },
+                  "reading": {
+                    "resourceRef": "dg-reading",
+                    "cue": "The distant 100",
+                    "glossaryRef": "dg-glossary",
+                    "term": "Outlier"
+                  },
+                  "practice": {
+                    "question": "What could pull up a shop's mean price without changing most book prices?",
+                    "first": "One book priced far above the rest",
+                    "second": "Another book priced at the mean",
+                    "correctIndex": 0,
+                    "hint": "Think about what adding a large amount to the sum would do when spread across the books."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -465,7 +615,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: An upper number line has tightly clustered dots near its middle; a lower line has four widely separated dots.",
               "caption": "Both axes are 0–100 with ten-unit ticks. Top: 49,50,50,51; bottom: 5,20,80,95. Both means are 50. Ranges are 2 and 90. Shared horizontal scales are essential for comparing spread. Thin stems locate close values; vertical offsets only prevent overlapping dots.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-apv-a14a7a5a",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "close-to-the-center",
+                  "label": "Close to the center",
+                  "description": "The upper values are 49, 50, 50 and 51. Look at the smallest and largest values to find the range.",
+                  "x": 50,
+                  "y": 28,
+                  "check": {
+                    "resourceRef": "dg-quiz",
+                    "itemKey": "question-57121f7ad8"
+                  },
+                  "reading": {
+                    "resourceRef": "dg-reading",
+                    "cue": "largest minus smallest",
+                    "glossaryRef": "dg-glossary",
+                    "term": "Range"
+                  },
+                  "practice": {
+                    "question": "Why is the range only 2 here?",
+                    "first": "The highest and lowest differ by 2.",
+                    "second": "There are two dots at 50.",
+                    "correctIndex": 0,
+                    "hint": "The frequency of 50 describes a stack. For range, measure between the outermost values."
+                  }
+                },
+                {
+                  "id": "same-center-wider-spread",
+                  "label": "Same center, wider spread",
+                  "description": "The lower values are 5, 20, 80 and 95. They balance around 50 even though no value equals 50.",
+                  "x": 84,
+                  "y": 72,
+                  "check": {
+                    "resourceRef": "dg-quiz",
+                    "itemKey": "question-57121f7ad8"
+                  },
+                  "reading": {
+                    "resourceRef": "dg-reading",
+                    "cue": "both have mean 50",
+                    "glossaryRef": "dg-glossary",
+                    "term": "Spread"
+                  },
+                  "practice": {
+                    "question": "Which comparison needs the full plots, beyond knowing the shared mean?",
+                    "first": "Whether their means are equal",
+                    "second": "Which set is more spread out?",
+                    "correctIndex": 1,
+                    "hint": "Compare the distance from the center to the outer dots on each plot."
+                  }
+                }
+              ]
             },
             {
               "id": "dgx-lesson-6",
@@ -478,7 +682,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: Four dots at three, five, eight and ten sit above a number line; a gold segment joins five and eight with a midpoint marker.",
               "caption": "For 3,5,8,10, the middle values are 5 and 8. Their mean is 6.5, the gold midpoint; this is not an extra observation. Axis 0–10, one per tick.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-7dr-ca13cc76",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "two-middle-dots",
+                  "label": "Two middle dots",
+                  "description": "In the ordered set 3, 5, 8, 10, try covering the outside dots. The two that remain determine the median.",
+                  "x": 50,
+                  "y": 60,
+                  "check": {
+                    "resourceRef": "dg-quiz",
+                    "itemKey": "question-af52867a05"
+                  },
+                  "reading": {
+                    "resourceRef": "dg-reading",
+                    "cue": "average the two middle values",
+                    "glossaryRef": "dg-glossary",
+                    "term": "Median"
+                  },
+                  "practice": {
+                    "question": "Which two values should you average?",
+                    "first": "5 and 8",
+                    "second": "3 and 10",
+                    "correctIndex": 0,
+                    "hint": "For an even count, move in from both ends until two middle spots remain."
+                  }
+                },
+                {
+                  "id": "between-observations",
+                  "label": "Between observations",
+                  "description": "The gold mark is halfway from 5 to 8. A median can sit where there is no data point.",
+                  "x": 61,
+                  "y": 41,
+                  "check": {
+                    "resourceRef": "dg-quiz",
+                    "itemKey": "question-af52867a05"
+                  },
+                  "reading": {
+                    "resourceRef": "dg-reading",
+                    "cue": "The median comes from ordered data",
+                    "glossaryRef": "dg-glossary",
+                    "term": "Centre"
+                  },
+                  "practice": {
+                    "question": "Could 6.5 be the median even if nobody reported 6.5?",
+                    "first": "No, a median must be one of the dots.",
+                    "second": "Yes, it is the midpoint of the middle pair.",
+                    "correctIndex": 1,
+                    "hint": "Measure the distance from the gold mark to each middle value. Both gaps are 1.5."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -755,10 +1013,12 @@
             "answer": "4",
             "steps": [
               {
-                "explanation": "Add every value: 2 + 3 + 3 + 4 + 8 = 20."
+                "explanation": "Add every value: 2 + 3 + 3 + 4 + 8 = 20.",
+                "hint": "Imagine sharing all the values equally. What total do you have to share?"
               },
               {
-                "explanation": "Count how many values there are. There are 5."
+                "explanation": "Count how many values there are. There are 5.",
+                "hint": "Count each entry, including repeats. Divide the total by that count."
               },
               {
                 "explanation": "Divide: 20 divided by 5 is 4. The mean is 4."
@@ -770,10 +1030,12 @@
             "answer": "3",
             "steps": [
               {
-                "explanation": "Check the order first. These are already smallest to largest."
+                "explanation": "Check the order first. These are already smallest to largest.",
+                "hint": "Write the numbers in order. Keep every copy of a repeated number."
               },
               {
-                "explanation": "There are 5 values, so the middle one is the 3rd."
+                "explanation": "There are 5 values, so the middle one is the 3rd.",
+                "hint": "Cross off the smallest and largest remaining values in pairs. What is left in the middle?"
               },
               {
                 "explanation": "The 3rd value is 3. The median is 3, which is lower than the mean of 4."
@@ -785,10 +1047,12 @@
             "answer": "6.5",
             "steps": [
               {
-                "explanation": "The values are in order, and there are 4 of them, which is even."
+                "explanation": "The values are in order, and there are 4 of them, which is even.",
+                "hint": "Put the numbers in order and cross off a pair of outside values."
               },
               {
-                "explanation": "With an even count there are two middle values: 5 and 8."
+                "explanation": "With an even count there are two middle values: 5 and 8.",
+                "hint": "Find the point halfway between the two middle values. How could you use their sum?"
               },
               {
                 "explanation": "Take the mean of those two: 5 + 8 = 13, and 13 divided by 2 is 6.5."
@@ -800,10 +1064,12 @@
             "answer": "Mean 24.4, median 6; median is nearer the cluster",
             "steps": [
               {
-                "explanation": "Mean: 4 + 5 + 6 + 7 + 100 = 122, and 122 divided by 5 is 24.4."
+                "explanation": "Mean: 4 + 5 + 6 + 7 + 100 = 122, and 122 divided by 5 is 24.4.",
+                "hint": "Picture a number line. Mark the group where most of the values sit."
               },
               {
-                "explanation": "Median: there are 5 values in order, so the middle is the 3rd, which is 6."
+                "explanation": "Median: there are 5 values in order, so the middle is the 3rd, which is 6.",
+                "hint": "Find the equal share and the middle value separately. Put both on your line and compare their distances from the group."
               },
               {
                 "explanation": "Median 6 is near the cluster from 4 to 7. Mean 24.4 describes equal sharing of all 122 across five observations. The useful summary depends on the question."
@@ -815,10 +1081,12 @@
             "answer": "11",
             "steps": [
               {
-                "explanation": "Find the largest value. It is 20."
+                "explanation": "Find the largest value. It is 20.",
+                "hint": "Mark the two values that sit farthest apart on a number line."
               },
               {
-                "explanation": "Find the smallest value. It is 9."
+                "explanation": "Find the smallest value. It is 9.",
+                "hint": "Start at the smaller endpoint. How far would you travel to reach the larger one?"
               },
               {
                 "explanation": "Subtract: 20 minus 9 is 11. The range is 11."
@@ -830,10 +1098,12 @@
             "answer": "Both are 155 centimetres",
             "steps": [
               {
-                "explanation": "Add them: 150 + 152 + 155 + 158 + 160 = 775."
+                "explanation": "Add them: 150 + 152 + 155 + 158 + 160 = 775.",
+                "hint": "Put the heights in order. Mark the middle height, then work out the equal share separately."
               },
               {
-                "explanation": "Divide by 5: 775 divided by 5 is 155, so the mean is 155."
+                "explanation": "Divide by 5: 775 divided by 5 is 155, so the mean is 155.",
+                "hint": "For the mean, try pairing a short height with a tall one. Remember to include every friend in the total and the count."
               },
               {
                 "explanation": "The third value is 155, so the median is 155. Mean and median agree in this particular symmetric set; lack of outliers alone does not guarantee equality."
@@ -885,7 +1155,8 @@
               "It is 13, because you add the middle values without dividing"
             ],
             "correctAnswer": "The middle values are 5 and 8, so it is 6.5",
-            "conceptLabel": "finding the median"
+            "conceptLabel": "finding the median",
+            "studyKey": "question-af52867a05"
           },
           {
             "type": "mcq",
@@ -897,7 +1168,8 @@
               "The sum changes, while the third ordered value stays 6"
             ],
             "correctAnswer": "The sum changes, while the third ordered value stays 6",
-            "conceptLabel": "outliers"
+            "conceptLabel": "outliers",
+            "studyKey": "question-21ddc6e221"
           },
           {
             "type": "mcq",
@@ -909,7 +1181,8 @@
               "Both groups must contain a value equal to exactly 50"
             ],
             "correctAnswer": "The mean alone does not determine how spread out either group is",
-            "conceptLabel": "centre and spread"
+            "conceptLabel": "centre and spread",
+            "studyKey": "question-57121f7ad8"
           },
           {
             "type": "mcq",
@@ -921,7 +1194,8 @@
               "Averages cannot be worked out for prices, only for counts"
             ],
             "correctAnswer": "A few very expensive books are dragging the mean upward",
-            "conceptLabel": "outliers"
+            "conceptLabel": "outliers",
+            "studyKey": "question-0852ea4c3f"
           },
           {
             "type": "shortAnswer",

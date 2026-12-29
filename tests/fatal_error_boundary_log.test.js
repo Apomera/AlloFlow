@@ -63,7 +63,8 @@ describe('fatal error boundary', () => {
     // and the legal hold; tests/pass5_zero_ux_security.test.js runs it). The screen calls it.
     const clearIdx = boundary.indexOf('_alloWipeCachedDeviceData()');
     const downloadIdx = boundary.indexOf('Download error log');
-    expect(wipeCode, 'the wipe function clears local storage').toContain('localStorage.clear()');
+    expect(wipeCode).not.toMatch(/localStorage\.clear\(|deleteDatabase\(/);
+    expect(wipeCode).toContain('localStorage.removeItem(');
     expect(clearIdx, 'clear-data path missing entirely').toBeGreaterThan(-1);
     expect(downloadIdx, 'download must come before the destructive option').toBeLessThan(clearIdx);
     // fec534c0da replaced window.confirm with an in-page confirmation step (Educator Access Code):
@@ -80,12 +81,13 @@ describe('fatal error boundary', () => {
     // The record is the reason the user is on this screen; clearing it with everything else
     // would throw away the one thing worth keeping.
     expect(boundary).toMatch(/alloflow_last_crash/);
-    // The keep-list is applied around the clear: read first, clear, then written back.
+    // Do not rely on restoring originals after a destructive clear, even when saves work.
     expect(wipeCode).toMatch(/ALLO_WIPE_KEEP_RE = \/\^\(\?:alloflow_last_crash\|/);
-    const clearAt = wipeCode.indexOf('localStorage.clear()');
+    const clearAt = wipeCode.indexOf('localStorage.removeItem(');
     expect(wipeCode.indexOf('ALLO_WIPE_KEEP_RE.test(k)')).toBeGreaterThan(-1);
     expect(wipeCode.indexOf('ALLO_WIPE_KEEP_RE.test(k)')).toBeLessThan(clearAt);
-    expect(wipeCode.indexOf('localStorage.setItem(kept[j][0], kept[j][1])')).toBeGreaterThan(clearAt);
+    expect(wipeCode).not.toContain('localStorage.setItem(');
+    expect(wipeCode).toContain("ns === 'cache'");
   });
 
   it('persists the crash before any button is pressed', () => {

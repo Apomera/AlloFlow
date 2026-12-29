@@ -6040,13 +6040,106 @@
   var consoleInitialized = false;
 
   function init() {
+    try { applyCvdPalette(readDcCvdPref()); mountCvdPaletteToggle(); } catch (_) {}
     if (consoleInitialized) return;
     consoleInitialized = true;
     var syncMod = root.AlloDistrictSync;
     var syncClient = syncMod ? syncMod.createSyncClient() : null;
     var reader = root.AlloPacketResults || root.AlloPacketResultsReader;
 
-    var state = {
+    var DC_CVD_KEY = 'alloflow_dc_cvd_palette_v1';
+  function getAllowedMailboxDomain() {
+    if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return '';
+    var meta = document.querySelector('meta[name="alloflow-mailbox-domain"]');
+    var val = meta ? String(meta.getAttribute('content') || '').trim().toLowerCase() : '';
+    return MAILBOX_DOMAIN_RE.test(val) ? val : '';
+  }
+
+  function validateHubDomainLock(mode, url, overrideDomain) {
+    var rawLock = overrideDomain != null ? String(overrideDomain).trim().toLowerCase() : getAllowedMailboxDomain();
+    var lock = MAILBOX_DOMAIN_RE.test(rawLock) ? rawLock : '';
+    if (!lock) return { ok: true, domain: '' };
+    var rawUrl = String(url || '').trim();
+    var isAppsScriptHost = false;
+    if (rawUrl) {
+      try {
+        isAppsScriptHost = new URL(rawUrl).hostname.toLowerCase() === 'script.google.com';
+      } catch (_) {}
+    }
+    if (mode !== 'apps_script' && !isAppsScriptHost) return { ok: true, domain: '' };
+    var m = APPS_SCRIPT_HUB_RE.exec(rawUrl);
+    if (!m) {
+      return { ok: false, error: 'This site only allows Google Apps Script Hub addresses under ' + lock + ' (https://script.google.com/a/macros/' + lock + '/s/.../exec).' };
+    }
+    if (String(m[1] || '').toLowerCase() !== lock) {
+      return { ok: false, error: 'This site only allows Google Apps Script Hub addresses under ' + lock + ' (personal /macros/s/ URLs are blocked).' };
+    }
+    try {
+      if (new URL(rawUrl).href !== rawUrl) {
+        return { ok: false, error: 'Use a clean https://script.google.com/a/macros/' + lock + '/s/.../exec address without query parameters or fragments.' };
+      }
+    } catch (_) {
+      return { ok: false, error: 'Use a valid https://script.google.com/a/macros/' + lock + '/s/.../exec address.' };
+    }
+    return { ok: true, domain: lock };
+  }
+
+    function readDcCvdPref() {
+      try {
+        var ls = root && root.localStorage;
+        return !!(ls && typeof ls.getItem === 'function' && ls.getItem(DC_CVD_KEY) === '1');
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function writeDcCvdPref(on) {
+      try {
+        var ls = root && root.localStorage;
+        if (!ls) return;
+        if (on && typeof ls.setItem === 'function') ls.setItem(DC_CVD_KEY, '1');
+        else if (!on && typeof ls.removeItem === 'function') ls.removeItem(DC_CVD_KEY);
+      } catch (_) {}
+    }
+
+    function applyCvdPalette(on) {
+      state.cvdPalette = !!on;
+      if (typeof document !== 'undefined' && document.documentElement) {
+        if (state.cvdPalette) document.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else document.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('dc-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', state.cvdPalette ? 'true' : 'false');
+        btn.textContent = state.cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette';
+      }
+      if (state.dataset) {
+        renderSchoolPanel(state.dataset.schoolBoard);
+      }
+    }
+
+    function toggleCvdPalette() {
+      applyCvdPalette(!state.cvdPalette);
+      writeDcCvdPref(state.cvdPalette);
+      announce(state.cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    }
+
+    function mountCvdPaletteToggle() {
+      if ($('dc-cvd-toggle') || typeof document === 'undefined') return $('dc-cvd-toggle');
+      var host = document.querySelector('.dc-quick-bar') || document.querySelector('.dc-filter-row') || $('dc-exec-tabs');
+      if (!host) return null;
+      var btn = el('button', 'dc-btn', state.cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette');
+      btn.type = 'button';
+      btn.id = 'dc-cvd-toggle';
+      btn.setAttribute('data-cvd-toggle', '1');
+      btn.setAttribute('aria-pressed', state.cvdPalette ? 'true' : 'false');
+      btn.addEventListener('click', toggleCvdPalette);
+      host.appendChild(btn);
+      applyCvdPalette(state.cvdPalette);
+      return btn;
+    }
+
+  var state = {
       dataset: null,
       activeTab: 'class',
       activeClassId: '',

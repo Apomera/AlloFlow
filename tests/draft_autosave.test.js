@@ -132,6 +132,31 @@ describe('source draft autosave', () => {
     expect(status.isDraftSaving).toBe(false);
     expect(node.textContent).not.toContain('Saved on this device');
   });
+  it.each([
+    ['an empty source', '', false],
+    ['a blank source', '   \n', false],
+    ['preferences alone', undefined, false],
+    ['invalid source data', { text: 'old' }, false],
+    ['an actual draft', '  A river flows.\n', true],
+  ])('restores settings but announces source text only for a real draft (%s)', async (_title, text, restored) => {
+    saved = { inputText: text, gradeLevel: '4th Grade', outputLanguagePreference: 'English' };
+    const addToast = vi.fn(), setGradeLevel = vi.fn();
+    await render({
+      inputText: '', draftHydratedRef: { current: false }, isTeacherMode: false,
+      setGradeLevel, addToast, t: key => key, setOutputLanguagePreference: vi.fn(),
+      normalizeOutputLanguagePreference: x => x,
+    });
+    await tick(10);
+    expect(setGradeLevel).toHaveBeenCalledWith('4th Grade');
+    if (restored) {
+      expect(env.setInputText).toHaveBeenCalledWith(text);
+      expect(addToast).toHaveBeenCalledExactlyOnceWith('toasts.draft_restored', 'info');
+    } else {
+      expect(env.setInputText).not.toHaveBeenCalled();
+      expect(addToast).not.toHaveBeenCalled();
+    }
+  });
+
   it('does not replace new typing or write defaults while the startup read is pending', async () => {
     const initial = delayed();
     storage.get.mockImplementation(key => key === draftKey && saved === undefined ? initial.promise : Promise.resolve(saved));

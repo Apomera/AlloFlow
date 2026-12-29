@@ -36,8 +36,8 @@ async function journey(page: Page, phone: boolean) {
   const strip = page.locator('[data-scene-study-actions]'), fit = strip.locator('[data-scene-study-action="fit"]');
   await expect(fit).toBeEnabled(); await expect(fit).toHaveText('Fit whole model');
   await expect(strip.locator('[data-scene-study-zoom]')).toHaveText('Zoom: 160% of fitted view');
-  expect(await fit.getAttribute('aria-controls')).toBe('migration-flight-stage');
-  expect(await fit.getAttribute('aria-describedby')).toBe('migration-study-fit-help');
+  expect(await fit.getAttribute('aria-controls')).toMatch(/^migration-flight-stage(-|$)/);
+  expect(await fit.getAttribute('aria-describedby')).toMatch(/^migration-study-fit-help(-|$)/);
   const beforeData = await data(page), before = await scene(page), beforePortrait = await portrait(page);
   billIdentity(beforePortrait);
   const writesBefore = (await writes(page)).length;
@@ -52,7 +52,7 @@ async function journey(page: Page, phone: boolean) {
   expect(after.view).toEqual({ ...before.view, zoom: 1 });
   for (const key of ['uuid', 'geometry', 'material', 'positions', 'normals', 'colors', 'indices', 'position', 'rotation', 'scale']) expect(afterPortrait.bill[key]).toEqual(beforePortrait.bill[key]);
   await expect(strip.locator('[data-scene-study-zoom]')).toHaveText('Zoom: 100% of fitted view');
-  await expect(strip.locator("[data-migration-id=\"migration-study-fit-help\"]")).toHaveText('100% fits the whole model at this angle. Fitted models do not share a physical size scale.');
+  await expect(strip.locator("[data-migration-id=\"migration-study-fit-help\"]")).toHaveText('100% shows the whole model from this angle. Each animal is made to fill the view, so you cannot compare their real size.');
   await expect(strip.locator('[data-scene-study-cycle]')).toHaveText('Cycle 3/8 selected');
   await expect(fit).toBeFocused();
   expect(await note.evaluate((element: HTMLTextAreaElement) => ({ same: element === (window as any).__round34Draft, value: element.value, selection: [element.selectionStart, element.selectionEnd] }))).toEqual({ same: true, value: 'My unfinished bill observation stays here.', selection: [3, 14] });

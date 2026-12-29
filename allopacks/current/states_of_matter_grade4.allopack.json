@@ -92,6 +92,32 @@
             "label": "I watched a state change happen at home and described it",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "sm-reading"
+          },
+          {
+            "resourceRef": "sm-glossary"
+          },
+          {
+            "resourceRef": "sm-anchor"
+          },
+          {
+            "resourceRef": "sm-sort"
+          },
+          {
+            "resourceRef": "sm-frames"
+          },
+          {
+            "resourceRef": "sm-quiz"
+          },
+          {
+            "resourceRef": "sm-memory"
+          },
+          {
+            "resourceRef": "sm-challenge"
+          }
         ]
       },
       "meta": "4th-5th Grade • 3 goals • observation challenge"
@@ -132,6 +158,56 @@
                   "anchorX": 20,
                   "anchorY": 63
                 }
+              ],
+              "explore": {
+                "imageHash": "img-ed7-adcd7729",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "plate-cube",
+                  "x": 20,
+                  "y": 62,
+                  "label": "Cube on a plate",
+                  "description": "Placed on a flat plate, the wooden cube keeps its own rigid edges and shape.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "practice": {
+                    "question": "What would happen to the wooden cube on a larger plate?",
+                    "first": "It would keep its edges.",
+                    "second": "It would spread to the rim.",
+                    "correctIndex": 0,
+                    "hint": "Compare the shape of the cube with the shape of the plate."
+                  }
+                },
+                {
+                  "id": "glass-cube",
+                  "x": 83,
+                  "y": 61,
+                  "label": "Same shape in glass",
+                  "description": "Moving the solid into a round glass does not make it flow to match the walls.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "practice": {
+                    "question": "Does a square block become round inside a round glass?",
+                    "first": "Yes, it takes the glass’s shape.",
+                    "second": "No, it keeps its own shape.",
+                    "correctIndex": 1,
+                    "hint": "Look at the space between the corners and the wall."
+                  }
+                }
               ]
             },
             {
@@ -145,7 +221,57 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. A tall narrow glass and a wide shallow bowl each containing clear blue-tinted water with horizontal surfaces. Distinct container shapes, no pouring, measurement marks or numeric claim of equal amounts.",
               "caption": "A liquid flows and takes the shape of the part of its container that it occupies. These pictures do not measure equal volumes.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-cgn-ef5317e7",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "tall-glass",
+                  "x": 20,
+                  "y": 52,
+                  "label": "Tall container shape",
+                  "description": "Liquid water flows to take the tall, narrow shape of the lower part of the glass.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "gas-fills-container"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "liquid-properties"
+                  },
+                  "practice": {
+                    "question": "Where does liquid water take the shape of this tall glass?",
+                    "first": "In the part it fills",
+                    "second": "In all the space up to the rim",
+                    "correctIndex": 0,
+                    "hint": "Notice the air above the water."
+                  }
+                },
+                {
+                  "id": "wide-bowl",
+                  "x": 66,
+                  "y": 68,
+                  "label": "Wide bowl shape",
+                  "description": "In a wide bowl, liquid spreads flat across the bottom while keeping its own volume.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "gas-fills-container"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "liquid-properties"
+                  },
+                  "practice": {
+                    "question": "You pour all the water into a wider bowl. What changes?",
+                    "first": "The shape of the water",
+                    "second": "The amount of water",
+                    "correctIndex": 0,
+                    "hint": "Nothing spilled. Compare the new outline with the old one."
+                  }
+                }
+              ]
             },
             {
               "id": "sm-img-trapped-air",
@@ -171,6 +297,56 @@
                   "anchorX": 69,
                   "anchorY": 71
                 }
+              ],
+              "explore": {
+                "imageHash": "img-8zv-cb3e3cf8",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "open-volume",
+                  "x": 62,
+                  "y": 30,
+                  "label": "Trapped air space",
+                  "description": "The sealed barrel holds invisible air. Even though you cannot see it, air takes up space.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "gas-fills-container"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "practice": {
+                    "question": "What takes up the space behind the plunger?",
+                    "first": "Nothing at all",
+                    "second": "Invisible air",
+                    "correctIndex": 1,
+                    "hint": "The barrel was sealed with gas inside."
+                  }
+                },
+                {
+                  "id": "compressed-air",
+                  "x": 72,
+                  "y": 70,
+                  "label": "Compressed gas",
+                  "description": "Pushing the plunger pushes gas particles closer together into a smaller space — something solids and liquids resist.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "gas-fills-container"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "practice": {
+                    "question": "Why can the same air fit into a smaller space?",
+                    "first": "Gaps between particles shrink.",
+                    "second": "Each particle shrinks.",
+                    "correctIndex": 0,
+                    "hint": "Compare distances between dots before and after the push."
+                  }
+                }
               ]
             },
             {
@@ -184,7 +360,57 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. Two views on one tabletop: a plain deflated balloon on the left and the same-color tied inflated balloon on the right. No person, pump or extra balloons; air invisible, not smoke.",
               "caption": "Adding air makes a balloon expand. The air inside is matter even though we cannot see it.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-bxr-0c2f2ef4",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "flat-balloon",
+                  "x": 24,
+                  "y": 72,
+                  "label": "Empty balloon",
+                  "description": "With little air inside, the rubber walls lie flat and collapsed.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "gas-fills-container"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "practice": {
+                    "question": "Why can this balloon lie nearly flat?",
+                    "first": "It is full of cold water.",
+                    "second": "There is very little air inside.",
+                    "correctIndex": 1,
+                    "hint": "Look at how close the two rubber sides are."
+                  }
+                },
+                {
+                  "id": "full-balloon",
+                  "x": 72,
+                  "y": 46,
+                  "label": "Air fills all sides",
+                  "description": "Added air particles bounce outward against the entire inside wall, stretching the balloon in every direction.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "gas-fills-container"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "practice": {
+                    "question": "What pushes against the rubber on all sides?",
+                    "first": "Air particles sitting at the bottom",
+                    "second": "Moving air particles inside",
+                    "correctIndex": 1,
+                    "hint": "Trace arrows toward the top and sides."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -330,7 +556,63 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. Two identical wide sealed transparent jars with matching lids. Left contains several ice pieces; right contains melted liquid water. Same viewpoint and sealed vessel. No scales or fabricated readings, no loss or spills.",
               "caption": "Melting changes solid water into liquid water. In a closed container, total mass stays the same. The drawings are not volume measurements.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-d2n-778dcc37",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "sealed-ice",
+                  "x": 28,
+                  "y": 62,
+                  "label": "Ice in sealed jar",
+                  "description": "Solid ice cubes hold their own shapes inside the closed jar.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "practice": {
+                    "question": "Which clue shows that the water in this jar is solid?",
+                    "first": "Each cube keeps its shape.",
+                    "second": "It covers the bottom evenly.",
+                    "correctIndex": 0,
+                    "hint": "Look for separate edges inside the jar."
+                  }
+                },
+                {
+                  "id": "sealed-liquid",
+                  "x": 72,
+                  "y": 66,
+                  "label": "Melted water, same mass",
+                  "description": "After melting, the same water particles lie in a liquid pool. Because the lid stayed closed, total mass stays the same.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "mass-conservation"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "mass-conservation"
+                  },
+                  "practice": {
+                    "question": "After all the ice melts in a closed jar, how does its total mass compare?",
+                    "first": "It stays the same.",
+                    "second": "It decreases.",
+                    "correctIndex": 0,
+                    "hint": "Check whether any water could have left."
+                  },
+                  "reading": {
+                    "resourceRef": "sm-reading",
+                    "cue": "Ice melts into liquid water",
+                    "glossaryRef": "sm-glossary",
+                    "term": "Melt"
+                  }
+                }
+              ]
             },
             {
               "id": "sm-img-freezing-tray",
@@ -343,7 +625,57 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. A close-up pair of matching ice trays on a tabletop. Left shows level liquid in wells, right shows frozen water cubes. The paired views are a before-after model, no pouring or hands.",
               "caption": "Cooling liquid water can make it freeze. During freezing, energy leaves the water.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-pzz-9a0a4ba8",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "liquid-tray",
+                  "x": 27,
+                  "y": 54,
+                  "label": "Liquid water in tray",
+                  "description": "Before freezing, water particles slide past each other and fill the flat tray wells.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "liquid-properties"
+                  },
+                  "practice": {
+                    "question": "Why does water reach the corners of a tray before it freezes?",
+                    "first": "Its particles slide past one another.",
+                    "second": "Its particles stay in a fixed pattern.",
+                    "correctIndex": 0,
+                    "hint": "Think of how water moves when poured."
+                  }
+                },
+                {
+                  "id": "frozen-tray",
+                  "x": 73,
+                  "y": 54,
+                  "label": "Frozen solid cubes",
+                  "description": "As energy leaves the water, particles lock into solid ice without gaining or losing matter.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "mass-conservation"
+                  },
+                  "practice": {
+                    "question": "What changes as water turns to ice?",
+                    "first": "New water particles appear.",
+                    "second": "Particles settle into a fixed pattern.",
+                    "correctIndex": 1,
+                    "hint": "Follow the same particles as the tray cools."
+                  }
+                }
+              ]
             },
             {
               "id": "sm-img-closed-system",
@@ -356,7 +688,63 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. A tightly closed transparent food container holds a small amount of liquid water and an ice cube on a plain tabletop. No vapor cloud, measurement display or spill. Lid fully sealed and clearly visible; focus on container boundaries.",
               "caption": "Keep the container closed and include all its contents when comparing mass before and after melting. A picture alone is not a measurement.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-do7-04ebd9fc",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "sealed-lid",
+                  "x": 50,
+                  "y": 34,
+                  "label": "Closed seal",
+                  "description": "Keeping the lid tightly closed ensures no water vapor escapes and no extra matter enters.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "mass-conservation"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "mass-conservation"
+                  },
+                  "practice": {
+                    "question": "How does the lid help us test whether mass stays constant?",
+                    "first": "It keeps water vapor inside.",
+                    "second": "It stops ice from melting.",
+                    "correctIndex": 0,
+                    "hint": "A lid can keep matter in even when its form changes."
+                  },
+                  "reading": {
+                    "resourceRef": "sm-reading",
+                    "cue": "Matter does not vanish",
+                    "glossaryRef": "sm-glossary",
+                    "term": "Matter"
+                  }
+                },
+                {
+                  "id": "melting-cube",
+                  "x": 46,
+                  "y": 72,
+                  "label": "Solid and liquid together",
+                  "description": "While the cube melts into the surrounding liquid, every water particle remains inside the system.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "mass-conservation"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "melting-energy"
+                  },
+                  "practice": {
+                    "question": "Where do particles from the melting cube go?",
+                    "first": "Into the liquid around it",
+                    "second": "Out of existence as the cube shrinks",
+                    "correctIndex": 0,
+                    "hint": "A smaller cube leaves more water around it."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -461,7 +849,63 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. A conceptual particle model: identical blue spheres arranged close together in an orderly four by four array inside a simple square frame. Small subtle paired vibration strokes beside a few spheres, no directional flow arrows. White background. No bonds or claim that this models ice.",
               "caption": "In this simplified solid model, particles vibrate around fixed positions. It is not a model of ice's open structure.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-gxf-f0a35916",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "fixed-rows",
+                  "x": 36,
+                  "y": 36,
+                  "label": "Ordered positions",
+                  "description": "Solid particles stay locked in fixed positions, which is why a solid holds its own shape.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "practice": {
+                    "question": "Which arrangement would help a solid keep its shape?",
+                    "first": "Particles travel all around the jar.",
+                    "second": "Particles stay near fixed spots.",
+                    "correctIndex": 1,
+                    "hint": "Look for a pattern that stays in place."
+                  }
+                },
+                {
+                  "id": "vibrating-edges",
+                  "x": 74,
+                  "y": 56,
+                  "label": "Vibrating in place",
+                  "description": "The tiny motion lines show that solid particles still vibrate — they never completely stop moving.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "practice": {
+                    "question": "What do the short motion lines on the solid show?",
+                    "first": "Particles stop moving completely.",
+                    "second": "Particles vibrate in place.",
+                    "correctIndex": 1,
+                    "hint": "A particle can move a little without leaving its spot."
+                  },
+                  "reading": {
+                    "resourceRef": "sm-reading",
+                    "cue": "the dancers stay near their places",
+                    "glossaryRef": "sm-glossary",
+                    "term": "Solid"
+                  }
+                }
+              ]
             },
             {
               "id": "sm-img-liquid-particles",
@@ -474,7 +918,63 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. A conceptual particle model: identical blue spheres close together but irregularly arranged in the lower half of a wide outline container, with empty space above. No regular lattice. A few short unlabelled movement arrows point between nearby particles.",
               "caption": "In this simplified liquid model, particles remain close together but can move past one another.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-jz7-338da068",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "sliding-arrows",
+                  "x": 38,
+                  "y": 60,
+                  "label": "Particles slide past",
+                  "description": "Liquid particles stay close together, yet have enough energy to slide around one another.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "melting-energy"
+                  },
+                  "practice": {
+                    "question": "What lets melted water flow around a corner?",
+                    "first": "All particles lock into rows.",
+                    "second": "Nearby particles can trade places.",
+                    "correctIndex": 1,
+                    "hint": "Follow the arrows passing one another."
+                  },
+                  "reading": {
+                    "resourceRef": "sm-reading",
+                    "cue": "imagine dancers moving past",
+                    "glossaryRef": "sm-glossary",
+                    "term": "Liquid"
+                  }
+                },
+                {
+                  "id": "bottom-pool",
+                  "x": 74,
+                  "y": 72,
+                  "label": "Stays in lower container",
+                  "description": "Because particles remain close together, a liquid flows along the bottom rather than filling the top space.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "gas-fills-container"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "liquid-properties"
+                  },
+                  "practice": {
+                    "question": "Why is there a pool at the bottom instead of water filling all the space?",
+                    "first": "Liquid particles stay close together.",
+                    "second": "Liquid particles spread far apart.",
+                    "correctIndex": 0,
+                    "hint": "Compare the gaps in liquid and gas."
+                  }
+                }
+              ]
             },
             {
               "id": "sm-img-gas-particles",
@@ -487,7 +987,63 @@
               "decorative": false,
               "imagenPrompt": "Create a clean educational illustration for an AlloFlow elementary science AlloPack. Text-free pixels: absolutely no letters, words, digits, labels, captions, signatures, logos, watermarks, decorative corner stars or symbols. Natural colors, pale uncluttered background, clear shapes and physically plausible objects. App supplies editable labels and descriptions. Landscape 3:2 format. A conceptual particle model: eight identical blue spheres spaced far apart throughout a large square outline container, including upper and lower regions. Several short arrows point in varied directions. Sphere size matches throughout; gas particles do not become bigger.",
               "caption": "In this simplified gas model, particles move throughout the container. These three models use different scales and particle counts; they are not a before-and-after sequence.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-6tz-7a4a7e4c",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "spaced-particles",
+                  "x": 28,
+                  "y": 24,
+                  "label": "Far apart",
+                  "description": "Gas particles have large empty spaces between them compared to solids and liquids.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "gas-fills-container"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "practice": {
+                    "question": "Which sample has the most space between particles?",
+                    "first": "The solid",
+                    "second": "The gas",
+                    "correctIndex": 1,
+                    "hint": "Compare empty space around a single dot."
+                  },
+                  "reading": {
+                    "resourceRef": "sm-reading",
+                    "cue": "dancers spread throughout a room",
+                    "glossaryRef": "sm-glossary",
+                    "term": "Gas"
+                  }
+                },
+                {
+                  "id": "moving-everywhere",
+                  "x": 73,
+                  "y": 52,
+                  "label": "Bouncing everywhere",
+                  "description": "Fast-moving particles travel in straight paths until they bounce off each other or the walls, filling the whole container.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "gas-fills-container"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "particle-arrangement"
+                  },
+                  "practice": {
+                    "question": "What happens when a gas particle hits a wall in this model?",
+                    "first": "It bounces in another direction.",
+                    "second": "It settles at the bottom.",
+                    "correctIndex": 0,
+                    "hint": "Follow the next arrow after a collision."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -795,22 +1351,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "In a ____, the particles are ____, which is why it ____."
+            "text": "In a ____, the particles are ____, which is why it ____.",
+            "studyKey": "particle-arrangement"
           },
           {
-            "text": "When ice ____, its particles gain ____ and start to slide past each other."
+            "text": "When ice ____, its particles gain ____ and start to slide past each other.",
+            "studyKey": "melting-energy"
           },
           {
-            "text": "The puddle disappeared because the water ____ into a ____; it did not vanish."
+            "text": "The puddle disappeared because the water ____ into a ____; it did not vanish.",
+            "studyKey": "evaporation-vapor"
           },
           {
-            "text": "Water vapour ____ into drops when it touches something ____."
+            "text": "Water vapour ____ into drops when it touches something ____.",
+            "studyKey": "condensation"
           },
           {
-            "text": "When water freezes in a closed container, the total mass ____, because ____."
+            "text": "When water freezes in a closed container, the total mass ____, because ____.",
+            "studyKey": "mass-conservation"
           },
           {
-            "text": "I can tell ____ is a liquid because it ____ but its ____ stays the same."
+            "text": "I can tell ____ is a liquid because it ____ but its ____ stays the same.",
+            "studyKey": "liquid-properties"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Particle Thinker |\n|---|---|---|---|\n| Particle picture | Describes what it looks like | Says how the particles move in one state | Explains a change of state by what the particles do |\n| Matter words | Everyday words only | Uses 1-2 glossary words correctly | Uses 3+ glossary words correctly, including melt, evaporate or condense |\n| Nothing created or destroyed | Says the water \"went away\" | Says it changed state | Says where it went and that the amount of matter stayed the same |"
@@ -833,7 +1395,15 @@
               "Water has energy and ice has none at all"
             ],
             "correctAnswer": "How the particles are arranged and move relative to one another",
-            "conceptLabel": "states and particle motion"
+            "conceptLabel": "states and particle motion",
+            "studyKey": "particle-arrangement",
+            "optionFeedback": [
+              "Ice and liquid water are the same substance made of the same water particles, just arranged differently.",
+              "Melting or freezing changes how particles are arranged and move — it does not add or remove particles from the same sample.",
+              "Solid ice particles vibrate in fixed spots, while liquid water particles stay close but slide past one another.",
+              "Particles in ice still have energy and vibrate in place; they simply have less kinetic energy than in liquid water."
+            ],
+            "transferPrompt": "A pat of solid butter sits on a warm pancake and melts into a puddle of liquid butter. Explain what changed about the butter particles and what stayed the same."
           },
           {
             "type": "mcq",
@@ -845,7 +1415,15 @@
               "Gas particles are far apart and bounce around the entire space"
             ],
             "correctAnswer": "Gas particles are far apart and bounce around the entire space",
-            "conceptLabel": "gas behavior"
+            "conceptLabel": "gas behavior",
+            "studyKey": "gas-fills-container",
+            "optionFeedback": [
+              "Weight does not explain why gas spreads out; gas particles move freely in every direction until they hit the container walls.",
+              "Liquids settle at the bottom because of gravity and particle attraction, not magnetism.",
+              "The particles themselves do not swell up; in a gas, there is simply much more empty space between moving particles.",
+              "Gas particles are far apart and bounce freely in all directions, so a gas spreads out to fill the whole space."
+            ],
+            "transferPrompt": "Someone opens a bag of warm popcorn in one corner of a room and soon everyone can smell it, while juice poured into a pitcher stays at the bottom. Use particles to explain the difference."
           },
           {
             "type": "mcq",
@@ -857,7 +1435,15 @@
               "Ordinary air being pushed up and out of the pot"
             ],
             "correctAnswer": "Tiny liquid droplets that formed when hot vapor cooled",
-            "conceptLabel": "steam misconception"
+            "conceptLabel": "steam misconception",
+            "studyKey": "steam-droplets",
+            "optionFeedback": [
+              "Hot invisible water vapor cools when it mixes with cooler room air and condenses into tiny visible liquid droplets.",
+              "Pure water vapor is an invisible gas — look at the clear gap right next to a kettle spout before the mist forms.",
+              "Smoke comes from burning solid fuel; a clean boiling pot of water releases water vapor that cools into liquid mist.",
+              "Room air is invisible; the white cloud appears only where cooling water vapor turns back into tiny liquid droplets."
+            ],
+            "transferPrompt": "On a chilly morning, you see a white puff appear a short distance in front of your mouth when you breathe out. Explain what that visible puff is made of."
           },
           {
             "type": "mcq",
@@ -869,7 +1455,15 @@
               "The mass disappears along with the ice cube's shape"
             ],
             "correctAnswer": "It stays exactly the same",
-            "conceptLabel": "conservation of matter"
+            "conceptLabel": "conservation of matter",
+            "studyKey": "mass-conservation",
+            "optionFeedback": [
+              "Changing shape from solid to liquid rearranges the water particles, but none of the particles vanish in a sealed jar.",
+              "Because the container is sealed, no water particles can enter or escape — so total mass stays exactly the same.",
+              "Liquid water takes up slightly less space than ice, but the number of water particles inside the sealed jar did not increase.",
+              "The cube loses its rigid shape when it melts, yet every single water particle is still inside the container."
+            ],
+            "transferPrompt": "You weigh a tightly sealed plastic bottle of liquid juice, then place it in the freezer overnight until it freezes solid. Predict how the total mass compares before and after freezing, and explain why."
           },
           {
             "type": "mcq",
@@ -881,7 +1475,15 @@
               "Water vapor in the air condensed on the cold surface"
             ],
             "correctAnswer": "Water vapor in the air condensed on the cold surface",
-            "conceptLabel": "condensation"
+            "conceptLabel": "condensation",
+            "studyKey": "condensation",
+            "optionFeedback": [
+              "Solid glass has no holes for liquid water to leak through; the droplets come from invisible water vapor in the surrounding air.",
+              "Glass stays solid at room temperature — it takes furnace heat to melt glass.",
+              "Ice cannot pass through solid glass walls; instead, invisible water vapor outside the glass cools and turns liquid.",
+              "Invisible water vapor in the warm surrounding air cools on the cold glass surface and condenses into liquid droplets."
+            ],
+            "transferPrompt": "After a warm shower, tiny water droplets coat the cool bathroom mirror even though no shower water sprayed onto it. Explain where those droplets came from."
           },
           {
             "type": "shortAnswer",
@@ -961,7 +1563,55 @@
               "decorative": false,
               "imagenPrompt": "Text-free educational illustration for AlloFlow, sixth-grade water cycle. No words, letters, numbers, captions, labels, boxes or watermark. Clean polished classroom editorial style, natural blue/green/gold palette. Wide three-panel sequence, without panel borders or headings. Exactly the same single square pavement tile viewed at the same angle three times under sunlight. First has a large shallow puddle, second a medium puddle, third a very small puddle. Maintain identical tile size and viewpoint. White margins. No visible vapor or steam, no evaporation arrows needed. No numbers or text.",
               "caption": "A puddle can shrink as water evaporates into invisible vapor. Its particles spread into the surrounding air.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-11q7-fdfb54fb",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "full-puddle",
+                  "x": 18,
+                  "y": 56,
+                  "label": "Liquid puddle at start",
+                  "description": "Sunlight warms the liquid puddle so surface particles gain enough energy to escape into the air.",
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "evaporation-vapor"
+                  },
+                  "practice": {
+                    "question": "Which particles can escape directly into the air as water vapor?",
+                    "first": "Particles trapped under the pavement",
+                    "second": "Particles at the surface",
+                    "correctIndex": 1,
+                    "hint": "Find the boundary where water meets air."
+                  }
+                },
+                {
+                  "id": "shrinking-puddle",
+                  "x": 82,
+                  "y": 58,
+                  "label": "Water moved into air",
+                  "description": "The water did not vanish — its particles evaporated into invisible water vapor mixed into the air.",
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "evaporation-vapor"
+                  },
+                  "practice": {
+                    "question": "The puddle is smaller on a sunny day. Where did some of the water go?",
+                    "first": "It turned into sunlight.",
+                    "second": "It entered the air as vapor.",
+                    "correctIndex": 1,
+                    "hint": "Invisible water is still matter."
+                  },
+                  "reading": {
+                    "resourceRef": "sm-reading",
+                    "cue": "Liquid water can evaporate",
+                    "glossaryRef": "sm-glossary",
+                    "term": "Evaporate"
+                  }
+                }
+              ]
             },
             {
               "id": "sm-img-cold-glass",
@@ -974,7 +1624,57 @@
               "decorative": false,
               "imagenPrompt": "Scientific educational illustration for a sixth-grade water-cycle lesson. A transparent glass with ice cubes and cold drinking water on a warm wooden table. Show many realistic tiny condensation droplets clinging to the OUTSIDE of the glass and a small wet ring on the table. Water level and ice inside clearly distinguish interior water from exterior droplets. Comfortable uncluttered warm kitchen backdrop, polished painterly classroom illustration, square composition. No arrows, labels, words, logos, or watermark. This depicts condensation on a cold surface, not a leaking glass.",
               "caption": "Water vapor in the surrounding air can condense on a cold glass. The droplets outside did not pass through the glass.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1lfb-7ec461ff",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "ice-inside",
+                  "x": 52,
+                  "y": 48,
+                  "label": "Cold surface inside",
+                  "description": "The ice chills the glass walls, cooling the air touching the outside.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "condensation"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "condensation"
+                  },
+                  "practice": {
+                    "question": "What does the ice do to the glass wall?",
+                    "first": "Makes holes in the wall",
+                    "second": "Cools the wall",
+                    "correctIndex": 1,
+                    "hint": "A cold surface can change the air right next to it."
+                  }
+                },
+                {
+                  "id": "outside-droplets",
+                  "x": 68,
+                  "y": 69,
+                  "label": "Condensed droplets outside",
+                  "description": "Invisible water vapor from the warm room air cools on the cold glass and condenses into liquid drops.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "condensation"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "condensation"
+                  },
+                  "practice": {
+                    "question": "Where was the water on the outside of the glass before it formed drops?",
+                    "first": "In the surrounding air",
+                    "second": "Inside the ice cubes",
+                    "correctIndex": 0,
+                    "hint": "An unbroken glass wall separates the drops from the drink."
+                  }
+                }
+              ]
             },
             {
               "id": "sm-img-vapor-gap",
@@ -987,7 +1687,67 @@
               "decorative": false,
               "imagenPrompt": "Landscape text-free educational illustration for an AlloFlow sixth-grade water-cycle pack. Absolutely no text, letters, numbers, labels, legends, title, caption boxes or watermark. Clear polished editorial classroom style with natural blue water and green land. Close-up side view of a shiny metal kettle spout pointing toward open space on right. There is a SHORT clearly visible empty gap immediately beyond the spout. Farther away a small white mist plume becomes visible, then fades. The clear gap represents invisible gas; the distant white mist is condensed tiny droplets. No text anywhere, no hands, no burner, no demonstration instructions. Uncluttered pale background so both clear gap and white mist are distinguishable.",
               "caption": "Water vapor is invisible. The white mist farther from the spout consists of tiny liquid droplets. Observe this picture rather than approaching hot steam.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-9in-5bfefd2b",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "invisible-gap",
+                  "x": 44,
+                  "y": 53,
+                  "label": "Clear gap: invisible vapor",
+                  "description": "Right beside the spout, the hot water is pure water vapor — an invisible gas.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "steam-droplets"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "evaporation-vapor"
+                  },
+                  "practice": {
+                    "question": "Is there water just beyond the spout before the mist appears?",
+                    "first": "No, the gap has no water",
+                    "second": "Yes, as invisible vapor",
+                    "correctIndex": 1,
+                    "hint": "Water in its gas state cannot be seen directly."
+                  },
+                  "reading": {
+                    "resourceRef": "sm-reading",
+                    "cue": "Water vapor is invisible"
+                  }
+                },
+                {
+                  "id": "visible-mist",
+                  "x": 82,
+                  "y": 45,
+                  "label": "White mist: tiny drops",
+                  "description": "Farther out, the vapor cools in room air and condenses into a cloud of tiny liquid water droplets.",
+                  "check": {
+                    "resourceRef": "sm-quiz",
+                    "itemKey": "steam-droplets"
+                  },
+                  "explain": {
+                    "resourceRef": "sm-frames",
+                    "itemKey": "condensation"
+                  },
+                  "practice": {
+                    "question": "What scatters light in the white mist farther out?",
+                    "first": "Tiny liquid drops",
+                    "second": "Invisible water vapor alone",
+                    "correctIndex": 0,
+                    "hint": "The air cools the vapor as it moves away."
+                  },
+                  "reading": {
+                    "resourceRef": "sm-reading",
+                    "cue": "The white cloud beyond a kettle spout",
+                    "glossaryRef": "sm-glossary",
+                    "term": "Condense"
+                  }
+                }
+              ]
             }
           ]
         }

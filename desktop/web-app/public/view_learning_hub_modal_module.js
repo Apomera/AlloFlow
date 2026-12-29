@@ -788,6 +788,12 @@ function LearningHubModal(props) {
           if (event.key === "Enter") {
             event.preventDefault();
             launchSingleVisibleHubMatch();
+          } else if (event.key === "ArrowDown") {
+            const firstCard = dialogRef.current?.querySelector("[data-hub-recommendation]:not([disabled]), [data-hub-card-id] button:not([disabled]), [data-hub-card] button:not([disabled])");
+            if (firstCard) {
+              event.preventDefault();
+              firstCard.focus();
+            }
           }
         },
         placeholder: tr("hub.search_label", "Search tools"),
@@ -811,7 +817,41 @@ function LearningHubModal(props) {
         style: { flex: hubRoleKey === "student" && ["reading-library", "stem-lab"].includes(card.id) ? "1 0 min(100%, 8rem)" : "0 1 auto", overflowWrap: "anywhere" }
       },
       hubRoleKey === "student" && (card.id === "reading-library" || card.id === "stem-lab") ? /* @__PURE__ */ React.createElement("span", { className: "block" }, /* @__PURE__ */ React.createElement("svg", { width: "80", height: "42", viewBox: "0 0 80 42", className: "mb-1", "aria-hidden": "true", focusable: "false", fill: "none", stroke: "currentColor", strokeWidth: "1.8", strokeLinejoin: "round", strokeLinecap: "round" }, card.id === "reading-library" ? /* @__PURE__ */ React.createElement("g", null, /* @__PURE__ */ React.createElement("path", { d: "M2 12h51v25H2z", fill: "#36b1a5", stroke: "#13645f" }), /* @__PURE__ */ React.createElement("path", { d: "M27 11Q17 3 5 7v25q11-4 22 3 11-7 22-3V7Q37 3 27 11Z", fill: "#fffaf1", stroke: "#1e3a5f" }), /* @__PURE__ */ React.createElement("path", { d: "M27 11v24m-17-22q6-2 12 2m-12 4q6-2 12 2m-12 4q6-2 10 1m12-11q6-4 12-2m0 6q-6-2-12 2", stroke: "#657e94" }), /* @__PURE__ */ React.createElement("path", { d: "M38 6v11l3-2 3 2V6", fill: "#fbbf24", stroke: "#a7560c" })) : /* @__PURE__ */ React.createElement("g", null, /* @__PURE__ */ React.createElement("path", { d: "M17 5h14m-12 0v12L7 33q-3 5 4 5h26q7 0 4-5L29 17V5", fill: "#eef7ff", stroke: "#284c70", strokeWidth: "2.2" }), /* @__PURE__ */ React.createElement("path", { d: "M11 34l6-9q6-3 14 0l6 9q1 1-2 1H13q-3 0-2-1Z", fill: "#3a86d7", stroke: "none" }), /* @__PURE__ */ React.createElement("circle", { cx: "22", cy: "28", r: "2", fill: "white", stroke: "none" }), /* @__PURE__ */ React.createElement("circle", { cx: "27", cy: "31", r: "1", fill: "white", stroke: "none" }), /* @__PURE__ */ React.createElement("path", { d: "M46 6v12m-6-6h12m-13 6v6m-3-3h6", stroke: "#bc6607", strokeWidth: "2.5" }))), /* @__PURE__ */ React.createElement("strong", { className: "block leading-snug" }, card.id === "reading-library" ? tr("hub.read_a_book", "Read a book") : tr("hub.explore_a_lab", "Explore a lab")), /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-xs font-semibold text-slate-600" }, card.label)) : card.label
-    ))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-emerald-700 mt-2" }, bt(tr("hub.recommended_hint", "Based on your role and local tool use")))), /* @__PURE__ */ React.createElement("details", { "data-hub-more-options": "true", open: hubManageFavorites || void 0, className: "rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer select-none min-h-11 flex items-center justify-between gap-2 text-xs font-bold text-slate-700" }, /* @__PURE__ */ React.createElement("span", null, tr("common.more_options", "More options")), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-medium text-slate-600" }, hubRoleLabel)), /* @__PURE__ */ React.createElement("div", { className: "mt-2 pb-1.5 flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "learning-hub-role", className: "text-xs font-bold text-slate-600" }, tr("hub.role_label", "Recommendations for")), /* @__PURE__ */ React.createElement("select", { id: "learning-hub-role", "data-help-key": "learning_hub_role", value: hubRoleKey, onChange: (event) => setHubRoleOverride(event.target.value), className: "min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" }, /* @__PURE__ */ React.createElement("option", { value: "teacher" }, tr("hub.role_teacher", "Teachers")), /* @__PURE__ */ React.createElement("option", { value: "student" }, tr("hub.role_student", "Students")), /* @__PURE__ */ React.createElement("option", { value: "family" }, tr("hub.role_family", "Families"))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "learning_hub_manage_favorites", "aria-expanded": hubManageFavorites, onClick: () => setHubManageFavorites((value) => !value), className: `min-h-11 px-3 rounded-xl border text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${hubManageFavorites ? "border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}` }, tr("hub.manage_favorites", "Manage favorites")))), hubSections.length >= 2 && /* @__PURE__ */ React.createElement("div", { "data-hub-section-filter-bar": "true", "data-help-key": "learning_hub_category_filter", className: "flex flex-wrap items-center gap-1.5", role: "group", "aria-label": tr("hub.filter_by_category", "Filter tools by category") }, /* @__PURE__ */ React.createElement(
+    ))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-emerald-700 mt-2" }, bt(tr("hub.recommended_hint", "Based on your role and local tool use")))), /* @__PURE__ */ React.createElement("details", { "data-hub-more-options": "true", open: hubManageFavorites || void 0, onKeyDown: (event) => {
+      if (event.key !== "Escape" || event.defaultPrevented || !event.currentTarget.open || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      const openSelect = event.target && typeof event.target.closest === "function" ? event.target.closest("select") : null;
+      if (openSelect) {
+        try {
+          if (openSelect.matches(":open")) return;
+        } catch (_) {
+        }
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === "function") event.nativeEvent.stopPropagation();
+      if (hubManageFavorites) setHubManageFavorites(false);
+      event.currentTarget.open = false;
+      event.currentTarget.querySelector("summary")?.focus();
+    }, className: "rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer select-none min-h-11 flex items-center justify-between gap-2 text-xs font-bold text-slate-700" }, /* @__PURE__ */ React.createElement("span", null, tr("common.more_options", "More options")), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-medium text-slate-600" }, hubRoleLabel)), /* @__PURE__ */ React.createElement("div", { className: "mt-2 pb-1.5 flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "learning-hub-role", className: "text-xs font-bold text-slate-600" }, tr("hub.role_label", "Recommendations for")), /* @__PURE__ */ React.createElement("select", { id: "learning-hub-role", "data-help-key": "learning_hub_role", value: hubRoleKey, onChange: (event) => setHubRoleOverride(event.target.value), className: "min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" }, /* @__PURE__ */ React.createElement("option", { value: "teacher" }, tr("hub.role_teacher", "Teachers")), /* @__PURE__ */ React.createElement("option", { value: "student" }, tr("hub.role_student", "Students")), /* @__PURE__ */ React.createElement("option", { value: "family" }, tr("hub.role_family", "Families"))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "learning_hub_manage_favorites", "aria-expanded": hubManageFavorites, onClick: () => setHubManageFavorites((value) => !value), className: `min-h-11 px-3 rounded-xl border text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${hubManageFavorites ? "border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}` }, tr("hub.manage_favorites", "Manage favorites")))), hubSections.length >= 2 && /* @__PURE__ */ React.createElement("div", { "data-hub-section-filter-bar": "true", "data-help-key": "learning_hub_category_filter", className: "flex flex-wrap items-center gap-1.5", role: "group", "aria-label": tr("hub.filter_by_category", "Filter tools by category"), onKeyDown: (e) => {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+      const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((b) => !b.hidden && !b.closest("[hidden], [inert]"));
+      const cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      let rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+      } catch (_) {
+        rtl = false;
+      }
+      let nextIdx = cur;
+      if (e.key === "Home") nextIdx = 0;
+      else if (e.key === "End") nextIdx = btns.length - 1;
+      else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) nextIdx = (cur + 1) % btns.length;
+      else nextIdx = (cur - 1 + btns.length) % btns.length;
+      e.preventDefault();
+      btns[nextIdx]?.focus();
+    } }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",

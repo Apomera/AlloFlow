@@ -186,12 +186,16 @@ function humanizeStem(stem) {
 // so compressed PDF 1.5+/2.0 object streams are inspected accurately for MediaBox & Widgets).
 function inspectPdfQuick(filePath) {
   const empty = { numPages: 0, widgets: 0, isSlide16x9: false, landscapePages: 0, pageDims: [] };
-  if (!filePath || !fs.existsSync(filePath)) return empty;
   let buf;
-  try {
-    buf = readBoundedFileNoFollow(filePath, 128 * 1024 * 1024);
-  } catch (_) {
-    return empty;
+  if (Buffer.isBuffer(filePath)) {
+    if (filePath.length > 128 * 1024 * 1024) return empty;
+    buf = filePath;
+  } else {
+    try {
+      buf = readBoundedFileNoFollow(filePath, 128 * 1024 * 1024);
+    } catch (_) {
+      return empty;
+    }
   }
   const chunks = [buf.toString('latin1')];
 
@@ -362,8 +366,11 @@ function parseReportHtml(reportPath) {
     || plain.match(/[\d,]+\s+passed\s*[,/·]\s*(\d[\d,]*)\s+failed/i);
   if (afterFailM) {
     afterFailed = parseInt(afterFailM[1].replace(/,/g, ''), 10);
-  } else if (/\b0 failed\b/i.test(plain)) {
-    afterFailed = 0;
+  } else {
+    // A zero from a different engine or the original file says nothing
+    // about the tagged copy. Require a PDF/UA-specific check row.
+    const row=plain.match(/\bPDF\/UA-[12]\s*(?:\(veraPDF\s+[\d.]+\))?\s+(\d[\d,]*)\s+failed checks\b/i);
+    if(row)afterFailed=Number(row[1].replace(/,/g,''));
   }
 
   const axeM = plain.match(/axe-core:\s*(\d+)\s+violation/i);
@@ -770,6 +777,10 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles, websi
     policies: 0,
   };
 
+  // Include the parent folder in the key without exposing local paths.
+  const catalogIds = docs.map(doc => crypto.createHash('sha256')
+    .update(JSON.stringify([doc.relBase || '', String(doc.id || '')])).digest('hex'));
+  const catalogDigest = crypto.createHash('sha256').update(JSON.stringify([...catalogIds].sort())).digest('hex');
   const rowsHtml = docs.map((doc, index) => {
     const { cats, tags, langLabel } = classifyDoc(doc);
     for (const c of cats) if (catCounts[c] !== undefined) catCounts[c]++;
@@ -845,10 +856,10 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles, websi
       doc.profile.toLowerCase(),
     ].join(' ').toLowerCase().replace(/"/g, '');
 
-    return `<tr data-cats="${escHtml(cats.join(' '))}" data-search="${escHtml(searchTokens)}" data-title="${escHtml(String(doc.title || '').toLowerCase())}" data-before-fails="${doc.beforeFailed !== null ? Number(doc.beforeFailed) : -1}" data-after-fails="${doc.afterFailed !== null ? Number(doc.afterFailed) : -1}" data-pages="${doc.sourcePages > 0 ? Number(doc.sourcePages) : ''}" data-needs-review="${doc.needsReview ? '1' : '0'}">
+    return `<tr data-cats="${escHtml(cats.join(' '))}" data-search="${escHtml(searchTokens)}" data-title="${escHtml(String(doc.title || '').toLowerCase())}" data-before-fails="${doc.beforeFailed !== null ? Number(doc.beforeFailed) : -1}" data-after-fails="${doc.afterFailed !== null ? Number(doc.afterFailed) : -1}" data-pages="${doc.sourcePages > 0 ? Number(doc.sourcePages) : ''}" data-needs-review="${doc.needsReview ? '1' : '0'}" data-doc-id="${catalogIds[index]}">
       <th scope="row">
         <div class="doc-title">${escHtml(doc.title)}</div>
-        <div class="tag-row">${tagHtml}</div>${acroHtml}${reviewWarnHtml}
+        <div class="tag-row">${tagHtml}</div>${acroHtml}${reviewWarnHtml}${require('./remediation_review_evidence.cjs').disclosure(doc.fileEvidence)}
       </th>
       <td class="before-cell">${escHtml(beforeStr)}</td>
       <td class="after-cell${doc.afterFailed && doc.afterFailed > 0 ? ' cell-warn' : ''}">${escHtml(afterStr)}</td>
@@ -877,20 +888,19 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles, websi
     : `${fmtNum(totals.aiCompleteCount)}/${fmtNum(totals.totalDocs)} AI Reviewed`;
   const kpi4Lbl = totals.slides16x9 > 0
     ? `16:9 slide presentations &amp; ${fmtNum(totals.unsignedReviewCount)}/${fmtNum(totals.totalDocs)} unsigned review copies`
-    : `${fmtNum(totals.unsignedReviewCount)}/${fmtNum(totals.totalDocs)} unsigned review copies ready for human check`;
+    : totals.unsignedReviewCount
+      ? `${fmtNum(totals.unsignedReviewCount)} of ${fmtNum(totals.totalDocs)} with an unsigned review copy`
+      : 'No separate unsigned review copy';
 
-  const hygieneBanner = (totals.needsReviewCount > 0 || jsonFiles.length > 0 || totals.prematureSignoffCount > 0 || totals.duplicateOriginalCount > 0 || totals.truncated)
-    ? `<div class="notice notice-warn" role="region" aria-label="Batch review cautions">
-      <strong>Attention before publishing:</strong>
-      ${totals.truncated ? `<span>Only the first ${fmtNum(totals.totalDocs)} of ${fmtNum(totals.totalDiscovered)} documents are listed.</span> ` : ''}
-      ${totals.needsReviewCount > 0 ? `<span>${fmtNum(totals.needsReviewCount)} document(s) require follow-up review (use the <em>Needs Review</em> filter below).</span> ` : ''}
-      ${totals.prematureSignoffCount > 0 ? `<span>${fmtNum(totals.prematureSignoffCount)} file(s) contain an existing person-reviewed stamp; confirm authorization before sharing.</span> ` : ''}
-      ${totals.duplicateOriginalCount > 0 ? `<span>${fmtNum(totals.duplicateOriginalCount)} duplicate original PDF hash(es) detected across the batch.</span> ` : ''}
-      ${jsonFiles.length > 0 ? `<span>${fmtNum(jsonFiles.length)} internal <code>.json</code> file(s) remain inside this directory; remove them before sharing a clean non-technical review folder.</span>` : ''}
-    </div>`
-    : `<div class="notice notice-ok" role="region" aria-label="Batch verification disclosure">
-      <strong>Pre-screen summary (${fmtNum(totals.totalDocs)}/${fmtNum(totals.totalDocs)} verified):</strong> Every document below completed automated PDF/UA validation (0 failed checks) and AI semantic accessibility review, with zero internal JSON files and zero premature human sign-off stamps. Automated and AI checks are advisory pre-screens, not legal WCAG or ADA Title II certification &mdash; open each document&rsquo;s <em>Unsigned Review Copy</em> for final human confirmation.
-    </div>`;
+  const hygieneBanner = '<div class="notice notice-ok" role="region" aria-label="Review copies">'+
+    '<strong>Review copies.</strong> Check the original for official wording. Confirm the files with a person before publication.'+
+    (totals.needsReviewCount?' <strong>'+fmtNum(totals.needsReviewCount)+' need follow-up.</strong>':'')+
+    (totals.truncated?' Showing '+fmtNum(totals.totalDocs)+' of '+fmtNum(totals.totalDiscovered)+' documents.':'')+
+    '<details><summary>Staff review details</summary><p>Use the Needs Review filter to see open questions. Compare the named files before relying on any earlier result.</p>'+
+    (totals.prematureSignoffCount?'<p>Check existing review stamps on '+fmtNum(totals.prematureSignoffCount)+' files.</p>':'')+
+    (totals.duplicateOriginalCount?'<p>Check '+fmtNum(totals.duplicateOriginalCount)+' duplicate original files.</p>':'')+
+    (jsonFiles.length?'<p>Keep '+fmtNum(jsonFiles.length)+' internal data file'+(jsonFiles.length===1?'':'s')+' private.</p>':'')+
+    '</details></div>';
 
   const robotsMeta = noindex ? '\n  <meta name="robots" content="noindex, nofollow">' : '';
   const heroSubtitle = subtitle || `${fmtNum(totals.totalDocs)} remediated documents (${fmtNum(totals.totalSourcePages)} source pages) generated with AlloFlow's verification-first local pipeline. Open any document's Report, Original PDF, Remediated PDF/UA, Accessible HTML, or Unsigned Review Copy directly in your browser — no login or software install required.`;
@@ -899,6 +909,7 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles, websi
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="allo-catalog-sha256" content="${catalogDigest}" data-count="${catalogIds.length}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
@@ -1582,7 +1593,9 @@ function buildBatchReviewIndex(options = {}) {
     if (prematureSignoff) prematureSignoffCount++;
     if (revPath && !prematureSignoff) unsignedReviewCount++;
 
-    const reviewReasons = [];
+    const auditEvidence=require('./remediation_review_evidence.cjs');
+    const fileEvidence=auditEvidence.compareUnit(repPath,taggedPath,webPath);
+    const reviewReasons=auditEvidence.applyComparison(rep,fileEvidence,repJson);
     if (picked.reviewSourceHtml) reviewReasons.push('Legacy web source inferred from companion files. Confirm the source and supply a verified reading copy before website delivery.');
     if (webMeta.imageReview) reviewReasons.push(webMeta.imageReview.message);
     if (webMeta.layoutReview) reviewReasons.push(webMeta.layoutReview.message);
@@ -1677,6 +1690,7 @@ function buildBatchReviewIndex(options = {}) {
       prematureSignoff,
       needsReview,
       reviewReasons,
+      fileEvidence,
       ...(webMeta.imageReview ? { imageReview: webMeta.imageReview } : {}),
       ...(webMeta.layoutReview ? { layoutReview: webMeta.layoutReview } : {}),
       ...(taggedPath ? { draftPdfLabels: remPdfInfo.draftPdfLabels || 0 } : {}),

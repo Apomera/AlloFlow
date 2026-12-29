@@ -233,6 +233,9 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
 <html lang="${escHtml(lang)}"${dirAttr}>
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -260,6 +263,8 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
   .error-summary ul{margin:0;padding-inline-start:1.25rem}
   .error-summary a{color:var(--err);font-weight:700}
   .status-banner{background:var(--ok-bg);border:2px solid var(--ok);border-radius:8px;padding:0.9rem 1.1rem;margin-top:1rem;color:#14532d;font-weight:600}
+  fieldset,legend,select,textarea,input,button{box-sizing:border-box;min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+  button:disabled{cursor:not-allowed;text-decoration:none}
   fieldset.form-section{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem 1.35rem;margin:0 0 1.25rem}
   fieldset.form-section > legend{font-size:1.18rem;font-weight:800;color:var(--brand);padding:0 0.35rem}
   .sec-desc{margin:0.15rem 0 0.9rem;color:var(--muted);font-size:0.92rem}
@@ -336,13 +341,14 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
     <ul id="errorList"></ul>
   </div>
 
-  <form id="alloFillableForm" novalidate>
+  <form id="alloFillableForm" novalidate data-local-only>
+    <p lang="en" dir="ltr" data-local-status>This worksheet stays on your device. If the buttons remain unavailable, use your browser’s Print command. You can fill in a printed copy. This page cannot submit your answers.</p>
 ${sectionsHtml}
 
     <div class="actions">
-      <button type="submit" class="btn primary">Validate &amp; Check Form</button>
-      <button type="button" id="downloadTxtBtn" class="btn secondary">Download Filled Summary (.txt)</button>
-      <button type="button" id="printFormBtn" class="btn secondary">Print / Save Filled Form (PDF)</button>
+      <button type="submit" disabled data-local-action class="btn primary">Validate &amp; Check Form</button>
+      <button type="button" id="downloadTxtBtn" disabled data-local-action class="btn secondary">Download Filled Summary (.txt)</button>
+      <button type="button" id="printFormBtn" disabled data-local-action class="btn secondary">Print / Save Filled Form (PDF)</button>
       <button type="reset" class="btn secondary">Clear Form</button>
     </div>
     <div id="statusBanner" class="status-banner" role="status" aria-live="polite" hidden></div>
@@ -484,6 +490,11 @@ ${sectionsHtml}
   document.getElementById('printFormBtn').addEventListener('click', function(){
     window.print();
   });
+
+  // Enable actions only after every listener has been registered. The CSP
+  // remains effective if the script fails or a form is submitted via Enter.
+  form.querySelectorAll('[data-local-action]').forEach(el => { el.disabled = false; });
+  form.querySelector('[data-local-status]').textContent = 'Checking, printing and saving happen on your device. This page does not submit your answers.';
 })();
 </script>
 </body>

@@ -44,7 +44,7 @@ function mount(seed = {}, options = {}) {
   };
   return ui;
 }
-function radio(ui, label) { return [...ui.host.querySelectorAll('[role="radio"]')].find(node => node.textContent === label); }
+function radio(ui, side) { return ui.host.querySelector('[data-wind-from="' + side + '"]'); }
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   vi.stubGlobal('matchMedia', query => ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} }));
@@ -75,7 +75,7 @@ describe('Wind sandbox keyboard and native placement controls', () => {
     expect(ui.canvas.getAttribute('aria-describedby')).toBe('migration-wind-placement-help migration-wind-placement-position');
     for (const axis of ['x', 'y']) {
       const input = ui.host.querySelector('[data-wind-placement-axis="' + axis + '"]');
-      expect(input.closest('label').textContent).toMatch(/position/);
+      expect(input.closest('label').textContent).toMatch(/How (far across|high)/);
       expect([input.min, input.max, input.step, input.value]).toEqual(['0', '100', '1', '50']);
     }
     expect(ui.button('data-wind-placement-place').getAttribute('aria-disabled')).toBe('true');
@@ -96,7 +96,7 @@ describe('Wind sandbox keyboard and native placement controls', () => {
     expect(document.activeElement).toBe(ui.canvas);
     expect(ui.state.inquiry).toEqual(before.inquiry);
     expect(ui.state.flightStudyObservations).toEqual(before.flightStudyObservations);
-    expect(ui.announce).toHaveBeenLastCalledWith('54% from the left, 45% from the top of the usable field');
+    expect(ui.announce).toHaveBeenLastCalledWith('54% from the left, 45% from the top');
   });
 
   it.each(['Enter', ' '])('places exactly once with %s using canvas coordinates and preserves focus', key => {
@@ -104,8 +104,8 @@ describe('Wind sandbox keyboard and native placement controls', () => {
     expect(ui.key(key).defaultPrevented).toBe(true);
     expect(ui.state.windObjects).toEqual([{ type: 'mountain', x: 496, y: 69 }]);
     expect(ui.state.placingObj).toBe(null);
-    expect(ui.writes).toEqual([{ windObjects: [{ type: 'mountain', x: 496, y: 69 }], placingObj: null }]);
-    expect(ui.button('data-wind-placement-status').textContent).toBe('Mountain placed at 80% from the left, 20% from the top of the usable field.');
+    expect(ui.writes).toEqual([{ windObjects: [{ type: 'mountain', x: 496, y: 69 }], placingObj: null, windWidth: 620 }]);
+    expect(ui.button('data-wind-placement-status').textContent).toBe('Mountain placed at 80% from the left, 20% from the top.');
     expect(ui.button('data-wind-placement-cursor')).toBeNull();
     expect(document.activeElement).toBe(ui.canvas);
     expect(ui.key(key).defaultPrevented).toBe(false);
@@ -222,13 +222,15 @@ describe('Wind sandbox keyboard and native placement controls', () => {
   });
 });
 
-describe('Wind compass roving radio focus', () => {
+describe('Wind direction roving radio focus', () => {
+  // The picture shows the air from the side, so the wind can only come from the
+  // left (0) or the right (180). The old eight-point compass moved the arrows
+  // but the streamlines never knew.
   it.each([
-    ['E', 'ArrowRight', 'NE', 45], ['SE', 'ArrowRight', 'E', 0], ['E', 'ArrowLeft', 'SE', 315],
-    ['N', 'ArrowDown', 'NW', 135], ['N', 'ArrowUp', 'NE', 45], ['W', 'Home', 'E', 0], ['W', 'End', 'SE', 315]
+    ['left', 'ArrowRight', 'right', 180], ['right', 'ArrowRight', 'left', 0], ['left', 'ArrowLeft', 'right', 180],
+    ['left', 'ArrowDown', 'right', 180], ['right', 'ArrowUp', 'left', 0], ['right', 'Home', 'left', 0], ['left', 'End', 'right', 180]
   ])('moves %s with %s to the checked and focusable %s radio', (start, key, end, angle) => {
-    const directions = ['E', 'NE', 'N', 'NW', 'W', 'SW', 'S', 'SE'];
-    const ui = mount({ windDir: directions.indexOf(start) * 45 }); const first = radio(ui, start); first.focus();
+    const ui = mount({ windDir: start === 'right' ? 180 : 0 }); const first = radio(ui, start); first.focus();
     expect(ui.key(key, {}, first).defaultPrevented).toBe(true);
     expect(ui.state.windDir).toBe(angle);
     expect(document.activeElement).toBe(radio(ui, end));
@@ -246,14 +248,14 @@ describe('Wind compass roving radio focus', () => {
 
   it('scopes focus to the active compass when more than one lab is mounted', () => {
     const first = mount(), second = mount();
-    radio(second, 'E').focus(); second.key('ArrowRight', {}, radio(second, 'E'));
-    expect(document.activeElement).toBe(radio(second, 'NE'));
+    radio(second, 'left').focus(); second.key('ArrowRight', {}, radio(second, 'left'));
+    expect(document.activeElement).toBe(radio(second, 'right'));
     expect(first.state.windDir).toBe(0); expect(first.writes).toEqual([]);
   });
 
   it.each(['ctrlKey', 'metaKey', 'altKey'])('does not intercept modified radio arrows with %s', modifier => {
-    const ui = mount(); radio(ui, 'E').focus();
-    expect(ui.key('ArrowRight', { [modifier]: true }, radio(ui, 'E')).defaultPrevented).toBe(false);
-    expect(document.activeElement).toBe(radio(ui, 'E')); expect(ui.writes).toEqual([]);
+    const ui = mount(); radio(ui, 'left').focus();
+    expect(ui.key('ArrowRight', { [modifier]: true }, radio(ui, 'left')).defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(radio(ui, 'left')); expect(ui.writes).toEqual([]);
   });
 });

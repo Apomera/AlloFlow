@@ -81,6 +81,9 @@ describe('Educator Hub modal runtime accessibility', () => {
         openTeachingWorkspace: setter,
         openTeacherDashboard: setter,
         openDirectionsComposer: setter,
+        isTeacherMode: true,
+        openTextAdaptation: setter,
+        openSubmissionInbox: setter,
         setBridgeSendOpen: setter,
         t: () => null,
       }) : null;
@@ -91,8 +94,7 @@ describe('Educator Hub modal runtime accessibility', () => {
     let buttons = Array.from(dialog.querySelectorAll('button'));
     // Re-anchored 2026-08-17 (X8): derive the expected card count from the
     // SOURCE (a literal 17 went stale the day an 18th card landed and this
-    // suite sat red for it). Full visibility here is correct: this harness
-    // passes no role props, and X7's role scoping defaults to showing all —
+    // suite sat red for it). This harness passes all teacher openers.
     // the hidden-card contract lives in tests/educator_hub_role_scope.test.js.
     const sourceCardCount = (require('node:fs')
       .readFileSync(resolve(process.cwd(), 'view_educator_hub_modal_source.jsx'), 'utf8')

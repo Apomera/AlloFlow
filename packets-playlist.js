@@ -83,9 +83,89 @@
     if (node) node.textContent = text == null ? '' : String(text);
   }
 
+  function ensureSrStatus() {
+    var node = $('pl-sr-status');
+    if (!node && typeof document !== 'undefined' && document.body) {
+      node = document.createElement('div');
+      node.id = 'pl-sr-status';
+      node.className = 'sr-only';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      document.body.appendChild(node);
+    }
+    return node;
+  }
+
   function announce(msg) {
+    var text = msg == null ? '' : String(msg);
+    var sr = ensureSrStatus();
+    if (sr) sr.textContent = text;
     setText('live-status', '');
-    setTimeout(function () { setText('live-status', msg); }, 25);
+    setTimeout(function () { setText('live-status', text); }, 25);
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return !!(typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+  }
+
+  function applyCvdPalette(on) {
+    var active = !!on;
+    if (typeof document !== 'undefined' && document.documentElement) {
+      if (active) document.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else document.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('pl-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+
+  function toggleCvdPalette() {
+    if (!state) return;
+    state.cvdPalette = !state.cvdPalette;
+    applyCvdPalette(state.cvdPalette);
+    remember();
+    if (built) drawPaperSheet(built);
+    announce(state.cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+
+  function mountCvdPaletteToggle() {
+    if ($('pl-cvd-toggle') || typeof document === 'undefined') return $('pl-cvd-toggle');
+    var host = ($('reopen') && $('reopen').querySelector('.reopen-row')) || $('step-1');
+    if (!host) return null;
+    var btn = el('button', 'btn btn-small', state && state.cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette');
+    btn.type = 'button';
+    btn.id = 'pl-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', state && state.cvdPalette ? 'true' : 'false');
+    btn.addEventListener('click', toggleCvdPalette);
+    host.appendChild(btn);
+    applyCvdPalette(!!(state && state.cvdPalette));
+    return btn;
   }
 
   function fileSize(bytes) {
@@ -244,13 +324,149 @@
       qrPublicKey: '',
       wsFont: 'arial',
       wsPageSize: 'letter',
+      cvdPalette: false,
     };
   }
 
+  var drafts = null;
+  var stageKeys = 'stageId source activity starterId domain label summary mode maxItems';
+
+  // Carry only normalized lesson data. The source HTML and player scripts never enter a draft.
+  function readActivity(text, activity) {
+    var h = window.AlloPacketTeacherDrafts;
+    h.check(!/<(?:script|iframe|object|embed|form)\b|(?:javascript|vbscript):|data:text\/html|#practice=|AFSK1\./i.test(text));
+    var data = JSON.parse(text);
+    h.checkData(data);
+    h.check(h.exact(data, 'blocks images audio extraMeta') && Array.isArray(data.blocks) && data.blocks.length > 0
+      && data.blocks.length <= 100 && h.object(data.images) && h.object(data.audio) && h.object(data.extraMeta));
+    data.blocks.forEach(function (block) {
+      h.check(h.exact(block, 'activity items') && typeof block.activity === 'string' && /^[a-z0-9_]+$/.test(block.activity)
+        && !/^(?:playlist_roadmap|word_reading_cat|sound_check)$/.test(block.activity)
+        && Array.isArray(block.items) && block.items.length > 0 && block.items.length <= 1000);
+      block.items.forEach(function (item) { h.check(h.object(item) && !item.sealed); });
+    });
+    h.check(data.blocks[0].activity === activity);
+    Object.keys(data.images).forEach(function (key) { h.checkMedia({ kind: 'picture', label: '', data: data.images[key] }); });
+    Object.keys(data.audio).forEach(function (key) { h.checkMedia({ kind: 'recording', label: '', data: data.audio[key] }); });
+    return data;
+  }
+
+  function setupPlaylistDraft() {
+    var h = window.AlloPacketTeacherDrafts;
+    if (!h) return;
+    drafts = h.stateEditor({
+      editor: 'playlist', initial: defaultState(), get: function () { return state; },
+      note: 'After reopening, review each imported activity before making the student file.',
+      capture: function (data, media) {
+        data.stages = state.stages.map(function (st, i) {
+          var row = h.pick(st, stageKeys);
+          if (st.importedPacket || st.heldImport || !st.stageId) {
+            var text = null;
+            if (!media.local) {
+              if (st.heldImport) text = st.pendingData;
+              else text = JSON.stringify({
+                blocks: st.blocks || [{ activity: st.activity, items: st.items }],
+                images: st.images || {}, audio: st.audio || {}, extraMeta: st.extraMeta || {}
+              });
+            }
+            row.ref = media.add('activity', 'Stage ' + (i + 1) + ' · ' + (st.label || st.activity), text);
+          }
+          return row;
+        });
+      },
+      validate: function (data, media) {
+        return data.stages.length <= builder.MAX_STAGES && data.stages.every(function (st) {
+          if (!h.object(st) || typeof st.label !== 'string' || typeof st.activity !== 'string'
+            || !Object.keys(st).every(function (k) { return k === 'ref' || stageKeys.split(' ').indexOf(k) >= 0; })) return false;
+          if (!Object.prototype.hasOwnProperty.call(st, 'ref')) {
+            var match = builder.stageById(st.stageId);
+            return !!match && match.activity === st.activity;
+          }
+          var text = media.get(st.ref, 'activity');
+          if (text) readActivity(text, st.activity);
+          return true;
+        });
+      },
+      apply: function (next, startup, media) {
+        next.stages = next.stages.map(function (st) {
+          var row = h.pick(st, stageKeys);
+          if (Object.prototype.hasOwnProperty.call(st, 'ref')) {
+            row.heldImport = true;
+            row.pendingData = media.get(st.ref, 'activity');
+          }
+          return row;
+        });
+        state = next;
+        if (startup) return;
+        buildRun++;
+        resetPreview();
+        built = null;
+        gotoStep(2, true);
+      }
+    });
+    if (drafts) drafts.loadLocal();
+  }
+
+  function drawHeldStage(li, st, idx) {
+    function replace(data) {
+      if (state.stages[idx] !== st) return;
+      state.stages[idx] = Object.assign({}, data, {
+        importedPacket: true, label: st.label, maxItems: st.maxItems || 0
+      });
+      remember();
+      drawStageList({ idx: idx, role: 'label' });
+      setText('step-2-problem', '');
+      announce('Stage ' + (idx + 1) + ' is ready.');
+    }
+    if (st.pendingData) {
+      var details = el('details', 'stage-review');
+      details.appendChild(el('summary', '', 'Review imported activity · inactive'));
+      var part = readActivity(st.pendingData, st.activity);
+      part.blocks.forEach(function (block) {
+        details.appendChild(el('p', '', block.activity + ' · ' + block.items.length + ' items'));
+        var list = el('ol');
+        block.items.forEach(function (item) {
+          list.appendChild(el('li', '', String(item.prompt || item.word || item.title || item.question || item.id || 'Activity item').slice(0, 500)));
+        });
+        details.appendChild(list);
+      });
+      var allow = el('button', 'btn btn-small', 'Use reviewed activity');
+      allow.type = 'button';
+      allow.addEventListener('click', function () {
+        replace(Object.assign({}, window.AlloPacketTeacherDrafts.pick(st, stageKeys), part, { items: part.blocks[0].items }));
+      });
+      details.appendChild(allow);
+      li.appendChild(details);
+    } else {
+      var label = el('label', '', 'Missing activity. Choose its original practice file for stage ' + (idx + 1) + '. ');
+      var slot = el('input');
+      slot.type = 'file';
+      slot.accept = '.html,.htm,text/html';
+      slot.addEventListener('change', function () {
+        var file = slot.files && slot.files[0];
+        if (!isFileWithinLimit(file, MAX_REOPEN_BYTES)) { setText('step-2-problem', 'Choose a practice file up to 60 MiB.'); return; }
+        var reader = new FileReader();
+        reader.onerror = function () { setText('step-2-problem', 'Could not read that activity. Try again.'); };
+        reader.onload = function () {
+          var result = builder.importPacketAsStage(new Uint8Array(reader.result), { verifyCore: verifyCore });
+          if (!result.ok || result.stage.activity !== st.activity) {
+            setText('step-2-problem', 'Choose a matching activity for this stage.'); return;
+          }
+          replace(result.stage);
+        };
+        reader.readAsArrayBuffer(file);
+      });
+      label.appendChild(slot);
+      li.appendChild(label);
+    }
+  }
+
   function remember() {
+    if (drafts) return drafts.saveLocal();
     try {
-      var slimStages = (state.stages || []).filter(function (st) { return !st.importedPacket; }).map(function (st) {
+      var slimStages = (state.stages || []).map(function (st) {
         return {
+          heldImport: !!(st.importedPacket || st.heldImport),
           stageId: st.stageId || '',
           source: st.source || '',
           activity: st.activity || '',
@@ -264,7 +480,7 @@
         };
       });
       var slim = Object.assign({}, state, {
-        stages: slimStages.length >= builder.MIN_STAGES ? slimStages : stagesForArc(builder.STARTER_ARCS[0]),
+        stages: slimStages,
       });
       var h = studioHelpers();
       if (h && typeof h.writeStorageItem === 'function') h.writeStorageItem(window, STORE_KEY, JSON.stringify(slim));
@@ -328,6 +544,7 @@
       if (typeof parsed.qrPublicKey === 'string') base.qrPublicKey = parsed.qrPublicKey;
       if (typeof parsed.wsFont === 'string') base.wsFont = normalizePrintFont(parsed.wsFont);
       if (typeof parsed.wsPageSize === 'string') base.wsPageSize = normalizePageSize(parsed.wsPageSize);
+      if (typeof parsed.cvdPalette === 'boolean') base.cvdPalette = parsed.cvdPalette;
     } catch (_) {}
     return base;
   }
@@ -352,9 +569,11 @@
       var card = el('button', 'arc-card');
       card.type = 'button';
       card.setAttribute('data-arc-id', arc.id);
+      card.setAttribute('data-cvd-cue', String(arc.subject || 'unit').toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+      card.setAttribute('data-pl-arc-cue', String(arc.stageIds.length) + '-stages');
       card.setAttribute('aria-pressed', state.arcId === arc.id ? 'true' : 'false');
       var meta = el('span', 'arc-meta');
-      meta.appendChild(el('span', 'arc-tag', arc.stageIds.length + ' stages'));
+      meta.appendChild(el('span', 'arc-tag', '\u25C6 ' + arc.stageIds.length + ' stages'));
       var glossN = arc.suggestedGlossary && typeof arc.suggestedGlossary === 'object' ? Object.keys(arc.suggestedGlossary).length : 0;
       if (glossN > 0) {
         var gTag = el('span', 'arc-tag', glossN + '-term glossary');
@@ -492,10 +711,12 @@
     var box = $('bilingual-langs');
     if (!box) return;
     box.textContent = '';
-    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
+    var langs = (bilingualMod && Array.isArray(bilingualMod.ALL_LANGUAGES) && bilingualMod.ALL_LANGUAGES)
+      || (bilingualMod && Array.isArray(bilingualMod.SUPPORTED_LANGUAGES) && bilingualMod.SUPPORTED_LANGUAGES)
+      || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
     var packs = (bilingualMod && bilingualMod.LANGUAGES) || {};
     langs.forEach(function (code) {
-      var pack = packs[code] || { name: code.toUpperCase(), nativeName: code.toUpperCase() };
+      var pack = (bilingualMod && typeof bilingualMod.getLanguagePack === 'function' ? bilingualMod.getLanguagePack(code) : null) || packs[code] || { name: code.toUpperCase(), nativeName: code.toUpperCase() };
       var lbl = el('label', 'pill');
       var cb = document.createElement('input');
       cb.type = 'checkbox';
@@ -572,14 +793,20 @@
       var domainLabel = st.domain || (info && info.domain) || '';
       var summaryText = st.summary || (info && info.summary) || '';
       var li = el('li', 'stage-card');
+      var stIsCheck = !!(st && (st.mode === 'probe' || st.mode === 'check' || CHECK_ONLY_ACTS[st.activity]));
       li.setAttribute('data-stage-index', String(idx));
+      li.setAttribute('data-cvd-cue', stIsCheck ? 'check-stage' : ('stage-' + (idx + 1)));
+      li.setAttribute('data-pl-stage-cue', stIsCheck ? 'check' : 'practice');
       if (st.activity) li.setAttribute('data-stage-activity', st.activity);
       if (domainLabel) li.setAttribute('data-stage-domain', domainLabel);
 
       var head = el('div', 'stage-head');
-      head.appendChild(el('span', 'stage-badge', String(idx + 1)));
-      var domNode = el('span', 'stage-domain', 'Stage ' + (idx + 1) + (domainLabel ? ' \u00b7 ' + domainLabel : ''));
+      var badgeEl = el('span', 'stage-badge', String(idx + 1));
+      badgeEl.setAttribute('data-cvd-cue', 'stage-' + (idx + 1));
+      head.appendChild(badgeEl);
+      var domNode = el('span', 'stage-domain', (stIsCheck ? '\u25B2 ' : '\u25CF ') + 'Stage ' + (idx + 1) + (domainLabel ? ' \u00b7 ' + domainLabel : ''));
       domNode.setAttribute('data-stage-badge', domainLabel);
+      domNode.setAttribute('data-cvd-cue', stIsCheck ? 'check' : 'practice');
       head.appendChild(domNode);
 
       var stageNameForAria = 'stage ' + (idx + 1) + (st.label ? (': ' + st.label) : '');
@@ -770,6 +997,7 @@
 
       li.appendChild(fields);
       if (secPreviewBox) li.appendChild(secPreviewBox);
+      if (st.heldImport) drawHeldStage(li, st, idx);
       if (summaryText) {
         var sumNode = el('p', 'hint stage-summary', summaryText);
         sumNode.setAttribute('data-stage-summary', '');
@@ -806,6 +1034,9 @@
   }
 
   function validateStep2() {
+    if (state.stages.some(function (st) { return st.heldImport; })) {
+      return 'Review or replace each imported activity before making this playlist.';
+    }
     if (!Array.isArray(state.stages) || state.stages.length < builder.MIN_STAGES) {
       return 'Add at least ' + builder.MIN_STAGES + ' stages before making the unit playlist.';
     }
@@ -864,9 +1095,25 @@
     if (list.over) parts.push('Not used: ' + list.over + ' extra names (max ' + MAX_STUDENTS + ').');
     if (list.twice.length) parts.push('Listed more than once, used once: ' + list.twice.join(', ') + '.');
     setText('batch-said', parts.join(' '));
+    var wk = $('playlist-week-planner');
+    if (n >= 1 && btn && btn.parentNode) {
+      if (!wk) {
+        wk = el('a', 'btn btn-small', 'Schedule in Weekly Rotation');
+        wk.id = 'playlist-week-planner';
+        wk.target = '_blank';
+        wk.rel = 'noopener';
+        wk.setAttribute('data-playlist-week-planner', '1');
+        btn.parentNode.appendChild(wk);
+      }
+      var titlePart = state && state.title ? ('&title=' + encodeURIComponent(String(state.title).slice(0, 60))) : '';
+      wk.href = 'packets-week-planner.html#learners=' + encodeURIComponent(list.names.join(',')) + titlePart;
+      wk.hidden = false;
+    } else if (wk) {
+      wk.hidden = true;
+    }
   }
 
-  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
   var WS_PRINT_FONTS = {
     arial: { id: 'arial', label: 'Arial (Default)', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
     lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
@@ -982,15 +1229,17 @@
       : (state && Array.isArray(state.stages) ? state.stages : []);
     if (!stages.length) return '';
     var opts = getPrintOpts(overrides);
+    var useCvd = !!(overrides && overrides.cvdPalette != null ? overrides.cvdPalette : (state && state.cvdPalette));
     var titleText = String((state && state.title) || '').trim() || 'Unit Learning Playlist';
     var pageRule = '@page { size: ' + (opts.pageSize === 'a4' ? 'A4' : 'letter') + '; margin: 12mm; }';
     var extraSpacing = opts.fontId === 'opendyslexic'
       ? 'letter-spacing: 0.03em; word-spacing: 0.1em; line-height: 1.55;'
       : 'line-height: 1.45;';
-    var css = [
+    var cssLines = [
       pageRule,
       '* { box-sizing: border-box; }',
       'body { margin: 0; padding: 12mm; font-family: ' + opts.font.css + '; font-size: 14px; ' + extraSpacing + ' color: #000000; background: #ffffff; }',
+      ':focus-visible { outline: 3px solid #000000; outline-offset: 2px; }',
       '.ws-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; border-bottom: 2px solid #000000; padding-bottom: 8px; margin-bottom: 10px; }',
       '.ws-title { margin: 0; font-size: 1.35em; font-weight: 700; color: #000000; }',
       '.ws-fields { margin: 0; font-size: 0.92em; font-weight: 600; color: #000000; }',
@@ -1017,8 +1266,21 @@
       '.ws-box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #000000; background: #ffffff; }',
       '.ws-note { margin: 4px 0 0; font-size: 0.88em; color: #595959; }',
       '.ws-foot { margin-top: 12px; padding-top: 10px; border-top: 1.5px dashed #000000; color: #000000; break-inside: avoid; }',
+      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+      '@media (forced-colors: active) { body, .ws-bilingual-box, .ws-self-reflect, .ws-stage, .ws-card, .paper-glossary, .paper-examples { background: Canvas; color: CanvasText; border-color: CanvasText; } .ws-head, .ws-line, .ws-checkbox, .ws-self-reflect-line { border-color: CanvasText; } }',
       '@media print { body { padding: 0; } }'
-    ].join('\n');
+    ];
+    if (useCvd) {
+      cssLines.push(
+        ':root[data-cvd-palette="okabe-ito"] { --cvd-blue: #0072B2; --cvd-orange: #E69F00; --cvd-vermillion: #D55E00; --cvd-green: #009E73; --cvd-sky: #56B4E9; --cvd-purple: #CC79A7; }',
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible { outline: 3px solid #0072B2; outline-offset: 2px; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-head { border-bottom: 3px solid #0072B2; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-stage { border: 2px solid #0072B2; border-left: 5px solid #009E73; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-stage[data-stage-mode="check"] { border-left: 5px solid #D55E00; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-bilingual-box { border-color: #0072B2; border-left: 5px solid #D55E00; background: #F5FAFD; }'
+      );
+    }
+    var css = cssLines.join('\n');
 
     var supportsLine = 'Complete each stage in order and check off your progress as you go.';
     var allCheck = stages.length > 0 && stages.every(function (st) {
@@ -1084,7 +1346,7 @@
     body.push('<div class="ws-foot"><span class="ws-check"><span class="ws-box" aria-hidden="true"></span><span>All ' + stages.length + ' stages completed and final work saved.</span></span><p class="ws-note">One support that helped me during this unit: ________________________________________</p></div>');
     body.push('</main>');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + wsEsc(titleText) + ' \u2014 Unit Passport</title>\n'
@@ -2201,6 +2463,11 @@
 
   var buildRun = 0;
   function buildNow() {
+    if (state.stages.some(function (st) { return st.heldImport; })) {
+      built = null;
+      setText('step-2-problem', validateStep2());
+      return Promise.resolve(null);
+    }
     var mine = ++buildRun;
     var pending = ensureOptionalStageScripts(state && state.stages);
     if (pending) {
@@ -2290,6 +2557,7 @@
       setText('playlist-meter', meterParts.join(' \u00b7 '));
       sizeWarning(result.bytes);
       setText('making-said', 'The file is ready: ' + result.name);
+      announce('Built unit playlist: ' + result.name + '.');
 
       var rows = $('summary-rows');
       rows.textContent = '';
@@ -2429,6 +2697,7 @@
       var zname = built.plain.replace(/\.html$/, '') + '__' + list.names.length + '-students.zip';
       downloadBlob(new Blob(parts, { type: 'application/zip' }), zname);
       setText('batch-said', 'Saved ' + zname + ' (' + fileSize(zip.bytes) + ').');
+      announce('Saved ' + zname + '.');
     } catch (err) {
       setText('batch-problem', (err && err.message) || 'Could not create the .zip file.');
     }
@@ -2461,6 +2730,7 @@
       buildNow();
     }
     if (focusHeading) {
+      scrollIntoViewRespectingMotion($('step-' + step), { block: 'start' });
       var h = $('step-' + step + '-title');
       if (h && typeof h.focus === 'function') h.focus();
     }
@@ -2610,8 +2880,12 @@
 
   function checkHandoff() {
     var handoff = window.AlloPacketHandoff;
+    var sh = window.AlloStudioHelpers || window.AlloPacketStudioHelpers || null;
     var h = window.location ? String(window.location.hash || '') : '';
-    var plKind = '', plScript = false;
+    var plKind = '', plScript = false, plLearners = [];
+    if (sh && typeof sh.parseLearnersHash === 'function') {
+      plLearners = sh.parseLearnersHash(h);
+    }
     if (h && h.charAt(0) === '#') {
       h.slice(1).split('&').forEach(function (seg) {
         var low = String(seg || '').trim().toLowerCase();
@@ -2619,6 +2893,16 @@
         else if (low === 'practice-mode' && plKind !== 'check') plKind = 'practice';
         else if (low === 'script=1') plScript = true;
       });
+    }
+    if (plLearners.length) {
+      if (sh && typeof sh.mountLearnersRibbon === 'function') {
+        sh.mountLearnersRibbon(document, { learners: plLearners, label: 'Small-group learners' });
+      }
+      if ($('f-batch-names') && !String($('f-batch-names').value || '').trim()) {
+        $('f-batch-names').value = plLearners.join('\n');
+        try { $('f-batch-names').dispatchEvent(new window.Event('input', { bubbles: true })); } catch (_) {}
+      }
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     }
     if (plKind || plScript) {
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
@@ -2791,10 +3075,45 @@
 
     var tabs = document.querySelectorAll('.step-tab[data-go]');
     for (var ti = 0; ti < tabs.length; ti++) {
-      (function (tab) {
+      (function (tab, idx) {
         tab.addEventListener('click', function () { gotoStep(Number(tab.getAttribute('data-go')) || 1, true); });
-      })(tabs[ti]);
+        tab.addEventListener('keydown', function (ev) {
+          if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End') return;
+          ev.preventDefault();
+          var targetIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? tabs.length - 1 : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+          if (tabs[targetIdx] && typeof tabs[targetIdx].focus === 'function') tabs[targetIdx].focus();
+        });
+      })(tabs[ti], ti);
     }
+    document.addEventListener('keydown', function (ev) {
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      if (ev.target && ev.target.closest && ev.target.closest('[role="dialog"]')) return;
+      if (ev.key === 'Escape') {
+        var note = $('reopen-note');
+        if (note && !note.hidden) {
+          ev.preventDefault();
+          reopenPending = null;
+          note.hidden = true;
+          if ($('reopen-choose') && typeof $('reopen-choose').focus === 'function') $('reopen-choose').focus();
+          announce('Closed file notice.');
+          return;
+        }
+        var active = document.activeElement;
+        var fold = active && typeof active.closest === 'function' ? active.closest('details[open]') : null;
+        if (fold) {
+          ev.preventDefault();
+          fold.open = false;
+          var sum = fold.querySelector('summary');
+          if (sum && typeof sum.focus === 'function') sum.focus();
+          announce('Collapsed section.');
+        }
+        return;
+      }
+      if ((ev.key === 'c' || ev.key === 'C') && !isEditableTarget(ev.target)) {
+        ev.preventDefault();
+        toggleCvdPalette();
+      }
+    });
     $('next-1').addEventListener('click', function () { gotoStep(2, true); });
     $('back-2').addEventListener('click', function () { gotoStep(1, true); });
     $('next-2').addEventListener('click', function () { gotoStep(3, true); });
@@ -2938,9 +3257,11 @@
       try { var ls = safeLocalStorage(); if (ls && typeof ls.removeItem === 'function') ls.removeItem(STORE_KEY); } catch (_) {}
       if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.clearSavedQrPublicKey === 'function') window.AlloPacketHandoff.clearSavedQrPublicKey();
       state = defaultState();
+      applyCvdPalette(false);
       if ($('f-batch-names')) $('f-batch-names').value = '';
       if ($('f-qr-key') && $('f-qr-key')._alloQrHelper) $('f-qr-key')._alloQrHelper.sync('');
       setText('forget-said', 'Choices removed on this device.');
+      announce('Choices removed on this device.');
       gotoStep(1, false);
     });
   }
@@ -2961,12 +3282,15 @@
     }
     $('reopen').hidden = false;
     state = recall();
+    ensureSrStatus();
+    mountCvdPaletteToggle();
+    setupPlaylistDraft();
     if ($('f-ws-font')) $('f-ws-font').value = normalizePrintFont(state.wsFont);
     if ($('f-ws-page-size')) $('f-ws-page-size').value = normalizePageSize(state.wsPageSize);
     drawBilingualPills();
     wireEvents();
     window.addEventListener('pagehide', resetPreview);
-    gotoStep(1, false);
+    gotoStep(state.stages.some(function (st) { return st.heldImport; }) ? 2 : 1, false);
     checkHandoff();
   }
 

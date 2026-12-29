@@ -1313,7 +1313,7 @@
     up: [[0.4, 0.05], [0.3, 0.115], [0.17, 0.152], [0.02, 0.15], [-0.12, 0.102], [-0.2, 0.05], [-0.27, 0.012]],
     low: [[-0.22, 0.025], [-0.13, -0.052], [0.0, -0.06], [0.14, -0.025], [0.2, 0.0]] };
   var PARROT = { t: hex(0x24b39f), g: hex(0x168a74), b: hex(0x8fe0c8), p: hex(0xf0849a), o: hex(0xf09a62), beak: hex(0xd9efe6), cheek: hex(0xe8efcf), frame: hex(0x1e8a5c),
-    fb: hex(0x4e3c30), fd: hex(0x352820), fl: hex(0x8a7a6a), fp: hex(0xcfc4b0), fr: hex(0x8a4a3e) };
+    fb: hex(0x654c3a), fd: hex(0x46352a), fl: hex(0x8f7b66), fp: hex(0xb8a487), fr: hex(0x8a4a3e) };
   // md14: a little darker, still a dull grey-green.
   var BUMP = { g: hex(0x4f6e66), d: hex(0x334a45), l: hex(0x86a092), head: hex(0xc9d2c2), pink: hex(0xd8aeb0), line: hex(0x3e5248) };
   var IDOL = { w: hex(0xf6f3e6), y: hex(0xffd23a), k: hex(0x101012), o: hex(0xf0862a) };
@@ -1680,7 +1680,7 @@
             var gy = P.y / 0.04, row = Math.floor(gy), gx = x / 0.048 + (row & 1) * 0.5, fx = fract(gx) - 0.5, fy = fract(gy) - 0.5;
             mulc(out, 1 - 0.12 * band(Math.sqrt(fx * fx + fy * fy * 1.3) - 0.452 - 0.055 * fx, 0.04, 0.05) * smooth(0.36, 0.26, x));
             var bars = [0.13, -0.02, -0.16], pale = 0;
-            for (var i = 0; i < 3; i++) pale = Math.max(pale, band(x - bars[i] - 0.02 * P.yn, 0.034, aa + 0.006));
+            for (var i = 0; i < 3; i++) pale = Math.max(pale, (0.86 - 0.12 * i) * band(x - bars[i] - 0.02 * P.yn, 0.03, aa + 0.019));
             pale = Math.max(pale, smooth(-0.255, -0.28, x));
             mixc(out, PARROT.fp, pale * (1 - 0.35 * smooth(0.4, 1, P.up)), out);
           },
@@ -3468,7 +3468,7 @@
       var growth = Math.pow(0.5 + 0.5 * Math.sin(v * 180 + noise2(u * 20, v * 6) * 1.5), 5);
       out[0] = out[1] = out[2] = 0.4 + growth * 0.26 + noise2(u * 160, v * 120) * 0.1 + 0.3 * clamScale(u, v);
     }, false, false, true);
-    kit.mesh(kit.geo(shell, 1), kit.std({ vertexColors: true, map: kit.flat('map'), bumpMap: shellRelief, bumpScale: 0.0035 * k, roughness: 0.72, side: T.DoubleSide }), 'shell', c.root);
+    var shellGeo = kit.geo(shell, 1), shellRest = null, drawn = 0; kit.mesh(shellGeo, kit.std({ vertexColors: true, map: kit.flat('map'), bumpMap: shellRelief, bumpScale: 0.0035 * k, roughness: 0.72, side: T.DoubleSide }), 'shell', c.root);
     // Mantle spans the gape and folds over the scalloped rim. Extra samples
     // around the centre form a recessed inhalant opening with soft tissue lips;
     // its floor stays inside the valve instead of exposing the background.
@@ -3552,8 +3552,11 @@
     // Attachment points remain seated on the shell; only the soft mantle
     // flexes, with a faint travelling ripple across its overhanging edges.
     mantleGeo.computeBoundingSphere(); mantleGeo.boundingSphere.radius += 0.005 * k;
-    deform(c, mantleGeo, function (base, out, t, motion) {
-      currentAt(c.root, motion, t, ph, current);
+    var mantleRest = new Float32Array(mantleGeo.attributes.position.array), lastT = 0, lastMotion = null;
+    // Each valve swings in about the hinge at its foot; the soft mantle draws in from the lips and sinks between them.
+    function shut(y, z) { return z * (1 - 0.3 * drawn * smooth(0, H, y)); }
+    function pose(base, out, t, motion) {
+      if (motion) currentAt(c.root, motion, t, ph, current); else current.x = current.z = current.pulse = 0;
       for (var q = 0; q < base.length; q += 3) {
         var vertex=q/3,uv=vertex*2,eyeUV=(vertex-mantleSurfaceVertices)*2;
         var u=vertex<mantleSurfaceVertices?mantleGeo.attributes.uv.array[uv]:eyeCoordinates[eyeUV],v=vertex<mantleSurfaceVertices?mantleGeo.attributes.uv.array[uv+1]:eyeCoordinates[eyeUV+1],ends=Math.pow(Math.sin(PI*u),2),across=Math.sin(PI*v);
@@ -3561,10 +3564,20 @@
         var flutter = 0.0016 * k * Math.sin(t * 0.85 - u * 8 + ph) * ends * Math.pow(Math.abs(Math.cos(PI * v)), 3) * current.pulse;
         out[q + 1] = base[q + 1] + breath + flutter * Math.hypot(current.x, current.z);
         out[q + 2] = base[q + 2] + flutter * current.z * 0.55;
+        if (drawn) { out[q + 1] -= drawn * 0.034 * k * (0.35 + 0.65 * ends); out[q + 2] = shut(base[q + 1], out[q + 2]) * (1 - 0.36 * drawn); }
       }
-      sip.position.y = sy + 0.0025 * k * Math.sin(t * 0.7 + ph) * Math.pow(Math.sin(PI * 0.18), 2);
+      sip.position.y = sy + 0.0025 * k * Math.sin(t * 0.7 + ph) * Math.pow(Math.sin(PI * 0.18), 2) - drawn * 0.03 * k;
       sip.scale.set(1 + 0.045 * Math.sin(t * 1.05 + ph), 1, 1 + 0.045 * Math.sin(t * 1.05 + ph));
-    }, true);
+      mantleGeo.attributes.position.needsUpdate = true; mantleGeo.computeVertexNormals();
+    }
+    c.anim(function (t, dt, motion) { lastT = t; lastMotion = motion; pose(mantleRest, mantleGeo.attributes.position.array, t, motion); });
+    // retract(0..1): a shadow or a moving diver makes the clam draw in its mantle and part-close its shell.
+    return { retract: function (on) {
+      if (c.kit.done) return;
+      var pos = shellGeo.attributes.position; shellRest = shellRest || new Float32Array(pos.array); drawn = clamp(+on || 0, 0, 1);
+      for (var q = 0; q < shellRest.length; q += 3) pos.array[q + 2] = shut(shellRest[q + 1], shellRest[q + 2]);
+      pos.needsUpdate = true; if (c.rm && !drawn) { mantleGeo.attributes.position.array.set(mantleRest); mantleGeo.attributes.position.needsUpdate = true; mantleGeo.computeVertexNormals(); } else pose(mantleRest, mantleGeo.attributes.position.array, c.rm ? 0 : lastT, c.rm ? null : lastMotion);
+    } };
   }
   // Sea stars share a builder: a domed disc plus tapering arms, spines optional.
   function buildStar(c, cfg) {
@@ -4017,8 +4030,8 @@
     headGeo.userData.wormHostVertexCount=hostVertexCount;
     plugs.forEach(function(plug){var inv=plug.basis.clone().invert(),normals=new Float32Array(plug.local.length);for(var v=0;v<plug.count;v++){p.fromBufferAttribute(headNormal,plug.first+v).applyQuaternion(inv);normals[v*3]=p.x;normals[v*3+1]=p.y;normals[v*3+2]=p.z;}plug.normals=normals;});
     kit.mesh(headGeo,kit.std({vertexColors:true,bumpMap:coralRelief,bumpScale:.00045*k,roughnessMap:kit.flat('rough'),roughness:h==='bleached'?coralRough(h):.85},coralSheen(c)),'coral-head',c.root);
-    var forced = false, held = 1;
-    function extension(w,t,moving){if(forced)return .04;if(!moving)return 1;var x=fract((t+w.phase)/w.period);return x<.015?1-.96*x/.015:x<.07?.04:Math.min(1,.04+(x-.07)/.16);}
+    var forced = 0;
+    function extension(w,t,moving){var most=1-.96*forced;if(forced>=1)return .04;if(!moving)return most;var x=fract((t+w.phase)/w.period);return Math.min(most,x<.015?1-.96*x/.015:x<.07?.04:Math.min(1,.04+(x-.07)/.16));}
     function place(t, moving) {
       for (var i = 0; i < n; i++) {
         var w = worms[i], ext = extension(w,t,moving);
@@ -4037,8 +4050,8 @@
     var lastT = 0;
     c.anim(function (t) { lastT = t; place(t, true); });
     pGeo.boundingSphere = new T.Sphere(new T.Vector3(0, H * 0.5, 0), R + 0.06);
-    // retract(true) pulls every crown into its tube (as when a diver's shadow passes).
-    return { count: nWorms, retract: function (on) { if (c.kit.done) return; forced = !!on; place(lastT, !c.rm && lastT > 0); } };
+    // retract(true) pulls every crown into its tube (as when a diver's shadow passes); 0..1 is part of the way.
+    return { count: nWorms, retract: function (on) { if (c.kit.done) return; forced = clamp(+on || 0, 0, 1); place(lastT, !c.rm && lastT > 0); } };
   }
 
   // Day octopus: rig, mottled skin and pattern change adapted from Cephalopod Lab.
@@ -5807,17 +5820,21 @@
     detailGeo.userData.gardenEel={eyes:{first:eyeFirst,count:eyeCount},scale:k};
     kit.mesh(detailGeo, kit.std({ vertexColors: true, roughness: 0.52 }, { eye: true, iris: hex(0xc0b34e) }), 'detail', c.root);
     var geometries = [bodyGeo, detailGeo], bases = geometries.map(function (g) { return g.attributes.position.array.slice(); }), flow = { x: 0, z: 0, pulse: 0 };
-    // Bending uses a frozen rest pose and absolute time. The burrow attachment,
-    // root transform and below-sand vertices never translate or rotate.
-    c.anim(function (t, dt, motion) {
-      currentAt(c.root, motion, t, phase, flow);
-      var sway = Math.sin(t * 0.49 + phase) - Math.sin(phase), cross = Math.sin(t * 0.37 + phase * 0.71) - Math.sin(phase * 0.71);
+    // Bending uses a frozen rest pose and absolute time. The burrow attachment
+    // and root transform never translate or rotate; retract() slides the body
+    // down the line it stands on, tail first, until the head is under the sand.
+    var sunk = 0, lastT = 0, lastMotion = null, crook = 0.193 * k, line = [];
+    for (i = 0; i <= 32; i++) line.push(center(i / 32));
+    function lineX(y) { for (var n = 1; n < line.length; n++) if (line[n][1] >= y || n === line.length - 1) { var a = line[n - 1], b = line[n]; return lerp(a[0], b[0], clamp((y - a[1]) / Math.max(1e-6, b[1] - a[1]), 0, 1)); } return 0; }
+    function pose(t, motion, moving) {
+      if (moving) currentAt(c.root, motion, t, phase, flow); else flow.x = flow.z = 0;
+      var sway = Math.sin(t * 0.49 + phase) - Math.sin(phase), cross = Math.sin(t * 0.37 + phase * 0.71) - Math.sin(phase * 0.71), down = sunk * 0.216 * k;
       for (var g = 0; g < geometries.length; g++) {
         var geometry = geometries[g], base = bases[g], out = geometry.attributes.position.array;
         for (var v = 0; v < base.length; v += 3) {
-          var reach = smooth(0, 0.20 * k, base[v + 1]);
-          out[v] = base[v] + reach * (flow.x * sway + flow.z * cross * 0.22) * 0.006 * k;
-          out[v + 1] = base[v + 1];
+          var reach = smooth(0, 0.20 * k, base[v + 1] - down), yy = down && Math.min(base[v + 1], crook);
+          out[v] = base[v] + (down ? lineX(yy - down) - lineX(yy) : 0) + reach * (flow.x * sway + flow.z * cross * 0.22) * 0.006 * k;
+          out[v + 1] = base[v + 1] - down;
           out[v + 2] = base[v + 2] + reach * (flow.z * sway - flow.x * cross * 0.22) * 0.006 * k;
         }
         geometry.attributes.position.needsUpdate = true; geometry.computeVertexNormals();
@@ -5829,9 +5846,12 @@
           }
         }
       }
-    });
+    }
+    c.anim(function (t, dt, motion) { lastT = t; lastMotion = motion; pose(t, motion, true); });
     // Keep the original bounds conservative throughout the small current bend.
     geometries.forEach(function (g) { g.boundingBox.expandByVector(new T.Vector3(0.016 * k, 0, 0.016 * k)); g.boundingSphere.radius += 0.023 * k; });
+    // retract(0..1): how far the eel has withdrawn into its burrow.
+    return { retract: function (on) { if (c.kit.done) return; sunk = clamp(+on || 0, 0, 1); pose(c.rm ? 0 : lastT, lastMotion, !c.rm && !!lastMotion); } };
   }
 
   // Museums Victoria and Australian Museum: an angular, ring-armoured pipefish,
@@ -6965,10 +6985,11 @@
     // tiers; angle distance wraps so the belly seam cannot split a spot.
     // md14: more spots of more varied size, scattered over the back too (mark 2).
     var spots=[];for(var i=0;i<110;i++)spots.push([-.29+.73*rng(),rng()*TAU,.011+.022*rng(),.05+.07*rng(),rng()*TAU]);
-    var pigment=kit.baked(c.key('dogface-pigment'),high?512:256,high?256:128,function(u,v,out){
+    var columns=[],pigment=kit.baked(c.key('dogface-pigment'),high?512:256,high?256:128,function(u,v,out){
       var x=lerp(.485,-.35,u),a=-PI/2+TAU*v,up=Math.sin(a),side=Math.abs(Math.cos(a)),mask=0;
       mixc(grey,ivory,1-smooth(-.7,.1,up),out);mulc(out,.93+.09*noise2(x*17+phase,Math.cos(a)*9));
-      for(var k=0;k<spots.length;k++){var s=spots[k],da=Math.atan2(Math.sin(a-s[1]),Math.cos(a-s[1])),dx=(x-s[0])/s[2],dy=da/s[3],r=Math.sqrt(dx*dx+dy*dy),edge=1+.16*Math.sin(Math.atan2(dy,dx)*3+s[4]);mask=Math.max(mask,1-smooth(edge-.16,edge+.16,r));}
+      var col=u*1024|0,near=columns[col]||(columns[col]=spots.filter(function(s){return Math.abs(x-s[0])<1.4*s[2];})); // a spot ends at 1.32 of its width
+      for(var k=0;k<near.length;k++){var s=near[k],turn=(a-s[1])/TAU;if(Math.abs(turn-Math.round(turn))*TAU>1.4*s[3])continue;var dx=(x-s[0])/s[2],da=Math.atan2(Math.sin(a-s[1]),Math.cos(a-s[1])),dy=da/s[3],r=Math.sqrt(dx*dx+dy*dy),edge=1+.16*Math.sin(Math.atan2(dy,dx)*3+s[4]);mask=Math.max(mask,1-smooth(edge-.16,edge+.16,r));}
       // Eye patch and snout patch separated by a pale transverse nose bar.
       var eye=Math.exp(-Math.pow((x-.317)/.09,4))*smooth(.35,.82,side)*smooth(-.1,.4,up);
       var muzzle=smooth(.411,.449,x)*(1-smooth(.03,.40,up));
@@ -7935,21 +7956,21 @@
     });
     scaleGeo(crown,scale);
     var crownMaterial=high?kit.std({vertexColors:true,roughness:.69,side:T.DoubleSide}):kit.std({map:featherMap,alphaTest:.42,roughness:.69,side:T.DoubleSide});
-    var geometry=kit.geo(crown,1),mesh=kit.mesh(geometry,crownMaterial,'feeding-crown',c.root),rest=new Float32Array(geometry.attributes.position.array),forced=false,lastT=0,flow={};
+    var geometry=kit.geo(crown,1),mesh=kit.mesh(geometry,crownMaterial,'feeding-crown',c.root),rest=new Float32Array(geometry.attributes.position.array),forced=0,lastT=0,flow={};
     geometry.userData.featherDusterWorm={lobes:lobes,radioles:radioles,pairedPinnules:true,spiral:false,nominalCrownSpanM:.16,hiddenBody:true,operculum:false,crownRepresentation:high?'individual-pinnules':'coverage-feather-vanes'};
     geometry.computeBoundingSphere();geometry.boundingSphere.radius+=.006*scale;
     function pose(t,motion){
-      var out=geometry.attributes.position.array,extent=forced?.018:1,anchor=top*scale;
+      var out=geometry.attributes.position.array,extent=1-.982*forced,anchor=top*scale;
       currentAt(c.root,motion,t,phase,flow);
       for(var k=0;k<rest.length;k+=3){var rise=Math.max(0,rest[k+1]-anchor),weight=Math.pow(rise/(.074*scale),2),sway=.0014*scale*weight*(Math.sin(t*.83+phase+rest[k]*17)-Math.sin(phase+rest[k]*17));
         out[k]=rest[k]*extent+(c.rm?0:sway*(.7+flow.x*.3))*extent;
         out[k+1]=anchor+(rest[k+1]-anchor)*extent;
         out[k+2]=rest[k+2]*extent+(c.rm?0:sway*(.5+flow.z*.3))*extent;
       }
-      mesh.visible=!forced;geometry.attributes.position.needsUpdate=true;geometry.computeVertexNormals();
+      mesh.visible=forced<.99;geometry.attributes.position.needsUpdate=true;geometry.computeVertexNormals();
     }
     c.anim(function(t,dt,motion){lastT=t;pose(t,motion);});
-    return {retract:function(on){if(c.kit.done)return;forced=!!on;pose(c.rm?0:lastT,null);}};
+    return {retract:function(on){if(c.kit.done)return;forced=clamp(+on||0,0,1);pose(c.rm?0:lastT,null);}};
   }
 
 
@@ -8383,14 +8404,14 @@
     }
     for (i = 0; i < steps; i++) for (j = 0; j < rimNs; j++) { var p = start + i * rimNs + j, p1 = start + i * rimNs + (j + 1) % rimNs; rim.i.push(p, p1, p1 + rimNs, p, p1 + rimNs, p + rimNs); }
     // Black and brown body crossed by bilateral rose-pink stripes, with tiny white dots.
-    var map = kit.baked(c.key('flatworm-pattern'), high ? 512 : 256, high ? 512 : 256, function (u, v, out) {
+    var ground = [0, 0, 0], sp = [0, 0, 0, 0, 0], map = kit.baked(c.key('flatworm-pattern'), high ? 512 : 256, high ? 512 : 256, function (u, v, out) {
       setc(out, white); if (u > 0.97 && v > 0.97) return;
       var x = (clamp((u - 0.02) / 0.94, 0, 1) * 2 - 1) * BX, z = (clamp((v - 0.02) / 0.94, 0, 1) * 2 - 1) * BZ, az = Math.abs(z), n = noise2(x * 18 + phase, z * 18);
-      setc(out, mixc(black, brown, smooth(0.35, 0.7, n) * 0.8, [0, 0, 0]));
+      setc(out, mixc(black, brown, smooth(0.35, 0.7, n) * 0.8, ground));
       // Stripes run across the body and bend back a little toward the midline.
       var w = (x + 0.9 * az * az + 0.02 * noise2(az * 6, x * 2 + phase)) / 0.085, line = band(fract(w) - 0.5, 0.09, 0.05);
       mixc(out, pink, line * (1 - smooth(0.0, 0.025, 0.02 - az) * 0.85) * 0.92, out);
-      var sp = cells(x * 70 + phase, z * 70, 9, [0, 0, 0, 0, 0]); if (sp[2] > 0.62) mixc(out, dot, (1 - smooth(0.07, 0.15, sp[0])) * 0.85, out);
+      cells(x * 70 + phase, z * 70, 9, sp); if (sp[2] > 0.62) mixc(out, dot, (1 - smooth(0.07, 0.15, sp[0])) * 0.85, out);
     }, false, false);
     var bump = kit.baked(c.key('flatworm-skin'), high ? 128 : 64, high ? 128 : 64, function (u, v, out) { out[0] = out[1] = out[2] = 0.5 + 0.05 * (noise2(u * 90 + phase, v * 90) - 0.5); }, false, false, true);
     scaleGeo(body, L); scaleGeo(rim, L);
@@ -8626,7 +8647,7 @@
     ,banded_sea_krait: I('reptile', 'solitary', 1.2, [0, 60], null, 'centre')
     ,white_spotted_hermit_crab: I('invertebrate', 'bottom', 0.20, [0, 50], null, 'base')
     ,longfin_bannerfish: I('fish', 'pair', 0.15, [2, 75], null, 'centre')
-    ,blackfin_barracuda: I('fish', 'school', 0.8, [1, 100], [8, 24], 'centre')
+    ,blackfin_barracuda: I('fish', 'school', 0.8, [1, 100], [14, 46], 'centre')
     ,titan_triggerfish: I('fish', 'solitary', 0.6, [1, 50], null, 'centre')
     ,bluefin_trevally: I('fish', 'solitary', 0.6, [1, 190], null, 'centre')
     ,blacktip_reef_shark: I('fish', 'solitary', 1.3, [0, 75], null, 'centre')

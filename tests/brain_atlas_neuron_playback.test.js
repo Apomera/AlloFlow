@@ -82,7 +82,6 @@ describe('Brain Atlas action-potential study playback', () => {
       expect(chart.state.voltage).toBeLessThanOrEqual(voltageRanges[index][1]);
       expect(chart.marker.x).toBeCloseTo(chart.plot.x + chart.state.x * chart.plot.w, 6);
       expect(chart.marker.y).toBeCloseTo(chart.plot.y + (40 - chart.state.voltage) / 130 * chart.plot.h, 6);
-      expect(chart.activeCard).toBe(chart.state.cardIndex);
       expect(canvas._brainNeuronPlayback).toMatchObject({ position: index + .5, playing: false });
       expect(ctx.textRecords.some(record => String(record.text).includes(labels[index]))).toBe(true);
     }

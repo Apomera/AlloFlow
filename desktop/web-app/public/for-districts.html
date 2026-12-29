@@ -303,11 +303,11 @@
                             </tr>
                             <tr style="border-top:1px solid #e2e8f0">
                                 <td style="padding:12px 16px">Oral fluency workflows</td>
-                                <td style="padding:12px 16px">Review microphone use first. A teacher checks and corrects 1-minute oral reading (WCPM) estimates locally.</td>
+                                <td style="padding:12px 16px">Oral reading. Review microphone use first. A teacher checks and corrects 1-minute oral reading (WCPM) estimates locally.</td>
                             </tr>
                             <tr style="border-top:1px solid #e2e8f0;background:#f8fafc">
                                 <td style="padding:12px 16px">Guided Reading &amp; Math Pathways (K–12)</td>
-                                <td style="padding:12px 16px">Self-paced zero-AI reading (Steps 1–16) and visual CRA math (Steps 1–13) with automatic placement, 6 interactive math manipulatives, and 5-minute teacher check-in queues. <a href="packets-pathway.html">Reading Pathway</a> · <a href="packets-math-pathway.html">Math Pathway</a>.</td>
+                                <td style="padding:12px 16px">Self-paced zero-AI reading (Steps 1–16) and visual CRA math (Steps 1–20) with automatic placement, 6 interactive math manipulatives, and 5-minute teacher check-in queues. <a href="packets-pathway.html">Reading Pathway</a> · <a href="packets-math-pathway.html">Math Pathway</a>.</td>
                             </tr>
                             <tr style="border-top:1px solid #e2e8f0">
                                 <td style="padding:12px 16px">Zero-Drive Mailbox Lite &amp; District Console</td>
@@ -471,7 +471,7 @@
                                 <tr role="row" style="border-top:1px solid #e2e8f0">
                                     <td role="cell" style="padding:11px 16px"><code>script.google.com</code><br><code>script.googleusercontent.com</code></td>
                                     <td role="cell" style="padding:11px 16px">Optional (Mailbox / Drive / Rewards)</td>
-                                    <td role="cell" style="padding:11px 16px">Teacher- or school-owned Google Apps Script relay for Class Mailbox live sessions, optional Send to Google Drive, <code>DOMAIN</code>-locked student portal, and School Rewards. Supports both <code>/macros/s/…/exec</code> and Workspace <code>/a/macros/&lt;domain&gt;/s/…/exec</code>.</td>
+                                    <td role="cell" style="padding:11px 16px">Teacher- or school-owned Google Apps Script relay for Class Mailbox live sessions, optional Send to Google Drive, <code>DOMAIN</code>-locked student portal, and School Rewards. Supports both <code>/macros/s/…/exec</code> and Workspace <code>/a/macros/&lt;domain&gt;/s/…/exec</code> with 7-page Mode B Workspace Domain Lock (<code>alloflow-mailbox-domain</code>).</td>
                                 </tr>
                                 <tr role="row" style="border-top:1px solid #e2e8f0;background:#f8fafc">
                                     <td role="cell" style="padding:11px 16px"><code>accounts.google.com</code><br><code>classroom.googleapis.com</code><br><code>oauth2.googleapis.com</code></td>
@@ -491,7 +491,7 @@
                                 <tr role="row" style="border-top:1px solid #e2e8f0">
                                     <td role="cell" style="padding:11px 16px"><em>None (local only)</em></td>
                                     <td role="cell" style="padding:11px 16px">AlloFlow Desktop / Packets files</td>
-                                    <td role="cell" style="padding:11px 16px">Exported HTML practice files and AlloFlow Desktop with local models (e.g., Ollama) operate without outbound cloud AI calls.</td>
+                                    <td role="cell" style="padding:11px 16px">Exported HTML practice files, Mode A Slim static Packets sites (<code>--offline-only --slim-voices</code>: ~752 MiB site plan / ~796 MiB full release with Math Studio and reading kit; opt-in <code>--allow-loopback-hub</code> for local Docker Hubs), 4-page optional local bundled Heart Fast ONNX narration (zero Hugging Face calls on AAC &amp; Vocab), and AlloFlow Desktop with local models (e.g., Ollama) operate without outbound cloud AI calls.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -548,7 +548,7 @@
                             <i data-lucide="package" aria-hidden="true" style="width:18px;height:18px"></i> Quick Practice &amp; Checks (No AI)
                         </div>
                         <p style="font-size:0.85rem;color:#475569;line-height:1.6">
-                            <a href="packets.html">Make a practice file</a> for word sounds, vocabulary or math facts. Students can practice offline without an account. <a href="packets-it.html">Read the IT guide</a>.
+                            <a href="packets.html">AlloFlow Packets</a> provides offline K–12 Guided Reading (Steps 1–16, including Reading Studio), Guided Math (Steps 1–20), Story Trail, 67 starter packs, Chromebook Kiosk mode, 60/60 4-theme accessibility (Light, Dark, Warm Paper, High Contrast + Slower Voice 0.85x + logical RTL), unified 22-language (+ 4 RTL: ar, fa, ps, ur) family/IEP parity, Mode A Slim builds (<code>--slim-voices</code> ~752 MiB / ~796 MiB full release), and 7-page Mode B Workspace Domain Lock without student accounts. <a href="packets-it.html">Read the IT guide</a> or run <a href="packets-district-setup.html">5-Minute District Setup</a>.
                         </p>
                     </div>
                     <div class="card">
@@ -653,13 +653,13 @@
                     <div class="card">
                         <div style="font-weight:700;color:#2563eb;margin-bottom:6px">Read aloud offline</div>
                         <p style="font-size:0.85rem;color:#475569;line-height:1.6">
-                            Local Kokoro and Piper options can keep audio on the teacher device or school-controlled infrastructure; cloud voice options remain deployment-dependent.
+                            Four Packets pages (<code>packets-voice.html</code>, <code>packets-read-along.html</code>, <code>packets-aac.html</code>, and <code>packets-vocab.html</code>) offer optional local bundled Heart Fast ONNX synthesis (zero Hugging Face calls on AAC &amp; Vocab, works 100% offline), alongside local Kokoro and Piper options on teacher devices or school-controlled infrastructure; cloud voice options remain deployment-dependent.
                         </p>
                     </div>
                     <div class="card">
                         <div style="font-weight:700;color:#2563eb;margin-bottom:6px">Reading supports</div>
                         <p style="font-size:0.85rem;color:#475569;line-height:1.6">
-                            Try a different font, color overlay, reading ruler or one-word-at-a-time display. Ask the reader which setting helps.
+                            Choose Light, Dark, Warm Paper, or High Contrast themes (60/60 Packets surfaces), Slower Voice (0.85x), logical RTL layouts (ar, fa, ps, ur), dyslexia-friendly fonts, color overlays, reading ruler, or one-word-at-a-time display. Ask the reader which setting helps.
                         </p>
                     </div>
                     <div class="card">

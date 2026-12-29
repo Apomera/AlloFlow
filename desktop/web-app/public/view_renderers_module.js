@@ -1883,12 +1883,13 @@ const renderOutlineContentCore = (deps) => {
     const renderVennTitle = (title, title_en, branchIndex) => {
       const vennBranch = branches[branchIndex] || {};
       const vennTitleActive = _isOutlineKaraokeActive("branch:" + branchIndex);
-      return /* @__PURE__ */ React.createElement(React.Fragment, null, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1 min-w-[120px]", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement(
+      return /* @__PURE__ */ React.createElement(React.Fragment, null, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1 min-w-[120px]" }, /* @__PURE__ */ React.createElement(
         "input",
         {
           "aria-label": t("common.enter_title"),
           value: title,
           onChange: (e) => handleOutlineChange(branchIndex, "title", e.target.value),
+          onClick: (e) => e.stopPropagation(),
           className: "font-black text-center bg-transparent border-b border-dashed border-indigo-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 rounded px-1 w-full"
         }
       ), isNonEnglish && (title_en !== void 0 || leveledTextLanguage !== "English") && /* @__PURE__ */ React.createElement(
@@ -1897,6 +1898,7 @@ const renderOutlineContentCore = (deps) => {
           "aria-label": t("common.common_placeholder_title_trans"),
           value: title_en || "",
           onChange: (e) => handleOutlineChange(branchIndex, "title", e.target.value, null, true),
+          onClick: (e) => e.stopPropagation(),
           className: "text-[0.6em] text-center opacity-80 font-normal uppercase tracking-normal bg-transparent border-b border-dashed border-slate-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 rounded px-1 w-full",
           placeholder: t("common.placeholder_title_trans")
         }
@@ -8180,8 +8182,8 @@ const renderInteractiveMap = (deps) => {
                       @media (prefers-reduced-motion: reduce) { .vo-node-anim { animation: none; } [data-view-renderer="true"], [data-view-renderer="true"] * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
                   `),
     !isMapLocked && /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 bg-dot-pattern pointer-events-none z-0" }),
-    generatedContent?.data?.structureType === "Cause and Effect" && /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 pointer-events-none z-0 flex" }, /* @__PURE__ */ React.createElement("div", { "data-vr-border-e": "2", className: "w-1/2 h-full bg-gradient-to-br from-orange-50/80 to-orange-100/40 border-e-2 border-dashed border-orange-200" }, /* @__PURE__ */ React.createElement("div", { "data-vr-start-4": "true", className: "absolute top-3 text-orange-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "w-2.5 h-2.5 rounded-full bg-orange-300" }), _alloW2T("renderers.ui.causes", "CAUSES"))), /* @__PURE__ */ React.createElement("div", { className: "w-1/2 h-full bg-gradient-to-bl from-teal-50/80 to-teal-100/40" }, /* @__PURE__ */ React.createElement("div", { "data-vr-end-4": "true", className: "absolute top-3 text-teal-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5" }, _alloW2T("renderers.ui.effects", "EFFECTS"), /* @__PURE__ */ React.createElement("div", { className: "w-2.5 h-2.5 rounded-full bg-teal-300" }))), /* @__PURE__ */ React.createElement("div", { className: "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-slate-600" }, /* @__PURE__ */ React.createElement("svg", { width: "48", height: "48", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", className: "animate-pulse motion-reduce:animate-none" }, /* @__PURE__ */ React.createElement("path", { d: "M5 12h14" }), /* @__PURE__ */ React.createElement("path", { d: "m12 5 7 7-7 7" })))),
-    generatedContent?.data?.structureType === "Problem Solution" && /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 pointer-events-none z-0 flex flex-col" }, /* @__PURE__ */ React.createElement("div", { className: "h-[20%] w-full bg-gradient-to-b from-red-50/70 to-transparent border-b-2 border-dashed border-red-200" }, /* @__PURE__ */ React.createElement("div", { className: "absolute top-3 left-4 text-red-600 text-xs font-black uppercase tracking-widest flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.5" }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "12", r: "10" }), /* @__PURE__ */ React.createElement("line", { x1: "12", y1: "8", x2: "12", y2: "12" }), /* @__PURE__ */ React.createElement("line", { x1: "12", y1: "16", x2: "12.01", y2: "16" })), _alloW2T("renderers.ui.problem", "PROBLEM"))), /* @__PURE__ */ React.createElement("div", { className: "flex-grow w-full bg-gradient-to-b from-transparent via-green-50/30 to-transparent" }, /* @__PURE__ */ React.createElement("div", { className: "absolute top-[22%] left-4 text-green-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "w-2.5 h-2.5 rounded-sm bg-green-300 rotate-45" }), _alloW2T("renderers.ui.solutions", "SOLUTIONS"))), /* @__PURE__ */ React.createElement("div", { className: "h-[25%] w-full bg-gradient-to-t from-blue-50/60 to-transparent border-t-2 border-dashed border-blue-200" }, /* @__PURE__ */ React.createElement("div", { className: "absolute bottom-3 left-4 text-blue-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.5" }, /* @__PURE__ */ React.createElement("path", { d: "M22 11.08V12a10 10 0 1 1-5.93-9.14" }), /* @__PURE__ */ React.createElement("polyline", { points: "22 4 12 14.01 9 11.01" })), _alloW2T("renderers.ui.outcome", "OUTCOME")))),
+    generatedContent?.data?.structureType === "Cause and Effect" && /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 pointer-events-none z-0 flex" }, /* @__PURE__ */ React.createElement("div", { "data-vr-border-e": "2", className: "w-1/2 h-full bg-gradient-to-br from-orange-50/80 to-orange-100/40 border-e-2 border-dashed border-orange-200" }, /* @__PURE__ */ React.createElement("div", { "data-vr-start-4": "true", className: "absolute top-3 text-orange-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "w-2.5 h-2.5 rounded-full bg-orange-300" }), _alloW2T("renderers.ui.causes", "CAUSES"))), /* @__PURE__ */ React.createElement("div", { className: "w-1/2 h-full bg-gradient-to-bl from-teal-50/80 to-teal-100/40" }, /* @__PURE__ */ React.createElement("div", { "data-vr-end-4": "true", className: "absolute top-3 text-teal-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5" }, _alloW2T("renderers.ui.effects", "EFFECTS"), /* @__PURE__ */ React.createElement("div", { className: "w-2.5 h-2.5 rounded-full bg-teal-300" }))), /* @__PURE__ */ React.createElement("div", { className: "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-slate-600" }, /* @__PURE__ */ React.createElement("svg", { "aria-hidden": "true", width: "48", height: "48", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", className: "animate-pulse motion-reduce:animate-none rtl:rotate-180" }, /* @__PURE__ */ React.createElement("path", { d: "M5 12h14" }), /* @__PURE__ */ React.createElement("path", { d: "m12 5 7 7-7 7" })))),
+    generatedContent?.data?.structureType === "Problem Solution" && /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 pointer-events-none z-0 flex flex-col" }, /* @__PURE__ */ React.createElement("div", { className: "h-[20%] w-full bg-gradient-to-b from-red-50/70 to-transparent border-b-2 border-dashed border-red-200" }, /* @__PURE__ */ React.createElement("div", { className: "absolute top-3 left-4 text-red-600 text-xs font-black uppercase tracking-widest flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("svg", { "aria-hidden": "true", width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.5" }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "12", r: "10" }), /* @__PURE__ */ React.createElement("line", { x1: "12", y1: "8", x2: "12", y2: "12" }), /* @__PURE__ */ React.createElement("line", { x1: "12", y1: "16", x2: "12.01", y2: "16" })), _alloW2T("renderers.ui.problem", "PROBLEM"))), /* @__PURE__ */ React.createElement("div", { className: "flex-grow w-full bg-gradient-to-b from-transparent via-green-50/30 to-transparent" }, /* @__PURE__ */ React.createElement("div", { className: "absolute top-[22%] left-4 text-green-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "w-2.5 h-2.5 rounded-sm bg-green-300 rotate-45" }), _alloW2T("renderers.ui.solutions", "SOLUTIONS"))), /* @__PURE__ */ React.createElement("div", { className: "h-[25%] w-full bg-gradient-to-t from-blue-50/60 to-transparent border-t-2 border-dashed border-blue-200" }, /* @__PURE__ */ React.createElement("div", { className: "absolute bottom-3 left-4 text-blue-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("svg", { "aria-hidden": "true", width: "14", height: "14", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.5" }, /* @__PURE__ */ React.createElement("path", { d: "M22 11.08V12a10 10 0 1 1-5.93-9.14" }), /* @__PURE__ */ React.createElement("polyline", { points: "22 4 12 14.01 9 11.01" })), _alloW2T("renderers.ui.outcome", "OUTCOME")))),
     /* @__PURE__ */ React.createElement("svg", { className: "absolute inset-0 w-full h-full pointer-events-none z-0", "aria-hidden": isVenn ? true : void 0 }, isVenn ? /* @__PURE__ */ React.createElement("g", null, /* @__PURE__ */ React.createElement("defs", null, /* @__PURE__ */ React.createElement("linearGradient", { id: "vennGradientA", x1: "0%", y1: "0%", x2: "100%", y2: "100%" }, /* @__PURE__ */ React.createElement("stop", { offset: "0%", stopColor: "rgba(244, 63, 94, 0.15)" }), /* @__PURE__ */ React.createElement("stop", { offset: "100%", stopColor: "rgba(244, 63, 94, 0.05)" })), /* @__PURE__ */ React.createElement("linearGradient", { id: "vennGradientB", x1: "0%", y1: "0%", x2: "100%", y2: "100%" }, /* @__PURE__ */ React.createElement("stop", { offset: "0%", stopColor: "rgba(59, 130, 246, 0.15)" }), /* @__PURE__ */ React.createElement("stop", { offset: "100%", stopColor: "rgba(59, 130, 246, 0.05)" })), /* @__PURE__ */ React.createElement("radialGradient", { id: "vennGradientShared", cx: "50%", cy: "50%", r: "50%" }, /* @__PURE__ */ React.createElement("stop", { offset: "0%", stopColor: "rgba(168, 85, 247, 0.2)" }), /* @__PURE__ */ React.createElement("stop", { offset: "100%", stopColor: "rgba(168, 85, 247, 0)" })), /* @__PURE__ */ React.createElement("filter", { id: "vennShadow", x: "-20%", y: "-20%", width: "140%", height: "140%" }, /* @__PURE__ */ React.createElement("feDropShadow", { dx: "0", dy: "4", stdDeviation: "6", floodColor: "rgba(0,0,0,0.08)" }))), /* @__PURE__ */ React.createElement(
       "circle",
       {
@@ -8319,7 +8321,59 @@ const renderInteractiveMap = (deps) => {
         },
         node.text
       ),
-      !isVenn && !isMapLocked && connectingSourceId === node.id && /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": (t("concept_map.move_node_group") || "Move concept") + ": " + node.text, onClick: (e) => e.stopPropagation(), className: `absolute -bottom-9 left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-white border border-indigo-300 rounded-lg shadow-md px-1 py-0.5 z-30 ${node.type === "flow-decision" ? "-rotate-45" : ""}` }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => nudgeConceptNode(node, -25, 0), "aria-label": (t("concept_map.move_left") || "Move left") + ": " + node.text, className: "min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600" }, "\u2190"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => nudgeConceptNode(node, 0, -25), "aria-label": (t("concept_map.move_up") || "Move up") + ": " + node.text, className: "min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600" }, "\u2191"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => nudgeConceptNode(node, 0, 25), "aria-label": (t("concept_map.move_down") || "Move down") + ": " + node.text, className: "min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600" }, "\u2193"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => nudgeConceptNode(node, 25, 0), "aria-label": (t("concept_map.move_right") || "Move right") + ": " + node.text, className: "min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600" }, "\u2192")),
+      !isVenn && !isMapLocked && connectingSourceId === node.id && /* @__PURE__ */ React.createElement(
+        "div",
+        {
+          role: "group",
+          "data-concept-map-nudge-group": node.id,
+          "aria-label": (t("concept_map.move_node_group") || "Move concept") + ": " + node.text,
+          onMouseDown: (e) => e.stopPropagation(),
+          onKeyDown: (e) => {
+            if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              const nodeBtn = e.currentTarget.parentElement?.querySelector?.("[data-concept-map-node]");
+              if (typeof setConnectingSourceId === "function") setConnectingSourceId(null);
+              if (nodeBtn && typeof nodeBtn.focus === "function") {
+                try {
+                  nodeBtn.focus();
+                } catch (_) {
+                }
+              }
+              return;
+            }
+            if (e.key === "Home" || e.key === "End") {
+              const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])"));
+              if (btns.length >= 2) {
+                e.preventDefault();
+                e.stopPropagation();
+                try {
+                  (e.key === "Home" ? btns[0] : btns[btns.length - 1]).focus();
+                } catch (_) {
+                }
+              }
+            }
+          },
+          className: `absolute -bottom-9 left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-white border border-indigo-300 rounded-lg shadow-md px-1 py-0.5 z-30 ${node.type === "flow-decision" ? "-rotate-45" : ""}`
+        },
+        /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
+          e.stopPropagation();
+          nudgeConceptNode(node, -25, 0);
+        }, "aria-label": (t("concept_map.move_left") || "Move left") + ": " + node.text, className: "min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600" }, "\u2190"),
+        /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
+          e.stopPropagation();
+          nudgeConceptNode(node, 0, -25);
+        }, "aria-label": (t("concept_map.move_up") || "Move up") + ": " + node.text, className: "min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600" }, "\u2191"),
+        /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
+          e.stopPropagation();
+          nudgeConceptNode(node, 0, 25);
+        }, "aria-label": (t("concept_map.move_down") || "Move down") + ": " + node.text, className: "min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600" }, "\u2193"),
+        /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
+          e.stopPropagation();
+          nudgeConceptNode(node, 25, 0);
+        }, "aria-label": (t("concept_map.move_right") || "Move right") + ": " + node.text, className: "min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600" }, "\u2192")
+      ),
       !isChallengeActive && !isMapLocked && /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -8332,7 +8386,7 @@ const renderInteractiveMap = (deps) => {
           className: `no-print print:hidden absolute -top-1 -end-1 min-w-6 min-h-6 bg-red-700 text-white rounded-full p-1 shadow-sm hover:bg-red-600 transition-colors motion-reduce:transition-none z-20 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 hover:scale-110 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 ${node.type === "flow-decision" ? "-rotate-45 -translate-y-2 translate-x-2" : ""}`,
           title: t("concept_map.tooltips.delete_node")
         },
-        /* @__PURE__ */ React.createElement(X, { size: 12 })
+        /* @__PURE__ */ React.createElement(X, { size: 12, "aria-hidden": "true" })
       )
     )),
     /* @__PURE__ */ React.createElement("div", { className: "no-print print:hidden absolute bottom-4 start-4 bg-white/80 backdrop-blur-sm px-3 py-1 rounded-full text-xs text-slate-600 pointer-events-none border border-slate-400 shadow-sm" }, isVenn ? t("concept_map.overlay.venn_instructions_tap") : isChallengeActive ? t("concept_map.overlay.challenge_instructions") : t("concept_map.overlay.standard_instructions")),

@@ -262,7 +262,15 @@ describe('Lesson Map surface rules in the host', () => {
   it('declares every state the new effects read before them', () => {
     // Dependency arrays and render-time expressions are read during render: a later `const` would throw.
     const at = host.indexOf(START);
-    for (const decl of ['const [sourceViewOpen,', 'const [isProcessing,', 'const [isGeneratingSource,', 'const isZenMode =', 'const [walkthroughActive,', 'const [activeView,', 'const [isParentMode,', 'const [isIndependentMode,', 'const [lessonMapSurface,']) {
+    // Focus now combines the manual setting with the learner's current activity and dismissal.
+    const focus = host.indexOf('const isZenMode =');
+    for (const input of ['const [manualZenMode,', 'const studentActivityFocus =', 'const [studentFocusDismissed,']) {
+      const declared = host.indexOf(input);
+      expect(declared, input).toBeGreaterThan(-1);
+      expect(declared, input).toBeLessThan(focus);
+    }
+    expect(focus).toBeLessThan(at);
+    for (const decl of ['const [sourceViewOpen,', 'const [isProcessing,', 'const [isGeneratingSource,', 'const [walkthroughActive,', 'const [activeView,', 'const [isParentMode,', 'const [isIndependentMode,', 'const [lessonMapSurface,']) {
       const declared = host.indexOf(decl);
       expect(declared, decl).toBeGreaterThan(-1);
       expect(declared, decl).toBeLessThan(at);

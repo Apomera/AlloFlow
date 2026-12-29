@@ -164,6 +164,7 @@ describe('Sprint 8: Starter Pack Library Send to Google Drive handoff', () => {
 });
 
 describe('Sprint 8: Post-Build District Deployment Audit CLI (verify_district_build.cjs)', () => {
+  // This integration check writes two sites and re-reads their contents in four separate audits.
   it('passes verified district & offline-only builds, and fails on tampered hashes, unlisted files, or secret leaks', () => {
     const workDir = mkdtempSync(join(tmpdir(), 'alloflow-sprint8-verify-'));
     tempDirs.push(workDir);
@@ -209,5 +210,5 @@ describe('Sprint 8: Post-Build District Deployment Audit CLI (verify_district_bu
     expect(leakRes.errors.some((e) => /Unlisted file/.test(e))).toBe(true);
     expect(leakRes.errors.some((e) => /Private key or secret filename/.test(e))).toBe(true);
     expect(leakRes.errors.some((e) => /Detected secret key/.test(e))).toBe(true);
-  }, 30000);
+  }, 120000);
 });

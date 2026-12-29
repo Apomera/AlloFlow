@@ -445,9 +445,9 @@ describe('Solar System Explorer improvements (2026-11-22)', () => {
     });
     expect(cmbTrueEye).toContain('uniform to 1 part in 100,000!');
     expect(cmbEnhanced).toContain('±300 μK');
-    const cmbRects = (cmbEnhanced.match(/<rect /g) || []).length;
-    expect(cmbRects).toBeGreaterThan(500);
-    expect(cmbRects).toBeLessThan(1500);
+    // The map is one painted canvas now, so the page no longer carries a rectangle per sky cell.
+    expect(cmbEnhanced).toContain('data-solar-picture="old-light"');
+    expect((cmbEnhanced.match(/<rect /g) || []).length).toBeLessThan(100);
 
     const astM = renderTool('solarSystem', {
       solarSystem: { tutorialDismissed: true, selectedPlanet: 'Earth', showAstComp: true, astType: 'mType' },

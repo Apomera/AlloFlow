@@ -579,7 +579,7 @@ function SessionModal({
   deleteDoc,
   doc,
   handleSetShowGroupModalToTrue,
-  handleSetShowSessionModalToFalse,
+  handleSetShowSessionModalToFalse: rawCloseSessionModal,
   isMailboxSession = false,
   mailboxJoinUrl = '',
   onExportAiRoomLog = null,
@@ -613,7 +613,13 @@ function SessionModal({
   const Minimize = (win && win.Minimize) || MinimizeFallback;
   const CheckCircle2 = (win && win.CheckCircle2) || noop;
   const notify = React.useCallback((msg, kind) => { if (typeof addToast === 'function') addToast(msg, kind); }, [addToast]);
-  const closeModal = React.useCallback(() => { if (typeof handleSetShowSessionModalToFalse === 'function') handleSetShowSessionModalToFalse(); }, [handleSetShowSessionModalToFalse]);
+  const dragFromInsideRef = React.useRef(false);
+  const closeModal = React.useCallback(() => { dragFromInsideRef.current = false; if (typeof rawCloseSessionModal === 'function') rawCloseSessionModal(); }, [rawCloseSessionModal]);
+  const handleSetShowSessionModalToFalse = React.useCallback((e) => {
+    if (e && e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return;
+    if (dragFromInsideRef.current) { dragFromInsideRef.current = false; return; }
+    closeModal();
+  }, [closeModal]);
   const tr = React.useCallback((key, fallback, params) => {
     let value;
     try { if (typeof t === 'function') value = t(key); } catch (_) {}
@@ -707,6 +713,8 @@ function SessionModal({
   const dialogRef = React.useRef(null);
   const closeHandlerRef = React.useRef(closeModal);
   closeHandlerRef.current = closeModal;
+  const projectionModeRef = React.useRef(isProjectionMode);
+  projectionModeRef.current = isProjectionMode;
   React.useEffect(function () {
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
@@ -721,7 +729,7 @@ function SessionModal({
     while (cursor && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach(function (sibling) {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenSiblings.add(sibling);
         const hadInert = sibling.hasAttribute('inert');
         const prevInert = sibling.inert;
@@ -763,10 +771,36 @@ function SessionModal({
     const first = getFocusable()[0];
     (first || dialog).focus();
     const onKeyDown = function (event) {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (!isTopTrap()) return;
       if (!dialog.isConnected) return;
       if (event.key === 'Escape') {
         if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.nativeEvent?.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (typeof document !== 'undefined' && document.querySelector('[data-allo-reading-settings]')) return;
+        const activeEl = document.activeElement;
+        try { if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return; } catch (_) {}
+        const openDetails = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]'))
+          || (event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]'));
+        if (openDetails && dialog.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          const summary = openDetails.querySelector(':scope > summary');
+          if (summary && typeof summary.focus === 'function') {
+            try { summary.focus(); } catch (_) {}
+          }
+          return;
+        }
+        if (projectionModeRef.current) {
+          event.preventDefault();
+          event.stopPropagation();
+          setIsProjectionMode(false);
+          try {
+            const toggle = dialog.querySelector('[data-session-projection-toggle="true"]');
+            if (toggle && typeof toggle.focus === 'function') toggle.focus();
+          } catch (_) {}
+          return;
+        }
         event.preventDefault(); event.stopPropagation(); closeHandlerRef.current && closeHandlerRef.current(); return;
       }
       if (event.key !== 'Tab') return;
@@ -949,9 +983,10 @@ function SessionModal({
   }, [activeSessionCode, notify, isMailboxSession, liveQrSvg, studentAiLabel, qrLabel, tr]);
 
   return (
-    <div className={`no-print print:hidden fixed inset-0 bg-black/80 z-[260] flex items-center justify-center animate-in fade-in duration-200 motion-reduce:animate-none ${isProjectionMode ? 'p-0' : 'p-4'}`} role="presentation" onClick={handleSetShowSessionModalToFalse}>
+    <div className={`no-print print:hidden fixed inset-0 bg-black/80 z-[260] flex items-center justify-center animate-in fade-in duration-200 motion-reduce:animate-none ${isProjectionMode ? 'p-0' : 'p-4'}`} role="presentation" onClick={handleSetShowSessionModalToFalse}
+      onMouseDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) { dragFromInsideRef.current = true; return; } dragFromInsideRef.current = (e.target !== e.currentTarget); }}>
       <div ref={dialogRef} tabIndex={-1} className={`allo-docsuite bg-white shadow-2xl text-center w-full overflow-y-auto relative animate-in zoom-in-95 duration-200 motion-reduce:animate-none ${isProjectionMode ? 'h-screen max-w-none rounded-none p-6 sm:p-10' : 'max-h-[90vh] max-w-md rounded-2xl p-5 sm:p-8'}`} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="alloflow-session-modal-title" aria-describedby="alloflow-session-modal-description" data-session-modal="true">
-        {!isLocalOnly && liveJoinUrl && !isCanvasManagedBackend && <button type="button" aria-pressed={isProjectionMode} onClick={() => setIsProjectionMode(value => !value)} style={{ insetInlineStart: '1rem' }} className="absolute top-4 z-10 min-h-11 flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-sm hover:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" aria-label={isProjectionMode ? _alloS2T("session_modal.ui.exit_projection_mode", "Exit projection mode") : _alloS2T("session_modal.ui.open_projection_mode", "Open projection mode")}>
+        {!isLocalOnly && liveJoinUrl && !isCanvasManagedBackend && <button type="button" data-session-projection-toggle="true" aria-pressed={isProjectionMode} onClick={() => setIsProjectionMode(value => !value)} style={{ insetInlineStart: '1rem' }} className="absolute top-4 z-10 min-h-11 flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-sm hover:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none" aria-label={isProjectionMode ? _alloS2T("session_modal.ui.exit_projection_mode", "Exit projection mode") : _alloS2T("session_modal.ui.open_projection_mode", "Open projection mode")}>
           {isProjectionMode ? <Minimize size={16} aria-hidden="true"/> : <Maximize size={16} aria-hidden="true"/>} <span className="hidden sm:inline">{isProjectionMode ? _alloS2T("session_modal.ui.exit_projection_mode", "Exit projection mode") : _alloS2T("session_modal.ui.open_projection_mode", "Open projection mode")}</span>
         </button>}
         <button type="button" onClick={closeModal} style={{ insetInlineEnd: '1rem' }} className="absolute top-4 min-w-11 min-h-11 p-2 inline-flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none" aria-label={tr('common.close', 'Close')}><X size={24} aria-hidden="true"/></button>
@@ -972,14 +1007,14 @@ function SessionModal({
           type="button"
           data-session-copy="code"
           aria-label={`${activeSessionCode}. ${tr('session.click_to_copy', 'Click to Copy')}`}
-          className={`w-full bg-indigo-50 border-4 border-indigo-100 rounded-2xl cursor-pointer hover:bg-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 transition-colors group relative ${isProjectionMode ? 'mx-auto max-w-4xl p-4 mb-4' : 'p-4 sm:p-6 mb-6'}`}
+          className={`w-full bg-indigo-50 border-4 border-indigo-100 rounded-2xl cursor-pointer hover:bg-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none group relative ${isProjectionMode ? 'mx-auto max-w-4xl p-4 mb-4' : 'p-4 sm:p-6 mb-6'}`}
           onClick={() => handleCopyValue('code', activeSessionCode)}
           title={tr('common.click_to_copy', 'Click to copy')}
         >
           <div dir="ltr" className={`font-black text-indigo-600 tracking-[0.16em] sm:tracking-widest font-mono ${isProjectionMode ? 'text-6xl sm:text-8xl' : 'text-5xl sm:text-7xl'}`}>
             {activeSessionCode}
           </div>
-          <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 text-xs font-bold uppercase tracking-widest transition-opacity flex items-center gap-1 ${copiedTarget === 'code' ? 'opacity-100 text-emerald-800' : 'opacity-0 text-indigo-600 group-hover:opacity-100 group-focus-within:opacity-100'}`}>
+          <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 text-xs font-bold uppercase tracking-widest transition-opacity motion-reduce:transition-none flex items-center gap-1 ${copiedTarget === 'code' ? 'opacity-100 text-emerald-800' : 'opacity-0 text-indigo-600 group-hover:opacity-100 group-focus-within:opacity-100'}`}>
             {copiedTarget === 'code' ? (<>✓ {tr('common.copied', 'Copied!')}</>) : (<><Copy size={10} aria-hidden="true"/> {tr('session.click_to_copy', 'Click to copy')}</>)}
           </div>
         </button>
@@ -1045,13 +1080,13 @@ function SessionModal({
               <li><b>{_alloS2T("session_modal.ui.students_who_have_gemini_access", "Students who have Gemini access:")}</b> {_alloS2T("session_modal.ui.share_your_canvas_link_as_usual", "share your Canvas link as usual, and give them the class code above to join from inside Canvas.")}</li>
             </ul>
             <details data-session-connection-help="true" className="mt-2 text-xs text-amber-900">
-              <summary className="cursor-pointer font-bold">{tr('session.guide.test_title', 'QR or link opens, but no one joins')}</summary>
+              <summary className="min-h-11 inline-flex items-center py-1 rounded cursor-pointer font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600">{tr('session.guide.test_title', 'QR or link opens, but no one joins')}</summary>
               <p className="mt-1">{tr('session.guide.test', 'In Live Class Share, run Test my connection and try one student device on student Wi-Fi. Switching from QR to link alone will not fix a blocked network. Start a mailbox session and share its new invitation.')}</p>
               <p className="mt-1">{tr('session.guide.mailbox', 'For Wi-Fi that blocks direct connections. Requires an approved Google Apps Script deployment. Students join by QR or link without a Google sign-in.')}</p>
             </details>
             {liveJoinUrl && (
               <details data-standard-join-troubleshooting="true" className="mt-2">
-                <summary className="cursor-pointer text-xs font-bold text-amber-800">{_alloS2T("session_modal.ui.show_the_standard_join_link_anyway", "Show the standard join link anyway (for troubleshooting)")}</summary>
+                <summary className="min-h-11 inline-flex items-center py-1 rounded cursor-pointer text-xs font-bold text-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600">{_alloS2T("session_modal.ui.show_the_standard_join_link_anyway", "Show the standard join link anyway (for troubleshooting)")}</summary>
                 <input dir="ltr" aria-label={_alloS2T("session_modal.ui.selectable_standard_join_link", "Selectable standard join link")} readOnly value={liveJoinUrl} onFocus={event => event.target.select()} className="mt-2 min-h-11 w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-amber-500" />
                 <p className="mt-1 text-xs text-amber-800">{_alloS2T("session_modal.ui.expect_a_permission_error_on_the", "Expect a permission error on the student device. If it joins successfully, the managed rules have changed — worth reporting.")}</p>
               </details>
@@ -1101,7 +1136,7 @@ function SessionModal({
           <div className="mb-6 text-center animate-in slide-in-from-bottom-2 motion-reduce:animate-none">
             <button type="button"
               onClick={() => { if (typeof handleSetShowGroupModalToTrue === 'function') handleSetShowGroupModalToTrue(); }}
-              className="w-full bg-gradient-to-r from-violet-700 to-purple-700 hover:from-violet-800 hover:to-purple-700 text-white px-6 py-4 rounded-xl font-bold text-sm transition-all shadow-lg shadow-purple-200 flex items-center justify-center gap-3"
+              className="w-full min-h-11 bg-gradient-to-r from-violet-700 to-purple-700 hover:from-violet-800 hover:to-purple-700 text-white px-6 py-4 rounded-xl font-bold text-sm transition-all motion-reduce:transition-none shadow-lg shadow-purple-200 flex items-center justify-center gap-3 focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2"
             >
               <Users size={20} aria-hidden="true" />
               <div className="text-start">
@@ -1118,7 +1153,7 @@ function SessionModal({
               role="switch"
               aria-checked={sessionData.mode === 'sync'}
               onClick={() => { if (typeof toggleSessionMode === 'function') toggleSessionMode(); }}
-              className={`flex items-center gap-3 px-4 py-2 rounded-full border-2 transition-all w-full justify-center ${sessionData.mode === 'sync' ? 'bg-indigo-50 border-indigo-500 text-indigo-700' : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-300'}`}
+              className={`min-h-11 flex items-center gap-3 px-4 py-2 rounded-full border-2 transition-all motion-reduce:transition-none w-full justify-center focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${sessionData.mode === 'sync' ? 'bg-indigo-50 border-indigo-500 text-indigo-700' : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-300'}`}
             >
               <div dir="ltr" aria-hidden="true" className={`w-10 h-5 rounded-full relative transition-colors ${sessionData.mode === 'sync' ? 'bg-indigo-500' : 'bg-slate-300'}`}>
                 <div className={`absolute top-1 w-3 h-3 bg-white rounded-full shadow-sm transition-all duration-300 motion-reduce:transition-none ${sessionData.mode === 'sync' ? 'left-6' : 'left-1'}`}></div>

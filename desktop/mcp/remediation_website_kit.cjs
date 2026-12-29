@@ -126,11 +126,14 @@ function inspect(file, format, lang, knownPdfLabels) {
   const stat = fs.statSync(file);
   const html = /\.html$/i.test(file);
   if (html && stat.size > 32 * 1024 * 1024) return null;
-  let blocked = null, layout = null, inspectionIssue, privateReview = false;
+  let blocked = null, layout = null, inspectionIssue, privateReview = false, privacyHold = false, formHold = false;
   const hash = crypto.createHash('sha256');
   if (html) {
     const data = fs.readFileSync(file);
     const source = data.toString('utf8');
+    const risk = require('./remediation_delivery_qa.cjs').contentRisk(source);
+    privacyHold = risk.privacy;
+    formHold = risk.form;
     blocked = imageReview(source);
     layout = layoutReview(source);
     // Include private review files in the dependency graph. Their bytes can
@@ -142,14 +145,40 @@ function inspect(file, format, lang, knownPdfLabels) {
       inspectionIssue = 'The declared language differs from the file name. Check language and document identity.';
     }
     hash.update(data);
-  } else if (stat.size <= MAX_COPY && /\.(?:epub|brf|vtt|txt|md)$/i.test(file)) {
+  } else if (stat.size <= MAX_COPY && /\.(?:epub|docx|odt|brf|vtt|txt|md)$/i.test(file)) {
     const data = fs.readFileSync(file);
     try {
-      if (/\.epub$/i.test(file)) blocked = ebookImageReview(data);
-      else if (data.length <= 16 * 1024 * 1024) blocked = textImageReview(data.toString('utf8'), format === 'braille');
+      if (/\.(?:epub|docx|odt)$/i.test(file)) {
+        const type = path.extname(file).slice(1).toLowerCase();
+        const qa = require('./remediation_delivery_qa.cjs');
+        const review = (xml, kind) => {
+          if (!privacyHold && qa.contentRisk(xml, kind).privacy) privacyHold = true;
+        };
+        const files = require('./remediation_delivery_files.cjs');
+        if (type === 'epub') {
+          // Chapter text may still be inspectable when the package lacks a
+          // spine. Keep detected drafts and holds even on an incomplete book.
+          const { members, text } = files.readArchive(data);
+          for (const part of members.keys()) {
+            if (/\.(?:xhtml?|html?)$/i.test(part)) review(text(part), 'xhtml');
+            if (/\.(?:opf|ncx|svg)$/i.test(part)) review(text(part), 'xml');
+          }
+          blocked = ebookImageReview(data);
+          if (!blocked && !members.has('META-INF/container.xml')) inspectionIssue = 'Check this e-book package before sharing.';
+        } else {
+          files.inspectOfficeOrBook(data, type, (key, severity) => {
+            if (severity !== 'review' || key === 'tracked-edits') inspectionIssue = 'Check this document and its revisions before sharing.';
+          }, review);
+        }
+      }
+      else if (data.length <= 16 * 1024 * 1024) {
+        const text = data.toString('utf8');
+        blocked = textImageReview(text, format === 'braille');
+        privacyHold = require('./remediation_delivery_qa.cjs').contentRisk(text, path.extname(file).slice(1).toLowerCase()).privacy;
+      }
       else inspectionIssue = 'Text exceeds the local image review limit. Review separately.';
     } catch {
-      inspectionIssue = 'Cannot check this e-book within the archive limits. Rebuild or inspect the original separately.';
+      inspectionIssue = 'Cannot check this file within the archive limits. Rebuild or inspect the original separately.';
     }
     hash.update(data);
   } else if (stat.size <= MAX_COPY) {
@@ -164,7 +193,7 @@ function inspect(file, format, lang, knownPdfLabels) {
       while ((n = fs.readSync(fd, buf, 0, buf.length, null)) > 0) hash.update(buf.subarray(0, n));
     } finally { fs.closeSync(fd); }
   }
-  return { imageReview: blocked, ...(layout ? { layoutReview: layout } : {}), inspectionIssue, privateReview, bytes: stat.size, sha256: stat.size <= MAX_COPY ? hash.digest('hex') : null };
+  return { imageReview: blocked, ...(layout ? { layoutReview: layout } : {}), inspectionIssue, privateReview, ...(privacyHold ? { privacyHold } : {}), ...(formHold ? { formHold } : {}), bytes: stat.size, sha256: stat.size <= MAX_COPY ? hash.digest('hex') : null };
 }
 
 function discoverVersions(dirPath, outputDir, documents) {
@@ -192,9 +221,24 @@ function discoverVersions(dirPath, outputDir, documents) {
     const row = { key, title, folder, id, lang: language(doc.lang || 'en')?.code || 'und', files: [], withheld: 0 };
     catalog.push(row);
     // Do not clear the hub's review status or treat an automated pass as publication permission.
-    row.hold = Boolean(doc.needsReview || doc.picked?.heldPdf);
+    row.hold = Boolean(doc.needsReview || doc.picked?.heldPdf || doc.privacyWithheld || doc.privacyHold || doc.hold);
+    if (doc.privacyWithheld || doc.privacyHold) row.privacyHold = true;
     if (folder && !checkedFile(root, folder, true)) { row.hold = true; continue; }
     const seen = new Set();
+    // Timing manifests and SRT sidecars stay private. If a related one
+    // raises an access warning, hold all copies from the same source.
+    function reviewSidecar(parent, name) {
+      const rel = parent ? parent + '/' + name : name;
+      const file = checkedFile(root, rel);
+      if (!file) { row.hold = true; return; }
+      try {
+        if (fs.statSync(file).size > 16 * 1024 * 1024) { row.hold = true; return; }
+        const value = fs.readFileSync(file, 'utf8');
+        if (require('./remediation_delivery_qa.cjs').contentRisk(value, path.extname(name).slice(1).toLowerCase()).privacy) {
+          row.hold = row.privacyHold = true;
+        }
+      } catch { row.hold = true; }
+    }
     function add(parent, name, format, locale, variant = '', primary = false, upstream = '') {
       if (!name || !format || !safePart(name)) return;
       const rel = parent ? parent + '/' + name : name;
@@ -253,6 +297,10 @@ function discoverVersions(dirPath, outputDir, documents) {
       if (folder) variants.unshift(folder);
       for (const variant of variants) {
         for (const name of filenames(variant)) {
+          if (/^audio_[a-z]{2,3}(?:-[a-z0-9]{2,8}){0,3}(?:_(accessible|natural))?\.(?:tts_manifest\.json|srt)$/i.test(name)) {
+            reviewSidecar(variant, name);
+            continue;
+          }
           const match = translation(name);
           if (match) add(variant, name, match.format, match.code, match.style);
         }
@@ -287,10 +335,14 @@ function discoverVersions(dirPath, outputDir, documents) {
           (name === reviewedStem + '.html' || (name.startsWith(reviewedStem) && /^-\d+\.html$/i.test(name.slice(reviewedStem.length))));
         if (!signed && !nextReview && !oldTrack && !name.startsWith(stem + '-')) continue;
         const part = name.slice(oldTrack ? oldStem.length : stem.length);
-        const match = /^-(accessible|natural)-(audio(?:-\d+)?\.(?:wav|mp3)|readalong(?:-\d+)?\.(?:html|epub))$/i.exec(part);
+        if (/^-(?:accessible|natural)-audio(?:-\d+)?\.(?:tts_manifest\.json|srt)$/i.test(part)) {
+          reviewSidecar(parent, name);
+          continue;
+        }
+        const match = /^-(accessible|natural)-(audio(?:-\d+)?\.(?:wav|mp3|vtt)|readalong(?:-\d+)?\.(?:html|epub))$/i.exec(part);
         if (match) {
           const style = match[1].toLowerCase();
-          add(parent, name, /^readalong/i.test(match[2]) ? 'readalong' : style === 'natural' ? 'natural' : 'described',
+          add(parent, name, /\.vtt$/i.test(match[2]) ? 'captions' : /^readalong/i.test(match[2]) ? 'readalong' : style === 'natural' ? 'natural' : 'described',
             entry.lang.code, style, false, entry.path);
         }
         if (signed || nextReview || (!oldTrack && /^(?:-(?:edited|corrected|alt|contrast)(?:-\d+)?)+\.html$/i.test(part))) {
@@ -302,6 +354,10 @@ function discoverVersions(dirPath, outputDir, documents) {
           }
         }
       }
+    }
+    if (row.files.some(f => f.privacyHold)) {
+      row.hold = true;
+      row.privacyHold = true;
     }
     const priority = Object.keys(formats);
     row.files.sort((a, b) => Number(b.lang.code === row.lang) - Number(a.lang.code === row.lang) ||
@@ -320,14 +376,19 @@ function readMetadata(root, relative) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''), safeJsonReviver); } catch { return null; }
 }
 
-function publishableCatalog(versions) {
+// This is a local selection aid. It cannot confer release approval.
+function privateEditorCatalog(versions) {
   let assets = 0, withheld = 0;
   const catalog = versions.map(row => {
-    const out = { key: row.key, title: row.title, lang: row.lang, files: [], withheld: row.withheld };
+    const out = { key: row.key, title: row.title, lang: row.lang, files: [], withheld: row.withheld || 0 };
+    if (row.privacyHold || row.privacyWithheld || row.files.some(f => f.privacyHold)) {
+      out.hold = true;
+      out.title = 'Restricted document for staff review';
+    }
     const primary = row.files.find(f => f.primary);
-    if (row.hold || !primary || primary.restricted || primary.imageReview || primary.layoutReview || primary.freshness !== 'current') out.hold = true;
+    if (row.hold || !primary || primary.restricted || primary.privateReview || primary.formHold || primary.inspectionIssue || primary.imageReview || primary.layoutReview || primary.freshness !== 'current') out.hold = true;
     for (const f of row.files) {
-      if (out.hold || f.restricted || f.privateReview || f.imageReview || f.layoutReview || f.freshness !== 'current') { out.withheld++; continue; }
+      if (out.hold || f.restricted || f.privateReview || f.inspectionIssue || f.formHold || f.imageReview || f.layoutReview || f.freshness !== 'current') { out.withheld++; continue; }
       // Whitelist only the fields needed by the private editor.
       const { path, source, lang, format, ext, variant, bytes, sha256 } = f;
       out.files.push({ path, source, lang, format, ext, variant, bytes, sha256, checks: f.checks });
@@ -347,7 +408,7 @@ function buildWebsiteKit({ outputDir, versions, title, baseURL }) {
       !fs.readFileSync(editorPath, 'utf8').startsWith(MARKER + '\n'))) {
     throw new Error(PAGE + ' is not a generated editor. Choose a separate output_dir to preserve it.');
   }
-  const { catalog, assets, withheld } = publishableCatalog(versions);
+  const { catalog, assets, withheld } = privateEditorCatalog(versions);
   const template = fs.readFileSync(path.join(__dirname, 'remediation_website_kit.html'), 'utf8');
   const data = JSON.stringify({ title, baseURL: url, catalog, labels: formats, maxBytes: MAX_COPY })
     .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
@@ -365,9 +426,9 @@ function buildWebsiteKit({ outputDir, versions, title, baseURL }) {
     heldDocuments: catalog.filter(doc => doc.hold).length,
     availableDocuments: catalog.filter(doc => doc.files.length).length,
     languageCount: new Set(catalog.flatMap(doc => doc.files.map(f => f.lang.code))).size,
-    requiresOwnerApproval: true, published: false,
+    requiresOwnerApproval: true, published: false, publicationApproved: false,
     documentKeys: catalog.map(doc => doc.key),
   };
 }
 
-module.exports = { buildWebsiteKit, discoverVersions, readMetadata, checkedFile, safeJsonReviver, publicFolder, formats, PAGE };
+module.exports = { privateEditorCatalog, buildWebsiteKit, discoverVersions, readMetadata, checkedFile, safeJsonReviver, publicFolder, formats, PAGE };

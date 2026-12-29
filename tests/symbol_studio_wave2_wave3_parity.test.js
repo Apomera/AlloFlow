@@ -163,7 +163,7 @@ describe('Symbol Studio Wave 1-3: Export Parity, Motor Access, Morphology, Print
       cols: 2,
       language: 'ar',
       words: [
-        { id: 'v1', label: 'eat', category: 'verb', image: null },
+        { id: 'v1', label: 'آكل', category: 'verb', image: null, formText: 'أكلت', formLabel: 'آكل', formLanguage: 'ar' },
         { id: 'v2', label: 'apple', category: 'noun', image: null }
       ]
     };
@@ -208,25 +208,26 @@ describe('Symbol Studio Wave 1-3: Export Parity, Motor Access, Morphology, Print
     expect(bounceSelect).toBeTruthy();
     await act(async () => { setSelectValue(bounceSelect, '800'); });
 
-    // Rapid double-tap on "eat" -> bounce lockout prevents duplicate word in sentence strip!
-    const eatCell = dialog.querySelector('[role="gridcell"][aria-label="eat"]');
+    // Rapid double-tap on the Arabic word triggers the same bounce lockout.
+    const eatCell = dialog.querySelector('[role="gridcell"][aria-label="آكل"]');
     await act(async () => {
       eatCell.click();
       eatCell.click();
     });
-    const stripArea = dialog.querySelector('[aria-label^="Sentence strip"]');
-    expect(stripArea.getAttribute('aria-label')).toBe('Sentence strip - eat');
+    const stripArea = dialog.querySelector('[aria-label^="الرسالة"]');
+    expect(stripArea.getAttribute('aria-label')).toBe('الرسالة - آكل');
 
-    // Open Word Morphology bar via Aa button and select "eating"
-    const aaBtn = dialog.querySelector('button[aria-label="Grammar forms for eat"]');
+    // Arabic boards use the teacher's forms, without English suffixes on other words.
+    expect(dialog.querySelector('button[aria-label="صيغ · apple"]')).toBeNull();
+    const aaBtn = dialog.querySelector('button[aria-label="صيغ · آكل"]');
     expect(aaBtn).toBeTruthy();
     await act(async () => { aaBtn.click(); });
     const morphBar = dialog.querySelector('[data-morphology-bar="true"]');
     expect(morphBar).toBeTruthy();
-    const eatingBtn = morphBar.querySelector('button[aria-label="Use word form eating"]');
+    const eatingBtn = morphBar.querySelector('button[aria-label="أكلت"]');
     expect(eatingBtn).toBeTruthy();
     await act(async () => { eatingBtn.click(); });
-    expect(dialog.querySelector('[aria-label^="Sentence strip"]').getAttribute('aria-label')).toBe('Sentence strip - eat eating');
+    expect(dialog.querySelector('[aria-label^="الرسالة"]').getAttribute('aria-label')).toBe('الرسالة - آكل أكلت');
   }, 15000);
 
   it('renders Instant Offline Practice Decks on Quest/Search and Auto-Illustrate Offline button on Social Stories', async () => {

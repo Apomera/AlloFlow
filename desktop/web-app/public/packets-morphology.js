@@ -17,6 +17,104 @@
   var setText = function (id, text) { var n = $(id); if (n) n.textContent = text; };
   var show = function (id, on) { var n = $(id); if (n) n.hidden = !on; };
 
+  function ensureSrStatus() {
+    var live = $('live-status');
+    if (live) {
+      if (!live.classList.contains('sr-only')) live.classList.add('sr-only');
+      live.setAttribute('role', 'status');
+      live.setAttribute('aria-live', 'polite');
+      live.setAttribute('aria-atomic', 'true');
+    }
+    var node = $('morph-sr-status');
+    if (!node && doc && doc.body) {
+      node = doc.createElement('div');
+      node.id = 'morph-sr-status';
+      node.className = 'sr-only';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      doc.body.appendChild(node);
+    } else if (node) {
+      if (!node.classList.contains('sr-only')) node.classList.add('sr-only');
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    return node || live;
+  }
+
+  function announce(msg) {
+    var text = msg == null ? '' : String(msg);
+    var sr = ensureSrStatus();
+    if (sr) sr.textContent = text;
+    var live = $('live-status');
+    if (live && live !== sr) live.textContent = text;
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return !!(typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+  }
+
+  var MORPH_ZONE_CUES = { bridge: '[Syl]', builder: '[Affix]', advanced: '[Root]' };
+  var MORPH_PART_CUES = { prefix: '[Pre]', root: '[Root]', base: '[Root]', suffix: '[Suf]', syllable: '[Syl]' };
+
+  function applyCvdPalette(on) {
+    var active = !!on;
+    if (doc && doc.documentElement) {
+      if (active) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else doc.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('morph-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+
+  function toggleCvdPalette() {
+    state.cvdPalette = !state.cvdPalette;
+    applyCvdPalette(state.cvdPalette);
+    saveState();
+    announce(state.cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+
+  function mountCvdPaletteToggle() {
+    if ($('morph-cvd-toggle') || !doc) return $('morph-cvd-toggle');
+    var host = $('zone-filters') || ($('reopen') && $('reopen').querySelector('.reopen-row')) || $('step-1');
+    if (!host) return null;
+    var btn = el('button', 'btn btn-small', state && state.cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette');
+    btn.type = 'button';
+    btn.id = 'morph-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', state && state.cvdPalette ? 'true' : 'false');
+    btn.addEventListener('click', toggleCvdPalette);
+    host.appendChild(btn);
+    applyCvdPalette(!!(state && state.cvdPalette));
+    return btn;
+  }
+
   var bank = window.AlloMorphologyBank;
   var builder = window.AlloPacketMorphology;
   var loader = window.AlloWordSoundsTakeHome;
@@ -39,6 +137,7 @@
     stationMode: false,
     qrPublicKey: '',
     title: '',
+    cvdPalette: false,
   };
 
   var step = 1;
@@ -75,10 +174,13 @@
       if (typeof obj.stationMode === 'boolean') state.stationMode = obj.stationMode;
       if (typeof obj.qrPublicKey === 'string') state.qrPublicKey = obj.qrPublicKey.slice(0, 120);
       if (typeof obj.title === 'string') state.title = obj.title.slice(0, 80);
+      if (typeof obj.cvdPalette === 'boolean') state.cvdPalette = obj.cvdPalette;
     } catch (_) {}
   }
 
+  var drafts = null;
   function saveState() {
+    if (drafts) return drafts.saveLocal();
     try {
       if (!window.localStorage) return;
       window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
@@ -326,7 +428,7 @@
     Array.prototype.forEach.call(doc.querySelectorAll('#semester-filters button'), function (b) {
       b.setAttribute('aria-pressed', (b.getAttribute('data-semester') || 'all') === state.semesterFilter ? 'true' : 'false');
     });
-    Array.prototype.forEach.call(doc.querySelectorAll('#zone-filters button'), function (b) {
+    Array.prototype.forEach.call(doc.querySelectorAll('#zone-filters button[data-zone]'), function (b) {
       b.setAttribute('aria-pressed', (b.getAttribute('data-zone') || 'all') === state.zoneFilter ? 'true' : 'false');
     });
   }
@@ -344,10 +446,14 @@
       var card = el('button', 'template-card');
       card.type = 'button';
       card.setAttribute('data-set-id', s.id);
+      var zoneCue = MORPH_ZONE_CUES[s.zone] || '[Morph]';
+      card.setAttribute('data-cvd-cue', s.zone || 'morphology');
       card.setAttribute('aria-pressed', s.id === state.setId && !state.customText.trim() ? 'true' : 'false');
       var meta = el('div', 'template-meta');
       meta.appendChild(el('span', 'template-tag', 'Semester ' + (s.semester || 1)));
-      meta.appendChild(el('span', 'template-tag', zoneNames[s.zone] || s.zone));
+      var zTag = el('span', 'template-tag', zoneCue + ' ' + (zoneNames[s.zone] || s.zone));
+      zTag.setAttribute('data-cvd-cue', s.zone || 'morphology');
+      meta.appendChild(zTag);
       meta.appendChild(el('span', 'template-tag', s.words.length + ' words'));
       card.appendChild(meta);
       card.appendChild(el('span', 'template-name', s.title));
@@ -360,6 +466,7 @@
         saveState();
         renderSets();
         syncCustomHint();
+        announce('Selected word set: ' + s.title + '.');
       });
       host.appendChild(card);
     });
@@ -382,7 +489,18 @@
       var li = el('li', 'word-preview-row');
       var head = el('div', 'word-preview-head');
       head.appendChild(el('span', 'word-preview-word', w.word));
-      head.appendChild(el('span', 'word-preview-parts', w.parts.map(function (p) { return p.text; }).join(' + ') + ' (' + w.syllables.join('\u00b7') + ')'));
+      var partsWrap = el('span', 'word-preview-parts');
+      (Array.isArray(w.parts) ? w.parts : []).forEach(function (p, pi) {
+        if (pi > 0) partsWrap.appendChild(doc.createTextNode(' + '));
+        var role = String((p && (p.role || p.kind || p.type)) || (pi === 0 && w.parts.length > 1 ? 'prefix' : (pi === w.parts.length - 1 && w.parts.length > 2 ? 'suffix' : 'root'))).toLowerCase();
+        var cueLabel = MORPH_PART_CUES[role] || '[Part]';
+        var chip = el('span', 'morph-part-cue', cueLabel + ' ' + p.text);
+        chip.setAttribute('data-cvd-cue', role);
+        chip.setAttribute('data-morph-part-role', role);
+        partsWrap.appendChild(chip);
+      });
+      partsWrap.appendChild(doc.createTextNode(' (' + w.syllables.join('\u00b7') + ')'));
+      head.appendChild(partsWrap);
       li.appendChild(head);
       li.appendChild(el('p', 'word-preview-mean', w.meaning));
       host.appendChild(li);
@@ -540,6 +658,7 @@
             tpLink.hidden = true;
           }
         }
+        announce('Built ' + res.fileName + ' (' + res.itemCount + ' items, ' + fileSize(bytes) + ').');
       } catch (err) {
         show('making', false);
         show('build-problem', true);
@@ -607,7 +726,11 @@
     if (n === 2) renderWordPreview();
     if (n === 3) buildPacket();
     var h = $('step-' + n + '-title');
-    if (h && typeof h.focus === 'function') h.focus();
+    if (h) {
+      if (typeof h.focus === 'function') h.focus();
+      scrollIntoViewRespectingMotion(h, { behavior: 'smooth', block: 'nearest' });
+    }
+    announce('Step ' + n + ' of 3' + (h && h.textContent ? ': ' + h.textContent : '') + '.');
   }
 
   function syncUiFromState() {
@@ -635,19 +758,37 @@
   }
 
   function bindEvents() {
-    Array.prototype.forEach.call(doc.querySelectorAll('#semester-filters button'), function (btn) {
+    Array.prototype.forEach.call(doc.querySelectorAll('#semester-filters button[data-semester]'), function (btn) {
       btn.addEventListener('click', function () {
         state.semesterFilter = btn.getAttribute('data-semester') || 'all';
         saveState();
         renderSets();
+        announce('Filtered semester: ' + (btn.textContent || state.semesterFilter) + '.');
       });
     });
 
-    Array.prototype.forEach.call(doc.querySelectorAll('#zone-filters button'), function (btn) {
+    Array.prototype.forEach.call(doc.querySelectorAll('#zone-filters button[data-zone]'), function (btn) {
       btn.addEventListener('click', function () {
         state.zoneFilter = btn.getAttribute('data-zone') || 'all';
         saveState();
         renderSets();
+        announce('Filtered word study zone: ' + (btn.textContent || state.zoneFilter) + '.');
+      });
+    });
+
+    ['semester-filters', 'zone-filters'].forEach(function (barId) {
+      var bar = $(barId);
+      if (!bar) return;
+      bar.addEventListener('keydown', function (ev) {
+        var btns = bar.querySelectorAll('button');
+        if (!btns.length) return;
+        var cur = Array.prototype.indexOf.call(btns, doc.activeElement);
+        if (cur < 0) return;
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
+          ev.preventDefault();
+          var targetIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? btns.length - 1 : (cur + (ev.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+          if (btns[targetIdx] && typeof btns[targetIdx].focus === 'function') btns[targetIdx].focus();
+        }
       });
     });
 
@@ -686,6 +827,7 @@
         state.mode = r.value;
         show('check-extra', state.mode === 'probe');
         saveState();
+        announce(state.mode === 'probe' ? 'Switched to Check mode.' : 'Switched to Practice mode.');
       });
     });
 
@@ -696,6 +838,7 @@
     if ($('f-fluency-sprint')) $('f-fluency-sprint').addEventListener('change', function () { state.fluencySprint = $('f-fluency-sprint').checked; saveState(); });
     if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () { state.stationMode = $('f-station-mode').checked; saveState(); syncSupportsSummary(); });
     if ($('f-qr-key')) $('f-qr-key').addEventListener('input', function () { state.qrPublicKey = $('f-qr-key').value.slice(0, 120); saveState(); syncSupportsSummary(); });
+    if ($('f-title')) $('f-title').addEventListener('input', function () { state.title = $('f-title').value.slice(0, 80); saveState(); });
     if ($('f-title')) $('f-title').addEventListener('change', function () { state.title = $('f-title').value.slice(0, 80); saveState(); if (step === 3) buildPacket(); });
 
     ['act-peel', 'act-meaning', 'act-build', 'act-context', 'act-sort'].forEach(function (id) {
@@ -708,10 +851,12 @@
           .map(function (x) { return x.value; });
         state.activities = picked;
         saveState();
+        announce('Updated morphology activities: ' + picked.length + ' selected.');
       });
     });
 
-    Array.prototype.forEach.call(doc.querySelectorAll('.step-tab'), function (tab) {
+    var stepTabs = doc.querySelectorAll('.step-tab');
+    Array.prototype.forEach.call(stepTabs, function (tab, idx) {
       tab.addEventListener('click', function () {
         var target = Number(tab.getAttribute('data-go')) || 1;
         if (target === 2 || target === 3) {
@@ -722,6 +867,40 @@
         setText('step-2-problem', '');
         goStep(target);
       });
+      tab.addEventListener('keydown', function (ev) {
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
+          ev.preventDefault();
+          var nextIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? stepTabs.length - 1 : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + stepTabs.length) % stepTabs.length;
+          if (stepTabs[nextIdx] && typeof stepTabs[nextIdx].focus === 'function') stepTabs[nextIdx].focus();
+        }
+      });
+    });
+
+    doc.addEventListener('keydown', function (ev) {
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      if (ev.key === 'Escape') {
+        var note = $('reopen-note');
+        if (note && !note.hidden) {
+          ev.preventDefault();
+          show('reopen-note', false);
+          if ($('reopen-choose') && typeof $('reopen-choose').focus === 'function') $('reopen-choose').focus();
+          announce('Closed file notice.');
+          return;
+        }
+        var customFold = $('custom-words-fold');
+        if (customFold && customFold.open && doc.activeElement && customFold.contains(doc.activeElement)) {
+          ev.preventDefault();
+          customFold.open = false;
+          var sum = customFold.querySelector('summary');
+          if (sum && typeof sum.focus === 'function') sum.focus();
+          announce('Collapsed custom words section.');
+        }
+        return;
+      }
+      if ((ev.key === 'c' || ev.key === 'C') && !isEditableTarget(ev.target)) {
+        ev.preventDefault();
+        toggleCvdPalette();
+      }
     });
 
     if ($('next-1')) $('next-1').addEventListener('click', function () {
@@ -744,6 +923,8 @@
       show('after-save', true);
       var after = $('after-save');
       if (after && typeof after.focus === 'function') after.focus();
+      scrollIntoViewRespectingMotion(after, { behavior: 'smooth', block: 'nearest' });
+      announce('Saved ' + built.fileName + '.');
     });
 
     if ($('try')) $('try').addEventListener('click', function (ev) {
@@ -773,6 +954,7 @@
         var blob = new Blob(zip.finish(), { type: 'application/zip' });
         triggerDownload('morphology-class-' + names.length + '.zip', blob, 'application/zip');
         setText('batch-problem', '');
+        announce('Saved morphology-class-' + names.length + '.zip for ' + names.length + ' students.');
       } catch (err) {
         setText('batch-problem', String((err && err.message) || err));
       }
@@ -940,9 +1122,27 @@
   }
 
   if (bank && builder && loader) {
-    loadSaved();
+    var helper = window.AlloPacketTeacherDrafts;
+    if (helper) drafts = helper.stateEditor({
+      editor: 'morphology', initial: state, get: function () { return state; },
+      validate: function (data) {
+        return !!bank.getSet(data.setId) && data.activities.every(function (v) { return typeof v === 'string'; });
+      },
+      apply: function (next, startup) {
+        state = next;
+        if (startup) return;
+        buildRun++;
+        built = null;
+        goStep(1);
+        syncUiFromState();
+      }
+    });
+    if (!drafts || !drafts.loadLocal()) loadSaved();
+    ensureSrStatus();
     applyHash();
     syncUiFromState();
+    mountCvdPaletteToggle();
+    applyCvdPalette(state.cvdPalette);
     bindEvents();
     consumeIncomingDraft();
   }

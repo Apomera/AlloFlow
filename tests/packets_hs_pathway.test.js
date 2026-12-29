@@ -144,6 +144,10 @@ describe('Pillar 4 — 3-Strand Placement Screener, 18-Unit HS Reading Pathway, 
         expect(bundle.files).toHaveLength(7);
         expect(bundle.startHere).toContain('NOT a standardized test');
         expect(bundle.startHere).toContain('packets-cat.html');
+        expect(bundle.startHere).toContain('This folder has Form ' + (sem === 2 ? 'B' : 'A'));
+        expect(bundle.startHere).toContain('packets-reading-plan.html');
+        expect(bundle.startHere).toContain('on a later day');
+        expect(bundle.startHere).not.toMatch(/ready to advance|85%/i);
 
         const entries = unpackZip(bundle);
         const names = entries.map((e) => e.name);
@@ -219,6 +223,7 @@ describe('Pillar 4 — 3-Strand Placement Screener, 18-Unit HS Reading Pathway, 
     const plan = followup.analyzeFollowup({ scope: 'student', learner: { key: 'greenhawk2', label: 'GreenHawk2', sessions: parsed.sessions } }, { reader });
     expect(plan.targets.hs_reading_placement).toBeTruthy();
     expect(plan.targets.hs_reading_placement.catNudge).toBe(true);
-    expect(plan.targets.hs_reading_placement.href).toBe('packets-cat.html');
+    expect(plan.targets.hs_reading_placement.provisional).toBe(true);
+    expect(plan.targets.hs_reading_placement.href).toBe('packets-reading-plan.html');
   });
 });

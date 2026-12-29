@@ -20,7 +20,7 @@ describe('Optics Lab improvement regressions', () => {
     expect(source).not.toContain('All 30 questions mastered');
     expect(source).not.toContain('all 30 AP optics questions mastered');
     expect(source).not.toContain("opCeleb.total + ' / 30 quiz questions mastered'");
-    expect(source).toContain("opCeleb.total + ' / ' + AP_OPTICS_QUIZ.length + ' quiz questions mastered'");
+    expect(source).toContain("'{done} / {total} quiz questions mastered'), { done: opCeleb.total, total: AP_OPTICS_QUIZ.length })");
     expect(source).toContain("'aria-pressed': isPicked ? 'true' : 'false'");
     expect(source).toContain(`role: 'region', 'aria-live': 'polite', 'aria-label': __alloT('stem.optics.a11y_quiz_results', 'Quiz results')`);
   });
@@ -100,7 +100,8 @@ describe('Optics Lab improvement regressions', () => {
     // Re-pinned: the projection line is now held behind a saved prediction
     // (it states the transmitted fraction), and the explained per-stage branch
     // still follows once revealed.
-    expect(source).toMatch(/var polProjectionLine = polHide[\s\S]*?: useP3\s*\?\s*\('P/);
+    // Translated since 2026-12-26: the held branch names no percentage, the open one does.
+    expect(source).toMatch(/var polProjectionLine = polHide \? useP3 \? [^\n]*?keeps cos²[^\n]*? : useP3 \? _opsFill\(__alloT\('[^']+', 'P₃ keeps \{value\}% of P₂/);
     expect(source).toContain("'data-op-polarization-3d-host': 'true'");
     // Went through the translator on 2026-09-21: a bare literal has no key, so no
     // translator is ever shown it and it ships English in all 63 packs. Assert both
@@ -132,7 +133,7 @@ describe('Optics Lab improvement regressions', () => {
     // Re-pinned: while the answer is held the relation line reports only the
     // observable blur; once revealed it still says "sharp focus" at focus. Both
     // the lens and the mirror carry it.
-    expect(source.match(/var screenRelationShort = (lensHide|reflHide) \?[^\n]*\n\s*: screenFocused \? 'sharp focus/g)).toHaveLength(2);
+    expect(source.match(/var screenRelationShort = (lensHide|reflHide) \? screenFocused \? [^\n]*?'sharp · blur [^\n]*?'blur [^\n]*? : screenFocused \? _opsFill\(__alloT\('[^']+', 'sharp focus · blur/g)).toHaveLength(2);
     expect(source).toContain('S.resizeObserver.disconnect()');
     expect(source).toContain("window.__alloOpticsLensGL = OpticsLensGL");
 

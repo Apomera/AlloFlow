@@ -121,7 +121,7 @@ function describeMove(){
 function paintWorkbench(){
  if(!workspace||!el('math-objects'))return;
  const {pos,states}=workspace,state=states[pos];
- el('math-objects').innerHTML=state.figure;
+ setSafeDom(el('math-objects'),state.figure);
  const showing=el('count')&&el('count').getAttribute('aria-expanded')==='true';
  if(el('objects-status'))el('objects-status').textContent=showing?state.status:describeMove();
  if(el('move'))el('move').textContent=pos===states.length-1?'Start over':state.move;

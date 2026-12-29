@@ -18,6 +18,47 @@ const button=(label,act,main=false,arg)=>{
  const a=arg!==undefined&&arg!==null&&arg!==''?' data-arg="'+escAttr(arg)+'"':'';
  return '<button type="button" '+(main?'class="main" ':'')+'data-act="'+escAttr(act)+'"'+a+'>'+label+'</button>';
 };
+
+function setSafeDom(target,markup){
+ if(!target)return target;
+ const doc=target.ownerDocument||document;
+ const text=String(markup==null?'':markup);
+ if(!text){target.replaceChildren();return target;}
+ const win=doc.defaultView||(typeof window!=='undefined'?window:null);
+ const Parser=win&&win.DOMParser?win.DOMParser:(typeof DOMParser==='function'?DOMParser:null);
+ if(!Parser){target.textContent=text;return target;}
+ const parsed=new Parser().parseFromString(text,'text/html');
+ const BLOCKED=new Set(['script','iframe','object','embed','applet','base','meta','link','style']);
+ const URL_ATTRS=new Set(['href','src','xlink:href','action','formaction']);
+ function cloneSafe(node){
+  if(node.nodeType===3)return doc.createTextNode(node.nodeValue||'');
+  if(node.nodeType!==1)return null;
+  const tag=String(node.localName||node.tagName||'').toLowerCase();
+  if(!tag||BLOCKED.has(tag))return null;
+  const ns=node.namespaceURI;
+  const out=(ns&&ns!=='http://www.w3.org/1999/xhtml')?doc.createElementNS(ns,node.localName):doc.createElement(tag);
+  for(let i=0;i<node.attributes.length;i++){
+   const attr=node.attributes[i];
+   const name=attr.name.toLowerCase();
+   const val=String(attr.value||'');
+   if(URL_ATTRS.has(name)&&/^\s*(?:javascript|vbscript|data\s*:\s*text\/html)/i.test(val))continue;
+   if(attr.namespaceURI)out.setAttributeNS(attr.namespaceURI,attr.name,val);
+   else out.setAttribute(attr.name,val);
+  }
+  for(let c=node.firstChild;c;c=c.nextSibling){
+   const copy=cloneSafe(c);
+   if(copy)out.appendChild(copy);
+  }
+  return out;
+ }
+ const nodes=[];
+ for(let c=parsed.body.firstChild;c;c=c.nextSibling){
+  const copy=cloneSafe(c);
+  if(copy)nodes.push(copy);
+ }
+ target.replaceChildren(...nodes);
+ return target;
+}
 const row=(...buttons)=>'<div class="row">'+buttons.join('')+'</div>';
 const equation=text=>'<div class="eq">'+text.replace('__','<span role="img" aria-label="missing number">□</span>')+'</div>';
 function parseMathAnswer(raw){

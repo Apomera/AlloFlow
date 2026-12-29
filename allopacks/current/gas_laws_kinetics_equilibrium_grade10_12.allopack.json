@@ -78,6 +78,52 @@
             "kind": "manual",
             "resourceRef": "gke-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "gke-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "gke-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "gke-visual-gas-kinetics",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "gke-visual-eq-lechat",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "gke-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "gke-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "gke-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "gke-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "gke-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "gke-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "gke-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -219,6 +265,64 @@
                   "anchorX": 79,
                   "anchorY": 44
                 }
+              ],
+              "explore": {
+                "imageHash": "img-gyb-568e28f2",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "a-smaller-volume",
+                  "label": "A smaller volume",
+                  "description": "Compare the first two cylinders. At the same temperature the same number of particles has less distance to travel between opposite walls.",
+                  "x": 48,
+                  "y": 56,
+                  "check": {
+                    "resourceRef": "gke-quiz",
+                    "itemKey": "question-6ef3e0ac1a"
+                  },
+                  "explain": {
+                    "resourceRef": "gke-frames",
+                    "itemKey": "frame-efc20ef0ab"
+                  },
+                  "reading": {
+                    "resourceRef": "gke-reading",
+                    "cue": "Cutting volume in half",
+                    "glossaryRef": "gke-glossary",
+                    "term": "Pressure"
+                  },
+                  "practice": {
+                    "question": "Why does pressure rise when an ideal gas is compressed at constant temperature?",
+                    "first": "More frequent impacts per unit area",
+                    "second": "More kinetic energy per particle",
+                    "correctIndex": 0,
+                    "hint": "The temperature stayed fixed. Trace the shorter route between wall collisions."
+                  }
+                },
+                {
+                  "id": "heating-at-fixed-volume",
+                  "label": "Heating at fixed volume",
+                  "description": "The third cylinder shows faster motion. With the piston fixed, heating raises the average kinetic energy and changes wall impacts.",
+                  "x": 78,
+                  "y": 61,
+                  "check": {
+                    "resourceRef": "gke-quiz",
+                    "itemKey": "question-00df5482a3"
+                  },
+                  "reading": {
+                    "resourceRef": "gke-reading",
+                    "cue": "Heating speeds particles up",
+                    "glossaryRef": "gke-glossary",
+                    "term": "Kinetic Energy"
+                  },
+                  "practice": {
+                    "question": "For a fixed number of ideal gas particles at fixed volume, which change doubles the pressure?",
+                    "first": "Raising the temperature from 300 K to 600 K",
+                    "second": "Doubling each particle’s mass at 300 K",
+                    "correctIndex": 0,
+                    "hint": "Look at the absolute temperature in the gas law. Greater mass at the same temperature does not raise average kinetic energy."
+                  }
+                }
               ]
             },
             {
@@ -250,6 +354,64 @@
                   "position": "bottom-center",
                   "anchorX": 72,
                   "anchorY": 71
+                }
+              ],
+              "explore": {
+                "imageHash": "img-5lr-fb79d4a8",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "the-higher-barrier",
+                  "label": "The higher barrier",
+                  "description": "Measure the rise from the starting level to the higher peak. At a higher temperature, more collisions can supply the energy needed to cross that barrier.",
+                  "x": 50,
+                  "y": 27,
+                  "check": {
+                    "resourceRef": "gke-quiz",
+                    "itemKey": "question-1ef7cce04b"
+                  },
+                  "reading": {
+                    "resourceRef": "gke-reading",
+                    "cue": "Enough energy to climb",
+                    "glossaryRef": "gke-glossary",
+                    "term": "Energy Barrier"
+                  },
+                  "practice": {
+                    "question": "Why can a modest temperature change have a large effect on rate?",
+                    "first": "Extra heat always removes the energy barrier.",
+                    "second": "More collisions can clear the same barrier.",
+                    "correctIndex": 1,
+                    "hint": "Separate the height of the hill from the distribution of energies available to cross it."
+                  }
+                },
+                {
+                  "id": "another-route",
+                  "label": "Another route",
+                  "description": "The lower peak represents a catalyzed route. Notice that both curves start and end at the same levels.",
+                  "x": 51,
+                  "y": 43,
+                  "check": {
+                    "resourceRef": "gke-quiz",
+                    "itemKey": "question-93c57ab51d"
+                  },
+                  "explain": {
+                    "resourceRef": "gke-frames",
+                    "itemKey": "frame-81013b8911"
+                  },
+                  "reading": {
+                    "resourceRef": "gke-reading",
+                    "cue": "A catalyst opens a lower-energy pathway",
+                    "glossaryRef": "gke-glossary",
+                    "term": "Catalyst"
+                  },
+                  "practice": {
+                    "question": "What follows from the matching endpoints?",
+                    "first": "The catalyzed reaction releases extra energy.",
+                    "second": "The overall reaction enthalpy is unchanged.",
+                    "correctIndex": 1,
+                    "hint": "Overall energy change comes from the difference between endpoints. Compare that difference for both paths."
+                  }
                 }
               ]
             }
@@ -352,6 +514,60 @@
                   "anchorX": 84,
                   "anchorY": 50
                 }
+              ],
+              "explore": {
+                "imageHash": "img-caf-fe46028b",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "both-directions-remain-active",
+                  "label": "Both directions remain active",
+                  "description": "The opposite arrows show forward and reverse changes. At equilibrium the rates match even though the amounts of different species may differ.",
+                  "x": 25,
+                  "y": 62,
+                  "check": {
+                    "resourceRef": "gke-quiz",
+                    "itemKey": "question-07432023d2"
+                  },
+                  "explain": {
+                    "resourceRef": "gke-frames",
+                    "itemKey": "frame-fc8db6bb69"
+                  },
+                  "reading": {
+                    "resourceRef": "gke-reading",
+                    "cue": "both reactions keep running",
+                    "glossaryRef": "gke-glossary",
+                    "term": "Equilibrium"
+                  },
+                  "practice": {
+                    "question": "A mixture has Q greater than K at fixed temperature. Which direction initially has the higher rate?",
+                    "first": "Reverse",
+                    "second": "Forward",
+                    "correctIndex": 0,
+                    "hint": "The mixture has more products relative to reactants than its equilibrium ratio allows. Which direction consumes products?"
+                  }
+                },
+                {
+                  "id": "rates-meet",
+                  "label": "Rates meet",
+                  "description": "The two curves meet above zero and stay together. With both rates equal, there is no net change in composition.",
+                  "x": 77,
+                  "y": 50,
+                  "reading": {
+                    "resourceRef": "gke-reading",
+                    "cue": "Reactant and product amounts stay constant",
+                    "glossaryRef": "gke-glossary",
+                    "term": "Equilibrium"
+                  },
+                  "practice": {
+                    "question": "Which claim agrees with the horizontal section of this rate graph?",
+                    "first": "Reactant and product concentrations must match.",
+                    "second": "Forward and reverse changes balance.",
+                    "correctIndex": 1,
+                    "hint": "Check what is plotted. Equal rates do not require equal amounts."
+                  }
+                }
               ]
             },
             {
@@ -383,6 +599,68 @@
                   "position": "top-right",
                   "anchorX": 81,
                   "anchorY": 50
+                }
+              ],
+              "explore": {
+                "imageHash": "img-fb7-bd90be7c",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "apply-a-pressure-change",
+                  "label": "Apply a pressure change",
+                  "description": "The piston suggests decreasing the volume of a gas mixture at fixed temperature. Compare the total gas coefficients on the two sides of the equation.",
+                  "x": 50,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "gke-quiz",
+                    "itemKey": "question-ae80b0f921"
+                  },
+                  "explain": {
+                    "resourceRef": "gke-frames",
+                    "itemKey": "frame-7e91ef5ef0"
+                  },
+                  "reading": {
+                    "resourceRef": "gke-reading",
+                    "cue": "Shifts to the side with fewer moles of gas",
+                    "glossaryRef": "gke-glossary",
+                    "term": "Le Chatelier"
+                  },
+                  "practice": {
+                    "question": "What if both sides have the same number of gas molecules in the balanced equation?",
+                    "first": "Neither side is favored by compression.",
+                    "second": "Compression always favors the products.",
+                    "correctIndex": 0,
+                    "hint": "Compression favors the side with fewer moles of gas. Count each side before choosing a direction."
+                  }
+                },
+                {
+                  "id": "apply-a-temperature-change",
+                  "label": "Apply a temperature change",
+                  "description": "For an exothermic forward reaction, heat can be treated as a product when predicting the shift. The result depends on which direction absorbs heat.",
+                  "x": 82,
+                  "y": 70,
+                  "check": {
+                    "resourceRef": "gke-quiz",
+                    "itemKey": "question-ae80b0f921"
+                  },
+                  "explain": {
+                    "resourceRef": "gke-frames",
+                    "itemKey": "frame-46fca503f7"
+                  },
+                  "reading": {
+                    "resourceRef": "gke-reading",
+                    "cue": "Shifts in the endothermic direction",
+                    "glossaryRef": "gke-glossary",
+                    "term": "Le Chatelier"
+                  },
+                  "practice": {
+                    "question": "What happens to the equilibrium constant for that forward reaction when temperature rises?",
+                    "first": "Its value stays fixed.",
+                    "second": "Its value decreases.",
+                    "correctIndex": 1,
+                    "hint": "Heating favors the endothermic reverse direction in this example. Compare the new product-to-reactant ratio with the old one."
+                  }
                 }
               ]
             }
@@ -631,7 +909,8 @@
               "Both gases move at the exact same average speed because they sit at the same temperature"
             ],
             "correctAnswer": "Both gases share the same average kinetic energy, but lighter helium atoms move faster",
-            "conceptLabel": "kinetic molecular theory equal temperature different molar mass"
+            "conceptLabel": "kinetic molecular theory equal temperature different molar mass",
+            "studyKey": "question-00df5482a3"
           },
           {
             "type": "mcq",
@@ -643,7 +922,8 @@
               "Compressing the volume creates extra moles of gas inside the sealed metal cylinder"
             ],
             "correctAnswer": "Particles hit the smaller wall area twice as often per second at the same average speed",
-            "conceptLabel": "boyles law microscopic wall collision frequency"
+            "conceptLabel": "boyles law microscopic wall collision frequency",
+            "studyKey": "question-6ef3e0ac1a"
           },
           {
             "type": "mcq",
@@ -655,7 +935,8 @@
               "It lowers Ea for both directions so balance is reached faster, with K unchanged"
             ],
             "correctAnswer": "It lowers Ea for both directions so balance is reached faster, with K unchanged",
-            "conceptLabel": "catalyst lowers activation energy without changing k or delta h"
+            "conceptLabel": "catalyst lowers activation energy without changing k or delta h",
+            "studyKey": "question-93c57ab51d"
           },
           {
             "type": "mcq",
@@ -667,7 +948,8 @@
               "Raising temperature doubles the total moles of reactant sealed inside the vessel"
             ],
             "correctAnswer": "A much larger fraction of colliding molecules clears Ea at the higher temperature",
-            "conceptLabel": "temperature shifts maxwell boltzmann fraction above activation energy"
+            "conceptLabel": "temperature shifts maxwell boltzmann fraction above activation energy",
+            "studyKey": "question-1ef7cce04b"
           },
           {
             "type": "mcq",
@@ -679,7 +961,8 @@
               "Removing N2 gas AND heating the sealed reaction vessel to a much higher temperature"
             ],
             "correctAnswer": "Decreasing container volume AND lowering reactor temperature below equilibrium",
-            "conceptLabel": "le chatelier pressure moles and exothermic temperature shift"
+            "conceptLabel": "le chatelier pressure moles and exothermic temperature shift",
+            "studyKey": "question-ae80b0f921"
           },
           {
             "type": "mcq",
@@ -691,7 +974,8 @@
               "The equilibrium constant K immediately jumps from 4.0 up to 12.0 at 500 K"
             ],
             "correctAnswer": "Because Q > K, the net reaction shifts left toward reactants until Q equals K",
-            "conceptLabel": "comparing reaction quotient q to equilibrium constant k"
+            "conceptLabel": "comparing reaction quotient q to equilibrium constant k",
+            "studyKey": "question-07432023d2"
           },
           {
             "type": "shortAnswer",
@@ -726,22 +1010,27 @@
         "mode": "list",
         "items": [
           {
-            "text": "At constant temperature, decreasing volume from ____ to ____ increases pressure because particles strike container walls ____."
+            "text": "At constant temperature, decreasing volume from ____ to ____ increases pressure because particles strike container walls ____.",
+            "studyKey": "frame-efc20ef0ab"
           },
           {
             "text": "At the same Kelvin temperature, ____ and ____ have identical average kinetic energy, but ____ moves faster because its molar mass is ____."
           },
           {
-            "text": "Adding a catalyst accelerates the reaction by lowering ____ via an alternative mechanism, while leaving ____ and ____ unchanged."
+            "text": "Adding a catalyst accelerates the reaction by lowering ____ via an alternative mechanism, while leaving ____ and ____ unchanged.",
+            "studyKey": "frame-81013b8911"
           },
           {
-            "text": "Because Q (____) is ____ than K (____), the net reaction shifts ____ to consume excess ____ until Q equals K."
+            "text": "Because Q (____) is ____ than K (____), the net reaction shifts ____ to consume excess ____ until Q equals K.",
+            "studyKey": "frame-fc8db6bb69"
           },
           {
-            "text": "Compressing the vessel shifts the gas equilibrium toward ____ because that side contains ____ moles of gas (____ vs. ____)."
+            "text": "Compressing the vessel shifts the gas equilibrium toward ____ because that side contains ____ moles of gas (____ vs. ____).",
+            "studyKey": "frame-7e91ef5ef0"
           },
           {
-            "text": "Because the forward reaction is ____ (ΔH ____ 0), raising temperature shifts equilibrium ____ and ____ the value of K."
+            "text": "Because the forward reaction is ____ (ΔH ____ 0), raising temperature shifts equilibrium ____ and ____ the value of K.",
+            "studyKey": "frame-46fca503f7"
           }
         ],
         "rubric": "| Criteria | 1 — Macroscopic Guess | 3 — Partial Particle Reasoning | 5 — AP-Ready Physical Chemist |\n|---|---|---|---|\n| KMT & Collision Model | Treats pressure or rate as vague push/heat | Links T to speed OR V to hits partially | Explains wall-collision impulse, fraction >= Ea, orientation, and invariant ΔH/K with catalyst |\n| Equilibrium & Yield Logic | Confuses kinetics (speed) with thermodynamics (K) | Predicts shift direction without Q/K or rate trade-off | Uses Q vs. K, gas-mole counts, ΔH sign, AND balances rate vs. equilibrium yield quantitatively |"

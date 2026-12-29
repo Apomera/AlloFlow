@@ -97,6 +97,45 @@
             "label": "I considered or tried a task-specific support while preserving needed access, using a chosen or fictional example",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "cd-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "cd-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "cd-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "cd-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "cd-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "cd-frames",
+            "instruction": 7,
+            "revisitBefore": "cd-directions"
+          },
+          {
+            "resourceRef": "cd-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "cd-challenge",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "cd-faq",
+            "instruction": 10
+          }
         ]
       },
       "meta": "6th-8th Grade • Crew slot • 3 goals"
@@ -142,6 +181,68 @@
                   "position": "bottom-center",
                   "anchorX": 41,
                   "anchorY": 72
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1e4n-28e4cb2c",
+                "aspectRatio": 1.7751479289940828
+              },
+              "explorePoints": [
+                {
+                  "id": "a-signal-in-a-pocket",
+                  "label": "A signal in a pocket",
+                  "description": "Small marks near a pocket stand for a buzz. In Nadia's story, a notification starts a chain of questions before she even looks.",
+                  "x": 40,
+                  "y": 70,
+                  "check": {
+                    "resourceRef": "cd-quiz",
+                    "itemKey": "question-a6cd840197"
+                  },
+                  "explain": {
+                    "resourceRef": "cd-frames",
+                    "itemKey": "frame-66cb2b655b"
+                  },
+                  "reading": {
+                    "resourceRef": "cd-reading",
+                    "cue": "It buzzes with a notification",
+                    "glossaryRef": "cd-glossary",
+                    "term": "Notification"
+                  },
+                  "practice": {
+                    "question": "What first pulled Nadia away from the example?",
+                    "first": "A video she chose to watch",
+                    "second": "A signal she felt",
+                    "correctIndex": 1,
+                    "hint": "Replay the moment before she wonders who sent a message."
+                  }
+                },
+                {
+                  "id": "what-went-by",
+                  "label": "What went by?",
+                  "description": "The teacher kept moving from one example to the next. Count the part of the explanation Nadia missed, even though the phone stayed away.",
+                  "x": 66,
+                  "y": 30,
+                  "check": {
+                    "resourceRef": "cd-quiz",
+                    "itemKey": "question-a6cd840197"
+                  },
+                  "explain": {
+                    "resourceRef": "cd-frames",
+                    "itemKey": "frame-946c475585"
+                  },
+                  "reading": {
+                    "resourceRef": "cd-reading",
+                    "cue": "The teacher has moved on",
+                    "glossaryRef": "cd-glossary",
+                    "term": "Catch up"
+                  },
+                  "practice": {
+                    "question": "Which clue shows that the buzz cost Nadia time?",
+                    "first": "She left the phone in her pocket.",
+                    "second": "She had to catch up with the lesson.",
+                    "correctIndex": 1,
+                    "hint": "Look at the sequence on the board. Did Nadia follow both examples the first time?"
+                  }
                 }
               ]
             }
@@ -383,6 +484,68 @@
                   "anchorX": 64,
                   "anchorY": 24
                 }
+              ],
+              "explore": {
+                "imageHash": "img-1bcz-dd43932d",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "a-tool-on-the-desk",
+                  "label": "A tool on the desk",
+                  "description": "The phone is lying face down. Two people could use that arrangement and have very different experiences.",
+                  "x": 17,
+                  "y": 77,
+                  "check": {
+                    "resourceRef": "cd-quiz",
+                    "itemKey": "question-15f89104d9"
+                  },
+                  "explain": {
+                    "resourceRef": "cd-frames",
+                    "itemKey": "frame-66cb2b655b"
+                  },
+                  "reading": {
+                    "resourceRef": "cd-reading",
+                    "cue": "Their effects vary by person",
+                    "glossaryRef": "cd-glossary",
+                    "term": "Pull"
+                  },
+                  "practice": {
+                    "question": "What can you tell from seeing the phone beside the notebook?",
+                    "first": "The learner’s current level of focus",
+                    "second": "The position of the phone on the desk",
+                    "correctIndex": 1,
+                    "hint": "Separate a visible detail from a thought you would have to ask about."
+                  }
+                },
+                {
+                  "id": "a-plan-for-this-task",
+                  "label": "A plan for this task",
+                  "description": "For a fictional learner who uses a device to communicate, a plan might change game alerts while keeping communication available.",
+                  "x": 59,
+                  "y": 77,
+                  "check": {
+                    "resourceRef": "cd-quiz",
+                    "itemKey": "question-b3e5910b8e"
+                  },
+                  "explain": {
+                    "resourceRef": "cd-frames",
+                    "itemKey": "frame-9cf1a273a1"
+                  },
+                  "reading": {
+                    "resourceRef": "cd-reading",
+                    "cue": "changing only a nonessential feature",
+                    "glossaryRef": "cd-glossary",
+                    "term": "Boundary"
+                  },
+                  "practice": {
+                    "question": "Which choice preserves the learner's communication tool?",
+                    "first": "Mute only the game alerts during writing.",
+                    "second": "Put the only device outside the room.",
+                    "correctIndex": 0,
+                    "hint": "Find the smallest change that targets the interruption while leaving the needed feature available."
+                  }
+                }
               ]
             }
           ]
@@ -547,7 +710,8 @@
               "Where your attention goes should be your choice, not someone else's"
             ],
             "correctAnswer": "Where your attention goes should be your choice, not someone else's",
-            "conceptLabel": "choice not pull"
+            "conceptLabel": "choice not pull",
+            "studyKey": "question-15f89104d9"
           },
           {
             "type": "mcq",
@@ -559,7 +723,8 @@
               "Her place in the class, because she fell behind for the whole period"
             ],
             "correctAnswer": "The three minutes part of her spent on the buzz, and the first example",
-            "conceptLabel": "the hidden cost"
+            "conceptLabel": "the hidden cost",
+            "studyKey": "question-a6cd840197"
           },
           {
             "type": "mcq",
@@ -571,7 +736,8 @@
               "There is no real difference between them; both take the phone away"
             ],
             "correctAnswer": "A boundary is a line you choose ahead of time; a ban comes from someone else",
-            "conceptLabel": "boundary not ban"
+            "conceptLabel": "boundary not ban",
+            "studyKey": "question-b3e5910b8e"
           },
           {
             "type": "mcq",
@@ -583,7 +749,8 @@
               "Noticing where your attention went, without judging it"
             ],
             "correctAnswer": "Noticing where your attention went, without judging it",
-            "conceptLabel": "mindful is noticing"
+            "conceptLabel": "mindful is noticing",
+            "studyKey": "question-3d28c0e2de"
           },
           {
             "type": "shortAnswer",
@@ -609,22 +776,27 @@
         "mode": "list",
         "items": [
           {
-            "text": "The pull that works best on me is ____. I know because ____."
+            "text": "The pull that works best on me is ____. I know because ____.",
+            "studyKey": "frame-66cb2b655b"
           },
           {
-            "text": "The class where my attention drifts most is ____, usually around ____."
+            "text": "The class where my attention drifts most is ____, usually around ____.",
+            "studyKey": "frame-946c475585"
           },
           {
-            "text": "My boundary for this week is: ____. I set it on ____ so I do not decide in the moment."
+            "text": "My boundary for this week is: ____. I set it on ____ so I do not decide in the moment.",
+            "studyKey": "frame-9cf1a273a1"
           },
           {
             "text": "It beats the pull because ____."
           },
           {
-            "text": "When I notice I reached for the phone, I will ____ instead of ____."
+            "text": "When I notice I reached for the phone, I will ____ instead of ____.",
+            "studyKey": "frame-527bbd6a7a"
           },
           {
-            "text": "This is a boundary and not a ban because ____."
+            "text": "This is a boundary and not a ban because ____.",
+            "studyKey": "frame-74e3a47df5"
           }
         ],
         "rubric": "| Criteria | 1 - Starting | 3 - Getting There | 5 - Crew Ready |\n|---|---|---|---|\n| Names the pull | Says \"my phone\" in general | Names one pull | Names the pull and the moment it usually wins |\n| Boundary is ahead of time | A promise to try harder | A line, but set in the moment | A line set ahead of time, with when and where |\n| Mindful, not guilty | Uses words like bad or fail | Notices without judgment | Notices, and treats what it finds as information to use |\n"
@@ -707,6 +879,68 @@
                   "position": "bottom-right",
                   "anchorX": 49,
                   "anchorY": 46
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1pyb-dd5f0649",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "read-a-tally-carefully",
+                  "label": "Read a tally carefully",
+                  "description": "Suppose each mark stands for a time a student noticed a distraction. The count can help them compare days without judging themselves.",
+                  "x": 51,
+                  "y": 37,
+                  "check": {
+                    "resourceRef": "cd-quiz",
+                    "itemKey": "question-3d28c0e2de"
+                  },
+                  "explain": {
+                    "resourceRef": "cd-frames",
+                    "itemKey": "frame-527bbd6a7a"
+                  },
+                  "reading": {
+                    "resourceRef": "cd-reading",
+                    "cue": "noticing where your attention actually went",
+                    "glossaryRef": "cd-glossary",
+                    "term": "Mindful"
+                  },
+                  "practice": {
+                    "question": "What could a row with more marks mean besides more interruptions?",
+                    "first": "The learner noticed more of the interruptions.",
+                    "second": "The learner cared less about school.",
+                    "correctIndex": 0,
+                    "hint": "A tally depends on what gets noticed and recorded. It cannot measure someone's motives."
+                  }
+                },
+                {
+                  "id": "try-one-adjustment",
+                  "label": "Try one adjustment",
+                  "description": "The group can use a fictional example to plan ahead. Agree on what will change and when to check whether it helped.",
+                  "x": 81,
+                  "y": 82,
+                  "check": {
+                    "resourceRef": "cd-quiz",
+                    "itemKey": "question-b3e5910b8e"
+                  },
+                  "explain": {
+                    "resourceRef": "cd-frames",
+                    "itemKey": "frame-74e3a47df5"
+                  },
+                  "reading": {
+                    "resourceRef": "cd-reading",
+                    "cue": "Another is a planned check time",
+                    "glossaryRef": "cd-glossary",
+                    "term": "Choice"
+                  },
+                  "practice": {
+                    "question": "Which plan fits a boundary the learner chooses?",
+                    "first": "“I will check the game after writing.”",
+                    "second": "“No one may ever use a device.”",
+                    "correctIndex": 0,
+                    "hint": "Who chooses the plan, and when does it apply?"
+                  }
                 }
               ]
             }

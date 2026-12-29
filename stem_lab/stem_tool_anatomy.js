@@ -3701,6 +3701,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var t = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       var React = ctx.React;
       var h = React.createElement;
+      var _anReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
+      var _anDispCur = _anReactInt && ((_anReactInt.ReactCurrentDispatcher && _anReactInt.ReactCurrentDispatcher.current) || _anReactInt.H);
+      var _anHasDisp = !!(_anDispCur && typeof _anDispCur.useState === 'function' && _anDispCur.useState !== _anDispCur.useEffect);
+      var _anCvdState = _anHasDisp ? React.useState(false) : [false, null];
+      var anatCvdSafe = !!(_anCvdState[0] || (ctx.toolData && ctx.toolData.anatomy && ctx.toolData.anatomy._cvdPalette));
+      var setAnatCvdSafe = _anCvdState[1];
       var labToolData = ctx.toolData;
       var _rawSetLabToolData = ctx.setToolData;
       var setLabToolData = function(updater) {
@@ -16829,9 +16835,37 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
         // UI RENDER
         // ══════════════════════════════════════
 
+        var anatomyRootRef = React.useRef(null);
+        React.useEffect(function () {
+          var el = anatomyRootRef.current;
+          if (!el || typeof window === 'undefined') return;
+          function syncAnatInset() {
+            var link = document.querySelector('[role=complementary] > a[href="/app/"]');
+            var note = link && link.parentElement;
+            if (!note) {
+              el.removeAttribute('data-anatomy-inset');
+              el.style.paddingBottom = '';
+              return;
+            }
+            var hPx = Math.max(64, Math.ceil(note.getBoundingClientRect().height) + 24);
+            el.style.paddingBottom = hPx + 'px';
+            el.setAttribute('data-anatomy-inset', 'true');
+          }
+          syncAnatInset();
+          var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(syncAnatInset) : null;
+          if (mo) mo.observe(document.body, { childList: true, subtree: true });
+          window.addEventListener('resize', syncAnatInset);
+          return function () {
+            if (mo) mo.disconnect();
+            window.removeEventListener('resize', syncAnatInset);
+          };
+        }, []);
+
         return h('div', {
+          ref: anatomyRootRef,
           className: 'anatomy-tool-shell max-w-6xl mx-auto animate-in fade-in duration-200 outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-1',
           'data-anatomy-tool': 'true',
+          'data-cvd-palette': anatCvdSafe ? 'okabe-ito' : 'standard',
           'data-anatomy-tutor-revision': aiDraftRevision,
           'data-anatomy-study-revision': studySheetRevision,
           'data-anatomy-guidance-revision': guidanceRevision,
@@ -16862,7 +16896,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
           'data-anatomy-explorer-controls': d._explorerControlsExpanded === true ? 'true' : 'false',
           'data-anatomy-study-compact': anatomyCompactMode ? 'true' : 'false',
           'data-anatomy-study-controls-expanded': studyControlsExpanded ? 'true' : 'false',
-          style: { '--anatomy-accent': sys.accent, '--anatomy-soft': sys.color }
+          style: { '--anatomy-accent': anatCvdSafe ? '#0072B2' : sys.accent, '--anatomy-soft': anatCvdSafe ? '#e0f2fe' : sys.color }
         },
           // Measured 2026-09-03: 67 Tab presses from the top of the tool to the first structure.
           // One bypass moves focus straight into the diagram and its list.
@@ -16922,6 +16956,50 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               h('span', { className: 'anatomy-hero-pill' }, bodyView3d ? t('stem.anatomy.mode_3d_pill', '3D Atlas') : t('stem.anatomy.mode_2d_pill', '2D Atlas')),
               h('span', { className: 'anatomy-hero-pill' }, ANATOMY_SYSTEM_IDS.length + ' ' + t('stem.anatomy.systems_count_pill', 'body systems'))
             )
+          ),
+          h('div', {
+            className: 'anatomy-cvd-bar flex flex-wrap items-center gap-2 mb-2',
+            'data-anatomy-cvd-bar': '1'
+          },
+            h('button', {
+              type: 'button',
+              'data-cvd-toggle': '1',
+              'aria-pressed': anatCvdSafe ? 'true' : 'false',
+              onClick: function() {
+                var nextCvd = !anatCvdSafe;
+                if (typeof setAnatCvdSafe === 'function') setAnatCvdSafe(nextCvd);
+                upd('_cvdPalette', nextCvd);
+                if (typeof announceToSR === 'function') {
+                  announceToSR(nextCvd
+                    ? 'Okabe-Ito colorblind-safe organ system palette with symbol and label cues enabled.'
+                    : 'Standard organ system palette restored.');
+                }
+              },
+              className: 'px-3 py-1.5 rounded-lg text-xs font-bold border transition-all motion-reduce:transition-none active:scale-[0.97]',
+              style: anatCvdSafe
+                ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9', minHeight: 44 }
+                : { background: '#ffffff', color: '#0f172a', borderColor: '#64748b', minHeight: 44 }
+            }, (anatCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette')
+          ),
+          anatCvdSafe && h('div', {
+            'data-anatomy-cvd-legend': '1',
+            role: 'note',
+            'aria-label': 'Okabe-Ito organ system color key with symbol and code cues',
+            style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '0 0 10px', padding: '7px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+          },
+            [
+              { k: 'circ', txt: '\u25CF Circulatory [CIR]', bg: '#D55E00', fg: '#ffffff' },
+              { k: 'nerv', txt: '\u25B2 Nervous [NER]', bg: '#0072B2', fg: '#ffffff' },
+              { k: 'resp', txt: '\u25A0 Respiratory [RES]', bg: '#56B4E9', fg: '#0f172a' },
+              { k: 'musc', txt: '\u25C6 Muscular [MUS]', bg: '#CC79A7', fg: '#0f172a' },
+              { k: 'skel', txt: '\u2605 Skeletal [SKE]', bg: '#E69F00', fg: '#0f172a' },
+              { k: 'dig', txt: '\u271A Digestive [DIG]', bg: '#009E73', fg: '#ffffff' }
+            ].map(function(item) {
+              return h('span', {
+                key: item.k,
+                style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.45)' }
+              }, item.txt);
+            })
           ),
 
           h('label', { className: 'anatomy-mobile-activity', htmlFor: 'anatomy-mobile-activity' },

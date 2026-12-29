@@ -148,19 +148,20 @@ export const MATH_TOOLS = [
       earnedBadges: { first_build: true, regroup_5: true, blocks_10: true }, score: { correct: 14, total: 17 },
       modesVisited: { blocks: true, abacus: true, slideRule: true }, regroupCount: 6, blocksSolved: 10, abacusSolved: 5,
       slideSolved: 2, quizSolved: 4, counterSolved: 3, nbSolved: 5, hubSolved: 8, speedBest: 7.5,
+      sameSolved: { L1: true, L3: true },
     },
     work: () => ({
       b10: { ones: P(), tens: 3, hundreds: 0, thousands: 0 }, craUserAns: S('man-cra'), crUserAns: S('man-cr'), nbAnswer: S('man-nb'),
       savedConstructions: { mine: { b10: { ones: P() } } }, mathInquiry: { hypothesis: S('man-hyp'), explanation: S('man-expl') },
       abacusFeedback: { msg: S('man-abfb') }, pvQuiz: { answer: S('man-pv') }, counters: [P()], geoboardSegments: [[P(), 1]],
-      libraryName: S('man-lib'), streak: P(), aiInsight: S('man-ai'),
+      libraryName: S('man-lib'), streak: P(), aiInsight: S('man-ai'), same: { lv: 2, note: S('man-same') },
     }),
-    questTrue: [], questReset: [],
+    questTrue: ['same_2'], questReset: [],
   },
   {
     key: '_moneyMath', id: 'moneyMath', file: 'stem_tool_money.js',
     progress: {
-      moneyAwardSeen: { 'coin|1x2y3z.4a5b': true, 'tip|9q8w.7e6r': true }, moneyAnswerShown: { 'change|abc.def': true },
+      moneyAwardSeen: { 'coin|1x2y3z.4a5b': true, 'tip|9q8w.7e6r': true, 'mystery-coins|1a.1b': true, 'mystery-coins|2a.2b': true, 'mystery-coins|3a.3b': true, 'every-way|1c.1d': true, 'every-way|2c.2d': true }, moneyAnswerShown: { 'change|abc.def': true },
       moneyRoundIds: { coin: 3, tip: 2 }, crBest: 85,
     },
     work: () => ({
@@ -168,23 +169,25 @@ export const MATH_TOOLS = [
       changeFeedback: { ok: true, msg: S('money-changefb') }, coinGuess: S('money-coin'), tipAnswer: S('money-tip'), wpAnswer: S('money-wp'),
       wpProblem: { text: S('money-wpp') }, moneyAwardKeys: { coin: S('money-awardkey') }, spUserAnswers: [S('money-sp')],
       cartGuessTotal: S('money-cartguess'), budgetEventHistory: [S('money-budget')], lastReceipt: { total: P() }, crHistory: [S('money-cr')],
-      budgetEventScore: P(),
+      budgetEventScore: P(), mystery: { level: 2, num: P(), tray: [P(), S('money-myst')], tries: [[P()]] },
+      ways: { level: 2, num: P(), draft: [P(), 1], found: [[P(), S('money-ways')]], note: { k: S('money-waysn') } },
     }),
-    // Every Money Math quest reads work (coins placed, change feedback, cart).
-    questTrue: [], questReset: ['place_5_coins', 'make_change', 'shop_3_items'],
+    // The older Money Math quests read work (coins placed, change feedback, cart); riddles count saved credit.
+    questTrue: ['riddles_3', 'ways_2'], questReset: ['place_5_coins', 'make_change', 'shop_3_items'],
   },
   {
     key: '_areamodel', id: 'areamodel', file: 'stem_tool_areamodel.js',
     progress: {
       badges: { firstArea: true, streak3: true }, score: { correct: 8, total: 10 }, bestStreak: 5,
       challengeTypesUsed: { basic: true, distributive: true, multi: true, word: true }, basicSolved: 4, distSolved: 2, multiSolved: 1,
-      wordSolved: 3, aiAsked: 1, usedCommutative: true,
+      wordSolved: 3, aiAsked: 1, usedCommutative: true, mazeSolved: 3, penSolved: 2,
     },
     work: () => ({
       answer: S('am-answer'), feedback: { msg: S('am-feedback') }, challenge: { a: P(), b: P() }, dims: { rows: P(), cols: 4 },
       _areaHunt: { hypothesis: S('am-hyp'), explanation: S('am-expl') }, aiQuestion: S('am-aiq'), aiResponse: S('am-air'), streak: P(),
+      maze: { level: 1, num: P(), ans: { x: S('am-maze') } },
     }),
-    questTrue: ['solve_5', 'all_modes', 'streak_5', 'word_3'], questReset: [],
+    questTrue: ['solve_5', 'all_modes', 'streak_5', 'word_3', 'maze_3'], questReset: [],
   },
   {
     key: '_multExt', id: 'multtable', file: 'stem_tool_multtable.js',
@@ -192,9 +195,11 @@ export const MATH_TOOLS = [
       badges: { firstCorrect: true, streak5: true }, totalCorrect: 42, hiddenCorrect: 3, trickySolved: 4,
       squaresAnswered: { 2: true, 3: true, 4: true, 5: true, 6: true }, rowsAnswered: { 2: true, 3: true, 7: true },
       patternsExplored: { evens: true }, visualExplored: { '3x4': true }, factScores: { '3x4': { attempts: 3, correct: 2 }, '6x7': { attempts: 1, correct: 1 } },
+      tornSolved: 5, gameWins: 2,
     },
     work: () => ({
       aiResponse: S('mt-air'), _factHunt: { hypothesis: S('mt-hyp'), explanation: S('mt-expl') }, sessionCorrect: P(), sessionVisit: S('mt-visit'),
+      torn: { level: 1, num: P(), vals: { a: S('mt-torn') } },
     }),
     questTrue: ['answer_10', 'squares_5'], questReset: [],
   },
@@ -252,14 +257,15 @@ export const MATH_TOOLS = [
     key: 'inequality', id: 'inequality', file: 'stem_tool_inequality.js',
     progress: {
       badges: { firstGraph: true }, modesUsed: { '1d': true, '2d': true }, tiersUsed: { easy: true }, tiersSolved: { easy: true },
-      quizCorrectTotal: 6, solverCount: 3, testCount: 4,
+      quizCorrectTotal: 6, solverCount: 3, testCount: 4, secretSolved: { L1: true, L1par: true, L3: true },
     },
     work: () => ({
       expr: S('iq-expr'), exprHistory: [S('iq-hist')], testVal: S('iq-testval'), solverExpr: S('iq-solver'),
       testsRun: { [S('iq-testsrun') + '|5']: true }, solverSolved: [S('iq-solved')], quiz: { chosen: S('iq-quiz') }, _ineqHunt: { hypothesis: S('iq-hyp') },
+      secret: { v: S('iq-secret'), guess: S('iq-secretguess') },
       studentGraphed: true,
     }),
-    questTrue: ['quiz_5_correct', 'both_modes', 'solver_3'], questReset: ['graph_first'],
+    questTrue: ['quiz_5_correct', 'both_modes', 'solver_3', 'secret_2'], questReset: ['graph_first'],
   },
   {
     key: 'logicLab', id: 'logicLab', file: 'stem_tool_logiclab.js',
@@ -284,9 +290,10 @@ export const MATH_TOOLS = [
     progress: {
       modesVisited: { ratioTable: true, numberLine: true, unitRates: true, percent: true, proportional: true },
       solvedChallenges: { 'ratio-paint': true, 'ratio-simplify': true, 'line-tickets': true, 'unit-snacks': true, 'prop-yes-table': true },
-      challengeAttempts: 7,
+      challengeAttempts: 7, missionsDone: { 'mixture:4': true, 'race:9': true, 'gears:5': true }, missionXp: { mixture: true, race: true, gears: true },
     },
     work: () => ({
+      missions: { race: { seed: 9, ans: { catch: S('rl-race') } } },
       challengeAnswer: S('rl-answer'), challengeFeedback: { message: S('rl-feedback') }, missedChallenges: { 'percent-part': true },
       ratioA: P(), unitPredictionChoice: S('rl-pred'), percentPart: P(), challengeCursorByMode: { percent: P() },
     }),

@@ -3,7 +3,7 @@
 .arc-grid { display: grid; grid-template-columns: 1fr; gap: 0.7rem; margin-top: 0.75rem; }
 @media (min-width: 44rem) { .arc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-.arc-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; width: 100%; min-height: 44px; padding: 0.85rem 1rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.arc-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; width: 100%; min-height: 44px; padding: 0.85rem 1rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: start; cursor: pointer; font: inherit; }
 .arc-card:hover { border-color: var(--accent); background: var(--accent-soft); }
 .arc-card[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .arc-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -64,7 +64,20 @@
 }
 
 /* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
-:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.arc-card, .stage-card, .paper-pl-fold, .paper-pl-sheet, .paper-pl-stage) {
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) :is(.arc-card, .stage-card, .paper-pl-fold, .paper-pl-sheet, .paper-pl-stage) {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) .arc-tag {
+    background: var(--bg);
+    color: var(--accent);
+    border-color: var(--line-strong);
+  }
+}
+
+:is(html[data-udl-warm="1"], html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.arc-card, .stage-card, .paper-pl-fold, .paper-pl-sheet, .paper-pl-stage) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
@@ -76,32 +89,32 @@
   border-color: var(--line-strong);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.arc-card, .stage-card, .paper-pl-fold, .paper-pl-sheet, .paper-pl-stage, .paper-pl-box) {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.arc-card, .stage-card, .paper-pl-fold, .paper-pl-sheet, .paper-pl-stage, .paper-pl-box) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
   box-shadow: none;
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .arc-card[aria-pressed="true"] {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .arc-card[aria-pressed="true"] {
   border: 3px solid var(--accent);
   background: var(--surface);
   color: var(--ink);
   box-shadow: none;
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .arc-card:hover {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .arc-card:hover {
   border-color: var(--accent);
   background: var(--bg);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.arc-tag, .paper-pl-intro) {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.arc-tag, .paper-pl-intro) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--accent);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .stage-badge {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .stage-badge {
   background: var(--accent);
   color: var(--on-accent);
   border: 1px solid var(--accent);

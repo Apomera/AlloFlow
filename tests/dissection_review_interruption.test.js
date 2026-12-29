@@ -137,7 +137,7 @@ describe('interrupted supported review', () => {
     expect(f.state._quizReviewSession.ids).toEqual(['dorsal_skin']);
     const panel = f.host.querySelector('#diss-quiz-panel');
     expect(panel.textContent).toContain('Correct with support — Dorsal Skin.');
-    expect(panel.textContent).toContain('Question 1/1');
+    expect(panel.textContent).toContain('Question 1 of 1');
     expect(panel.querySelector('#diss-quiz-continue').textContent).toContain('View assessment summary');
     await f.click(panel.querySelector('#diss-quiz-continue'));
     expect(f.state.quizComplete).toBe(true);

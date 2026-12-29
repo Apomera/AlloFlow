@@ -491,7 +491,13 @@ function OpenSourceTab({ t, onReportProblem }) {
       placeholder: t("about.oss_filter_placeholder") || "Name, use, or license (for example: braille, MIT)",
       className: "w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
     }
-  ), libQuery && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setLibQuery(""), className: "min-h-11 shrink-0 rounded-lg px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, t("about.fg_clear") || "Clear")), /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", className: "text-xs text-slate-600 mt-1.5" }, fmtInfo(t("about.oss_filter_status") || "Showing {shown} of {total} libraries", { shown: libShown, total: OSS_TOTAL }))), libGroups.map(({ section, label, items }) => /* @__PURE__ */ React.createElement("div", { key: section.group }, /* @__PURE__ */ React.createElement("h6", { className: "font-bold text-xs uppercase tracking-wider text-slate-600 mb-1.5" }, label), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2 list-none" }, items.map((item) => /* @__PURE__ */ React.createElement("li", { key: item.name, className: "text-xs text-slate-700 leading-snug" }, /* @__PURE__ */ React.createElement(
+  ), libQuery && /* @__PURE__ */ React.createElement("button", { type: "button", "data-oss-library-clear": "true", onClick: () => {
+    setLibQuery("");
+    try {
+      document.getElementById("oss-library-filter")?.focus();
+    } catch (_) {
+    }
+  }, className: "min-h-11 shrink-0 rounded-lg px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, t("about.fg_clear") || "Clear")), /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", className: "text-xs text-slate-600 mt-1.5" }, fmtInfo(t("about.oss_filter_status") || "Showing {shown} of {total} libraries", { shown: libShown, total: OSS_TOTAL }))), libGroups.map(({ section, label, items }) => /* @__PURE__ */ React.createElement("div", { key: section.group }, /* @__PURE__ */ React.createElement("h6", { className: "font-bold text-xs uppercase tracking-wider text-slate-600 mb-1.5" }, label), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2 list-none" }, items.map((item) => /* @__PURE__ */ React.createElement("li", { key: item.name, className: "text-xs text-slate-700 leading-snug" }, /* @__PURE__ */ React.createElement(
     "a",
     {
       href: item.site || item.url,
@@ -501,7 +507,13 @@ function OpenSourceTab({ t, onReportProblem }) {
     },
     item.name,
     /* @__PURE__ */ React.createElement(NewTabNote, { t })
-  ), /* @__PURE__ */ React.createElement("span", { className: "block text-slate-600" }, item.use, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, " \xB7 "), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, ". ", t("about.oss_license_sr") || "License:", " "), /* @__PURE__ */ React.createElement("span", { className: "font-semibold" }, item.license))))))), libShown === 0 && /* @__PURE__ */ React.createElement("div", { className: "rounded-lg border border-dashed border-slate-300 bg-white p-4 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-slate-700" }, fmtInfo(t("about.oss_filter_empty") || "No libraries match \u201C{query}\u201D.", { query: libQuery.trim() })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setLibQuery(""), className: "min-h-11 mt-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" }, t("about.clear_search") || "Clear search")))), /* @__PURE__ */ React.createElement("section", { className: "bg-amber-50 p-4 rounded-xl border border-amber-200", "aria-labelledby": "oss-reading-heading" }, /* @__PURE__ */ React.createElement("h5", { id: "oss-reading-heading", className: "font-bold text-amber-950 text-sm mb-1" }, t("about.oss_reading_title") || "Reading catalog acknowledgements"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 leading-relaxed" }, t("about.oss_reading_body") || "Reading works and catalog records are not covered by AlloFlow\u2019s AGPL license. Every readable title keeps its creators, publisher, source link, exact item-level license, and applicable restrictions. Collections with mixed or unclear rights stay link-only until a title-level audit approves more."), /* @__PURE__ */ React.createElement("details", { "data-oss-section": "reading", className: "mt-3 rounded-lg border border-amber-200 bg-white group", open: readingOpen, onToggle: (event) => setReadingOpen(event.currentTarget.open) }, /* @__PURE__ */ React.createElement("summary", { ref: readingSummaryRef, className: "min-h-11 cursor-pointer select-none px-3 py-2.5 font-bold text-amber-900 text-xs flex items-center gap-2 rounded-lg hover:text-amber-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-700" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "text-amber-700 group-open:rotate-90 transition-transform motion-reduce:transition-none" }, "\u25B8"), fmtInfo(t("about.oss_reading_toggle") || "View recognized reading sources ({count})", { count: READING_SOURCE_TOTAL })), /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-3 pt-1 space-y-4" }, READING_SOURCE_CREDITS.map((section) => /* @__PURE__ */ React.createElement("div", { key: section.group }, /* @__PURE__ */ React.createElement("h6", { className: "font-bold text-xs uppercase tracking-wider text-slate-600 mb-1.5" }, t("about.oss_group." + ossSlug(section.group)) || section.group), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2 list-none" }, section.items.map((item) => /* @__PURE__ */ React.createElement("li", { key: item.sourceId, className: "text-xs text-slate-700 leading-relaxed" }, /* @__PURE__ */ React.createElement("a", { href: item.url, target: "_blank", rel: "noopener noreferrer", className: "font-bold text-indigo-700 hover:text-indigo-900 hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, item.name, /* @__PURE__ */ React.createElement(NewTabNote, { t })), /* @__PURE__ */ React.createElement("span", { className: "block text-slate-600" }, item.scope), /* @__PURE__ */ React.createElement("span", { className: "block text-slate-600" }, /* @__PURE__ */ React.createElement("span", { className: "font-semibold" }, t("about.oss_rights") || "Rights:"), " ", item.license))))))))), /* @__PURE__ */ React.createElement("section", { className: "bg-emerald-50 p-4 rounded-xl border border-emerald-100", "aria-labelledby": "oss-media-heading" }, /* @__PURE__ */ React.createElement("h5", { id: "oss-media-heading", className: "font-bold text-emerald-900 text-sm mb-1" }, t("about.media_guardrails_title") || "Open/free media guardrails"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 leading-relaxed mb-3" }, t("about.media_guardrails_intro") || "Video Studio can track stock/open media credits in each project. We do not treat every free-stock site as open source: each asset needs its own license, source URL, and attribution record before sharing."), /* @__PURE__ */ React.createElement("ul", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2 list-none" }, MEDIA_SOURCE_GUIDE.map((item) => /* @__PURE__ */ React.createElement("li", { key: item.name, className: "rounded-lg border border-emerald-100 bg-white p-3" }, /* @__PURE__ */ React.createElement("span", { className: "flex flex-wrap items-start justify-between gap-x-2 gap-y-1" }, /* @__PURE__ */ React.createElement("a", { href: item.url, target: "_blank", rel: "noopener noreferrer", className: "text-xs font-bold text-emerald-900 underline decoration-emerald-300 underline-offset-2 hover:decoration-emerald-700 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600" }, item.name, /* @__PURE__ */ React.createElement(NewTabNote, { t })), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-full px-2 py-0.5" }, t("about.oss_media." + ossSlug(item.name) + ".status") || item.status)), /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-medium text-slate-600 mt-1" }, t("about.oss_media." + ossSlug(item.name) + ".license") || item.license), /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600 leading-relaxed mt-1" }, t("about.oss_media." + ossSlug(item.name) + ".guidance") || item.guidance))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row sm:items-start gap-2 pt-3 border-t border-slate-200" }, /* @__PURE__ */ React.createElement("p", { className: "flex-1 text-xs text-slate-600 leading-relaxed" }, t("about.oss_footer") || "Hosted AI features use the provider chosen in AI settings (such as Gemini, OpenAI, Claude, or an OpenAI-compatible endpoint); those services are not bundled software. Each library above is credited with its copyright notice in THIRD_PARTY_LICENSES.md, and the full license texts ship with the source in the licenses/ folder and inside the desktop app. Reading works keep their title-level attribution, source, and rights notices in the catalog and reader. Spot something we should credit or correct? Let us know."), typeof onReportProblem === "function" && /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("span", { className: "block text-slate-600" }, item.use, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, " \xB7 "), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, ". ", t("about.oss_license_sr") || "License:", " "), /* @__PURE__ */ React.createElement("span", { className: "font-semibold" }, item.license))))))), libShown === 0 && /* @__PURE__ */ React.createElement("div", { className: "rounded-lg border border-dashed border-slate-300 bg-white p-4 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-slate-700" }, fmtInfo(t("about.oss_filter_empty") || "No libraries match \u201C{query}\u201D.", { query: libQuery.trim() })), /* @__PURE__ */ React.createElement("button", { type: "button", "data-oss-library-empty-clear": "true", onClick: () => {
+    setLibQuery("");
+    try {
+      document.getElementById("oss-library-filter")?.focus();
+    } catch (_) {
+    }
+  }, className: "min-h-11 mt-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" }, t("about.clear_search") || "Clear search")))), /* @__PURE__ */ React.createElement("section", { className: "bg-amber-50 p-4 rounded-xl border border-amber-200", "aria-labelledby": "oss-reading-heading" }, /* @__PURE__ */ React.createElement("h5", { id: "oss-reading-heading", className: "font-bold text-amber-950 text-sm mb-1" }, t("about.oss_reading_title") || "Reading catalog acknowledgements"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 leading-relaxed" }, t("about.oss_reading_body") || "Reading works and catalog records are not covered by AlloFlow\u2019s AGPL license. Every readable title keeps its creators, publisher, source link, exact item-level license, and applicable restrictions. Collections with mixed or unclear rights stay link-only until a title-level audit approves more."), /* @__PURE__ */ React.createElement("details", { "data-oss-section": "reading", className: "mt-3 rounded-lg border border-amber-200 bg-white group", open: readingOpen, onToggle: (event) => setReadingOpen(event.currentTarget.open) }, /* @__PURE__ */ React.createElement("summary", { ref: readingSummaryRef, className: "min-h-11 cursor-pointer select-none px-3 py-2.5 font-bold text-amber-900 text-xs flex items-center gap-2 rounded-lg hover:text-amber-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-700" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "text-amber-700 group-open:rotate-90 transition-transform motion-reduce:transition-none" }, "\u25B8"), fmtInfo(t("about.oss_reading_toggle") || "View recognized reading sources ({count})", { count: READING_SOURCE_TOTAL })), /* @__PURE__ */ React.createElement("div", { className: "px-3 pb-3 pt-1 space-y-4" }, READING_SOURCE_CREDITS.map((section) => /* @__PURE__ */ React.createElement("div", { key: section.group }, /* @__PURE__ */ React.createElement("h6", { className: "font-bold text-xs uppercase tracking-wider text-slate-600 mb-1.5" }, t("about.oss_group." + ossSlug(section.group)) || section.group), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2 list-none" }, section.items.map((item) => /* @__PURE__ */ React.createElement("li", { key: item.sourceId, className: "text-xs text-slate-700 leading-relaxed" }, /* @__PURE__ */ React.createElement("a", { href: item.url, target: "_blank", rel: "noopener noreferrer", className: "font-bold text-indigo-700 hover:text-indigo-900 hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, item.name, /* @__PURE__ */ React.createElement(NewTabNote, { t })), /* @__PURE__ */ React.createElement("span", { className: "block text-slate-600" }, item.scope), /* @__PURE__ */ React.createElement("span", { className: "block text-slate-600" }, /* @__PURE__ */ React.createElement("span", { className: "font-semibold" }, t("about.oss_rights") || "Rights:"), " ", item.license))))))))), /* @__PURE__ */ React.createElement("section", { className: "bg-emerald-50 p-4 rounded-xl border border-emerald-100", "aria-labelledby": "oss-media-heading" }, /* @__PURE__ */ React.createElement("h5", { id: "oss-media-heading", className: "font-bold text-emerald-900 text-sm mb-1" }, t("about.media_guardrails_title") || "Open/free media guardrails"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 leading-relaxed mb-3" }, t("about.media_guardrails_intro") || "Video Studio can track stock/open media credits in each project. We do not treat every free-stock site as open source: each asset needs its own license, source URL, and attribution record before sharing."), /* @__PURE__ */ React.createElement("ul", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2 list-none" }, MEDIA_SOURCE_GUIDE.map((item) => /* @__PURE__ */ React.createElement("li", { key: item.name, className: "rounded-lg border border-emerald-100 bg-white p-3" }, /* @__PURE__ */ React.createElement("span", { className: "flex flex-wrap items-start justify-between gap-x-2 gap-y-1" }, /* @__PURE__ */ React.createElement("a", { href: item.url, target: "_blank", rel: "noopener noreferrer", className: "text-xs font-bold text-emerald-900 underline decoration-emerald-300 underline-offset-2 hover:decoration-emerald-700 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600" }, item.name, /* @__PURE__ */ React.createElement(NewTabNote, { t })), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-full px-2 py-0.5" }, t("about.oss_media." + ossSlug(item.name) + ".status") || item.status)), /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-medium text-slate-600 mt-1" }, t("about.oss_media." + ossSlug(item.name) + ".license") || item.license), /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600 leading-relaxed mt-1" }, t("about.oss_media." + ossSlug(item.name) + ".guidance") || item.guidance))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row sm:items-start gap-2 pt-3 border-t border-slate-200" }, /* @__PURE__ */ React.createElement("p", { className: "flex-1 text-xs text-slate-600 leading-relaxed" }, t("about.oss_footer") || "Hosted AI features use the provider chosen in AI settings (such as Gemini, OpenAI, Claude, or an OpenAI-compatible endpoint); those services are not bundled software. Each library above is credited with its copyright notice in THIRD_PARTY_LICENSES.md, and the full license texts ship with the source in the licenses/ folder and inside the desktop app. Reading works keep their title-level attribution, source, and rights notices in the catalog and reader. Spot something we should credit or correct? Let us know."), typeof onReportProblem === "function" && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2068,7 +2080,22 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId, init
     });
   };
   const searchStatus = isSearching ? resultStats.entries ? fmtInfo(resultStats.entries === 1 ? resultStats.areas === 1 ? t("about.atlas_status_one_one") || "1 matching catalog entry in 1 area." : t("about.atlas_status_one_many") || "1 matching catalog entry across {areas} areas." : resultStats.areas === 1 ? t("about.atlas_status_many_one") || "{entries} matching catalog entries in 1 area." : t("about.atlas_status_many_many") || "{entries} matching catalog entries across {areas} areas.", { entries: resultStats.entries, areas: resultStats.areas }) : t("about.atlas_status_none") || "No Atlas matches found." : t("about.atlas_status_idle") || "Browse the current directory or search to narrow it.";
-  return /* @__PURE__ */ React.createElement("div", { className: "space-y-5 text-slate-700" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-50 p-4 rounded-lg border border-indigo-100" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-indigo-900 mb-1 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F5FA}\uFE0F"), t("about.atlas_title") || "The AlloFlow Atlas"), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed text-slate-700" }, t("about.atlas_lede") || "A map of AlloFlow\u2019s hubs and tools. Choose a region to see its areas, or search for a tool by name.")), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("about.atlas_view_aria") || "Atlas view", className: "grid grid-cols-2 rounded-xl border border-slate-200 bg-slate-100 p-1" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-5 text-slate-700" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-50 p-4 rounded-lg border border-indigo-100" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-indigo-900 mb-1 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F5FA}\uFE0F"), t("about.atlas_title") || "The AlloFlow Atlas"), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed text-slate-700" }, t("about.atlas_lede") || "A map of AlloFlow\u2019s hubs and tools. Choose a region to see its areas, or search for a tool by name.")), /* @__PURE__ */ React.createElement("div", { "data-info-atlas-view-toggle": "true", role: "group", "aria-label": t("about.atlas_view_aria") || "Atlas view", onKeyDown: (event) => {
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key;
+    if (key !== "ArrowRight" && key !== "ArrowLeft" && key !== "Home" && key !== "End") return;
+    const btns = Array.from(event.currentTarget.querySelectorAll("button:not([disabled])"));
+    const idx = btns.indexOf(document.activeElement);
+    if (btns.length < 2 || idx === -1) return;
+    const isRtl = typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(event.currentTarget).direction === "rtl" || typeof document !== "undefined" && document.documentElement?.dir === "rtl";
+    const nextIdx = key === "Home" ? 0 : key === "End" ? btns.length - 1 : key === "ArrowRight" ? isRtl ? (idx - 1 + btns.length) % btns.length : (idx + 1) % btns.length : isRtl ? (idx + 1) % btns.length : (idx - 1 + btns.length) % btns.length;
+    event.preventDefault();
+    event.stopPropagation();
+    try {
+      btns[nextIdx].focus();
+    } catch (_) {
+    }
+  }, className: "grid grid-cols-2 rounded-xl border border-slate-200 bg-slate-100 p-1" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2123,7 +2150,22 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId, init
       className: "absolute end-0 top-0 min-h-11 min-w-11 flex items-center justify-center rounded-e-lg text-slate-600 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600"
     },
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\xD7")
-  )), /* @__PURE__ */ React.createElement("p", { id: "atlas-search-status", role: "status", "aria-live": "polite", className: "text-xs text-slate-600 mt-2" }, searchStatus)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1" }, /* @__PURE__ */ React.createElement("h5", { id: "atlas-directory-title", className: "text-xs font-black uppercase tracking-[0.18em] text-slate-600" }, t("about.atlas_directory_title") || "Catalog directory"), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("about.atlas_visibility_aria") || "Atlas hub visibility", className: "flex flex-wrap gap-1.5" }, /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("p", { id: "atlas-search-status", role: "status", "aria-live": "polite", className: "text-xs text-slate-600 mt-2" }, searchStatus)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1" }, /* @__PURE__ */ React.createElement("h5", { id: "atlas-directory-title", className: "text-xs font-black uppercase tracking-[0.18em] text-slate-600" }, t("about.atlas_directory_title") || "Catalog directory"), /* @__PURE__ */ React.createElement("div", { "data-info-atlas-visibility": "true", role: "group", "aria-label": t("about.atlas_visibility_aria") || "Atlas hub visibility", onKeyDown: (event) => {
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key;
+    if (key !== "ArrowRight" && key !== "ArrowLeft" && key !== "Home" && key !== "End") return;
+    const btns = Array.from(event.currentTarget.querySelectorAll("button:not([disabled])"));
+    const idx = btns.indexOf(document.activeElement);
+    if (btns.length < 2 || idx === -1) return;
+    const isRtl = typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(event.currentTarget).direction === "rtl" || typeof document !== "undefined" && document.documentElement?.dir === "rtl";
+    const nextIdx = key === "Home" ? 0 : key === "End" ? btns.length - 1 : key === "ArrowRight" ? isRtl ? (idx - 1 + btns.length) % btns.length : (idx + 1) % btns.length : isRtl ? (idx + 1) % btns.length : (idx - 1 + btns.length) % btns.length;
+    event.preventDefault();
+    event.stopPropagation();
+    try {
+      btns[nextIdx].focus();
+    } catch (_) {
+    }
+  }, className: "flex flex-wrap gap-1.5" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2418,6 +2460,7 @@ function InfoModal({
   }, [selectedFeature]);
   const closeHandlerRef = React.useRef(handleSetShowInfoModalToFalse);
   closeHandlerRef.current = handleSetShowInfoModalToFalse;
+  const infoDragFromInsideRef = React.useRef(false);
   React.useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return void 0;
@@ -2432,7 +2475,7 @@ function InfoModal({
     while (cursor && body && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]')) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]')) return;
         seenSiblings.add(sibling);
         const hadInert = sibling.hasAttribute("inert");
         const prevInert = sibling.inert;
@@ -2480,13 +2523,35 @@ function InfoModal({
     });
     (getFocusable()[0] || dialog).focus();
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
       if (!dialog.isConnected || event.defaultPrevented) return;
       const topTrap = trapStack && trapStack[trapStack.length - 1];
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === "function" && topTrap.root.contains(dialog))) return;
       if (event.key === "Escape") {
         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        const activeEl = document.activeElement;
+        try {
+          if (activeEl && activeEl.tagName === "SELECT" && typeof activeEl.matches === "function" && activeEl.matches(":open")) return;
+        } catch (_) {
+        }
         const escapeClearTarget = event.target?.closest?.('[data-info-modal-escape-clears="true"]');
         if (escapeClearTarget?.value) return;
+        const openDetails = activeEl && typeof activeEl.closest === "function" && activeEl.closest("details[open]") || event.target && typeof event.target.closest === "function" && event.target.closest("details[open]");
+        if (openDetails && dialog.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
+          openDetails.open = false;
+          try {
+            openDetails.dispatchEvent(new Event("toggle"));
+          } catch (_) {
+          }
+          try {
+            openDetails.querySelector(":scope > summary")?.focus();
+          } catch (_) {
+          }
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         closeHandlerRef.current?.();
@@ -2573,10 +2638,13 @@ function InfoModal({
     if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
-    const tabs = Array.from(event.currentTarget.parentElement.querySelectorAll('[role="tab"]'));
+    const tablist = event.currentTarget.parentElement;
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
     const current = tabs.indexOf(event.currentTarget);
     if (!tabs.length || current < 0) return;
-    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (current + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    const isRtl = typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(tablist).direction === "rtl" || typeof document !== "undefined" && document.documentElement?.dir === "rtl";
+    const step = event.key === "ArrowRight" ? isRtl ? -1 : 1 : isRtl ? 1 : -1;
+    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (current + step + tabs.length) % tabs.length;
     tabs[next].focus();
     tabs[next].click();
   };
@@ -2587,13 +2655,13 @@ function InfoModal({
     orange: "bg-orange-50 border-orange-200 text-orange-700",
     pink: "bg-pink-50 border-pink-200 text-pink-700",
     blue: "bg-blue-50 border-blue-200 text-blue-700",
-    green: "bg-green-50 border-green-200 text-green-700",
+    green: "bg-green-50 border-green-200 text-green-900",
     rose: "bg-rose-50 border-rose-200 text-rose-700",
     cyan: "bg-cyan-50 border-cyan-200 text-cyan-700",
     emerald: "bg-emerald-50 border-emerald-200 text-emerald-700",
     fuchsia: "bg-fuchsia-50 border-fuchsia-200 text-fuchsia-700",
     yellow: "bg-yellow-50 border-yellow-200 text-yellow-800",
-    amber: "bg-amber-50 border-amber-200 text-amber-700",
+    amber: "bg-amber-50 border-amber-200 text-amber-900",
     violet: "bg-violet-50 border-violet-200 text-violet-700",
     slate: "bg-slate-50 border-slate-200 text-slate-700"
   };
@@ -2692,324 +2760,375 @@ function InfoModal({
     { id: "sel", value: selCatalogCount, label: t("about.glance_sel") || "SEL Hub tools", onOpen: () => openAtlasAtHub("sel"), sr: glanceAtlasSr },
     { id: "guides", value: featureCatalogItems.length, label: t("about.glance_guides") || "Feature guides", onOpen: handleSetInfoModalTabToFeatures, sr: t("about.glance_open_guides_sr") || "opens the Feature Guide" }
   ].filter((item) => item.value > 0);
-  return /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "no-print print:hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[300] flex items-stretch sm:items-center justify-center p-0 sm:p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:duration-200", onClick: handleSetShowInfoModalToFalse }, /* @__PURE__ */ React.createElement("div", { ref: dialogRef, "data-info-modal": "true", tabIndex: -1, className: "allo-docsuite bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-4xl w-full h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-hidden flex flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2", role: "dialog", "aria-modal": "true", "aria-labelledby": "info-modal-title", "aria-describedby": "info-modal-description", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("p", { id: "info-modal-description", className: "sr-only" }, t("about.modal_description") || "About AlloFlow, a map of its tools, guides to major features, privacy information, and open-source credits."), /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-700 px-4 py-3 sm:p-4 text-white flex justify-between items-center gap-3 shrink-0" }, /* @__PURE__ */ React.createElement("h3", { id: "info-modal-title", className: "min-w-0 font-bold text-lg leading-tight flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Layers, { size: 20, className: "shrink-0", "aria-hidden": "true" }), " ", t("about.title") || "About AlloFlow"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowInfoModalToFalse, className: "min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-full hover:bg-indigo-600 focus:bg-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("div", { ref: tabListRef, className: "flex border-b border-slate-200 bg-slate-50 shrink-0 overflow-x-auto overscroll-x-contain scroll-px-2", role: "tablist", "aria-orientation": "horizontal", "aria-label": t("about.title") || "About AlloFlow" }, /* @__PURE__ */ React.createElement(
-    "button",
+  return /* @__PURE__ */ React.createElement(
+    "div",
     {
-      type: "button",
-      id: "info-tab-about",
-      role: "tab",
-      "aria-selected": infoModalTab === "about",
-      "aria-controls": "info-modal-panel",
-      tabIndex: infoModalTab === "about" ? 0 : -1,
-      onKeyDown: handleTabKeyDown,
-      onClick: handleSetInfoModalTabToAbout,
-      className: `shrink-0 sm:flex-1 min-w-[7rem] sm:min-w-0 min-h-11 whitespace-nowrap px-3 py-3 text-sm font-bold transition-colors motion-reduce:transition-none border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 ${infoModalTab === "about" ? "border-indigo-600 text-indigo-700 bg-white" : "border-transparent text-slate-600 hover:text-slate-700"}`
-    },
-    t("about.tab_home") || "About"
-  ), /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      id: "info-tab-atlas",
-      role: "tab",
-      "aria-selected": infoModalTab === "atlas",
-      "aria-controls": "info-modal-panel",
-      tabIndex: infoModalTab === "atlas" ? 0 : -1,
-      onKeyDown: handleTabKeyDown,
-      onClick: handleSetInfoModalTabToAtlas,
-      className: `shrink-0 sm:flex-1 min-w-[7rem] sm:min-w-0 min-h-11 whitespace-nowrap px-3 py-3 text-sm font-bold transition-colors motion-reduce:transition-none border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 ${infoModalTab === "atlas" ? "border-indigo-600 text-indigo-700 bg-white" : "border-transparent text-slate-600 hover:text-slate-700"}`
-    },
-    t("about.tab_atlas") || "Atlas"
-  ), /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      id: "info-tab-features",
-      role: "tab",
-      "aria-selected": infoModalTab === "features",
-      "aria-controls": "info-modal-panel",
-      tabIndex: infoModalTab === "features" ? 0 : -1,
-      onKeyDown: handleTabKeyDown,
-      onClick: handleSetInfoModalTabToFeatures,
-      className: `shrink-0 sm:flex-1 min-w-[7rem] sm:min-w-0 min-h-11 whitespace-nowrap px-3 py-3 text-sm font-bold transition-colors motion-reduce:transition-none border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 ${infoModalTab === "features" ? "border-indigo-600 text-indigo-700 bg-white" : "border-transparent text-slate-600 hover:text-slate-700"}`
-    },
-    t("about.tab_features") || "Feature Guide"
-  ), /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      id: "info-tab-privacy",
-      role: "tab",
-      "aria-selected": infoModalTab === "privacy",
-      "aria-controls": "info-modal-panel",
-      tabIndex: infoModalTab === "privacy" ? 0 : -1,
-      onKeyDown: handleTabKeyDown,
-      onClick: handleSetInfoModalTabToPrivacy,
-      className: `shrink-0 sm:flex-1 min-w-[7rem] sm:min-w-0 min-h-11 whitespace-nowrap px-3 py-3 text-sm font-bold transition-colors motion-reduce:transition-none border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 ${infoModalTab === "privacy" ? "border-indigo-600 text-indigo-700 bg-white" : "border-transparent text-slate-600 hover:text-slate-700"}`
-    },
-    t("about.tab_privacy") || "Privacy"
-  ), /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      id: "info-tab-opensource",
-      role: "tab",
-      "aria-selected": infoModalTab === "opensource",
-      "aria-controls": "info-modal-panel",
-      tabIndex: infoModalTab === "opensource" ? 0 : -1,
-      onKeyDown: handleTabKeyDown,
-      onClick: handleSetInfoModalTabToOpenSource,
-      className: `shrink-0 sm:flex-1 min-w-[7rem] sm:min-w-0 min-h-11 whitespace-nowrap px-3 py-3 text-sm font-bold transition-colors motion-reduce:transition-none border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 ${infoModalTab === "opensource" ? "border-indigo-600 text-indigo-700 bg-white" : "border-transparent text-slate-600 hover:text-slate-700"}`
-    },
-    t("about.tab_opensource") || "Open Source"
-  )), /* @__PURE__ */ React.createElement("div", { ref: panelRef, id: "info-modal-panel", role: "tabpanel", "aria-labelledby": `info-tab-${infoModalTab}`, tabIndex: 0, className: "flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto overscroll-contain custom-scrollbar focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600" }, infoModalTab === "about" ? /* @__PURE__ */ React.createElement("div", { className: "space-y-6 text-slate-700", "data-about-home": "true" }, /* @__PURE__ */ React.createElement("section", { className: "rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-teal-50 p-4 sm:p-5 shadow-sm", "aria-labelledby": "about-alloflow-heading" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold uppercase tracking-wider text-indigo-700" }, t("about.hero_eyebrow") || "Free, open source, built on Universal Design for Learning"), /* @__PURE__ */ React.createElement("h4", { id: "about-alloflow-heading", className: "mt-1 text-xl font-extrabold leading-tight text-indigo-950" }, t("about.intro_heading") || "What AlloFlow is"), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm leading-relaxed" }, t("about.intro_body") || "AlloFlow is a free, open-source toolkit for differentiated teaching. Teachers turn one source into adapted texts, glossaries, activities, and assessments, and students use the same tools with built-in reading and language supports. Many tools work without AI, and some work offline."), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm leading-relaxed" }, t("about.intro_more") || "It also includes the Lesson Map for building a lesson step by step, the STEAM Lab, the SEL Hub, a Reading Library of openly licensed books, practice packets that work offline, and live class sessions."), aboutGlance.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-4 grid grid-cols-3 gap-2 list-none", "aria-label": t("about.glance_label") || "AlloFlow at a glance" }, aboutGlance.map(({ id, value, label, onOpen, sr }) => /* @__PURE__ */ React.createElement("li", { key: id }, /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      "data-about-glance": id,
-      onClick: onOpen,
-      className: "group w-full h-full min-h-11 rounded-xl border border-indigo-100 bg-white/80 px-2 py-2 text-center hover:border-indigo-300 hover:bg-white transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-    },
-    /* @__PURE__ */ React.createElement("span", { className: "block text-xl font-extrabold tabular-nums text-indigo-800" }, value),
-    /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-semibold leading-tight text-slate-600 group-hover:text-indigo-800" }, label),
-    /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " (", sr, ")")
-  )))), /* @__PURE__ */ React.createElement("dl", { className: "mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs" }, (buildHash || surfaceLabel) && /* @__PURE__ */ React.createElement("div", { className: "rounded-lg bg-white/80 border border-slate-200 px-3 py-2" }, /* @__PURE__ */ React.createElement("dt", { className: "font-bold text-slate-800" }, t("about.version_label") || "Version"), /* @__PURE__ */ React.createElement("dd", { className: "text-slate-600 mt-0.5", "data-about-build": buildHash || void 0 }, [buildHash ? fmtInfo(t("about.version_build") || "Build {build}", { build: buildHash }) : "", surfaceLabel].filter(Boolean).join(" \xB7 "))), /* @__PURE__ */ React.createElement("div", { className: "rounded-lg bg-white/80 border border-slate-200 px-3 py-2" }, /* @__PURE__ */ React.createElement("dt", { className: "font-bold text-slate-800" }, t("about.license_label") || "License"), /* @__PURE__ */ React.createElement("dd", { className: "text-slate-600 mt-0.5" }, t("about.license_value") || "Free and open source (AGPL-3.0-or-later)", " \xB7 ", /* @__PURE__ */ React.createElement("a", { href: "https://github.com/Apomera/AlloFlow", target: "_blank", rel: "noopener noreferrer", className: "font-bold text-indigo-700 underline hover:text-indigo-900 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, t("about.source_link") || "Source code", " ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2197"), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " (", t("common.opens_new_tab") || "opens in a new tab", ")"))))), openReportFromInfo && /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      onClick: openReportFromInfo,
-      className: "min-h-11 mt-3 inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-    },
-    t("about.report_problem") || "Report a problem or suggest a fix"
-  )), /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "about-start-heading" }, /* @__PURE__ */ React.createElement("h4", { id: "about-start-heading", className: "text-base font-bold text-slate-900" }, t("about.start_heading") || "Start here"), /* @__PURE__ */ React.createElement("p", { className: "mt-0.5 mb-3 text-sm text-slate-600" }, t("about.start_hint") || "Find your way around AlloFlow."), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2" }, [
-    { id: "video", Icon: MonitorPlay, onClick: openVideoLibraryFromInfo, wide: true, title: t("about.start_video_title") || "Watch how it works", desc: t("about.start_video_desc") || "A silent tour of under two minutes, with a transcript. It plays from AlloFlow\u2019s own site, not a video platform." },
-    { id: "atlas", Icon: Layers, onClick: handleSetInfoModalTabToAtlas, title: t("about.start_atlas_title") || "Explore the Atlas", desc: t("about.start_atlas_desc") || "See every hub and tool, grouped by area." },
-    { id: "features", Icon: Sparkles, onClick: handleSetInfoModalTabToFeatures, title: t("about.start_features_title") || "Open the Feature Guide", desc: t("about.start_features_desc") || "What each major tool needs, does, and makes." },
-    { id: "palette", Icon: Search, onClick: () => openCommandPaletteFromInfo("", "about"), title: t("about.start_palette_title") || "Find any tool", desc: t("about.start_palette_desc") || "Search the whole app with the command palette (Ctrl+K or \u2318K)." },
-    { id: "privacy", Icon: ShieldCheck, onClick: handleSetInfoModalTabToPrivacy, title: t("about.start_privacy_title") || "Review privacy", desc: t("about.start_privacy_desc") || "Where data goes for saved work, class sessions, AI, and speech." }
-  ].map(({ id, Icon, onClick, wide, title, desc }) => /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      key: id,
-      type: "button",
-      "data-about-start": id,
-      onClick,
-      className: (wide ? "sm:col-span-2 " : "") + "group min-h-11 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-start shadow-sm hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-    },
-    /* @__PURE__ */ React.createElement("span", { className: "shrink-0 rounded-lg bg-indigo-100 p-2 text-indigo-700" }, /* @__PURE__ */ React.createElement(Icon, { size: 18, "aria-hidden": "true" })),
-    /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-bold text-slate-900" }, title), /* @__PURE__ */ React.createElement("span", { className: "block text-xs leading-snug text-slate-600 mt-0.5" }, desc)),
-    /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, className: "shrink-0 self-center text-slate-500 group-hover:text-indigo-700", "aria-hidden": "true" })
-  )))), /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "about-udl-heading", className: "space-y-3" }, /* @__PURE__ */ React.createElement("h4", { id: "about-udl-heading", className: "text-base font-bold text-slate-900" }, t("about.what_is_udl") || "What is UDL?"), /* @__PURE__ */ React.createElement("div", { className: "rounded-e-xl border-s-4 border-indigo-400 bg-indigo-50 px-4 py-3" }, /* @__PURE__ */ React.createElement("blockquote", null, /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed text-slate-800" }, t("about.udl_definition") || "Universal Design for Learning (UDL) is a framework to improve and optimize teaching and learning for all people based on scientific insights into how humans learn.")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-semibold text-slate-600" }, t("about.udl_definition_source") || "CAST, the nonprofit that publishes the UDL Guidelines")), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed" }, t("about.udl_goal") || "In the current UDL Guidelines (version 3.0), CAST describes the goal as learner agency: learners who are purposeful and reflective, resourceful and authentic, and strategic and action-oriented. Learner identity is part of every principle."), /* @__PURE__ */ React.createElement("h5", { className: "pt-1 font-bold text-slate-900" }, t("about.how_help_header") || "How does this tool help?"), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed" }, t("about.udl_how_desc") || "AlloFlow gives you options under each of the three UDL principles. Some tools draft materials with AI for you to review; many work without AI.", " ", t("about.udl_points_hint") || "Select a tool to read its guide."), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-3" }, [
-    {
-      id: "engage",
-      Icon: Heart,
-      tone: ["bg-amber-50/50 border-amber-100", "bg-amber-100 text-amber-700", "text-amber-600", "border-amber-100/50 text-amber-800"],
-      title: t("about.udl_engage_title") || "Engagement",
-      tagline: t("about.udl_engage_tagline") || "The why of learning",
-      desc: t("about.udl_engage_desc") || "Options that welcome interests and identities, sustain effort, and support emotional capacity.",
-      points: [
-        [t("about.udl_engage_p1_label") || "Adventure Mode:", t("about.udl_engage_p1") || "Choose-your-path stories and role-play", "adventure-mode"],
-        [t("about.udl_engage_p2_label") || "Interview Mode:", t("about.udl_engage_p2") || "Conversations with historical figures and experts", "interview-mode"],
-        [t("about.udl_engage_interests_label") || "Student Interests:", t("about.udl_engage_p3") || "Connect content to what students care about", ""],
-        [t("about.udl_engage_p4_label") || "SEL Hub:", t("about.udl_engage_p4") || "Practice social-emotional skills", "sel-hub"]
-      ],
-      goal: t("about.udl_engage_goal") || "Helps learners become purposeful and reflective."
-    },
-    {
-      id: "represent",
-      Icon: BookOpen,
-      tone: ["bg-emerald-50/50 border-emerald-100", "bg-emerald-100 text-emerald-700", "text-emerald-600", "border-emerald-100/50 text-emerald-800"],
-      title: t("about.udl_rep_title") || "Representation",
-      tagline: t("about.udl_rep_tagline") || "The what of learning",
-      desc: t("about.udl_rep_desc") || "Options for perceiving information, decoding language and symbols, and building understanding.",
-      points: [
-        [t("about.udl_rep_p1_label") || "Text Adaptation:", t("about.udl_rep_p1") || "Adjust complexity from kindergarten to graduate level", "text-adaptation"],
-        [t("about.udl_rep_p2_label") || "Translation:", t("about.udl_rep_p2") || "Side-by-side views in many languages", "translate"],
-        [t("about.udl_rep_p3_label") || "Immersive Reader:", t("about.udl_rep_p3") || "Focus modes and dyslexia-friendly fonts", "immersive-reader"],
-        [t("about.udl_rep_p4_label") || "Read-aloud:", t("about.udl_rep_p4") || "Text-to-speech in supported reading views", "read-aloud-voices"]
-      ],
-      goal: t("about.udl_rep_goal") || "Helps learners become resourceful and authentic."
-    },
-    {
-      id: "express",
-      Icon: CheckSquare,
-      tone: ["bg-teal-50/50 border-teal-100", "bg-teal-100 text-teal-700", "text-teal-600", "border-teal-100/50 text-teal-800"],
-      title: t("about.udl_action_title") || "Action & Expression",
-      tagline: t("about.udl_action_tagline") || "The how of learning",
-      desc: t("about.udl_action_desc") || "Options for interacting with materials, expressing ideas, and planning and monitoring work.",
-      points: [
-        [t("about.udl_action_p1_label") || "Interactive activities:", t("about.udl_action_p1") || "Sorting, sequencing, matching, and puzzles", "concept-sort"],
-        [t("about.udl_action_p2_label") || "Writing supports:", t("about.udl_action_p2") || "Sentence frames and starters", "writing-scaffolds"],
-        [t("about.udl_action_p3_label") || "Rubrics:", t("about.udl_action_rubrics") || "Clear criteria for writing, projects, and other tasks", ""],
-        [t("about.udl_action_p4_label") || "Oral fluency:", t("about.udl_action_p4") || "Recorded reading with words-correct-per-minute checks", "oral-fluency"]
-      ],
-      goal: t("about.udl_action_goal") || "Helps learners become strategic and action-oriented."
-    }
-  ].map(({ id, Icon, tone, title, tagline, desc, points, goal }) => /* @__PURE__ */ React.createElement("div", { key: id, "data-udl-principle": id, className: "p-4 rounded-xl border flex flex-col " + tone[0] }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-1" }, /* @__PURE__ */ React.createElement("div", { className: "p-1.5 rounded-lg shrink-0 " + tone[1] }, /* @__PURE__ */ React.createElement(Icon, { size: 18, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h5", { className: "font-bold text-slate-800 text-sm" }, title)), /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold uppercase tracking-wider text-slate-600 mb-1" }, tagline), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mb-2 leading-relaxed" }, desc), /* @__PURE__ */ React.createElement("ul", { className: "space-y-0.5 text-xs text-slate-700 list-none -mx-2" }, points.map(([label, text, guide], index) => /* @__PURE__ */ React.createElement("li", { key: index }, guide && featureById(guide) ? /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      "data-about-guide-link": guide,
-      onClick: () => openFeatureFromAbout(guide),
-      className: "group w-full min-h-11 flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-start hover:bg-white/80 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-    },
-    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "font-bold shrink-0 " + tone[2] }, "\u2713"),
-    /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("strong", { className: "underline decoration-dotted underline-offset-2 group-hover:decoration-solid" }, label), " ", text, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " (", t("about.udl_point_guide_sr") || "opens its guide", ")"))
-  ) : /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-1.5 px-2 py-1.5" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "font-bold shrink-0 " + tone[2] }, "\u2713"), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("strong", null, label), " ", text))))), /* @__PURE__ */ React.createElement("div", { className: "mt-auto pt-2 border-t text-xs font-medium " + tone[3] }, goal))))), /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "about-approach-heading" }, /* @__PURE__ */ React.createElement("h4", { id: "about-approach-heading", className: "text-base font-bold text-slate-900" }, t("about.approach_header") || "The AlloFlow Approach"), /* @__PURE__ */ React.createElement("dl", { className: "mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2" }, [
-    ["allo", t("about.allo_acronym_label") || "ALLO:", t("about.allo_acronym_def") || "Adaptive Levels, Layers, & Outputs"],
-    ["flow", t("about.flow_acronym_label") || "FLOW:", t("about.flow_acronym_def") || "Flexible Learning Options for Whole-Student Education"]
-  ].map(([key, label, def]) => /* @__PURE__ */ React.createElement("div", { key, className: "rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3" }, /* @__PURE__ */ React.createElement("dt", { className: "text-lg font-black tracking-widest text-indigo-700" }, String(label).replace(/\s*[:：]\s*$/, "")), /* @__PURE__ */ React.createElement("dd", { className: "mt-0.5 text-sm text-slate-700" }, def))))), /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "about-more-heading", className: "rounded-xl border border-slate-200 bg-slate-50 p-4" }, /* @__PURE__ */ React.createElement("h4", { id: "about-more-heading", className: "font-bold text-slate-900" }, t("about.more_heading") || "Keep learning"), /* @__PURE__ */ React.createElement("ul", { className: "mt-2 space-y-2 text-sm list-none" }, /* @__PURE__ */ React.createElement("li", null, /* @__PURE__ */ React.createElement("a", { href: "https://udlguidelines.cast.org/", target: "_blank", rel: "noopener noreferrer", className: "min-h-11 inline-flex items-center gap-1.5 rounded-lg py-2 font-bold text-indigo-700 underline underline-offset-2 hover:text-indigo-900 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 16, className: "shrink-0", "aria-hidden": "true" }), " ", t("about.cast_link_text") || "View Full UDL Guidelines (CAST.org)", " ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2197"), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " (", t("common.opens_new_tab") || "opens in a new tab", ")"))), isTeacherView && /* @__PURE__ */ React.createElement("li", { className: "flex items-start gap-2 text-slate-700" }, /* @__PURE__ */ React.createElement(MessageCircleQuestion, { size: 16, className: "shrink-0 mt-0.5 text-indigo-700", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, t("about.allobot_tip") || "For strategy ideas, ask AlloBot. It can suggest UDL approaches, find a tool, or help you build a lesson.")), isTeacherView && /* @__PURE__ */ React.createElement("li", null, /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      onClick: () => {
-        safeRemoveItem("allo_wizard_completed");
-        setShowWizard(true);
-        setShowInfoModal(false);
-      },
-      className: "min-h-11 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-    },
-    /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, "aria-hidden": "true" }),
-    " ",
-    t("about.reset_wizard") || "Reset Quick Start Wizard"
-  )))), /* @__PURE__ */ React.createElement(AccessibilityNote, { t, onReportProblem: openReportFromInfo }), /* @__PURE__ */ React.createElement("div", { "data-dedication": true, className: "pt-3 border-t border-slate-200 text-center text-xs text-slate-600 italic space-y-1" }, /* @__PURE__ */ React.createElement("p", null, t("about.maker") || "Made by Dr. Aaron Pomeranz, a school psychologist in Portland, Maine."), /* @__PURE__ */ React.createElement("p", null, t("about.dedication") || "For my father, Dr. Robert Pomeranz: teacher, doctor, and sci-fi nerd. He set out to repair the world, and in his own way, he did."))) : infoModalTab === "atlas" ? /* @__PURE__ */ React.createElement(AtlasTab, { t, onRequestClose: handleSetShowInfoModalToFalse, canLaunchTeacherTools: isTeacherView, initialHubId: atlasStartHub, initialGuideId: atlasStartGuide, guides: atlasGuides }) : infoModalTab === "privacy" ? /* @__PURE__ */ React.createElement(PrivacyTab, { t, onReportProblem: openReportFromInfo }) : infoModalTab === "opensource" ? /* @__PURE__ */ React.createElement(OpenSourceTab, { t, onReportProblem: openReportFromInfo }) : selectedFeature ? /* @__PURE__ */ React.createElement("div", { className: "space-y-6 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:slide-in-from-left motion-safe:duration-200 text-slate-700" }, /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      ref: featureBackRef,
-      type: "button",
-      onClick: closeFeatureDetails,
-      className: "min-h-11 flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-bold text-sm transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600 rounded px-3 py-2 cursor-pointer"
-    },
-    /* @__PURE__ */ React.createElement(ArrowLeft, { size: 16, "aria-hidden": "true" }),
-    " ",
-    selectedFeature.origin === "about" ? t("about.fg_back_about") || "Back to About" : selectedFeature.origin === "atlas" ? t("about.fg_back_atlas") || "Back to the Atlas" : t("about.fg_back") || "Back to Feature Guide"
-  ), /* @__PURE__ */ React.createElement("div", { className: `p-4 rounded-xl border ${(Object.prototype.hasOwnProperty.call(colorMap, selectedFeature.color || "slate") ? colorMap[selectedFeature.color || "slate"] : null) || "bg-slate-50 border-slate-200 text-slate-700"}` }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "p-2 bg-white/80 rounded-lg shadow-sm text-slate-800 flex items-center justify-center" }, React.createElement(featureIcon(selectedFeature.icon), { size: 24, "aria-hidden": true })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-wider block" }, selectedFeature.categoryName), /* @__PURE__ */ React.createElement("h4", { ref: featureTitleRef, tabIndex: -1, "data-feature-guide-title": "true", className: "font-extrabold text-xl leading-tight mt-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, selectedFeature.title))), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed opacity-95 mt-2" }, selectedFeature.desc)), (selectedFeature.find || selectedFeature.id === "steam-lab") && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, selectedFeature.find && /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      onClick: () => openCommandPaletteFromInfo(selectedFeature.find, "feature-guide"),
-      className: "min-h-11 inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
-    },
-    /* @__PURE__ */ React.createElement(Search, { size: 16, "aria-hidden": "true" }),
-    " ",
-    t("about.fg_find") || "Find this in AlloFlow"
-  ), selectedFeature.id === "steam-lab" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      onClick: handleSetInfoModalTabToAtlas,
-      className: "min-h-11 inline-flex items-center justify-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-3.5 py-2 text-sm font-bold text-sky-900 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
-    },
-    /* @__PURE__ */ React.createElement(Layers, { size: 16, "aria-hidden": "true" }),
-    " ",
-    t("about.fg_atlas_links") || "See direct links in the Atlas"
-  ), /* @__PURE__ */ React.createElement(
-    "a",
-    {
-      href: "https://alloflow-cdn.pages.dev/tools.html#directory-heading",
-      target: "_blank",
-      rel: "noopener noreferrer",
-      className: "min-h-11 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
-    },
-    t("about.atlas_steam_directory") || "Public tool directory",
-    " ",
-    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2197")
-  ))), /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("h5", { className: "font-bold text-slate-800 text-sm flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Sparkles, { size: 16, className: "text-indigo-500", "aria-hidden": "true" }), " ", t("about.fg_how_heading") || "How it works"), /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col md:flex-row items-stretch justify-between gap-2 md:gap-4 relative" }, [
-    ["inputs", "bg-sky-50 border-sky-200", "text-sky-800", "text-sky-900", "\u{1F4E5}", t("about.fg_inputs") || "What you bring"],
-    ["steps", "bg-indigo-50 border-indigo-200", "text-indigo-800", "text-indigo-900", "\u2699\uFE0F", t("about.fg_steps") || "What AlloFlow does"],
-    ["outputs", "bg-emerald-50 border-emerald-200", "text-emerald-800", "text-emerald-900", "\u{1F4E4}", t("about.fg_outputs") || "What you get"]
-  ].map(([field, box, heading, body, emoji, label], index) => /* @__PURE__ */ React.createElement(React.Fragment, { key: field }, index > 0 && /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "flex items-center justify-center text-slate-600 font-extrabold text-xl self-center rotate-90 md:rotate-0 my-1 md:my-0 select-none" }, "\u2794"), /* @__PURE__ */ React.createElement("div", { className: "flex-1 border p-4 rounded-xl shadow-sm " + box }, /* @__PURE__ */ React.createElement("h6", { className: "font-bold text-xs uppercase tracking-wider mb-2 flex items-center gap-1.5 " + heading }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, emoji), " ", label), React.createElement(field === "steps" ? "ol" : "ul", {
-    className: "space-y-1.5 text-xs ps-4 " + (field === "steps" ? "list-decimal " : "list-disc ") + body
-  }, (selectedFeature[field] || []).map((item, idx) => /* @__PURE__ */ React.createElement("li", { key: idx, className: "leading-snug" }, item))))))), (selectedFeature.options || []).length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 border border-slate-200 p-4 rounded-xl" }, /* @__PURE__ */ React.createElement("h5", { className: "font-bold text-slate-800 text-xs uppercase tracking-wider mb-2.5 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F527}"), " ", t("about.fg_options") || "Choices you can make"), /* @__PURE__ */ React.createElement("ul", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 list-none ps-1" }, selectedFeature.options.map((item, idx) => /* @__PURE__ */ React.createElement("li", { key: idx, className: "flex items-start gap-2 leading-tight" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "w-1.5 h-1.5 bg-indigo-500 rounded-full shrink-0 mt-1.5" }), /* @__PURE__ */ React.createElement("span", null, item))))), selectedFeature.tip && /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 border border-amber-200 p-4 rounded-xl text-amber-900 flex gap-2.5" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "text-xl leading-none select-none" }, "\u{1F4A1}"), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { className: "text-xs uppercase tracking-wider font-extrabold block mb-0.5" }, t("about.fg_tip") || "Tip"), /* @__PURE__ */ React.createElement("p", { className: "text-xs leading-relaxed" }, selectedFeature.tip))))), (prevFeature || nextFeature) && /* @__PURE__ */ React.createElement("nav", { "aria-label": t("about.fg_more_guides_aria") || "More guides", className: "grid grid-cols-1 sm:grid-cols-2 gap-2 pt-4 border-t border-slate-200" }, prevFeature ? /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      "data-feature-step": "prev",
-      onClick: () => stepToFeature(prevFeature),
-      className: "min-h-11 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-start hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
-    },
-    /* @__PURE__ */ React.createElement(ArrowLeft, { size: 16, className: "shrink-0 text-indigo-600", "aria-hidden": "true" }),
-    /* @__PURE__ */ React.createElement("span", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, t("about.fg_prev") || "Previous guide", /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, ":")), /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-bold text-slate-800 break-words" }, prevFeature.title))
-  ) : /* @__PURE__ */ React.createElement("span", { className: "hidden sm:block", "aria-hidden": "true" }), nextFeature && /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      "data-feature-step": "next",
-      onClick: () => stepToFeature(nextFeature),
-      className: "min-h-11 flex items-center justify-end gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-end hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
-    },
-    /* @__PURE__ */ React.createElement("span", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, t("about.fg_next") || "Next guide", /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, ":")), /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-bold text-slate-800 break-words" }, nextFeature.title)),
-    /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, className: "shrink-0 text-indigo-600", "aria-hidden": "true" })
-  ))) : /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("section", { className: "rounded-xl border border-indigo-100 bg-indigo-50 p-4 sm:flex sm:items-center sm:justify-between sm:gap-4", "aria-labelledby": "feature-guide-heading" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: "feature-guide-heading", className: "font-bold text-indigo-900" }, t("about.tab_features") || "Feature Guide"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 leading-relaxed mt-1" }, fmtInfo(t("about.fg_intro") || "Guides to {count} major tools: what each one needs, does, and makes. The Atlas lists every tool.", { count: featureCatalogItems.length }))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetInfoModalTabToAtlas, className: "min-h-11 mt-3 sm:mt-0 shrink-0 inline-flex items-center justify-center gap-2 rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" }, /* @__PURE__ */ React.createElement(Layers, { size: 15, "aria-hidden": "true" }), " ", t("about.fg_open_atlas") || "Open the Atlas")), /* @__PURE__ */ React.createElement("div", { role: "search", "aria-label": t("about.fg_search_aria") || "Search the Feature Guide", className: "rounded-xl border border-slate-200 bg-slate-50 p-3" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "feature-guide-search", className: "block text-xs font-bold text-slate-700 mb-1.5" }, t("about.fg_search_label") || "Search the guides"), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "relative flex-1" }, /* @__PURE__ */ React.createElement(Search, { size: 15, className: "absolute start-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement(
-    "input",
-    {
-      id: "feature-guide-search",
-      type: "search",
-      "data-info-modal-escape-clears": "true",
-      value: featureQuery,
-      onChange: (event) => setFeatureQuery(event.target.value),
-      onKeyDown: (event) => {
-        if (event.key === "Escape" && featureQuery) {
-          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
-          event.preventDefault();
-          event.stopPropagation();
-          setFeatureQuery("");
+      role: "presentation",
+      className: "no-print print:hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[300] flex items-stretch sm:items-center justify-center p-0 sm:p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:duration-200",
+      onMouseDown: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) {
+          infoDragFromInsideRef.current = true;
+          return;
         }
+        infoDragFromInsideRef.current = e.target !== e.currentTarget;
       },
-      placeholder: t("about.fg_search_placeholder") || "Search by tool, category, or purpose\u2026",
-      className: "w-full min-h-11 rounded-lg border border-slate-300 bg-white ps-9 pe-3 py-2 text-sm text-slate-800 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-    }
-  )), featureQuery && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setFeatureQuery(""), className: "min-h-11 rounded-lg px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, t("about.fg_clear") || "Clear")), availableFeatureCategories.length >= 2 && /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("about.fg_filter_aria") || "Filter the guides by category", className: "mt-2.5 flex flex-wrap gap-1.5" }, /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      "data-feature-category": "all",
-      "aria-pressed": activeFeatureCategory === "all",
-      onClick: () => setFeatureCategory("all"),
-      className: `min-h-11 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ${activeFeatureCategory === "all" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}`
+      onClick: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
+        const dragged = infoDragFromInsideRef.current;
+        infoDragFromInsideRef.current = false;
+        if (!dragged && e.target === e.currentTarget) handleSetShowInfoModalToFalse();
+      }
     },
-    fmtInfo(t("about.fg_all") || "All ({count})", { count: featureCatalogItems.length })
-  ), availableFeatureCategories.map((catKey) => {
-    const isActive = activeFeatureCategory === catKey;
-    return /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { ref: dialogRef, "data-info-modal": "true", tabIndex: -1, className: "allo-docsuite bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-4xl w-full h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-hidden flex flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2", role: "dialog", "aria-modal": "true", "aria-labelledby": "info-modal-title", "aria-describedby": "info-modal-description", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("p", { id: "info-modal-description", className: "sr-only" }, t("about.modal_description") || "About AlloFlow, a map of its tools, guides to major features, privacy information, and open-source credits."), /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-700 px-4 py-3 sm:p-4 text-white flex justify-between items-center gap-3 shrink-0" }, /* @__PURE__ */ React.createElement("h3", { id: "info-modal-title", className: "min-w-0 font-bold text-lg leading-tight flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Layers, { size: 20, className: "shrink-0", "aria-hidden": "true" }), " ", t("about.title") || "About AlloFlow"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetShowInfoModalToFalse, className: "min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-full hover:bg-indigo-600 focus:bg-indigo-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none", "aria-label": t("common.close") || "Close" }, /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("div", { ref: tabListRef, className: "flex border-b border-slate-200 bg-slate-50 shrink-0 overflow-x-auto overscroll-x-contain scroll-px-2", role: "tablist", "aria-orientation": "horizontal", "aria-label": t("about.title") || "About AlloFlow" }, /* @__PURE__ */ React.createElement(
       "button",
       {
-        key: catKey,
         type: "button",
-        "data-feature-category": catKey,
-        "aria-pressed": isActive,
-        onClick: () => setFeatureCategory(catKey),
-        className: `min-h-11 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ${isActive ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}`
+        id: "info-tab-about",
+        role: "tab",
+        "aria-selected": infoModalTab === "about",
+        "aria-controls": "info-modal-panel",
+        tabIndex: infoModalTab === "about" ? 0 : -1,
+        onKeyDown: handleTabKeyDown,
+        onClick: handleSetInfoModalTabToAbout,
+        className: `shrink-0 sm:flex-1 min-w-[7rem] sm:min-w-0 min-h-11 whitespace-nowrap px-3 py-3 text-sm font-bold transition-colors motion-reduce:transition-none border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 ${infoModalTab === "about" ? "border-indigo-600 text-indigo-700 bg-white" : "border-transparent text-slate-600 hover:text-slate-700"}`
       },
-      featureCategoryNames[catKey],
-      " (",
-      featureCategoryCounts[catKey],
-      ")"
-    );
-  })), /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", className: "text-xs text-slate-600 mt-1.5" }, activeFeatureCategory !== "all" ? fmtInfo(t("about.fg_showing_in") || "Showing {shown} of {total} guides in {category}", { shown: visibleFeatureItems.length, total: featureCatalogItems.length, category: featureCategoryNames[activeFeatureCategory] }) : fmtInfo(t("about.fg_showing") || "Showing {shown} of {total} guides", { shown: visibleFeatureItems.length, total: featureCatalogItems.length }))), FEATURE_GUIDE_CATEGORY_ORDER.map((catKey) => {
-    const categoryItems = visibleFeatureItems.filter((item) => item.category === catKey);
-    const categoryTitle = featureCategoryNames[catKey] || catKey;
-    if (categoryItems.length === 0) return null;
-    return /* @__PURE__ */ React.createElement("div", { key: catKey }, /* @__PURE__ */ React.createElement("h5", { className: "font-black text-slate-600 uppercase tracking-widest text-xs mb-3 border-b border-slate-200 pb-1" }, categoryTitle), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" }, categoryItems.map((feature) => {
-      const IconComponent = featureIcon(feature.icon);
-      const colorClass = Object.prototype.hasOwnProperty.call(colorMap, feature.color || "slate") ? colorMap[feature.color || "slate"] : colorMap.slate;
+      t("about.tab_home") || "About"
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        id: "info-tab-atlas",
+        role: "tab",
+        "aria-selected": infoModalTab === "atlas",
+        "aria-controls": "info-modal-panel",
+        tabIndex: infoModalTab === "atlas" ? 0 : -1,
+        onKeyDown: handleTabKeyDown,
+        onClick: handleSetInfoModalTabToAtlas,
+        className: `shrink-0 sm:flex-1 min-w-[7rem] sm:min-w-0 min-h-11 whitespace-nowrap px-3 py-3 text-sm font-bold transition-colors motion-reduce:transition-none border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 ${infoModalTab === "atlas" ? "border-indigo-600 text-indigo-700 bg-white" : "border-transparent text-slate-600 hover:text-slate-700"}`
+      },
+      t("about.tab_atlas") || "Atlas"
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        id: "info-tab-features",
+        role: "tab",
+        "aria-selected": infoModalTab === "features",
+        "aria-controls": "info-modal-panel",
+        tabIndex: infoModalTab === "features" ? 0 : -1,
+        onKeyDown: handleTabKeyDown,
+        onClick: handleSetInfoModalTabToFeatures,
+        className: `shrink-0 sm:flex-1 min-w-[7rem] sm:min-w-0 min-h-11 whitespace-nowrap px-3 py-3 text-sm font-bold transition-colors motion-reduce:transition-none border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 ${infoModalTab === "features" ? "border-indigo-600 text-indigo-700 bg-white" : "border-transparent text-slate-600 hover:text-slate-700"}`
+      },
+      t("about.tab_features") || "Feature Guide"
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        id: "info-tab-privacy",
+        role: "tab",
+        "aria-selected": infoModalTab === "privacy",
+        "aria-controls": "info-modal-panel",
+        tabIndex: infoModalTab === "privacy" ? 0 : -1,
+        onKeyDown: handleTabKeyDown,
+        onClick: handleSetInfoModalTabToPrivacy,
+        className: `shrink-0 sm:flex-1 min-w-[7rem] sm:min-w-0 min-h-11 whitespace-nowrap px-3 py-3 text-sm font-bold transition-colors motion-reduce:transition-none border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 ${infoModalTab === "privacy" ? "border-indigo-600 text-indigo-700 bg-white" : "border-transparent text-slate-600 hover:text-slate-700"}`
+      },
+      t("about.tab_privacy") || "Privacy"
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        id: "info-tab-opensource",
+        role: "tab",
+        "aria-selected": infoModalTab === "opensource",
+        "aria-controls": "info-modal-panel",
+        tabIndex: infoModalTab === "opensource" ? 0 : -1,
+        onKeyDown: handleTabKeyDown,
+        onClick: handleSetInfoModalTabToOpenSource,
+        className: `shrink-0 sm:flex-1 min-w-[7rem] sm:min-w-0 min-h-11 whitespace-nowrap px-3 py-3 text-sm font-bold transition-colors motion-reduce:transition-none border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 ${infoModalTab === "opensource" ? "border-indigo-600 text-indigo-700 bg-white" : "border-transparent text-slate-600 hover:text-slate-700"}`
+      },
+      t("about.tab_opensource") || "Open Source"
+    )), /* @__PURE__ */ React.createElement("div", { ref: panelRef, id: "info-modal-panel", role: "tabpanel", "aria-labelledby": `info-tab-${infoModalTab}`, tabIndex: 0, className: "flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto overscroll-contain custom-scrollbar focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600" }, infoModalTab === "about" ? /* @__PURE__ */ React.createElement("div", { className: "space-y-6 text-slate-700", "data-about-home": "true" }, /* @__PURE__ */ React.createElement("section", { className: "rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-teal-50 p-4 sm:p-5 shadow-sm", "aria-labelledby": "about-alloflow-heading" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold uppercase tracking-wider text-indigo-700" }, t("about.hero_eyebrow") || "Free, open source, built on Universal Design for Learning"), /* @__PURE__ */ React.createElement("h4", { id: "about-alloflow-heading", className: "mt-1 text-xl font-extrabold leading-tight text-indigo-950" }, t("about.intro_heading") || "What AlloFlow is"), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm leading-relaxed" }, t("about.intro_body") || "AlloFlow is a free, open-source toolkit for differentiated teaching. Teachers turn one source into adapted texts, glossaries, activities, and assessments, and students use the same tools with built-in reading and language supports. Many tools work without AI, and some work offline."), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm leading-relaxed" }, t("about.intro_more") || "It also includes the Lesson Map for building a lesson step by step, the STEAM Lab, the SEL Hub, a Reading Library of openly licensed books, practice packets that work offline, and live class sessions."), aboutGlance.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-4 grid grid-cols-3 gap-2 list-none", "aria-label": t("about.glance_label") || "AlloFlow at a glance" }, aboutGlance.map(({ id, value, label, onOpen, sr }) => /* @__PURE__ */ React.createElement("li", { key: id }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-about-glance": id,
+        onClick: onOpen,
+        className: "group w-full h-full min-h-11 rounded-xl border border-indigo-100 bg-white/80 px-2 py-2 text-center hover:border-indigo-300 hover:bg-white transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "block text-xl font-extrabold tabular-nums text-indigo-800" }, value),
+      /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-semibold leading-tight text-slate-600 group-hover:text-indigo-800" }, label),
+      /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " (", sr, ")")
+    )))), /* @__PURE__ */ React.createElement("dl", { className: "mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs" }, (buildHash || surfaceLabel) && /* @__PURE__ */ React.createElement("div", { className: "rounded-lg bg-white/80 border border-slate-200 px-3 py-2" }, /* @__PURE__ */ React.createElement("dt", { className: "font-bold text-slate-800" }, t("about.version_label") || "Version"), /* @__PURE__ */ React.createElement("dd", { className: "text-slate-600 mt-0.5", "data-about-build": buildHash || void 0 }, [buildHash ? fmtInfo(t("about.version_build") || "Build {build}", { build: buildHash }) : "", surfaceLabel].filter(Boolean).join(" \xB7 "))), /* @__PURE__ */ React.createElement("div", { className: "rounded-lg bg-white/80 border border-slate-200 px-3 py-2" }, /* @__PURE__ */ React.createElement("dt", { className: "font-bold text-slate-800" }, t("about.license_label") || "License"), /* @__PURE__ */ React.createElement("dd", { className: "text-slate-600 mt-0.5" }, t("about.license_value") || "Free and open source (AGPL-3.0-or-later)", " \xB7 ", /* @__PURE__ */ React.createElement("a", { href: "https://github.com/Apomera/AlloFlow", target: "_blank", rel: "noopener noreferrer", className: "font-bold text-indigo-700 underline hover:text-indigo-900 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, t("about.source_link") || "Source code", " ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2197"), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " (", t("common.opens_new_tab") || "opens in a new tab", ")"))))), openReportFromInfo && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: openReportFromInfo,
+        className: "min-h-11 mt-3 inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      },
+      t("about.report_problem") || "Report a problem or suggest a fix"
+    )), /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "about-start-heading" }, /* @__PURE__ */ React.createElement("h4", { id: "about-start-heading", className: "text-base font-bold text-slate-900" }, t("about.start_heading") || "Start here"), /* @__PURE__ */ React.createElement("p", { className: "mt-0.5 mb-3 text-sm text-slate-600" }, t("about.start_hint") || "Find your way around AlloFlow."), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2" }, [
+      { id: "video", Icon: MonitorPlay, onClick: openVideoLibraryFromInfo, wide: true, title: t("about.start_video_title") || "Watch how it works", desc: t("about.start_video_desc") || "A silent tour of under two minutes, with a transcript. It plays from AlloFlow\u2019s own site, not a video platform." },
+      { id: "atlas", Icon: Layers, onClick: handleSetInfoModalTabToAtlas, title: t("about.start_atlas_title") || "Explore the Atlas", desc: t("about.start_atlas_desc") || "See every hub and tool, grouped by area." },
+      { id: "features", Icon: Sparkles, onClick: handleSetInfoModalTabToFeatures, title: t("about.start_features_title") || "Open the Feature Guide", desc: t("about.start_features_desc") || "What each major tool needs, does, and makes." },
+      { id: "palette", Icon: Search, onClick: () => openCommandPaletteFromInfo("", "about"), title: t("about.start_palette_title") || "Find any tool", desc: t("about.start_palette_desc") || "Search the whole app with the command palette (Ctrl+K or \u2318K)." },
+      { id: "privacy", Icon: ShieldCheck, onClick: handleSetInfoModalTabToPrivacy, title: t("about.start_privacy_title") || "Review privacy", desc: t("about.start_privacy_desc") || "Where data goes for saved work, class sessions, AI, and speech." }
+    ].map(({ id, Icon, onClick, wide, title, desc }) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: id,
+        type: "button",
+        "data-about-start": id,
+        onClick,
+        className: (wide ? "sm:col-span-2 " : "") + "group min-h-11 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-start shadow-sm hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "shrink-0 rounded-lg bg-indigo-100 p-2 text-indigo-700" }, /* @__PURE__ */ React.createElement(Icon, { size: 18, "aria-hidden": "true" })),
+      /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-bold text-slate-900" }, title), /* @__PURE__ */ React.createElement("span", { className: "block text-xs leading-snug text-slate-600 mt-0.5" }, desc)),
+      /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, className: "shrink-0 self-center text-slate-500 group-hover:text-indigo-700", "aria-hidden": "true" })
+    )))), /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "about-udl-heading", className: "space-y-3" }, /* @__PURE__ */ React.createElement("h4", { id: "about-udl-heading", className: "text-base font-bold text-slate-900" }, t("about.what_is_udl") || "What is UDL?"), /* @__PURE__ */ React.createElement("div", { className: "rounded-e-xl border-s-4 border-indigo-400 bg-indigo-50 px-4 py-3" }, /* @__PURE__ */ React.createElement("blockquote", null, /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed text-slate-800" }, t("about.udl_definition") || "Universal Design for Learning (UDL) is a framework to improve and optimize teaching and learning for all people based on scientific insights into how humans learn.")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-semibold text-slate-600" }, t("about.udl_definition_source") || "CAST, the nonprofit that publishes the UDL Guidelines")), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed" }, t("about.udl_goal") || "In the current UDL Guidelines (version 3.0), CAST describes the goal as learner agency: learners who are purposeful and reflective, resourceful and authentic, and strategic and action-oriented. Learner identity is part of every principle."), /* @__PURE__ */ React.createElement("h5", { className: "pt-1 font-bold text-slate-900" }, t("about.how_help_header") || "How does this tool help?"), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed" }, t("about.udl_how_desc") || "AlloFlow gives you options under each of the three UDL principles. Some tools draft materials with AI for you to review; many work without AI.", " ", t("about.udl_points_hint") || "Select a tool to read its guide."), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-3" }, [
+      {
+        id: "engage",
+        Icon: Heart,
+        tone: ["bg-amber-50/50 border-amber-100", "bg-amber-100 text-amber-700", "text-amber-600", "border-amber-100/50 text-amber-800"],
+        title: t("about.udl_engage_title") || "Engagement",
+        tagline: t("about.udl_engage_tagline") || "The why of learning",
+        desc: t("about.udl_engage_desc") || "Options that welcome interests and identities, sustain effort, and support emotional capacity.",
+        points: [
+          [t("about.udl_engage_p1_label") || "Adventure Mode:", t("about.udl_engage_p1") || "Choose-your-path stories and role-play", "adventure-mode"],
+          [t("about.udl_engage_p2_label") || "Interview Mode:", t("about.udl_engage_p2") || "Conversations with historical figures and experts", "interview-mode"],
+          [t("about.udl_engage_interests_label") || "Student Interests:", t("about.udl_engage_p3") || "Connect content to what students care about", ""],
+          [t("about.udl_engage_p4_label") || "SEL Hub:", t("about.udl_engage_p4") || "Practice social-emotional skills", "sel-hub"]
+        ],
+        goal: t("about.udl_engage_goal") || "Helps learners become purposeful and reflective."
+      },
+      {
+        id: "represent",
+        Icon: BookOpen,
+        tone: ["bg-emerald-50/50 border-emerald-100", "bg-emerald-100 text-emerald-700", "text-emerald-600", "border-emerald-100/50 text-emerald-800"],
+        title: t("about.udl_rep_title") || "Representation",
+        tagline: t("about.udl_rep_tagline") || "The what of learning",
+        desc: t("about.udl_rep_desc") || "Options for perceiving information, decoding language and symbols, and building understanding.",
+        points: [
+          [t("about.udl_rep_p1_label") || "Text Adaptation:", t("about.udl_rep_p1") || "Adjust complexity from kindergarten to graduate level", "text-adaptation"],
+          [t("about.udl_rep_p2_label") || "Translation:", t("about.udl_rep_p2") || "Side-by-side views in many languages", "translate"],
+          [t("about.udl_rep_p3_label") || "Immersive Reader:", t("about.udl_rep_p3") || "Focus modes and dyslexia-friendly fonts", "immersive-reader"],
+          [t("about.udl_rep_p4_label") || "Read-aloud:", t("about.udl_rep_p4") || "Text-to-speech in supported reading views", "read-aloud-voices"]
+        ],
+        goal: t("about.udl_rep_goal") || "Helps learners become resourceful and authentic."
+      },
+      {
+        id: "express",
+        Icon: CheckSquare,
+        tone: ["bg-teal-50/50 border-teal-100", "bg-teal-100 text-teal-700", "text-teal-600", "border-teal-100/50 text-teal-800"],
+        title: t("about.udl_action_title") || "Action & Expression",
+        tagline: t("about.udl_action_tagline") || "The how of learning",
+        desc: t("about.udl_action_desc") || "Options for interacting with materials, expressing ideas, and planning and monitoring work.",
+        points: [
+          [t("about.udl_action_p1_label") || "Interactive activities:", t("about.udl_action_p1") || "Sorting, sequencing, matching, and puzzles", "concept-sort"],
+          [t("about.udl_action_p2_label") || "Writing supports:", t("about.udl_action_p2") || "Sentence frames and starters", "writing-scaffolds"],
+          [t("about.udl_action_p3_label") || "Rubrics:", t("about.udl_action_rubrics") || "Clear criteria for writing, projects, and other tasks", ""],
+          [t("about.udl_action_p4_label") || "Oral fluency:", t("about.udl_action_p4") || "Recorded reading with words-correct-per-minute checks", "oral-fluency"]
+        ],
+        goal: t("about.udl_action_goal") || "Helps learners become strategic and action-oriented."
+      }
+    ].map(({ id, Icon, tone, title, tagline, desc, points, goal }) => /* @__PURE__ */ React.createElement("div", { key: id, "data-udl-principle": id, className: "p-4 rounded-xl border flex flex-col " + tone[0] }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-1" }, /* @__PURE__ */ React.createElement("div", { className: "p-1.5 rounded-lg shrink-0 " + tone[1] }, /* @__PURE__ */ React.createElement(Icon, { size: 18, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h5", { className: "font-bold text-slate-800 text-sm" }, title)), /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold uppercase tracking-wider text-slate-600 mb-1" }, tagline), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mb-2 leading-relaxed" }, desc), /* @__PURE__ */ React.createElement("ul", { className: "space-y-0.5 text-xs text-slate-700 list-none -mx-2" }, points.map(([label, text, guide], index) => /* @__PURE__ */ React.createElement("li", { key: index }, guide && featureById(guide) ? /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-about-guide-link": guide,
+        onClick: () => openFeatureFromAbout(guide),
+        className: "group w-full min-h-11 flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-start hover:bg-white/80 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      },
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "font-bold shrink-0 " + tone[2] }, "\u2713"),
+      /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("strong", { className: "underline decoration-dotted underline-offset-2 group-hover:decoration-solid" }, label), " ", text, /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " (", t("about.udl_point_guide_sr") || "opens its guide", ")"))
+    ) : /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-1.5 px-2 py-1.5" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "font-bold shrink-0 " + tone[2] }, "\u2713"), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("strong", null, label), " ", text))))), /* @__PURE__ */ React.createElement("div", { className: "mt-auto pt-2 border-t text-xs font-medium " + tone[3] }, goal))))), /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "about-approach-heading" }, /* @__PURE__ */ React.createElement("h4", { id: "about-approach-heading", className: "text-base font-bold text-slate-900" }, t("about.approach_header") || "The AlloFlow Approach"), /* @__PURE__ */ React.createElement("dl", { className: "mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2" }, [
+      ["allo", t("about.allo_acronym_label") || "ALLO:", t("about.allo_acronym_def") || "Adaptive Levels, Layers, & Outputs"],
+      ["flow", t("about.flow_acronym_label") || "FLOW:", t("about.flow_acronym_def") || "Flexible Learning Options for Whole-Student Education"]
+    ].map(([key, label, def]) => /* @__PURE__ */ React.createElement("div", { key, className: "rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3" }, /* @__PURE__ */ React.createElement("dt", { className: "text-lg font-black tracking-widest text-indigo-700" }, String(label).replace(/\s*[:：]\s*$/, "")), /* @__PURE__ */ React.createElement("dd", { className: "mt-0.5 text-sm text-slate-700" }, def))))), /* @__PURE__ */ React.createElement("section", { "aria-labelledby": "about-more-heading", className: "rounded-xl border border-slate-200 bg-slate-50 p-4" }, /* @__PURE__ */ React.createElement("h4", { id: "about-more-heading", className: "font-bold text-slate-900" }, t("about.more_heading") || "Keep learning"), /* @__PURE__ */ React.createElement("ul", { className: "mt-2 space-y-2 text-sm list-none" }, /* @__PURE__ */ React.createElement("li", null, /* @__PURE__ */ React.createElement("a", { href: "https://udlguidelines.cast.org/", target: "_blank", rel: "noopener noreferrer", className: "min-h-11 inline-flex items-center gap-1.5 rounded-lg py-2 font-bold text-indigo-700 underline underline-offset-2 hover:text-indigo-900 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 16, className: "shrink-0", "aria-hidden": "true" }), " ", t("about.cast_link_text") || "View Full UDL Guidelines (CAST.org)", " ", /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2197"), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " (", t("common.opens_new_tab") || "opens in a new tab", ")"))), isTeacherView && /* @__PURE__ */ React.createElement("li", { className: "flex items-start gap-2 text-slate-700" }, /* @__PURE__ */ React.createElement(MessageCircleQuestion, { size: 16, className: "shrink-0 mt-0.5 text-indigo-700", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, t("about.allobot_tip") || "For strategy ideas, ask AlloBot. It can suggest UDL approaches, find a tool, or help you build a lesson.")), isTeacherView && /* @__PURE__ */ React.createElement("li", null, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => {
+          safeRemoveItem("allo_wizard_completed");
+          setShowWizard(true);
+          setShowInfoModal(false);
+        },
+        className: "min-h-11 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      },
+      /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, "aria-hidden": "true" }),
+      " ",
+      t("about.reset_wizard") || "Reset Quick Start Wizard"
+    )))), /* @__PURE__ */ React.createElement(AccessibilityNote, { t, onReportProblem: openReportFromInfo }), /* @__PURE__ */ React.createElement("div", { "data-dedication": true, className: "pt-3 border-t border-slate-200 text-center text-xs text-slate-600 italic space-y-1" }, /* @__PURE__ */ React.createElement("p", null, t("about.maker") || "Made by Dr. Aaron Pomeranz, a school psychologist in Portland, Maine."), /* @__PURE__ */ React.createElement("p", null, t("about.dedication") || "For my father, Dr. Robert Pomeranz: teacher, doctor, and sci-fi nerd. He set out to repair the world, and in his own way, he did."))) : infoModalTab === "atlas" ? /* @__PURE__ */ React.createElement(AtlasTab, { t, onRequestClose: handleSetShowInfoModalToFalse, canLaunchTeacherTools: isTeacherView, initialHubId: atlasStartHub, initialGuideId: atlasStartGuide, guides: atlasGuides }) : infoModalTab === "privacy" ? /* @__PURE__ */ React.createElement(PrivacyTab, { t, onReportProblem: openReportFromInfo }) : infoModalTab === "opensource" ? /* @__PURE__ */ React.createElement(OpenSourceTab, { t, onReportProblem: openReportFromInfo }) : selectedFeature ? /* @__PURE__ */ React.createElement("div", { className: "space-y-6 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:slide-in-from-left motion-safe:duration-200 text-slate-700" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        ref: featureBackRef,
+        type: "button",
+        onClick: closeFeatureDetails,
+        className: "min-h-11 flex items-center gap-2 text-indigo-600 hover:text-indigo-800 font-bold text-sm transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600 rounded px-3 py-2 cursor-pointer"
+      },
+      /* @__PURE__ */ React.createElement(ArrowLeft, { size: 16, "aria-hidden": "true" }),
+      " ",
+      selectedFeature.origin === "about" ? t("about.fg_back_about") || "Back to About" : selectedFeature.origin === "atlas" ? t("about.fg_back_atlas") || "Back to the Atlas" : t("about.fg_back") || "Back to Feature Guide"
+    ), /* @__PURE__ */ React.createElement("div", { className: `p-4 rounded-xl border ${(Object.prototype.hasOwnProperty.call(colorMap, selectedFeature.color || "slate") ? colorMap[selectedFeature.color || "slate"] : null) || "bg-slate-50 border-slate-200 text-slate-700"}` }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "p-2 bg-white/80 rounded-lg shadow-sm text-slate-800 flex items-center justify-center" }, React.createElement(featureIcon(selectedFeature.icon), { size: 24, "aria-hidden": true })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-wider block" }, selectedFeature.categoryName), /* @__PURE__ */ React.createElement("h4", { ref: featureTitleRef, tabIndex: -1, "data-feature-guide-title": "true", className: "font-extrabold text-xl leading-tight mt-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, selectedFeature.title))), /* @__PURE__ */ React.createElement("p", { className: "text-sm leading-relaxed opacity-95 mt-2" }, selectedFeature.desc)), (selectedFeature.find || selectedFeature.id === "steam-lab") && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, selectedFeature.find && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => openCommandPaletteFromInfo(selectedFeature.find, "feature-guide"),
+        className: "min-h-11 inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+      },
+      /* @__PURE__ */ React.createElement(Search, { size: 16, "aria-hidden": "true" }),
+      " ",
+      t("about.fg_find") || "Find this in AlloFlow"
+    ), selectedFeature.id === "steam-lab" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: handleSetInfoModalTabToAtlas,
+        className: "min-h-11 inline-flex items-center justify-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-3.5 py-2 text-sm font-bold text-sky-900 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+      },
+      /* @__PURE__ */ React.createElement(Layers, { size: 16, "aria-hidden": "true" }),
+      " ",
+      t("about.fg_atlas_links") || "See direct links in the Atlas"
+    ), /* @__PURE__ */ React.createElement(
+      "a",
+      {
+        href: "https://alloflow-cdn.pages.dev/tools.html#directory-heading",
+        target: "_blank",
+        rel: "noopener noreferrer",
+        className: "min-h-11 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+      },
+      t("about.atlas_steam_directory") || "Public tool directory",
+      " ",
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2197")
+    ))), /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, /* @__PURE__ */ React.createElement("h5", { className: "font-bold text-slate-800 text-sm flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Sparkles, { size: 16, className: "text-indigo-500", "aria-hidden": "true" }), " ", t("about.fg_how_heading") || "How it works"), /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col md:flex-row items-stretch justify-between gap-2 md:gap-4 relative" }, [
+      ["inputs", "bg-sky-50 border-sky-200", "text-sky-800", "text-sky-900", "\u{1F4E5}", t("about.fg_inputs") || "What you bring"],
+      ["steps", "bg-indigo-50 border-indigo-200", "text-indigo-800", "text-indigo-900", "\u2699\uFE0F", t("about.fg_steps") || "What AlloFlow does"],
+      ["outputs", "bg-emerald-50 border-emerald-200", "text-emerald-800", "text-emerald-900", "\u{1F4E4}", t("about.fg_outputs") || "What you get"]
+    ].map(([field, box, heading, body, emoji, label], index) => /* @__PURE__ */ React.createElement(React.Fragment, { key: field }, index > 0 && /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "flex items-center justify-center text-slate-600 font-extrabold text-xl self-center rotate-90 md:rotate-0 my-1 md:my-0 select-none" }, "\u2794"), /* @__PURE__ */ React.createElement("div", { className: "flex-1 border p-4 rounded-xl shadow-sm " + box }, /* @__PURE__ */ React.createElement("h6", { className: "font-bold text-xs uppercase tracking-wider mb-2 flex items-center gap-1.5 " + heading }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, emoji), " ", label), React.createElement(field === "steps" ? "ol" : "ul", {
+      className: "space-y-1.5 text-xs ps-4 " + (field === "steps" ? "list-decimal " : "list-disc ") + body
+    }, (selectedFeature[field] || []).map((item, idx) => /* @__PURE__ */ React.createElement("li", { key: idx, className: "leading-snug" }, item))))))), (selectedFeature.options || []).length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 border border-slate-200 p-4 rounded-xl" }, /* @__PURE__ */ React.createElement("h5", { className: "font-bold text-slate-800 text-xs uppercase tracking-wider mb-2.5 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F527}"), " ", t("about.fg_options") || "Choices you can make"), /* @__PURE__ */ React.createElement("ul", { className: "grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 list-none ps-1" }, selectedFeature.options.map((item, idx) => /* @__PURE__ */ React.createElement("li", { key: idx, className: "flex items-start gap-2 leading-tight" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "w-1.5 h-1.5 bg-indigo-500 rounded-full shrink-0 mt-1.5" }), /* @__PURE__ */ React.createElement("span", null, item))))), selectedFeature.tip && /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 border border-amber-200 p-4 rounded-xl text-amber-900 flex gap-2.5" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "text-xl leading-none select-none" }, "\u{1F4A1}"), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", { className: "text-xs uppercase tracking-wider font-extrabold block mb-0.5" }, t("about.fg_tip") || "Tip"), /* @__PURE__ */ React.createElement("p", { className: "text-xs leading-relaxed" }, selectedFeature.tip))))), (prevFeature || nextFeature) && /* @__PURE__ */ React.createElement("nav", { "aria-label": t("about.fg_more_guides_aria") || "More guides", className: "grid grid-cols-1 sm:grid-cols-2 gap-2 pt-4 border-t border-slate-200" }, prevFeature ? /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-feature-step": "prev",
+        onClick: () => stepToFeature(prevFeature),
+        className: "min-h-11 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-start hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+      },
+      /* @__PURE__ */ React.createElement(ArrowLeft, { size: 16, className: "shrink-0 text-indigo-600", "aria-hidden": "true" }),
+      /* @__PURE__ */ React.createElement("span", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, t("about.fg_prev") || "Previous guide", /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, ":")), /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-bold text-slate-800 break-words" }, prevFeature.title))
+    ) : /* @__PURE__ */ React.createElement("span", { className: "hidden sm:block", "aria-hidden": "true" }), nextFeature && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-feature-step": "next",
+        onClick: () => stepToFeature(nextFeature),
+        className: "min-h-11 flex items-center justify-end gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-end hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, t("about.fg_next") || "Next guide", /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, ":")), /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-bold text-slate-800 break-words" }, nextFeature.title)),
+      /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, className: "shrink-0 text-indigo-600", "aria-hidden": "true" })
+    ))) : /* @__PURE__ */ React.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ React.createElement("section", { className: "rounded-xl border border-indigo-100 bg-indigo-50 p-4 sm:flex sm:items-center sm:justify-between sm:gap-4", "aria-labelledby": "feature-guide-heading" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: "feature-guide-heading", className: "font-bold text-indigo-900" }, t("about.tab_features") || "Feature Guide"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 leading-relaxed mt-1" }, fmtInfo(t("about.fg_intro") || "Guides to {count} major tools: what each one needs, does, and makes. The Atlas lists every tool.", { count: featureCatalogItems.length }))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleSetInfoModalTabToAtlas, className: "min-h-11 mt-3 sm:mt-0 shrink-0 inline-flex items-center justify-center gap-2 rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" }, /* @__PURE__ */ React.createElement(Layers, { size: 15, "aria-hidden": "true" }), " ", t("about.fg_open_atlas") || "Open the Atlas")), /* @__PURE__ */ React.createElement("div", { role: "search", "aria-label": t("about.fg_search_aria") || "Search the Feature Guide", className: "rounded-xl border border-slate-200 bg-slate-50 p-3" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "feature-guide-search", className: "block text-xs font-bold text-slate-700 mb-1.5" }, t("about.fg_search_label") || "Search the guides"), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "relative flex-1" }, /* @__PURE__ */ React.createElement(Search, { size: 15, className: "absolute start-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        id: "feature-guide-search",
+        type: "search",
+        "data-info-modal-escape-clears": "true",
+        value: featureQuery,
+        onChange: (event) => setFeatureQuery(event.target.value),
+        onKeyDown: (event) => {
+          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+          if (event.key === "Escape" && featureQuery) {
+            event.preventDefault();
+            event.stopPropagation();
+            setFeatureQuery("");
+          } else if (event.key === "ArrowDown") {
+            const firstGuide = panelRef.current?.querySelector("button[data-feature-guide-key]:not([disabled])");
+            if (firstGuide && typeof firstGuide.focus === "function") {
+              event.preventDefault();
+              event.stopPropagation();
+              try {
+                firstGuide.focus();
+              } catch (_) {
+              }
+            }
+          }
+        },
+        placeholder: t("about.fg_search_placeholder") || "Search by tool, category, or purpose\u2026",
+        className: "w-full min-h-11 rounded-lg border border-slate-300 bg-white ps-9 pe-3 py-2 text-sm text-slate-800 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      }
+    )), featureQuery && /* @__PURE__ */ React.createElement("button", { type: "button", "data-feature-guide-clear": "true", onClick: () => {
+      setFeatureQuery("");
+      try {
+        document.getElementById("feature-guide-search")?.focus();
+      } catch (_) {
+      }
+    }, className: "min-h-11 rounded-lg px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" }, t("about.fg_clear") || "Clear")), availableFeatureCategories.length >= 2 && /* @__PURE__ */ React.createElement("div", { "data-info-feature-categories": "true", role: "group", "aria-label": t("about.fg_filter_aria") || "Filter the guides by category", onKeyDown: (event) => {
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      const key = event.key;
+      if (key !== "ArrowRight" && key !== "ArrowLeft" && key !== "Home" && key !== "End") return;
+      const btns = Array.from(event.currentTarget.querySelectorAll("button:not([disabled])"));
+      const idx = btns.indexOf(document.activeElement);
+      if (btns.length < 2 || idx === -1) return;
+      const isRtl = typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(event.currentTarget).direction === "rtl" || typeof document !== "undefined" && document.documentElement?.dir === "rtl";
+      const nextIdx = key === "Home" ? 0 : key === "End" ? btns.length - 1 : key === "ArrowRight" ? isRtl ? (idx - 1 + btns.length) % btns.length : (idx + 1) % btns.length : isRtl ? (idx + 1) % btns.length : (idx - 1 + btns.length) % btns.length;
+      event.preventDefault();
+      event.stopPropagation();
+      try {
+        btns[nextIdx].focus();
+      } catch (_) {
+      }
+    }, className: "mt-2.5 flex flex-wrap gap-1.5" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-feature-category": "all",
+        "aria-pressed": activeFeatureCategory === "all",
+        onClick: () => setFeatureCategory("all"),
+        className: `min-h-11 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ${activeFeatureCategory === "all" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}`
+      },
+      fmtInfo(t("about.fg_all") || "All ({count})", { count: featureCatalogItems.length })
+    ), availableFeatureCategories.map((catKey) => {
+      const isActive = activeFeatureCategory === catKey;
       return /* @__PURE__ */ React.createElement(
         "button",
         {
+          key: catKey,
           type: "button",
-          key: feature.id,
-          "data-feature-guide-key": feature.id,
-          onClick: (event) => openFeatureDetails(feature, categoryTitle, event.currentTarget),
-          className: `w-full min-h-11 p-3 rounded-lg border hover:shadow-md transition-all motion-reduce:transition-none cursor-pointer text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${colorClass}`
+          "data-feature-category": catKey,
+          "aria-pressed": isActive,
+          onClick: () => setFeatureCategory(catKey),
+          className: `min-h-11 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ${isActive ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}`
         },
-        /* @__PURE__ */ React.createElement("span", { className: "font-bold flex items-center gap-2 mb-1 text-sm" }, /* @__PURE__ */ React.createElement(IconComponent, { size: 16, "aria-hidden": "true" }), " ", feature.title),
-        /* @__PURE__ */ React.createElement("span", { className: "block text-xs leading-snug" }, feature.desc)
+        featureCategoryNames[catKey],
+        " (",
+        featureCategoryCounts[catKey],
+        ")"
       );
-    })));
-  }), visibleFeatureItems.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-slate-700" }, featureQuery.trim() ? fmtInfo(t("about.fg_empty_query") || "No guides match \u201C{query}\u201D.", { query: featureQuery.trim() }) : t("about.fg_empty_filter") || "No guides match the current filter."), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, t("about.fg_empty_hint") || "Clear the search or category filter, or use the Atlas for the complete directory."), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
-    setFeatureQuery("");
-    setFeatureCategory("all");
-  }, className: "min-h-11 mt-3 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" }, activeFeatureCategory !== "all" ? t("about.fg_reset_filters") || "Reset filters" : t("about.clear_search") || "Clear search")), /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-50 p-3 rounded border border-indigo-100 text-xs text-indigo-800 mt-2" }, /* @__PURE__ */ React.createElement("strong", null, t("tips.pro_tip_label")), " ", fmtInfo(t("about.fg_profiles_tip") || "Save grade, language, and interest settings for different groups with {profiles}.", { profiles: t("profiles.title") || "Student Profiles" }))))));
+    })), /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", className: "text-xs text-slate-600 mt-1.5" }, activeFeatureCategory !== "all" ? fmtInfo(t("about.fg_showing_in") || "Showing {shown} of {total} guides in {category}", { shown: visibleFeatureItems.length, total: featureCatalogItems.length, category: featureCategoryNames[activeFeatureCategory] }) : fmtInfo(t("about.fg_showing") || "Showing {shown} of {total} guides", { shown: visibleFeatureItems.length, total: featureCatalogItems.length }))), FEATURE_GUIDE_CATEGORY_ORDER.map((catKey) => {
+      const categoryItems = visibleFeatureItems.filter((item) => item.category === catKey);
+      const categoryTitle = featureCategoryNames[catKey] || catKey;
+      if (categoryItems.length === 0) return null;
+      return /* @__PURE__ */ React.createElement("div", { key: catKey }, /* @__PURE__ */ React.createElement("h5", { className: "font-black text-slate-600 uppercase tracking-widest text-xs mb-3 border-b border-slate-200 pb-1" }, categoryTitle), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" }, categoryItems.map((feature) => {
+        const IconComponent = featureIcon(feature.icon);
+        const colorClass = Object.prototype.hasOwnProperty.call(colorMap, feature.color || "slate") ? colorMap[feature.color || "slate"] : colorMap.slate;
+        return /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            type: "button",
+            key: feature.id,
+            "data-feature-guide-key": feature.id,
+            onClick: (event) => openFeatureDetails(feature, categoryTitle, event.currentTarget),
+            className: `w-full min-h-11 p-3 rounded-lg border hover:shadow-md transition-all motion-reduce:transition-none cursor-pointer text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${colorClass}`
+          },
+          /* @__PURE__ */ React.createElement("span", { className: "font-bold flex items-center gap-2 mb-1 text-sm" }, /* @__PURE__ */ React.createElement(IconComponent, { size: 16, "aria-hidden": "true" }), " ", feature.title),
+          /* @__PURE__ */ React.createElement("span", { className: "block text-xs leading-snug" }, feature.desc)
+        );
+      })));
+    }), visibleFeatureItems.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-slate-700" }, featureQuery.trim() ? fmtInfo(t("about.fg_empty_query") || "No guides match \u201C{query}\u201D.", { query: featureQuery.trim() }) : t("about.fg_empty_filter") || "No guides match the current filter."), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, t("about.fg_empty_hint") || "Clear the search or category filter, or use the Atlas for the complete directory."), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+      setFeatureQuery("");
+      setFeatureCategory("all");
+    }, className: "min-h-11 mt-3 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" }, activeFeatureCategory !== "all" ? t("about.fg_reset_filters") || "Reset filters" : t("about.clear_search") || "Clear search")), /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-50 p-3 rounded border border-indigo-100 text-xs text-indigo-800 mt-2" }, /* @__PURE__ */ React.createElement("strong", null, t("tips.pro_tip_label")), " ", fmtInfo(t("about.fg_profiles_tip") || "Save grade, language, and interest settings for different groups with {profiles}.", { profiles: t("profiles.title") || "Student Profiles" })))))
+  );
 }
 const FEATURE_GUIDE_CATEGORY_ORDER = ["creation", "activities", "assessment", "platform"];
 const FEATURE_GUIDE_CATEGORIES = {

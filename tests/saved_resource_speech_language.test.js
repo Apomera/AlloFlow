@@ -103,6 +103,56 @@ describe('Glossary flashcard speech and failure recovery', () => {
     expect(audio).toHaveBeenCalledWith(clip);
   });
 
+  it.each([['plot','fc-front'],['A garden plot','fc-back-def']])('reports a media error after %s starts and releases only the owned audio', async (text, id) => {
+    const d = make();
+    const started = await PhaseK.handleSpeak(text, id, 0, d, true);
+    const player = d.audioRef.current;
+    expect(player).toBeTruthy();
+    expect(d.setIsPlaying).toHaveBeenLastCalledWith(true);
+    player.onerror();
+    await expect(started.playbackDone).resolves.toMatchObject({ audioUnavailable: true });
+    expect(d.audioRef.current).toBeNull();
+    expect(d.setPlayingContentId).toHaveBeenLastCalledWith(null);
+    expect(d.releaseBlob).toHaveBeenCalledTimes(id === 'fc-front' ? 0 : 1);
+    expect(d.setError).not.toHaveBeenCalled();
+  });
+
+  it('keeps a stopped clip silent and never clears the next card on a late error', async () => {
+    const d = make();
+    const previous = await PhaseK.handleSpeak('plot', 'fc-front', 0, d, true);
+    const first = d.audioRef.current;
+    window.dispatchEvent(new CustomEvent('alloflow:playback-stopped'));
+    const latest = await PhaseK.handleSpeak('whole', 'fc-front', 0, d, true);
+    const current = d.audioRef.current;
+    first.onerror();
+    expect(d.audioRef.current).toBe(current);
+    expect(d.setPlayingContentId).toHaveBeenLastCalledWith('fc-front');
+    await expect(previous.playbackDone).resolves.toBeUndefined();
+    current.onended();
+    await expect(latest.playbackDone).resolves.toBeUndefined();
+  });
+
+  it.each([['synthesis-failed', true], ['interrupted', false], ['canceled', false]])('handles a device speech event (%s) without a page error', async (reason, unavailable) => {
+    const saved = window.SpeechSynthesisUtterance;
+    try {
+      localStorage.setItem('alloflow_ai_config', JSON.stringify({ ttsProvider: 'browser' }));
+      window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+      const d = make();
+      const started = await PhaseK.handleSpeak('The garden plot', 'fc-back-def', 0, d, true);
+      const speech = d.audioRef.current._alloUtterance;
+      speech.onstart();
+      speech.onerror({ error: reason });
+      speech.onend();
+      if (unavailable) await expect(started.playbackDone).resolves.toMatchObject({ audioUnavailable: true });
+      else await expect(started.playbackDone).resolves.toBeUndefined();
+      expect(d.setIsPlaying).toHaveBeenLastCalledWith(false);
+      expect(d.setError).not.toHaveBeenCalled();
+    } finally {
+      if (saved === undefined) delete window.SpeechSynthesisUtterance;
+      else window.SpeechSynthesisUtterance = saved;
+    }
+  });
+
   it('does not play a delayed word after the learner changes cards', async () => {
     let complete;
     window.getWordShardAudio.mockReturnValueOnce(new Promise(resolve => { complete = resolve; }));

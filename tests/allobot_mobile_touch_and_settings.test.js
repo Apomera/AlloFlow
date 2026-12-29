@@ -202,6 +202,65 @@ describe('AlloBot mobile touch-to-reveal controls and Settings button', () => {
     expect(row.childElementCount).toBe(0);
   });
 
+  it('opens Student Focus actions in the row without saving the footer as a drag or exiting on Escape', async () => {
+    const { createPortal } = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom'));
+    const row = document.createElement('div');
+    document.body.append(row);
+    localStorage.setItem('allo_bot_pos_v2', JSON.stringify({ x: 44, y: 337 }));
+    const bot = await mountBot({
+      activeView: 'simplified', isStudentMode: true, studentActivityShell: true,
+      placeLessonControls: contents => createPortal(contents, row),
+      onClick: vi.fn(), onVoiceSettingsClick: vi.fn(), onMicClick: vi.fn(), onToggleMute: vi.fn(),
+    });
+    const surface = bot.container.querySelector('[data-allobot-control-surface]');
+    const start = [surface.style.top, surface.style.right];
+    surface.getBoundingClientRect = () => ({ right: window.innerWidth - 10, top: 520, height: 64, width: 64 });
+    const exitFocus = vi.fn();
+    window.addEventListener('keydown', exitFocus);
+    try {
+      await React.act(async () => surface.dispatchEvent(touchEvt('touchstart', 253, 550)));
+      await React.act(async () => surface.dispatchEvent(touchEvt('touchmove', 245, 550)));
+      await React.act(async () => surface.dispatchEvent(touchEvt('touchend', 245, 550)));
+      expect(row.querySelectorAll('[data-allobot-satellite-kind]')).toHaveLength(4);
+      expect(surface.querySelector('[data-allobot-satellite-kind]')).toBeNull();
+      expect(surface.getAttribute('data-allobot-default-rest')).toBe('true');
+      expect([surface.style.top, surface.style.right]).toEqual(start);
+      const mic = row.querySelector('[data-allobot-satellite-kind="mic"]');
+      const escape = () => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'Escape', bubbles: true, cancelable: true,
+      }));
+      await React.act(async () => { mic.focus(); escape(); });
+      expect(exitFocus).not.toHaveBeenCalled();
+      expect(row.childElementCount).toBe(0);
+      expect(document.activeElement).toBe(surface.querySelector('[data-allobot-avatar-action="open"]'));
+      await React.act(async () => { escape(); });
+      expect(exitFocus).toHaveBeenCalledOnce();
+    } finally {
+      window.removeEventListener('keydown', exitFocus);
+    }
+  });
+
+  it.each(['arrow', 'drag'])('moves from the visible Student Focus position on a deliberate %s', async (way) => {
+    localStorage.setItem('allo_bot_pos_v2', JSON.stringify({ x: 44, y: 337 }));
+    const bot = await mountBot({ activeView: 'quiz', isStudentMode: true, studentActivityShell: true });
+    const surface = bot.container.querySelector('[data-allobot-control-surface]');
+    surface.getBoundingClientRect = () => ({ right: window.innerWidth - 12, top: 390, height: 64, width: 64 });
+    expect(surface.getAttribute('data-allobot-default-rest')).toBe('true');
+    if (way === 'arrow') {
+      await React.act(async () => surface.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'ArrowLeft', bubbles: true, cancelable: true,
+      })));
+    } else {
+      await React.act(async () => surface.dispatchEvent(touchEvt('touchstart', 253, 410)));
+      await React.act(async () => surface.dispatchEvent(touchEvt('touchmove', 193, 350)));
+      await React.act(async () => surface.dispatchEvent(touchEvt('touchend', 193, 350)));
+    }
+    expect(surface.hasAttribute('data-allobot-default-rest')).toBe(false);
+    expect(surface.style.right).toBe(way === 'arrow' ? '22px' : '72px');
+    expect(surface.style.top).toBe(way === 'arrow' ? '390px' : '330px');
+    expect(surface.getAttribute('data-allobot-touch-controls')).toBe('hidden');
+  });
+
   it('hoists Voice and Text settings portals outside headerCollapsed so Settings opens in compact mobile header mode', () => {
     const headerSrc = readFileSync('view_header_source.jsx', 'utf8');
     const collapsedStart = headerSrc.indexOf('{!headerCollapsed && (');

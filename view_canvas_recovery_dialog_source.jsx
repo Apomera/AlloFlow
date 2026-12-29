@@ -469,6 +469,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
   const safeRecoverySnapshots = Array.isArray(canvasRecoveryStore?.snapshots) ? canvasRecoveryStore.snapshots : [];
   const safeStorageInventory = (storageManagerInventory && typeof storageManagerInventory === 'object') ? storageManagerInventory : {};
   const safeManagedRows = Array.isArray(safeStorageInventory.managed) ? safeStorageInventory.managed : [];
+  const managedScanPartial = Boolean(safeManagedRows.partial || dictionaryCacheSummary?.partial);
   const safeDeviceNamespaces = Array.isArray(safeStorageInventory.deviceNamespaces) ? safeStorageInventory.deviceNamespaces : [];
   const safePdfCacheEntries = Array.isArray(pdfRemediationCacheEntries) ? pdfRemediationCacheEntries : [];
   const safeModelStatus = (alloModelStatus && typeof alloModelStatus === 'object') ? alloModelStatus : {};
@@ -579,6 +580,8 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
       if (!dialog.isConnected || !isTopTrap()) return;
       if (event.key === 'Escape') {
         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (typeof document !== 'undefined' && document.querySelector('[data-allo-reading-settings]')) return;
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
         const latest = recoveryStateRef.current;
         if (latest.canvasRecoveryEraseId && typeof latest.setCanvasRecoveryEraseId === 'function') {
           event.preventDefault();
@@ -765,7 +768,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                     </div>
                     {latest.assetPolicy === 'text-only' && (
                       <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
-                        {t('storage.saved_summary') || 'Resource history and settings are saved.'} {t('storage.omitted_assets', { n: latest.omittedAssets || (t('storage.some') || 'Some') }) || ((latest.omittedAssets || 'Some') + ' media or draft asset(s) were omitted; export to review details.')}
+                        {ALLO_WORKSPACE_RECOVERY.missingFromCopy?.(latest, t) || (t('storage.saved_summary') || 'Resource history and settings are saved.') + ' ' + (t('storage.omitted_assets', { n: latest.omittedAssets || (t('storage.some') || 'Some') }) || ((latest.omittedAssets || 'Some') + ' media or draft asset(s) were omitted.'))}
                       </div>
                     )}
                   </div>
@@ -930,9 +933,14 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                             <p className="mt-1 text-xs text-slate-600">{t('storage.model_cache', { size: _alloFormatWorkspaceBytes(safeModelStatus.bytes) }) || ('Model cache on this device: ~' + _alloFormatWorkspaceBytes(safeModelStatus.bytes))}</p>
                           )}
                         </div>
-                        {(safeManagedRows.length > 0 || dictionaryCache) && (
+                        {(safeManagedRows.length > 0 || dictionaryCache || managedScanPartial) && (
                           <div className="mt-4">
                             <h4 className="text-sm font-black text-slate-900">{t('storage.managed_data_title') || 'AlloFlow-managed browser data'}</h4>
+                            {managedScanPartial && (
+                              <p role="status" data-storage-partial="true" className="mt-1 text-sm font-semibold text-amber-900">
+                                {t('storage.managed_scan_partial') || 'Partial totals. Some items were outside the scan limit or could not be read.'}
+                              </p>
+                            )}
                             <div className="mt-2 divide-y divide-slate-200 rounded-xl border border-slate-200">
                               {safeManagedRows.map(row => (
                                 <div key={row.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
@@ -1273,7 +1281,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                             {snapshot.approximateBytes > 0 && (' · ' + _alloFormatWorkspaceBytes(snapshot.approximateBytes))}
                           </div>
                           <div className={'mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold ' + (snapshot.assetPolicy === 'full' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900')}>
-                            {snapshot.assetPolicy === 'full' ? _alloS2T("canvas_recovery.ui.resource_pack_saved_with_supported_media", "Resource pack saved with supported media") : _alloS2T("canvas_recovery.ui.resource_history_and_settings_saved_omission", "Resource history and settings saved; omissions recorded")}
+                            {ALLO_WORKSPACE_RECOVERY.missingFromCopy?.(snapshot, t) || (snapshot.assetPolicy === 'full' ? _alloS2T("canvas_recovery.ui.resource_pack_saved_with_supported_media", "Resource pack saved with supported media") : _alloS2T("canvas_recovery.ui.resource_history_and_settings_saved_omission", "Resource history and settings saved; omissions recorded"))}
                           </div>
                         </div>
                         <div data-help-key="canvas_recovery_workspace_actions" className="flex flex-wrap gap-2">

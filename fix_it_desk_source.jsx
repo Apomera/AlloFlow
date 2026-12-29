@@ -603,7 +603,7 @@
     var answered = items.filter(function (one) { return results[one.id]; });
     var stoppable = phase === 'play' && answered.length > 0;
     var shell = function (body) {
-      return <div ref={screenRef} data-fix-it-screen role="region" aria-labelledby="fix-it-desk-title" className="fixed inset-0 z-[260] overflow-y-auto overscroll-contain bg-slate-100 p-3 pb-24 sm:p-6 sm:pb-24"><div data-fix-it-desk={phase} className="mx-auto max-w-3xl space-y-4">
+      return <div ref={screenRef} data-fix-it-screen role="region" aria-labelledby="fix-it-desk-title" className="fixed inset-0 z-[260] overflow-y-auto overscroll-contain bg-slate-100 p-3 pb-24 sm:p-6 sm:pb-24 text-start"><div data-fix-it-desk={phase} className="mx-auto max-w-3xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="fix-it-desk-title" ref={phase === 'play' ? null : headingRef} tabIndex={-1} className="flex items-center gap-2 text-xl font-black text-slate-900"><Pencil size={20} aria-hidden="true" />{tr('fix_it_desk.title', 'Fix-It Desk')}</h2>
           <button type="button" data-fixit-close onClick={() => { if (stoppable) setPhase('done'); else p.onClose(); }} className={_fixItQuiet}><XCircle size={16} aria-hidden="true" />{stoppable ? tr('fix_it_desk.stop', 'Stop here') : tr('fix_it_desk.back', 'Back to questions')}</button>
@@ -626,7 +626,7 @@
             {sets > 0 && <li>{tr('fix_it_desk.rule_rank', 'Last, put sample answers in order from strongest to weakest.')}</li>}
           </ol>
           <p data-fixit-ready className="text-base font-bold text-slate-900">{ready === 0 ? tr('fix_it_desk.none_ready', 'None of these questions are ready for this game yet.') : [total > 0 && tr('fix_it_desk.ready_answers', 'Answers to check: {count}', { count: Math.min(total, 10) }), sets > 0 && tr('fix_it_desk.ready_sets', 'Sample answer sets to rank: {count}', { count: Math.min(sets, 3) })].filter(Boolean).join(' · ')}</p>
-          <div className="flex flex-wrap gap-3"><button type="button" data-fixit-start onClick={() => start()} disabled={!ready || aiBusy} className={_fixItPrimary}>{tr('fix_it_desk.start', 'Start checking')}</button>{adult && ready > 0 && <button type="button" data-fixit-print onClick={printPaper} className={_fixItQuiet}><_FixItPrinter size={16} aria-hidden="true" />{tr('fix_it_desk.print', 'Print a paper and answer key')}</button>}</div>
+          <div data-fixit-setup-actions="true" onKeyDown={_quizRovingButtonsKeyDown} className="flex flex-wrap gap-3"><button type="button" data-fixit-start onClick={() => start()} disabled={!ready || aiBusy} className={_fixItPrimary}>{tr('fix_it_desk.start', 'Start checking')}</button>{adult && ready > 0 && <button type="button" data-fixit-print onClick={printPaper} className={_fixItQuiet}><_FixItPrinter size={16} aria-hidden="true" />{tr('fix_it_desk.print', 'Print a paper and answer key')}</button>}</div>
           <div role="status" aria-live="polite">{printMessage && <p className={'text-base font-bold ' + (printMessage.ok ? 'text-emerald-900' : 'text-rose-900')}>{printMessage.text}</p>}</div>
           <p className="text-sm text-slate-600">{tr('fix_it_desk.practice_note', 'This is practice. Nothing is saved or turned in.')}</p>
         </div>
@@ -639,8 +639,8 @@
           </>}
           <div role="status" aria-live="polite">{aiMessage && <p className={'text-base font-bold ' + (aiMessage.ok ? 'text-emerald-900' : 'text-rose-900')}>{aiMessage.text}</p>}</div>
         </div>}
-        {adult && reviewable.length > 0 && <details data-fixit-review className="rounded-xl border border-slate-200 bg-white p-5">
-          <summary className="min-h-11 cursor-pointer text-base font-bold text-slate-900">{tr('fix_it_desk.review_title', 'Teacher check: AI-written answers (shows answers)')}</summary>
+        {adult && reviewable.length > 0 && <details data-fixit-review onKeyDown={_quizDetailsEscape} className="rounded-xl border border-slate-200 bg-white p-5">
+          <summary className="min-h-11 cursor-pointer content-center text-base font-bold text-slate-900">{tr('fix_it_desk.review_title', 'Teacher check: AI-written answers (shows answers)')}</summary>
           <p className="mb-3 mt-2 text-sm text-slate-700">{tr('fix_it_desk.review_help', 'Read these before students play. Clear the box to leave one out.')}</p>
           <ul className="space-y-3">{reviewable.map(q => { var key = engine.questionKey(q), extra = extras.items[key], on = !extras.off[key]; return <li key={key} className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900">
             <label className="flex min-h-11 cursor-pointer items-start gap-3 font-bold"><input type="checkbox" checked={on} onChange={() => keepExtras({ items: extras.items, off: Object.assign({}, extras.off, { [key]: on }) })} className="mt-1 h-5 w-5 shrink-0" /><span dir="auto" className="min-w-0">{_quizRich(q.question)}</span></label>
@@ -670,7 +670,7 @@
         </ul>
         {sum.review.length > 0 && <div data-fixit-again><h3 className="mb-2 text-base font-bold text-slate-900">{tr('fix_it_desk.again_title', 'Take another look')}</h3><ul className="space-y-2">{sum.review.map(one => <li key={one.id} className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-base text-amber-950"><p dir="auto" className="font-bold">{_quizRich(one.q.question)}</p><div className="mt-1"><FixItRightAnswer item={one} /></div></li>)}</ul></div>}
         <p className="rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-base text-indigo-950"><strong>{tr('fix_it_desk.talk_label', 'Talk about it:')} </strong>{tr('fix_it_desk.talk', 'What is one tip you would give this student?')}</p>
-        <div className="flex flex-wrap gap-3">{unfinished && <button type="button" data-fixit-resume onClick={() => setPhase('play')} className={_fixItPrimary}>{tr('fix_it_desk.resume', 'Keep checking')}</button>}{canRetry && <button type="button" data-fixit-retry-missed onClick={() => start(sum.missed)} className={_fixItPrimary}>{tr('fix_it_desk.retry_missed', 'Practice the ones I missed')}</button>}<button type="button" data-fixit-replay onClick={() => start()} className={canRetry || unfinished ? _fixItQuiet : _fixItPrimary}><RefreshCw size={16} aria-hidden="true" />{tr('fix_it_desk.replay', 'Check another paper')}</button></div>
+        <div data-fixit-done-actions="true" onKeyDown={_quizRovingButtonsKeyDown} className="flex flex-wrap gap-3">{unfinished && <button type="button" data-fixit-resume onClick={() => setPhase('play')} className={_fixItPrimary}>{tr('fix_it_desk.resume', 'Keep checking')}</button>}{canRetry && <button type="button" data-fixit-retry-missed onClick={() => start(sum.missed)} className={_fixItPrimary}>{tr('fix_it_desk.retry_missed', 'Practice the ones I missed')}</button>}<button type="button" data-fixit-replay onClick={() => start()} className={canRetry || unfinished ? _fixItQuiet : _fixItPrimary}><RefreshCw size={16} aria-hidden="true" />{tr('fix_it_desk.replay', 'Check another paper')}</button></div>
       </div>);
     }
 

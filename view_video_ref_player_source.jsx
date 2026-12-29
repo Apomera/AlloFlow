@@ -250,6 +250,23 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === 'function' && topTrap.root.contains(dialog))) return;
       if (event.key === 'Escape') {
         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (typeof document !== 'undefined' && document.querySelector('[data-allo-reading-settings]')) return;
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.tagName === 'SELECT') {
+          try { if (typeof activeEl.matches === 'function' && activeEl.matches(':open')) return; } catch (_) {}
+        }
+        const openDetails = Array.from(dialog.querySelectorAll('details[open]'));
+        if (openDetails.length > 0) {
+          const targetDet = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]')) || openDetails[openDetails.length - 1];
+          if (targetDet && dialog.contains(targetDet)) {
+            targetDet.open = false;
+            const summary = targetDet.querySelector(':scope > summary') || targetDet.querySelector('summary');
+            if (summary && typeof summary.focus === 'function') { try { summary.focus(); } catch (_) {} }
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+        }
         event.preventDefault();
         event.stopPropagation();
         if (typeof stopVideoSpeechRef.current === 'function') stopVideoSpeechRef.current();
@@ -657,6 +674,36 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
   };
   const canOpenVideoReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
   const handleVideoClose = () => { stopVideoSpeech(); if (typeof onClose === 'function') onClose(); };
+  const handleVideoRefGroupKeyDown = (e, itemSelector, orientation) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    const key = e.key;
+    const allowH = orientation !== 'vertical';
+    const allowV = orientation !== 'horizontal';
+    if (key !== 'Home' && key !== 'End'
+      && !(allowH && (key === 'ArrowRight' || key === 'ArrowLeft'))
+      && !(allowV && (key === 'ArrowDown' || key === 'ArrowUp'))) return;
+    const container = e.currentTarget;
+    const items = Array.from(container.querySelectorAll(itemSelector)).filter((el) => !el.disabled && !el.closest('[hidden], [inert], [aria-hidden="true"]'));
+    if (items.length < 2) return;
+    const current = e.target?.closest?.(itemSelector);
+    const idx = items.indexOf(current);
+    if (idx < 0) return;
+    let isRtl = false;
+    try {
+      isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(container).direction === 'rtl')
+        || (typeof document !== 'undefined' && (document.documentElement?.dir === 'rtl' || document.body?.dir === 'rtl'));
+    } catch (_) {}
+    const hNext = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const hPrev = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    let nextIdx = idx;
+    if ((allowH && key === hNext) || (allowV && key === 'ArrowDown')) nextIdx = (idx + 1) % items.length;
+    else if ((allowH && key === hPrev) || (allowV && key === 'ArrowUp')) nextIdx = (idx - 1 + items.length) % items.length;
+    else if (key === 'Home') nextIdx = 0;
+    else if (key === 'End') nextIdx = items.length - 1;
+    else return;
+    e.preventDefault();
+    try { items[nextIdx].focus(); } catch (_) {}
+  };
 
   return (
     <div data-video-ref-player="true" className="no-print print:hidden fixed inset-0 z-[210] flex items-center justify-center p-4" style={{ background: 'rgba(15,23,42,0.72)' }} role="dialog" aria-modal="true" aria-labelledby="video-ref-player-title">
@@ -666,7 +713,11 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
             <MonitorPlay size={20} className="text-violet-700 shrink-0" aria-hidden="true" />
             <h2 id="video-ref-player-title" className="font-bold text-slate-800 text-base truncate">{bt(safeTitle)}</h2>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div
+            data-video-ref-header-actions="true"
+            onKeyDown={(e) => handleVideoRefGroupKeyDown(e, 'button', 'horizontal')}
+            className="flex items-center gap-1.5 shrink-0"
+          >
             <button type="button" onClick={handleVideoClose} data-alloflow-close-on-escape="true" className="order-last min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 text-2xl leading-none px-2 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={tr('video_ref.close') || 'Close video card'}>×</button>
             {canOpenVideoReadingSettings && (
               <button type="button" data-video-ref-reading-settings="true" data-help-key="video_ref_reading_settings" aria-haspopup="dialog" onClick={openVideoReadingSettings} aria-label={vrSafeT('reading_settings.title', 'Reading settings')} title={vrSafeT('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">Aa</span></button>
@@ -684,7 +735,13 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
                 {vttUrl && <track kind="captions" src={vttUrl} default label={tr('video_ref.captions_track') || 'Captions'} />}
               </video>
               <div data-video-ref-controls="true" className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('video_ref.skip_controls_group') || 'Skip playback time'}>
+                <div
+                  className="flex flex-wrap items-center gap-1.5"
+                  role="group"
+                  data-video-ref-skip-group="true"
+                  aria-label={tr('video_ref.skip_controls_group') || 'Skip playback time'}
+                  onKeyDown={(e) => handleVideoRefGroupKeyDown(e, 'button', 'horizontal')}
+                >
                   <button
                     type="button"
                     data-video-ref-rewind="true"
@@ -704,7 +761,13 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
                     10s ↻
                   </button>
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('video_ref.playback_speed_group') || 'Playback speed'}>
+                <div
+                  className="flex flex-wrap items-center gap-1.5"
+                  role="group"
+                  data-video-ref-speed-group="true"
+                  aria-label={tr('video_ref.playback_speed_group') || 'Playback speed'}
+                  onKeyDown={(e) => handleVideoRefGroupKeyDown(e, 'button', 'horizontal')}
+                >
                   <span className="text-xs font-semibold text-slate-700">{tr('video_ref.speed_label') || 'Speed:'}</span>
                   {[0.75, 1, 1.25, 1.5].map((rate) => {
                     const active = playbackRate === rate;
@@ -746,18 +809,22 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
                       </>
                     )}
                   </div>
-                  <ol className='mt-2 space-y-1'>
+                  <ol
+                    data-video-ref-descriptions-list='true'
+                    onKeyDown={(e) => handleVideoRefGroupKeyDown(e, 'button', 'vertical')}
+                    className='mt-2 space-y-1'
+                  >
                     {visualDescriptions.map((entry, index) => (
                       <li key={entry.start + '-' + entry.end + '-' + index}>
                         <button
                           type='button'
                           onClick={() => seekToDescription(entry)}
-                          className='min-h-11 w-full rounded-lg px-3 py-2 text-left text-sm text-slate-800 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600'
+                          className='min-h-11 w-full rounded-lg px-3 py-2 text-start text-sm text-slate-800 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600'
                         >
                           <time className='font-mono font-semibold text-violet-800' dateTime={'PT' + entry.start + 'S'}>
                             {videoRefFormatClock(entry.start, false)}–{videoRefFormatClock(entry.end, false)}
                           </time>
-                          <span className='ml-2'>{entry.description}</span>
+                          <span className='ms-2'>{entry.description}</span>
                         </button>
                       </li>
                     ))}
@@ -772,7 +839,7 @@ function VideoRefPlayerOverlay({ item, onClose, addToast, t }) {
           )}
           {hostedUrl && (
             <a href={hostedUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 min-h-11 px-4 py-2 rounded-lg bg-violet-700 text-white text-sm font-semibold hover:bg-violet-600 mb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
-              <span aria-hidden="true">▶</span> {tr('video_ref.watch_hosted') || 'Watch hosted video'} <ExternalLink size={14} aria-hidden="true" />
+              <span aria-hidden="true" className="inline-block rtl:rotate-180">▶</span> {tr('video_ref.watch_hosted') || 'Watch hosted video'} <ExternalLink size={14} aria-hidden="true" />
             </a>
           )}
           <div

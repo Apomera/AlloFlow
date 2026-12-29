@@ -113,7 +113,7 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
     .replace(/"/g, '&quot;');
 
   const parseAttrs = (attrText) => {
-    const attrs = {};
+    const attrs = Object.create(null);
     const s = String(attrText || '');
     let i = 0;
     while (i < s.length) {
@@ -240,7 +240,7 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
   }
 
   const BUILTIN_PCT = new Set([9, 10]);
-  const BUILTIN_CURRENCY = new Set([5, 6, 7, 8, 37, 38, 39, 40, 41, 42, 43, 44]);
+  const BUILTIN_CURRENCY = new Set([5, 6, 7, 8, 42, 44]);
   const BUILTIN_DATE = new Set([14, 15, 16, 17]);
   const BUILTIN_TIME = new Set([18, 19, 20, 21, 45, 46, 47]);
   const BUILTIN_DATETIME = new Set([22]);
@@ -256,15 +256,15 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
     const decMatch = /\.([0#]+)/.exec(posSection);
     const decimals = decMatch ? Math.min(6, decMatch[1].length) : null;
     if (BUILTIN_PCT.has(nfId) || posSection.includes('%')) {
-      return { kind: 'percent', decimals: decimals !== null ? decimals : (nfId === 9 ? 0 : 2) };
+      return { kind: 'percent', decimals: decimals !== null ? decimals : (nfId === 10 ? 2 : 0) };
     }
     let currencySym = null;
     if (rawCode.includes('€')) currencySym = '€';
     else if (rawCode.includes('£')) currencySym = '£';
     else if (rawCode.includes('¥')) currencySym = '¥';
-    else if (rawCode.includes('$') || BUILTIN_CURRENCY.has(nfId)) currencySym = '$';
+    else if (rawCode.replace(/\[\$-[\da-f]+\]/ig,'').includes('$') || BUILTIN_CURRENCY.has(nfId)) currencySym = '$';
     if (currencySym) {
-      return { kind: 'currency', symbol: currencySym, decimals: decimals !== null ? decimals : (nfId === 5 || nfId === 6 || nfId === 37 || nfId === 38 ? 0 : 2) };
+      return { kind: 'currency', symbol: currencySym, decimals: decimals !== null ? decimals : (nfId === 5 || nfId === 6 || nfId === 42 || posSection.includes("0") ? 0 : 2) };
     }
     // Custom Excel date/time format codes (e.g., yyyy-mm-dd, m/d/yy, mm/dd/yyyy hh:mm)
     if (posSection && !/[#0?]/.test(posSection)) {
@@ -323,6 +323,12 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
       minimumFractionDigits: fmt.decimals,
       maximumFractionDigits: fmt.decimals,
     });
+    // Never imply a less precise amount in an unlabelled number column.
+    // Preserve literal precision when a numeric format would change the
+    // source amount. Explicit currency and percent display rules still apply.
+    if (fmt.kind==='number' && Number(absFormatted.replace(/,/g,''))!==Math.abs(n)) {
+      return {text:String(rawVal),isTemporal:false};
+    }
     if (fmt.kind === 'currency') {
       return { text: n < 0 ? `-${fmt.symbol}${absFormatted}` : `${fmt.symbol}${absFormatted}`, isTemporal: false };
     }
@@ -332,6 +338,9 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
   // Parse sheets list (skipping hidden / veryHidden worksheets unless opted in)
   const sheetSpecs = [];
   let skippedHiddenSheets = 0;
+  const visibility = {skippedHiddenRows:0,skippedHiddenColumns:0,skippedHiddenCells:0,
+    missingFormulaResults:0, formulaErrors:0, cachedFormulaResults:0};
+  const isHidden=flag=>/^(?:1|true|on)$/i.test(String(flag||'').trim());
   let rawSheetIdx = 0;
   const sheetRe = /<(?:\w+:)?sheet\s([^>]*?)\/?>/g;
   let shm;
@@ -340,13 +349,15 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
     if (!a.name) continue;
     rawSheetIdx++;
     const state = String(a.state || '').trim().toLowerCase();
+    if(state&&!['visible','hidden','veryhidden'].includes(state))throw Error('xlsx_unrecognized_sheet_visibility');
     if (!includeHiddenSheets && (state === 'hidden' || state === 'veryhidden')) {
       skippedHiddenSheets++;
       continue;
     }
     const rid = a['r:id'] || a.id || '';
     const target = relsMap.get(rid) || `xl/worksheets/sheet${rawSheetIdx}.xml`;
-    if (entries.has(target)) sheetSpecs.push({ name: a.name, target });
+    if(!entries.has(target))throw Error('xlsx_missing_visible_sheet');
+    sheetSpecs.push({ name: a.name, target });
   }
   if (!sheetSpecs.length && !skippedHiddenSheets) throw new Error('xlsx_no_worksheets_found');
 
@@ -368,6 +379,24 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
     if (!sheetXml) continue;
 
     // Parse worksheet hyperlinks & their relationship targets
+    // Apply visibility before extracting values or links. Retain blank
+    // positions between visible columns so later cells keep their addresses.
+    const hiddenCols=new Set(),hiddenRows=new Set();
+    const defaultHidden=isHidden(parseAttrs(/<(?:\w+:)?sheetFormatPr\s([^>]*)>/.exec(sheetXml)?.[1]).zeroHeight);
+    const colLimits=new Int32Array(16385);
+    for(const match of sheetXml.matchAll(/<(?:\w+:)?col\s([^>]*?)\/?>/g)) {
+      const a=parseAttrs(match[1]);
+      if(!isHidden(a.hidden)&&!(a.width!=null&&Number(a.width)===0))continue;
+      const lo=Number(a.min),hi=Number(a.max);
+      if(!Number.isInteger(lo)||!Number.isInteger(hi)||lo<1||hi<lo||hi>16384)throw Error('xlsx_invalid_hidden_column');
+      colLimits[lo-1]++;colLimits[hi]--;
+    }
+    let depth=0;
+    for(let i=0;i<16384;i++){
+      depth+=colLimits[i];
+      if(depth>0)hiddenCols.add(i);
+    }
+    visibility.skippedHiddenColumns+=hiddenCols.size;
     const sheetRels = parseSheetRels(spec.target);
     const cellRawLinks = new Map();
     const hlRe = /<(?:\w+:)?hyperlink\s([^>]*?)\/?>/g;
@@ -431,7 +460,11 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
       rawRowCount++;
       const rAttrs = parseAttrs(rm[1] || '');
       const rNum = rAttrs.r ? parseInt(rAttrs.r, 10) - 1 : rawRowCount - 1;
-      if (rNum < 0) continue;
+      if(!Number.isSafeInteger(rNum)||rNum<0||rNum>=1048576)throw Error('xlsx_invalid_row_index');
+      if(isHidden(rAttrs.hidden)||(rAttrs.ht!=null&&Number(rAttrs.ht)===0)||
+         (defaultHidden&&rAttrs.hidden==null&&rAttrs.ht==null)){
+        hiddenRows.add(rNum);visibility.skippedHiddenRows++;
+      }
       const rowBody = rm[2] || '';
       const cellRe = /<(?:\w+:)?c(?:\s([^>]*?))?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g;
       let cm;
@@ -439,10 +472,21 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
       while ((cm = cellRe.exec(rowBody)) !== null) {
         const cAttrs = parseAttrs(cm[1] || '');
         const pos = cAttrs.r ? parseCellRef(cAttrs.r) : { r: rNum, c: inferredCol };
-        if (!pos) continue;
+        if (!pos||pos.c<0||pos.c>=16384||pos.r!==rNum)throw Error('xlsx_invalid_cell_reference');
         inferredCol = pos.c + 1;
         const cellBody = cm[2] || '';
+        if(hiddenRows.has(rNum)||hiddenCols.has(pos.c)){
+          if(/<(?:\w+:)?(?:v|f|t)\b/.test(cellBody))visibility.skippedHiddenCells++;
+          continue;
+        }
         const type = cAttrs.t || '';
+        if(/<(?:\w+:)?f\b/.test(cellBody)){
+          if(type==='e')visibility.formulaErrors++;
+          else if(!/<(?:\w+:)?v(?:\s[^>]*)?>\s*[^<\s]/.test(cellBody)){
+            visibility.missingFormulaResults++;
+            continue; // no inference from formula text or blanks
+          }else visibility.cachedFormulaResults++;
+        }
         const styleIdx = cAttrs.s !== undefined ? parseInt(cAttrs.s, 10) : -1;
         let value = '';
         let isNumeric = false;
@@ -492,6 +536,7 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
       const [rrStr, ccStr] = linkKey.split(':');
       const rr = parseInt(rrStr, 10);
       const cc = parseInt(ccStr, 10);
+      if(hiddenRows.has(rr)||hiddenCols.has(cc))continue;
       if (cc < minObservedCol) minObservedCol = cc;
       if (!rawRowsByOrig.has(rr)) rawRowsByOrig.set(rr, new Map());
       rawRowsByOrig.get(rr).set(cc, { text: encodeCellRef(rr, cc), isNumeric: false, rawHref });
@@ -552,6 +597,7 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
     const mergeAnchor = new Map();
     const covered = new Set();
     for (const m of rawMerges) {
+      if(hiddenRows.has(m.r1)||hiddenCols.has(m.c1))continue;
       const c0 = m.c1 - rangeStartCol;
       const c1 = m.c2 - rangeStartCol;
       if (c1 < 0 || c0 >= colCount) continue;
@@ -632,11 +678,12 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
           text: String(cell.text || '').replace(/\r?\n/g, ' ').trim(),
           address,
           ...(validHref ? { href: validHref } : {}),
-          isHeader: rr === 0,
+          isHeader: isHeadRow,
           ...(span && span.colspan > 1 ? { colspan: span.colspan } : {}),
           ...(span && span.rowspan > 1 ? { rowspan: span.rowspan } : {}),
         });
         const attrs = [];
+        if(o.includeCoordinates===true)attrs.push('data-source-cell="'+address+'"');
         if (span && span.colspan > 1) attrs.push(`colspan="${span.colspan}"`);
         if (span && span.rowspan > 1) attrs.push(`rowspan="${span.rowspan}"`);
         const innerHtml = validHref
@@ -678,7 +725,8 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
     plainTextParts.push(sheetText + sheetNote);
   }
 
-  const partial = Boolean(totalTruncatedRows || totalTruncatedColumns || totalTruncatedLinks);
+  const partial = Boolean(totalTruncatedRows || totalTruncatedColumns || totalTruncatedLinks ||
+    visibility.missingFormulaResults || visibility.formulaErrors);
   if (!sectionHtmlParts.length) {
     return {
       ok: true,
@@ -690,7 +738,7 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
       tableGrids: [],
       sheetCount: 0,
       sheets: 0,
-      skippedHiddenSheets,
+      skippedHiddenSheets,...visibility,
       tableCount: 0,
       rowCount: 0,
       mergedCellCount: 0,
@@ -705,6 +753,10 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
   const documentText = documentParts.join('\n\n');
   let plainText = plainTextParts.join('\n\n');
   if (skippedHiddenSheets) plainText += `\n\n> Note: Skipped ${skippedHiddenSheets} hidden worksheet(s).`;
+  if(visibility.skippedHiddenRows||visibility.skippedHiddenColumns)
+    plainText+='\n\n> Hidden rows and columns were excluded. Empty positions preserve source column alignment.';
+  if(visibility.missingFormulaResults||visibility.formulaErrors)
+    plainText+='\n\n> Some visible formulas have no saved result or contain errors. Recalculate and review the workbook.';
   if (totalTruncatedRows) {
     plainText += `\n\n> Note: ${totalTruncatedRows.toLocaleString()} additional data row(s) beyond the first ${maxRowsPerSheet} per sheet were not included in this conversion — open the original spreadsheet for the full data.`;
   }
@@ -721,7 +773,7 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
     tableGrids,
     sheetCount: sectionHtmlParts.length,
     sheets: sectionHtmlParts.length,
-    skippedHiddenSheets,
+    skippedHiddenSheets,...visibility,
     tableCount,
     rowCount: totalRows,
     mergedCellCount: totalMergedCells,
@@ -732,6 +784,29 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
   };
 }
 
+function visibleWorkbook(b64,fileName){
+  if(!/\.(?:xlsx|xlsm)$/i.test(fileName||''))return null;
+  const book=extractXlsxWorkbookToSemanticHtml(Buffer.from(b64,'base64'),{fileName});
+  if(!book.hasData)throw Error('No readable cells in the visible worksheets. Hidden content was excluded.');
+  const {html,plainText,documentText,tableGrids,...summary}=book;
+  return {html,plainText,tableGrids,documentText:'# '+String(fileName).replace(/\.(?:xlsx|xlsm)$/i,'')+'\n\n'+documentText, ...summary};
+}
+
+// Pass only visible content through the audit/remediation page bridge.
+// Never hand off raw OOXML on an error or silently switch to a parser
+// with different hidden-row and hidden-column behavior.
+function workbookIntake(b64,fileName) {
+  const book=visibleWorkbook(b64,fileName);
+  if(!book)return {b64,nativeSheet:null};
+  const {documentText,tableGrids,sheets,skippedHiddenSheets,skippedHiddenRows,skippedHiddenColumns,
+    skippedHiddenCells,cachedFormulaResults,missingFormulaResults,formulaErrors,truncated,truncatedRows,truncatedColumns,truncatedLinks}=book;
+  return {b64:'',nativeSheet:{documentText,tableGrids,sheets,skippedHiddenSheets,truncated,truncatedRows,
+    truncatedColumns,truncatedLinks,visibility:{skippedHiddenRows,skippedHiddenColumns,skippedHiddenCells,
+      cachedFormulaResults,missingFormulaResults,formulaErrors}}};
+}
+
 module.exports = {
+  workbookIntake,
+  visibleWorkbook,
   extractXlsxWorkbookToSemanticHtml,
 };

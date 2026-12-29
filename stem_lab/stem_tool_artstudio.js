@@ -1385,7 +1385,7 @@ window.StemLab = window.StemLab || {
     var st = document.createElement('style');
     st.id = 'allo-artstudio-studio-css';
     st.textContent = `
-      [data-artstudio-home]{container:art-home/inline-size;overflow-wrap:anywhere;--art-line:#cdd4df;--art-ink:#17213d;--art-muted:#45536c;--art-link:#762756;--art-wash:#fdf3f8;--art-paper:#fff;color:var(--art-ink)}
+      [data-artstudio-home]{container:art-home/inline-size;overflow-wrap:anywhere;--art-line:#cdd4df;--art-ink:#17213d;--art-muted:#45536c;--art-link:#762756;--art-wash:#fdf3f8;--art-paper:#fff;background:var(--art-paper);border-radius:16px;padding:12px;color:var(--art-ink)}
       .art-standalone,.art-welcome,.art-launch-links,.art-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
       .art-standalone{margin-bottom:14px}
       .art-standalone button{min-height:44px;min-width:44px}

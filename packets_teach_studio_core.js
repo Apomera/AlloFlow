@@ -1747,6 +1747,97 @@
     });
   }
 
+  function sendCsvToAddUpResults(doc, win, opts) {
+    var o = opts || {};
+    var w = win || (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
+    var csv = typeof o.getCsv === 'function' ? String(o.getCsv() || '') : String(o.csv || '');
+    var name = cleanStr(o.name || ('Packets-studio-results-' + todayIso() + '.csv'), 160) || ('Packets-studio-results-' + todayIso() + '.csv');
+    var statusEl = o.statusEl || null;
+    if (!csv) {
+      if (statusEl) statusEl.textContent = 'Finish at least one teaching step before sending results.';
+      return Promise.resolve({ ok: false, method: 'none', name: name });
+    }
+    var fallbackDownload = function () {
+      if (o.fallbackDownload !== false) {
+        downloadBlob(doc, w, name, csv, 'text/csv;charset=utf-8');
+        if (statusEl) statusEl.textContent = 'Saved ' + name + ' (open in Add up results).';
+      }
+      return { ok: true, method: 'download', name: name };
+    };
+    var handoff = w && w.AlloPacketHandoff;
+    if (handoff && typeof handoff.redirect === 'function') {
+      try {
+        var Enc = (w && typeof w.TextEncoder === 'function' && w.TextEncoder) || (typeof TextEncoder === 'function' ? TextEncoder : null);
+        if (Enc) {
+          var bytes = new Enc().encode(csv);
+          var buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+          return Promise.resolve(handoff.redirect({ name: name, bytes: buf }, 'packets-results.html', '#import-results'))
+            .then(function () {
+              if (statusEl) statusEl.textContent = 'Sent ' + name + ' to Add up results.';
+              return { ok: true, method: 'handoff', name: name };
+            }, fallbackDownload);
+        }
+      } catch (_) {}
+    }
+    return Promise.resolve(fallbackDownload());
+  }
+
+  function mountSendToResultsButton(doc, win, opts) {
+    var o = opts || {};
+    if (!doc || typeof doc.createElement !== 'function') return null;
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = o.className || 'btn';
+    if (o.id) btn.id = o.id;
+    btn.setAttribute('data-studio-send-results', '1');
+    btn.textContent = o.label || 'Send to Add Up Results';
+    btn.addEventListener('click', function () {
+      var csv = typeof o.getCsv === 'function' ? o.getCsv() : o.csv;
+      var name = typeof o.getName === 'function' ? o.getName() : o.name;
+      sendCsvToAddUpResults(doc, win, {
+        csv: csv,
+        name: name,
+        statusEl: o.statusEl || null,
+        fallbackDownload: o.fallbackDownload !== false
+      });
+    });
+    if (o.host && typeof o.host.appendChild === 'function') o.host.appendChild(btn);
+    return btn;
+  }
+
+  function enhanceStudioResultsActions(doc, win) {
+    if (!doc || typeof doc.querySelectorAll !== 'function') return 0;
+    var count = 0;
+    var existingOpenBtns = doc.querySelectorAll('button[id$="-open-results"]');
+    Array.prototype.forEach.call(existingOpenBtns, function (btn) {
+      if (!btn.getAttribute('data-studio-send-results')) {
+        btn.setAttribute('data-studio-send-results', '1');
+        if (!btn.title) btn.title = 'Send results CSV directly to Add Up Results in 1 click';
+      }
+      count += 1;
+    });
+    if (count > 0) return count;
+    var saveBtns = doc.querySelectorAll('button[id$="-save-csv"]');
+    Array.prototype.forEach.call(saveBtns, function (saveBtn) {
+      var host = saveBtn && saveBtn.parentNode;
+      if (!host || typeof host.querySelector !== 'function') return;
+      if (host.querySelector('[data-studio-send-results="1"]')) return;
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn';
+      btn.setAttribute('data-studio-send-results', '1');
+      btn.textContent = 'Send to Add Up Results';
+      btn.addEventListener('click', function () {
+        var w = win || (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
+        if (w && w.location) w.location.href = 'packets-results.html#import-results';
+      });
+      if (saveBtn.nextSibling) host.insertBefore(btn, saveBtn.nextSibling);
+      else host.appendChild(btn);
+      count += 1;
+    });
+    return count;
+  }
+
   function mountShortcutToggle(doc, boardToolsEl, opts) {
     var o = opts || {};
     var host = boardToolsEl || null;
@@ -1755,9 +1846,13 @@
       host = tg && tg.parentNode ? tg.parentNode : null;
     }
     if (!doc || !host || typeof host.querySelector !== 'function') return null;
+    var viewWin = doc.defaultView || (typeof window !== 'undefined' ? window : null);
     try {
-      enhanceCustomBuilderFolds(doc, doc.defaultView || (typeof window !== 'undefined' ? window : null));
+      enhanceCustomBuilderFolds(doc, viewWin);
       applyOfflineOnlyStudioGuards(doc);
+    } catch (_) {}
+    try {
+      enhanceStudioResultsActions(doc, viewWin);
     } catch (_) {}
     var existing = host.querySelector('[data-studio-disable-shortcuts="1"]');
     if (existing) return existing;
@@ -1838,6 +1933,33 @@
         wireBoardEscapeFocus(doc, { toggleId: boardToggleId });
         return;
       }
+      if (k === 'escape') {
+        var openDet = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || (doc.querySelector ? doc.querySelector('details[open]') : null);
+        if (openDet) {
+          ev.preventDefault();
+          openDet.open = false;
+          var sumEl = openDet.querySelector('summary');
+          if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+          return;
+        }
+      }
+      if ((k === 'arrowright' || k === 'arrowleft' || k === 'home' || k === 'end') && prefix && tgt && typeof tgt.closest === 'function') {
+        var grp = tgt.closest('.' + prefix + '-board-tools, .' + prefix + '-controls, #' + prefix + '-group-marks');
+        if (grp && typeof grp.querySelectorAll === 'function') {
+          var gItems = Array.prototype.filter.call(grp.querySelectorAll('button, a[href]'), function (el) {
+            return el && !el.hidden && !el.disabled && (!el.closest || !el.closest('[hidden]'));
+          });
+          var gIdx = gItems.indexOf(tgt);
+          if (gIdx >= 0 && gItems.length >= 2) {
+            var gNext = k === 'arrowright' ? (gIdx + 1) % gItems.length
+              : k === 'arrowleft' ? (gIdx - 1 + gItems.length) % gItems.length
+              : k === 'home' ? 0 : gItems.length - 1;
+            ev.preventDefault();
+            if (gItems[gNext] && typeof gItems[gNext].focus === 'function') gItems[gNext].focus();
+            return;
+          }
+        }
+      }
       if (isSingleKeyDisabled(doc)) return;
       if (k === 'a') {
         var textBtn = getEl(textSizeId);
@@ -1846,6 +1968,10 @@
       if (k === 'b') {
         var boardBtn = getEl(boardToggleId);
         if (boardBtn) { ev.preventDefault(); boardBtn.click(); return; }
+      }
+      if (k === 'c' && prefix) {
+        var cvdBtn = getEl(prefix + '-cvd-toggle');
+        if (cvdBtn) { ev.preventDefault(); cvdBtn.click(); return; }
       }
       if (k === 's') {
         if (typeof o.onSpeak === 'function') {
@@ -1938,6 +2064,9 @@
     focusHeading: focusHeading,
     wireBoardEscapeFocus: wireBoardEscapeFocus,
     enhanceCustomBuilderFolds: enhanceCustomBuilderFolds,
+    sendCsvToAddUpResults: sendCsvToAddUpResults,
+    mountSendToResultsButton: mountSendToResultsButton,
+    enhanceStudioResultsActions: enhanceStudioResultsActions,
     mountShortcutToggle: mountShortcutToggle,
     isSingleKeyDisabled: isSingleKeyDisabled,
     isEditableOrDialogTarget: isEditableOrDialogTarget,

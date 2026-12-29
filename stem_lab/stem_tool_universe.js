@@ -187,8 +187,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
     var target=data.landmarks.filter(function(item){return item.id===props.targetId;})[0];
     return h('details',{className:'uf-chart',open:true},
       h('summary',null,props.label('chart_title','Navigation chart')),
-      h('div',{className:'uf-chart-planes',role:'group','aria-label':props.label('chart_plane','Chart projection')},
-        ['xz','xy'].map(function(plane){return h('button',{key:plane,type:'button','aria-pressed':data.plane===plane,onClick:function(){props.onPlane(plane);}},plane==='xz'?props.label('chart_top','Top view · X/Z'):props.label('chart_side','Side view · X/Y'));})),
+      h('div',{className:'uf-chart-planes',role:'group','aria-label':props.label('chart_plane','Chart projection'),onKeyDown:function(e){if(!e||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='1'){e.preventDefault();props.onPlane('xz');}else if(e.key==='2'){e.preventDefault();props.onPlane('xy');}}},
+        ['xz','xy'].map(function(plane,pi){return h('button',{key:plane,type:'button','aria-keyshortcuts':String(pi+1),'aria-pressed':data.plane===plane,onClick:function(){props.onPlane(plane);}},plane==='xz'?props.label('chart_top','Top view · X/Z'):props.label('chart_side','Side view · X/Y'));})),
       h('div',{className:'uf-chart-map'},
         h('svg',{viewBox:'0 0 280 220','aria-hidden':'true'},
           [40,90,140,190,240].map(function(x){return h('line',{key:'x'+x,x1:x,x2:x,y1:15,y2:205,stroke:'#213d51',strokeWidth:0.7});}),
@@ -308,7 +308,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
     var h=props.React.createElement, label=props.label, framing=props.framing||{}, name=props.targetName;
     return h('div',{className:'uf-composition-controls'},
       h(props.compact?'h4':'h3',null,label('compose_title','Compose your view')),
-      h('button',{type:'button',className:'uf-composition-toggle','aria-pressed':props.grid,disabled:!props.ready,onClick:props.onGrid},label('compose_grid','Composition grid')),
+      h('button',{type:'button',className:'uf-composition-toggle','aria-keyshortcuts':'g','aria-pressed':props.grid,disabled:!props.ready,onClick:props.onGrid},label('compose_grid','Composition grid')),
       h('div',{className:'uf-frame-placements',role:'group','aria-label':label('compose_landmark','Frame the selected landmark')},
         [['left',1/3,'Left third',' on left third','canLeft'],['center',0.5,'Center',' at center','canCenter'],['right',2/3,'Right third',' on right third','canRight']].map(function(item){return h('button',{
           key:item[0],type:'button',disabled:!props.ready||!name||!framing[item[4]],'aria-pressed':framing.placement===item[0],
@@ -3216,7 +3216,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
       document.removeEventListener('visibilitychange', wake); window.removeEventListener('scroll', wake, true);
       window.removeEventListener('resize', wake);
       if (media && media.removeEventListener) media.removeEventListener('change', wake);
-      universeScenes.delete(record); el._sceneStop = null;
+      universeScenes.delete(record); el._sceneStop = null; universeCosmosClose(el);
       el._universeInit = el._zoomInit = el._bhInit = el._lensInit = el._rsInit = false;
     }
     var record = { el: el, stop: stop }; universeScenes.add(record); el._sceneStop = stop;
@@ -3463,7 +3463,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
   // tick moves the canvas, sliders and live labels directly and hands the age
   // to React only a few times a second, instead of re-rendering the whole tool
   // twenty times a second.
-  var universePlayer = { clock: 0, last: 0, committed: 0, leg: null, start: 0, hooks: null, holdUntil: 0 };
+  var universePlayer = { sweep: -1, clock: 0, last: 0, committed: 0, leg: null, start: 0, hooks: null, holdUntil: 0 };
   // The tool's own speech, so stopSpeech ends only that: gen changes on every stop (an answer that
   // comes back empty afterwards starts no fallback voice); audio / utter = its Kokoro clip / utterance.
   var universeSpeech = { gen: 0, audio: null, utter: null };
@@ -3494,6 +3494,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
     if (now < player.holdUntil) return;
     var input = document.querySelector('[data-universe-speed]');
     player.clock += seconds * (Number(input && input.value) || hooks.speed() || 1);
+    if (player.sweep >= 0) {
+      player.sweep = Math.min(1, player.sweep + seconds * (Number(input && input.value) || hooks.speed() || 1) / 16);
+      var moment = 0.2 + 13.6 * Math.pow(player.sweep, 1.25), over = player.sweep >= 1; if (over) moment = UNIVERSE_NOW_GYR;
+      universePaintTime(moment, universeStoryPosition(moment));
+      if (over) universePlayerStop(); if (over || now - player.committed >= 150) { player.committed = now; hooks.commit(moment, !over); }
+      return;
+    }
     var at = universePlaybackAt(player.clock), age = universeStoryAge(at.position), entered = at.leg !== player.leg;
     player.leg = at.leg;
     universePaintTime(age, at.position);
@@ -3512,7 +3519,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
   function universePlayerStart(position) {
     universePlayerStop();
     universePlayer.clock = universePlaybackClock(position);
-    universePlayer.start = position;
+    universePlayer.start = position; universePlayer.sweep = -1;
     universePlayer.last = Date.now();
     universePlayer.committed = 0;
     universePlayer.holdUntil = 0;
@@ -4308,7 +4315,1841 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
     return { q: q, order: order, correctPos: order.indexOf(q.correct) };
   }
 
-  try { window.__universePure = { COSMIC_QUIZ: COSMIC_QUIZ, QUIZ_PER_ATTEMPT: QUIZ_PER_ATTEMPT, quizRng: quizRng, quizShuffle: quizShuffle, quizDeck: quizDeck, quizView: quizView, universeWebEdges: universeWebEdges, UNIVERSE_STOP_AGES: UNIVERSE_STOP_AGES, UNIVERSE_MOMENTS: UNIVERSE_MOMENTS, UNIVERSE_SEGMENTS: UNIVERSE_SEGMENTS, universeStoryAge: universeStoryAge, universeStoryPosition: universeStoryPosition, universeStoryMoment: universeStoryMoment, universeSceneClock: universeSceneClock, universeSpanLabel: universeSpanLabel, universeAgeLabel: universeAgeLabel, universeAgeSentence: universeAgeSentence, universeCalendarLabel: universeCalendarLabel, UNIVERSE_PLAYBACK_LEGS: UNIVERSE_PLAYBACK_LEGS, universePlaybackClock: universePlaybackClock, universePlaybackAt: universePlaybackAt, UNIVERSE_SCENE_KINDS: UNIVERSE_SCENE_KINDS, universeSceneKinds: universeSceneKinds, universeSceneField: universeSceneField, universeSceneHit: universeSceneHit, universeLandmarkScience: universeLandmarkScience, universeFlightLightMultiple: universeFlightLightMultiple, universeScaleFactor: universeScaleFactor, universeConditions: universeConditions, universeConditionLabels: universeConditionLabels, universeBigNumber: universeBigNumber, UNIVERSE_PREDICTIONS: UNIVERSE_PREDICTIONS, universePredictionOrder: universePredictionOrder, UNIVERSE_ORDER_EVENTS: UNIVERSE_ORDER_EVENTS, universeOrderRound: universeOrderRound, universeRedshiftAtHubbleDistance: universeRedshiftAtHubbleDistance, universeAgeAtScale: universeAgeAtScale, UNIVERSE_FERMI_KINDS: UNIVERSE_FERMI_KINDS, UNIVERSE_MYSTERY_TESTS: UNIVERSE_MYSTERY_TESTS, UNIVERSE_MULTIVERSE_TESTS: UNIVERSE_MULTIVERSE_TESTS, universeSortScore: universeSortScore, UNIVERSE_SUN_WATTS: UNIVERSE_SUN_WATTS, UNIVERSE_ENERGY_LADDER: UNIVERSE_ENERGY_LADDER, universeEnergyLabel: universeEnergyLabel, universeSunTime: universeSunTime, UNIVERSE_ENERGY_PREDICTION: UNIVERSE_ENERGY_PREDICTION, UNIVERSE_MOON_DEG: UNIVERSE_MOON_DEG, universeAngularSizeDeg: universeAngularSizeDeg, universeMoonCompare: universeMoonCompare, UNIVERSE_NURSERY_PREDICTION: UNIVERSE_NURSERY_PREDICTION, universeRough: universeRough, universeLengthLabel: universeLengthLabel, universeParallax: universeParallax, UNIVERSE_PARALLAX_STARS: UNIVERSE_PARALLAX_STARS, UNIVERSE_CANDLE_PREDICTION: UNIVERSE_CANDLE_PREDICTION, universeTelescope: universeTelescope, UNIVERSE_TELESCOPE_PRESETS: UNIVERSE_TELESCOPE_PRESETS, UNIVERSE_TELESCOPE_PREDICTION: UNIVERSE_TELESCOPE_PREDICTION, universeHorizon: universeHorizon, universeDensityLabel: universeDensityLabel, UNIVERSE_HORIZON_PRESETS: UNIVERSE_HORIZON_PRESETS, UNIVERSE_HORIZON_PREDICTION: UNIVERSE_HORIZON_PREDICTION, universeRotation: universeRotation, UNIVERSE_ROTATION_POINTS: UNIVERSE_ROTATION_POINTS, universeRotationFit: universeRotationFit, universeDarkRatio: universeDarkRatio, UNIVERSE_ROTATION_PREDICTION: UNIVERSE_ROTATION_PREDICTION, UNIVERSE_ELEMENT_SOURCES: UNIVERSE_ELEMENT_SOURCES, UNIVERSE_BODY_ELEMENTS: UNIVERSE_BODY_ELEMENTS, universeBodyByOrigin: universeBodyByOrigin, UNIVERSE_CALENDAR_EVENTS: UNIVERSE_CALENDAR_EVENTS, universeCalendarDay: universeCalendarDay, universeDayName: universeDayName, universeCalendarMiss: universeCalendarMiss, UNIVERSE_ESTIMATES: UNIVERSE_ESTIMATES, universeEstimateMiss: universeEstimateMiss, UNIVERSE_GALAXY_KINDS: UNIVERSE_GALAXY_KINDS, UNIVERSE_GALAXY_SPECIMENS: UNIVERSE_GALAXY_SPECIMENS, UNIVERSE_SN_HUNT: UNIVERSE_SN_HUNT, UNIVERSE_SN_SPECTRUM_PREDICTION: UNIVERSE_SN_SPECTRUM_PREDICTION, UNIVERSE_HR_STARS: UNIVERSE_HR_STARS, UNIVERSE_HR_NAMED: UNIVERSE_HR_NAMED, universeHRPoint: universeHRPoint, universeStarColor: universeStarColor, universeLensImages: universeLensImages, universeLensMagnification: universeLensMagnification, universeAirOpacity: universeAirOpacity, universeComovingGly: universeComovingGly, UNIVERSE_JOURNEY_SOURCES: UNIVERSE_JOURNEY_SOURCES, universeLightJourney: universeLightJourney, UNIVERSE_ZOOM_LEVELS: UNIVERSE_ZOOM_LEVELS, UNIVERSE_COMPOSITION: UNIVERSE_COMPOSITION, UNIVERSE_ORDINARY_SPLIT: UNIVERSE_ORDINARY_SPLIT, universePlanck: universePlanck, universeWienPeakNm: universeWienPeakNm, universeBlackbodyRGB: universeBlackbodyRGB, universeSpectralClass: universeSpectralClass, universeWavelengthBand: universeWavelengthBand, UNIVERSE_STARLIGHT_PRESETS: UNIVERSE_STARLIGHT_PRESETS, UNIVERSE_STARLIGHT_PREDICTION: UNIVERSE_STARLIGHT_PREDICTION, universeYearOf: universeYearOf, UNIVERSE_HYDROGEN_LINES: UNIVERSE_HYDROGEN_LINES, UNIVERSE_LINESHIFT_PRESETS: UNIVERSE_LINESHIFT_PRESETS, UNIVERSE_LINESHIFT_PREDICTION: UNIVERSE_LINESHIFT_PREDICTION, universeHabitableZone: universeHabitableZone, universeStarlight: universeStarlight, universeZoneOf: universeZoneOf, universeYearDays: universeYearDays, UNIVERSE_HZ_STARS: UNIVERSE_HZ_STARS, UNIVERSE_HZ_PREDICTION: UNIVERSE_HZ_PREDICTION, universeJump: universeJump, universeDrakeChain: universeDrakeChain, universeNeighbourLy: universeNeighbourLy, universeGyrLabel: universeGyrLabel, UNIVERSE_PLANET_SIZES: UNIVERSE_PLANET_SIZES, UNIVERSE_EARTH_ERAS: UNIVERSE_EARTH_ERAS, universeEarthEra: universeEarthEra, universeAgoLabel: universeAgoLabel, UNIVERSE_WHATIF_ICONS: UNIVERSE_WHATIF_ICONS, universeWhatIfState: universeWhatIfState, universeWhatIfOpen: universeWhatIfOpen, UNIVERSE_DANGER_RANGES: UNIVERSE_DANGER_RANGES, UNIVERSE_DANGER_LANDMARKS: UNIVERSE_DANGER_LANDMARKS, universeDiscShare: universeDiscShare, universePercentLabel: universePercentLabel, UNIVERSE_SUN_STAGES: UNIVERSE_SUN_STAGES, UNIVERSE_SUN_PLANETS: UNIVERSE_SUN_PLANETS, universeSunPlanets: universeSunPlanets, universeHubbleSphereMpc: universeHubbleSphereMpc, universeReadableInk: universeReadableInk, universeContrast: universeContrast }; } catch (_e) {}
+  // ══ Cinematic 3D time-lapse ══
+  // A real gravity calculation (particle-mesh, flat ΛCDM) run once on this device: N³ mass
+  // elements start from random ripples and are pulled into the cosmic web. A generator, so a
+  // worker can run it straight through and the no-worker fallback can run it a step at a time.
+  // Self-contained: its source text is what the worker runs.
+  // mix (optional) is another universe's recipe: matter, dark energy, ripple strength and shape, and its size at our age.
+  function* universeGravitySim(N, seed, mix) {
+    var N2 = N * N, N3 = N2 * N, OM = mix ? mix.om : 0.311, OL = mix ? mix.ol : 0.689, BOX = 120, mask = N - 1; // box side in Mpc/h
+    var bits = Math.round(Math.log2(N)), rev = new Uint16Array(N), cosT = new Float64Array(N / 2), sinT = new Float64Array(N / 2);
+    var i, x, y, z, id, ax, r, b;
+    for (i = 0; i < N; i++) { r = 0; for (b = 0; b < bits; b++) if (i >> b & 1) r |= 1 << (bits - 1 - b); rev[i] = r; }
+    for (i = 0; i < N / 2; i++) { cosT[i] = Math.cos(2 * Math.PI * i / N); sinT[i] = Math.sin(2 * Math.PI * i / N); }
+    var lr = new Float64Array(N), li = new Float64Array(N);
+    function line(re, im, o, s, inv) {
+      var j, k, h, st;
+      for (j = 0; j < N; j++) { k = o + rev[j] * s; lr[j] = re[k]; li[j] = im[k]; }
+      for (h = 1, st = N / 2; h < N; h <<= 1, st >>= 1) for (j = 0; j < N; j += h << 1) for (k = 0; k < h; k++) {
+        var c = cosT[k * st], w = inv ? sinT[k * st] : -sinT[k * st], p = j + k, q = p + h;
+        var xr = lr[q] * c - li[q] * w, xi = lr[q] * w + li[q] * c;
+        lr[q] = lr[p] - xr; li[q] = li[p] - xi; lr[p] += xr; li[p] += xi;
+      }
+      for (j = 0, k = o; j < N; j++, k += s) { re[k] = lr[j]; im[k] = li[j]; }
+    }
+    function fft3(re, im, inv) {
+      var a, c;
+      for (a = 0; a < N; a++) for (c = 0; c < N; c++) line(re, im, (a * N + c) * N, 1, inv);
+      for (a = 0; a < N; a++) for (c = 0; c < N; c++) line(re, im, a * N2 + c, N, inv);
+      for (a = 0; a < N2; a++) line(re, im, a, N2, inv);
+      if (inv) for (a = 0; a < N3; a++) { re[a] /= N3; im[a] /= N3; }
+    }
+    var state = seed >>> 0;
+    function rand() { state = state + 0x6D2B79F5 >>> 0; var t = Math.imul(state ^ state >>> 15, 1 | state); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+    function gauss() { return Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(6.283185307179586 * rand()); }
+    function E(a, m, l) { return Math.sqrt((m || OM) / (a * a * a) + (m ? l : OL)); }
+    function growthRaw(a, m, l) { var s = 0, n = 200; for (var k = 0; k < n; k++) { var v = a * (k + 0.5) / n; s += Math.pow(v * E(v, m, l), -3) * a / n; } return E(a, m, l) * s; }
+    var D1 = growthRaw(1, 0.311, 0.689), rich = OM / 0.311;
+    function D(a) { return growthRaw(a) * rich / D1; } // 1 = our universe today
+    // How much stronger or weaker this recipe leaves ripples of wavenumber k, from the table's log-spaced steps.
+    function boost(k) { var at = Math.max(0, Math.min(10.999, Math.log(k / 0.04) / Math.log(80) * 11)), j = Math.floor(at); return Math.exp(Math.log(mix.shape[j]) * (1 - at + j) + Math.log(mix.shape[j + 1]) * (at - j)); }
+    function f(a) { return 1 / (a * E(a)); }
+    // Starting ripples: a random field with the cold-dark-matter spectrum, scaled to match σ8 = 0.81.
+    var re = new Float32Array(N3), im = new Float32Array(N3), kf = 2 * Math.PI / BOX;
+    for (i = 0; i < N3; i++) re[i] = gauss();
+    fft3(re, im, false);
+    function wave(n) { return n <= N / 2 ? n : n - N; }
+    function transfer(k) { var q = k / 0.21; return q < 1e-6 ? 1 : Math.log(1 + 2.34 * q) / (2.34 * q) * Math.pow(1 + 3.89 * q + Math.pow(16.1 * q, 2) + Math.pow(5.46 * q, 3) + Math.pow(6.71 * q, 4), -0.25); }
+    var s8 = 0;
+    for (i = 0; i < 3000; i++) { var ks = Math.exp(-7 + 10 * (i + 0.5) / 3000), kr = 8 * ks, win = 3 * (Math.sin(kr) - kr * Math.cos(kr)) / (kr * kr * kr), T = transfer(ks); s8 += Math.pow(ks, 0.965) * T * T * win * win * ks * ks * ks / (2 * Math.PI * Math.PI) / 300; }
+    var amp = 0.6561 / s8, kx, ky, kz, kk, g;
+    for (z = 0, id = 0; z < N; z++) for (y = 0; y < N; y++) for (x = 0; x < N; x++, id++) {
+      kx = wave(x) * kf; ky = wave(y) * kf; kz = wave(z) * kf; kk = Math.sqrt(kx * kx + ky * ky + kz * kz); T = transfer(kk);
+      g = kk ? Math.sqrt(amp * Math.pow(kk, 0.965) * T * T * N3 / (BOX * BOX * BOX)) : 0; if (mix && kk) g *= mix.ripple * boost(kk); re[id] *= g; im[id] *= g;
+    }
+    var dRe = re.slice(), dIm = im.slice(), disp = [];
+    yield null;
+    for (ax = 0; ax < 3; ax++) {
+      for (z = 0, id = 0; z < N; z++) for (y = 0; y < N; y++) for (x = 0; x < N; x++, id++) {
+        kx = wave(x) * kf; ky = wave(y) * kf; kz = wave(z) * kf; kk = kx * kx + ky * ky + kz * kz;
+        var n = ax === 0 ? x : ax === 1 ? y : z, m = kk && n !== N / 2 ? wave(n) * kf / kk / BOX : 0;
+        re[id] = -dIm[id] * m; im[id] = dRe[id] * m;
+      }
+      fft3(re, im, true); disp.push(re.slice()); yield null;
+    }
+    re.set(dRe); im.set(dIm); fft3(re, im, true);
+    // The highest ripples collapse first: they become the first stars and the galaxies.
+    var linear = re.slice(), peaks = [];
+    for (z = 0, id = 0; z < N; z++) for (y = 0; y < N; y++) for (x = 0; x < N; x++, id++) {
+      var v0 = linear[id], top = v0 > 0;
+      for (var dz = -1; top && dz <= 1; dz++) for (var dy = -1; top && dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) if ((dx || dy || dz) && linear[(z + dz & mask) * N2 + (y + dy & mask) * N + (x + dx & mask)] >= v0) { top = false; break; }
+      if (top) peaks.push(id);
+    }
+    peaks.sort(function (p, q) { return linear[q] - linear[p]; }); peaks = Uint32Array.from(peaks.slice(0, 900));
+    yield { kind: 'seeds', N: N, linear: linear, peaks: peaks };
+    var X = new Float32Array(N3), Y = new Float32Array(N3), Z = new Float32Array(N3), PX = new Float32Array(N3), PY = new Float32Array(N3), PZ = new Float32Array(N3);
+    var a0 = 0.05, d0 = D(a0), mom = a0 * a0 / f(a0) * (D(a0 * 1.01) - D(a0 * 0.99)) / (a0 * 0.02) * N;
+    for (z = 0, id = 0; z < N; z++) for (y = 0; y < N; y++) for (x = 0; x < N; x++, id++) {
+      X[id] = x + disp[0][id] * d0 * N; Y[id] = y + disp[1][id] * d0 * N; Z[id] = z + disp[2][id] * d0 * N;
+      PX[id] = disp[0][id] * mom; PY[id] = disp[1][id] * mom; PZ[id] = disp[2][id] * mom;
+    }
+    function deposit() {
+      re.fill(0); im.fill(0);
+      for (var p = 0; p < N3; p++) {
+        var fx = Math.floor(X[p]), fy = Math.floor(Y[p]), fz = Math.floor(Z[p]), dx = X[p] - fx, dy = Y[p] - fy, dz = Z[p] - fz, ex = 1 - dx, ey = 1 - dy, ez = 1 - dz;
+        var x0 = fx & mask, x1 = fx + 1 & mask, y0 = (fy & mask) * N, y1 = (fy + 1 & mask) * N, z0 = (fz & mask) * N2, z1 = (fz + 1 & mask) * N2;
+        re[z0 + y0 + x0] += ex * ey * ez; re[z0 + y0 + x1] += dx * ey * ez; re[z0 + y1 + x0] += ex * dy * ez; re[z0 + y1 + x1] += dx * dy * ez;
+        re[z1 + y0 + x0] += ex * ey * dz; re[z1 + y0 + x1] += dx * ey * dz; re[z1 + y1 + x0] += ex * dy * dz; re[z1 + y1 + x1] += dx * dy * dz;
+      }
+    }
+    function sample(F, p) {
+      var fx = Math.floor(X[p]), fy = Math.floor(Y[p]), fz = Math.floor(Z[p]), dx = X[p] - fx, dy = Y[p] - fy, dz = Z[p] - fz, ex = 1 - dx, ey = 1 - dy;
+      var x0 = fx & mask, x1 = fx + 1 & mask, y0 = (fy & mask) * N, y1 = (fy + 1 & mask) * N, z0 = (fz & mask) * N2, z1 = (fz + 1 & mask) * N2;
+      return (1 - dz) * (ey * (ex * F[z0 + y0 + x0] + dx * F[z0 + y0 + x1]) + dy * (ex * F[z0 + y1 + x0] + dx * F[z0 + y1 + x1])) + dz * (ey * (ex * F[z1 + y0 + x0] + dx * F[z1 + y0 + x1]) + dy * (ex * F[z1 + y1 + x0] + dx * F[z1 + y1 + x1]));
+    }
+    var green = new Float32Array(N3), G = [new Float32Array(N3), new Float32Array(N3), new Float32Array(N3)];
+    for (z = 0, id = 0; z < N; z++) for (y = 0; y < N; y++) for (x = 0; x < N; x++, id++) {
+      var sx = Math.sin(Math.PI * x / N), sy = Math.sin(Math.PI * y / N), sz = Math.sin(Math.PI * z / N), ss = sx * sx + sy * sy + sz * sz; green[id] = ss ? -0.25 / ss : 0;
+    }
+    function kick(a, da) {
+      deposit(); fft3(re, im, false);
+      var s = 1.5 * OM / a, p, x, y, z, id;
+      for (p = 0; p < N3; p++) { re[p] *= green[p] * s; im[p] *= green[p] * s; }
+      fft3(re, im, true);
+      for (z = 0, id = 0; z < N; z++) for (y = 0; y < N; y++) for (x = 0; x < N; x++, id++) {
+        G[0][id] = (re[z * N2 + y * N + (x + 1 & mask)] - re[z * N2 + y * N + (x - 1 & mask)]) / 2;
+        G[1][id] = (re[z * N2 + (y + 1 & mask) * N + x] - re[z * N2 + (y - 1 & mask) * N + x]) / 2;
+        G[2][id] = (re[(z + 1 & mask) * N2 + y * N + x] - re[(z - 1 & mask) * N2 + y * N + x]) / 2;
+      }
+      var h = f(a) * da;
+      for (p = 0; p < N3; p++) { PX[p] -= sample(G[0], p) * h; PY[p] -= sample(G[1], p) * h; PZ[p] -= sample(G[2], p) * h; }
+    }
+    function drift(a, da) { var h = f(a) / (a * a) * da; for (var p = 0; p < N3; p++) { X[p] += PX[p] * h; Y[p] += PY[p] * h; Z[p] += PZ[p] * h; } }
+    // Each snapshot stores how far every element has moved (box units) and the density around it.
+    function snapshot(a, index, total) {
+      deposit();
+      var out = new Float32Array(N3 * 4), track = new Float32Array(peaks.length * 4), dense = 0, x, y, z, id;
+      for (z = 0, id = 0; z < N; z++) for (y = 0; y < N; y++) for (x = 0; x < N; x++, id++) {
+        out[id * 4] = (X[id] - x) / N; out[id * 4 + 1] = (Y[id] - y) / N; out[id * 4 + 2] = (Z[id] - z) / N; out[id * 4 + 3] = sample(re, id); if (out[id * 4 + 3] > 10) dense++;
+      }
+      for (var p = 0; p < peaks.length; p++) for (var c = 0; c < 4; c++) track[p * 4 + c] = out[peaks[p] * 4 + c];
+      return { kind: 'key', index: index, total: total, a: a, growth: D(a), dense: dense / N3, data: out, track: track };
+    }
+    var KEYS = [0.05, 0.1, 0.15, 0.22, 0.31, 0.42, 0.56, 0.75, 1];
+    if (mix) KEYS = KEYS.map(function (a) { return a0 * Math.pow(mix.end / a0, Math.log(a / a0) / Math.log(1 / a0)); });
+    yield snapshot(a0, 0, KEYS.length);
+    for (var key = 1; key < KEYS.length; key++) {
+      var from = KEYS[key - 1], steps = key < 3 ? 3 : 4, h = (KEYS[key] - from) / steps;
+      for (var s = 0; s < steps; s++) { var a = from + s * h; drift(a + h / 4, h / 2); kick(a + h / 2, h); drift(a + 3 * h / 4, h / 2); yield null; }
+      yield snapshot(KEYS[key], key, KEYS.length);
+    }
+  }
+  // Shaders for the cinematic view. Everything draws into one HDR buffer, then bloom and tone mapping.
+  var UNIVERSE_GLSL = (function () {
+    var head = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler3D;\n';
+    var camera = `uniform vec3 uCam,uR,uU,uF;uniform vec2 uLens,uRes;uniform float uPan;
+vec4 project(vec3 p,out float vz){vec3 q=p-uCam;vz=dot(q,uF);if(vz<.004)return vec4(2.,2.,0.,1.);return vec4(dot(q,uR)*uLens.x/vz+uPan,dot(q,uU)*uLens.y/vz,0.,1.);}
+`;
+    var hash = `vec3 hash3(uint n){uvec3 v=uvec3(n,n*2u+7u,n*5u+13u)*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;return vec3(v)*2.3283064e-10;}
+`;
+    var black = `vec3 blackbody(float k){float t=clamp(k,900.,40000.)/100.;vec3 c=t<=66.?vec3(1.,.3900816*log(t)-.6318414,t<=19.?0.:.5432068*log(t-10.)-1.1962541):vec3(1.2929362*pow(t-60.,-.1332048),1.1298909*pow(t-60.,-.0755148),1.);c=clamp(c,0.,1.);return c*c;}
+`;
+    var noise = `float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float vnoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p,int n){float s=0.,a=.5;for(int i=0;i<n;i++){s+=a*vnoise(p);p=p*2.03+vec3(17.1,9.2,5.7);a*=.5;}return s;}
+`;
+    var screen = head + `out vec2 vUv;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vUv=p;gl_Position=vec4(p,0.,1.);}`;
+    var soft = head + `in vec4 vCol;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;float g=1.-r;o=vec4(vCol.rgb*g*g,vCol.a*g);}`;
+    return {
+      // Early glow: opaque plasma seeded by the same ripples the simulation starts from.
+      plasma: [screen, head + camera + black + `uniform sampler3D uLin;uniform vec3 uTarget;uniform float uZoom,uBox,uTemp,uGain,uFog,uSky,uSkyTemp,uFine,uCool,uFlash;in vec2 vUv;out vec4 o;
+float tex(vec3 p){return textureLod(uLin,p,0.).r;}
+float field(vec3 p){float z=fract(uZoom),s=0.,w=0.;for(int i=0;i<4;i++){float e=float(i)+1.-z,a=sin(3.14159*clamp(e/4.,0.,1.))*(1.15-.2*e);s+=a*tex(p*exp2(float(i)-z)*uFine+vec3(.37,.71,.13)*mod(float(i)-floor(uZoom),17.));w+=a;}return mix(s/w*1.35,tex(p+uTarget)*.8+tex(p*2.3+uTarget)*.3,uBox);}
+void main(){vec3 rd=normalize(uF+uR*(vUv.x-uPan)/uLens.x+uU*vUv.y/uLens.y),c=vec3(0.);float tr=1.;
+if(uFog>.002){ivec2 g=ivec2(gl_FragCoord.xy)&3;int o1=g.x^g.y;float jit=(float(((o1&1)<<3)|((g.y&1)<<2)|((o1&2))|((g.y&2)>>1))+.5)/16.;for(int i=0;i<16;i++){float s=(float(i)+jit)*.05+.02;vec3 p=uCam+rd*s;float d=field(p),th=pow(1.-min(1.,abs(field(p*1.9+.31)+.25*d)*1.25),3.);float dens=uFog*(.7+7.*smoothstep(-.7,1.5,d));float a=1.-exp(-dens*.2);float lum=smoothstep(-1.3,2.,d);vec3 e=blackbody(uTemp*exp2(mix(.32,.75,uCool)*d-.2))*(uFlash+.012+.95*lum*lum*lum+1.15*th*smoothstep(-.9,1.1,d)+1.1*pow(max(0.,d-.7),2.));e=mix(e,e*vec3(.62,.60,1.35),uCool*(1.-smoothstep(-.6,1.2,d)));c+=tr*a*e;tr*=1.-a;if(tr<.02)break;}c*=uGain;}
+if(uSky>.002){float m=tex(rd*.31+.2)*.6+tex(rd*.83+.5)*.4;c+=tr*uSky*blackbody(uSkyTemp*(1.+.16*m))*(.55+.3*m);}
+o=vec4(c,1.-tr);}`],
+      // Average each 4×4 block of the ordered jitter away exactly.
+      calm: [screen, head + `uniform sampler2D uTex;uniform vec2 uPix;in vec2 vUv;out vec4 o;void main(){vec2 u=vUv*.5+.5+uPix*.5;o=.25*(texture(uTex,u+uPix)+texture(uTex,u-uPix)+texture(uTex,u+uPix*vec2(1,-1))+texture(uTex,u+uPix*vec2(-1,1)));}`],
+      blit: [screen, head + `uniform sampler2D uTex;in vec2 vUv;out vec4 o;void main(){o=texture(uTex,vUv*.5+.5);}`],
+      // Matter: any number of points, each carried by the simulated displacement field.
+      matter: [head + camera + hash + `uniform sampler3D uA,uB,uMark;uniform vec3 uTarget;uniform float uTrace,uMix,uScaleA,uGrow,uFlux,uSize,uStretch,uHalf,uNeutral,uGuide,uFade,uSide,uMaxS,uTile;out vec4 vCol;
+void main(){int id=gl_VertexID,n=int(uSide);vec3 h=hash3(uint(id)),q=(vec3(id%n,(id/n)%n,id/(n*n))+h*1.9-.45)/uSide;gl_PointSize=1.;vCol=vec4(0.);vec4 A=textureLod(uA,q+uHalf,0.),B=textureLod(uB,q+uHalf,0.);
+vec3 p=q+mix(A.xyz*uScaleA,B.xyz,uMix);float rho=exp(mix(log(max(A.w,.02)),log(max(B.w,.02)),uMix));
+p=fract(p-uTarget+.5)-.5;float fit=1.;if(uTile>.5){p-=step(.5,fract(h.yzx*91.7+h.zxy*37.3))*sign(p);fit=uStretch;}float r=length(p)*fit,depth=abs(dot(p,uF))*fit;p*=uStretch;float vz;gl_Position=project(p,vz);
+float lin=clamp((rho-1.)/(uGrow*3.4)*.5+.42,0.,1.),late=clamp(log2(max(rho,.12))/7.4+.36,0.,1.),c=mix(lin,late,smoothstep(.1,.32,uGrow));
+float mark=uTrace>.001?smoothstep(.3,.7,textureLod(uMark,q+uHalf,0.).r)*uTrace:0.,keep=max(mark,mix(.30,1.,smoothstep(.22,.5,c))),fade=smoothstep(.5,.34,r)*smoothstep(.36,.10,depth)*smoothstep(.015,.11,vz);if(fract(h.x*61.7+h.y*17.3)>keep||fade<.01){gl_Position=vec4(2.,2.,0.,1.);return;}
+vec3 voidc=mix(vec3(.05,.10,.42),vec3(.10,.12,.36),uNeutral),mid=mix(vec3(.24,.34,1.),vec3(.46,.20,.42),uNeutral),hot=mix(vec3(.95,.50,.90),vec3(.95,.42,.30),uNeutral),core=mix(vec3(1.,.80,.48),vec3(1.,.50,.34),uNeutral);
+vec3 col=mix(voidc,mid,smoothstep(.12,.45,c));col=mix(col,hot,smoothstep(.45,.72,c));col=mix(col,core,smoothstep(.7,.98,c));
+float w=mix(.22,1.,smoothstep(.15,.5,c))+1.5*smoothstep(.52,.95,c);col=mix(col,vec3(.55,.32,1.),uGuide*.45*smoothstep(.3,.7,c)*(1.-smoothstep(.85,1.,c)));
+col=mix(col*(1.-.84*uTrace),vec3(.26,1.35,.80),mark);w=mix(w,1.25,mark);
+float s0=uSize*uRes.y*uLens.y*.5/max(vz,.02)*(1.1-.5*c)*(1.+.45*mark),s=clamp(s0,1.3,uMaxS);
+gl_PointSize=s;vCol=vec4(col*w*uFlux*fade*uFade*min(1.6,(s0*s0)/(s*s)),0.);}`, soft],
+      // Our galaxy: disk, bulge, arms, dust and star nurseries, all placed from the vertex number.
+      galaxy: [head + camera + hash + `uniform float uPart,uForm,uTime,uFlux,uScale,uAge,uDim;uniform vec3 uShift;out vec4 vCol;
+vec3 gauss(vec3 h,vec3 k){return sqrt(-2.*log(max(1.-h,1e-5)))*cos(6.28318*k);}
+void main(){uint id=uint(gl_VertexID)+uint(uPart)*700001u;vec3 h=hash3(id),k=hash3(id^2654435769u),g=gauss(h,k),m=hash3(id*3u+91u);float T=6.28318,vz;vec3 p,col;float s0,a=0.;
+float pick=m.x,arm=floor(h.x*4.),armw=mod(arm,2.)<.5?1.:.72,r,th,bright=1.;
+if(uPart<.5){
+ if(pick<.2){p=g*vec3(.17,.07,.085);float ca=cos(uTime*.05),sa=sin(uTime*.05);p.xz=mat2(ca,sa,-sa,ca)*p.xz;col=mix(vec3(1.,.72,.42),vec3(1.,.86,.62),m.y);bright=.85;}
+ else if(pick<.55){r=min(-log(1.-h.y*.97)*.27,1.2);th=h.z*T+uTime*.055/(r+.18);p=vec3(cos(th)*r,g.y*.014*(1.+r),sin(th)*r);col=mix(vec3(1.,.74,.5),vec3(.72,.8,1.),smoothstep(.1,.8,r)*m.y);bright=.5;}
+ else{r=.17+pow(h.y,1.3)*.86*(1.+.12*k.x);th=log(r/.17)*3.05+arm*T*.25+g.x*(.13+.10*r)*(m.y<.45?1.:2.1)+uTime*.05;p=vec3(cos(th)*r,g.z*.010,sin(th)*r);bright=armw*(m.y>.965?6.:1.15);col=mix(vec3(.5,.66,1.),vec3(.85,.9,1.),m.z);if(m.y>.99)col=vec3(1.,.55,.3);}
+ s0=.0052;}
+else if(uPart<1.5){r=.16+pow(h.y,.9)*.8;th=log(r/.17)*3.05+arm*T*.25-.17-.05*r+g.x*.055+uTime*.05;p=vec3(cos(th)*r,g.z*.006,sin(th)*r);col=vec3(.012,.006,.004);s0=.020+.034*m.y;a=.15*armw*step(r,.86)*smoothstep(1.05,.55,r);}
+else if(uPart>3.5){r=.1+pow(h.y,1.2)*.85;th=log(max(r,.17)/.17)*3.05+arm*T*.25+g.x*.22+uTime*.05;p=vec3(cos(th)*r,g.z*.01,sin(th)*r);col=mix(vec3(1.,.72,.46),vec3(.36,.52,1.),smoothstep(.12,.5,r));s0=.05+.06*m.y;bright=.012*armw*smoothstep(1.,.5,r);}
+else if(uPart<2.5){r=.2+pow(h.y,1.1)*.76;th=log(r/.17)*3.05+arm*T*.25+g.x*.05+uTime*.05;p=vec3(cos(th)*r,g.z*.006,sin(th)*r);col=m.y<.62?vec3(1.,.22,.42):vec3(.3,.5,1.);s0=.012+.02*m.z*m.z;bright=.09*armw;}
+else if(uPart<3.5){float d=floor(h.x*4.),f=uForm*1.75-d*.27-(h.y*h.y)*.16*(m.x<.5?1.:-.6);float on=smoothstep(-.02,.1,f)*(1.-smoothstep(.86,1.,f));float R=1.15-1.02*clamp(f,0.,1.),A=d*2.1+f*4.4;vec3 q=vec3(cos(A)*R,sin(A+d)*.34*R,sin(A)*R);p=q+g*.024*(1.+1.4*clamp(f,0.,1.));col=vec3(1.,.84,.6);s0=.0052;bright=1.5*on;}
+if(uPart<2.5||uPart>3.5){float when=smoothstep(m.z*.62,m.z*.62+.36,uForm);vec3 cc=hash3(uint(m.x*9.)+5u)*2.-1.;float sp=(1.-uForm)*2.2+uTime*.04;vec3 q=cc*vec3(.62,.34,.62)*(1.1-.4*uForm);q.xz=mat2(cos(sp),sin(sp),-sin(sp),cos(sp))*q.xz;q+=g.zxy*.085;p=mix(q,p,when);float seen=smoothstep(m.y*.75-.12,m.y*.75+.02,.12+uForm);bright*=seen;a*=seen*smoothstep(.3,.8,uForm);col=mix(mix(vec3(.45,.6,1.),col,.35),col,when);}
+col=mix(col,vec3(1.,.28,.12)*dot(col,vec3(.4)),uAge);p=(p-uShift)*uScale;gl_Position=project(p,vz);float px=s0*uScale*uRes.y*uLens.y*.5/max(vz,.02),s=clamp(px,1.3,uPart>.5&&uPart<2.5||uPart>3.5?120.:6.);
+gl_PointSize=s;float near=smoothstep(.02,.3,vz);vCol=vec4(col*bright*uFlux*uDim*near*(uPart>.5&&uPart<1.5?1.:min(1.5,px*px/(s*s))),a*uDim*near);}`, soft],
+      // The young Sun's disk: Kepler rotation, rings swept by growing planets, hot centre to cold edge.
+      disk: [head + camera + hash + `uniform float uPart,uTime,uFlux,uScale,uDim,uClear;uniform vec3 uShift;out vec4 vCol;
+void main(){uint id=uint(gl_VertexID)+uint(uPart)*500009u;vec3 h=hash3(id),k=hash3(id^2654435769u),m=hash3(id*3u+91u);float r=.055+pow(h.x,.82)*.98,gap=1.;
+for(int i=0;i<6;i++){float c=.13+.03*float(i)+.021*float(i*i),w=.010+.011*float(i)*.45;gap*=1.-(.25+.72*uClear)*exp(-pow((r-c)/w,2.));}
+float g=sqrt(-2.*log(max(1.-h.y,1e-5)))*cos(6.28318*h.z),th=k.x*6.28318+uTime*.034*pow(r,-1.5),wave=.5+.5*sin(th*2.-log(r)*7.-uTime*.02);
+vec3 p=vec3(cos(th)*r,g*.026*pow(r,1.22)*(uPart>.5?1.8:1.),sin(th)*r);float ring=.62+.38*sin(r*92.)*sin(r*37.+1.),vz;
+vec3 col=mix(vec3(1.,.78,.44),vec3(.95,.40,.16),smoothstep(.06,.42,r));col=mix(col,vec3(.34,.24,.52),smoothstep(.42,1.,r));
+float lum=gap*ring*(.75+.5*wave)*mix(1.8,.35,smoothstep(.05,.9,r))*smoothstep(1.05,.8,r);p=(p-uShift)*uScale;gl_Position=project(p,vz);
+float s0=uPart>.5?.05+.05*m.x:.0048,px=s0*uScale*uRes.y*uLens.y*.5/max(vz,.02),s=clamp(px,1.3,uPart>.5?110.:5.);gl_PointSize=s;float near=smoothstep(.02,.3,vz);
+if(uPart>.5)vCol=vec4(col*.018*lum*uFlux*uDim*near,.035*gap*uDim*near*smoothstep(1.,.5,r));else vCol=vec4(col*lum*uFlux*uDim*near*min(1.5,px*px/(s*s))*(m.y>.985?3.:1.),0.);}`, soft],
+      stars: [head + camera + hash + `uniform float uFlux,uTime;out vec4 vCol;void main(){uint id=uint(gl_VertexID);vec3 h=hash3(id),m=hash3(id*7u+3u);float z=h.x*2.-1.,a=h.y*6.28318,q=sqrt(1.-z*z);vec3 d=vec3(q*cos(a),z,q*sin(a));float vz=dot(d,uF);if(vz<.05){gl_Position=vec4(2.,2.,0.,1.);gl_PointSize=1.;vCol=vec4(0.);return;}gl_Position=vec4(dot(d,uR)*uLens.x/vz+uPan,dot(d,uU)*uLens.y/vz,0.,1.);float b=pow(m.x,9.);float tw=.88+.12*sin(uTime*1.3+m.y*40.);gl_PointSize=clamp((1.1+2.*b)*uRes.y/620.,1.2,6.);vec3 c=mix(vec3(.65,.78,1.),vec3(1.,.8,.6),m.z);vCol=vec4(c*(.13+1.5*b)*uFlux*tw,0.);}`, soft],
+      // Billboards. kind: 0 glow, 1 star, 2 spiral, 3 elliptical, 4 bubble, 5 solid ball, 6 quasar, 7 black hole, 8 moon
+      sprite: [head + camera + `layout(location=0)in vec4 iPos;layout(location=1)in vec4 iCol;layout(location=2)in vec4 iKind;layout(location=3)in vec4 iAxis;out vec2 vP;flat out vec4 vCol,vKind;flat out vec3 vAxis;
+void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vP=c;vCol=iCol;vKind=iKind;vec3 a=uR,b=uU;if(iKind.x>1.5&&iKind.x<2.5){vec3 n=normalize(iAxis.xyz);a=normalize(cross(n,abs(n.y)<.9?vec3(0,1,0):vec3(1,0,0)));b=cross(n,a);}
+vAxis=vec3(dot(iAxis.xyz,uR),dot(iAxis.xyz,uU),-dot(iAxis.xyz,uF));float vz;vec4 ctr=project(iPos.xyz,vz);if(vz<.02||abs(ctr.x)>2.4){gl_Position=vec4(2.,2.,0.,1.);return;}float z2;gl_Position=project(iPos.xyz+(a*c.x+b*c.y)*iPos.w,z2);}`,
+        head + `in vec2 vP;flat in vec4 vCol,vKind;flat in vec3 vAxis;out vec4 o;
+void main(){float r=length(vP),k=vKind.x,s=vKind.y,a=0.;vec3 c=vCol.rgb;if(r>1.)discard;float edge=smoothstep(1.,.72,r);
+if(k<.5){float g=exp(-r*r*5.)+.4*exp(-r*r*40.);c*=g*edge;a=vCol.a*g*edge;}
+else if(k<1.5){float g=1.6*exp(-r*r*260.)+.30*exp(-r*9.);vec2 q=abs(vP);float sp=exp(-q.y*110.)*exp(-q.x*5.5)+exp(-q.x*110.)*exp(-q.y*5.5);vec2 d=abs(vec2(vP.x+vP.y,vP.x-vP.y))*.7071;sp+=.35*(exp(-d.y*130.)*exp(-d.x*9.)+exp(-d.x*130.)*exp(-d.y*9.));c=(c*(g+sp*.85)+vec3(1.)*1.2*exp(-r*r*700.))*edge;}
+else if(k<2.5){float th=atan(vP.y,vP.x),arms=pow(.5+.5*cos(th*2.-log(r+.05)*(4.6+s)+s*6.+vKind.z),2.2),b=exp(-r*r*46.);float d=exp(-r*3.6);c=(c*d*(.22+1.5*arms*smoothstep(.06,.24,r))+vec3(1.,.78,.5)*b*1.35+vec3(1.,.3,.45)*pow(arms,7.)*d*.35*step(.5,fract(sin(floor(th*9.)+floor(r*14.)*7.1+s*91.)*437.5)))*edge;a=.0;}
+else if(k<3.5){vec2 q=mat2(cos(s*6.),sin(s*6.),-sin(s*6.),cos(s*6.))*vP;q.y*=1.35+s*.4;float e=length(q);c*=(1.1*exp(-e*9.)+.35*exp(-e*3.6))*edge;}
+else if(k<4.5){float rim=pow(r,7.)*smoothstep(1.,.965,r);float veil=.10*(1.-r*r)+.05;c*=(rim*.85+veil*edge)*vCol.a;}
+else if(k<5.5){vec3 n=vec3(vP,sqrt(max(0.,1.-r*r)));float l=.28+.9*max(0.,dot(n,normalize(vec3(-.5,.6,.65)))),sp=pow(max(0.,dot(n,normalize(vec3(-.35,.45,.85)))),40.);a=smoothstep(1.,.93,r)*vCol.a;c=(c*l+vec3(.8)*sp+c*.6*pow(r,4.))*a;}
+else if(k<6.5){c=(c*(.9*exp(-r*7.)+2.6*exp(-r*r*420.))+vec3(1.)*2.5*exp(-r*r*1100.))*edge;}
+else if(k<7.5){float h=.34,R=r/h;float ph=exp(-pow((R-1.24)/.085,2.))*1.5+exp(-pow((R-1.62)/.34,2.))*.5;float side=1.+.55*vP.x/max(r,.01);float bar=exp(-pow((vP.y+.045)/(.03+.05*r),2.))*smoothstep(.98,.42,abs(vP.x));c=c*(ph*side+bar*.95*side);a=smoothstep(h*1.12,h*1.04,r)*(1.-bar)*vCol.a;c*=edge;}
+else{vec3 n=vec3(vP,sqrt(max(0.,1.-r*r)));float l=max(0.,dot(n,normalize(vAxis)));float cr=.5+.5*sin(n.x*11.+s)*sin(n.y*9.+2.)*sin(n.z*10.);a=smoothstep(1.,.95,r)*vCol.a;c=c*(.015+l*(.7+.3*cr))*a;}
+o=vec4(c,a);}`],
+      // Soft glowing line segments: light paths, jets, guides, the expanding lattice.
+      line: [head + camera + `layout(location=0)in vec4 iA;layout(location=1)in vec4 iB;layout(location=2)in vec4 iCa;layout(location=3)in vec4 iCb;out float vE;out vec4 vCol;
+void main(){float e=float(gl_VertexID&1),s=float(gl_VertexID>>1)*2.-1.,za,zb;vec4 a=project(iA.xyz,za),b=project(iB.xyz,zb);if(za<.03||zb<.03){gl_Position=vec4(2.,2.,0.,1.);return;}vec2 d=(b.xy-a.xy)*uRes,n=normalize(vec2(-d.y,d.x)+1e-6);float w=max(1.6,mix(iA.w,iB.w,e)*uRes.y*uLens.y*.5/mix(za,zb,e));vE=s;vCol=mix(iCa,iCb,e);gl_Position=vec4(mix(a.xy,b.xy,e)+n*s*w*2./uRes,0.,1.);}`,
+        head + `in float vE;in vec4 vCol;out vec4 o;void main(){float g=exp(-vE*vE*5.);o=vec4(vCol.rgb*g,vCol.a*g);}`],
+      // Earth: ray-traced sphere. Eight plates, each turned back toward its place in Pangaea.
+      earth: [screen, head + camera + noise + `uniform sampler2D uPlA,uPlB;uniform mat3 uPlate[8];uniform mat3 uSpin;uniform vec3 uSun,uShift;uniform float uScale,uDim,uMolten,uGrow,uDrift,uIce,uGreen,uAir,uCity,uTime,uClouds,uHit;in vec2 vUv;out vec4 o;
+vec2 ll(vec3 p){return vec2(atan(p.x,p.z)*.1591549+.5,.5-asin(clamp(p.y,-1.,1.))*.3183099);}
+float crust(vec3 p){float l=0.;for(int i=0;i<8;i++){vec2 u=ll(uPlate[i]*p);vec4 t;if(i<4)t=textureLod(uPlA,u,0.);else t=textureLod(uPlB,u,0.);int j=i&3;l=max(l,j==0?t.r:j==1?t.g:j==2?t.b:t.a);}return l;}
+void main(){vec3 rd=normalize(uF+uR*(vUv.x-uPan)/uLens.x+uU*vUv.y/uLens.y),ro=(uCam+uShift)/uScale;float b=dot(ro,rd),c=dot(ro,ro)-1.,q=b*b-c,d2=c+1.-b*b,near=sqrt(max(d2,0.));
+vec3 airc=mix(vec3(.95,.42,.12),mix(vec3(.62,.62,.66),vec3(.26,.52,1.),uAir),1.-uMolten);vec3 pm=normalize(ro-rd*b);float glow=b<0.?exp(-max(near-1.,0.)*15.)*smoothstep(-.35,.6,dot(pm,uSun)+uMolten*.7):0.;vec3 col=airc*glow*.75*step(1.,near);float alpha=0.;
+float px=1.5/(uRes.y*uLens.y*.5)*max(-b,.1);if(near<1.+px&&b<0.){alpha=smoothstep(1.+px,1.-px,near);vec3 n=normalize(ro+rd*(-b-sqrt(max(q,0.)))),p=uSpin*n;float mu=dot(n,uSun),day=smoothstep(-.12,.3,mu),lat=abs(p.y);
+float big=fbm(p*2.1+3.,5),fine=fbm(p*9.+7.,4);float old=smoothstep(.60-.10*uGrow,.64-.10*uGrow,big+.10*(fine-.45));float now=smoothstep(.44,.56,crust(p)+.34*(fbm(p*6.5+2.,5)-.47));float land=mix(old,now,uDrift);
+float dry=smoothstep(.12,.32,lat)*(1.-smoothstep(.42,.62,lat)),rough=fbm(p*17.+3.,4);vec3 sand=mix(vec3(.62,.47,.29),vec3(.50,.33,.20),rough),rust=mix(vec3(.42,.17,.09),vec3(.58,.29,.15),rough),rock=mix(vec3(.17,.15,.14),vec3(.33,.29,.26),rough),wood=mix(vec3(.045,.16,.045),vec3(.17,.27,.08),rough);
+vec3 bare=mix(rock,rust,uAir),grown=mix(wood,sand,smoothstep(.35,.75,dry+.55*(fine-.5)));grown=mix(grown,vec3(.33,.32,.25),smoothstep(.60,.80,lat));vec3 ground=mix(bare,grown,uGreen);float relief=fbm(p*17.+3.+uSpin*uSun*.05,4)-rough;ground*=1.-clamp(relief*3.2,-.45,.45);
+vec3 sea=mix(mix(vec3(.035,.13,.13),vec3(.012,.055,.17),uAir),vec3(.05,.22,.30),smoothstep(.2,.5,mix(big,crust(p),uDrift))*.45);vec3 surf=mix(sea,ground,land);
+float ice=smoothstep(uIce-.05,uIce+.05,lat+.16*(fine-.45)+land*.05);surf=mix(surf,vec3(.80,.88,.95)*(.82+.3*rough),ice);
+float cl=smoothstep(.50,.78,fbm(p*vec3(3.1,5.,3.1)+vec3(uTime*.012,0.,uTime*.006)+.9*fbm(p*2.4+vec3(uTime*.01),3),6))*uClouds;float sh=1.-.35*cl;
+vec3 hv=normalize(uSun-rd);float spec=.13*pow(max(dot(n,hv),0.),60.)*(1.-land)*(1.-ice)*(1.-cl)*(1.-uMolten);vec3 lit=surf*sh*(day*1.5*max(mu+.12,0.)+.006)+vec3(1.,.9,.7)*spec*1.5*day;lit=mix(lit,vec3(1.)*(day*1.25*max(mu+.15,0.)+.008),cl*.86);
+float ter=smoothstep(-.10,.05,mu)*(1.-smoothstep(.05,.30,mu));lit+=vec3(.55,.20,.06)*ter*.06*uAir;
+float city=smoothstep(.55,.80,vnoise(p*46.))*smoothstep(.40,.62,vnoise(p*13.+5.))*land*(1.-ice)*(1.-day)*(1.-cl*.7);lit+=vec3(1.,.62,.24)*city*uCity*1.9;
+if(uMolten>.001){float v=abs(fbm(p*3.4+vec3(0.,uTime*.01,0.),6)-.47)*2.,crk=exp(-v*13.),pool=smoothstep(.56,.70,fbm(p*2.+11.,4));vec3 lava=vec3(.020,.010,.008)*(1.+4.*day*rough)+mix(vec3(1.4,.20,.02),vec3(1.9,.85,.22),crk*crk+pool*.6)*(crk*1.15+pool*.95);lit=mix(lit,lava,smoothstep(0.,1.,uMolten*1.5-.5*big));}
+if(uHit>.001){vec3 y=normalize(vec3(-.9317,.3638,.0));float dd=acos(clamp(dot(uPlate[1]*p,y),-1.,1.));lit+=vec3(1.8,.75,.25)*uHit*(exp(-dd*dd*60.)*2.2+.5*exp(-pow((dd-(1.-uHit)*2.2)/.10,2.)));lit*=1.-.35*uHit*(1.-exp(-dd*2.));}
+float fres=pow(1.-max(dot(n,-rd),0.),3.);lit+=airc*fres*(.10+.95*smoothstep(-.25,.45,mu))*.75;col=mix(col,lit,alpha);}
+o=vec4(col*uDim,alpha*uDim);}`],
+      down: [screen, head + `uniform sampler2D uTex;uniform vec2 uPix;uniform float uFirst;in vec2 vUv;out vec4 o;vec3 t(vec2 d){vec3 c=min(texture(uTex,vUv*.5+.5+d*uPix).rgb,vec3(24.));return uFirst>.5?c/(1.+.08*max(c.r,max(c.g,c.b))):c;}void main(){vec3 c=(t(vec2(-1,-1))+t(vec2(1,-1))+t(vec2(-1,1))+t(vec2(1,1)))*.25;if(uFirst>.5){float m=max(c.r,max(c.g,c.b));c*=smoothstep(.18,1.1,m)*.85+.15;}o=vec4(c,1.);}`],
+      up: [screen, head + `uniform sampler2D uTex;uniform vec2 uPix;uniform float uGain;in vec2 vUv;out vec4 o;vec3 t(float x,float y){return texture(uTex,vUv*.5+.5+vec2(x,y)*uPix).rgb;}void main(){vec3 c=t(0.,0.)*4.+(t(1.,0.)+t(-1.,0.)+t(0.,1.)+t(0.,-1.))*2.+t(1.,1.)+t(-1.,1.)+t(1.,-1.)+t(-1.,-1.);o=vec4(c/16.*uGain,1.);}`],
+      final: [screen, head + `uniform sampler2D uTex,uBloom;uniform float uGlow,uExposure,uVeil;uniform vec2 uPix;in vec2 vUv;out vec4 o;void main(){vec2 u=vUv*.5+.5;vec3 c=texture(uTex,u).rgb+texture(uBloom,u).rgb*uGlow;c*=uExposure*(1.-.30*smoothstep(.55,1.75,length(vUv*vec2(1.,.9))));c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.10);c=pow(clamp(c,0.,1.),vec3(1./2.2));c+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/200.;o=vec4(c*(1.-uVeil),1.);}`]
+    };
+  })();
+  // Simplified coastlines (longitude, latitude), grouped by plate. For Pangaea each plate is turned
+  // back about its fitted pole (after Bullard 1965 and Smith & Hallam 1970; simplified).
+  var UNIVERSE_PLATES = [
+    ['-17,15 -16,21 -13,27 -9,32 -6,35.8 3,37 10,37.3 11,33.5 19,30.5 23,32.8 29,31 32.5,31.2 34,27 37,21 39.5,15.5 43,11.8 51,12 48,5 42,-1.5 39,-6 40.7,-14.5 35,-20 35.3,-24 32.6,-28 27,-33.5 20,-34.8 18,-32 15,-26.5 12,-17 13.5,-9 9,-1 9.5,4 4.5,6.3 -2,5 -8,4.5 -13,8.5 -17,12.5', '34.8,29.5 35.5,33 38,36.5 44,37 48,30 51,25 56.5,26 59.5,22.5 55,17.5 45,12.8 43,15 39,21', '43.5,-22 44.5,-16.5 49.5,-12.3 50.3,-16 47,-25'],
+    ['-168,65.5 -162,70.2 -156,71.2 -141,69.8 -128,70 -115,68.5 -96,68 -94,72 -85,69.5 -81.5,67 -87,64 -94,60.5 -92,57 -82.5,55 -80,51.5 -79,54.5 -77,60 -78,62.5 -70,61 -65,59 -60,55 -56,52 -60,50 -65,49.5 -64.5,46.5 -61,46 -66,43.7 -70.5,42.5 -74,40 -76,36 -81,31.5 -80,26 -82,28 -84,30 -90,29.2 -97,27.5 -97.5,22 -95,18.3 -91,18.6 -90,21.3 -87,21 -88.5,15.8 -83.5,15 -83.5,10.8 -79.5,9.5 -77.5,8 -80,7.3 -85.5,10 -88,13 -94.5,16 -105,20 -109.5,25.5 -114,31 -110,23 -115.5,29.5 -120.5,34.5 -124.3,40.3 -124,47 -128,51 -134,57.5 -142,60 -150,60 -158,56.5 -163,55 -157.5,58.6 -164.5,61 -166,64', '-62,66 -68,63 -78,65 -73,68 -80,70 -89,73 -80,73.7 -68,70', '-90,76.5 -78,76.3 -62,82.5 -90,81.5', '-117,73 -105,73 -102,69 -116,69.5', '-59,47.7 -53,46.8 -55.5,51.5', '-84.5,22 -75,20 -77,22 -82,23.2', '-74,18.3 -68.5,18.4 -70,19.9'],
+    ['-77.5,8 -71.5,12.3 -62,10.7 -57,6 -51,4 -50,0 -44,-2.5 -35.2,-5.5 -35,-9 -39,-14 -40,-21 -48,-26 -53.5,-34 -58,-34.5 -57,-38 -62,-39 -65,-43 -67,-46.5 -68.5,-52.5 -66,-55 -72,-53.5 -75.5,-48 -73.5,-40 -71.3,-30 -70.3,-18.5 -76.5,-13.5 -81,-6 -80,-2.5 -80,1 -77.5,4'],
+    ['-9,43.3 -9.2,37.5 -5.5,36 -2,36.8 0,39 3.2,42 7,43.6 10.5,43 15.5,38 18.3,40 13,44.5 19,42 23,36.6 26,40.5 27,37 36,36.6 41,37 48,30.5 52,27.7 57,27 61.5,25.2 67,24.8 70,28 77,32 85,28.5 92,27 92,22.5 94.2,16.5 98,14 98.5,8.5 101.5,2.8 104,1.4 103,6 100,12.5 105,8.7 109.2,12 106,19 110,21 117,23.5 121.8,30 119.5,35 122,37 118,39 122,40 125,38 126.5,34.5 129.3,36 128,40 133,43 140,48 141,53 136,54.5 143,59.3 155,59.5 157,51.2 162,56 163,60 170,60 179,62.5 190,66 180,69 160,69.7 140,72.7 128,73 113,74 104,77.5 87,75 80,72.5 69,73 68,68.5 54,68.5 44,67 41,66.5 33,66.8 41,67.5 30,70 25,71 14,67.5 5,61.5 6,58 10.7,59.3 13,55.5 16.5,56.8 18,60.5 22,65.8 25,65 21.5,61 28,60 23,58.5 20,54.7 10.5,54 10.5,57.5 8,56.5 8.5,53.7 4,52 -1.5,49.3 -4.8,48.3 -1.2,45.5 -1.7,43.4', '-5.5,50 1.3,51.2 0,53.5 -2,57.5 -5,58.6 -5.5,55', '-10,52 -6,52.2 -6,55.2 -10,54', '-24,65.5 -14,65 -18,63.5', '130.5,31.2 136,33.5 140.8,35.5 141.8,39.5 140,40.5 137,37 131,34', '140,42 145.5,43.3 142,45.5', '95.3,5.6 104,-2 105.7,-5.8 101,-2', '105.5,-6.8 114.5,-8 108,-6.4', '109,1 113,3 117,7 119,1 116,-4 110.5,-3', '119.5,-5 121,1 125,1.5 122,-3', '120.3,16 122,18.5 125,12 126,6.5 122,7.5'],
+    ['-180,-78 -158,-77 -140,-75 -120,-73.8 -100,-72 -75,-72.5 -68,-67.5 -57,-63.3 -61,-68 -61,-75 -45,-78 -28,-76 -12,-71.5 10,-70 35,-69 50,-66.5 70,-69 85,-66.5 110,-66 135,-66 155,-69.5 170,-72 165,-78 180,-78 180,-90 -180,-90'],
+    ['114,-22 122,-18 126,-14 130.5,-11.6 136.8,-12.2 135.5,-15 140.8,-17.5 142.5,-10.8 146,-19 153,-25.5 152.5,-32.5 150,-37.5 146.3,-39 140.5,-38 138,-34 135.8,-34.8 131,-31.5 124,-33 118,-35 115.2,-34 115.5,-30', '144.8,-40.8 148.2,-41 147,-43.6', '131,-1 135,-3.3 141,-2.6 147.5,-6 150.5,-10.5 143,-8.5 138,-8 133,-4', '173,-34.6 178.5,-37.8 174.8,-41.5 173,-39.3', '172.7,-40.6 174,-42 168.5,-46.6 166.5,-45.8'],
+    ['67,24.8 72.8,20 74.5,14 77.5,8.2 80.2,13 82,16.5 87,21.5 92,22.5 92,27 85,28.5 77,32 70,28', '80,9.5 81.8,7 80.2,6'],
+    ['-73,78.3 -60,76 -54,70 -53.5,66.5 -48.5,61 -43.5,59.9 -40,65 -24,70 -19,76 -20,81.5 -35,83.6 -60,82']
+  ];
+  var UNIVERSE_SEAS = ['28,42 33,42 41,41.5 37,45 31,46.5', '50,37 54,37.2 53,42 51,47 47.5,43.5'];
+  function universeQuat(lat, lon, degrees) {
+    var p = lat * Math.PI / 180, l = lon * Math.PI / 180, half = degrees * Math.PI / 360, s = Math.sin(half);
+    return [Math.cos(p) * Math.sin(l) * s, Math.sin(p) * s, Math.cos(p) * Math.cos(l) * s, Math.cos(half)];
+  }
+  function universeQuatMul(a, b) { return [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]]; }
+  // Rotation today → Pangaea for each plate, in the order above.
+  var UNIVERSE_PLATE_TURNS = (function () {
+    var africa = universeQuatMul(universeQuat(0, 105, 20), universeQuat(5, 18, -14));
+    function fit(pole) { return universeQuatMul(africa, pole); }
+    var america = universeQuat(67.6, -14, 74.8), europe = universeQuatMul(america, universeQuat(88.5, 27.7, -38)), antarctica = universeQuat(1.3, -36, 53.2);
+    return [africa, fit(america), fit(universeQuat(44, -30.6, 57)), fit(europe), fit(antarctica), fit(universeQuatMul(antarctica, universeQuat(0, 44, -32))), fit(universeQuat(28, 43.5, -67)), fit(universeQuatMul(europe, universeQuat(73, 96.5, 22)))];
+  })();
+  // Row-major entries of the inverse turn (drifted position → today's map), as a column-major mat3.
+  // drift: 0 = Pangaea, 1 = today.
+  function universePlateMatrices(drift, out) {
+    out = out || new Float32Array(72);
+    UNIVERSE_PLATE_TURNS.forEach(function (turn, k) {
+      var w = Math.max(-1, Math.min(1, turn[3])), sign = w < 0 ? -1 : 1, angle = 2 * Math.acos(w * sign) * (1 - drift), len = Math.hypot(turn[0], turn[1], turn[2]) || 1;
+      var s = Math.sin(angle / 2) / len * sign, x = turn[0] * s, y = turn[1] * s, z = turn[2] * s, c = Math.cos(angle / 2), o = k * 9;
+      out[o] = 1 - 2 * (y * y + z * z); out[o + 1] = 2 * (x * y - z * c); out[o + 2] = 2 * (x * z + y * c);
+      out[o + 3] = 2 * (x * y + z * c); out[o + 4] = 1 - 2 * (x * x + z * z); out[o + 5] = 2 * (y * z - x * c);
+      out[o + 6] = 2 * (x * z - y * c); out[o + 7] = 2 * (y * z + x * c); out[o + 8] = 1 - 2 * (x * x + y * y);
+    });
+    return out;
+  }
+  // Land coverage per plate, softly blurred so the shader can roughen the coasts. Two RGBA images.
+  function universePlateImages(width, height) {
+    var images = [new Uint8Array(width * height * 4), new Uint8Array(width * height * 4)];
+    var canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+    var brush = canvas.getContext('2d', { willReadFrequently: true });
+    function trace(text, shift) {
+      brush.beginPath();
+      text.split(' ').forEach(function (pair, n) { var p = pair.split(','), x = (+p[0] + shift + 180) / 360 * width, y = (90 - p[1]) / 180 * height; if (n) brush.lineTo(x, y); else brush.moveTo(x, y); });
+      brush.closePath(); brush.fill();
+    }
+    UNIVERSE_PLATES.forEach(function (shapes, plate) {
+      brush.globalCompositeOperation = 'source-over'; brush.fillStyle = '#000'; brush.fillRect(0, 0, width, height); brush.fillStyle = '#fff';
+      [-360, 0, 360].forEach(function (shift) { shapes.forEach(function (shape) { trace(shape, shift); }); });
+      if (plate === 3) { brush.fillStyle = '#000'; UNIVERSE_SEAS.forEach(function (sea) { trace(sea, 0); }); }
+      var data = brush.getImageData(0, 0, width, height).data, a = new Float32Array(width * height), b = new Float32Array(width * height);
+      for (var i = 0; i < a.length; i++) a[i] = data[i * 4];
+      for (var pass = 0; pass < 2; pass++) {
+        for (var y = 0; y < height; y++) for (var x = 0; x < width; x++) { var o = y * width; b[o + x] = (a[o + (x + width - 1) % width] + a[o + x] * 2 + a[o + (x + 1) % width]) / 4; }
+        for (y = 0; y < height; y++) for (x = 0; x < width; x++) a[y * width + x] = (b[Math.max(0, y - 1) * width + x] + b[y * width + x] * 2 + b[Math.min(height - 1, y + 1) * width + x]) / 4;
+      }
+      for (i = 0; i < a.length; i++) images[plate >> 2][i * 4 + (plate & 3)] = a[i];
+    });
+    return images;
+  }
+  // ── What the cinematic camera looks at ──
+  // Four nested scales: 0 the cosmic web, 1 our galaxy, 2 the young Sun's disk, 3 Earth.
+  var UNIVERSE_LENSES = [{ id: 'auto' }, { id: 'web' }, { id: 'galaxy' }, { id: 'world' }];
+  var UNIVERSE_KIND_LENS = { filament: 'web', group: 'web', halo: 'web', spiral: 'web', elliptical: 'web', quasar: 'web', 'young-galaxy': 'web', bubble: 'web', 'milky-way': 'galaxy', nebula: 'galaxy', star: 'galaxy', disk: 'world', earth: 'world' };
+  // Why a scale cannot be shown: 'early', 'late', or '' when it can. clock is the illustration clock, age in Gyr.
+  function universeLensBlocked(lens, clock, age) {
+    if (lens === 'auto' || lens === 'web') return '';
+    if (age >= UNIVERSE_STOP_AGES[8]) return 'late';
+    if (lens === 'galaxy') return clock < 1.1 ? 'early' : '';
+    return clock < 8.5 ? 'early' : '';
+  }
+  function universeLensScale(lens, clock, age) {
+    if (universeLensBlocked(lens, clock, age)) lens = 'auto';
+    var world = age >= 9.26 ? 3 : 2;
+    if (lens === 'web') return 0;
+    if (lens === 'galaxy') return 1;
+    if (lens === 'world') return world;
+    if (age >= UNIVERSE_NOW_GYR) return 0;
+    return clock >= 8.5 ? world : clock >= 4.3 ? 1 : 0;
+  }
+  // How wide the view is, in light-years, at a zoom between the four scales. The simulated box is
+  // 120 Mpc/h (578 million light-years) across today and shrinks with the scale factor before that.
+  function universeViewWidth(zoom, frame, a, planets) {
+    var widths = [578e6 * (a || 1) * frame[0], 52000 * frame[1], (100 - 69 * (planets || 0)) / 63241 * frame[2], 6371 / 9.4607e12 * frame[3]];
+    var i = Math.max(0, Math.min(2, Math.floor(zoom))), u = Math.max(0, Math.min(1, zoom - i));
+    return Math.pow(10, Math.log10(widths[i]) * (1 - u) + Math.log10(widths[i + 1]) * u);
+  }
+  function universeWidthLabel(ly) {
+    if (!(ly > 0)) return '';
+    function two(v) { return Number(v.toPrecision(2)).toLocaleString('en-US'); }
+    if (ly >= 1e6) return two(ly / 1e6) + ' million light-years';
+    if (ly >= 1) return two(ly) + ' light-years';
+    var au = ly * 63241;
+    if (au >= 2) return two(au) + ' times the Earth–Sun distance';
+    var km = ly * 9.4607e12;
+    return km >= 1e6 ? two(km / 1e6) + ' million km' : two(km) + ' km';
+  }
+  // Earth's look at an age: smooth weights rather than hard cuts between eras.
+  function universeEarthLook(age) {
+    function ramp(from, to) { return Math.max(0, Math.min(1, (age - from) / (to - from))); }
+    function ease(from, to) { var u = ramp(from, to); return u * u * (3 - 2 * u); }
+    var frozen = ease(13.07, 13.085) * (1 - ease(13.155, 13.17));
+    return {
+      molten: 1 - ease(9.3, 9.42), grow: ease(9.4, 12.4), air: ease(11.3, 11.7), green: ease(13.32, 13.4),
+      // Ice line as a sine of latitude: none early, the whole globe in the snowball, small caps today.
+      ice: (1.15 - 0.17 * ease(13.62, 13.78)) * (1 - frozen) + 0.06 * frozen,
+      clouds: 0.25 + 0.75 * ease(9.4, 10.2), drift: ease(13.4, 13.48), plates: ease(13.6, 13.8),
+      hit: age >= 13.734 ? Math.exp(-(age - 13.734) / 0.0035) : 0, city: age >= 13.79999 ? 1 : 0
+    };
+  }
+  // ── Build your own universe: a recipe, its physics, and a gravity run to compare with ours ──
+  var UNIVERSE_LAB_CHOICES = {
+    dark: [['none', 0], ['half', 0.5], ['ours', 1], ['double', 2]],
+    push: [['none', 0], ['ours', 1], ['three', 3], ['ten', 10]],
+    ripple: [['faint', 0.1], ['ours', 1], ['strong', 3]]
+  };
+  // How each amount of dark matter reshapes the early ripples compared with ours, at 12 wavenumbers from
+  // 0.04 to 3.2 h/Mpc, and on the scale of a galaxy. From the Eisenstein & Hu (1998) fitting formula,
+  // with the same ordinary matter, light and first ripples.
+  var UNIVERSE_LAB_RIPPLES = {
+    none: { galaxy: 0.0702, shape: [0.389, 0.236, 0.191, 0.12, 0.0627, 0.0234, 0.00353, 0.000182, 0.00000777, 0.00000206, 5.71e-7, 1.38e-7] },
+    half: { galaxy: 0.605, shape: [0.923, 0.836, 0.789, 0.686, 0.649, 0.621, 0.601, 0.582, 0.566, 0.553, 0.541, 0.531] },
+    ours: { galaxy: 1, shape: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+    double: { galaxy: 1.514, shape: [0.856, 0.954, 1.05, 1.19, 1.29, 1.4, 1.49, 1.56, 1.62, 1.68, 1.72, 1.76] }
+  };
+  // Anything unknown in saved work falls back to our own universe's amount.
+  function universeMix(saved) {
+    var mix = {};
+    Object.keys(UNIVERSE_LAB_CHOICES).forEach(function (part) {
+      var want = saved && typeof saved === 'object' ? saved[part] : '';
+      mix[part] = UNIVERSE_LAB_CHOICES[part].some(function (c) { return c[0] === want; }) ? want : 'ours';
+    });
+    return mix;
+  }
+  function universeMixKey(mix) { return [mix.dark, mix.push, mix.ripple].join('-'); }
+  function universeMixFromKey(key) { var p = String(key || '').split('-'), mix = universeMix({ dark: p[0], push: p[1], ripple: p[2] }); return universeMixKey(mix) === key ? mix : null; }
+  // Size and ripple growth against age for flat space with this much matter and dark energy.
+  function universeExpansionTable(om, ol) {
+    var n = 900, from = Math.log(1e-6), step = (Math.log(20) - from) / n, ages = [], sizes = [], growth = [], t = 0.5e-12 / Math.sqrt(9.2e-5) * 14.4516, sum = 0;
+    for (var i = 0; i < n; i++) {
+      var mid = Math.exp(from + (i + 0.5) * step), a = Math.exp(from + (i + 1) * step), plain = om / (mid * mid * mid) + ol;
+      t += step / Math.sqrt(plain + 9.2e-5 / (mid * mid * mid * mid)) * 14.4516; sum += Math.pow(mid * mid * plain, -1.5) * mid * step;
+      ages.push(t); sizes.push(a); growth.push(Math.sqrt(om / (a * a * a) + ol) * sum * om);
+    }
+    return { ages: ages, sizes: sizes, growth: growth };
+  }
+  function universeLookup(xs, ys, x) {
+    var lo = 0, hi = xs.length - 1; if (x <= xs[0]) return ys[0]; if (x >= xs[hi]) return ys[hi];
+    while (hi - lo > 1) { var mid = lo + hi >> 1; if (xs[mid] <= x) lo = mid; else hi = mid; }
+    return ys[lo] + (ys[hi] - ys[lo]) * (x - xs[lo]) / (xs[hi] - xs[lo]);
+  }
+  var universeRecipes = {};
+  function universeRecipe(mix) {
+    var key = universeMixKey(mix); if (universeRecipes[key]) return universeRecipes[key];
+    function amount(part) { return UNIVERSE_LAB_CHOICES[part].filter(function (c) { return c[0] === mix[part]; })[0][1]; }
+    var ours = universeRecipe.ours || (universeRecipe.ours = universeExpansionTable(0.311, 0.689)), today = universeLookup(ours.ages, ours.growth, UNIVERSE_NOW_GYR);
+    var om = 0.049 + 0.262 * amount('dark'), ol = 0.689 * amount('push'), ripple = amount('ripple'), shape = UNIVERSE_LAB_RIPPLES[mix.dark], table = universeExpansionTable(om, ol), strength = shape.galaxy * ripple;
+    function sizeOf(age) { return universeLookup(table.ages, table.sizes, age); }
+    var recipe = {
+      key: key, mix: mix, strength: strength, sim: { om: om, ol: ol, ripple: ripple, shape: shape.shape, end: sizeOf(UNIVERSE_NOW_GYR) },
+      // Size compared with ours at the same age.
+      sizeAt: function (age) { return sizeOf(age) / universeLookup(ours.ages, ours.sizes, age); },
+      ageOf: function (a) { return universeLookup(table.sizes, table.ages, a); },
+      growthAt: function (age) { return universeLookup(table.ages, table.growth, age) / today; },
+      // The artwork's clock: the moment when our own ripples had grown this much on the scale of a galaxy.
+      clockOf: function (growth) { return Math.max(0.36, universeSceneClock(Math.min(13.7999, universeLookup(ours.growth, ours.ages, growth * strength * today)))); }
+    };
+    // Galaxy-sized ripples compared with ours today, and when they first reach what ours had when stars lit up.
+    recipe.clumps = recipe.growthAt(UNIVERSE_NOW_GYR) * strength;
+    var need = universeLookup(ours.ages, ours.growth, 0.2) / today / strength * today, last = table.growth.length - 1;
+    recipe.firstStars = universeLookup(table.ages, table.growth, UNIVERSE_NOW_GYR) >= need && table.growth[last] >= need ? universeLookup(table.growth, table.ages, need) : null;
+    return universeRecipes[key] = recipe;
+  }
+  // How the finished universe turned out, by how far its galaxy-sized ripples grew.
+  function universeOutcome(recipe) { var c = recipe.clumps; return recipe.firstStars === null ? 'none' : c < 0.25 ? 'few' : c < 0.75 ? 'late' : c <= 1.3 ? 'like' : 'crowded'; }
+  function universeClumpWord(dense, ours) { return dense > ours * 1.15 ? 'more' : dense < ours * 0.85 ? 'less' : 'same'; }
+  var UNIVERSE_LAB_MISSIONS = [
+    { id: 'dark', test: function (r) { return r.firstStars === null; } },
+    { id: 'big', test: function (r) { return r.sim.end >= 2; } },
+    { id: 'early', test: function (r) { return r.firstStars !== null && r.firstStars < 0.18; } },
+    { id: 'cancel', test: function (r) { return r.mix.dark !== 'ours' && r.mix.push !== 'ours' && universeOutcome(r) === 'like'; } }
+  ];
+  // The run on show. Only one other universe is kept, to spare memory on small devices.
+  var universeLab = { run: null, key: '', listener: null };
+  function universeLabShow(key) {
+    if (universeLab.key === key && universeLab.run && !universeLab.run.failed) return universeLab.run;
+    universeLabHide();
+    var mix = universeMixFromKey(key); if (!mix) return null;
+    var run = universeGravityStore(universeRecipe(mix)); universeLab.run = run; universeLab.key = key;
+    if (universeGravity.failed) universeGravity.failed = universeGravity.started = false;
+    // Ours goes first: yours copies its level of detail, and the results need both.
+    function tell() {
+      if (universeLab.run !== run) return;
+      if (universeGravity.failed && !run.failed) { run.stop && run.stop(); universeGravityFail(run); return; }
+      if (universeGravity.seeds && !run.failed) universeGravityStart(run);
+      if (universeLab.listener) universeLab.listener(run);
+    }
+    run.listeners.add(tell); universeGravity.listeners.add(tell); run.forget = function () { universeGravity.listeners.delete(tell); };
+    universeGravityStart(); if (universeGravity.seeds) universeGravityStart(run); return run;
+  }
+  function universeLabHide() { if (universeLab.run) { universeLab.run.forget(); if (universeLab.run.stop) universeLab.run.stop(); } universeLab.run = null; universeLab.key = ''; }
+  function universeRunShare(store) { var n = 0; for (var k = 0; k < 9; k++) if (store.keys[k]) n++; return n / 9; }
+  // Share of matter in dense knots against age, straight from a run's snapshots.
+  function universeRunCurve(store) { return store.keys.filter(Boolean).map(function (key) { return { age: store.mix ? store.mix.ageOf(key.a) : universeLookup(universeRecipe.ours.sizes, universeRecipe.ours.ages, key.a), v: key.dense * 100 }; }); }
+  // A flat map of a slab of matter, for the Diagram view: the same width of space in both universes.
+  function universeMatterMap(canvas, store, pick, age) {
+    var key = store.keys[8], N = store.N, size = canvas.width, ctx = canvas.getContext('2d'); if (!key || !ctx) return;
+    var data = key.data, glow = pick ? new Float32Array(size * size) : null;
+    if (pick) { var s = universeSnapshots(store, universeGrowthAt(universeScaleFactor(age))); data = new Float32Array(s.a.length); for (var e = 0; e < data.length; e++) data[e] = s.a[e] * s.lift * (1 - s.u) + s.b[e] * s.u; }
+    var stretch = store.mix ? store.mix.sim.end : 1, bins = new Float32Array(size * size), soft = new Float32Array(size * size), home = universeHomeId(N);
+    var mid = universeTraceCenter(pick ? pick.ids : [home], N, data, data, 1, 0), reach = stretch < 1 ? 1 : 0, scale = stretch / 0.7 * size, fine = 3, margin = size * 0.12;
+    // Matter between the sample points is filled in from its neighbors, so an even universe looks even.
+    for (var id = 0; id < N * N * N; id++) {
+      var ix = id % N, iy = Math.floor(id / N) % N, iz = Math.floor(id / N / N), o = id * 4, dz = iz / N + data[o + 2] - mid[2]; dz -= Math.round(dz);
+      if (Math.abs(dz) * stretch > 0.12 && !(pick && pick.mask[id])) continue;
+      var right = (iz * N * N + iy * N + (ix + 1) % N) * 4, down = (iz * N * N + (iy + 1) % N * N + ix) * 4, both = (iz * N * N + (iy + 1) % N * N + (ix + 1) % N) * 4;
+      var hx = ix / N - mid[0], hy = iy / N - mid[1], sx = Math.round(hx + data[o]), sy = Math.round(hy + data[o + 1]);
+      for (var i = -reach; i <= reach; i++) for (var j = -reach; j <= reach; j++) {
+        var cx = (hx + data[o] - sx + i) * scale + size / 2, cy = (hy + data[o + 1] - sy + j) * scale + size / 2; if (cx < -margin || cy < -margin || cx > size + margin || cy > size + margin) continue;
+        for (var m = 0; m < fine; m++) for (var n = 0; n < fine; n++) {
+          var u = m / fine, v = n / fine, wa = (1 - u) * (1 - v), wb = u * (1 - v), wc = (1 - u) * v, wd = u * v;
+          var x = (hx + u / N + data[o] * wa + data[right] * wb + data[down] * wc + data[both] * wd - sx + i) * scale + size / 2 - 0.5, y = (hy + v / N + data[o + 1] * wa + data[right + 1] * wb + data[down + 1] * wc + data[both + 1] * wd - sy + j) * scale + size / 2 - 0.5;
+          var x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0; if (x0 < 0 || y0 < 0 || x0 >= size - 1 || y0 >= size - 1) continue;
+          var k0 = y0 * size + x0, w = 1 / fine / fine; if (pick && pick.mask[id]) { glow[k0] += w; if (Math.abs(dz) * stretch > 0.12) continue; } bins[k0] += w * (1 - fx) * (1 - fy); bins[k0 + 1] += w * fx * (1 - fy); bins[k0 + size] += w * (1 - fx) * fy; bins[k0 + size + 1] += w * fx * fy;
+        }
+      }
+    }
+    for (var pass = 0; pass < 2; pass++) {
+      var step = pass ? size : 1; for (var q = 0; q < bins.length; q++) soft[q] = (bins[q] * 2 + (q >= step ? bins[q - step] : bins[q]) + (q + step < bins.length ? bins[q + step] : bins[q])) / 4;
+      bins.set(soft);
+    }
+    var image = ctx.createImageData(size, size), mean = N * N * N * 0.24 * 0.49 / size / size / Math.pow(stretch, 3);
+    for (var k = 0; k < bins.length; k++) { var v = Math.min(1, Math.log(1 + bins[k] / mean * 1.6) / 3.4); image.data[k * 4] = 6 + 249 * Math.pow(v, 1.5); image.data[k * 4 + 1] = 8 + 200 * Math.pow(v, 2); image.data[k * 4 + 2] = 28 + 190 * Math.pow(v, 0.8); image.data[k * 4 + 3] = 255; }
+    // Followed matter in green, over a dimmer map.
+    if (glow) {
+      for (pass = 0; pass < 6; pass++) { step = pass % 2 ? size : 1; for (q = 0; q < glow.length; q++) soft[q] = (glow[q] * 2 + (glow[q - step] || 0) + (glow[q + step] || 0)) / 4; glow.set(soft); }
+      for (k = 0; k < glow.length; k++) { var g = 1 - Math.exp(-glow[k] / mean * 0.55), core = Math.max(0, g - 0.75) * 2.6; [40, 215, 140].forEach(function (tint, c) { image.data[k * 4 + c] = Math.min(255, image.data[k * 4 + c] * 0.6 * (1 - g) + tint * g + 120 * core); }); }
+    }
+    ctx.putImageData(image, 0, 0);
+  }
+  // ── Follow the matter: which pieces of the gravity run end up together, and where they were before ──
+  var UNIVERSE_TRACE_PLACES = ['home', 'knot', 'empty'], UNIVERSE_BOX_MLY = 578; // box width in millions of light-years, today
+  var UNIVERSE_TRACE_AGES = [0.2, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 13.8];
+  var universeTrace = { on: false, pick: null, wake: null };
+  // Saved work can hold anything: only the named places, or a galaxy number, count.
+  function universeTracePlace(saved) { return typeof saved === 'string' && (UNIVERSE_TRACE_PLACES.indexOf(saved) !== -1 || /^g\d{1,3}$/.test(saved)) ? saved : ''; }
+  function universeWrap(v) { return v - Math.round(v); }
+  function universeHomeId(N) { var f = N / 64; return Math.floor(Math.floor(UNIVERSE_HOME / 4096) * f) * N * N + Math.floor((Math.floor(UNIVERSE_HOME / 64) % 64) * f) * N + Math.floor((UNIVERSE_HOME % 64) * f); }
+  // The pieces that end in a galaxy knot today, or that began in the place that is emptiest today.
+  function universeTracePick(store, place) {
+    var last = store.keys[8], seeds = store.seeds, N = store.N, held = universeTrace.pick;
+    if (!last || !seeds || !place) return null;
+    if (held && held.place === place && held.from === last) return held;
+    var data = last.data, count = N * N * N, target = -1, id, ids, reach = place === 'empty' ? 0.045 : 0.02;
+    if (place === 'home') target = universeHomeId(N);
+    else if (place === 'empty') { var low = Infinity; for (id = 0; id < count; id++) if (data[id * 4 + 3] < low) { low = data[id * 4 + 3]; target = id; } }
+    else if (place === 'knot') { var high = 0; for (var p = 0; p < seeds.peaks.length; p++) if (data[seeds.peaks[p] * 4 + 3] > high) { high = data[seeds.peaks[p] * 4 + 3]; target = seeds.peaks[p]; } }
+    else { target = seeds.peaks[Number(place.slice(1))]; if (target === undefined) return null; }
+    var moved = place === 'empty' ? 0 : 1, mid = [target % N / N, Math.floor(target / N) % N / N, Math.floor(target / N / N) / N].map(function (v, c) { return v + data[target * 4 + c] * moved; });
+    // A sparse spot is widened until there is enough to follow.
+    do {
+      ids = [];
+      for (id = 0; id < count; id++) {
+        var x = universeWrap(id % N / N + data[id * 4] * moved - mid[0]); if (x > reach || x < -reach) continue;
+        var y = universeWrap(Math.floor(id / N) % N / N + data[id * 4 + 1] * moved - mid[1]); if (y > reach || y < -reach) continue;
+        var z = universeWrap(Math.floor(id / N / N) / N + data[id * 4 + 2] * moved - mid[2]); if (x * x + y * y + z * z < reach * reach) ids.push(id);
+      }
+      reach *= 1.3;
+    } while (ids.length < 12 && reach < 0.2);
+    var mask = new Uint8Array(count); ids.forEach(function (i) { mask[i] = 255; });
+    // One piece of the 64³ run weighs 0.84 trillion Suns: the average density times its share of the box.
+    return universeTrace.pick = { place: place, from: last, N: N, ids: ids, mask: mask, suns: ids.length * 0.84 * Math.pow(64 / N, 3) };
+  }
+  // The two snapshots around an amount of growth, and how far between them.
+  function universeSnapshots(store, growth) {
+    var keys = store.keys, lo = 0, hi; while (lo < 7 && keys[lo + 1] && keys[lo + 1].growth <= growth) lo++; hi = keys[lo + 1] ? lo + 1 : lo;
+    if (growth < keys[0].growth) return { a: keys[0].data, b: keys[0].data, lift: growth / keys[0].growth, u: 0 };
+    return { a: keys[lo].data, b: keys[hi].data, lift: 1, u: hi > lo ? Math.min(1, (growth - keys[lo].growth) / (keys[hi].growth - keys[lo].growth)) : 0 };
+  }
+  // Middle of the followed matter. The box wraps around, so distances are taken the short way.
+  function universeTraceCenter(ids, N, a, b, lift, u) {
+    var sum = [0, 0, 0], from = null, at = [0, 0, 0];
+    for (var k = 0; k < ids.length; k++) {
+      var id = ids[k]; at[0] = id % N / N; at[1] = Math.floor(id / N) % N / N; at[2] = Math.floor(id / N / N) / N;
+      for (var c = 0; c < 3; c++) at[c] += a[id * 4 + c] * lift * (1 - u) + b[id * 4 + c] * u;
+      if (!from) from = at.slice(); for (c = 0; c < 3; c++) sum[c] += universeWrap(at[c] - from[c]);
+    }
+    return from.map(function (v, c) { return v + sum[c] / ids.length; });
+  }
+  // How wide a patch holds the middle 80% of the followed matter, as a share of the box, with space's own growth taken out.
+  // Measured where it began and at each snapshot. Matter falling through a knot would look too tight if measured in between.
+  function universeTraceShares(store, pick) {
+    if (store.shares && store.shares.pick === pick && store.shares.from === store.keys[8]) return store.shares;
+    var N = store.N, list = [{ growth: 0, data: null }].concat(store.keys).map(function (key) {
+      var data = key.data || store.keys[0].data, on = key.data ? 1 : 0, mid = universeTraceCenter(pick.ids, N, data, data, on, 0);
+      var far = pick.ids.map(function (id) { var q = [id % N / N, Math.floor(id / N) % N / N, Math.floor(id / N / N) / N], sum = 0; for (var c = 0; c < 3; c++) { var d = universeWrap(q[c] + data[id * 4 + c] * on - mid[c]); sum += d * d; } return Math.sqrt(sum); }).sort(function (x, y) { return x - y; });
+      return { growth: key.growth, wide: 2 * far[Math.floor(far.length * 0.8)] };
+    });
+    return store.shares = { pick: pick, from: store.keys[8], growth: list.map(function (s) { return s.growth; }), wide: list.map(function (s) { return s.wide; }) };
+  }
+  // The same in millions of light-years at an age. still: true shows what stretching space alone would do.
+  function universeTraceWidth(store, pick, age, still) {
+    var shares = universeTraceShares(store, pick), growth = store.mix ? store.mix.growthAt(age) : universeGrowthAt(universeScaleFactor(age));
+    return (still ? shares.wide[0] : universeLookup(shares.growth, shares.wide, growth)) * UNIVERSE_BOX_MLY * universeScaleFactor(age) * (store.mix ? store.mix.sizeAt(age) : 1);
+  }
+  // The story of that matter: real width against age, its widest moment, and what stretching alone would give.
+  function universeTraceFacts(store, pick) {
+    if (!store.keys[8] || store.N !== pick.N) return null;
+    if (store.traced && store.traced.pick === pick) return store.traced;
+    var curve = UNIVERSE_TRACE_AGES.map(function (age) { return { age: age, v: universeTraceWidth(store, pick, age) }; }), alone = UNIVERSE_TRACE_AGES.map(function (age) { return { age: age, v: universeTraceWidth(store, pick, age, true) }; });
+    var peak = curve.reduce(function (best, p) { return p.v > best.v ? p : best; }), now = curve[curve.length - 1];
+    return store.traced = { pick: pick, curve: curve, alone: alone, peak: peak, now: now.v, stretch: alone[alone.length - 1].v, turned: now.v < peak.v * 0.99 };
+  }
+  // ── The simulation's results, shared by every canvas for the life of the page ──
+  function universeGravityStore(mix) { return { started: false, N: 0, seeds: null, keys: [], failed: false, listeners: new Set(), mix: mix || null, stop: null }; }
+  var universeGravity = universeGravityStore();
+  function universeGravityReceive(store, message) {
+    if (!message || store.stopped) return;
+    if (message.kind === 'seeds') { store.N = message.N; store.seeds = message; store.keys = []; }
+    else store.keys[message.index] = message;
+    store.listeners.forEach(function (listener) { listener(); });
+  }
+  function universeGravityFail(store) { store.failed = true; store.listeners.forEach(function (listener) { listener(); }); }
+  // Every run uses the same seed, so every universe starts from the same pattern of ripples.
+  function universeGravityStart(store) {
+    store = store || universeGravity;
+    if (store.started) return;
+    store.started = true;
+    var SEED = 42;
+    store.stop = function () { store.stopped = true; };
+    // Without a worker, a coarser run is spread over idle moments on this thread.
+    function here() {
+      // A coarse universe is never compared with a detailed one: their numbers would not match.
+      if (store.mix && universeGravity.N > 32) { universeGravityFail(store); return; }
+      var run = universeGravitySim(32, SEED, store.mix && store.mix.sim);
+      (function step() {
+        if (store.stopped) return;
+        var next; try { next = run.next(); } catch (error) { universeGravityFail(store); return; }
+        if (next.done) return;
+        universeGravityReceive(store, next.value); setTimeout(step, 24);
+      })();
+    }
+    var url, worker, heard = false;
+    function releaseWorker() {
+      if (worker) { worker.onmessage = worker.onerror = null; worker.terminate(); worker = null; }
+      if (url) { URL.revokeObjectURL(url); url = null; }
+    }
+    try {
+      var source = 'var sim=' + universeGravitySim.toString() + ';onmessage=function(e){var run=sim(e.data.N,e.data.seed,e.data.mix),n;while(!(n=run.next()).done)if(n.value)postMessage(n.value,n.value.data?[n.value.data.buffer]:[]);postMessage({kind:"done"});};';
+      url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+      worker = new Worker(url);
+      worker.onmessage = function (event) { heard = true; if (event.data.kind === 'done') { releaseWorker(); } else universeGravityReceive(store, event.data); };
+      store.stop = function () { store.stopped = true; releaseWorker(); };
+      worker.onerror = function (event) { if (event.preventDefault) event.preventDefault(); releaseWorker(); if (!heard) here(); else universeGravityFail(store); };
+      worker.postMessage({ N: store.mix ? universeGravity.N : 64, seed: SEED, mix: store.mix && store.mix.sim });
+    } catch (error) { releaseWorker(); here(); }
+  }
+
+  // Can this device draw the cinematic view? Checked once.
+  var universeCosmosSupport = null;
+  function universeCosmosSupported() {
+    if (universeCosmosSupport !== null) return universeCosmosSupport;
+    universeCosmosSupport = false;
+    try {
+      if (typeof WebGL2RenderingContext === 'undefined') return false;
+      var gl = document.createElement('canvas').getContext('webgl2');
+      if (!gl || typeof gl.createVertexArray !== 'function') return false;
+      universeCosmosSupport = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')) && gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) >= 2;
+      var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+    } catch (error) { universeCosmosSupport = false; }
+    return universeCosmosSupport;
+  }
+  // Today's planets for the pull-back: drawn orbit, true distance (Earth = 1), dot size, color.
+  var UNIVERSE_PLANETS = [[0.17, 0.39, 0.012, [0.9, 0.8, 0.7]], [0.29, 0.72, 0.018, [1.5, 1.25, 0.8]], [0.4264, 1, 0.019, [0.5, 0.95, 1.8]], [0.55, 1.52, 0.015, [1.5, 0.6, 0.35]], [0.68, 5.2, 0.034, [1.4, 1.05, 0.75]], [0.79, 9.58, 0.030, [1.35, 1.15, 0.75]], [0.89, 19.2, 0.024, [0.6, 1.2, 1.35]], [0.98, 30, 0.024, [0.4, 0.65, 1.6]]];
+  var UNIVERSE_HOME = 100572; // the mass element followed as our own galaxy's (64³ grid index)
+  var UNIVERSE_COSMOS_TIERS = [{ scale: 1.5, matter: 420000, galaxy: 150000 }, { scale: 1.15, matter: 240000, galaxy: 90000 }, { scale: 0.85, matter: 140000, galaxy: 50000 }, { scale: 0.65, matter: 80000, galaxy: 30000 }];
+
+  function createUniverseCosmos(canvas, wake) {
+    var gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+    if (!gl) return null;
+    if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return null;
+    var parallel = gl.getExtension('KHR_parallel_shader_compile'), dead = false, programs = {}, failed = false;
+    function compile(name) {
+      var pair = UNIVERSE_GLSL[name], program = gl.createProgram(), shaders = [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].map(function (type, k) {
+        var shader = gl.createShader(type); gl.shaderSource(shader, pair[k]); gl.compileShader(shader); gl.attachShader(program, shader); return shader;
+      });
+      gl.linkProgram(program); programs[name] = { program: program, shaders: shaders, ready: false, uniforms: {} };
+    }
+    Object.keys(UNIVERSE_GLSL).forEach(compile);
+    function use(name) {
+      var item = programs[name];
+      if (!item.ready) {
+        if (failed || (parallel && !gl.getProgramParameter(item.program, parallel.COMPLETION_STATUS_KHR))) return null;
+        if (!gl.getProgramParameter(item.program, gl.LINK_STATUS)) {
+          if (!gl.isContextLost()) console.error('Universe shader ' + name + ':', gl.getProgramInfoLog(item.program), item.shaders.map(function (s) { return gl.getShaderInfoLog(s); }).join('\n'));
+          failed = true; return null;
+        }
+        item.shaders.forEach(function (shader) { gl.deleteShader(shader); });
+        for (var n = gl.getProgramParameter(item.program, gl.ACTIVE_UNIFORMS), i = 0; i < n; i++) { var info = gl.getActiveUniform(item.program, i), key = info.name.replace(/\[0\]$/, ''); item.uniforms[key] = { at: gl.getUniformLocation(item.program, info.name), type: info.type }; }
+        item.ready = true;
+      }
+      gl.useProgram(item.program); return item;
+    }
+    function set(item, values) {
+      for (var key in values) {
+        var u = item.uniforms[key], v = values[key]; if (!u) continue;
+        if (u.type === gl.FLOAT) gl.uniform1f(u.at, v); else if (u.type === gl.FLOAT_VEC2) gl.uniform2fv(u.at, v); else if (u.type === gl.FLOAT_VEC3) gl.uniform3fv(u.at, v);
+        else if (u.type === gl.FLOAT_MAT3) gl.uniformMatrix3fv(u.at, false, v); else gl.uniform1i(u.at, v);
+      }
+    }
+    var empty = gl.createVertexArray();
+    function instanced(floats) {
+      var vao = gl.createVertexArray(), buffer = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      for (var k = 0; k < 4; k++) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 4, gl.FLOAT, false, 64, k * 16); gl.vertexAttribDivisor(k, 1); }
+      gl.bindVertexArray(null); return { vao: vao, buffer: buffer, data: new Float32Array(floats * 16), count: 0, max: floats };
+    }
+    var sprites = instanced(1500), lines = instanced(1600);
+    function push(pool, a, aw, b, bw, c, cw, d, dw) {
+      if (pool.count >= pool.max) return; var o = pool.count++ * 16, f = pool.data;
+      f[o] = a[0]; f[o + 1] = a[1]; f[o + 2] = a[2]; f[o + 3] = aw; f[o + 4] = b[0]; f[o + 5] = b[1]; f[o + 6] = b[2]; f[o + 7] = bw;
+      f[o + 8] = c[0]; f[o + 9] = c[1]; f[o + 10] = c[2]; f[o + 11] = cw; f[o + 12] = d[0]; f[o + 13] = d[1]; f[o + 14] = d[2]; f[o + 15] = dw;
+    }
+    var UP = [0, 1, 0];
+    function sprite(kind, at, size, color, alpha, seed, axis, spin) { push(sprites, at, size, color, alpha, [kind, seed || 0, spin || 0], 0, axis || UP, 0); }
+    function segment(a, b, width, colorA, alphaA, colorB, alphaB) { push(lines, a, width, b, width, colorA, alphaA || 0, colorB || colorA, alphaB || 0); }
+    function flush(pool, name, cam) {
+      if (!pool.count) return; var item = use(name);
+      if (item) { set(item, cam.uniforms); gl.bindVertexArray(pool.vao); gl.bindBuffer(gl.ARRAY_BUFFER, pool.buffer); gl.bufferData(gl.ARRAY_BUFFER, pool.data.subarray(0, pool.count * 16), gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, pool.count); }
+      pool.count = 0;
+    }
+
+    // Textures: the simulated displacement snapshots and the starting ripples.
+    function volume(N, format, layout, data, type) {
+      var tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_3D, tex);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage3D(gl.TEXTURE_3D, 0, format, N, N, N, 0, layout, type || gl.FLOAT, data);
+      gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R].forEach(function (axis) { gl.texParameteri(gl.TEXTURE_3D, axis, gl.REPEAT); }); return tex;
+    }
+    // A world is one gravity run on the graphics card: its snapshots, starting ripples and galaxies.
+    function createWorld(store) { store.listeners.add(wake); return { store: store, linear: null, keyTextures: [], seeds: null, galaxies: [], lights: [], home: 0, shown: 0 }; }
+    function emptyWorld(world) { world.keyTextures.forEach(function (t) { if (t) gl.deleteTexture(t); }); world.keyTextures = []; if (world.linear) gl.deleteTexture(world.linear); world.linear = null; }
+    var ours = createWorld(universeGravity), other = null, plates = null, mark = null, marked = null;
+    function sync(world) {
+      var g = world.store, seeds = world.seeds;
+      if (g.seeds && seeds !== g.seeds) {
+        emptyWorld(world); seeds = world.seeds = g.seeds;
+        var sum = 0; for (var i = 0; i < seeds.linear.length; i++) sum += seeds.linear[i] * seeds.linear[i];
+        var rms = Math.sqrt(sum / seeds.linear.length), norm = new Float32Array(seeds.linear.length); for (i = 0; i < norm.length; i++) norm[i] = seeds.linear[i] / rms;
+        world.linear = volume(seeds.N, gl.R16F, gl.RED, norm); buildGalaxies(world);
+      }
+      // One upload a frame keeps playback smooth while results arrive.
+      for (var k = 0; seeds && k < g.keys.length; k++) if (g.keys[k] && !world.keyTextures[k]) { world.keyTextures[k] = volume(seeds.N, gl.RGBA16F, gl.RGBA, g.keys[k].data); if (k + 1 < g.keys.length) wake(); break; }
+    }
+    function buildGalaxies(world) {
+      var rand = quizRng(97), seeds = world.seeds, N = seeds.N, galaxies = [], home = 0, best = Infinity;
+      for (var i = 0; i < seeds.peaks.length; i++) {
+        var id = seeds.peaks[i], q = [(id % N) / N, (Math.floor(id / N) % N) / N, Math.floor(id / N / N) / N], z = rand() * 2 - 1, a = rand() * 6.283, s = Math.sqrt(1 - z * z);
+        galaxies.push({ index: i, q: q, at: [0, 0, 0], live: false, axis: [s * Math.cos(a), z, s * Math.sin(a)], seed: rand(), size: 0.0062 + 0.0085 * Math.pow(rand(), 2.2) + 0.004 * Math.pow(1 - i / 900, 4), birth: 0.66 + Math.pow(i / 900, 0.7) * 1.56, round: rand(), first: -1 });
+        var h = [(UNIVERSE_HOME % 64) / 64, (Math.floor(UNIVERSE_HOME / 64) % 64) / 64, Math.floor(UNIVERSE_HOME / 4096) / 64], d = 0; for (var c = 0; c < 3; c++) { var gap = q[c] - h[c]; gap -= Math.round(gap); d += gap * gap; }
+        galaxies[i].away = d;
+        if (d < best) { best = d; home = i; }
+      }
+      // The densest knots near the place the camera follows light up first.
+      var lights = galaxies.filter(function (g) { return g.index !== home && g.away < 0.042; }).slice(0, 44);
+      lights.forEach(function (g, k) { if (k < 26) { g.first = k; g.birth = 0.53 + k * 0.009; } });
+      world.galaxies = galaxies; world.lights = lights; world.home = home;
+    }
+    function plateTextures() {
+      if (plates) return plates;
+      plates = universePlateImages(720, 360).map(function (pixels) {
+        var tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 720, 360, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return tex;
+      });
+      return plates;
+    }
+    // Render targets: one HDR image, a half-size one for the soft plasma, and a bloom chain.
+    var targets = null;
+    function target(w, h) {
+      var tex = gl.createTexture(), fbo = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, w, h);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); return { w: w, h: h, tex: tex, fbo: fbo };
+    }
+    function release() { if (targets) [targets.hdr, targets.fog, targets.calm].concat(targets.bloom).forEach(function (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); }); targets = null; }
+    function resize(w, h) {
+      if (targets && targets.hdr.w === w && targets.hdr.h === h) return;
+      release(); canvas.width = w; canvas.height = h; targets = { hdr: target(w, h), fog: target(Math.max(8, w >> 1), Math.max(8, h >> 1)), calm: target(Math.max(8, w >> 1), Math.max(8, h >> 1)), bloom: [] };
+      for (var k = 1; k <= 6; k++) { var bw = w >> k, bh = h >> k; if (bw < 6 || bh < 6) break; targets.bloom.push(target(bw, bh)); }
+    }
+    var clip = null; // [from, to] as shares of the width while one side of a split picture is drawn
+    function bind(t) {
+      var tw = t ? t.w : canvas.width, th = t ? t.h : canvas.height; gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.fbo : null); gl.viewport(0, 0, tw, th);
+      if (clip) { var x0 = Math.round(clip[0] * tw); gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, 0, Math.max(0, Math.round(clip[1] * tw) - x0), th); } else gl.disable(gl.SCISSOR_TEST);
+    }
+    function texture(unit, tex, kind) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(kind || gl.TEXTURE_2D, tex); }
+    function triangle(name, values) { var item = use(name); if (!item) return false; set(item, values); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3); return true; }
+    function points(name, count, values) { var item = use(name); if (!item) return; set(item, values); gl.bindVertexArray(empty); gl.drawArrays(gl.POINTS, 0, count); }
+
+    var FRAMES = [0.42, 1.72, 1.62, 3.0], LENS = 1 / Math.tan(25 * Math.PI / 180), STEP = 40, SUN = [0.44, 0, 0.30], EARTH_ORBIT = [0.33, 0, 0.27];
+    var view = { yaw: 0, pitch: 0, zoom: 1, drift: 0, scale: null, story: null, speed: 0, pan: 0, panTo: 0, cut: false, veil: 0, trace: 0 }, tier = 0, slow = 0, quick = 0, timeBase = 0, stats = { width: 0, scale: 0, story: 0 };
+    function smooth(a, b, x) { var u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); }
+    function mix(a, b, u) { return a + (b - a) * u; }
+    function camera(distance, pitch, aspect, h) {
+      var yaw = view.yaw + view.drift, p = Math.max(-1.45, Math.min(1.45, pitch + view.pitch)), dir = [Math.cos(p) * Math.sin(yaw), Math.sin(p), Math.cos(p) * Math.cos(yaw)], d = distance / view.zoom;
+      var f = [-dir[0], -dir[1], -dir[2]], r = [Math.cos(yaw), 0, -Math.sin(yaw)], u = [-Math.sin(p) * Math.sin(yaw), Math.cos(p), -Math.sin(p) * Math.cos(yaw)], at = dir.map(function (v) { return v * d; });
+      return { at: at, f: f, r: r, u: u, uniforms: { uCam: at, uF: f, uR: r, uU: u, uLens: [LENS / aspect, LENS], uRes: [h * aspect, h], uPan: view.pan } };
+    }
+    function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+    // World point → overlay pixels, with how many pixels one world unit covers there.
+    function toScreen(cam, p, W, H) {
+      var q = [p[0] - cam.at[0], p[1] - cam.at[1], p[2] - cam.at[2]], z = dot(q, cam.f); if (z < 0.03) return null;
+      return { x: W / 2 * (1 + cam.uniforms.uPan + dot(q, cam.r) * cam.uniforms.uLens[0] / z), y: H / 2 - dot(q, cam.u) * LENS / z * H / 2, unit: LENS / z * H / 2, z: z };
+    }
+    function pick(n, k) { var v = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }
+
+    // state: age (Gyr), still, now (ms), playing, guides, lens, width/height (CSS px), W/H (overlay px), dpr
+    function frame(state) {
+      if (dead || failed || gl.isContextLost()) return null;
+      universeGravityStart(); sync(ours);
+      if (other && other.store !== universeLab.run) { other.store.listeners.delete(wake); emptyWorld(other); other = null; }
+      if (universeLab.run && !other) other = createWorld(universeLab.run);
+      if (other) sync(other);
+      if (!use('final') || !use('plasma') || !use('sprite') || !use('line') || !use('matter') || !use('calm') || !use('blit')) { if (!failed) wake(); return failed ? null : { loading: true, spots: [] }; }
+      var still = state.still, now = state.now / 1000, dt = still ? 0 : Math.max(0, Math.min(0.1, now - (timeBase || now))); timeBase = now;
+      if (!still && dt > 0 && !state.busy) { slow = slow * 0.96 + (dt > 0.030 ? 0.04 : 0); quick++; if (quick > 90 && slow > 0.55 && tier < UNIVERSE_COSMOS_TIERS.length - 1) { tier++; slow = 0; quick = 0; } }
+      var quality = UNIVERSE_COSMOS_TIERS[tier], ratio = Math.min(state.dpr, quality.scale), cap = Math.min(1, Math.sqrt(2.6e6 / Math.max(1, state.width * state.height * ratio * ratio)));
+      var w = Math.max(16, Math.round(state.width * ratio * cap)), h = Math.max(16, Math.round(state.height * ratio * cap)), aspect = w / h; resize(w, h);
+      var W = state.W, H = state.H, dpr = state.dpr, time = still ? 40 : view.time = (view.time || 40) + dt;
+
+      // Story position and zoom glide toward their targets, so a jump becomes a trip through time.
+      var goal = universeStoryPosition(state.age), want = universeLensScale(state.lens, universeSceneClock(state.age), state.age);
+      // Jumping to an age when this place does not exist: fade out and cut, so an old scene never sits under a new caption.
+      var level = view.scale === null ? 0 : Math.round(view.scale);
+      if (!still && level && universeLensBlocked(level === 1 ? 'galaxy' : 'world', universeSceneClock(state.age), state.age)) view.cut = true;
+      if (view.cut && (still || view.veil >= 1)) { view.cut = false; view.story = goal; view.scale = want; view.speed = 0; }
+      view.veil = still ? 0 : Math.max(0, Math.min(1, view.veil + dt * (view.cut ? 5 : -3)));
+      if (view.story === null || still) view.story = goal;
+      else if (!view.cut) { var gap = goal - view.story, pull = 1 - Math.exp(-dt * (Math.abs(gap) < 0.25 ? 9 : 2.6)); view.story += gap * pull; if (Math.abs(goal - view.story) < 1e-5) view.story = goal; }
+      var story = view.story, age = Math.abs(story - goal) < 1e-5 ? state.age : universeStoryAge(story), t = universeSceneClock(age), future = Math.max(0, story - 7);
+      if (view.scale === null || still) view.scale = want;
+      else if (!view.cut) { var room = want - view.scale, rate = Math.sign(room) * Math.min(0.62, Math.max(0.03, Math.abs(room) * 1.7)); view.speed += (rate - view.speed) * (1 - Math.exp(-dt * 5)); view.scale += view.speed * dt; if (Math.abs(want - view.scale) < 0.004) { view.scale = want; view.speed = 0; } view.scale = Math.max(0, Math.min(3, view.scale)); }
+      if (still) view.pan = view.panTo; else view.pan += (view.panTo - view.pan) * (1 - Math.exp(-dt * 4));
+      if (!still) view.drift += dt * (view.scale > 2.5 ? 0.010 : 0.026);
+      var zoom = view.scale, a = universeScaleFactor(age) || 0, spots = [];
+      var side = { from: -1e9, to: 1e9, tag: '' }; // which part of a split picture is being drawn
+      function spot(kind, id, p, r, path) { if (p && p.x > -r && p.y > -r && p.x < W + r && p.y < H + r && p.x >= side.from && p.x < side.to) spots.push({ kind: kind, id: kind + ':' + side.tag + id, x: p.x, y: p.y, r: Math.max(r, 12 * dpr), path: path || null }); }
+      function weight(level) { var z = zoom - level; return smooth(-0.92, -0.42, z) * (1 - smooth(0.42, 0.95, z)); }
+      function grow(level) { return Math.pow(STEP, zoom - level); }
+
+      bind(targets.hdr); gl.disable(gl.DEPTH_TEST); gl.clearColor(0.0012, 0.0018, 0.0052, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      var webCam = camera(FRAMES[0] / Math.max(1, Math.pow(9, Math.max(0, zoom))), 0.22, aspect, h), webW = weight(0), dark = 1 - smooth(0.05, 0.9, future);
+
+      // ── Hot early universe ──
+      var fog = 1 - smooth(0.306, 0.336, t), afterglow = smooth(0.29, 0.325, t) * Math.pow(1 - smooth(0.32, 0.56, t), 1.5);
+      if (webW > 0 && (fog > 0.002 || afterglow > 0.002) && ours.linear) {
+        var chapter = t / 0.32, knots = UNIVERSE_SEGMENTS[0].at, inflate = smooth(knots[1], knots[2], chapter), heat = Math.max(2950, Math.min(26000, a > 0 ? 2.7255 / a : 26000));
+        bind(targets.fog); gl.disable(gl.BLEND); texture(0, ours.linear, gl.TEXTURE_3D); var homeQ = ours.galaxies.length ? ours.galaxies[ours.home].q : [0, 0, 0];
+        triangle('plasma', Object.assign({ uLin: 0, uTarget: homeQ, uFine: 0.34 * mix(3.2, 1, inflate), uZoom: 3 + chapter * 5 + inflate * 7 + (still ? 0 : time * 0.035 * fog), uBox: smooth(0.19, 0.30, t), uTemp: heat, uGain: mix(0.95, 0.72, smooth(0.16, 0.32, t)), uFog: fog, uCool: smooth(7000, 15000, heat), uFlash: 1.6 * Math.pow(1 - smooth(0, 0.09, chapter), 2), uSky: afterglow * 0.62, uSkyTemp: Math.max(950, Math.min(3000, a > 0 ? 2.7255 / a * 1.25 : 3000)) }, webCam.uniforms));
+        bind(targets.calm); texture(0, targets.fog.tex); triangle('calm', { uTex: 0, uPix: [1 / targets.fog.w, 1 / targets.fog.h] });
+        bind(targets.hdr); gl.enable(gl.BLEND); texture(0, targets.calm.tex); triangle('blit', { uTex: 0 });
+      }
+      var starry = Math.max(smooth(0.5, 1.3, zoom), smooth(2.2, 5, t) * 0.55) * mix(0.12, 1, dark);
+      if (starry > 0.01) points('stars', 2600, Object.assign({ uFlux: starry * mix(1, 0.75, smooth(2.4, 3, zoom)), uTime: time }, webCam.uniforms));
+
+      // Following some matter: the old choice fades out before a new one fades in.
+      var followed = state.trace && ours.keyTextures[8] && t > 0.345 && future <= 0 && zoom < 0.4 ? universeTracePick(universeGravity, state.trace) : null, aim = followed && followed === marked ? 1 : 0;
+      if (still) view.trace = followed ? 1 : 0; else view.trace += (aim - view.trace) * (1 - Math.exp(-dt * 4));
+      if (followed && followed !== marked && (still || view.trace < 0.03)) { if (mark) gl.deleteTexture(mark); mark = volume(followed.N, gl.R8, gl.RED, followed.mask, gl.UNSIGNED_BYTE); marked = followed; }
+      var trace = marked ? view.trace : 0; stats.trace = trace; if (!still && Math.abs(aim - view.trace) > 0.01) wake();
+
+      // ── The simulated cosmic web ──
+      var ready = 0; while (ours.keyTextures[ready]) ready++;
+      var recipe = other && other.store.mix, split = recipe && state.split >= 0 && other.keyTextures[0] && webW > 0.5 && t > 0.345 && future <= 0 ? state.split : null;
+      stats.split = split;
+      // While following matter, each universe is centered in its own part, so the divider never hides it.
+      function shift(by) { webCam.uniforms.uPan = view.pan + by * trace; }
+      if (split !== null) { clip = [0, split]; side.to = split * W; shift(split - 1); bind(targets.hdr); }
+      drawWeb(ours, t, 1 + future * future * 2.4, universeGrowthAt(Math.max(a, 1e-5)));
+      if (split !== null) {
+        flush(lines, 'line', webCam); flush(sprites, 'sprite', webCam);
+        // The other universe at the same age, with the same camera: its own size, growth and galaxies.
+        var grown = 0; while (other.keyTextures[grown]) grown++;
+        var due = Math.min(recipe.growthAt(age), grown < 9 ? other.store.keys[grown - 1].growth : Infinity);
+        other.shown = still || !other.shown ? due : other.shown + (due - other.shown) * (1 - Math.exp(-dt * 5));
+        clip = [split, 1]; side = { from: split * W, to: 1e9, tag: 'y' }; shift(split); bind(targets.hdr);
+        drawWeb(other, recipe.clockOf(other.shown), recipe.sizeAt(age), other.shown);
+        flush(lines, 'line', webCam); flush(sprites, 'sprite', webCam);
+        clip = null; side = { from: -1e9, to: 1e9, tag: '' }; shift(0); bind(targets.hdr);
+      }
+      if (webW > 0.002 && ready && future > 0.02) drawFuture();
+      function drawWeb(world, t, stretch, growth) {
+        var keyTextures = world.keyTextures, keys = world.store.keys, galaxies = world.galaxies, lights = world.lights, home = world.home, ready = 0, tiled = stretch < 0.999; while (keyTextures[ready]) ready++;
+        if (!(webW > 0.002 && ready && galaxies.length)) return;
+        var lo = 0; while (lo < ready - 1 && keys[lo + 1].growth <= growth) lo++;
+        var hi = Math.min(ready - 1, lo + 1), u = 0, lift = 1;
+        if (growth < keys[0].growth) { hi = 0; lift = growth / keys[0].growth; } else if (hi > lo) u = Math.min(1, (growth - keys[lo].growth) / (keys[hi].growth - keys[lo].growth)); else lift = growth / keys[lo].growth;
+        var A = keys[lo].track, B = keys[hi].track, homeAt = world !== ours ? anchor() : [0, 1, 2].map(function (c) { return galaxies[home].q[c] + mix(A[home * 4 + c] * lift, B[home * 4 + c] * (hi === lo ? lift : 1), u); });
+        // The camera moves over to the followed matter, in either universe.
+        if (trace > 0.002 && marked.N === world.store.N) { var middle = universeTraceCenter(marked.ids, marked.N, keys[lo].data, keys[hi].data, lift, hi === lo ? 0 : u); homeAt = homeAt.map(function (v, c) { return v + universeWrap(middle[c] - v) * trace; }); }
+        texture(0, keyTextures[lo], gl.TEXTURE_3D); texture(1, keyTextures[hi], gl.TEXTURE_3D); if (mark) texture(2, mark, gl.TEXTURE_3D);
+        var clear = smooth(0.312, 0.345, t), neutral = 1 - smooth(0.7, 1.7, t), glow = mix(0.60, 1, smooth(0.45, 1.4, t)) * dark * (world === ours ? 1 : Math.max(1, Math.pow(recipe.sim.om / 0.311, 0.7)));
+        var grid = Math.round(Math.cbrt(quality.matter * (split === null ? 1 : 0.7))), carried = { uMark: 2, uTrace: trace, uMaxS: 4.5, uTile: tiled ? 1 : 0, uSide: grid, uA: 0, uB: 1, uTarget: homeAt, uMix: hi === lo ? 0 : u, uScaleA: lift, uGrow: Math.max(growth, 0.012), uFlux: 0.21 * 420000 / (grid * grid * grid) * glow, uSize: 0.0021, uStretch: stretch, uHalf: 0.5 / world.store.N, uNeutral: neutral, uGuide: state.guides ? 1 : 0, uFade: clear * webW };
+        points('matter', grid * grid * grid, Object.assign({}, carried, webCam.uniforms));
+        // The same matter again as a few big soft puffs, at half size: the glow of gas between the points.
+        bind(targets.fog); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.blendFunc(gl.ONE, gl.ONE);
+        points('matter', 27000, Object.assign({}, carried, webCam.uniforms, { uSide: 30, uSize: 0.030, uMaxS: 90, uFlux: glow * mix(0.013, 0.0068, smooth(0.8, 3, t)), uRes: [w / 2, h / 2] }));
+        bind(targets.hdr); texture(0, targets.fog.tex); triangle('blit', { uTex: 0 }); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        var copies = [], limit = zoom > 0.02 ? Math.max(0.05, 0.36 / Math.pow(9, zoom)) : 0;
+        for (var i = 0; i < galaxies.length; i++) {
+          var g = galaxies[i], r2 = 0;
+          for (var c = 0; c < 3; c++) { var v = g.q[c] + mix(A[i * 4 + c] * lift, B[i * 4 + c] * (hi === lo ? lift : 1), u) - homeAt[c]; v -= Math.round(v); g.at[c] = v * stretch; r2 += v * v; }
+          if (tiled) { g.rho = B[i * 4 + 3]; repeat(g); continue; }
+          g.reach = Math.sqrt(r2); g.fade = (1 - smooth(0.32, 0.48, g.reach)) * (1 - smooth(0.14, 0.34, Math.abs(dot(g.at, webCam.f)) / stretch)) * webW; g.live = g.fade > 0.02; g.rho = B[i * 4 + 3];
+        }
+        if (tiled) galaxies = copies;
+        drawWebObjects();
+      // Both pictures follow the same piece of matter, so the same place can be compared.
+      function anchor() {
+        var N = world.store.N, f = N / 64, q = [UNIVERSE_HOME % 64, Math.floor(UNIVERSE_HOME / 64) % 64, Math.floor(UNIVERSE_HOME / 4096)].map(function (v) { return Math.floor(v * f); }), id = (q[2] * N * N + q[1] * N + q[0]) * 4;
+        return q.map(function (v, c) { return v / N + mix(keys[lo].data[id + c] * lift, keys[hi].data[id + c] * (hi === lo ? lift : 1), u); });
+      }
+      // A universe smaller than ours needs more than one box to fill the view, so the box repeats.
+      function repeat(g) {
+        var from = g.at.slice(); g.live = false;
+        for (var n = 0; n < 8; n++) {
+          var at = [0, 1, 2].map(function (c) { return from[c] - (n >> c & 1 ? Math.sign(from[c]) * stretch : 0); }), reach = Math.hypot(at[0], at[1], at[2]); if (reach > 0.48) continue;
+          var fade = (1 - smooth(0.32, 0.48, reach)) * (1 - smooth(0.14, 0.34, Math.abs(dot(at, webCam.f)))) * webW; if (fade > 0.02) copies.push(Object.assign(n ? {} : g, n ? g : null, { at: at, reach: reach, fade: fade, live: true, index: n ? g.index % 1000 + n * 1000 : g.index }));
+        }
+      }
+      function drawWebObjects() {
+        var starsOn = smooth(0.53, 0.60, t), infant = 1 - smooth(1.0, 1.5, t), young = smooth(0.9, 1.25, t);
+        // Ionized bubbles swell around the first lights and merge until the gas is clear.
+        if (state.guides && trace < 0.98 && t > 0.56 && t < 2.4) for (var b = 0; b < Math.min(26, lights.length); b++) {
+          var gb = lights[b]; if (!gb.live) continue; var since = t - gb.birth - 0.02; if (since <= 0) continue;
+          var br = Math.min(0.16, 0.012 + Math.pow(since, 0.8) * 0.115), ba = gb.fade * (1 - smooth(0.9, 2.3, t)) * (1 - trace);
+          if (ba > 0.01) { sprite(4, gb.at, br, [0.16, 0.42, 0.85], ba * 0.62, gb.seed); var bp = toScreen(webCam, gb.at, W, H); if (bp && ba > 0.12) spot('bubble', b, bp, br * bp.unit * 0.95); }
+        }
+        // Gas clumps in the dark ages: the densest ripples, before any starlight.
+        var gasGlow = smooth(0.36, 0.48, t) * (1 - smooth(0.7, 1.05, t));
+        if (gasGlow > 0.01) for (var n = 0; n < lights.length; n++) { var gg = lights[n]; if (!gg.live) continue; sprite(0, gg.at, 0.026 - 0.010 * smooth(0.4, 0.9, t), [0.17, 0.055, 0.15], 0, gg.seed); var pull = sprites.data, off = (sprites.count - 1) * 16; pull[off + 4] *= gasGlow * gg.fade; pull[off + 5] *= gasGlow * gg.fade; pull[off + 6] *= gasGlow * gg.fade; if (gasGlow * gg.fade > 0.25) { var gp = toScreen(webCam, gg.at, W, H); if (gp) spot('gas', n, gp, 0.016 * gp.unit); } }
+        for (var i = galaxies.length - 1; i >= 0; i--) {
+          var g = galaxies[i]; if (!g.live || g.index === home && zoom > 0.05) continue;
+          var born = smooth(g.birth, g.birth + (g.first >= 0 ? 0.05 : 0.35), t); if (born <= 0) continue;
+          var p = null, lum = born * g.fade * dark * (trace && !marked.mask[world.seeds.peaks[g.index % 1000]] ? 1 - 0.86 * trace : 1), flick = still ? 1 : 0.94 + 0.06 * Math.sin(time * 2 + g.seed * 40);
+          if (infant > 0 && starsOn > 0) { var si = lum * infant * flick * (g.first >= 0 ? 1.5 : 0.55); sprite(1, g.at, g.first >= 0 ? 0.034 : 0.016, [0.55 * si, 0.75 * si, 1.25 * si], 0, g.seed); if (g.first >= 0 && si > 0.3) { p = toScreen(webCam, g.at, W, H); if (p) spot('first-star', i, p, 0.007 * p.unit); } }
+          if (young > 0) {
+            var mature = smooth(2.5, 7, t), size = g.size * mix(0.62, 1.12, mature), gl2 = lum * young, rich = g.rho > 46, early = mature < 0.2;
+            if (rich && g.round < 0.7 && !early || g.round < 0.14) sprite(3, g.at, size * 1.15, [1.25 * gl2, 0.92 * gl2, 0.60 * gl2], 0, g.seed);
+            else { var blue = mix(1, 0.45, mature * g.seed); sprite(2, g.at, size * 1.25, [mix(1.05, 0.62, blue) * gl2 * 1.5, mix(0.95, 0.78, blue) * gl2 * 1.5, mix(0.85, 1.35, blue) * gl2 * 1.5], 0, g.seed, g.axis, still ? 0 : time * 0.05); }
+            if (gl2 > 0.35) { p = p || toScreen(webCam, g.at, W, H); if (p) spot(g.index === home && !side.tag && t >= 4.3 ? 'milky-way' : t < 4.6 ? 'young-galaxy' : rich && g.round < 0.7 || g.round < 0.14 ? 'elliptical' : 'spiral', i, p, size * 0.8 * p.unit); }
+          }
+        }
+        // Quasars: feeding black holes in the crowded early knots.
+        var blaze = smooth(1.3, 1.9, t) * (1 - smooth(4.2, 6.5, t)) * (1 - 0.9 * trace);
+        if (blaze > 0.02) [2, 5, 9, 14, 21, 33].forEach(function (index) {
+          var g = galaxies[index]; if (!g || !g.live) return; var q = blaze * g.fade * (still ? 1 : 0.9 + 0.1 * Math.sin(time * 5 + index)); sprite(6, g.at, 0.030, [0.75 * q, 0.95 * q, 1.35 * q], 0, g.seed);
+          [1, -1].forEach(function (side) { segment(g.at, g.at.map(function (v, c) { return v + g.axis[c] * 0.055 * side; }), 0.0016, [0.9 * q, 1.3 * q, 2.0 * q], 0, [0, 0.02, 0.1], 0); });
+          var p = toScreen(webCam, g.at, W, H); if (p && q > 0.2) spot('quasar', index, p, 0.009 * p.unit);
+        });
+        // Guides: halos, filaments and groups traced over the simulated matter.
+        var guide = state.guides ? smooth(2, 3, t) * dark * (1 - trace) : 0, crowd = smooth(3, 3.4, t);
+        if (guide > 0.01 || crowd > 0) {
+          var chosen = galaxies.filter(function (g) { return g.live && g.fade > 0.35; }).sort(function (x, y) { return y.rho - x.rho; });
+          if (guide > 0.01) {
+            chosen.slice(0, 40).forEach(function (g) { var ha = guide * g.fade; sprite(0, g.at, 0.030, [0.034 * ha, 0.012 * ha, 0.085 * ha], 0, g.seed); if (ha > 0.3) { var p = toScreen(webCam, g.at, W, H); if (p) spot('halo', g.index, p, 0.021 * p.unit); } });
+            var nodes = [], linked = {}; chosen.some(function (g) { if (nodes.every(function (o) { return Math.hypot(o.at[0] - g.at[0], o.at[1] - g.at[1], o.at[2] - g.at[2]) > 0.05 * stretch; })) nodes.push(g); return nodes.length >= 34; });
+            nodes.forEach(function (g, x) {
+              nodes.map(function (o, y) { return { o: o, y: y, d: Math.hypot(o.at[0] - g.at[0], o.at[1] - g.at[1], o.at[2] - g.at[2]) }; }).filter(function (e) { return e.d > 0 && e.d < 0.13 * Math.min(stretch, 1.35); }).sort(function (m, n) { return m.d - n.d; }).slice(0, 2).forEach(function (e) {
+                var link = Math.min(g.index, e.o.index) + '-' + Math.max(g.index, e.o.index); if (linked[link]) return; linked[link] = true;
+                var la = 0.10 * guide * Math.min(g.fade, e.o.fade); segment(g.at, e.o.at, 0.0009, [1.1 * la, 1.0 * la, 2.6 * la], 0);
+                var p = toScreen(webCam, g.at, W, H), q = toScreen(webCam, e.o.at, W, H); if (p && q && la > 0.03 && (p.x + q.x) / 2 >= side.from && (p.x + q.x) / 2 < side.to) { var m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; spots.push({ kind: 'filament', id: 'filament:' + side.tag + link, x: m.x, y: m.y, r: 7 * dpr, path: [p.x, p.y, q.x, q.y] }); }
+              });
+            });
+          }
+          if (crowd > 0.3) { var hubs = []; chosen.some(function (g) { if (hubs.every(function (o) { return Math.hypot(o.at[0] - g.at[0], o.at[1] - g.at[1], o.at[2] - g.at[2]) > 0.13; })) hubs.push(g); return hubs.length >= 6; }); hubs.forEach(function (g) { var p = toScreen(webCam, g.at, W, H); if (p) spot('group', g.index, p, 0.045 * p.unit); }); }
+        }
+      }
+      }
+      function drawFuture() {
+        var f = smooth(0.25, 1, future);
+        for (var k = 0; k < 9; k++) { var ps = [(pick(k, 1) - 0.5) * 0.62, (pick(k, 2) - 0.5) * 0.28, (pick(k, 3) - 0.5) * 0.3], e = f * (0.7 + 0.5 * pick(k, 4)) * (still ? 1 : 0.92 + 0.08 * Math.sin(time * 0.7 + k)); sprite(1, ps, 0.020, [1.3 * e, 0.24 * e, 0.10 * e], 0, k); var p = toScreen(webCam, ps, W, H); if (p && f > 0.5) spot('red-dwarf', k, p, 0.006 * p.unit); }
+        [[-0.045, 0.012, 0.03, 0.075], [0.15, -0.035, -0.08, 0.034]].forEach(function (o, k) { sprite(7, o, o[3], [1.15 * f, 0.50 * f, 0.18 * f], f, k); var p = toScreen(webCam, o, W, H); if (p && f > 0.5) spot('black-hole', k, p, o[3] * 0.62 * p.unit); });
+      }
+      // ── Particles and light inside the plasma ──
+      if (webW > 0.5 && t < 0.52) drawEarlyParticles();
+      function drawEarlyParticles() {
+        var chapter = t / 0.32, at = UNIVERSE_SEGMENTS[0].at, k, p;
+        if (t < 0.31) {
+          // The lattice is a patch of space being stretched: every dot moves away from every other.
+          var cell = chapter < at[2] ? 0.012 * Math.pow(7, smooth(at[1], at[2], chapter)) : 0.084 + (chapter - at[2]) * 0.085, la = (1 - smooth(0.27, 0.31, t)) * (cell > 0.03 ? 1 : 0.4), span = Math.min(4, Math.floor(0.30 / cell)), lc = [0.055 * la, 0.065 * la, 0.085 * la], dc = [0.75 * la, 0.85 * la, 1.0 * la];
+          for (var x = -span; x <= span; x++) for (var y = -span; y <= span; y++) {
+            var lim = span * cell; if ((x + y) % 2 === 0) { segment([x * cell, y * cell, -lim], [x * cell, y * cell, lim * 0.6], 0.00035, lc, 0); }
+            if (cell > 0.03) { segment([x * cell, -lim, y * cell], [x * cell, lim, y * cell], 0.00035, lc, 0); segment([-lim, x * cell, y * cell], [lim, x * cell, y * cell], 0.00035, lc, 0); for (var zc = -1; zc <= 1; zc++) { var d = [x * cell, y * cell, zc * cell]; sprite(0, d, 0.0052, dc, 0, 0); p = toScreen(webCam, d, W, H); if (p && zc === 0) spot('grid', x + '_' + y, p, 0.004 * p.unit); } }
+          }
+        }
+        if (chapter >= at[3] && t < 0.318) {
+          // 7 protons for each neutron; fusion binds every neutron into helium-4.
+          var show = Math.min(1, (chapter - at[3]) / 0.05) * (1 - smooth(0.295, 0.316, t)), fuse = chapter < at[5] ? 0 : smooth(at[5], at[6], chapter), homes = [[-0.105, 0.035, 0.08], [-0.03, -0.045, 0.12], [0.045, 0.045, 0.10], [0.115, -0.03, 0.07]];
+          for (k = 0; k < 56; k++) {
+            var neutron = k < 8, group = neutron ? k >> 1 : k < 16 ? k - 8 >> 1 : -1, jig = still ? 0 : 0.0035, pos = [(pick(k, 1) - 0.5) * 0.36, (pick(k, 2) - 0.5) * 0.19, 0.02 + pick(k, 3) * 0.16].map(function (v, c) { return v + Math.sin(time * 2.6 + k * 1.7 + c * 2) * jig; });
+            if (group >= 0 && fuse > 0) { var slot = neutron ? k % 2 : 2 + k % 2, off = [[1, 1, 1], [-1, -1, 1], [1, -1, -1], [-1, 1, -1]][slot]; pos = pos.map(function (v, c) { return mix(v, homes[group][c] + off[c] * 0.0024, fuse); }); }
+            pos = [0, 1, 2].map(function (c) { return webCam.r[c] * pos[0] + webCam.u[c] * pos[1] - webCam.f[c] * pos[2]; });
+            sprite(5, pos, 0.0040, neutron ? [0.42, 0.47, 0.55] : [0.95, 0.10, 0.07], show, k); p = toScreen(webCam, pos, W, H);
+            if (p && show > 0.5 && !(group >= 0 && fuse > 0.6)) spot('baryon', k, p, 0.0045 * p.unit); else if (p && show > 0.5 && k % 2 === 0 && neutron) spot('helium', group, p, 0.008 * p.unit);
+          }
+        }
+        if (t >= 0.12 && t < 0.5) {
+          // Light: a random walk between electrons, then straight flight once atoms form.
+          var trapped = 1 - smooth(0.312, 0.326, t), pa = Math.min(1, (t - 0.12) / 0.05) * (1 - smooth(0.36, 0.5, t)), red = smooth(0.33, 0.46, t);
+          for (k = 0; k < 34; k++) {
+            var o0 = [(pick(k, 5) - 0.5) * 0.44, (pick(k, 6) - 0.5) * 0.24, (pick(k, 7) - 0.5) * 0.24], dirp = [pick(k, 8) - 0.5, pick(k, 9) - 0.5, pick(k, 10) - 0.5], dl = Math.hypot(dirp[0], dirp[1], dirp[2]) || 1, col = [1.5 * pa, mix(1.25, 0.42, red) * pa, mix(0.8, 0.10, red) * pa];
+            if (trapped > 0.4) { var beat = still ? 3 : Math.floor(time * 3 + pick(k, 11)), from = o0; for (var s = 0; s < 8; s++) { var to = from.map(function (v, c) { return v + (pick(k * 31 + s + beat, c + 12) - 0.5) * 0.024; }), fade = (s + 1) / 8; segment(from, to, 0.0007, col.map(function (v) { return v * fade * 0.8 * trapped; }), 0); from = to; } sprite(0, from, 0.0055, col.map(function (v) { return v * 1.6 * trapped; }), 0, 0); p = toScreen(webCam, from, W, H); if (p && t < 0.32) spot('photon-trapped', k, p, 0.006 * p.unit); }
+            else { var run = ((still ? 0.15 : time * 0.16) + pick(k, 11)) % 1 * 0.7 - 0.35, head = o0.map(function (v, c) { return v * 0.8 + dirp[c] / dl * run; }), tail = head.map(function (v, c) { return v - dirp[c] / dl * 0.06; }), ends = 1 - smooth(0.24, 0.35, Math.abs(run)), fl = col.map(function (v) { return v * ends * 1.3; }); segment(tail, head, 0.0009, [0, 0, 0], 0, fl, 0); sprite(0, head, 0.005, fl, 0, 0); p = toScreen(webCam, head, W, H); if (p && ends * pa > 0.2 && t >= 0.32) spot('photon-free', k, p, 0.007 * p.unit); }
+          }
+        }
+      }
+      flush(lines, 'line', webCam); flush(sprites, 'sprite', webCam);
+
+      // ── Our galaxy ──
+      var galaxyW = weight(1);
+      if (galaxyW > 0.002) {
+        var gScale = grow(1), lean = smooth(1, 1.42, zoom), shift = SUN.map(function (v) { return v * lean; }), cam = camera(FRAMES[1], 0.50, aspect, h), form = smooth(1.0, 8.2, t) * 0.55 + Math.max(0, Math.min(1, (t - 1.1) / 7.4)) * 0.45, base = Object.assign({ uForm: form, uTime: time, uScale: gScale, uShift: shift, uDim: galaxyW, uAge: smooth(0, 1, future) }, cam.uniforms);
+        points('galaxy', quality.galaxy, Object.assign({ uPart: 0, uFlux: 0.115 * 150000 / quality.galaxy }, base));
+        points('galaxy', Math.round(quality.galaxy * 0.045), Object.assign({ uPart: 1, uFlux: 0.16 }, base));
+        points('galaxy', Math.round(quality.galaxy * 0.016), Object.assign({ uPart: 2, uFlux: 1.0 }, base));
+        points('galaxy', Math.round(quality.galaxy * 0.02), Object.assign({ uPart: 4, uFlux: 1.0 }, base));
+        points('galaxy', Math.round(quality.galaxy * 0.14), Object.assign({ uPart: 3, uFlux: 0.13 }, base));
+        var place = function (p) { return p.map(function (v, c) { return (v - shift[c]) * gScale; }); }, disk = smooth(0.35, 0.9, form);
+        sprite(0, place([0, 0, 0]), 0.42 * gScale, [0.34, 0.22, 0.12].map(function (v) { return v * galaxyW * mix(0.25, 1, disk); }), 0, 0);
+        if (state.guides) { sprite(0, place([0, 0, 0]), 1.75 * gScale, [0.010, 0.006, 0.030].map(function (v) { return v * galaxyW; }), 0, 0); }
+        if (galaxyW > 0.6) {
+          var gc = toScreen(cam, place([0, 0, 0]), W, H); spot(t >= 4.3 ? 'milky-way' : 'young-galaxy', 'center', gc, gc ? 0.24 * gc.unit * gScale : 0); if (state.guides && gc) spot('halo', 'home', gc, 1.05 * gc.unit * gScale);
+          for (var nb = 0; nb < 6 && disk > 0.4; nb++) { var nr = 0.38 + nb * 0.095, na = Math.log(nr / 0.17) * 3.05 + (nb % 4) * Math.PI / 2 + time * 0.05, np = place([Math.cos(na) * nr, 0, Math.sin(na) * nr]); sprite(0, np, 0.045 * gScale, [0.42 * galaxyW * disk, 0.10 * galaxyW * disk, 0.20 * galaxyW * disk], 0, nb); var ns = toScreen(cam, np, W, H); if (ns) spot('nebula', nb, ns, 0.035 * ns.unit * gScale); }
+          if (t >= 8.4) { var sp = place(SUN), pulse = still ? 1 : 0.85 + 0.15 * Math.sin(time * 2.4); sprite(1, sp, 0.07 * gScale, [1.5 * pulse * galaxyW, 1.2 * pulse * galaxyW, 0.55 * pulse * galaxyW], 0, 0); var ss = toScreen(cam, sp, W, H); if (ss) spot('star', 'sun', ss, 0.022 * ss.unit * gScale); }
+        }
+        flush(sprites, 'sprite', cam);
+      }
+      // ── The young Sun and its disk ──
+      var diskW = weight(2);
+      if (diskW > 0.002) {
+        var dScale = grow(2), dLean = smooth(2, 2.42, zoom), dShift = EARTH_ORBIT.map(function (v) { return v * dLean; }), dCam = camera(FRAMES[2], 0.36, aspect, h), clearing = smooth(8.8, 9.6, t), settled = smooth(9.3, 9.9, age), dusty = diskW * (1 - 0.97 * settled), dBase = Object.assign({ uTime: time, uScale: dScale, uShift: dShift, uDim: dusty, uClear: mix(0.35, 1, clearing) }, dCam.uniforms), dPlace = function (p) { return p.map(function (v, c) { return (v - dShift[c]) * dScale; }); };
+        points('disk', Math.round(quality.galaxy * 0.9), Object.assign({ uPart: 0, uFlux: 0.20 * 150000 / quality.galaxy }, dBase)); points('disk', Math.round(quality.galaxy * 0.03), Object.assign({ uPart: 1, uFlux: 1.5 }, dBase));
+        var origin = dPlace([0, 0, 0]), jets = (1 - clearing) * diskW;
+        [1, -1].forEach(function (side) { segment(origin, dPlace([0.05 * side, 0.62 * side, 0]), 0.012 * dScale, [0.55 * jets, 0.75 * jets, 1.5 * jets], 0, [0, 0, 0.02], 0); });
+        sprite(0, origin, 0.42 * dScale, [0.85, 0.48, 0.18].map(function (v) { return v * mix(diskW, dusty, 0.8); }), 0, 0); sprite(1, origin, 0.24 * dScale, [2.1 * diskW, 1.5 * diskW, 0.75 * diskW], 0, 0);
+        for (var pl = 0; pl < 6 && settled < 1; pl++) { var orbit = 0.13 + 0.03 * pl + 0.021 * pl * pl, ang = pl * 2.4 + time * 0.034 * Math.pow(orbit, -1.5), pp = dPlace([Math.cos(ang) * orbit, 0, Math.sin(ang) * orbit]); sprite(0, pp, (0.013 + 0.004 * (pl % 3)) * dScale, [1.6 * dusty, 1.05 * dusty, 0.6 * dusty], 0, 0); }
+        if (settled > 0) UNIVERSE_PLANETS.forEach(function (planet, n) {
+          var ring = diskW * settled * 0.16, last = null, face = Math.atan2(EARTH_ORBIT[2], EARTH_ORBIT[0]) + (n === 2 ? 0 : n * 2.1 + time * 0.05 * (Math.pow(planet[1], -1.5) - 1));
+          for (var bend = 0; bend <= 64; bend++) { var turnAt = bend / 32 * Math.PI, here = dPlace([Math.cos(turnAt) * planet[0], 0, Math.sin(turnAt) * planet[0]]); if (last) segment(last, here, 0.0012 * dScale, [0.45 * ring, 0.62 * ring, 1.1 * ring], 0); last = here; }
+          sprite(0, dPlace([Math.cos(face) * planet[0], 0, Math.sin(face) * planet[0]]), planet[2] * dScale, planet[3].map(function (v) { return v * diskW * settled; }), 0, 0);
+        });
+        if (diskW > 0.6 && age < 9.26) { var ds = toScreen(dCam, origin, W, H); if (ds) spot('disk', 'zoom', ds, 0.8 * ds.unit * dScale); }
+        if (diskW > 0.6) { var su = toScreen(dCam, origin, W, H); if (su) spot('star', 'young-sun', su, 0.07 * su.unit * dScale); }
+        flush(lines, 'line', dCam); flush(sprites, 'sprite', dCam);
+      }
+      // ── Earth through time ──
+      var earthW = smooth(2.3, 2.75, zoom);
+      if (earthW > 0.002) {
+        var eScale = grow(3), eCam = camera(FRAMES[3], 0.16, aspect, h), look = universeEarthLook(age), tex = plateTextures(), sunYaw = view.drift - 0.95, sun = [Math.sin(sunYaw) * 0.93, 0.28, Math.cos(sunYaw) * 0.93], turn = (still ? 0.4 : time * 0.045) + 1.35, tilt = 0.36, ct = Math.cos(turn), st = Math.sin(turn), cz = Math.cos(tilt), sz = Math.sin(tilt);
+        var eShift = [0, 0, 0];
+        texture(0, tex[0]); texture(1, tex[1]);
+        triangle('earth', Object.assign({ uPlA: 0, uPlB: 1, uPlate: universePlateMatrices(look.plates, plateMatrix), uSpin: [ct * cz, sz, -st * cz, -ct * sz, cz, st * sz, st, 0, ct], uSun: sun, uShift: eShift, uScale: eScale, uDim: earthW, uMolten: look.molten, uGrow: look.grow, uDrift: look.drift, uIce: look.ice, uGreen: look.green, uAir: look.air, uCity: look.city, uTime: time, uClouds: look.clouds, uHit: look.hit }, eCam.uniforms));
+        var moonAngle = (still ? 0 : time * 0.03) + 2.55 + view.drift, moonFar = mix(1.75, 2.35, smooth(9.26, 11, age)), moon = [Math.sin(moonAngle) * moonFar * eScale, 0.42 * eScale, Math.cos(moonAngle) * moonFar * eScale];
+        // Hide the Moon while Earth's disk covers it (there is no depth buffer).
+        var ms = toScreen(eCam, moon, W, H), es = toScreen(eCam, [0, 0, 0], W, H), behind = dot(moon, eCam.f) > 0, covered = ms && es && behind && Math.hypot(ms.x - es.x, ms.y - es.y) < es.unit * eScale * 1.02;
+        if (ms && !covered) sprite(8, moon, 0.16 * eScale, [0.85 * earthW, 0.82 * earthW, 0.78 * earthW], earthW, 0, sun);
+        if (earthW > 0.6 && age >= 9.26 && es) spot('earth', 'zoom', es, es.unit * eScale);
+        flush(sprites, 'sprite', eCam);
+      }
+
+      // ── Bloom, tone mapping ──
+      gl.disable(gl.BLEND); var chain = targets.bloom, source = targets.hdr;
+      chain.forEach(function (t, k) { bind(t); texture(0, source.tex); triangle('down', { uTex: 0, uPix: [0.5 / source.w, 0.5 / source.h], uFirst: k ? 0 : 1 }); source = t; });
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+      for (var level = chain.length - 1; level > 0; level--) { bind(chain[level - 1]); texture(0, chain[level].tex); triangle('up', { uTex: 0, uPix: [1 / chain[level].w, 1 / chain[level].h], uGain: 0.92 }); }
+      gl.disable(gl.BLEND); bind(null); texture(0, targets.hdr.tex); texture(1, chain.length ? chain[0].tex : targets.hdr.tex);
+      triangle('final', { uTex: 0, uBloom: 1, uGlow: chain.length ? mix(0.16, 0.10, fog) : 0, uExposure: 1.05, uVeil: view.veil, uPix: [1 / w, 1 / h] });
+      frameId++;
+      var width = universeViewWidth(zoom, FRAMES.map(function (d) { return 2 * d / view.zoom * aspect / LENS; }), a, smooth(9.3, 9.9, age));
+      stats.width = width; stats.scale = zoom; stats.story = story; stats.tier = tier; stats.ready = ready;
+      var kinds = universeSceneKinds(t, state.guides, age);
+      return { spots: view.cut ? [] : spots.filter(function (s) { return kinds.indexOf(s.kind) !== -1; }), width: age > 0 && a > 0 ? universeWidthLabel(width) : '', across: t > 0.345 && future <= 0 && !view.cut ? width : 0, age: age, moving: view.cut || story !== goal || view.scale !== want, progress: ready / 9 };
+    }
+    var frameId = 0, plateMatrix = new Float32Array(72);
+    function lost(event) { event.preventDefault(); dead = true; canvas.dataset.lost = 'true'; wake(); }
+    canvas.addEventListener('webglcontextlost', lost);
+    universeGravity.listeners.add(wake);
+    return {
+      frame: frame, stats: stats, view: view,
+      orbit: function (dx, dy) { view.yaw -= dx; view.pitch = Math.max(-1.6, Math.min(1.6, view.pitch + dy)); wake(); },
+      zoom: function (factor) { view.zoom = Math.max(0.55, Math.min(2.6, view.zoom * factor)); wake(); },
+      reset: function () { view.yaw = -view.drift; view.drift = 0; view.yaw = 0; view.pitch = 0; view.zoom = 1; wake(); },
+      broken: function () { return dead || failed; },
+      dispose: function () {
+        if (dead === 'disposed') return; dead = 'disposed'; universeGravity.listeners.delete(wake); if (other) other.store.listeners.delete(wake); canvas.removeEventListener('webglcontextlost', lost);
+        var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      }
+    };
+  }
+  // Growth of structure relative to today at scale factor a (the simulation's own cosmology).
+  var universeGrowthTable = null;
+  function universeGrowthAt(a) {
+    if (!universeGrowthTable) {
+      var raw = [], sum = 0, n = 400;
+      for (var i = 0; i < n; i++) { var x = (i + 0.5) / n, e = Math.sqrt(0.311 / (x * x * x) + 0.689); sum += Math.pow(x * e, -3) / n; var b = (i + 1) / n; raw.push(Math.sqrt(0.311 / (b * b * b) + 0.689) * sum); }
+      universeGrowthTable = raw.map(function (v) { return v / raw[n - 1]; });
+    }
+    if (a >= 1) return 1;
+    var at = a * 400 - 1; if (at <= 0) return universeGrowthTable[0] * a * 400;
+    var k = Math.floor(at); return universeGrowthTable[k] + (universeGrowthTable[Math.min(399, k + 1)] - universeGrowthTable[k]) * (at - k);
+  }
+  // ── The cinematic stage: joins the renderer to the time-lapse canvas ──
+  // The renderer paints a canvas underneath; the original canvas stays on top for
+  // clicks, keys and highlight rings, and draws the diagram whenever 3D is off.
+  var universeCosmosDown = false; // set when this device could not keep the 3D view running
+  var universeCosmosHooks = { changed: null };
+  // High contrast keeps the plain diagram unless the learner asks for 3D.
+  function universeCinematic(choice) {
+    if (choice === 'diagram' || universeCosmosDown || !universeCosmosSupported()) return false;
+    return choice === 'cinematic' || !universeHighContrast();
+  }
+  // What "In this model" should say when the 3D picture differs from the diagram.
+  var UNIVERSE_CINEMATIC_MODEL = {
+    plasma: 'Color stands for temperature, from blue-white to orange as it cools. The real glow was far brighter, and its ripples were far fainter.',
+    filament: 'The threads of dots come from the gravity simulation running on this device. The straight lines are a guide that joins the densest knots.',
+    'milky-way': 'Artwork based on maps made from inside the galaxy. Nobody has photographed it from outside.',
+    disk: 'The camera has zoomed in from the galaxy to show it. The dark gaps mark where growing planets sweep up dust.',
+    earth: 'The camera has zoomed in to show it. Coastlines are simplified. The plates drift from Pangaea to today, and the earlier continents are imagined.',
+    'black-hole': 'Drawn as a dark shadow with a glowing ring of hot gas, much larger than life. A real black hole is seen only through its effects on nearby matter and light.'
+  };
+  function universeCosmosClose(el) {
+    if (!el._cosmos) return;
+    el._cosmos.dispose(); el._cosmos.canvas.remove(); el._cosmos = null;
+  }
+  // Highlight rings for the chosen and hovered objects. A kind picked from the list
+  // before its object was in view marks the nearest one once it appears. Returns the chosen spot.
+  function universeSceneRings(ctx, spots, el, dpr, pulse) {
+    var picked = null, inspectId = el.dataset.inspect || '', hoverId = el.dataset.hover || '';
+    if (inspectId && !spots.some(function (spot) { return spot.id === inspectId; })) {
+      var near = null, gap = Infinity;
+      spots.forEach(function (spot) { var d = Math.hypot(spot.x - el.width / 2, spot.y - el.height / 2); if (spot.kind === inspectId.split(':')[0] && d < gap) { gap = d; near = spot; } });
+      if (near) inspectId = near.id;
+    }
+    spots.forEach(function (hs) {
+      var chosen = hs.id === inspectId;
+      if (chosen) picked = hs;
+      if (!chosen && hs.id !== hoverId) return;
+      [[chosen ? 5 : 3.6, 'rgba(2,6,23,0.75)'], [chosen ? 2.4 : 1.5, chosen ? 'rgba(253,224,71,0.98)' : 'rgba(224,242,254,0.85)']].forEach(function (pass) {
+        ctx.save(); ctx.lineWidth = pass[0] * dpr; ctx.strokeStyle = pass[1]; ctx.beginPath();
+        if (hs.path) { ctx.moveTo(hs.path[0], hs.path[1]); for (var hp = 2; hp < hs.path.length; hp += 2) ctx.lineTo(hs.path[hp], hs.path[hp + 1]); }
+        else ctx.arc(hs.x, hs.y, (hs.r + 4 * dpr) * (chosen ? pulse : 1), 0, Math.PI * 2);
+        ctx.stroke(); ctx.restore();
+      });
+    });
+    return picked;
+  }
+  // Paints one cinematic frame. False means: draw the diagram instead.
+  function universeCosmosDraw(el, ctx, now, still, dpr) {
+    var host = el.parentNode && el.parentNode.querySelector('.uni-cosmos');
+    if (el.dataset.view !== 'cinematic' || universeCosmosDown || !host) { universeCosmosClose(el); return false; }
+    var out = null;
+    try {
+      if (!el._cosmos) {
+        var glass = document.createElement('canvas');
+        var made = createUniverseCosmos(glass, function () { el.dataset.cosmos = String((Number(el.dataset.cosmos) || 0) + 1); });
+        if (made) { made.canvas = glass; host.appendChild(glass); el._cosmos = made; el._cosmosText = {}; }
+      }
+      if (universeGravity.failed) throw new Error('the gravity run stopped');
+      out = el._cosmos && el._cosmos.frame({ age: parseFloat(el.dataset.time || '0'), still: still, now: now, busy: universeGravity.keys.length < 9, guides: el.dataset.structureGuides !== 'false', lens: el.dataset.lens || 'auto', trace: el.dataset.trace || '', split: el.dataset.split ? (22 + Number(el.dataset.split) * (el.width / dpr - 44)) / (el.width / dpr) : -1, width: el.width / dpr, height: el.height / dpr, W: el.width, H: el.height, dpr: dpr });
+    } catch (error) { console.error('Universe 3D view stopped:', error); el._cosmosFails = 2; }
+    if (!out) {
+      // A lost graphics context gets one fresh start; after that the diagram takes over.
+      universeCosmosClose(el); el._cosmosFails = (el._cosmosFails || 0) + 1;
+      if (el._cosmosFails > 1) { universeCosmosDown = true; if (universeCosmosHooks.changed) universeCosmosHooks.changed('down'); }
+      else el.dataset.cosmos = String((Number(el.dataset.cosmos) || 0) + 1);
+      return false;
+    }
+    var state = out.loading ? 'loading' : 'ready', text = el._cosmosText;
+    if (host.dataset.state !== state) host.dataset.state = state;
+    ctx.clearRect(0, 0, el.width, el.height);
+    el._uniHotspots = out.spots;
+    var line = host.parentNode.querySelector('.uni-split'); if (line && line.hidden !== (el._cosmos.stats.split === null)) line.hidden = !line.hidden;
+    if (el._snap && !out.loading) { var snap = el._snap; el._snap = null; snap(); }
+    var ring = universeSceneRings(ctx, out.spots, el, dpr, still ? 1 : 1 + 0.08 * Math.sin(now / 200));
+    // While a card is open, slide the picture so the chosen object stays in the clear part.
+    var card = el.width / dpr > 620 && el.parentNode.querySelector('.uni-scene-card'), eye = el._cosmos.view;
+    var goal = card ? Math.max(-1, Math.min(0.5, card.offsetLeft / card.parentNode.clientWidth - 1 - (ring ? 2 * ring.x / el.width - 1 - eye.pan : 0))) : 0;
+    if (Math.abs(goal - eye.panTo) > 0.004) { eye.panTo = goal; if (still) el.dataset.cosmos = String((Number(el.dataset.cosmos) || 0) + 1); }
+    if (!out.loading) {
+      var root = el.closest('[data-universe-tool]'), share = Math.round(out.progress * 100);
+      if (root && (text.width !== out.width || text.share !== share || !text.shown)) {
+        text.width = out.width; text.share = share; text.shown = true;
+        root.querySelectorAll('[data-universe-camera]').forEach(function (node) {
+          var value = node.dataset.universeCamera === 'width' ? out.width || '—' : share < 100 ? share + '%' : '';
+          if (node.textContent !== value) node.textContent = value;
+          if (node.dataset.universeCamera === 'progress') node.parentNode.hidden = share >= 100;
+        });
+      }
+      // A ruler in real light-years or kilometers: its number shows space growing even while the picture only seems to zoom out.
+      var ruler = universeRuler(out.across, el.width / dpr), mark = host.querySelector('.uni-ruler');
+      if (!mark) { mark = document.createElement('div'); mark.className = 'uni-ruler'; mark.appendChild(document.createElement('span')); mark.appendChild(document.createElement('i')); host.appendChild(mark); }
+      if (text.ruler !== ruler.key) { text.ruler = ruler.key; mark.hidden = !ruler.key; mark.firstChild.textContent = ruler.label; mark.lastChild.style.width = ruler.px + 'px'; el._ruler = ruler; }
+      // The note under the scene names how much matter was simulated; correct it if the run was smaller.
+      if (!text.counted && universeGravity.N) { text.counted = true; if (universeGravity.N !== 64 && universeCosmosHooks.changed) universeCosmosHooks.changed('count'); }
+      if (text.moving && !out.moving && el.dataset.inspect && universeCosmosHooks.changed) universeCosmosHooks.changed('settled');
+      text.moving = out.moving;
+    }
+    return true;
+  }
+  // The longest round length (1, 2 or 5 and zeros) that fits in about a fifth of the picture.
+  function universeRuler(across, px) {
+    if (!(across > 0) || !(px > 0)) return { key: '', label: '', px: 0 };
+    var room = across * Math.min(130, px * 0.24) / px, unit = across < 0.5 ? 1 / 9.4607e12 : 1, n = room / unit, ten = Math.pow(10, Math.floor(Math.log10(n))), length = (n / ten >= 5 ? 5 : n / ten >= 2 ? 2 : 1) * ten * unit, wide = Math.round(length / across * px), label = universeWidthLabel(length);
+    return { key: label + wide, label: label, px: wide };
+  }
+  var UNIVERSE_COSMOS_CSS = `[data-universe-tool] .uni-ruler{position:absolute;right:16px;bottom:48px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:#e2e8f0;font-size:11.5px;font-weight:650;text-shadow:0 0 6px #02030a,0 0 3px #02030a;font-variant-numeric:tabular-nums;pointer-events:none;}
+[data-universe-tool] .uni-ruler[hidden]{display:none;}
+[data-universe-tool] .uni-ruler i{height:7px;border:2px solid #e2e8f0;border-top:0;}
+[data-universe-tool] .uni-cinematic:is(:fullscreen,[data-allo-fullscreen-active]) .uni-ruler{bottom:172px;}
+@media(max-width:560px){[data-universe-tool] .uni-cinematic .uni-ruler{top:66px;bottom:auto;right:12px;}[data-universe-tool] .uni-cinematic:is(:fullscreen,[data-allo-fullscreen-active]) .uni-ruler{top:76px;bottom:auto;}}
+[data-universe-tool] .uni-cosmos{position:absolute;inset:0;background:#02030a;}
+[data-universe-tool] .uni-cosmos canvas{display:block;width:100%;height:100%;}
+[data-universe-tool] .uni-cosmos-wait{position:absolute;inset:auto 0 50%;text-align:center;font-size:13px;font-weight:650;color:#dbeafe;opacity:0;}
+[data-universe-tool] .uni-cosmos[data-state=loading] .uni-cosmos-wait{opacity:1;transition:opacity .3s .35s;}
+[data-universe-tool] .uni-cinematic>canvas{position:relative;cursor:grab;touch-action:pan-y pinch-zoom;}
+[data-universe-tool] .uni-cinematic>canvas[data-turning]{cursor:grabbing!important;}
+[data-universe-tool] .uni-scene.uni-cinematic:not(:fullscreen):not([data-allo-fullscreen-active]){height:clamp(440px,62vh,540px)!important;max-height:none!important;}
+[data-universe-tool] .uni-view-toggle{display:inline-flex;}
+[data-universe-tool] .uni-view-toggle button:first-child{border-start-end-radius:0;border-end-end-radius:0;}
+[data-universe-tool] .uni-view-toggle button:last-child{border-start-start-radius:0;border-end-start-radius:0;border-inline-start-width:0;}
+[data-universe-tool] .uni-camera{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;padding:10px 12px;border:1px solid var(--uni-edge,#bdcbe0);border-radius:12px;background:var(--uni-panel);color:var(--uni-ink);}
+[data-universe-tool] .uni-camera-set{display:flex;flex-wrap:wrap;gap:6px;}
+[data-universe-tool] .uni-camera button{min-width:44px;min-height:44px;padding:5px 11px;border:1px solid #94a3b8;border-radius:9px;background:var(--uni-panel);color:var(--uni-ink);font-size:12.5px;font-weight:650;line-height:1.25;}
+[data-universe-tool] .uni-camera button small{display:block;font-size:11px;font-weight:500;color:var(--uni-muted);}
+[data-universe-tool] .uni-camera button:disabled{border-style:dashed;cursor:not-allowed;color:var(--uni-muted);}
+[data-universe-tool] .uni-camera button[aria-pressed=true]{border-color:#818cf8;background:#312e81;color:#eef2ff;}
+[data-universe-tool] .uni-camera-turn button{font-size:16px;}
+[data-universe-tool] .uni-camera-turn .uni-camera-reset{font-size:12.5px;}
+[data-universe-tool] .uni-camera p{margin:0;flex:1 1 210px;font-size:12px;line-height:1.5;color:var(--uni-muted);}
+[data-universe-tool] .uni-camera p b{color:var(--uni-ink);font-variant-numeric:tabular-nums;}
+[data-universe-tool] .uni-camera p span{display:block;}
+[data-universe-tool] .uni-camera p span[hidden]{display:none;}
+[data-universe-tool] .uni-scene-transport .uni-camera{flex:1 0 100%;margin:0;padding:0 0 8px;border:0;border-bottom:1px solid #334155;border-radius:0;background:none;color:#f1f5f9;}
+[data-universe-tool] .uni-scene-transport .uni-camera button{height:auto;font-size:12.5px;background:#1e293b;color:#f8fafc;}
+[data-universe-tool] .uni-scene-transport .uni-camera button small,[data-universe-tool] .uni-scene-transport .uni-camera p{color:#cbd5e1;}
+[data-universe-tool] .uni-scene-transport .uni-camera p b{color:#f8fafc;}
+[data-universe-tool] .uni-scene-transport .uni-camera button:disabled{opacity:1;color:#cbd5e1;}
+[data-universe-tool] .uni-scene-transport .uni-camera button[aria-pressed=true]{border-color:#fde047;background:#fde047;color:#111827;}
+[data-universe-tool] .uni-cinematic:is(:fullscreen,[data-allo-fullscreen-active]) .uni-scene-caption{bottom:172px;}
+[data-universe-tool] .uni-cinematic:is(:fullscreen,[data-allo-fullscreen-active]) .uni-scene-card{bottom:172px;}
+[data-universe-tool] .uni-cinematic:is(:fullscreen,[data-allo-fullscreen-active]) .uni-scene-finds{max-height:calc(100% - 256px);}
+@media(max-width:900px){[data-universe-tool] .uni-scene.uni-cinematic:not(:fullscreen):not([data-allo-fullscreen-active]){height:clamp(380px,56vh,460px)!important;}}
+@media(max-width:700px){[data-universe-tool] .uni-scene.uni-cinematic.uni-scene-card-open:not(:fullscreen):not([data-allo-fullscreen-active]){height:clamp(440px,62vh,540px)!important;}
+[data-universe-tool] .uni-scene-transport .uni-camera{flex-wrap:nowrap;overflow-x:auto;}
+[data-universe-tool] .uni-scene-transport .uni-camera-set{flex-wrap:nowrap;}
+[data-universe-tool] .uni-scene-transport .uni-camera button{white-space:nowrap;}
+[data-universe-tool] .uni-scene-transport .uni-camera p{display:none;}
+[data-universe-tool] .uni-cinematic:is(:fullscreen,[data-allo-fullscreen-active]) .uni-scene-caption{top:180px;bottom:auto;}}
+@media(max-width:640px){[data-universe-tool] .uni-scene.uni-cinematic:not(.uni-scene-card-open):not(:fullscreen):not([data-allo-fullscreen-active]){height:360px!important;}}
+@media(forced-colors:active){[data-universe-tool] .uni-camera,[data-universe-tool] .uni-camera button{border:1px solid ButtonText;}[data-universe-tool] .uni-camera button[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-3px;}}`;
+  // ── Optional soundtrack: off until a learner turns it on, and never saved as on ──
+  // How loud each layer is at a moment of the story. near: 0 the web … 3 Earth.
+  function universeSoundMix(t, near) {
+    function ramp(from, to, x) { var u = Math.max(0, Math.min(1, (x - from) / (to - from))); return u * u * (3 - 2 * u); }
+    var future = t >= 13.805 ? 1 : 0, fog = 1 - ramp(0.29, 0.345, t);
+    return {
+      fog: fog, ring: fog * ramp(0.02, 0.1, t), drone: (0.35 + 0.65 * ramp(0.32, 0.42, t) * (1 - ramp(1.5, 4, t))) * (1 - fog * 0.6),
+      bells: ramp(0.53, 0.62, t) * (1 - ramp(1.5, 3.2, t)), pad: ramp(0.9, 3, t) * (1 - future), wind: ramp(2.4, 3, near) * (1 - future), end: future
+    };
+  }
+  // The instruments. Takes any audio context, so the mix can be checked without speakers.
+  function universeSoundRig(ac) {
+    var master = ac.createGain(), squash = ac.createDynamicsCompressor(), parts = {}, live = [];
+    master.gain.value = 0; master.connect(squash); squash.connect(ac.destination);
+    function layer(name, level) { var g = ac.createGain(); g.gain.value = 0; g.connect(master); parts[name] = { gain: g, level: level }; return g; }
+    function tone(type, hz, level, into, detune) { var o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz; if (detune) o.detune.value = detune; g.gain.value = level; o.connect(g); g.connect(into); o.start(); live.push(o); return g; }
+    function sway(param, hz, depth) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = hz; g.gain.value = depth; o.connect(g); g.connect(param); o.start(); live.push(o); }
+    var length = Math.round(ac.sampleRate * 3), buffer = ac.createBuffer(1, length, ac.sampleRate), wave = buffer.getChannelData(0), rand = quizRng(7);
+    for (var i = 0; i < length; i++) wave[i] = rand() * 2 - 1;
+    function hiss(type, hz, q, into, swayHz, swayBy) { var s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = buffer; s.loop = true; f.type = type; f.frequency.value = hz; f.Q.value = q; s.connect(f); f.connect(into); s.start(); live.push(s); if (swayHz) sway(f.frequency, swayHz, swayBy); }
+    hiss('lowpass', 320, 0.7, layer('fog', 0.30), 0.09, 140);
+    var ring = layer('ring', 0.22); [[65.4, 0.13], [98, 0.17], [130.8, 0.23]].forEach(function (n) { var g = tone('sine', n[0], 0.3, ring); sway(g.gain, n[1], 0.26); });
+    var drone = layer('drone', 0.20); tone('sine', 55, 0.6, drone); tone('sine', 82.6, 0.3, drone, 4);
+    var warm = ac.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 820; warm.connect(layer('pad', 0.17)); sway(warm.frequency, 0.05, 260);
+    [110, 164.8, 220, 277.2, 329.6].forEach(function (hz, k) { tone('triangle', hz, 0.16, warm, -5); tone('triangle', hz, 0.16, warm, 5 + k); });
+    hiss('bandpass', 460, 0.7, layer('wind', 0.16), 0.07, 190);
+    var end = layer('end', 0.26); tone('sine', 41.2, 0.7, end); tone('sine', 494, 0.02, end);
+    var bells = layer('bells', 0.5), NOTES = [440, 554.4, 659.3, 740, 880, 1108.7, 1318.5];
+    return {
+      set: function (mix, volume, at) { Object.keys(parts).forEach(function (name) { parts[name].gain.gain.setTargetAtTime(name === 'bells' ? parts[name].level : parts[name].level * mix[name], at, 0.7); }); master.gain.setTargetAtTime(volume, at, 0.35); },
+      bell: function (at, pick, loud) { var hz = NOTES[Math.floor(pick * NOTES.length)]; [[1, 0.16], [2.76, 0.05]].forEach(function (part) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = hz * part[0]; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(part[1] * loud + 0.0002, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 2.2 / part[0]); o.connect(g); g.connect(bells); o.start(at); o.stop(at + 2.3); }); },
+      stop: function (at) { master.gain.setTargetAtTime(0, at, 0.12); live.forEach(function (node) { try { node.stop(at + 0.8); } catch (e) {} }); setTimeout(function () { master.disconnect(); squash.disconnect(); }, 1200); }
+    };
+  }
+  var universeSound = { rig: null, timer: 0, next: 0, ac: null };
+  function universeSoundStop() { if (!universeSound.rig) return; clearInterval(universeSound.timer); universeSound.rig.stop(universeSound.ac.currentTime); universeSound.rig = null; }
+  function universeSoundStart(ac, muted) {
+    if (universeSound.rig || !ac) return !!universeSound.rig;
+    if (ac.state === 'suspended' && ac.resume) ac.resume().catch(function () {});
+    var rand = quizRng(23); universeSound.ac = ac; universeSound.rig = universeSoundRig(ac); universeSound.next = 0;
+    // Follows the picture four times a second; quiet while the scene is off screen, hidden or muted, softer under speech.
+    function follow() {
+      var el = document.querySelector('[data-universe-canvas]'); if (!el) { universeSoundStop(); return; }
+      var box = el.getBoundingClientRect(), seen = !document.hidden && box.bottom > 0 && box.top < window.innerHeight, now = ac.currentTime;
+      var mix = universeSoundMix(universeSceneClock(parseFloat(el.dataset.time) || 0), el._cosmos ? el._cosmos.stats.scale : 0), talking = window.speechSynthesis && window.speechSynthesis.speaking;
+      universeSound.rig.set(mix, !seen || muted() ? 0 : talking ? 0.18 : 0.7, now);
+      if (seen && mix.bells > 0.05 && now > universeSound.next) { universeSound.rig.bell(now + 0.05, rand(), 0.4 + 0.6 * mix.bells); universeSound.next = now + (0.22 + rand() * 0.9) / Math.max(0.3, mix.bells); }
+    }
+    follow(); universeSound.timer = setInterval(follow, 250); return true;
+  }
+
+  // ── Save the picture on the stage, with a line that says what it is ──
+  function universePicture(el, words, done) {
+    var glass = el._cosmos && el._cosmos.canvas, W = el.width, H = el.height, unit = Math.max(1, W / 960), split = el._cosmos ? el._cosmos.stats.split : null, extra = typeof split === 'number' && words.extra, foot = Math.round((extra ? 100 : 74) * unit), out = document.createElement('canvas'), ctx = out.getContext('2d');
+    if (!ctx || !W || !H) { done(null); return; }
+    out.width = W; out.height = H + foot; ctx.fillStyle = '#02030a'; ctx.fillRect(0, 0, W, H + foot);
+    if (glass) ctx.drawImage(glass, 0, 0, W, H); ctx.drawImage(el, 0, 0, W, H);
+    function text(value, x, y, size, color, weight, align) { ctx.font = (weight || 400) + ' ' + Math.round(size * unit) + 'px system-ui, sans-serif'; ctx.textAlign = align || 'left'; ctx.fillStyle = color; ctx.fillText(value, x, y, W - 32 * unit); }
+    if (typeof split === 'number') {
+      ctx.fillStyle = '#fff'; ctx.fillRect(split * W - unit, 0, 2 * unit, H);
+      [[words.left, -1, '#3987e5'], [words.right, 1, '#d95926']].forEach(function (tag) {
+        ctx.font = '700 ' + Math.round(15 * unit) + 'px system-ui, sans-serif'; var wide = ctx.measureText(tag[0]).width + 20 * unit, x = split * W + (tag[1] < 0 ? -wide - 10 * unit : 10 * unit);
+        ctx.fillStyle = 'rgba(2,6,23,0.84)'; ctx.fillRect(x, 14 * unit, wide, 30 * unit); ctx.fillStyle = tag[2]; ctx.fillRect(x, 41 * unit, wide, 3 * unit); text(tag[0], x + 10 * unit, 33 * unit, 15, '#f8fafc', 700);
+      });
+    }
+    var ruler = el._cosmos && el._ruler; if (ruler && ruler.px) { var long = ruler.px * W / (el.clientWidth || W), end = W - 16 * unit; ctx.fillStyle = '#e2e8f0'; ctx.fillRect(end - long, H - 18 * unit, long, 2 * unit); ctx.fillRect(end - long, H - 25 * unit, 2 * unit, 8 * unit); ctx.fillRect(end - 2 * unit, H - 25 * unit, 2 * unit, 8 * unit); text(ruler.label, end, H - 32 * unit, 13, '#e2e8f0', 700, 'right'); }
+    text(words.title, 16 * unit, H + 29 * unit, 19, '#fff', 700); if (extra) text(extra, 16 * unit, H + 55 * unit, 14.5, '#f8fafc'); text(words.note, 16 * unit, H + (extra ? 81 : 55) * unit, 13.5, '#cbd5e1');
+    out.toBlob(done, 'image/png');
+  }
+  // A small line chart against age. series: [{ name, look, points: [{ age, v }] }]
+  function UniverseAgeChart(props) {
+    var h = props.React.createElement, held = props.React.useState(null), at = held[0], W = 360, H = 190, L = 40, R = 12, T = 14, B = 34, text = props.text;
+    var top = Math.max.apply(null, props.series.map(function (s) { return Math.max.apply(null, s.points.map(function (p) { return p.v; })); })), step = [1, 2, 5, 10, 20, 50, 100, 200].filter(function (n) { return top / n <= 4.5; })[0] || 500, high = Math.max(step, Math.ceil(top / step) * step);
+    function x(age) { return L + age / 13.8 * (W - L - R); }
+    function y(v) { return T + (1 - v / high) * (H - T - B); }
+    function value(s, age) { return universeLookup(s.points.map(function (p) { return p.age; }), s.points.map(function (p) { return p.v; }), age); }
+    function path(s) { return 'M' + x(0) + ' ' + y(0) + s.points.map(function (p) { return 'L' + x(Math.min(13.8, p.age)).toFixed(1) + ' ' + y(p.v).toFixed(1); }).join(''); }
+    function point(event) { var box = event.currentTarget.getBoundingClientRect(); if (box.width) held[1](Math.max(0.5, Math.min(13.8, Math.round(((event.clientX - box.left) / box.width * W - L) / (W - L - R) * 27.6) / 2))); }
+    function all(age) { return props.series.map(function (s) { return s.name + ' ' + text(value(s, age)); }).join(', '); }
+    var ticks = []; for (var v = 0; v <= high + 1e-9; v += step) ticks.push(v);
+    return h('figure', { className: 'uni-lab-chart' },
+      h('figcaption', null, props.title),
+      h('div', { className: 'uni-lab-legend', 'aria-hidden': 'true' }, props.series.map(function (s) { return h('span', { key: s.look }, h('i', { className: 'uni-lab-' + s.look }), s.name); })),
+      h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', onPointerMove: point, onPointerDown: point, onPointerLeave: function () { held[1](null); },
+        'aria-label': __alloFill(__alloT('stem.universe.lab_chart_label', 'Line chart from the Big Bang to 13.8 billion years. {title}. Values today: {values}.'), { title: props.title, values: all(13.8) }) },
+        ticks.map(function (tick) { return h('g', { key: tick }, h('line', { className: 'grid', x1: L, x2: W - R, y1: y(tick), y2: y(tick) }), h('text', { x: L - 6, y: y(tick) + 4, textAnchor: 'end' }, tick + (props.unit || ''))); }),
+        [0, 5, 10, 13.8].map(function (age) { return h('text', { key: age, x: x(age), y: H - 18, textAnchor: age > 13 ? 'end' : 'middle' }, String(age)); }),
+        h('text', { x: (L + W - R) / 2, y: H - 3, textAnchor: 'middle' }, __alloT('stem.universe.lab_chart_axis', 'Billions of years after the Big Bang')),
+        props.series.map(function (s) { return h('path', { key: s.look, className: s.look, d: path(s) }); }),
+        at !== null && h('g', null, h('line', { className: 'hair', x1: x(at), x2: x(at), y1: T, y2: H - B }), props.series.map(function (s) { return h('circle', { key: s.look, className: s.look, r: 4, cx: x(at), cy: y(value(s, at)) }); }))),
+      h('p', { className: 'uni-lab-read', 'aria-hidden': 'true' }, at === null ? __alloT('stem.universe.lab_chart_hint', 'Point at the chart to read a moment.') : __alloFill(__alloT('stem.universe.lab_chart_read', 'At {age} billion years: {values}'), { age: at, values: all(at) })));
+  }
+  var UNIVERSE_LAB_CSS = `[data-universe-tool] .uni-split{position:absolute;inset:0;pointer-events:none;--at:calc(22px + var(--uni-split)*(100% - 44px));}
+[data-universe-tool] .uni-split[hidden]{display:none;}
+[data-universe-tool] .uni-split i{position:absolute;top:0;bottom:0;left:var(--at);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 12px rgba(2,6,23,.9);}
+[data-universe-tool] .uni-split b{position:absolute;top:66px;padding:5px 10px;border-radius:8px;border-bottom:3px solid #3987e5;background:rgba(2,6,23,.84);color:#f8fafc;font-size:12.5px;font-weight:700;white-space:nowrap;}
+[data-universe-tool] .uni-split b:nth-of-type(1){right:calc(100% - var(--at) + 10px);}
+[data-universe-tool] .uni-split b:nth-of-type(2){left:calc(var(--at) + 10px);border-bottom-color:#d95926;}
+[data-universe-tool] .uni-split input{position:absolute;left:0;right:0;top:50%;width:100%;height:44px;margin:-22px 0 0;padding:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none;outline:none;}
+[data-universe-tool] .uni-split input::-webkit-slider-runnable-track{height:44px;background:none;}
+[data-universe-tool] .uni-split input::-moz-range-track{height:44px;background:none;}
+[data-universe-tool] .uni-split input::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;border:2px solid #fff;border-radius:50%;background:#0f172a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M16 13l-7 7 7 7M24 13l7 7-7 7' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%;cursor:ew-resize;pointer-events:auto;}
+[data-universe-tool] .uni-split input::-moz-range-thumb{box-sizing:border-box;width:44px;height:44px;border:2px solid #fff;border-radius:50%;background:#0f172a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M16 13l-7 7 7 7M24 13l7 7-7 7' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%;cursor:ew-resize;pointer-events:auto;}
+[data-universe-tool] .uni-split input:focus-visible::-webkit-slider-thumb{outline:3px solid #fde047;outline-offset:2px;}
+[data-universe-tool] .uni-split input:focus-visible::-moz-range-thumb{outline:3px solid #fde047;outline-offset:2px;}
+[data-universe-tool] .uni-lab{margin-top:14px;padding:16px;border:1px solid var(--uni-edge,#bdcbe0);border-radius:14px;background:var(--uni-panel);color:var(--uni-ink);}
+[data-universe-tool] .uni-lab-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;}
+[data-universe-tool] .uni-lab-head>div{flex:1 1 280px;}
+[data-universe-tool] .uni-lab h3{margin:0;font-size:18px;font-weight:750;line-height:1.3;}
+[data-universe-tool] .uni-lab h4{margin:0;font-size:15.5px;font-weight:750;}
+[data-universe-tool] .uni-lab h5{margin:14px 0 0;font-size:13.5px;font-weight:750;}
+[data-universe-tool] .uni-lab p{margin:3px 0 0;font-size:13px;line-height:1.5;color:var(--uni-muted);}
+[data-universe-tool] .uni-lab button{min-height:44px;padding:8px 16px;border:1px solid #94a3b8;border-radius:10px;background:var(--uni-panel);color:var(--uni-ink);font-size:13.5px;font-weight:700;}
+[data-universe-tool] .uni-lab button.uni-lab-grow,[data-universe-tool] .uni-lab button.uni-lab-toggle[aria-expanded=false]{border-color:#4338ca;background:#4338ca;color:#fff;}
+[data-universe-tool] .uni-lab button:disabled{border-style:dashed;border-color:#94a3b8;background:none;color:var(--uni-muted);cursor:not-allowed;}
+[data-universe-tool] .uni-lab-dials{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px 20px;margin-top:16px;}
+[data-universe-tool] .uni-lab fieldset{min-width:0;margin:0;padding:0;border:0;}
+[data-universe-tool] .uni-lab legend{padding:0;font-size:14px;font-weight:750;}
+[data-universe-tool] .uni-lab-guess{margin-top:18px!important;}
+[data-universe-tool] .uni-lab-options{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+[data-universe-tool] .uni-lab-options label{position:relative;display:inline-flex;}
+[data-universe-tool] .uni-lab-options input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;}
+[data-universe-tool] .uni-lab-options span{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid #94a3b8;border-radius:9px;font-size:13px;font-weight:650;}
+[data-universe-tool] .uni-lab-options input:checked+span{border-color:#818cf8;background:#312e81;color:#eef2ff;}
+[data-universe-tool] .uni-lab-options input:focus-visible+span{outline:3px solid #6366f1;outline-offset:2px;}
+[data-universe-tool] .uni-lab-options input:disabled{cursor:not-allowed;}
+[data-universe-tool] .uni-lab-options input:disabled+span{border-style:dashed;}
+[data-universe-tool] .uni-lab-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;}
+[data-universe-tool] .uni-lab-go p{margin:0;flex:1 1 180px;}
+[data-universe-tool] .uni-lab-result{margin-top:18px;padding-top:16px;border-top:1px solid var(--uni-edge,#bdcbe0);}
+[data-universe-tool] .uni-lab p.uni-lab-outcome{margin-top:6px;font-size:17px;font-weight:700;line-height:1.4;color:var(--uni-ink);}
+[data-universe-tool] .uni-lab p.uni-lab-check{margin-top:8px;padding:9px 12px;border-radius:9px;background:var(--uni-soft,#eaf0fa);color:var(--uni-ink);}
+[data-universe-tool] .uni-lab-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 26px;margin-top:14px;align-items:start;}
+[data-universe-tool] .uni-lab table{width:100%;border-collapse:collapse;font-size:13px;}
+[data-universe-tool] .uni-lab caption,[data-universe-tool] .uni-lab figcaption{margin-bottom:6px;text-align:start;font-size:13px;font-weight:700;}
+[data-universe-tool] .uni-lab :is(th,td){padding:9px 0;padding-inline-end:8px;border-bottom:1px solid var(--uni-edge,#bdcbe0);text-align:start;vertical-align:top;font-weight:500;font-variant-numeric:tabular-nums;}
+[data-universe-tool] .uni-lab thead th{font-weight:700;}
+[data-universe-tool] .uni-lab :is(.uni-lab-ours,.uni-lab-yours){display:inline-block;width:14px;height:4px;margin-inline-end:6px;border-radius:2px;vertical-align:middle;background:#3987e5;}
+[data-universe-tool] .uni-lab .uni-lab-yours{background:#d95926;}
+[data-universe-tool] .uni-lab .uni-lab-alone{display:inline-block;width:14px;margin-inline-end:6px;border-top:2px dashed var(--uni-muted);vertical-align:middle;}
+[data-universe-tool] .uni-lab ul{margin:6px 0 0;padding:0;padding-inline-start:18px;list-style:disc;font-size:13.5px;line-height:1.55;}
+[data-universe-tool] .uni-lab-goals{margin-top:20px;}
+[data-universe-tool] .uni-lab .uni-lab-goals ul{padding:0;list-style:none;}
+[data-universe-tool] .uni-lab-goals li{display:flex;gap:9px;padding:4px 0;}
+[data-universe-tool] .uni-lab-goals li[data-done=true]>span:first-child{color:#15803d;font-weight:800;}
+[data-universe-tool][data-uni-theme=dark] .uni-lab-goals li[data-done=true]>span:first-child{color:#4ade80;}
+[data-universe-tool] .uni-lab-log{margin-top:18px;overflow-x:auto;}
+[data-universe-tool] .uni-lab .uni-lab-note{margin-top:14px;font-size:12px;}
+[data-universe-tool] .uni-lab-maps{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;}
+[data-universe-tool] .uni-lab-maps canvas{width:190px;max-width:100%;height:auto;border-radius:10px;}
+[data-universe-tool] .uni-lab-chart{max-width:460px;}
+[data-universe-tool] .uni-lab-chart svg{display:block;direction:ltr;width:100%;height:auto;touch-action:pan-y;}
+[data-universe-tool] .uni-lab-chart text{fill:var(--uni-muted);font-size:11px;}
+[data-universe-tool] .uni-lab-chart line.grid{stroke:var(--uni-edge,#bdcbe0);stroke-width:1;opacity:.6;}
+[data-universe-tool] .uni-lab-chart line.hair{stroke:var(--uni-muted);stroke-width:1;}
+[data-universe-tool] .uni-lab-chart path{fill:none;stroke:#3987e5;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;}
+[data-universe-tool] .uni-lab-chart path.yours{stroke:#d95926;}
+[data-universe-tool] .uni-lab-chart path.alone{stroke:var(--uni-muted);stroke-dasharray:5 5;}
+[data-universe-tool] .uni-lab-chart circle{fill:#3987e5;stroke:var(--uni-panel);stroke-width:2;}
+[data-universe-tool] .uni-lab-chart circle.yours{fill:#d95926;}
+[data-universe-tool] .uni-lab-chart circle.alone{fill:var(--uni-muted);}
+[data-universe-tool] .uni-scene-caption .uni-trace-line{display:block;margin-top:2px;color:#6ee7b7;font-size:12px;font-weight:700;}
+[data-universe-tool] .uni-lab-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;}
+[data-universe-tool] .uni-lab .uni-lab-read{min-height:1.5em;font-size:12px;font-variant-numeric:tabular-nums;}
+.theme-contrast [data-universe-tool] .uni-lab .uni-lab-options input:checked+span,.theme-contrast [data-universe-tool] .uni-lab button:is(.uni-lab-grow,.uni-lab-toggle):not(:disabled){background:#ff0;color:#000;border-color:#ff0;}
+@media(max-width:560px){[data-universe-tool] .uni-split b{top:auto;bottom:50%;margin-bottom:28px;font-size:11.5px;padding:4px 7px;}[data-universe-tool] .uni-lab{padding:13px;}}
+@media(forced-colors:active){[data-universe-tool] .uni-lab-options input:checked+span{outline:3px solid Highlight;outline-offset:-3px;}}`;
+  try { window.__universePure = { COSMIC_QUIZ: COSMIC_QUIZ, QUIZ_PER_ATTEMPT: QUIZ_PER_ATTEMPT, quizRng: quizRng, quizShuffle: quizShuffle, quizDeck: quizDeck, quizView: quizView, universeWebEdges: universeWebEdges, UNIVERSE_STOP_AGES: UNIVERSE_STOP_AGES, UNIVERSE_MOMENTS: UNIVERSE_MOMENTS, UNIVERSE_SEGMENTS: UNIVERSE_SEGMENTS, universeStoryAge: universeStoryAge, universeStoryPosition: universeStoryPosition, universeStoryMoment: universeStoryMoment, universeSceneClock: universeSceneClock, universeSpanLabel: universeSpanLabel, universeAgeLabel: universeAgeLabel, universeAgeSentence: universeAgeSentence, universeCalendarLabel: universeCalendarLabel, UNIVERSE_PLAYBACK_LEGS: UNIVERSE_PLAYBACK_LEGS, universePlaybackClock: universePlaybackClock, universePlaybackAt: universePlaybackAt, UNIVERSE_SCENE_KINDS: UNIVERSE_SCENE_KINDS, universeSceneKinds: universeSceneKinds, universeSceneField: universeSceneField, universeSceneHit: universeSceneHit, universeLandmarkScience: universeLandmarkScience, universeFlightLightMultiple: universeFlightLightMultiple, universeScaleFactor: universeScaleFactor, universeConditions: universeConditions, universeConditionLabels: universeConditionLabels, universeBigNumber: universeBigNumber, UNIVERSE_PREDICTIONS: UNIVERSE_PREDICTIONS, universePredictionOrder: universePredictionOrder, UNIVERSE_ORDER_EVENTS: UNIVERSE_ORDER_EVENTS, universeOrderRound: universeOrderRound, universeRedshiftAtHubbleDistance: universeRedshiftAtHubbleDistance, universeAgeAtScale: universeAgeAtScale, UNIVERSE_FERMI_KINDS: UNIVERSE_FERMI_KINDS, UNIVERSE_MYSTERY_TESTS: UNIVERSE_MYSTERY_TESTS, UNIVERSE_MULTIVERSE_TESTS: UNIVERSE_MULTIVERSE_TESTS, universeSortScore: universeSortScore, UNIVERSE_SUN_WATTS: UNIVERSE_SUN_WATTS, UNIVERSE_ENERGY_LADDER: UNIVERSE_ENERGY_LADDER, universeEnergyLabel: universeEnergyLabel, universeSunTime: universeSunTime, UNIVERSE_ENERGY_PREDICTION: UNIVERSE_ENERGY_PREDICTION, UNIVERSE_MOON_DEG: UNIVERSE_MOON_DEG, universeAngularSizeDeg: universeAngularSizeDeg, universeMoonCompare: universeMoonCompare, UNIVERSE_NURSERY_PREDICTION: UNIVERSE_NURSERY_PREDICTION, universeRough: universeRough, universeLengthLabel: universeLengthLabel, universeParallax: universeParallax, UNIVERSE_PARALLAX_STARS: UNIVERSE_PARALLAX_STARS, UNIVERSE_CANDLE_PREDICTION: UNIVERSE_CANDLE_PREDICTION, universeTelescope: universeTelescope, UNIVERSE_TELESCOPE_PRESETS: UNIVERSE_TELESCOPE_PRESETS, UNIVERSE_TELESCOPE_PREDICTION: UNIVERSE_TELESCOPE_PREDICTION, universeHorizon: universeHorizon, universeDensityLabel: universeDensityLabel, UNIVERSE_HORIZON_PRESETS: UNIVERSE_HORIZON_PRESETS, UNIVERSE_HORIZON_PREDICTION: UNIVERSE_HORIZON_PREDICTION, universeRotation: universeRotation, UNIVERSE_ROTATION_POINTS: UNIVERSE_ROTATION_POINTS, universeRotationFit: universeRotationFit, universeDarkRatio: universeDarkRatio, UNIVERSE_ROTATION_PREDICTION: UNIVERSE_ROTATION_PREDICTION, UNIVERSE_ELEMENT_SOURCES: UNIVERSE_ELEMENT_SOURCES, UNIVERSE_BODY_ELEMENTS: UNIVERSE_BODY_ELEMENTS, universeBodyByOrigin: universeBodyByOrigin, UNIVERSE_CALENDAR_EVENTS: UNIVERSE_CALENDAR_EVENTS, universeCalendarDay: universeCalendarDay, universeDayName: universeDayName, universeCalendarMiss: universeCalendarMiss, UNIVERSE_ESTIMATES: UNIVERSE_ESTIMATES, universeEstimateMiss: universeEstimateMiss, UNIVERSE_GALAXY_KINDS: UNIVERSE_GALAXY_KINDS, UNIVERSE_GALAXY_SPECIMENS: UNIVERSE_GALAXY_SPECIMENS, UNIVERSE_SN_HUNT: UNIVERSE_SN_HUNT, UNIVERSE_SN_SPECTRUM_PREDICTION: UNIVERSE_SN_SPECTRUM_PREDICTION, UNIVERSE_HR_STARS: UNIVERSE_HR_STARS, UNIVERSE_HR_NAMED: UNIVERSE_HR_NAMED, universeHRPoint: universeHRPoint, universeStarColor: universeStarColor, universeLensImages: universeLensImages, universeLensMagnification: universeLensMagnification, universeAirOpacity: universeAirOpacity, universeComovingGly: universeComovingGly, UNIVERSE_JOURNEY_SOURCES: UNIVERSE_JOURNEY_SOURCES, universeLightJourney: universeLightJourney, UNIVERSE_ZOOM_LEVELS: UNIVERSE_ZOOM_LEVELS, UNIVERSE_COMPOSITION: UNIVERSE_COMPOSITION, UNIVERSE_ORDINARY_SPLIT: UNIVERSE_ORDINARY_SPLIT, universePlanck: universePlanck, universeWienPeakNm: universeWienPeakNm, universeBlackbodyRGB: universeBlackbodyRGB, universeSpectralClass: universeSpectralClass, universeWavelengthBand: universeWavelengthBand, UNIVERSE_STARLIGHT_PRESETS: UNIVERSE_STARLIGHT_PRESETS, UNIVERSE_STARLIGHT_PREDICTION: UNIVERSE_STARLIGHT_PREDICTION, universeYearOf: universeYearOf, UNIVERSE_HYDROGEN_LINES: UNIVERSE_HYDROGEN_LINES, UNIVERSE_LINESHIFT_PRESETS: UNIVERSE_LINESHIFT_PRESETS, UNIVERSE_LINESHIFT_PREDICTION: UNIVERSE_LINESHIFT_PREDICTION, universeHabitableZone: universeHabitableZone, universeStarlight: universeStarlight, universeZoneOf: universeZoneOf, universeYearDays: universeYearDays, UNIVERSE_HZ_STARS: UNIVERSE_HZ_STARS, UNIVERSE_HZ_PREDICTION: UNIVERSE_HZ_PREDICTION, universeJump: universeJump, universeDrakeChain: universeDrakeChain, universeNeighbourLy: universeNeighbourLy, universeGyrLabel: universeGyrLabel, UNIVERSE_PLANET_SIZES: UNIVERSE_PLANET_SIZES, UNIVERSE_EARTH_ERAS: UNIVERSE_EARTH_ERAS, universeEarthEra: universeEarthEra, universeAgoLabel: universeAgoLabel, UNIVERSE_WHATIF_ICONS: UNIVERSE_WHATIF_ICONS, universeWhatIfState: universeWhatIfState, universeWhatIfOpen: universeWhatIfOpen, UNIVERSE_DANGER_RANGES: UNIVERSE_DANGER_RANGES, UNIVERSE_DANGER_LANDMARKS: UNIVERSE_DANGER_LANDMARKS, universeDiscShare: universeDiscShare, universePercentLabel: universePercentLabel, UNIVERSE_SUN_STAGES: UNIVERSE_SUN_STAGES, UNIVERSE_SUN_PLANETS: UNIVERSE_SUN_PLANETS, universeSunPlanets: universeSunPlanets, universeHubbleSphereMpc: universeHubbleSphereMpc, universeReadableInk: universeReadableInk, universeContrast: universeContrast, universeGravitySim: universeGravitySim, universeGrowthAt: universeGrowthAt, universePlateMatrices: universePlateMatrices, universePlateImages: universePlateImages, UNIVERSE_LENSES: UNIVERSE_LENSES, UNIVERSE_KIND_LENS: UNIVERSE_KIND_LENS, universeLensBlocked: universeLensBlocked, universeLensScale: universeLensScale, universeViewWidth: universeViewWidth, universeWidthLabel: universeWidthLabel, universeEarthLook: universeEarthLook, universeCosmosSupported: universeCosmosSupported, universeCinematic: universeCinematic, UNIVERSE_CINEMATIC_MODEL: UNIVERSE_CINEMATIC_MODEL, UNIVERSE_GLSL: UNIVERSE_GLSL, UNIVERSE_LAB_CHOICES: UNIVERSE_LAB_CHOICES, UNIVERSE_LAB_MISSIONS: UNIVERSE_LAB_MISSIONS, universeMix: universeMix, universeMixKey: universeMixKey, universeMixFromKey: universeMixFromKey, universeRecipe: universeRecipe, universeOutcome: universeOutcome, universeClumpWord: universeClumpWord, universeSoundMix: universeSoundMix, universeSoundRig: universeSoundRig, universeRuler: universeRuler, universeTracePick: universeTracePick, universeTracePlace: universeTracePlace, universeTraceFacts: universeTraceFacts, universeTraceWidth: universeTraceWidth, universeGravityStore: universeGravityStore, universeGravityReceive: universeGravityReceive }; } catch (_e) {}
+
+  // ── Pure Friedmann-Lemaitre Cosmological Expansion RK4 ODE Solver (Wave 7) ──
+  var FRIEDMANN_H0_TO_GYR_INV = 1 / 977.79222168;
+  var COSMOLOGY_PRESETS = Object.freeze([
+    Object.freeze({ id: 'lcdm', label: 'ΛCDM (Our Universe)', omegaM: 0.315, omegaL: 0.685, omegaR: 0.000092, H0: 67.4 }),
+    Object.freeze({ id: 'eds', label: 'Einstein–de Sitter', omegaM: 1.0, omegaL: 0.0, omegaR: 0.0, H0: 67.4 }),
+    Object.freeze({ id: 'coasting', label: 'Coasting (Milne)', omegaM: 0.0, omegaL: 0.0, omegaR: 0.0, H0: 67.4 }),
+    Object.freeze({ id: 'crunch', label: 'Big Crunch (Closed)', omegaM: 2.4, omegaL: 0.0, omegaR: 0.0, H0: 67.4 })
+  ]);
+
+  function simulateFriedmannCosmology(input) {
+    var cfg = input && typeof input === 'object' ? input : {};
+    var omegaM = Math.max(0, Math.min(5, Number.isFinite(Number(cfg.omegaM)) ? Number(cfg.omegaM) : 0.315));
+    var omegaL = Math.max(-2, Math.min(3, Number.isFinite(Number(cfg.omegaL)) ? Number(cfg.omegaL) : 0.685));
+    var omegaR = Math.max(0, Math.min(0.5, Number.isFinite(Number(cfg.omegaR)) ? Number(cfg.omegaR) : 0.000092));
+    var H0 = Math.max(20, Math.min(150, Number.isFinite(Number(cfg.H0)) ? Number(cfg.H0) : 67.4));
+    var omegaK = 1 - (omegaM + omegaL + omegaR);
+    var H0Gyr = H0 * FRIEDMANN_H0_TO_GYR_INV;
+    var hubbleTimeGyr = 1 / H0Gyr;
+
+    // Integrate lookback time from Big Bang (u=0 -> a=0) to today (u=1 -> a=1) with a = u^2 via Simpson/RK4
+    function dtdu(u) {
+      if (u <= 0) return 0;
+      var u2 = u * u, u4 = u2 * u2, u8 = u4 * u4;
+      var rad = omegaR + omegaM * u2 + omegaK * u4 + omegaL * u8;
+      if (rad <= 1e-12) return NaN;
+      return (2 * u * u2) / (H0Gyr * Math.sqrt(rad));
+    }
+
+    var N = 320, du = 1 / N;
+    var pastLookback = [];
+    var bounced = false;
+    var bounceScale = 0;
+    var lookbackAccum = 0;
+    for (var i = N - 1; i >= 0; i--) {
+      var u1 = (i + 1) * du;
+      var u0 = i * du;
+      var um = 0.5 * (u0 + u1);
+      var k1 = dtdu(u1), k2 = dtdu(um), k4 = dtdu(u0);
+      if (!Number.isFinite(k1) || !Number.isFinite(k2) || !Number.isFinite(k4)) {
+        bounced = true;
+        bounceScale = u1 * u1;
+        break;
+      }
+      lookbackAccum += (du / 6) * (k1 + 4 * k2 + k4);
+      if (i % 8 === 0) {
+        pastLookback.push({ lookbackGyr: lookbackAccum, a: u0 * u0 });
+      }
+    }
+    var ageGyr = lookbackAccum;
+    var pastSamples = [];
+    for (var pIdx = pastLookback.length - 1; pIdx >= 0; pIdx--) {
+      var pt = pastLookback[pIdx];
+      var tPast = Math.max(0, ageGyr - pt.lookbackGyr);
+      var aPast = pt.a;
+      pastSamples.push({ tGyr: Math.round(tPast * 1000) / 1000, tRelGyr: Math.round((tPast - ageGyr) * 1000) / 1000, a: Math.round(aPast * 10000) / 10000 });
+    }
+    pastSamples.push({ tGyr: Math.round(ageGyr * 1000) / 1000, tRelGyr: 0, a: 1 });
+
+    // Forward RK4 integration of coupled 2nd-order Friedmann system: da/dt = v, dv/dt = H0^2(-Or a^-3 - 0.5 Om a^-2 + Ol a)
+    function acc(aVal) {
+      var safeA = Math.max(0.002, aVal);
+      return H0Gyr * H0Gyr * (-omegaR / (safeA * safeA * safeA) - 0.5 * omegaM / (safeA * safeA) + omegaL * safeA);
+    }
+
+    var a = 1, v = H0Gyr, t = ageGyr;
+    var dt = 0.1;
+    var maxScaleFactor = 1;
+    var turnaroundTimeGyr = null;
+    var collapsed = false;
+    var crunchTimeGyr = null;
+    var futureSamples = [];
+    var maxSteps = 2200;
+
+    for (var step = 0; step < maxSteps; step++) {
+      var k1a = v, k1v = acc(a);
+      var a2 = a + 0.5 * dt * k1a, v2 = v + 0.5 * dt * k1v;
+      if (a2 <= 0.005) { collapsed = true; crunchTimeGyr = t + 0.5 * dt; futureSamples.push({ tGyr: Math.round(crunchTimeGyr * 1000) / 1000, tRelGyr: Math.round((crunchTimeGyr - ageGyr) * 1000) / 1000, a: 0 }); break; }
+      var k2a = v2, k2v = acc(a2);
+      var a3 = a + 0.5 * dt * k2a, v3 = v + 0.5 * dt * k2v;
+      if (a3 <= 0.005) { collapsed = true; crunchTimeGyr = t + 0.5 * dt; futureSamples.push({ tGyr: Math.round(crunchTimeGyr * 1000) / 1000, tRelGyr: Math.round((crunchTimeGyr - ageGyr) * 1000) / 1000, a: 0 }); break; }
+      var k3a = v3, k3v = acc(a3);
+      var a4 = a + dt * k3a, v4 = v + dt * k3v;
+      if (a4 <= 0.005) { collapsed = true; crunchTimeGyr = t + dt; futureSamples.push({ tGyr: Math.round(crunchTimeGyr * 1000) / 1000, tRelGyr: Math.round((crunchTimeGyr - ageGyr) * 1000) / 1000, a: 0 }); break; }
+      var k4a = v4, k4v = acc(a4);
+      var na = a + (dt / 6) * (k1a + 2 * k2a + 2 * k3a + k4a);
+      var nv = v + (dt / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+
+      if (v >= 0 && nv < 0 && turnaroundTimeGyr === null) {
+        turnaroundTimeGyr = t + dt * (v / Math.max(1e-9, v - nv));
+        maxScaleFactor = Math.max(maxScaleFactor, a, na);
+      }
+      t += dt;
+      a = na;
+      v = nv;
+      if (a > maxScaleFactor) maxScaleFactor = a;
+      if (a <= 0.005) {
+        collapsed = true;
+        crunchTimeGyr = t;
+        futureSamples.push({ tGyr: Math.round(t * 1000) / 1000, tRelGyr: Math.round((t - ageGyr) * 1000) / 1000, a: 0 });
+        break;
+      }
+      if (step % 5 === 0) {
+        futureSamples.push({ tGyr: Math.round(t * 1000) / 1000, tRelGyr: Math.round((t - ageGyr) * 1000) / 1000, a: Math.round(a * 10000) / 10000 });
+      }
+      if (a > 6.5 || (t - ageGyr) > 45 && !turnaroundTimeGyr) {
+        if (omegaL <= 0 && omegaM > 1) {
+          // Keep integrating high-mass closed models up to collapse
+          if (t - ageGyr > 210) break;
+        } else {
+          break;
+        }
+      }
+    }
+
+    var q0 = 0.5 * omegaM + omegaR - omegaL;
+    var fate = 'decelerating';
+    if (collapsed) fate = 'big-crunch';
+    else if (bounced) fate = 'bounce';
+    else if (omegaL > 0.01 && (q0 < 0 || a > 2.5)) fate = 'accelerating';
+    else if (Math.abs(omegaM) < 0.02 && Math.abs(omegaL) < 0.02 && Math.abs(omegaR) < 0.02) fate = 'coasting';
+    else if (Math.abs(omegaM - 1) < 0.03 && Math.abs(omegaL) < 0.02) fate = 'einstein-de-sitter';
+
+    var fateLabel = fate === 'big-crunch' ? 'Big Crunch (Closed Recollapse)'
+      : fate === 'accelerating' ? 'Accelerating Expansion (Λ-Dominated)'
+      : fate === 'coasting' ? 'Coasting Expansion (Milne)'
+      : fate === 'einstein-de-sitter' ? 'Einstein–de Sitter (Flat Matter)'
+      : fate === 'bounce' ? 'Cosmic Bounce (No Singularity)'
+      : 'Decelerating Expansion';
+
+    return {
+      params: { omegaM: omegaM, omegaL: omegaL, omegaR: omegaR, omegaK: Math.round(omegaK * 10000) / 10000, H0: H0 },
+      ageGyr: Math.round(ageGyr * 1000) / 1000,
+      hubbleTimeGyr: Math.round(hubbleTimeGyr * 1000) / 1000,
+      q0: Math.round(q0 * 10000) / 10000,
+      fate: fate,
+      fateLabel: fateLabel,
+      collapsed: collapsed,
+      bounced: bounced,
+      bounceScaleFactor: bounced ? Math.round(bounceScale * 10000) / 10000 : 0,
+      maxScaleFactor: Math.round(maxScaleFactor * 1000) / 1000,
+      turnaroundTimeGyr: turnaroundTimeGyr != null ? Math.round(turnaroundTimeGyr * 100) / 100 : null,
+      crunchTimeGyr: crunchTimeGyr != null ? Math.round(crunchTimeGyr * 100) / 100 : null,
+      samples: pastSamples.concat(futureSamples)
+    };
+  }
+
+  try {
+    window.__alloUniverseCosmology = Object.freeze({
+      H0_TO_GYR_INV: FRIEDMANN_H0_TO_GYR_INV,
+      COSMOLOGY_PRESETS: COSMOLOGY_PRESETS,
+      simulateFriedmannCosmology: simulateFriedmannCosmology
+    });
+  } catch (_ce) {}
+
+  function UniverseFriedmannCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var isDark = !!props.isDark;
+    var isContrast = !!props.isContrast;
+    var announceToSR = props.announceToSR;
+
+    var omState = React.useState(0.315);
+    var omegaM = omState[0], setOmegaM = omState[1];
+    var olState = React.useState(0.685);
+    var omegaL = olState[0], setOmegaL = olState[1];
+    var orState = React.useState(0.0001);
+    var omegaR = orState[0], setOmegaR = orState[1];
+    var h0State = React.useState(67.4);
+    var H0 = h0State[0], setH0 = h0State[1];
+    var stepIdxState = React.useState(-1);
+    var stepIdx = stepIdxState[0], setStepIdx = stepIdxState[1];
+    var gaSummaryState = React.useState('');
+    var gaSummary = gaSummaryState[0], setGaSummary = gaSummaryState[1];
+    var playingState = React.useState(false);
+    var gaPlaying = playingState[0], setGaPlaying = playingState[1];
+    var sizeState = React.useState({ w: 620, h: 270 });
+    var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+
+    var hostRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var sim = React.useMemo(function () {
+      return simulateFriedmannCosmology({ omegaM: omegaM, omegaL: omegaL, omegaR: omegaR, H0: H0 });
+    }, [omegaM, omegaL, omegaR, H0]);
+
+    var refLcdm = React.useMemo(function () {
+      return simulateFriedmannCosmology({ omegaM: 0.315, omegaL: 0.685, omegaR: 0.000092, H0: 67.4 });
+    }, []);
+
+    var gaPoints = React.useMemo(function () {
+      return (sim.samples || []).map(function (pt) {
+        return { x: pt.tGyr, y: pt.a, label: 't=' + pt.tGyr.toFixed(1) + ' Gyr, a=' + pt.a.toFixed(2) };
+      });
+    }, [sim]);
+
+    React.useEffect(function () {
+      var host = hostRef.current;
+      if (!host) return undefined;
+      var measure = function () {
+        var cw = Math.max(280, Math.min(820, Math.round(host.clientWidth || 620)));
+        var ch = Math.max(220, Math.min(310, Math.round(cw * 0.44)));
+        setCanvasSize(function (prev) { return (prev.w === cw && prev.h === ch) ? prev : { w: cw, h: ch }; });
+      };
+      measure();
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(measure);
+        ro.observe(host);
+        return function () { ro.disconnect(); };
+      }
+      window.addEventListener('resize', measure);
+      return function () { window.removeEventListener('resize', measure); };
+    }, []);
+
+    React.useEffect(function () {
+      var cvs = canvasRef.current;
+      if (!cvs) return;
+      var ctx2d = cvs.getContext ? cvs.getContext('2d') : null;
+      if (!ctx2d || typeof ctx2d.fillRect !== 'function' || typeof ctx2d.beginPath !== 'function') return;
+      var dpr = Math.max(1, Math.min(2.5, Number(window.devicePixelRatio) || 1));
+      var W = canvasSize.w, H = canvasSize.h;
+      cvs.width = Math.round(W * dpr);
+      cvs.height = Math.round(H * dpr);
+      cvs.setAttribute('data-univ-friedmann-dpr', String(dpr));
+      if (ctx2d.setTransform) ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var padL = 48, padR = 20, padT = 24, padB = 34;
+      var plotW = W - padL - padR;
+      var plotH = H - padT - padB;
+
+      ctx2d.fillStyle = isContrast ? '#000000' : '#081223';
+      ctx2d.fillRect(0, 0, W, H);
+
+      var maxT = Math.max(35, sim.crunchTimeGyr ? Math.min(120, sim.crunchTimeGyr * 1.08) : (sim.ageGyr + 26));
+      var maxA = Math.max(2.6, Math.min(5.0, sim.maxScaleFactor * 1.08));
+
+      function xOf(tVal) { return padL + Math.max(0, Math.min(1, tVal / maxT)) * plotW; }
+      function yOf(aVal) { return padT + plotH - Math.max(0, Math.min(1, aVal / maxA)) * plotH; }
+
+      // Grid lines
+      ctx2d.strokeStyle = isContrast ? 'rgba(255,255,0,0.22)' : 'rgba(148,163,184,0.18)';
+      ctx2d.lineWidth = 1;
+      for (var gx = 0; gx <= 4; gx++) {
+        var tv = (maxT * gx) / 4;
+        var xx = xOf(tv);
+        ctx2d.beginPath(); ctx2d.moveTo(xx, padT); ctx2d.lineTo(xx, padT + plotH); ctx2d.stroke();
+        ctx2d.fillStyle = isContrast ? '#ffff00' : '#94a3b8';
+        ctx2d.font = '600 10px ui-monospace, monospace';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillText(tv.toFixed(0) + ' Gyr', xx, padT + plotH + 15);
+      }
+      for (var gy = 0; gy <= 4; gy++) {
+        var av = (maxA * gy) / 4;
+        var yy = yOf(av);
+        ctx2d.beginPath(); ctx2d.moveTo(padL, yy); ctx2d.lineTo(padL + plotW, yy); ctx2d.stroke();
+        ctx2d.fillStyle = isContrast ? '#ffff00' : '#94a3b8';
+        ctx2d.textAlign = 'right';
+        ctx2d.fillText(av.toFixed(1), padL - 6, yy + 3);
+      }
+
+      // Reference LCDM dashed curve
+      ctx2d.strokeStyle = isContrast ? 'rgba(255,255,255,0.45)' : 'rgba(148,163,184,0.45)';
+      ctx2d.lineWidth = 1.5;
+      ctx2d.setLineDash([5, 4]);
+      ctx2d.beginPath();
+      refLcdm.samples.forEach(function (pt, idx) {
+        if (pt.tGyr > maxT || pt.a > maxA) return;
+        var px = xOf(pt.tGyr), py = yOf(pt.a);
+        if (idx === 0) ctx2d.moveTo(px, py); else ctx2d.lineTo(px, py);
+      });
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+
+      // Active model a(t) curve
+      var curveCol = sim.collapsed
+        ? (isContrast ? '#ff00ff' : '#fb7185')
+        : (sim.fate === 'accelerating' ? (isContrast ? '#00ff00' : '#38bdf8') : (isContrast ? '#ffff00' : '#a78bfa'));
+      ctx2d.strokeStyle = curveCol;
+      ctx2d.lineWidth = 2.8;
+      ctx2d.beginPath();
+      var started = false;
+      sim.samples.forEach(function (pt) {
+        if (pt.tGyr > maxT || pt.a > maxA) return;
+        var px = xOf(pt.tGyr), py = yOf(pt.a);
+        if (!started) { ctx2d.moveTo(px, py); started = true; } else ctx2d.lineTo(px, py);
+      });
+      ctx2d.stroke();
+
+      // Today marker (t = ageGyr, a = 1)
+      var tx = xOf(sim.ageGyr), ty = yOf(1);
+      ctx2d.strokeStyle = isContrast ? '#00ff00' : 'rgba(52,211,153,0.65)';
+      ctx2d.lineWidth = 1.3;
+      ctx2d.setLineDash([3, 3]);
+      ctx2d.beginPath(); ctx2d.moveTo(tx, padT); ctx2d.lineTo(tx, padT + plotH); ctx2d.stroke();
+      ctx2d.setLineDash([]);
+      ctx2d.fillStyle = isContrast ? '#00ff00' : '#34d399';
+      ctx2d.beginPath(); ctx2d.arc(tx, ty, 5.2, 0, Math.PI * 2); ctx2d.fill();
+      ctx2d.fillStyle = isContrast ? '#00ff00' : '#a7f3d0';
+      ctx2d.font = '700 10px ui-monospace, monospace';
+      ctx2d.textAlign = 'left';
+      ctx2d.fillText('Today t0=' + sim.ageGyr.toFixed(2) + ' Gyr', Math.min(W - 140, tx + 7), Math.max(padT + 12, ty - 7));
+
+      // Stepped point highlight
+      if (stepIdx >= 0 && stepIdx < sim.samples.length) {
+        var sp = sim.samples[stepIdx];
+        if (sp.tGyr <= maxT && sp.a <= maxA) {
+          ctx2d.fillStyle = '#fbbf24';
+          ctx2d.beginPath(); ctx2d.arc(xOf(sp.tGyr), yOf(sp.a), 6.5, 0, Math.PI * 2); ctx2d.fill();
+        }
+      }
+
+      // Header text
+      ctx2d.fillStyle = isContrast ? '#ffff00' : '#e2e8f0';
+      ctx2d.font = '700 10px ui-monospace, monospace';
+      ctx2d.textAlign = 'left';
+      ctx2d.fillText('FRIEDMANN SCALE FACTOR a(t) · SOLID = MODEL · DASHED = ΛCDM', padL, 14);
+      ctx2d.textAlign = 'center';
+      ctx2d.fillStyle = isContrast ? '#ffff00' : '#cbd5e1';
+      ctx2d.fillText('Cosmic Time t (Gyr)', padL + plotW / 2, H - 5);
+    }, [sim, refLcdm, stepIdx, canvasSize, isDark, isContrast]);
+
+    function getGraphAccess() {
+      return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    }
+
+    function handleDescribe() {
+      var ga = getGraphAccess();
+      var fallback = 'Friedmann scale factor a(t): ' + sim.fateLabel + ', age ' + sim.ageGyr.toFixed(2) + ' Gyr, q0 = ' + sim.q0.toFixed(2) + '.';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var desc = ga.describeGraph(gaPoints, { name: 'Friedmann scale factor a(t)', xLabel: 'Cosmic time (Gyr)', yLabel: 'Scale factor a(t)' });
+        var text = (desc && desc.text) ? desc.text : fallback;
+        setGaSummary(text);
+        if (typeof ga.announceNow === 'function') ga.announceNow(text, announceToSR);
+        else if (typeof announceToSR === 'function') announceToSR(text);
+      } else {
+        setGaSummary(fallback);
+        if (typeof announceToSR === 'function') announceToSR(fallback);
+      }
+    }
+
+    function handleSonify() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setGaSummary('Audio sonification ready when GraphAccess audio is enabled.');
+        return;
+      }
+      if (gaPlaying || (typeof ga.isPlaying === 'function' && ga.isPlaying('universe-friedmann'))) {
+        if (typeof ga.stop === 'function') ga.stop();
+        setGaPlaying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(gaPoints, { name: 'Friedmann a(t)', xLabel: 'Time (Gyr)', yLabel: 'Scale factor a(t)' });
+      ga.playPlan(plan, { key: 'universe-friedmann', onEnd: function () { setGaPlaying(false); } });
+      setGaPlaying(true);
+    }
+
+    function handleStepKey(e) {
+      var ga = getGraphAccess();
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, {
+          points: gaPoints,
+          index: stepIdx,
+          onMove: function (nextIdx) {
+            setStepIdx(nextIdx);
+            var p = gaPoints[nextIdx];
+            if (p) {
+              var txt = (typeof ga.pointText === 'function') ? ga.pointText(p) : p.label;
+              setGaSummary(txt);
+              if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+            }
+          }
+        });
+      }
+    }
+
+    var themePal = props.themePal || null;
+    var btnStyle = {
+      minHeight: 44,
+      padding: '8px 12px',
+      borderRadius: 9,
+      border: '1px solid ' + ((themePal && themePal.border) || 'var(--uni-edge, #64748b)'),
+      background: (themePal && themePal.panel) || 'var(--uni-panel, #1e293b)',
+      color: (themePal && themePal.ink) || 'var(--uni-ink, #f8fafc)',
+      fontSize: 12,
+      fontWeight: 700,
+      cursor: 'pointer'
+    };
+
+    return h('section', {
+      'data-univ-friedmann-lab': 'true',
+      'aria-labelledby': 'univ-friedmann-title',
+      className: 'mt-4 rounded-xl border p-4',
+      style: {
+        background: (themePal && themePal.panel) || 'var(--uni-panel, #0f172a)',
+        borderColor: (themePal && themePal.border) || 'var(--uni-edge, #475569)',
+        color: (themePal && themePal.ink) || 'var(--uni-ink, #e2e8f0)'
+      }
+    },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 } },
+        h('div', null,
+          h('h3', { id: 'univ-friedmann-title', style: { margin: 0, fontSize: 17, fontWeight: 800 } }, 'Friedmann–Lemaître Expansion ODE Lab'),
+          h('p', { id: 'univ-friedmann-desc', style: { margin: '4px 0 0', fontSize: 12.5, opacity: 0.85 } }, 'RK4 integration of (ȧ/a)² = H₀²(Ωr a⁻⁴ + Ωm a⁻³ + Ωk a⁻² + ΩΛ). Compare ΛCDM, Einstein–de Sitter, Coasting, and Big Crunch universes.')
+        ),
+        h('span', { 'data-univ-friedmann-fate': sim.fate, style: { padding: '5px 10px', borderRadius: 999, border: '1px solid currentColor', fontSize: 12, fontWeight: 800 } }, sim.fateLabel)
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        COSMOLOGY_PRESETS.map(function (pr) {
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            style: btnStyle,
+            onClick: function () { setOmegaM(pr.omegaM); setOmegaL(pr.omegaL); setOmegaR(pr.omegaR); setH0(pr.H0); setStepIdx(-1); }
+          }, pr.label);
+        })
+      ),
+      h('div', { ref: hostRef, style: { width: '100%' } },
+        h('canvas', {
+          ref: canvasRef,
+          'data-univ-friedmann-canvas': 'true',
+          role: 'img',
+          'aria-labelledby': 'univ-friedmann-title univ-friedmann-desc',
+          style: { display: 'block', width: '100%', height: canvasSize.h + 'px', borderRadius: 10 }
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
+        h('button', { type: 'button', 'data-univ-ga-describe': 'true', style: btnStyle, onClick: handleDescribe }, 'Describe a(t) Curve'),
+        h('button', { type: 'button', 'data-univ-ga-sonify': 'true', style: btnStyle, onClick: handleSonify }, gaPlaying ? 'Stop Sonification' : 'Sonify Expansion Curve'),
+        h('button', { type: 'button', 'data-univ-ga-step': 'true', style: btnStyle, onKeyDown: handleStepKey, onClick: function () { setStepIdx(function (idx) { return (idx + 1) % Math.max(1, gaPoints.length); }); } }, 'Step Curve Points (Arrows)')
+      ),
+      gaSummary && h('p', { 'data-univ-ga-summary': 'true', role: 'status', style: { margin: '8px 0 0', fontSize: 12, fontWeight: 700 } }, gaSummary),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: 8, marginTop: 10 } },
+        [
+          ['Age t₀', sim.ageGyr.toFixed(2) + ' Gyr'],
+          ['Curvature Ωk', sim.params.omegaK.toFixed(3)],
+          ['Deceleration q₀', sim.q0.toFixed(2)],
+          ['Max a(t)', sim.collapsed ? (sim.maxScaleFactor.toFixed(2) + ' (crunch ' + sim.crunchTimeGyr + ' Gyr)') : 'Expands']
+        ].map(function (kv) {
+          return h('div', { key: kv[0], style: { padding: 8, borderRadius: 8, border: '1px solid ' + ((themePal && themePal.border) || 'var(--uni-edge, #475569)') } },
+            h('div', { style: { fontSize: 11, opacity: 0.75, fontWeight: 700 } }, kv[0]),
+            h('div', { style: { fontSize: 13.5, fontWeight: 800, fontFamily: 'ui-monospace, monospace' } }, kv[1])
+          );
+        })
+      ),
+      h('details', { className: 'univ-inspector-drawer', open: true, style: { marginTop: 12 } },
+        h('summary', null, 'Cosmological Parameters (Ωm, ΩΛ, H₀, Ωr)'),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 10, paddingTop: 10 } },
+          h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700 } }, 'Matter Density Ωm (' + omegaM.toFixed(3) + ')',
+            h('input', { type: 'range', min: 0, max: 3.5, step: 0.005, value: omegaM, onChange: function (e) { setOmegaM(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          ),
+          h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700 } }, 'Dark Energy ΩΛ (' + omegaL.toFixed(3) + ')',
+            h('input', { type: 'range', min: -0.5, max: 1.5, step: 0.005, value: omegaL, onChange: function (e) { setOmegaL(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          ),
+          h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700 } }, 'Hubble Constant H₀ (' + H0.toFixed(1) + ' km/s/Mpc)',
+            h('input', { type: 'range', min: 50, max: 90, step: 0.2, value: H0, onChange: function (e) { setH0(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          ),
+          h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700 } }, 'Radiation Density Ωr (' + omegaR.toFixed(4) + ')',
+            h('input', { type: 'range', min: 0, max: 0.1, step: 0.0005, value: omegaR, onChange: function (e) { setOmegaR(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          )
+        )
+      )
+    );
+  }
 
   // ── Pure Friedmann-Lemaitre Cosmological Expansion RK4 ODE Solver (Wave 7) ──
   var FRIEDMANN_H0_TO_GYR_INV = 1 / 977.79222168;
@@ -5928,6 +7769,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
           };
           var epochIndex = EPOCHS.indexOf(epoch);
           var sceneStill = d.sceneMotion ? d.sceneMotion === 'still' : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          var cinematic = universeCinematic(d.sceneView), sceneClock = universeSceneClock(cosmicTime);
+          var sceneLens = UNIVERSE_LENSES.some(function (lens) { return lens.id === d.sceneLens; }) && !universeLensBlocked(d.sceneLens, sceneClock, cosmicTime) ? d.sceneLens : 'auto';
+          // Comparing universes and following matter happen in the cosmic web, so the story camera waits there.
+          if (sceneLens === 'auto' && cinematic && (universeLab.run && universeLab.key === d.labShown || universeTrace.on && universeTracePlace(d.traceShown))) sceneLens = 'web';
+          universeCosmosHooks.changed = function (why) {
+            upd('sceneViewStamp', Date.now());
+            if (why === 'down' && typeof announceToSR === 'function') announceToSR(__alloT('stem.universe.view_down', 'The 3D view stopped on this device, so you now see the diagram.'));
+          };
           var epochReflections = d.epochReflections || {};
           var epochReflection = epochReflections[epoch.id] !== undefined ? epochReflections[epoch.id] : epochReflections[String(epochIndex)] || '';
           function writeEpochReflection(value) {
@@ -6273,7 +8122,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
           // ── Time-lapse playback (the player lives at module scope) ──
           universePlayer.hooks = {
             speed: function () { return speed; },
-            pauseAtChapters: function () { return d.pauseAtChapters === true; },
+            // Comparing universes or following matter also stops at today, where the simulation ends.
+            pauseAtChapters: function () { return d.pauseAtChapters === true || !!(labRun || traceShown) && paintedAge() >= UNIVERSE_NOW_GYR - 1e-6; },
             commit: function (age, playing) { updMulti(playing ? { cosmicTime: age } : { cosmicTime: age, isPlaying: false }); },
             // Returns how many seconds to linger so narration can finish.
             arrive: function (leg, age, startedAt, held) {
@@ -6370,14 +8220,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
             var wasPlaying = !!window._universeTimeLapse, age = paintedAge();
             pauseTimeline();
             var found = sceneFound.indexOf(kind) === -1 ? sceneFound.concat([kind]) : sceneFound;
-            updMulti({ sceneInspect: { kind: kind, id: id || kind }, sceneExplore: false, sceneFound: found, isPlaying: false, cosmicTime: age, sceneResume: wasPlaying });
+            var lens = UNIVERSE_KIND_LENS[kind], travel = cinematic && lens && !sceneSpots(kind).length && !universeLensBlocked(lens, universeSceneClock(age), age);
+            updMulti(Object.assign({ sceneInspect: { kind: kind, id: id || kind }, sceneExplore: false, sceneFound: found, isPlaying: false, cosmicTime: age, sceneResume: wasPlaying }, travel ? { sceneLens: lens, sceneLensBack: d.sceneLensBack || sceneLens } : {}));
             setTimeout(function () { var heading = document.getElementById('universe-scene-card-title'); if (heading) heading.focus({ preventScroll: true }); }, 0);
           }
           function closeSceneInfo(keepFocus) {
-            updMulti({ sceneInspect: null, sceneResume: false });
+            updMulti(Object.assign({ sceneInspect: null, sceneResume: false }, lensReturn()));
             if (!keepFocus) setTimeout(function () { var cv = sceneCanvas(); if (cv) cv.focus({ preventScroll: true }); }, 0);
           }
-          function resumeAfterInspect() { updMulti({ sceneInspect: null, sceneResume: false }); startPlayback(timelinePosition(cosmicTime)); }
+          function lensReturn() { return d.sceneLensBack ? { sceneLens: d.sceneLensBack, sceneLensBack: null } : {}; }
+          function resumeAfterInspect() { updMulti(Object.assign({ sceneInspect: null, sceneResume: false }, lensReturn())); startPlayback(timelinePosition(cosmicTime)); }
           function openSceneList() {
             upd('sceneExplore', true);
             setTimeout(function () { var first = document.querySelector('#universe-scene-finds button'); if (first) first.focus({ preventScroll: true }); }, 0);
@@ -6400,7 +8252,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
             return universeSceneHit(cv._uniHotspots, (event.clientX - box.left) * scale, (event.clientY - box.top) * cv.height / box.height, 6 * scale);
           }
           function sceneHover(event) {
-            var cv = event.currentTarget, spot = sceneHitAt(event), id = spot ? spot.id : '';
+            var cv = event.currentTarget, turn = cv._turn;
+            if (turn && cv._cosmos) {
+              var dx = event.clientX - turn.x, dy = event.clientY - turn.y;
+              if (!turn.on && Math.hypot(dx, dy) > 5) { turn.on = true; cv.dataset.turning = 'true'; try { cv.setPointerCapture(event.pointerId); } catch (e) {} sceneLeave(event); }
+              if (turn.on) { cv._cosmos.orbit(dx * 0.006, event.pointerType === 'touch' ? 0 : dy * 0.005); turn.x = event.clientX; turn.y = event.clientY; return; }
+            }
+            var spot = sceneHitAt(event), id = spot ? spot.id : '';
             if ((cv.dataset.hover || '') !== id) cv.dataset.hover = id;
             cv.style.cursor = spot ? 'pointer' : '';
             var tip = cv.parentNode && cv.parentNode.querySelector('.uni-scene-tip');
@@ -6418,9 +8276,256 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
             cv.style.cursor = '';
             if (tip) tip.removeAttribute('data-show');
           }
+          function sceneTurnStart(event) { if (cinematic && event.button === 0 && event.isPrimary !== false) event.currentTarget._turn = { x: event.clientX, y: event.clientY, on: false }; }
+          function sceneTurnEnd(event) {
+            var cv = event.currentTarget; cv._turned = !!(cv._turn && cv._turn.on); cv._turn = null; delete cv.dataset.turning;
+          }
           function sceneClick(event) {
+            if (event.currentTarget._turned) { event.currentTarget._turned = false; return; }
             var spot = sceneHitAt(event), age = paintedAge();
             openSceneInfo(spot ? spot.kind : universeSceneField(universeSceneClock(age), age), spot ? spot.id : null);
+          }
+
+          // ── 3D camera: every move the mouse can make also has a button ──
+          function moveCamera(change, said) {
+            var cv = sceneCanvas(); if (!cv || !cv._cosmos) return;
+            change(cv._cosmos);
+            if (typeof announceToSR === 'function') announceToSR(said);
+          }
+          function pickLens(lens) {
+            updMulti({ sceneLens: lens.id, sceneLensBack: null });
+            if (typeof announceToSR === 'function') announceToSR(__alloFill(__alloT('stem.universe.camera_moved', 'Camera: {name}.'), { name: lens.name }));
+          }
+          function lensName(id) {
+            return id === 'web' ? __alloT('stem.universe.lens_web', 'Cosmic web') : id === 'galaxy' ? __alloT('stem.universe.lens_galaxy', 'Our galaxy') : id === 'world' ? __alloT('stem.universe.lens_world', 'Our world') : __alloT('stem.universe.lens_auto', 'Follow the story');
+          }
+          function renderCamera(inStage) {
+            if (!cinematic) return null;
+            var turns = [
+              ['⟲', __alloT('stem.universe.camera_left', 'Turn left'), function (c) { c.orbit(0.35, 0); }],
+              ['⟳', __alloT('stem.universe.camera_right', 'Turn right'), function (c) { c.orbit(-0.35, 0); }],
+              ['↑', __alloT('stem.universe.camera_up', 'Look from higher'), function (c) { c.orbit(0, 0.25); }],
+              ['↓', __alloT('stem.universe.camera_down', 'Look from lower'), function (c) { c.orbit(0, -0.25); }],
+              ['+', __alloT('stem.universe.camera_closer', 'Move closer'), function (c) { c.zoom(1.25); }],
+              ['−', __alloT('stem.universe.camera_farther', 'Move farther away'), function (c) { c.zoom(0.8); }]
+            ];
+            return h('div', { className: 'uni-camera', role: 'group', 'aria-label': inStage ? __alloT('stem.universe.camera_controls_stage', '3D camera, full screen') : __alloT('stem.universe.camera_controls', '3D camera') },
+              h('div', { className: 'uni-camera-set' }, UNIVERSE_LENSES.map(function (lens) {
+                var blocked = universeLensBlocked(lens.id, sceneClock, cosmicTime), name = lensName(lens.id);
+                return h('button', { key: lens.id, type: 'button', 'aria-pressed': sceneLens === lens.id, disabled: !!blocked, onClick: function () { pickLens({ id: lens.id, name: name }); } }, name,
+                  blocked && h('small', null, blocked === 'early' ? __alloT('stem.universe.lens_early', 'Not formed yet') : __alloT('stem.universe.lens_late', 'Too far in the future')));
+              })),
+              h('div', { className: 'uni-camera-set uni-camera-turn' }, turns.map(function (turn) {
+                return h('button', { key: turn[1], type: 'button', 'aria-label': turn[1], title: turn[1], onClick: function () { moveCamera(turn[2], turn[1] + '.'); } }, h('span', { 'aria-hidden': 'true' }, turn[0]));
+              }), h('button', { type: 'button', className: 'uni-camera-reset', onClick: function () { moveCamera(function (c) { c.reset(); }, __alloT('stem.universe.camera_reset_done', 'Camera reset.')); } }, __alloT('stem.universe.camera_reset', 'Reset view'))),
+              h('p', null,
+                h('span', null, __alloT('stem.universe.camera_width', 'This view is about this wide:') + ' ', h('b', { 'data-universe-camera': 'width' })),
+                h('span', { hidden: true }, __alloT('stem.universe.camera_progress', 'Computing gravity on this device:') + ' ', h('b', { 'data-universe-camera': 'progress' })),
+                !inStage && h('span', null, __alloT('stem.universe.camera_hint', 'Drag the picture to look around.'))));
+          }
+
+          // ── Build your own universe ──
+          var labKey = typeof d.labShown === 'string' ? d.labShown : '', labRun = universeLab.run && universeLab.key === labKey && !universeLab.run.failed ? universeLab.run : null;
+          var labOurs = universeGravity.keys[8], labReady = !!(labRun && labRun.keys[8] && labOurs);
+          var labLog = (Array.isArray(d.labLog) ? d.labLog : []).filter(function (e) { return e && universeMixFromKey(e.k) && isFinite(e.dense); }).slice(-6), labDone = (Array.isArray(d.labDone) ? d.labDone : []).filter(function (id) { return UNIVERSE_LAB_MISSIONS.some(function (m) { return m.id === id; }); });
+          var labSplit = typeof d.labSplit === 'number' && d.labSplit >= 0 && d.labSplit <= 1 ? d.labSplit : 0.5;
+          // Re-renders as snapshots arrive, and writes the result down once both runs are finished.
+          universeLab.listener = function (run) {
+            if (!universeLab.run || run !== universeLab.run) return;
+            if (run.failed || !run.keys[8] || !universeGravity.keys[8]) { upd('labStamp', Date.now()); return; }
+            if (run.noted) return; run.noted = true;
+            var recipe = run.mix, entry = { k: recipe.key, dense: Math.round(run.keys[8].dense * 1000) / 1000, guess: d.labGuess || '' };
+            var done = labDone.concat(UNIVERSE_LAB_MISSIONS.filter(function (m) { return labDone.indexOf(m.id) === -1 && m.test(recipe); }).map(function (m) { return m.id; }));
+            updMulti({ labLog: labLog.filter(function (e) { return e.k !== entry.k; }).concat([entry]).slice(-6), labDone: done, labStamp: Date.now() });
+            if (typeof announceToSR === 'function') announceToSR(__alloT('stem.universe.lab_ready', 'Your universe is ready.') + ' ' + labOutcomeText(recipe));
+          };
+          function labName(part, id) {
+            if (id === 'ours') return __alloT('stem.universe.lab_ours', 'Same as ours');
+            if (part === 'dark') return id === 'none' ? __alloT('stem.universe.lab_none', 'None') : id === 'half' ? __alloT('stem.universe.lab_half', 'Half') : __alloT('stem.universe.lab_double', 'Double');
+            if (part === 'push') return id === 'none' ? __alloT('stem.universe.lab_none', 'None') : id === 'three' ? __alloT('stem.universe.lab_three', '3 times ours') : __alloT('stem.universe.lab_ten', '10 times ours');
+            return id === 'faint' ? __alloT('stem.universe.lab_faint', '10 times fainter') : __alloT('stem.universe.lab_strong', '3 times stronger');
+          }
+          function labPart(part) { return part === 'dark' ? __alloT('stem.universe.lab_dark', 'Dark matter') : part === 'push' ? __alloT('stem.universe.lab_push', 'Dark energy') : __alloT('stem.universe.lab_ripple', 'Starting ripples'); }
+          function labHint(part) {
+            return part === 'dark' ? __alloT('stem.universe.lab_dark_hint', 'Matter we cannot see. We know it by its pull. Ours has about five times more of it than ordinary matter.')
+              : part === 'push' ? __alloT('stem.universe.lab_push_hint', 'Whatever is making space grow faster and faster.')
+              : __alloT('stem.universe.lab_ripple_hint', 'Tiny uneven patches in the early universe. Gravity builds everything from them.');
+          }
+          function labRecipeName(mix) {
+            var parts = ['dark', 'push', 'ripple'].filter(function (p) { return mix[p] !== 'ours'; }).map(function (p) { return labPart(p) + ': ' + labName(p, mix[p]).toLowerCase(); });
+            return parts.length ? parts.join(', ') : __alloT('stem.universe.lab_same', 'Same recipe as ours');
+          }
+          function labOutcomeText(recipe) {
+            var o = universeOutcome(recipe);
+            return o === 'none' ? __alloT('stem.universe.lab_out_none', 'No galaxies. After 13.8 billion years, matter is still spread out almost evenly, and no star has lit up.')
+              : o === 'few' ? __alloT('stem.universe.lab_out_few', 'Only the first small clumps have formed. This universe is billions of years behind ours.')
+              : o === 'late' ? __alloT('stem.universe.lab_out_late', 'Galaxies form, but matter never gathers as strongly as it does in ours.')
+              : o === 'like' ? __alloT('stem.universe.lab_out_like', 'Galaxies form about as easily as they do in ours.')
+              : __alloT('stem.universe.lab_out_crowded', 'A crowded universe. Matter falls together early and piles into huge knots.');
+          }
+          function labReasons(mix) {
+            var why = [];
+            if (mix.dark === 'none') why.push(__alloT('stem.universe.lab_why_dark_none', 'With no dark matter, light in the hot early fog smoothed out the ripples in ordinary matter. What was left was too faint to grow into galaxies in time.'));
+            if (mix.dark === 'half') why.push(__alloT('stem.universe.lab_why_dark_half', 'Less dark matter means a weaker pull, so ripples grow more slowly.'));
+            if (mix.dark === 'double') why.push(__alloT('stem.universe.lab_why_dark_double', 'More dark matter pulls harder and starts earlier, so clumps grow sooner and larger.'));
+            if (mix.push === 'none') why.push(__alloT('stem.universe.lab_why_push_none', 'With no dark energy, nothing speeds up the expansion. This universe is smaller at the same age, and gravity keeps gathering matter.'));
+            if (mix.push === 'three' || mix.push === 'ten') why.push(__alloT('stem.universe.lab_why_push_more', 'Extra dark energy stretches space so fast that matter is pulled apart before it can gather. The web almost stops growing.'));
+            if (mix.ripple === 'faint') why.push(__alloT('stem.universe.lab_why_ripple_faint', 'Gravity needs a head start. With fainter ripples, each clump takes far longer to form.'));
+            if (mix.ripple === 'strong') why.push(__alloT('stem.universe.lab_why_ripple_strong', 'Stronger ripples give gravity a big head start, so the first stars light up much earlier.'));
+            return why;
+          }
+          function labMission(id) {
+            return id === 'dark' ? __alloT('stem.universe.lab_goal_dark', 'Make a universe that still has no stars after 13.8 billion years.')
+              : id === 'big' ? __alloT('stem.universe.lab_goal_big', 'Make a universe at least twice as big as ours at the same age.')
+              : id === 'early' ? __alloT('stem.universe.lab_goal_early', 'Make the first stars light up sooner than ours did.')
+              : __alloT('stem.universe.lab_goal_cancel', 'Puzzle: change both dark matter and dark energy, and still end up about as clumped as ours.');
+          }
+          function labGuessName(id) { return id === 'more' ? __alloT('stem.universe.lab_guess_more', 'More clumped than ours') : id === 'less' ? __alloT('stem.universe.lab_guess_less', 'Less clumped than ours') : __alloT('stem.universe.lab_guess_same', 'About the same'); }
+          function labPercent(share) { var p = share * 100; return p > 0 && p < 0.1 ? __alloT('stem.universe.lab_under', 'under 0.1%') : (p < 10 ? Math.round(p * 10) / 10 : Math.round(p)) + '%'; }
+          function labStars(age) { return age === null ? __alloT('stem.universe.lab_never', 'Not yet') : __alloFill(__alloT('stem.universe.lab_after', 'about {age} after the Big Bang'), { age: universeSpanLabel(age < 1 ? Math.round(age * 100) / 100 : Math.round(age * 10) / 10) }); }
+          function labGrow(key) {
+            pauseTimeline(); stopSpeech(); universeLabShow(key);
+            updMulti({ labShown: key, cosmicTime: UNIVERSE_NOW_GYR, isPlaying: false, chapterHold: null, sceneInspect: null, sceneResume: false, sceneExplore: false, sceneLens: 'auto', sceneLensBack: null });
+            if (typeof announceToSR === 'function') announceToSR(__alloT('stem.universe.lab_growing', 'Growing your universe'));
+            setTimeout(function () { var stage = document.getElementById('universe-scene'); if (stage && stage.getBoundingClientRect && stage.getBoundingClientRect().top < 0 && stage.scrollIntoView) stage.scrollIntoView({ block: 'start' }); }, 0);
+          }
+          function labStop() { universeLabHide(); updMulti({ labShown: '' }); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.universe.lab_stopped', 'Showing only our universe.')); }
+          function renderSplit() {
+            if (!cinematic || !labRun) return null;
+            function move(event) {
+              var v = event.currentTarget.value, cv = sceneCanvas(); if (cv) cv.dataset.split = v;
+              event.currentTarget.parentNode.style.setProperty('--uni-split', v);
+            }
+            function keep(event) { upd('labSplit', Number(event.currentTarget.value)); }
+            return h('div', { key: 'split', className: 'uni-split', hidden: true, dir: 'ltr', style: { '--uni-split': labSplit } },
+              h('i', { 'aria-hidden': 'true' }), h('b', null, __alloT('stem.universe.lab_left', 'Our universe')), h('b', null, __alloT('stem.universe.lab_right', 'Your universe')),
+              h('input', { type: 'range', min: 0, max: 1, step: 0.01, defaultValue: labSplit, 'aria-label': __alloT('stem.universe.lab_divider', 'Move the line between our universe and yours'), onInput: move, onPointerUp: keep, onKeyUp: keep, onBlur: keep }));
+          }
+          function renderLab() {
+            var open = d.labOpen === true, mix = universeMix(d.labMix), key = universeMixKey(mix), recipe = labRun && labRun.mix, share = labRun ? Math.min(universeRunShare(labRun), universeRunShare(universeGravity)) : 0;
+            var entry = recipe && labLog.filter(function (e) { return e.k === recipe.key; })[0], word = labReady ? universeClumpWord(labRun.keys[8].dense, labOurs.dense) : '';
+            return h('section', { className: 'uni-lab', 'aria-labelledby': 'universe-lab-title' },
+              h('div', { className: 'uni-lab-head' },
+                h('div', null, h('h3', { id: 'universe-lab-title' }, __alloT('stem.universe.lab_title', 'Build your own universe')), h('p', null, __alloT('stem.universe.lab_intro', 'Change the recipe. This device grows your universe from the same pattern of ripples as ours, using real gravity, and shows them side by side.'))),
+                h('button', { type: 'button', className: 'uni-lab-toggle', 'aria-expanded': open, 'aria-controls': 'universe-lab-body', onClick: function () { upd('labOpen', !open); } }, open ? __alloT('stem.universe.lab_close', 'Close') : __alloT('stem.universe.lab_open', 'Start building'))),
+              open && h('div', { id: 'universe-lab-body', className: 'uni-lab-body' },
+                h('div', { className: 'uni-lab-dials' }, ['dark', 'push', 'ripple'].map(function (part) {
+                  return h('fieldset', { key: part }, h('legend', null, labPart(part)), h('p', { id: 'universe-lab-' + part }, labHint(part)), h('div', { className: 'uni-lab-options' }, UNIVERSE_LAB_CHOICES[part].map(function (choice) {
+                    return h('label', { key: choice[0] }, h('input', { type: 'radio', name: 'universe-lab-' + part, value: choice[0], checked: mix[part] === choice[0], 'aria-describedby': 'universe-lab-' + part, onChange: function () { var next = Object.assign({}, mix); next[part] = choice[0]; updMulti({ labMix: next, labGuess: '' }); } }), h('span', null, labName(part, choice[0])));
+                  })));
+                })),
+                h('fieldset', { className: 'uni-lab-guess' }, h('legend', null, __alloT('stem.universe.lab_guess', 'Predict first: after 13.8 billion years, how clumped will matter be?')), h('div', { className: 'uni-lab-options' }, ['more', 'same', 'less'].map(function (id) {
+                  return h('label', { key: id }, h('input', { type: 'radio', name: 'universe-lab-guess', value: id, checked: d.labGuess === id, disabled: labRun && recipe.key === key, onChange: function () { upd('labGuess', id); } }), h('span', null, labGuessName(id)));
+                }))),
+                h('div', { className: 'uni-lab-go' },
+                  h('button', { type: 'button', className: 'uni-lab-grow', disabled: key === 'ours-ours-ours' || !!(labRun && recipe.key === key), onClick: function () { labGrow(key); } }, __alloT('stem.universe.lab_grow', 'Grow this universe')),
+                  labRun && h('button', { type: 'button', onClick: labStop }, __alloT('stem.universe.lab_stop', 'Stop comparing')),
+                  h('p', { role: 'status' }, universeLab.run && universeLab.run.failed ? __alloT('stem.universe.lab_failed', 'This device could not finish that universe. Try again, or try a different recipe.') : labRun && !labReady ? __alloT('stem.universe.lab_growing', 'Growing your universe') + ' · ' + Math.round(share * 100) + '%' : key === 'ours-ours-ours' ? __alloT('stem.universe.lab_change', 'Change at least one ingredient to begin.') : '')),
+                labReady && h('div', { className: 'uni-lab-result' },
+                  h('h4', null, __alloT('stem.universe.lab_result', 'Your universe after 13.8 billion years')),
+                  h('p', { className: 'uni-lab-recipe' }, labRecipeName(recipe.mix)),
+                  h('p', { className: 'uni-lab-outcome' }, labOutcomeText(recipe)),
+                  entry && entry.guess && h('p', { className: 'uni-lab-check' }, __alloFill(entry.guess === word ? __alloT('stem.universe.lab_guess_right', 'You predicted “{guess}”, and that is what happened.') : __alloT('stem.universe.lab_guess_wrong', 'You predicted “{guess}”. The run shows: {result}. What might explain the difference?'), { guess: labGuessName(entry.guess), result: labGuessName(word).toLowerCase() })),
+                  !cinematic && h('div', { className: 'uni-lab-maps' }, [[universeGravity, __alloT('stem.universe.lab_left', 'Our universe')], [labRun, __alloT('stem.universe.lab_right', 'Your universe')]].map(function (m, i) {
+                    return h('figure', { key: i + (i ? recipe.key : '') }, h('canvas', { width: 200, height: 200, role: 'img', 'aria-label': __alloFill(__alloT('stem.universe.lab_map', 'Map of matter in {name}: {share} is in dense knots.'), { name: m[1], share: labPercent(m[0].keys[8].dense) }), ref: function (node) { if (node && !node._drawn) { node._drawn = true; universeMatterMap(node, m[0]); } } }), h('figcaption', null, m[1]));
+                  })),
+                  h('div', { className: 'uni-lab-facts' },
+                    h('table', null, h('caption', null, __alloT('stem.universe.lab_table', 'Both universes at the same age')),
+                      h('thead', null, h('tr', null, h('td', null), h('th', { scope: 'col' }, h('i', { className: 'uni-lab-ours', 'aria-hidden': 'true' }), __alloT('stem.universe.lab_left', 'Our universe')), h('th', { scope: 'col' }, h('i', { className: 'uni-lab-yours', 'aria-hidden': 'true' }), __alloT('stem.universe.lab_right', 'Your universe')))),
+                      h('tbody', null,
+                        h('tr', null, h('th', { scope: 'row' }, __alloT('stem.universe.lab_row_size', 'Size')), h('td', null, '1×'), h('td', null, (Math.round(recipe.sizeAt(UNIVERSE_NOW_GYR) * 100) / 100) + '×')),
+                        h('tr', null, h('th', { scope: 'row' }, __alloT('stem.universe.lab_row_dense', 'Matter in dense knots')), h('td', null, labPercent(labOurs.dense)), h('td', null, labPercent(labRun.keys[8].dense))),
+                        h('tr', null, h('th', { scope: 'row' }, __alloT('stem.universe.lab_row_stars', 'First stars')), h('td', null, labStars(0.2)), h('td', null, labStars(recipe.firstStars))))),
+                    h(UniverseAgeChart, { React: React, title: __alloT('stem.universe.lab_chart', 'Matter in dense knots as each universe ages'), unit: '%', text: function (n) { return (n < 10 ? Math.round(n * 10) / 10 : Math.round(n)) + '%'; }, series: [{ name: __alloT('stem.universe.lab_left', 'Our universe'), look: 'ours', points: universeRunCurve(universeGravity) }, { name: __alloT('stem.universe.lab_right', 'Your universe'), look: 'yours', points: universeRunCurve(labRun) }] })),
+                  h('h5', null, __alloT('stem.universe.lab_why', 'Why')), h('ul', null, labReasons(recipe.mix).map(function (text) { return h('li', { key: text }, text); })),
+                  cinematic && h('div', { className: 'uni-lab-go' }, h('button', { type: 'button', onClick: function () { updMulti({ sceneLens: 'auto', sceneInspect: null, sceneExplore: false }); startSweep(); } }, __alloT('stem.universe.lab_watch', '▶ Watch both grow'))),
+                  h('p', { className: 'uni-lab-note' }, __alloT('stem.universe.lab_note', 'A dense knot is a place at least 10 times denser than average. The knots are measured from the gravity runs. The first stars are an estimate: the moment when your ripples had grown as much as ours had when our first stars lit up. The runs leave out gas, starlight, and exploding stars.'), (labRun.N || 64) < 64 && ' ' + __alloT('stem.universe.lab_note_small', 'This device ran a smaller simulation, so its percentages come out lower than on a faster device.'))),
+                h('div', { className: 'uni-lab-goals' }, h('h4', null, __alloFill(__alloT('stem.universe.lab_goals', 'Challenges: {done} of {total} done'), { done: labDone.length, total: UNIVERSE_LAB_MISSIONS.length })), h('ul', null, UNIVERSE_LAB_MISSIONS.map(function (m) {
+                  var done = labDone.indexOf(m.id) !== -1; return h('li', { key: m.id, 'data-done': done ? 'true' : 'false' }, h('span', { 'aria-hidden': 'true' }, done ? '✓' : '○'), h('span', null, labMission(m.id), done && h('span', { className: 'sr-only' }, ' ' + __alloT('stem.universe.lab_goal_done', 'Done.'))));
+                }))),
+                labLog.length > 1 && h('div', { className: 'uni-lab-log' }, h('table', null, h('caption', null, __alloT('stem.universe.lab_log', 'Universes you have grown')), h('thead', null, h('tr', null, h('th', { scope: 'col' }, __alloT('stem.universe.lab_log_recipe', 'Recipe')), h('th', { scope: 'col' }, __alloT('stem.universe.lab_row_size', 'Size')), h('th', { scope: 'col' }, __alloT('stem.universe.lab_row_dense', 'Matter in dense knots')))), h('tbody', null, labLog.map(function (e) {
+                  var m = universeMixFromKey(e.k); return h('tr', { key: e.k }, h('th', { scope: 'row' }, labRecipeName(m)), h('td', null, (Math.round(universeRecipe(m).sizeAt(UNIVERSE_NOW_GYR) * 100) / 100) + '×'), h('td', null, labPercent(e.dense)));
+                }))))));
+          }
+          // An even sweep from the first stars to today, so gathering matter is easy to watch.
+          function startSweep() { startPlayback(timelinePosition(0.2)); universePlayer.sweep = 0; }
+
+          // ── Follow the matter ──
+          var tracePlace = universeTracePlace(d.tracePlace) || 'knot', traceShown = universeTrace.on ? universeTracePlace(d.traceShown) : '', traceBusy = traceShown && !universeGravity.keys[8];
+          var tracePick = traceShown && !traceBusy ? universeTracePick(universeGravity, traceShown) : null, traceFacts = tracePick && universeTraceFacts(universeGravity, tracePick), traceYours = traceFacts && labReady ? universeTraceFacts(labRun, tracePick) : null;
+          universeTrace.wake = function () { upd('traceStamp', Date.now()); };
+          function traceName(place) { return place === 'home' ? __alloT('stem.universe.trace_home', 'Around our galaxy') : place === 'knot' ? __alloT('stem.universe.trace_knot', 'The biggest knot') : place === 'empty' ? __alloT('stem.universe.trace_empty', 'The emptiest place') : __alloT('stem.universe.trace_picked', 'The galaxy you picked'); }
+          function traceWide(v) { return __alloFill(__alloT('stem.universe.trace_wide', '{n} million light-years'), { n: v < 10 ? Math.round(v * 10) / 10 : Math.round(v) }); }
+          function traceGuessName(id) { return id === 'shrank' ? __alloT('stem.universe.trace_shrank', 'It only shrank') : id === 'grew' ? __alloT('stem.universe.trace_grew', 'It only grew') : __alloT('stem.universe.trace_both', 'It grew, then shrank'); }
+          function traceFollow(place, guess) {
+            pauseTimeline(); stopSpeech(); universeGravityStart(); universeTrace.on = true;
+            if (!universeGravity.keys[8]) { var ring = function () { if (universeTrace.wake) universeTrace.wake(); if (universeGravity.keys[8] || universeGravity.failed) universeGravity.listeners.delete(ring); }; universeGravity.listeners.add(ring); }
+            updMulti({ traceOpen: true, tracePlace: place, traceShown: place, traceGuess: guess, cosmicTime: UNIVERSE_NOW_GYR, chapterHold: null, sceneInspect: null, sceneResume: false, sceneExplore: false, sceneLens: 'auto', sceneLensBack: null });
+            if (typeof announceToSR === 'function') announceToSR(__alloFill(__alloT('stem.universe.trace_on', 'Following matter: {name}.'), { name: traceName(place) }));
+          }
+          function traceStop() { universeTrace.on = false; updMulti({ traceShown: '' }); if (typeof announceToSR === 'function') announceToSR(__alloT('stem.universe.trace_off', 'No longer following matter.')); }
+          function traceLine() {
+            if (!tracePick || cosmicTime < 0.1 || cosmicTime > UNIVERSE_NOW_GYR + 1e-6) return null;
+            return h('small', { className: 'uni-trace-line' }, __alloFill(__alloT('stem.universe.trace_now', 'Followed matter: {width} wide'), { width: traceWide(universeTraceWidth(universeGravity, tracePick, cosmicTime)) }));
+          }
+          function renderTrace() {
+            var open = d.traceOpen === true, f = traceFacts, answer = f && (f.turned ? 'both' : 'grew'), guess = ['shrank', 'grew', 'both'].indexOf(d.traceGuess) !== -1 ? d.traceGuess : '', places = UNIVERSE_TRACE_PLACES.concat(tracePlace.charAt(0) === 'g' ? [tracePlace] : []), suns = f ? Number(tracePick.suns.toPrecision(2)) : 0;
+            return h('section', { className: 'uni-lab', 'aria-labelledby': 'universe-trace-title' },
+              h('div', { className: 'uni-lab-head' },
+                h('div', null, h('h3', { id: 'universe-trace-title' }, __alloT('stem.universe.trace_title', 'Follow the matter')), h('p', null, __alloT('stem.universe.trace_intro', 'The gravity simulation tracks every piece of matter. Pick a place and see where its matter was billions of years ago.'))),
+                h('button', { type: 'button', className: 'uni-lab-toggle', 'aria-expanded': open, 'aria-controls': 'universe-trace-body', onClick: function () { upd('traceOpen', !open); } }, open ? __alloT('stem.universe.lab_close', 'Close') : __alloT('stem.universe.trace_open', 'Pick a place'))),
+              open && h('div', { id: 'universe-trace-body', className: 'uni-lab-body' },
+                h('fieldset', { className: 'uni-lab-guess' }, h('legend', null, __alloT('stem.universe.trace_where', 'Whose matter do you want to follow?')), h('div', { className: 'uni-lab-options' }, places.map(function (id) {
+                  return h('label', { key: id }, h('input', { type: 'radio', name: 'universe-trace-place', value: id, checked: tracePlace === id, onChange: function () { updMulti({ tracePlace: id, traceGuess: '' }); } }), h('span', null, traceName(id)));
+                }))),
+                h('fieldset', { className: 'uni-lab-guess' }, h('legend', null, __alloT('stem.universe.trace_guess', 'Predict first: how did the patch of space holding this matter change over time?')), h('div', { className: 'uni-lab-options' }, ['shrank', 'grew', 'both'].map(function (id) {
+                  return h('label', { key: id }, h('input', { type: 'radio', name: 'universe-trace-guess', value: id, checked: guess === id, disabled: traceShown === tracePlace, onChange: function () { upd('traceGuess', id); } }), h('span', null, traceGuessName(id)));
+                }))),
+                h('div', { className: 'uni-lab-go' },
+                  h('button', { type: 'button', className: 'uni-lab-grow', disabled: traceShown === tracePlace, onClick: function () { traceFollow(tracePlace, guess); } }, __alloT('stem.universe.trace_go', 'Follow this matter')),
+                  traceShown && h('button', { type: 'button', onClick: traceStop }, __alloT('stem.universe.trace_stop', 'Stop following')),
+                  h('p', { role: 'status' }, traceBusy ? universeGravity.failed ? __alloT('stem.universe.trace_failed', 'This device could not finish the gravity simulation, so there is nothing to follow.') : __alloT('stem.universe.trace_wait', 'Finishing the gravity simulation') + ' · ' + Math.round(universeRunShare(universeGravity) * 100) + '%' : '')),
+                f && traceShown === tracePlace && h('div', { className: 'uni-lab-result' },
+                  h('h4', null, traceName(traceShown)),
+                  h('p', { className: 'uni-lab-outcome' }, traceShown === 'empty' ? __alloT('stem.universe.trace_out_empty', 'This matter never stopped spreading out. Its denser neighbors pulled it away and left an empty place behind.')
+                    : f.turned ? __alloFill(__alloT('stem.universe.trace_out_both', 'First this matter spread out with space. About {age} billion years after the Big Bang, gravity won and it began to fall together.'), { age: Math.round(f.peak.age) })
+                    : __alloT('stem.universe.trace_out_grew', 'This matter spread out with space. Gravity has slowed it down, but has not pulled it back together yet.')),
+                  guess && h('p', { className: 'uni-lab-check' }, __alloFill(guess === answer ? __alloT('stem.universe.lab_guess_right', 'You predicted “{guess}”, and that is what happened.') : __alloT('stem.universe.lab_guess_wrong', 'You predicted “{guess}”. The run shows: {result}. What might explain the difference?'), { guess: traceGuessName(guess), result: traceGuessName(answer).toLowerCase() })),
+                  cinematic ? h('div', { className: 'uni-lab-go' }, h('button', { type: 'button', onClick: function () { updMulti({ sceneLens: 'auto', sceneInspect: null, sceneExplore: false }); startSweep(); } }, __alloT('stem.universe.trace_watch', '▶ Watch it happen')), h('p', null, __alloT('stem.universe.trace_key', 'The matter you follow is green. The camera moves with it, and zooms out as space grows. Check the scale bar: the same length on screen covers more space later on.')))
+                    : h('div', null, h('div', { className: 'uni-lab-maps' }, [0.5, f.turned ? f.peak.age : 6, UNIVERSE_NOW_GYR].map(function (age) {
+                      return h('figure', { key: traceShown + age }, h('canvas', { width: 200, height: 200, role: 'img', 'aria-label': __alloFill(__alloT('stem.universe.trace_map', 'Map of matter at {age}. The followed matter is {width} wide.'), { age: universeAgeLabel(age), width: traceWide(universeTraceWidth(universeGravity, tracePick, age)) }), ref: function (node) { if (node && !node._drawn) { node._drawn = true; universeMatterMap(node, universeGravity, tracePick, age); } } }), h('figcaption', null, universeAgeLabel(age)));
+                    })), h('p', null, __alloT('stem.universe.trace_key_maps', 'The matter you follow is green. Each map is zoomed out as space grows.'))),
+                  h('div', { className: 'uni-lab-facts' },
+                    h(UniverseAgeChart, { React: React, title: __alloT('stem.universe.trace_chart', 'Width of the patch, in millions of light-years'), text: function (n) { return String(n < 10 ? Math.round(n * 10) / 10 : Math.round(n)); }, series: [{ name: __alloT('stem.universe.trace_this', 'This matter'), look: 'ours', points: f.curve }].concat(traceYours ? [{ name: __alloT('stem.universe.trace_yours', 'Same matter, your universe'), look: 'yours', points: traceYours.curve }] : [], [{ name: __alloT('stem.universe.trace_alone', 'If space only stretched'), look: 'alone', points: f.alone }]) }),
+                    h('table', null, h('caption', null, __alloT('stem.universe.trace_table', 'The matter you followed')), h('tbody', null, [
+                      [__alloT('stem.universe.trace_row_mass', 'How much'), __alloFill(__alloT('stem.universe.trace_suns', 'as heavy as about {n} trillion Suns'), { n: suns.toLocaleString('en-US') })],
+                      [__alloT('stem.universe.trace_row_early', 'Width after 500 million years'), traceWide(f.curve[1].v)],
+                      f.turned && [__alloFill(__alloT('stem.universe.trace_row_peak', 'Widest, at about {age} billion years'), { age: Math.round(f.peak.age) }), traceWide(f.peak.v)],
+                      [__alloT('stem.universe.trace_row_now', 'Width today'), traceWide(f.now)],
+                      traceYours && [__alloT('stem.universe.trace_row_yours', 'Width today in your universe'), traceWide(traceYours.now)],
+                      [__alloT('stem.universe.trace_row_alone', 'If space only stretched'), traceWide(f.stretch)]
+                    ].filter(Boolean).map(function (row) { return h('tr', { key: row[0] }, h('th', { scope: 'row' }, row[0]), h('td', null, row[1])); })))),
+                  h('p', { className: 'uni-lab-note' }, __alloT('stem.universe.trace_note', 'Width means the patch that holds the middle 80% of this matter. Most of it is dark matter. The pattern comes from the simulation, so these places are not on a map of the real sky.')))));
+          }
+          // ── Soundtrack and picture buttons ──
+          function toggleSound() {
+            var on = !!universeSound.rig;
+            if (on) universeSoundStop(); else if (!universeSoundStart(_uniAudioCtx(), _isUniMuted)) { if (typeof announceToSR === 'function') announceToSR(__alloT('stem.universe.sound_missing', 'This device cannot play the soundtrack.')); return; }
+            upd('soundStamp', Date.now());
+            if (typeof announceToSR === 'function') announceToSR(on ? __alloT('stem.universe.sound_off', 'Soundtrack off.') : __alloT('stem.universe.sound_on', 'Soundtrack on.'));
+          }
+          function savePicture() {
+            var cv = sceneCanvas(); if (!cv) return;
+            var words = { title: epoch.name + ' · ' + universeAgeLabel(cosmicTime), left: __alloT('stem.universe.lab_left', 'Our universe'), right: __alloT('stem.universe.lab_right', 'Your universe'), extra: cinematic && labRun ? __alloT('stem.universe.lab_right', 'Your universe') + ' · ' + labRecipeName(labRun.mix.mix) : '', note: tracePick && cinematic ? __alloFill(__alloT('stem.universe.picture_note_trace', 'Followed matter in green: {width} wide. A simulation and artwork, not a photograph.'), { width: traceWide(universeTraceWidth(universeGravity, tracePick, Math.max(0.05, Math.min(UNIVERSE_NOW_GYR, cosmicTime)))) }) : cinematic ? __alloT('stem.universe.picture_note', 'From the Universe time-lapse. A simulation and artwork, not a photograph.') : __alloT('stem.universe.picture_note_diagram', 'From the Universe time-lapse. An illustration, not a photograph.') };
+            function save() {
+              universePicture(cv, words, function (blob) {
+                var saved = false;
+                if (blob) { var url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'universe-' + String(epoch.id || 'scene').replace(/[^a-z0-9]+/gi, '-') + '.png'; try { a.click(); saved = true; } catch (e) {} setTimeout(function () { URL.revokeObjectURL(url); }, 2000); }
+                if (typeof announceToSR === 'function') announceToSR(saved ? __alloT('stem.universe.picture_saved', 'Picture saved.') : __alloT('stem.universe.picture_failed', 'The picture could not be saved.'));
+              });
+            }
+            // The 3D picture only exists while a frame is being drawn, so it is copied from inside the next one.
+            if (cv._cosmos) { cv._snap = save; cv.dataset.cosmos = String((Number(cv.dataset.cosmos) || 0) + 1); } else save();
           }
 
           // ── Star lifecycle: a star's mass decides its path and its lifetime ──
@@ -8313,7 +10418,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
               });
             }
 
-            function draw() {
+            function draw(ts) {
 
               // Self-terminate + tear down when the canvas detaches (unmount by ANY path, not just
               // the Back button). This loop otherwise rescheduled unconditionally — including inside
@@ -8328,6 +10433,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
               try {
 
                 var stillScene = canvasEl.dataset.sceneMotion === 'still' || (canvasEl.dataset.sceneMotion !== 'animated' && motionPreference && motionPreference.matches);
+                if (universeCosmosDraw(canvasEl, ctx, ts, stillScene, dpr)) { lastSceneFrame = ''; return; }
                 var showStructureGuides = canvasEl.dataset.structureGuides !== 'false';
                 var sceneFrame = [canvasEl.dataset.time, W, H, stillScene, showStructureGuides].join(':');
                 if (stillScene && sceneFrame === lastSceneFrame) {
@@ -9067,18 +11173,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                   });
                 }
 
-                var inspectId = canvasEl.dataset.inspect || '', hoverId = canvasEl.dataset.hover || '';
-                hotspots.forEach(function (hs) {
-                  var chosen = hs.id === inspectId;
-                  if (!chosen && hs.id !== hoverId) return;
-                  var grow = chosen && !stillScene ? 1 + 0.08 * Math.sin(tick * 0.08) : 1;
-                  [[chosen ? 5 : 3.6, 'rgba(2,6,23,0.75)'], [chosen ? 2.4 : 1.5, chosen ? 'rgba(253,224,71,0.98)' : 'rgba(224,242,254,0.85)']].forEach(function (pass) {
-                    ctx.save(); ctx.lineWidth = pass[0] * dpr; ctx.strokeStyle = pass[1]; ctx.beginPath();
-                    if (hs.path) { ctx.moveTo(hs.path[0], hs.path[1]); for (var hp = 2; hp < hs.path.length; hp += 2) ctx.lineTo(hs.path[hp], hs.path[hp + 1]); }
-                    else ctx.arc(hs.x, hs.y, (hs.r + 4 * dpr) * grow, 0, Math.PI * 2);
-                    ctx.stroke(); ctx.restore();
-                  });
-                });
+                universeSceneRings(ctx, hotspots, canvasEl, dpr, stillScene ? 1 : 1 + 0.08 * Math.sin(tick * 0.08));
                 canvasEl._uniHotspots = hotspots;
                 // The epoch caption is HTML so it scales clearly with text zoom.
 
@@ -9088,6 +11183,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
 
             }
 
+            if (canvasEl.dataset.view === 'cinematic') universeGravityStart();
             startUniverseScene(canvasEl, draw);
 
             canvasEl._universeCleanup = function () { cancelAnimationFrame(canvasEl._animId); canvasEl._universeInit = false; };
@@ -9116,7 +11212,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
           // could otherwise keep running after the user leaves the tool.
           window._universeCleanupAll = function() {
             stopSpeech();
-            universeScenes.forEach(function (scene) { scene.stop(); });
+            universeScenes.forEach(function (scene) { scene.stop(); }); universeLabHide(); universeSoundStop(); universeTrace.wake = null;
             var cv = document.querySelector('[data-universe-canvas]');
             if (cv) {
               if (cv._animId) { cancelAnimationFrame(cv._animId); cv._animId = null; }
@@ -9829,6 +11925,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
 
             h("style", null, UNIVERSE_VISUAL_POLISH_CSS),
             h("style", null, UNIVERSE_STAGE_CSS),
+            cinematic && h("style", null, UNIVERSE_COSMOS_CSS), h("style", null, UNIVERSE_LAB_CSS),
             h("style", null, "[data-universe-tool] .uni-evidence-view-label{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 14px;margin:12px 0;border:1px solid #7890ad;border-radius:10px;background:#1b2d47;}\n[data-universe-tool] .uni-evidence-view-label>span{font-size:11px;font-weight:750;padding:4px 8px;border:1px solid #c4b5fd;border-radius:6px;background:#343057;color:#ede9fe;}\n[data-universe-tool] .uni-investigation-workspace .uni-evidence-view-label p{margin:0;font-size:12px;line-height:1.6;color:#d4deed;}\n[data-universe-tool] .uni-measurement .uni-data-view-label{display:inline-block;padding:7px 10px;margin:0 0 8px;background:#134c47;color:#c2ffed;border:1px solid #7cc8b4;border-radius:7px;font-size:11px;font-weight:700;}\n[data-universe-tool] .uni-firas-comparison{padding:22px;margin:20px 0;border:1px solid #7b93b4;border-radius:14px;background:linear-gradient(145deg,#1c304b,#152239);}\n[data-universe-tool] .uni-firas-comparison[hidden]{display:none;}\n[data-universe-tool] .uni-firas-comparison-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;}\n[data-universe-tool] .uni-firas-comparison-heading .uni-eyebrow{font-size:10px;color:#a7f3d0;letter-spacing:.07em;text-transform:uppercase;margin:0 0 6px;}\n[data-universe-tool] .uni-firas-comparison h5{font-size:21px;line-height:1.4;color:#f1f5f9;font-weight:750;margin:0;}\n[data-universe-tool] .uni-firas-comparison-tag{flex:none;font-size:13px;font-weight:750;color:#e0e7ff;border:1px solid #8f9bbc;border-radius:9px;padding:8px 12px;background:#263855;}\n[data-universe-tool] .uni-firas-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0 14px;}\n[data-universe-tool] .uni-firas-pair-card{padding:18px;border:1px solid #879bb6;border-radius:12px;background:#0f1f35;min-width:0;}\n[data-universe-tool] .uni-firas-pair-card:last-child{border-color:#cf8ab7;}\n[data-universe-tool] .uni-firas-pair-card label{margin:0 0 10px;font-size:13px;color:#eef2ff;}\n[data-universe-tool] .uni-firas-pair-card:last-child label{color:#fbcfe8;}\n[data-universe-tool] .uni-firas-pair select{min-height:46px;}\n[data-universe-tool] .uni-measurement .uni-firas-intensity{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin:18px 0 4px;}\n[data-universe-tool] .uni-firas-intensity strong{font-size:30px;line-height:1.3;font-variant-numeric:tabular-nums;color:#f8fafc;}\n[data-universe-tool] .uni-firas-intensity span{font-size:12px;color:#cbd5e1;}\n[data-universe-tool] .uni-measurement .uni-firas-uncertainty{font-size:12px;color:#d6e2f2;margin:6px 0 0;}\n[data-universe-tool] .uni-firas-difference{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;padding:18px;border:1px solid #6995a6;border-radius:11px;background:#123747;}\n[data-universe-tool] .uni-firas-difference span{display:block;font-size:12px;color:#c6eaf4;margin-bottom:6px;}\n[data-universe-tool] .uni-firas-difference strong{display:block;font-size:22px;font-weight:750;color:#e0faff;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}\n[data-universe-tool] .uni-measurement .uni-firas-difference p{font-size:13px;line-height:1.7;margin:0;color:#d9ecf4;max-width:38ch;}\n[data-universe-tool] .uni-firas-comparison-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 10px;}\n[data-universe-tool] .uni-measurement .uni-firas-comparison-actions button{margin:0;}\n[data-universe-tool] .uni-measurement .uni-firas-compare-prompt{font-size:13px;line-height:1.8;color:#d6e5f6;margin:16px 0 0;padding-top:16px;border-top:1px solid #536e8b;}\n@media(max-width:650px){[data-universe-tool] .uni-firas-pair{grid-template-columns:minmax(0,1fr);gap:10px;}[data-universe-tool] .uni-firas-comparison{padding:16px;}[data-universe-tool] .uni-firas-comparison h5{font-size:18px;}[data-universe-tool] .uni-firas-comparison-tag{display:none;}[data-universe-tool] .uni-firas-pair-card{padding:14px;}[data-universe-tool] .uni-firas-difference{padding:14px;}[data-universe-tool] .uni-firas-difference strong{font-size:20px;}[data-universe-tool] .uni-firas-comparison-actions button{width:100%;}}\n@media(max-width:450px){[data-universe-tool] .uni-measurement .uni-firas-comparison{margin:20px -14px -14px;border-inline:0;border-radius:0;padding:16px 14px;}[data-universe-tool] .uni-firas-intensity strong{font-size:26px;}}\r\n"),
             h("style", null, "[data-universe-tool] .uni-response .uni-response-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 14px;}\n[data-universe-tool] .uni-response .uni-response-steps button{display:flex;align-items:center;gap:10px;min-width:0;margin:0;padding:13px;text-align:start;color:#e2e8f0;background:#192a42;border:1px solid #6e83a1;border-radius:11px;}\n[data-universe-tool] .uni-response-step-number{display:grid;place-items:center;flex:none;width:28px;height:28px;border:1px solid #8c9fba;border-radius:50%;font-size:12px;font-weight:750;}\n[data-universe-tool] .uni-response-steps strong{display:block;font-size:12px;line-height:1.5;}\n[data-universe-tool] .uni-response-steps small{display:block;font-size:10px;line-height:1.6;color:#cad5e7;margin-top:4px;font-weight:400;}\n[data-universe-tool] .uni-response .uni-response-steps button[data-next=true]{border-color:#c4b5fd;background:#2b3056;box-shadow:inset 0 3px #c4b5fd;}\n[data-universe-tool] .uni-response .uni-response-steps button[data-recorded=true] .uni-response-step-number{background:#1c5249;color:#b9ffe3;border-color:#79c9ad;}\n[data-universe-tool] .uni-response-next{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 18px;margin:14px 0 22px;border:1px solid #658aac;border-radius:12px;background:#18374d;}\n[data-universe-tool] .uni-response-next>div{min-width:0;}\n[data-universe-tool] .uni-response-next h5{font-size:16px;font-weight:750;line-height:1.5;color:#e0f2fe;margin:0;}\n[data-universe-tool] .uni-response .uni-response-next p{font-size:12px;line-height:1.7;color:#d2e5f5;margin:5px 0 0;max-width:72ch;}\n[data-universe-tool] .uni-response .uni-response-next button{flex:none;margin:0;background:#373078;border-color:#b6b4ef;}\n[data-universe-tool] .uni-notebook-questions{margin:18px 0;border:1px solid #7b91ad;border-radius:12px;padding:0 18px 14px;background:#172b43;}\n[data-universe-tool] .uni-notebook-questions>summary{min-height:48px;padding:14px 0;font-size:15px;font-weight:700;color:#d3fbea;cursor:pointer;}\n[data-universe-tool] .uni-notebook-questions>p{font-size:13px;line-height:1.7;color:#c8d8e9;}\n[data-universe-tool] .uni-notebook-questions>ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;list-style:none;margin:16px 0 0;padding:0;}\n[data-universe-tool] .uni-notebook-questions li{display:flex;flex-direction:column;min-width:0;padding:16px;background:#102037;border:1px solid #5c7898;border-radius:10px;}\n[data-universe-tool] .uni-notebook .uni-question-origin{font-size:11px;font-weight:700;line-height:1.6;color:#a7f3d0;margin:0 0 8px;}\n[data-universe-tool] .uni-notebook .uni-question-text{font-size:14px;line-height:1.75;color:#e2e8f0;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px;flex:1;}\n[data-universe-tool] .uni-notebook-questions button{margin:0;align-self:flex-start;}\n[data-universe-tool] .uni-notebook-questions :focus-visible{outline:3px solid #a5b4fc;outline-offset:3px;}\n@media(max-width:850px){[data-universe-tool] .uni-response .uni-response-steps{grid-template-columns:repeat(2,minmax(0,1fr));}[data-universe-tool] .uni-response-next{align-items:stretch;flex-direction:column;gap:12px;}[data-universe-tool] .uni-response .uni-response-next button{align-self:flex-start;}}\n@media(max-width:600px){[data-universe-tool] .uni-response .uni-response-steps{gap:8px;}[data-universe-tool] .uni-response .uni-response-steps button{flex-direction:column;align-items:flex-start;gap:8px;padding:12px;}[data-universe-tool] .uni-response-next{padding:14px;}[data-universe-tool] .uni-notebook-questions{padding-inline:12px;}[data-universe-tool] .uni-notebook-questions>ul{grid-template-columns:minmax(0,1fr);}[data-universe-tool] .uni-notebook-questions li{padding:12px;}}\r\n"),
             h("style", null, "[data-universe-tool] .uni-thinking{padding:0 18px 16px;border-color:#8299b8;background:linear-gradient(145deg,#14263e,#152137);}\n[data-universe-tool] .uni-thinking-intro{padding:18px 0 12px;border-top:1px solid #546b88;}\n[data-universe-tool] .uni-thinking-intro .uni-eyebrow{font-size:10px;color:#a7f3d0;letter-spacing:.1em;text-transform:uppercase;}\n[data-universe-tool] .uni-thinking h5{font-size:19px;font-weight:750;line-height:1.45;color:#f1f5f9;margin:6px 0 10px;}\n[data-universe-tool] .uni-thinking-intro>p:last-child{font-size:13px;max-width:78ch;color:#c6d5e8;}\n[data-universe-tool] .uni-thinking-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:16px;margin:12px 0 18px;}\n[data-universe-tool] .uni-thinking-toolbar label{flex:1;min-width:0;font-size:12px;font-weight:650;color:#d9e4f4;}\n[data-universe-tool] .uni-thinking-toolbar select{min-height:46px;margin-top:8px;font-size:13px;}\n[data-universe-tool] .uni-thinking .uni-thinking-status{flex:1;font-size:12px;line-height:1.7;color:#c4d4e9;padding:10px 14px;border:1px solid #5c7798;border-radius:9px;margin:0;background:#20344f;}\n[data-universe-tool] .uni-thinking-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}\n[data-universe-tool] .uni-thinking-pair>section{min-width:0;border:1px solid #657e9d;border-radius:12px;background:#0f1e33;overflow:hidden;}\n[data-universe-tool] .uni-thinking-pair h6{font-size:12px;line-height:1.5;font-weight:700;padding:12px 16px;margin:0;background:#273b56;color:#e0e7ff;border-bottom:1px solid #657e9d;}\n[data-universe-tool] .uni-thinking-pair>section:last-child{border-color:#6cafa2;}\n[data-universe-tool] .uni-thinking-pair>section:last-child h6{background:#1d423f;color:#b6ffe3;border-color:#6cafa2;}\n[data-universe-tool] .uni-thinking-pair p{font-size:13px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;margin:0;}\n[data-universe-tool] .uni-thinking .uni-thinking-hint{font-size:12px;color:#cad8e9;padding:12px 0;margin:0;}\n[data-universe-tool] .uni-thinking-reflection{margin:20px 0 12px;padding:20px;background:#203149;border:1px solid #647e9e;border-radius:12px;}\n[data-universe-tool] .uni-thinking-reflection label{display:block;font-size:14px;font-weight:700;color:#e0e7ff;margin:18px 0 6px;}\n[data-universe-tool] .uni-thinking-reflection label+p{font-size:12px;line-height:1.7;color:#c8d5e6;margin:6px 0 12px;}\n[data-universe-tool] .uni-thinking-reflection textarea{display:block;width:100%;min-width:0;max-width:100%;resize:vertical;min-height:92px;padding:12px;font:inherit;font-size:14px;line-height:1.7;color:#f1f5f9;background:#102037;border:1px solid #8b9eb8;border-radius:10px;box-sizing:border-box;}\n[data-universe-tool] .uni-thinking-reflection .uni-caption{font-size:11px;color:#cbd5e1;line-height:1.6;}\n[data-universe-tool] .uni-thinking-history,[data-universe-tool] .uni-thinking-context{margin-top:16px;border-top:1px solid #7086a4;}\n[data-universe-tool] .uni-thinking-history>summary,[data-universe-tool] .uni-thinking-context>summary{font-size:12px;}\n[data-universe-tool] .uni-thinking :focus-visible{outline:3px solid #a5b4fc;outline-offset:3px;}\n@media(max-width:750px){[data-universe-tool] .uni-thinking-pair{grid-template-columns:minmax(0,1fr);}[data-universe-tool] .uni-thinking-toolbar{align-items:stretch;flex-direction:column;}}\n@media(max-width:450px){[data-universe-tool] .uni-thinking{padding-inline:10px;}[data-universe-tool] .uni-thinking-reflection{padding:12px;}[data-universe-tool] .uni-thinking h5{font-size:17px;}[data-universe-tool] .uni-thinking-pair p{padding:12px;}[data-universe-tool] .uni-thinking-pair h6{padding:10px 12px;}[data-universe-tool] .uni-thinking-toolbar select{font-size:12px;}}\r\n@media(max-width:600px){[data-universe-tool] #universe-investigation-notebook .uni-notebook-entry{padding:12px;}[data-universe-tool] .uni-note-revisions.uni-thinking{margin:16px -12px -12px;padding:0 12px 12px;border-inline:0;border-bottom:0;border-radius:0 0 12px 12px;background:#142239;}[data-universe-tool] .uni-thinking .uni-thinking-reflection{padding:16px 0;margin:18px 0 10px;border:0;border-top:1px solid #7086a4;border-radius:0;background:transparent;}[data-universe-tool] .uni-thinking .uni-thinking-reflection textarea{min-height:144px;}[data-universe-tool] .uni-thinking-pair{gap:10px;}}\r\n"),
@@ -10018,16 +12115,21 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
             ),
             // Canvas
             React.createElement("div", { className: "uni-scene-toolbar" },
-              React.createElement("span", { className: "uni-eyebrow" }, "Cosmic history · illustrated"),
+              React.createElement("span", { className: "uni-eyebrow" }, cinematic ? __alloT('stem.universe.eyebrow_cinematic', 'Cosmic history · simulated and illustrated') : "Cosmic history · illustrated"),
+              universeCosmosSupported() && !universeCosmosDown && h('div', { className: 'uni-view-toggle', role: 'group', 'aria-label': __alloT('stem.universe.view_style', 'Picture style') },
+                h('button', { type: 'button', 'aria-pressed': cinematic, onClick: function () { upd('sceneView', 'cinematic'); } }, __alloT('stem.universe.view_cinematic', '3D view')),
+                h('button', { type: 'button', 'aria-pressed': !cinematic, onClick: function () { upd('sceneView', 'diagram'); } }, __alloT('stem.universe.view_diagram', 'Diagram'))),
               React.createElement("button", { type: "button", 'aria-label': __alloT('stem.universe.structure_guides', 'Show illustrative matter halos and connections'), 'aria-describedby': 'universe-model-note', 'aria-pressed': d.showStructureGuides !== false, onClick: function () { upd('showStructureGuides', d.showStructureGuides === false); } }, __alloT('stem.universe.structure_guides_short', 'Structure guides')),
-              React.createElement("button", { type: "button", 'aria-label': __alloT('stem.universe.a11y_still_scene', 'Still scene'), 'aria-pressed': sceneStill, onClick: function () { upd('sceneMotion', sceneStill ? 'animated' : 'still'); } }, sceneStill ? 'All scenes: still' : 'All scenes: animated')
+              React.createElement("button", { type: "button", 'aria-label': __alloT('stem.universe.a11y_still_scene', 'Still scene'), 'aria-pressed': sceneStill, onClick: function () { upd('sceneMotion', sceneStill ? 'animated' : 'still'); } }, sceneStill ? 'All scenes: still' : 'All scenes: animated'),
+              h('button', { type: 'button', 'aria-pressed': !!universeSound.rig, onClick: toggleSound }, __alloT('stem.universe.sound', 'Soundtrack')),
+              h('button', { type: 'button', onClick: savePicture }, __alloT('stem.universe.picture', 'Save picture'))
             ),
               React.createElement("div", { className: "uni-step-controls", role: "group", 'aria-label': __alloT('stem.universe.a11y_step_through_cosmic_epochs', 'Step through cosmic epochs') },
                 React.createElement("button", { type: "button", disabled: epochIndex === 0, onClick: function () { visitTime(EPOCHS[epochIndex - 1].t); } }, "← Previous epoch"),
                 React.createElement("span", null, "Epoch " + (epochIndex + 1) + " / " + EPOCHS.length),
                 React.createElement("button", { type: "button", disabled: epochIndex === EPOCHS.length - 1, onClick: function () { visitTime(EPOCHS[epochIndex + 1].t); } }, "Next epoch →")
               ),
-            React.createElement("div", { id: "universe-scene", 'data-allo-fs-stage': 'true', ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); }, className: "uni-scene relative rounded-xl overflow-hidden border shadow-lg" + (sceneKind || (d.chapterHold === epochIndex && UNIVERSE_PREDICTIONS[epochIndex]) ? " uni-scene-card-open" : "") + (d.sceneGuideOpen === true ? " uni-scene-guide-open" : ""), style: { height: '42vh', minHeight: '260px', maxHeight: '480px', background: 'radial-gradient(circle at 50% 46%, rgba(30,41,59,0.55), #03040d 74%)', borderColor: 'rgba(167,139,250,0.46)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 -54px 110px rgba(2,6,23,0.84), 0 22px 52px rgba(15,23,42,0.25)' } },
+            React.createElement("div", { id: "universe-scene", 'data-allo-fs-stage': 'true', ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); }, className: "uni-scene relative rounded-xl overflow-hidden border shadow-lg" + (cinematic ? " uni-cinematic" : "") + (sceneKind || (d.chapterHold === epochIndex && UNIVERSE_PREDICTIONS[epochIndex]) ? " uni-scene-card-open" : "") + (d.sceneGuideOpen === true ? " uni-scene-guide-open" : ""), style: { height: '42vh', minHeight: '260px', maxHeight: '480px', background: 'radial-gradient(circle at 50% 46%, rgba(30,41,59,0.55), #03040d 74%)', borderColor: 'rgba(167,139,250,0.46)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 -54px 110px rgba(2,6,23,0.84), 0 22px 52px rgba(15,23,42,0.25)' } },
 
               React.createElement('button', {
                 type: 'button',
@@ -10038,9 +12140,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 'data-fs-in': __alloT('stem.universe.exit_fullscreen', 'Exit fullscreen universe time-lapse (Escape)'),
                 className: 'uni-fs-button'
               }, React.createElement('span', { 'aria-hidden': 'true' }, '⛶'), React.createElement('span', { className: 'uni-fs-word', 'aria-hidden': 'true' }, 'Exit full screen')),
+              cinematic && h('div', { key: 'cosmos', className: 'uni-cosmos', 'aria-hidden': 'true' }, h('span', { className: 'uni-cosmos-wait' }, __alloT('stem.universe.view_wait', 'Getting the 3D view ready…'))),
               React.createElement("canvas", {
                 tabIndex: 0,
                 "data-universe-canvas": "true",
+                "data-view": cinematic ? "cinematic" : "diagram",
+                "data-lens": sceneLens,
+                "data-trace": cinematic ? traceShown : "",
+                "data-split": cinematic && labRun ? String(labSplit) : "",
                 ref: canvasRefCb,
                 "data-time": String(cosmicTime),
                 "data-structure-guides": d.showStructureGuides !== false ? "true" : "false",
@@ -10048,7 +12155,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 "data-inspect": sceneInspect ? sceneInspect.id : "",
                 role: 'img',
                 'aria-label': __alloFill(__alloT('stem.universe.a11y_universe_time_lapse_visualization_showing_cosmic_history', 'Universe time-lapse visualization showing cosmic history from the Big Bang through the present day, with a future fate preview at the end of the timeline. Currently at {value1}, epoch: {name}. Use arrow keys to scrub cosmic time, Page Up and Page Down for larger steps, Home for the Big Bang, End for the future preview. Click or tap anything in the picture to learn what it is, or press Enter for a list.'), { value1: formatCosmicTimeSentence(cosmicTime), name: epoch.name }),
-                onClick: sceneClick, onPointerMove: sceneHover, onPointerLeave: sceneLeave,
+                onClick: sceneClick, onPointerDown: sceneTurnStart, onPointerMove: sceneHover, onPointerUp: sceneTurnEnd, onPointerCancel: sceneTurnEnd, onPointerLeave: sceneLeave,
                 onKeyDown: function (e) {
                   if (e.altKey || e.ctrlKey || e.metaKey || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return;
                   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSceneList(); return; }
@@ -10073,13 +12180,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
               }),
               React.createElement("div", { "aria-hidden": "true", style: { position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse at 50% 48%, transparent 52%, rgba(2,6,23,0.28) 100%)', opacity: 0.65 } }),
               React.createElement("div", { "aria-hidden": "true", style: { position: 'absolute', inset: 0, pointerEvents: 'none', background: 'linear-gradient(to bottom, rgba(2,6,23,0.72) 0%, rgba(2,6,23,0.14) 10%, rgba(2,6,23,0) 22%, rgba(2,6,23,0) 78%, rgba(2,6,23,0.18) 90%, rgba(2,6,23,0.78) 100%)' } }),
+              renderSplit(),
               React.createElement("div", { className: "uni-scene-caption", "aria-hidden": "true", style: { '--uni-caption-accent': epoch.border } },
                 React.createElement("span", { 'data-universe-live': 'age' }, formatCosmicTimeLabel(cosmicTime)),
                 React.createElement("strong", null, epoch.name),
                 storyMoment && h('em', { className: 'uni-scene-moment' }, storyMoment.title),
-                storyMomentNow && h('p', { className: 'uni-scene-moment-text' }, storyMoment.text),
+                storyMomentNow && !traceShown && h('p', { className: 'uni-scene-moment-text' }, storyMoment.text),
                 h('small', { className: 'uni-scene-calendar' }, 'Cosmic calendar · ', h('b', { 'data-universe-live': 'calendar' }, universeCalendarLabel(cosmicTime))),
-                h('small', { className: 'uni-scene-calendar uni-scene-cond', 'data-universe-live': 'cond' }, conditions.cond)
+                h('small', { className: 'uni-scene-calendar uni-scene-cond', 'data-universe-live': 'cond' }, conditions.cond), traceLine()
               ),
               h('div', { className: 'uni-scene-tip', 'aria-hidden': 'true' }),
               h('div', { className: 'uni-scene-tools' },
@@ -10128,11 +12236,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                   h('dl', null,
                     h('div', null, h('dt', null, 'When'), h('dd', null, sceneKind.when)),
                     h('div', null, h('dt', null, 'How big'), h('dd', null, sceneKind.size)),
-                    h('div', null, h('dt', null, 'In this model'), h('dd', null, sceneKind.model))),
+                    h('div', null, h('dt', null, 'In this model'), h('dd', null, cinematic && UNIVERSE_CINEMATIC_MODEL[sceneInspect.kind] || sceneKind.model))),
                   h('p', { className: 'uni-scene-card-think' }, h('strong', null, 'Think: '), sceneKind.think)),
                 h('div', { className: 'uni-scene-card-actions' },
                   d.sceneResume === true && h('button', { type: 'button', className: 'uni-scene-card-primary', onClick: resumeAfterInspect }, '▶ Resume time-lapse'),
                   h('button', { type: 'button', onClick: function () { speakText(sceneKind.name + '. ' + sceneKind.what + ' ' + sceneKind.when); } }, '🔊 Read aloud'),
+                  cinematic && /^(spiral|elliptical|young-galaxy|milky-way|halo|group):(home|center|\d+)$/.test(sceneInspect.id) && h('button', { type: 'button', onClick: function () { var at = sceneInspect.id.split(':')[1]; traceFollow(sceneInspect.kind === 'milky-way' || isNaN(at) ? 'home' : universeTracePlace('g' + at) || 'home', ''); focusUniverseSection('universe-trace-title'); } }, __alloT('stem.universe.trace_from_card', 'Follow its matter')),
                   sceneSameKind > 1 && h('button', { type: 'button', onClick: showAnotherScene }, 'Show another'),
                   h('button', { type: 'button', className: 'uni-not-fs', onClick: function () { closeSceneInfo(true); focusUniverseSection('universe-reflection-' + epochIndex); } }, 'Write about it'))
               ),
@@ -10146,6 +12255,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 h('button', { type: 'button', onClick: function () { upd('sceneGuideOpen', false); } }, 'Close guide')
               ),
               h('div', { className: 'uni-scene-transport uni-fs-only', role: 'group', 'aria-label': __alloT('stem.universe.a11y_step_through_cosmic_epochs', 'Step through cosmic epochs') },
+                renderCamera(true),
                 h('button', { type: 'button', disabled: epochIndex === 0, onClick: function () { visitTime(EPOCHS[epochIndex - 1].t); } }, h('span', { 'aria-hidden': 'true' }, '⏮'), h('span', { className: 'sr-only' }, 'Previous epoch')),
                 h('button', { type: 'button', className: 'uni-scene-play', 'aria-pressed': isPlaying ? 'true' : 'false', onClick: togglePlayback }, isPlaying ? '⏸ Pause time-lapse' : '▶ Play time-lapse'),
                 h('button', { type: 'button', disabled: epochIndex === EPOCHS.length - 1, onClick: function () { visitTime(EPOCHS[epochIndex + 1].t); } }, h('span', { 'aria-hidden': 'true' }, '⏭'), h('span', { className: 'sr-only' }, 'Next epoch')),
@@ -10158,7 +12268,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
 
             ),
 
-            React.createElement("p", { id: "universe-model-note", className: "uni-model-note" }, "Teaching model • Colors, sizes, and motion are illustrative. This is not telescope footage or a view from outside the universe. ", __alloT('stem.universe.structure_guides_help', 'Structure guides show illustrative matter halos and connections in later epochs.')),
+            renderCamera(false), renderTrace(), renderLab(),
+            React.createElement("p", { id: "universe-model-note", className: "uni-model-note" }, cinematic
+              ? __alloFill(__alloT('stem.universe.model_note_cinematic', 'Teaching model • The cosmic web is a real gravity simulation: this device moves {count} pieces of matter from tiny early ripples to today. It follows gravity only, not gas or starlight. Colors are illustrative, and galaxies are drawn much larger than life. Our galaxy, the Solar System, and Earth are artwork, with planet sizes and spacing not to scale. This is not telescope footage or a view from outside the universe.'), { count: Math.pow(universeGravity.N || 64, 3).toLocaleString('en-US') }) + ' '
+              : "Teaching model • Colors, sizes, and motion are illustrative. This is not telescope footage or a view from outside the universe. ", universeCosmosDown && __alloT('stem.universe.view_down_note', 'The 3D view stopped on this device, so you see the diagram.') + ' ', universeSound.rig && __alloT('stem.universe.sound_note', 'The soundtrack is invented: space is almost silent. For its first 380,000 years, though, the hot fog filling the universe did carry real sound waves, far too deep to hear.') + ' ', __alloT('stem.universe.structure_guides_help', 'Structure guides show illustrative matter halos and connections in later epochs.')),
             renderTimeScale(),
             ), // visual column
             React.createElement("div", { className: "uni-timeline uni-milestones" },
@@ -12915,6 +15028,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                                   var kept = {};
                                   if (prevUni.isDark !== undefined) kept.isDark = prevUni.isDark;
                                   if (prevUni.sceneMotion !== undefined) kept.sceneMotion = prevUni.sceneMotion;
+                                  if (prevUni.sceneView !== undefined) kept.sceneView = prevUni.sceneView;
                                   if (prevUni.tutorialDismissed !== undefined) kept.tutorialDismissed = prevUni.tutorialDismissed;
                                   return Object.assign({}, prevObj, { universe: Object.assign(kept, fresh) });
                                 });

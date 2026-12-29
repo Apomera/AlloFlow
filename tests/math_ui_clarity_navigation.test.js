@@ -26,15 +26,15 @@ describe('math tool UI clarity',()=>{
   it('with AI off, Money Math hides only Word Problems',async()=>{
     await mount('money','moneyMath','_moneyMath');
     await click(moneyMore());
-    expect(moneyTabs()).toHaveLength(9);
+    expect(moneyTabs()).toHaveLength(11);
     expect(document.getElementById('money-tool-tab-word')).toBe(null);
   });
-  it('preserves access to all ten Money Math activities',async()=>{
+  it('preserves access to all twelve Money Math activities',async()=>{
     // Word Problems needs AI; the student AI-off work hides the tab when there is none.
     await mount('money','moneyMath','_moneyMath',{},{callGemini:()=>Promise.resolve('')});
-    expect(moneyTabs()).toHaveLength(4);
+    expect(moneyTabs()).toHaveLength(6);
     await click(moneyMore()); expect(moneyMore().getAttribute('aria-expanded')).toBe('true');
-    expect(moneyTabs()).toHaveLength(10);
+    expect(moneyTabs()).toHaveLength(12);
     for(const id of moneyTabs().map(el=>el.id)) {
       await click(document.getElementById(id));
       expect(document.getElementById(id).getAttribute('aria-selected')).toBe('true');
@@ -45,7 +45,7 @@ describe('math tool UI clarity',()=>{
   });
   it('keeps a restored secondary activity visible without clearing the board or budget',async()=>{
     const state=await mount('money','moneyMath','_moneyMath',{tab:'budget',currency:'EUR',placed:[{id:'eur-c1',name:'1 cent',value:.01}],budgetIncomeDraft:'1250',finSub:'loan'});
-    expect(moneyTabs()).toHaveLength(5);
+    expect(moneyTabs()).toHaveLength(7);
     await click(moneyMore()); await click(moneyMore());
     expect(document.getElementById('money-tool-tab-budget').getAttribute('aria-selected')).toBe('true');
     expect(state()).toMatchObject({tab:'budget',currency:'EUR',placed:[{id:'eur-c1',name:'1 cent',value:.01}],budgetIncomeDraft:'1250',finSub:'loan'});

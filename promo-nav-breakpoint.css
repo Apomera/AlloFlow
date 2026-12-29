@@ -55,3 +55,44 @@
         display: none;
     }
 }
+
+.navbar .nav-links a:focus-visible,
+.navbar .nav-logo:focus-visible,
+.navbar .mobile-menu-btn:focus-visible,
+.nav-links .cta-btn:focus-visible {
+    outline: 3px solid var(--site-link, #4338ca);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .navbar,
+    .navbar *,
+    .nav-links a,
+    .nav-links .cta-btn {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .navbar,
+    .nav-links a {
+        border-color: CanvasText;
+        color: LinkText;
+    }
+
+    .nav-links .cta-btn {
+        border: 1px solid ButtonText;
+        color: ButtonText;
+    }
+
+    .navbar .nav-links a:focus-visible,
+    .navbar .nav-logo:focus-visible,
+    .navbar .mobile-menu-btn:focus-visible,
+    .nav-links .cta-btn:focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 2px;
+    }
+}

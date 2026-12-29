@@ -193,8 +193,8 @@ describe('the maker: the switch', () => {
     two.set('f-own', 'cat dog sun map hat pig');
     await two.until(() => /each word is used once/.test(two.$('own-line').textContent), 'the note under the typed words');
     expect(two.$('own-line').textContent).toContain('Different words in each activity: each word is used once, so the file has about 6 questions.');
-    // Kept between visits, and read back from the file (a page that starts with the switch off).
-    expect(JSON.parse(two.dom.window.localStorage.getItem('alloflow-packets-maker/1')).splitWords).toBe(true);
+    // Kept between visits in teacher draft storage, and read back from the file (a page that starts with the switch off).
+    expect(JSON.parse(two.dom.window.localStorage.getItem('alloflow-packets-teacher-draft/1/make')).lesson.options.splitWords).toBe(true);
     const three = await openMaker();
     expect(three.$('f-split-words').checked).toBe(false);
     await three.open('split.html', first);

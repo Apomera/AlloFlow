@@ -2,7 +2,7 @@
 // Wave 77 (2026-12-02):
 // - 50 verified Starter Packs (4 new direct-download packs: Base-Ten Place Value, Partial-Products Area Model, Making Change & Budgeting, Community Independence Playlist)
 // - 1-click "Copy examiner script" button on Literacy CBM Examiner (#lit-cbm-copy-script)
-// - Live 34-stage catalog quick-filter (#pl-stage-filter) on Unit Playlists
+// - Live 43-stage catalog quick-filter (#pl-stage-filter) on Unit Playlists
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -138,8 +138,8 @@ describe('Wave 77 Task 2: 1-Click Copy Examiner Script on Literacy CBM', () => {
   });
 });
 
-describe('Wave 77 Task 3: Live 34-Stage Quick-Filter on Unit Playlists', () => {
-  it('filters the 34-stage catalog live by keyword/domain/grade, handles 0 matches cleanly, and restores all stages when cleared', () => {
+describe('Wave 77 Task 3: Live 43-Stage Quick-Filter on Unit Playlists', () => {
+  it('filters the 43-stage catalog live by keyword/domain/grade, handles 0 matches cleanly, and restores all stages when cleared', () => {
     const { w, d } = mountPage('packets-playlist.html');
     d.getElementById('next-1').click();
     const filterInp = d.getElementById('pl-stage-filter');
@@ -148,8 +148,11 @@ describe('Wave 77 Task 3: Live 34-Stage Quick-Filter on Unit Playlists', () => {
     const addBtn = d.getElementById('btn-add-stage');
     expect(filterInp && countNote && sel && addBtn).toBeTruthy();
 
-    expect(sel.querySelectorAll('option').length).toBe(34);
+    expect(sel.querySelectorAll('option').length).toBe(43);
     expect(countNote.hidden).toBe(true);
+
+    const before = [...sel.options].map(o => o.value);
+    expect(before).toEqual(expect.arrayContaining(['st_morph_bridge_vccv', 'st_gram_builder_subord', 'st_comp_arg_solar']));
 
     // Filter to circuits
     filterInp.value = 'circuit';
@@ -158,7 +161,7 @@ describe('Wave 77 Task 3: Live 34-Stage Quick-Filter on Unit Playlists', () => {
     expect(circuitOpts.length).toBeGreaterThanOrEqual(2);
     expect(circuitOpts.length).toBeLessThan(10);
     expect(countNote.hidden).toBe(false);
-    expect(countNote.textContent).toContain('of 34 stages');
+    expect(countNote.textContent).toContain('of 43 stages');
 
     // Zero matches disables Add stage cleanly
     filterInp.value = 'zzzzzz_no_match';
@@ -167,11 +170,12 @@ describe('Wave 77 Task 3: Live 34-Stage Quick-Filter on Unit Playlists', () => {
     expect(countNote.textContent).toContain('No matching stages');
     expect(addBtn.disabled).toBe(true);
 
-    // Clearing restores all 34 stages and re-enables Add stage
+    // Clearing restores all 43 stages and re-enables Add stage
     filterInp.value = '';
     filterInp.dispatchEvent(new w.Event('input', { bubbles: true }));
-    expect(sel.querySelectorAll('option').length).toBe(34);
+    expect(sel.querySelectorAll('option').length).toBe(43);
     expect(countNote.hidden).toBe(true);
+    expect([...sel.options].map(o => o.value)).toEqual(before);
     expect(addBtn.disabled).toBe(false);
   });
 });

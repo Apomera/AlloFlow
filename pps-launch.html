@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>AlloFlow — Portland Public Schools Toolkit</title>
+  <meta name="description" content="One calm, zero-PII, offline-ready Chromebook managed-bookmark launcher for Portland Public Schools teachers, counselors, adult learners, and district administrators.">
+  <link rel="stylesheet" href="./pps-launch.css">
+  <script src="./pps-launch.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to role toolkit</a>
+
+  <header class="hero-header">
+    <div class="container">
+      <div class="hero-top">
+        <div class="hero-brand">
+          <p class="hero-eyebrow">Managed Chromebook Front Door &middot; Portland Public Schools</p>
+          <h1 class="hero-title">AlloFlow &mdash; Portland Public Schools Toolkit</h1>
+          <p class="hero-subtitle">Zero PII &middot; Offline-Ready &middot; Free Open Source</p>
+        </div>
+        <div class="hero-actions">
+          <div class="lang-switcher">
+            <label for="pps-lang-select" id="pps-lang-label" class="sr-only">Language</label>
+            <select id="pps-lang-select" class="lang-select">
+              <option value="en" selected>English</option>
+              <option value="es">Español</option>
+              <option value="fr">Français</option>
+              <option value="pt">Português</option>
+              <option value="ar">العربية</option>
+              <option value="so">Soomaali</option>
+              <option value="ln">Lingála</option>
+              <option value="rw">Ikinyarwanda</option>
+              <option value="vi">Tiếng Việt</option>
+              <option value="zh">中文</option>
+              <option value="km">ភាសាខ្មែរ</option>
+              <option value="uk">Українська</option>
+            </select>
+          </div>
+          <button type="button" id="tour-btn" class="hero-action-btn hero-action-btn-featured" aria-haspopup="dialog" aria-controls="tour-modal">2-Min Guided Tour</button>
+          <button type="button" id="quickstart-btn" class="hero-action-btn" aria-haspopup="dialog" aria-controls="quickstart-modal">1-Page Quick-Start Guides</button>
+          <button type="button" id="it-check-btn" class="hero-action-btn" aria-haspopup="dialog" aria-controls="it-check-modal">Test This Chromebook (IT Check)</button>
+          <button type="button" id="contrast-toggle" class="contrast-btn" aria-pressed="false">High Contrast: Off</button>
+        </div>
+      </div>
+
+      <div class="search-bar-wrap">
+        <label class="search-label" for="tool-search">Quick tool search across all 5 PPS roles</label>
+        <div class="search-input-row">
+          <input
+            type="search"
+            id="tool-search"
+            class="search-input"
+            placeholder="Filter tools by task, e.g. rubric, Arabic, HiSET, heatmap, phonics, AAC..."
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button type="button" id="tool-search-clear" class="search-clear-btn" hidden>Clear</button>
+        </div>
+        <p id="search-status" class="search-status" role="status" aria-live="polite">Showing K&ndash;5 Teacher (6 tools).</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content" tabindex="-1">
+    <div class="container">
+      <section class="doors-section" aria-labelledby="doors-heading">
+        <h2 id="doors-heading" class="doors-heading">Choose your role door</h2>
+        <div id="pps-role-tablist" class="role-tablist" role="tablist" aria-label="Portland Public Schools role doors">
+          <button
+            type="button"
+            class="role-tab"
+            role="tab"
+            id="tab-k5"
+            data-role="k5"
+            aria-selected="true"
+            aria-controls="panel-k5"
+            tabindex="0"
+          >
+            <span class="role-tab-kicker">Door 1</span>
+            <span class="role-tab-title">K&ndash;5 Teacher</span>
+            <span class="role-tab-count">6 tools</span>
+          </button>
+
+          <button
+            type="button"
+            class="role-tab"
+            role="tab"
+            id="tab-612"
+            data-role="612"
+            aria-selected="false"
+            aria-controls="panel-612"
+            tabindex="-1"
+          >
+            <span class="role-tab-kicker">Door 2</span>
+            <span class="role-tab-title">6&ndash;12 Teacher</span>
+            <span class="role-tab-count">5 tools</span>
+          </button>
+
+          <button
+            type="button"
+            class="role-tab"
+            role="tab"
+            id="tab-counselor"
+            data-role="counselor"
+            aria-selected="false"
+            aria-controls="panel-counselor"
+            tabindex="-1"
+          >
+            <span class="role-tab-kicker">Door 3</span>
+            <span class="role-tab-title">Counselor &amp; SpEd</span>
+            <span class="role-tab-count">6 tools</span>
+          </button>
+
+          <button
+            type="button"
+            class="role-tab"
+            role="tab"
+            id="tab-pae"
+            data-role="pae"
+            aria-selected="false"
+            aria-controls="panel-pae"
+            tabindex="-1"
+          >
+            <span class="role-tab-kicker">Door 4</span>
+            <span class="role-tab-title">PAE Adult Learner &amp; Coach</span>
+            <span class="role-tab-count">3 tools</span>
+          </button>
+
+          <button
+            type="button"
+            class="role-tab"
+            role="tab"
+            id="tab-admin"
+            data-role="admin"
+            aria-selected="false"
+            aria-controls="panel-admin"
+            tabindex="-1"
+          >
+            <span class="role-tab-kicker">Door 5</span>
+            <span class="role-tab-title">District IT, Family &amp; ADA Admin</span>
+            <span class="role-tab-count">5 tools</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- SEARCH RESULTS REGION (SHOWN ONLY WHEN FILTERING) -->
+      <section
+        id="search-results-section"
+        class="search-results-section"
+        aria-labelledby="search-results-heading"
+        hidden
+      >
+        <div class="panel-header">
+          <h2 id="search-results-heading" class="panel-title">Search results</h2>
+          <p id="search-results-summary" class="panel-summary"></p>
+        </div>
+        <div id="search-results-grid" class="tool-grid"></div>
+      </section>
+
+      <!-- ==================== PANEL 1: K-5 TEACHER ==================== -->
+      <section
+        id="panel-k5"
+        class="role-panel"
+        role="tabpanel"
+        aria-labelledby="tab-k5"
+        data-role-panel="k5"
+      >
+        <div class="panel-header">
+          <div class="panel-header-text">
+            <h2 class="panel-title">K&ndash;5 Teacher</h2>
+            <p class="panel-summary">Visual research, typing practice, Word Sounds phonics, K&ndash;5 IM math checkpoints, SEL advisory slides, and oral reading fluency.</p>
+          </div>
+          <button type="button" class="panel-quickstart-btn" data-quickstart-role="k5" aria-haspopup="dialog" aria-controls="quickstart-modal" aria-label="Print 1-Page Quick-Start Card for K-5 Teacher">Print 1-Page Quick-Start Card</button>
+        </div>
+        <div class="tool-grid">
+          <article class="tool-card" data-tool-id="k5-allopedia" data-role-id="k5">
+            <div class="tool-card-meta">
+              <span class="tool-badge">K&ndash;3 &middot; 6 PPS Languages</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./allopedia-k3.html">AlloPedia K&ndash;3 Visual Explorer</a>
+            </h3>
+            <p class="tool-card-desc">104 K&ndash;3 articles &times; 6 PPS languages + 624 studio MP3s (all 6 langs incl. Somali).</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">allopedia-k3.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="k5-allopedia" aria-haspopup="dialog" aria-label="Assign or show QR code for AlloPedia K-3 Visual Explorer">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="k5-typing" data-role-id="k5">
+            <div class="tool-card-meta">
+              <span class="tool-badge">0-Click Launch &middot; Local TTS</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./index.html?launch=typing">Typing Practice Lab</a>
+            </h3>
+            <p class="tool-card-desc">Open Typing Practice Lab directly with local Kokoro/Piper speech and accessible one-handed layouts.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">index.html?launch=typing</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="k5-typing" aria-haspopup="dialog" aria-label="Assign or show QR code for Typing Practice Lab">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="k5-word-sounds" data-role-id="k5">
+            <div class="tool-card-meta">
+              <span class="tool-badge">0-Click Launch &middot; Phonemics</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./index.html?launch=word-sounds">Word Sounds Studio (Phonemic Awareness &amp; Phonics)</a>
+            </h3>
+            <p class="tool-card-desc">Open Word Sounds Studio directly for phoneme counting, blending, sound-box decoding, and local audio practice.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">index.html?launch=word-sounds</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="k5-word-sounds" aria-haspopup="dialog" aria-label="Assign or show QR code for Word Sounds Studio">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="k5-im-math" data-role-id="k5">
+            <div class="tool-card-meta">
+              <span class="tool-badge">660 Items &middot; Printable</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./packets-quiz-export.html">K&ndash;5 IM Math Checkpoints &amp; Bubble Sheet</a>
+            </h3>
+            <p class="tool-card-desc">660 items, inline SVG models, printable bubble sheets.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">packets-quiz-export.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="k5-im-math" aria-haspopup="dialog" aria-label="Assign or show QR code for K-5 IM Math Checkpoints">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="k5-sel-advisory" data-role-id="k5">
+            <div class="tool-card-meta">
+              <span class="tool-badge">30 Weeks &middot; 4-Slide Decks</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./packets-sel.html">K&ndash;2 &amp; 3&ndash;5 SEL Advisory Slides</a>
+            </h3>
+            <p class="tool-card-desc">30 weeks of 4-slide projectable advisory decks.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">packets-sel.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="k5-sel-advisory" aria-haspopup="dialog" aria-label="Assign or show QR code for K-2 and 3-5 SEL Advisory Slides">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="k5-oral-fluency" data-role-id="k5">
+            <div class="tool-card-meta">
+              <span class="tool-badge">18 Passages &middot; Private Mic</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./packets-literacy-cbm.html">Grades 1&ndash;6 Oral Reading Fluency (CBM)</a>
+            </h3>
+            <p class="tool-card-desc">18 Fall/Winter/Spring passages + private mic playback.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">packets-literacy-cbm.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="k5-oral-fluency" aria-haspopup="dialog" aria-label="Assign or show QR code for Grades 1-6 Oral Reading Fluency">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 2: 6-12 TEACHER ==================== -->
+      <section
+        id="panel-612"
+        class="role-panel"
+        role="tabpanel"
+        aria-labelledby="tab-612"
+        data-role-panel="612"
+        hidden
+      >
+        <div class="panel-header">
+          <div class="panel-header-text">
+            <h2 class="panel-title">6&ndash;12 Teacher</h2>
+            <p class="panel-summary">Middle &amp; high school IM math and Classify quizzes, mastery heatmaps, HS Math RTI, PHS reading, and STEAM labs.</p>
+          </div>
+          <button type="button" class="panel-quickstart-btn" data-quickstart-role="612" aria-haspopup="dialog" aria-controls="quickstart-modal" aria-label="Print 1-Page Quick-Start Card for 6-12 Teacher">Print 1-Page Quick-Start Card</button>
+        </div>
+        <div class="tool-grid">
+          <article class="tool-card" data-tool-id="612-quiz-builder" data-role-id="612">
+            <div class="tool-card-meta">
+              <span class="tool-badge">660 Items &middot; 1-Click Sets</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./packets-quiz-export.html">6&ndash;8 IM &amp; 6&ndash;12 Classify Quiz Builder</a>
+            </h3>
+            <p class="tool-card-desc">660 items, 1-click full sets, bubble sheet &amp; answer key.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">packets-quiz-export.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="612-quiz-builder" aria-haspopup="dialog" aria-label="Assign or show QR code for 6-8 IM and 6-12 Classify Quiz Builder">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="612-mastery-heatmap" data-role-id="612">
+            <div class="tool-card-meta">
+              <span class="tool-badge">R/Y/G Triage &middot; IC CSV</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./packets-results.html">Class Mastery Heatmap &amp; Infinite Campus CSV</a>
+            </h3>
+            <p class="tool-card-desc">Red/Yellow/Green mastery triage + 1-click sample class.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">packets-results.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="612-mastery-heatmap" aria-haspopup="dialog" aria-label="Assign or show QR code for Class Mastery Heatmap">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="612-hs-math-rti" data-role-id="612">
+            <div class="tool-card-meta">
+              <span class="tool-badge">33 Generators &middot; 3-Stage Hints</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./packets-math-pathway.html">HS Math RTI (20 Steps + SVG Plotter + SAT)</a>
+            </h3>
+            <p class="tool-card-desc">33 infinite-practice generators + 3-stage hints.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">packets-math-pathway.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="612-hs-math-rti" aria-haspopup="dialog" aria-label="Assign or show QR code for HS Math RTI">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="612-phs-reading" data-role-id="612">
+            <div class="tool-card-meta">
+              <span class="tool-badge">90 Items &middot; 16 Mini-Lessons</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./packets-pathway.html">PHS Reading Pathway (30 Hi-Lo Passages)</a>
+            </h3>
+            <p class="tool-card-desc">90 strand items, 16 5-min mini-lessons, printable skill packets.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">packets-pathway.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="612-phs-reading" aria-haspopup="dialog" aria-label="Assign or show QR code for PHS Reading Pathway">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="612-steam-lab" data-role-id="612">
+            <div class="tool-card-meta">
+              <span class="tool-badge">56 NGSS &middot; 6 Maine Cases</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./packets-stem-lab.html">STEAM Exploration Lab (56 NGSS Sheets + 6 Maine Cases)</a>
+            </h3>
+            <p class="tool-card-desc">Offline Gizmos replacement + vocabulary &amp; keys.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">packets-stem-lab.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="612-steam-lab" aria-haspopup="dialog" aria-label="Assign or show QR code for STEAM Exploration Lab">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 3: COUNSELOR & SPED ==================== -->
+      <section
+        id="panel-counselor"
+        class="role-panel"
+        role="tabpanel"
+        aria-labelledby="tab-counselor"
+        data-role-panel="counselor"
+        hidden
+      >
+        <div class="panel-header">
+          <div class="panel-header-text">
+            <h2 class="panel-title">Counselor &amp; SpEd</h2>
+            <p class="panel-summary">MTSS Tier 1&ndash;3 SEL rollups, 12-language PPRA caregiver notices, Symbol Studio AAC, RTI &amp; SpEd PLAAFP IEP prep, and subgroup triage.</p>
+          </div>
+          <button type="button" class="panel-quickstart-btn" data-quickstart-role="counselor" aria-haspopup="dialog" aria-controls="quickstart-modal" aria-label="Print 1-Page Quick-Start Card for Counselor and SpEd">Print 1-Page Quick-Start Card</button>
+        </div>
+        <div class="tool-grid">
+          <article class="tool-card" data-tool-id="counselor-mtss-rollup" data-role-id="counselor">
+            <div class="tool-card-meta">
+              <span class="tool-badge">MTSS &middot; Tier 3 CICO</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./packets-sel.html">Counselor MTSS Tier 1&ndash;2&ndash;3 Rollup &amp; Tier 3 CICO</a>
+            </h3>
+            <p class="tool-card-desc">Multi-CSV rollup, Breathe regulation, 18 restorative circles.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">packets-sel.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="counselor-mtss-rollup" aria-haspopup="dialog" aria-label="Assign or show QR code for Counselor MTSS Rollup">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="counselor-ppra-letters" data-role-id="counselor">
+            <div class="tool-card-meta">
+              <span class="tool-badge">12 PPS Languages &middot; Print</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./packets-sel.html#ppra">12-Language PPRA Opt-In/Out &amp; Family Letters</a>
+            </h3>
+            <p class="tool-card-desc">Ready-to-print caregiver notices in all 12 PPS languages.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">packets-sel.html#ppra</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="counselor-ppra-letters" aria-haspopup="dialog" aria-label="Assign or show QR code for 12-Language PPRA Opt-In/Out and Family Letters">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="counselor-symbol-studio" data-role-id="counselor">
+            <div class="tool-card-meta">
+              <span class="tool-badge">0-Click Launch &middot; AAC &amp; Schedules</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./index.html?launch=symbol-studio">Symbol Studio (AAC &amp; Visual Schedules)</a>
+            </h3>
+            <p class="tool-card-desc">Open Symbol Studio directly for printable communication boards, First-Then cards, and classroom visual schedules.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">index.html?launch=symbol-studio</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="counselor-symbol-studio" aria-haspopup="dialog" aria-label="Assign or show QR code for Symbol Studio">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="counselor-rti-console" data-role-id="counselor">
+            <div class="tool-card-meta">
+              <span class="tool-badge">ESSA Tier III &middot; Growth</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./packets-rti.html">Reading &amp; Math RTI Evidence Console</a>
+            </h3>
+            <p class="tool-card-desc">ESSA Tier III growth &amp; intervention tracking.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">packets-rti.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="counselor-rti-console" aria-haspopup="dialog" aria-label="Assign or show QR code for Reading and Math RTI Evidence Console">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="counselor-plaafp-iep" data-role-id="counselor">
+            <div class="tool-card-meta">
+              <span class="tool-badge">DMGroup PLAAFP &middot; 12 Languages</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./packets-rti.html#plaafp">SpEd PLAAFP Evidence Bridge &amp; 12-Language Family IEP Prep</a>
+            </h3>
+            <p class="tool-card-desc">DMGroup-aligned progress summaries and 12-language caregiver IEP preparation sheets.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">packets-rti.html#plaafp</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="counselor-plaafp-iep" aria-haspopup="dialog" aria-label="Assign or show QR code for SpEd PLAAFP Evidence Bridge and 12-Language Family IEP Prep">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="counselor-reteach-grouping" data-role-id="counselor">
+            <div class="tool-card-meta">
+              <span class="tool-badge">Subgroups &middot; Conferences</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./packets-results.html">Class Mastery &amp; Reteach Grouping</a>
+            </h3>
+            <p class="tool-card-desc">Instant subgroup triage &amp; parent conference export.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">packets-results.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="counselor-reteach-grouping" aria-haspopup="dialog" aria-label="Assign or show QR code for Class Mastery and Reteach Grouping">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 4: PAE ADULT LEARNER & COACH ==================== -->
+      <section
+        id="panel-pae"
+        class="role-panel"
+        role="tabpanel"
+        aria-labelledby="tab-pae"
+        data-role-panel="pae"
+        hidden
+      >
+        <div class="panel-header">
+          <div class="panel-header-text">
+            <h2 class="panel-title">PAE Adult Learner &amp; Coach</h2>
+            <p class="panel-summary">12-language Portland Adult Education self-study lab, WIOA TVM coach rollup, QR playlists, and adult reading fluency.</p>
+          </div>
+          <button type="button" class="panel-quickstart-btn" data-quickstart-role="pae" aria-haspopup="dialog" aria-controls="quickstart-modal" aria-label="Print 1-Page Quick-Start Card for PAE Coach and Adjunct">Print 1-Page Quick-Start Card</button>
+        </div>
+        <div class="tool-grid">
+          <article class="tool-card" data-tool-id="pae-learner-mode" data-role-id="pae">
+            <div class="tool-card-meta">
+              <span class="tool-badge">12-lang Gemini TTS &middot; Offline</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./pae-study.html">PAE Learning Lab &mdash; Learner Mode</a>
+            </h3>
+            <p class="tool-card-desc">12-lang Gemini TTS phrasebook + 237 studio MP3s, Pre-Literate phonics, 14 Northstar modules, HiSET exam.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">pae-study.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="pae-learner-mode" aria-haspopup="dialog" aria-label="Assign or show QR code for PAE Learning Lab Learner Mode">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="pae-coach-tools" data-role-id="pae">
+            <div class="tool-card-meta">
+              <span class="tool-badge">26 TVM Units &middot; QR Cohorts</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./pae-study.html#coach">PAE Coach Tools (WIOA TVM, Bulk CSV &amp; QR Playlists)</a>
+            </h3>
+            <p class="tool-card-desc">26 Maine DOE TVM units, MaineSTARS CSV, &lt;2-min QR cohort playlists.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">pae-study.html#coach</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="pae-coach-tools" aria-haspopup="dialog" aria-label="Assign or show QR code for PAE Coach Tools">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="pae-adult-cbm" data-role-id="pae">
+            <div class="tool-card-meta">
+              <span class="tool-badge">Timed WCPM &middot; Private Mic</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./packets-literacy-cbm.html">Oral Reading &amp; Adult Literacy CBM</a>
+            </h3>
+            <p class="tool-card-desc">Timed reading fluency practice with private playback.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">packets-literacy-cbm.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="pae-adult-cbm" aria-haspopup="dialog" aria-label="Assign or show QR code for Oral Reading and Adult Literacy CBM">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== PANEL 5: DISTRICT IT, FAMILY & ADA ADMIN ==================== -->
+      <section
+        id="panel-admin"
+        class="role-panel"
+        role="tabpanel"
+        aria-labelledby="tab-admin"
+        data-role-panel="admin"
+        hidden
+      >
+        <div class="panel-header">
+          <div class="panel-header-text">
+            <h2 class="panel-title">District IT, Family &amp; ADA Admin</h2>
+            <p class="panel-summary">April 26, 2027 ADA Title II &amp; Title VI compliance, PDF/UA remediation, district RTI console, Educator Hub, and 12-language family surveys.</p>
+          </div>
+          <button type="button" class="panel-quickstart-btn" data-quickstart-role="admin" aria-haspopup="dialog" aria-controls="quickstart-modal" aria-label="Print 1-Page Quick-Start Card for Building IT and ADA Admin">Print 1-Page Quick-Start Card</button>
+        </div>
+        <div class="tool-grid">
+          <article class="tool-card" data-tool-id="admin-ada-workbench" data-role-id="admin">
+            <div class="tool-card-meta">
+              <span class="tool-badge">Finalsite &middot; 25&times;12 Docs</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./ada-title2-workbench.html">ADA Title II (Apr 26, 2027) &amp; Title VI Workbench</a>
+            </h3>
+            <p class="tool-card-desc">Finalsite HTML drop-in, 25&times;12 Vital Docs tracker, Goal 4 Form QA.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">ada-title2-workbench.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="admin-ada-workbench" aria-haspopup="dialog" aria-label="Assign or show QR code for ADA Title II and Title VI Workbench">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="admin-pdf-remediation" data-role-id="admin">
+            <div class="tool-card-meta">
+              <span class="tool-badge">Local PDF/UA-2 &middot; Zero Upload</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./remediation.html">PDF/UA Document Remediation Workspace</a>
+            </h3>
+            <p class="tool-card-desc">Accessible PDF/Word/Slides remediation pipeline.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">remediation.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="admin-pdf-remediation" aria-haspopup="dialog" aria-label="Assign or show QR code for PDF/UA Document Remediation Workspace">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="admin-district-console" data-role-id="admin">
+            <div class="tool-card-meta">
+              <span class="tool-badge">District View &middot; Offline</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./packets-district-console.html">District RTI &amp; Assessment Console</a>
+            </h3>
+            <p class="tool-card-desc">District-wide RTI benchmarks, assessment rollups, and school monitoring.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">packets-district-console.html</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="admin-district-console" aria-haspopup="dialog" aria-label="Assign or show QR code for District RTI and Assessment Console">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="admin-educator-workspace" data-role-id="admin">
+            <div class="tool-card-meta">
+              <span class="tool-badge">0-Click Launch &middot; 23 Quick Tools</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./index.html?launch=educator-hub">AlloFlow Educator Hub (23 Staff Quick Tools)</a>
+            </h3>
+            <p class="tool-card-desc">Open Educator Hub directly for 23 staff Quick Tools including rubrics, lesson prep, standards alignment, and communications.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">index.html?launch=educator-hub</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="admin-educator-workspace" aria-haspopup="dialog" aria-label="Assign or show QR code for AlloFlow Educator Hub">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="tool-card" data-tool-id="admin-family-survey" data-role-id="admin">
+            <div class="tool-card-meta">
+              <span class="tool-badge">0-Click Launch &middot; 12 PPS Languages</span>
+            </div>
+            <h3 class="tool-card-title">
+              <a class="tool-card-link" href="./index.html?launch=family-survey">12-Language Family &amp; Climate Survey Builder</a>
+            </h3>
+            <p class="tool-card-desc">Open Multilingual Family &amp; Climate Survey directly to build, translate, and aggregate zero-PII caregiver surveys across 12 PPS languages.</p>
+            <div class="tool-card-footer">
+              <span class="tool-card-open" aria-hidden="true">Open tool &rarr;</span>
+              <div class="tool-card-footer-actions">
+                <span class="tool-card-path">index.html?launch=family-survey</span>
+                <button type="button" class="tool-assign-btn" data-assign-tool="admin-family-survey" aria-haspopup="dialog" aria-label="Assign or show QR code for 12-Language Family and Climate Survey Builder">Assign / QR</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== MODAL 1: CHROMEBOOK IT SELF-CHECK ==================== -->
+  <div id="it-check-modal" class="modal-backdrop" hidden>
+    <div
+      id="it-check-dialog"
+      class="modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="it-check-title"
+      aria-describedby="it-check-desc"
+      tabindex="-1"
+    >
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">3-Second District IT Verification</p>
+          <h2 id="it-check-title" class="modal-title">Test This Chromebook (IT Self-Check)</h2>
+        </div>
+        <button type="button" id="it-check-close" class="modal-close-btn" aria-label="Close Chromebook IT Self-Check">Close</button>
+      </div>
+      <p id="it-check-desc" class="modal-desc">Runs 5 instant local browser checks with zero network requests, zero permission prompts, and zero device fingerprinting.</p>
+      <p id="it-check-summary" class="it-check-summary" role="status" aria-live="polite"></p>
+      <ul id="it-check-list" class="it-check-list"></ul>
+      <div class="modal-actions">
+        <button type="button" id="it-check-copy-btn" class="modal-primary-btn">Copy IT Readiness Receipt</button>
+        <button type="button" id="it-check-rerun-btn" class="modal-secondary-btn">Re-run Checks</button>
+      </div>
+      <p id="it-check-copy-status" class="modal-live-status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ASSIGN TO CLASS & OFFLINE QR ==================== -->
+  <div id="assign-modal" class="modal-backdrop" hidden>
+    <div
+      id="assign-dialog"
+      class="modal-dialog assign-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="assign-title"
+      aria-describedby="assign-desc"
+      tabindex="-1"
+    >
+      <div class="modal-header">
+        <div>
+          <p id="assign-role-kicker" class="modal-kicker">Assign to Class</p>
+          <h2 id="assign-title" class="modal-title">Assign to Class</h2>
+        </div>
+        <button type="button" id="assign-close" class="modal-close-btn" aria-label="Close Assign to Class modal">Close</button>
+      </div>
+      <p id="assign-desc" class="modal-desc">Share this zero-PII link with students or staff, project the offline vector QR code on your board, or paste the ready-made Google Classroom blurb.</p>
+
+      <div class="assign-layout">
+        <div class="assign-qr-panel">
+          <div id="assign-qr-container" class="assign-qr-box"></div>
+          <p id="assign-qr-caption" class="assign-qr-caption">Offline ISO/IEC 18004 Vector SVG QR Code</p>
+          <button type="button" id="assign-fullscreen-qr-btn" class="modal-secondary-btn" aria-pressed="false">Fullscreen Board QR</button>
+        </div>
+
+        <div class="assign-details-panel">
+          <div class="assign-field">
+            <label for="assign-link-input" class="assign-field-label">Direct Student / Staff Link</label>
+            <input type="text" id="assign-link-input" class="assign-input" readonly>
+          </div>
+          <div class="assign-field">
+            <label for="assign-blurb-textarea" class="assign-field-label">Google Classroom Assignment Blurb (Zero PII)</label>
+            <textarea id="assign-blurb-textarea" class="assign-textarea" rows="4" readonly></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="assign-copy-link-btn" class="modal-primary-btn">Copy Student/Staff Link</button>
+            <button type="button" id="assign-copy-blurb-btn" class="modal-secondary-btn">Copy Google Classroom Blurb</button>
+          </div>
+          <p id="assign-copy-status" class="modal-live-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: SELF-GUIDED 2-MIN TOUR ==================== -->
+  <div
+    id="tour-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tour-title"
+    aria-describedby="tour-step-desc"
+    tabindex="-1"
+    hidden
+  >
+    <div id="tour-dialog" class="modal-dialog tour-dialog">
+      <div class="modal-header">
+        <div>
+          <p id="tour-step-indicator" class="modal-kicker" aria-live="polite">Step 1/4 &middot; 2-Min Guided Tour</p>
+          <h2 id="tour-title" class="modal-title">One District Bookmark &amp; 3-Second IT Self-Check</h2>
+        </div>
+        <button type="button" id="tour-close" class="modal-close-btn" aria-label="Close 2-Min Guided Tour">Close</button>
+      </div>
+
+      <div id="tour-step-pills" class="tour-step-pills" role="group" aria-label="Tour steps">
+        <button type="button" class="tour-step-pill" data-tour-step="0" aria-current="step">1. Bookmark &amp; IT Check</button>
+        <button type="button" class="tour-step-pill" data-tour-step="1">2. Educator Hub &amp; Survey</button>
+        <button type="button" class="tour-step-pill" data-tour-step="2">3. Heatmap &amp; Reteach</button>
+        <button type="button" class="tour-step-pill" data-tour-step="3">4. PAE Lab &amp; ADA</button>
+      </div>
+
+      <p id="tour-step-desc" class="modal-desc">Push one managed Chromebook bookmark to unlock all 5 PPS role doors with zero student logins, zero PII, and instant offline readiness.</p>
+
+      <ul id="tour-step-highlights" class="tour-highlights"></ul>
+
+      <div id="tour-step-actions" class="tour-step-actions"></div>
+
+      <div class="tour-nav-footer">
+        <button type="button" id="tour-back-btn" class="modal-secondary-btn" disabled>Back</button>
+        <div class="tour-nav-right">
+          <button type="button" id="tour-next-btn" class="modal-primary-btn">Next</button>
+          <button type="button" id="tour-finish-btn" class="modal-primary-btn" hidden>Finish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: 5-ROLE PRINTABLE 1-PAGE QUICK-START CARDS ==================== -->
+  <div
+    id="quickstart-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="quickstart-title"
+    aria-describedby="quickstart-desc"
+    tabindex="-1"
+    hidden
+  >
+    <div id="quickstart-dialog" class="modal-dialog quickstart-dialog">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">10-Minute Faculty Meeting Handouts &middot; 1 Letter Page Per Role</p>
+          <h2 id="quickstart-title" class="modal-title">1-Page Quick-Start Guides</h2>
+        </div>
+        <button type="button" id="quickstart-close" class="modal-close-btn" aria-label="Close 1-Page Quick-Start Guides">Close</button>
+      </div>
+      <p id="quickstart-desc" class="modal-desc">Choose any PPS role for a crisp 1-page Letter handout or print all 5 roles as a 5-page faculty meeting packet. Zero scripts, zero external URLs, zero PII.</p>
+
+      <div id="quickstart-role-tabs" class="quickstart-role-bar" role="group" aria-label="Select Quick-Start Card role">
+        <button type="button" class="quickstart-role-btn" data-qs-role="k5" aria-pressed="true">K&ndash;5 Teacher</button>
+        <button type="button" class="quickstart-role-btn" data-qs-role="612" aria-pressed="false">6&ndash;12 Teacher</button>
+        <button type="button" class="quickstart-role-btn" data-qs-role="counselor" aria-pressed="false">Counselor &amp; SpEd</button>
+        <button type="button" class="quickstart-role-btn" data-qs-role="pae" aria-pressed="false">PAE Coach &amp; Adjunct</button>
+        <button type="button" class="quickstart-role-btn" data-qs-role="admin" aria-pressed="false">Building IT &amp; ADA Admin</button>
+        <button type="button" class="quickstart-role-btn quickstart-role-btn-all" data-qs-role="all" aria-pressed="false">All 5 Roles (5-Page Packet)</button>
+      </div>
+
+      <div class="modal-actions quickstart-actions">
+        <button type="button" id="quickstart-print-btn" class="modal-primary-btn">Print 1-Page Card</button>
+        <button type="button" id="quickstart-download-btn" class="modal-secondary-btn">Download Standalone Printable HTML</button>
+      </div>
+      <p id="quickstart-status" class="modal-live-status" role="status" aria-live="polite"></p>
+
+      <div id="quickstart-preview" class="quickstart-preview" aria-label="Quick-Start Card preview"></div>
+    </div>
+  </div>
+
+  <!-- DEDICATED PRINT-ONLY MOUNT FOR 1-PAGE QUICK-START CARDS -->
+  <div id="quickstart-print-sheet" class="quickstart-print-sheet" aria-hidden="true"></div>
+
+  <footer class="privacy-footer">
+    <div class="container privacy-footer-inner">
+      <div class="privacy-badge">
+        <span id="privacy-badge-tag" class="privacy-badge-tag">Zero-PII &amp; Privacy Guarantee</span>
+        <span id="privacy-badge-text">No student logins &middot; No cloud tracking &middot; Works offline on Chromebooks</span>
+      </div>
+      <p id="privacy-meta" class="privacy-meta"><span id="privacy-meta-prefix">Strict CSP (</span><code>connect-src 'none'</code><span id="privacy-meta-suffix">) &middot; Free Open Source (GNU AGPL-3.0)</span></p>
+    </div>
+  </footer>
+</body>
+</html>

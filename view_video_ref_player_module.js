@@ -236,6 +236,29 @@ function VideoRefPlayerOverlay({
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === 'function' && topTrap.root.contains(dialog))) return;
       if (event.key === 'Escape') {
         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (typeof document !== 'undefined' && document.querySelector('[data-allo-reading-settings]')) return;
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.tagName === 'SELECT') {
+          try {
+            if (typeof activeEl.matches === 'function' && activeEl.matches(':open')) return;
+          } catch (_) {}
+        }
+        const openDetails = Array.from(dialog.querySelectorAll('details[open]'));
+        if (openDetails.length > 0) {
+          const targetDet = activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]') || openDetails[openDetails.length - 1];
+          if (targetDet && dialog.contains(targetDet)) {
+            targetDet.open = false;
+            const summary = targetDet.querySelector(':scope > summary') || targetDet.querySelector('summary');
+            if (summary && typeof summary.focus === 'function') {
+              try {
+                summary.focus();
+              } catch (_) {}
+            }
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+        }
         event.preventDefault();
         event.stopPropagation();
         if (typeof stopVideoSpeechRef.current === 'function') stopVideoSpeechRef.current();
@@ -712,6 +735,31 @@ function VideoRefPlayerOverlay({
     stopVideoSpeech();
     if (typeof onClose === 'function') onClose();
   };
+  const handleVideoRefGroupKeyDown = (e, itemSelector, orientation) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    const key = e.key;
+    const allowH = orientation !== 'vertical';
+    const allowV = orientation !== 'horizontal';
+    if (key !== 'Home' && key !== 'End' && !(allowH && (key === 'ArrowRight' || key === 'ArrowLeft')) && !(allowV && (key === 'ArrowDown' || key === 'ArrowUp'))) return;
+    const container = e.currentTarget;
+    const items = Array.from(container.querySelectorAll(itemSelector)).filter(el => !el.disabled && !el.closest('[hidden], [inert], [aria-hidden="true"]'));
+    if (items.length < 2) return;
+    const current = e.target?.closest?.(itemSelector);
+    const idx = items.indexOf(current);
+    if (idx < 0) return;
+    let isRtl = false;
+    try {
+      isRtl = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(container).direction === 'rtl' || typeof document !== 'undefined' && (document.documentElement?.dir === 'rtl' || document.body?.dir === 'rtl');
+    } catch (_) {}
+    const hNext = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const hPrev = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    let nextIdx = idx;
+    if (allowH && key === hNext || allowV && key === 'ArrowDown') nextIdx = (idx + 1) % items.length;else if (allowH && key === hPrev || allowV && key === 'ArrowUp') nextIdx = (idx - 1 + items.length) % items.length;else if (key === 'Home') nextIdx = 0;else if (key === 'End') nextIdx = items.length - 1;else return;
+    e.preventDefault();
+    try {
+      items[nextIdx].focus();
+    } catch (_) {}
+  };
   return /*#__PURE__*/React.createElement("div", {
     "data-video-ref-player": "true",
     className: "no-print print:hidden fixed inset-0 z-[210] flex items-center justify-center p-4",
@@ -739,6 +787,8 @@ function VideoRefPlayerOverlay({
     id: "video-ref-player-title",
     className: "font-bold text-slate-800 text-base truncate"
   }, bt(safeTitle))), /*#__PURE__*/React.createElement("div", {
+    "data-video-ref-header-actions": "true",
+    onKeyDown: e => handleVideoRefGroupKeyDown(e, 'button', 'horizontal'),
     className: "flex items-center gap-1.5 shrink-0"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -790,7 +840,9 @@ function VideoRefPlayerOverlay({
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-1.5",
     role: "group",
-    "aria-label": tr('video_ref.skip_controls_group') || 'Skip playback time'
+    "data-video-ref-skip-group": "true",
+    "aria-label": tr('video_ref.skip_controls_group') || 'Skip playback time',
+    onKeyDown: e => handleVideoRefGroupKeyDown(e, 'button', 'horizontal')
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-video-ref-rewind": "true",
@@ -806,7 +858,9 @@ function VideoRefPlayerOverlay({
   }, "10s \u21BB")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-1.5",
     role: "group",
-    "aria-label": tr('video_ref.playback_speed_group') || 'Playback speed'
+    "data-video-ref-speed-group": "true",
+    "aria-label": tr('video_ref.playback_speed_group') || 'Playback speed',
+    onKeyDown: e => handleVideoRefGroupKeyDown(e, 'button', 'horizontal')
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-semibold text-slate-700"
   }, tr('video_ref.speed_label') || 'Speed:'), [0.75, 1, 1.25, 1.5].map(rate => {
@@ -837,18 +891,20 @@ function VideoRefPlayerOverlay({
   }, activeDescriptionText && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
     className: "sr-only"
   }, tr('video_ref.current_description') || 'Current visual description: '), activeDescriptionText)), /*#__PURE__*/React.createElement("ol", {
+    "data-video-ref-descriptions-list": "true",
+    onKeyDown: e => handleVideoRefGroupKeyDown(e, 'button', 'vertical'),
     className: "mt-2 space-y-1"
   }, visualDescriptions.map((entry, index) => /*#__PURE__*/React.createElement("li", {
     key: entry.start + '-' + entry.end + '-' + index
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => seekToDescription(entry),
-    className: "min-h-11 w-full rounded-lg px-3 py-2 text-left text-sm text-slate-800 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600"
+    className: "min-h-11 w-full rounded-lg px-3 py-2 text-start text-sm text-slate-800 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600"
   }, /*#__PURE__*/React.createElement("time", {
     className: "font-mono font-semibold text-violet-800",
     dateTime: 'PT' + entry.start + 'S'
   }, videoRefFormatClock(entry.start, false), "\u2013", videoRefFormatClock(entry.end, false)), /*#__PURE__*/React.createElement("span", {
-    className: "ml-2"
+    className: "ms-2"
   }, entry.description)))))), verify === 'match' && /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-emerald-700 mt-2"
   }, "\u2713 ", tr('video_ref.verified') || 'File verified — matches the checksum saved with this card.'), verify === 'mismatch' && /*#__PURE__*/React.createElement("p", {
@@ -863,7 +919,8 @@ function VideoRefPlayerOverlay({
     rel: "noopener noreferrer",
     className: "inline-flex items-center gap-2 min-h-11 px-4 py-2 rounded-lg bg-violet-700 text-white text-sm font-semibold hover:bg-violet-600 mb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
   }, /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true"
+    "aria-hidden": "true",
+    className: "inline-block rtl:rotate-180"
   }, "\u25B6"), " ", tr('video_ref.watch_hosted') || 'Watch hosted video', " ", /*#__PURE__*/React.createElement(ExternalLink, {
     size: 14,
     "aria-hidden": "true"

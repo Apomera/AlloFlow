@@ -94,7 +94,137 @@ describe('listen plan for an exact passage', () => {
   });
 });
 
+describe('linked pictures in an exact reading', () => {
+  const companions = () => ({
+    links: [
+      { cue:'All hail, Macbeth!', label:'Welcome', description:'A greeting', image:{pointId:'welcome'}, x:15, y:60 },
+      { cue:'Thou shalt be king', label:'Crown', description:'A promise', image:{pointId:'crown'}, x:60, y:40 }
+    ],
+    explore: vi.fn()
+  });
+
+  it('shows readable picture captions while retaining offsets in the formatted original', () => {
+    const text = 'Compare the plans.\n\nSpend **at most 6 equipment tokens**.';
+    const generatedContent = api.createSupportedReading(text, { id:'case', config:{language:'English'} });
+    const lessonReading = companions();
+    lessonReading.links = [{ ...lessonReading.links[0], cue:'at most 6 equipment tokens' }];
+    mount({ generatedContent, lessonReading, isTeacherMode:false, isZenMode:true, readingLearnerKey:'reader' });
+    act(() => find('[data-rp-toggle]').click());
+    expect(find('[data-rp-excerpt]').textContent).toBe('Spend at most 6 equipment tokens.');
+    act(() => find('[data-rp-find]').click());
+    expect(document.activeElement.dataset.exactSentence).toBe(String(text.indexOf('Spend')));
+    expect(generatedContent.data).toBe(text);
+  });
+
+  it('keeps the saved text separate and follows original offsets through spoken word help', () => {
+    const lessonReading = companions();
+    mount({ lessonReading, isTeacherMode:false, isZenMode:true, readingLearnerKey:'reader' });
+    const passage = () => find('[data-original-source]');
+    const caption = () => find('[data-rp-original]');
+    const source = passage().textContent;
+    expect(passage().querySelector('[data-reading-picture]')).toBeNull();
+    expect(caption().dataset.rpSentence).toBe(String(at('All hail')));
+    act(() => find('[data-rp-toggle]').click());
+    act(() => button('Crown').click());
+    expect(find('[data-rp-excerpt]').textContent).toBe('Thou shalt be king hereafter.');
+    const start = at('Thou shalt be king');
+    act(() => find('[data-rp-find]').click());
+    expect(document.activeElement.dataset.exactSentence).toBe(String(start));
+    expect(props.handleSpeak).not.toHaveBeenCalled();
+    act(() => find('[data-rp-read]').click());
+    const [text, id, index] = lastSpeak();
+    expect(id).toBe('simplified-main');
+    expect(units(text)[index]).toBe('Thou shalt be king hereafter.');
+    expect(units(text)[index - 1]).toContain('A Scottish lord');
+    rerender({ isPlaying:true, playingContentId:id, playbackState:{ currentIdx:index } });
+    expect(markedText()).toBe('Thou shalt be king hereafter.');
+    expect(caption().hasAttribute('data-rp-speaking')).toBe(true);
+    act(() => find('[data-rp-explore]').click());
+    expect(lessonReading.explore).toHaveBeenCalledWith(lessonReading.links[1], start, 0, true);
+    rerender({ playbackState:{ currentIdx:index - 1 } });
+    expect(caption().hasAttribute('data-rp-speaking')).toBe(false);
+    rerender({ playbackState:{ currentIdx:1 } });
+    expect(caption().dataset.rpSelected).toBe('welcome');
+    expect(passage().textContent).toBe(source);
+    expect(props.generatedContent.data).toBe(TEXT);
+    expect(props.setGeneratedContent).not.toHaveBeenCalled();
+    rerender({ readingLearnerKey:'other', readingLearnerSession:'changed', isPlaying:false });
+    expect(find('[data-rp-body]')).toBeNull();
+  });
+
+  it('requests a queued source verifier without delaying the passage or enabling unverified links', () => {
+    const generatedContent = reading();
+    const tools = window.AlloModules.TextUtilityHelpers;
+    const promote = window.__alloPromoteModule;
+    try {
+      delete window.AlloModules.InstructionalContext;
+      window.AlloModules.TextUtilityHelpers = { highlightGlossaryTerms:text => text };
+      window.__alloPromoteModule = vi.fn(() => true);
+      mount({ generatedContent, lessonReading:companions(), isTeacherMode:false });
+      expect(window.__alloPromoteModule).toHaveBeenCalledWith('InstructionalContext');
+      const passage = find('[data-original-source]');
+      expect(passage.textContent).toContain('All hail, Macbeth!');
+      expect(find('[data-rp-original]')).toBeNull();
+      act(() => {
+        window.AlloModules.InstructionalContext = api;
+        window.dispatchEvent(new Event('alloflow:module-registry-changed'));
+      });
+      expect(find('[data-original-source]')).toBe(passage);
+      expect(find('[data-rp-original]')).toBeTruthy();
+      expect(props.handleSpeak).not.toHaveBeenCalled();
+    } finally {
+      window.AlloModules.InstructionalContext = api;
+      if (tools) window.AlloModules.TextUtilityHelpers = tools;
+      else delete window.AlloModules.TextUtilityHelpers;
+      if (promote) window.__alloPromoteModule = promote;
+      else delete window.__alloPromoteModule;
+    }
+  });
+
+  it('leaves other modes alone and declines unmatched cues and changed sources', () => {
+    const lessonReading = companions();
+    mount({ lessonReading });
+    expect(find('[data-reading-picture]')).toBeNull();
+    rerender({ isTeacherMode:false, isStudentPreview:true });
+    expect(find('[data-reading-picture]')).toBeNull();
+    rerender({ isStudentPreview:false, interactionMode:'define' });
+    expect(find('[data-reading-picture]')).toBeNull();
+    rerender({ interactionMode:'read', lessonReading:{links:[{ ...lessonReading.links[0], cue:'A missing phrase' }]} });
+    expect(find('[data-reading-picture]')).toBeNull();
+    const original = reading();
+    rerender({ lessonReading, generatedContent:{ ...original, config:{ ...original.config, assessmentMode:true } } });
+    expect(find('[data-reading-picture]')).toBeNull();
+    rerender({ generatedContent:{ ...original, data:TEXT + ' Revised.' } });
+    expect(find('[data-rp-original]')).toBeNull();
+  });
+});
+
 describe('original reader read-aloud', () => {
+  it('leaves plain, bold and italic words intact when the same explanation is shown, read and hidden', () => {
+    const raw = '**Light** reaches a leaf. The leaf uses *light* to make food. It needs light each day.';
+    const item = api.createSupportedReading(raw, { id: 'plants', sourceFamilyId: 'plants', config: { language: 'English' } });
+    Array.from(raw.matchAll(/light/ig)).forEach((match, idx) => {
+      const quote = match[0], start = match.index;
+      item.readingSupports = api.upsertReadingSupport(item, item.readingSupports, {
+        id: 'help-' + idx, quote, start, end: start + quote.length, text: 'energy we can see', kind: 'gloss', origin: 'educator',
+      });
+    });
+    mount({ generatedContent: item });
+    const chips = () => Array.from(host.querySelectorAll('span[data-reading-gloss]'));
+    expect(chips().map(chip => chip.textContent.trim())).toEqual(Array(3).fill('(energy we can see)'));
+    expect(chips().map(chip => chip.tabIndex)).toEqual([0, 0, 0]);
+    const first = chips()[0];
+    act(() => { first.focus(); first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+    expect(lastSpeak()[0]).toContain('Word help for "Light"');
+    const levels = find('[data-original-support-settings] select[data-word-help-level]');
+    act(() => { levels.value = 'off'; levels.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(chips()).toHaveLength(0);
+    expect(find('[data-original-source] strong')?.textContent).toBe('Light');
+    expect(find('[data-original-source] em')?.textContent).toBe('light');
+    expect(item.data).toBe(raw);
+    expect(props.setGeneratedContent).not.toHaveBeenCalled();
+  });
+
   it('reads the original through the sentence player and highlights the current sentence', () => {
     mount();
     const select = find('[data-original-support-settings] select[data-word-help-level]');

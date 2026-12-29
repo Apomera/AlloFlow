@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>PPS ADA Title II &amp; Title VI Vital Docs Workbench | AlloFlow</title>
+  <meta name="description" content="Turnkey offline ADA Title II (April 26, 2027) and Title VI Vital Documents compliance workbench: Finalsite CMS HTML Drop-In WCAG 2.1 AA linter, 25 Vital Docs x 12 Languages MMC Sign-Off Tracker, and Data &amp; Tech Goal 4 Accessible Enrollment Form QA Runner.">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --ink: #0f172a;
+      --muted: #334155;
+      --border: #475569;
+      --border-soft: #94a3b8;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-ink: #ffffff;
+      --focus: #0f172a;
+      --focus-ring: #f59e0b;
+      --pass-bg: #dcfce7;
+      --pass-ink: #14532d;
+      --pass-border: #166534;
+      --warn-bg: #fef3c7;
+      --warn-ink: #78350f;
+      --warn-border: #b45309;
+      --fail-bg: #fee2e2;
+      --fail-ink: #7f1d1d;
+      --fail-border: #991b1b;
+      --info-bg: #dbeafe;
+      --info-ink: #1e3a8a;
+      --info-border: #1d4ed8;
+    }
+
+    html[data-theme="high-contrast"] {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-alt: #171717;
+      --ink: #ffffff;
+      --muted: #f8fafc;
+      --border: #ffffff;
+      --border-soft: #e5e7eb;
+      --primary: #fde047;
+      --primary-hover: #facc15;
+      --primary-ink: #000000;
+      --focus: #fde047;
+      --focus-ring: #38bdf8;
+      --pass-bg: #052e16;
+      --pass-ink: #bbf7d0;
+      --pass-border: #4ade80;
+      --warn-bg: #451a03;
+      --warn-ink: #fde68a;
+      --warn-border: #fbbf24;
+      --fail-bg: #450a0a;
+      --fail-ink: #fecaca;
+      --fail-border: #f87171;
+      --info-bg: #172554;
+      --info-ink: #bfdbfe;
+      --info-border: #60a5fa;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      font-size: 16px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--primary);
+      color: var(--primary-ink);
+      padding: 12px 18px;
+      font-weight: 700;
+      text-decoration: underline;
+      z-index: 1000;
+    }
+
+    .skip-link:focus {
+      left: 12px;
+      top: 12px;
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--focus);
+      box-shadow: 0 0 0 5px var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .wb-topbar {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .wb-topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .wb-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .wb-brand {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    .wb-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    .wb-hero {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .wb-kicker {
+      margin: 0 0 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--info-ink);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .wb-hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+      line-height: 1.25;
+    }
+
+    .wb-hero p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      max-width: 82ch;
+    }
+
+    .wb-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .wb-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 2px solid var(--info-border);
+      background: var(--info-bg);
+      color: var(--info-ink);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .live-status {
+      margin: 12px 0 18px;
+      padding: 10px 14px;
+      border: 2px solid var(--pass-border);
+      border-radius: 6px;
+      background: var(--pass-bg);
+      color: var(--pass-ink);
+      font-weight: 700;
+      min-height: 2.75rem;
+    }
+
+    .live-status:empty {
+      background: var(--surface-alt);
+      border-color: var(--border-soft);
+      color: var(--muted);
+    }
+
+    .wb-tablist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .wb-tab {
+      appearance: none;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 12px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .wb-tab[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: var(--primary);
+    }
+
+    .wb-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 24px;
+    }
+
+    .wb-panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.4rem;
+    }
+
+    .wb-panel h3 {
+      margin: 18px 0 8px;
+      font-size: 1.1rem;
+    }
+
+    .wb-panel-lede {
+      margin: 0 0 16px;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0 16px;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 7px;
+      cursor: pointer;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .field input[type="text"],
+    .field input[type="search"],
+    .field input[type="file"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.96rem;
+      min-height: 44px;
+    }
+
+    .field textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-top: 14px;
+    }
+
+    .split-grid > * {
+      min-width: 0;
+    }
+
+    .summary-bar {
+      padding: 12px 16px;
+      border: 2px solid var(--info-border);
+      border-radius: 8px;
+      background: var(--info-bg);
+      color: var(--info-ink);
+      font-weight: 700;
+      margin: 12px 0 16px;
+    }
+
+    .preview-box {
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      background: var(--surface);
+      color: var(--ink);
+      overflow-wrap: anywhere;
+      overflow-x: auto;
+    }
+
+    .diff-list {
+      margin: 8px 0 0;
+      padding-left: 22px;
+    }
+
+    .diff-list li {
+      margin-bottom: 6px;
+      overflow-wrap: anywhere;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    caption {
+      text-align: left;
+      font-weight: 700;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-bottom: 2px solid var(--border);
+    }
+
+    th, td {
+      border: 1px solid var(--border-soft);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    thead th {
+      background: var(--surface-alt);
+      font-weight: 700;
+    }
+
+    .stage-btn {
+      width: 100%;
+      min-width: 72px;
+      min-height: 36px;
+      padding: 6px 8px;
+      border-radius: 5px;
+      border: 2px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stage-draft {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .stage-pdfua_checked {
+      background: var(--info-bg);
+      color: var(--info-ink);
+      border-color: var(--info-border);
+    }
+
+    .stage-mmc_qa {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: var(--warn-border);
+    }
+
+    .stage-published {
+      background: var(--pass-bg);
+      color: var(--pass-ink);
+      border-color: var(--pass-border);
+    }
+
+    .status-pass {
+      background: var(--pass-bg);
+      color: var(--pass-ink);
+      font-weight: 700;
+    }
+
+    .status-fail {
+      background: var(--fail-bg);
+      color: var(--fail-ink);
+      font-weight: 700;
+    }
+
+    fieldset.at-fieldset {
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin: 18px 0;
+    }
+
+    fieldset.at-fieldset legend {
+      font-weight: 800;
+      padding: 0 8px;
+    }
+
+    .at-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .at-check-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .wb-footer {
+      max-width: 1240px;
+      margin: 0 auto 36px;
+      padding: 16px 20px;
+      border-top: 2px solid var(--border-soft);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (prefers-contrast: more) {
+      .wb-hero, .wb-panel, .btn, .wb-tab, .stage-btn {
+        border-width: 3px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .wb-tab[aria-selected="true"], .btn-primary {
+        border: 3px solid Highlight;
+      }
+    }
+  </style>
+  <script src="./ada-title2-workbench.js" defer></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main-content">Skip to ADA Title II &amp; Title VI Workbench</a>
+
+  <header class="wb-topbar">
+    <div class="wb-topbar-inner">
+      <div class="wb-brand">AlloFlow &middot; PPS ADA Title II &amp; Title VI Compliance Workbench</div>
+      <nav class="wb-nav" aria-label="Workbench navigation">
+        <a class="btn" href="./remediation.html">&larr; Back to Accessible Documents</a>
+        <button type="button" class="btn" id="toggle-contrast-btn" aria-pressed="false">Enable High Contrast</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="wb-container" tabindex="-1">
+    <section class="wb-hero" aria-labelledby="workbench-title">
+      <p class="wb-kicker">DOJ ADA Title II (28 CFR &sect; 35.200) &middot; Title VI 12-Language Equity &middot; Offline Zero-PII</p>
+      <h1 id="workbench-title">PPS ADA Title II &amp; Title VI Vital Documents Workbench</h1>
+      <p>Run 100% browser-local accessibility remediation, multilingual readiness tracking, and enrollment form QA with zero server calls, zero external URLs, and zero student PII transmission. Human review remains required for meaning, alt-text accuracy, and native-speaker quality.</p>
+      <div class="wb-badges" aria-label="Compliance milestones">
+        <span class="wb-badge">ADA Title II Deadline: April 26, 2027</span>
+        <span class="wb-badge">Data &amp; Tech Goal 4: April 6, 2027</span>
+        <span class="wb-badge">25 Vital Docs &times; 12 Languages (300 Cells)</span>
+        <span class="wb-badge">Zero Scripts &middot; Zero External URLs</span>
+      </div>
+    </section>
+
+    <p id="workbench-live-status" class="live-status" role="status" aria-live="polite"></p>
+
+    <div class="wb-tablist" role="tablist" aria-label="ADA Title II and Title VI Workbench Tools">
+      <button type="button" class="wb-tab" role="tab" id="tab-finalsite" aria-selected="true" aria-controls="panel-finalsite" tabindex="0">1. Finalsite HTML Drop-In &amp; WCAG Linter</button>
+      <button type="button" class="wb-tab" role="tab" id="tab-vital-docs" aria-selected="false" aria-controls="panel-vital-docs" tabindex="-1">2. 25 Vital Docs &times; 12 Languages Tracker</button>
+      <button type="button" class="wb-tab" role="tab" id="tab-enrollment-qa" aria-selected="false" aria-controls="panel-enrollment-qa" tabindex="-1">3. Goal 4 Enrollment Form QA Runner</button>
+    </div>
+
+    <!-- TOOL 1: Finalsite HTML Drop-In Exporter & WCAG 2.1 AA Repair Linter -->
+    <section id="panel-finalsite" class="wb-panel" role="tabpanel" aria-labelledby="tab-finalsite">
+      <h2>1-Click Finalsite HTML Drop-In Exporter &amp; WCAG 2.1 AA Repair Linter</h2>
+      <p class="wb-panel-lede">Paste raw HTML, plain text, or Markdown district notices and policies. The linter repairs skipped headings, duplicate H1s, missing alt text, vague link labels, unscoped tables, missing Arabic RTL directionality, and strips unsafe scripts and external URLs.</p>
+
+      <div class="btn-row" role="group" aria-label="Load PPS sample documents">
+        <button type="button" class="btn" data-sample-doc="snow-day">Load Sample: Snow Day / Weather Closure</button>
+        <button type="button" class="btn" data-sample-doc="family-enrollment">Load Sample: Family Enrollment Notice</button>
+        <button type="button" class="btn" data-sample-doc="board-hearing">Load Sample: Board Hearing Agenda (Markdown)</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="finalsite-title">Document Title (for H1 &amp; Print Preview)</label>
+          <input type="text" id="finalsite-title" value="">
+        </div>
+        <div class="field">
+          <label for="finalsite-lang">Document Language (enforces dir="rtl" for Arabic)</label>
+          <select id="finalsite-lang"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="finalsite-input">Source HTML or Plain Text / Markdown Notice</label>
+        <textarea id="finalsite-input" rows="10"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="run-finalsite-btn">Audit &amp; Repair for Finalsite</button>
+        <button type="button" class="btn" id="copy-finalsite-btn">Copy Finalsite Drop-In HTML</button>
+        <button type="button" class="btn" id="download-finalsite-preview-btn">Export Zero-Script Printable Preview</button>
+      </div>
+
+      <div id="finalsite-score-summary" class="summary-bar" aria-live="polite"></div>
+
+      <div class="split-grid">
+        <div>
+          <h3>Finalsite CMS Drop-In HTML Snippet</h3>
+          <div class="field">
+            <label for="finalsite-output">Copy-Ready Sanitized HTML (0 Scripts, 0 External URLs)</label>
+            <textarea id="finalsite-output" rows="12" readonly></textarea>
+          </div>
+          <h3>Automated Repair Diff &amp; Human Review Flags</h3>
+          <ul id="finalsite-diff-list" class="diff-list"></ul>
+        </div>
+        <div>
+          <h3>Accessible Page Preview (Live Sanitized Render)</h3>
+          <div id="finalsite-preview-box" class="preview-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOL 2: 25-Vital-Docs x 12-Language Title VI MMC Sign-Off Tracker -->
+    <section id="panel-vital-docs" class="wb-panel" role="tabpanel" aria-labelledby="tab-vital-docs" hidden>
+      <h2>25 Vital Documents &times; 12 Languages Title VI MMC Sign-Off Tracker</h2>
+      <p class="wb-panel-lede">Track all 300 Portland Public Schools document-language deliverables across 4 workflow stages: Draft &rarr; PDF/UA Checked &rarr; MMC Native-Speaker QA &rarr; Published on Finalsite. Activate any cell button to advance its stage. Stored locally in your browser (zero PII).</p>
+
+      <div id="vital-scorecard-summary" class="summary-bar" aria-live="polite"></div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="vital-filter-lang">Filter by PPS Language (12)</label>
+          <select id="vital-filter-lang">
+            <option value="all">All 12 Vital Languages</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="vital-filter-status">Filter by Workflow Stage</label>
+          <select id="vital-filter-status">
+            <option value="all">All Stages</option>
+            <option value="draft">Draft</option>
+            <option value="pdfua_checked">PDF/UA Checked</option>
+            <option value="mmc_qa">MMC Native-Speaker QA</option>
+            <option value="published">Published on Finalsite</option>
+            <option value="not_published">Not Yet Published</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="vital-filter-search">Search 25 Vital Documents</label>
+          <input type="search" id="vital-filter-search" placeholder="Filter by title or category">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="export-vital-csv-btn">Export Formula-Guarded CSV (Zero PII)</button>
+        <button type="button" class="btn" id="download-board-report-btn">Export Printable Board Readiness Report</button>
+      </div>
+
+      <div class="field">
+        <label for="import-vital-csv-input">Import Vital Docs Tracker CSV (Zero-PII Verified)</label>
+        <input type="file" id="import-vital-csv-input" accept=".csv,text/csv">
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <caption>PPS 25 Vital Documents &times; 12 Languages Workflow Sign-Off Matrix</caption>
+          <thead>
+            <tr id="vital-matrix-thead-row">
+              <th scope="col">Vital Document (25)</th>
+            </tr>
+          </thead>
+          <tbody id="vital-matrix-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TOOL 3: Data & Tech Goal 4 (April 6, 2027) Accessible Enrollment Form QA Runner -->
+    <section id="panel-enrollment-qa" class="wb-panel" role="tabpanel" aria-labelledby="tab-enrollment-qa" hidden>
+      <h2>Data &amp; Tech Goal 4 (April 6, 2027) Accessible Enrollment Form QA Runner</h2>
+      <p class="wb-panel-lede">Paste any HTML enrollment form snippet to execute 12 automated WCAG 2.1 AA form accessibility checks alongside 6 mandatory Human Assistive-Technology verification gates, then export a zero-script, CSP-closed Sign-Off Certificate.</p>
+
+      <div class="btn-row" role="group" aria-label="Load sample enrollment forms">
+        <button type="button" class="btn" data-sample-form="pps-legacy">Load Sample: PPS Online Enrollment Form (With Defects)</button>
+        <button type="button" class="btn" data-sample-form="pps-compliant">Load Sample: Goal 4 Compliant Reference Form</button>
+      </div>
+
+      <div class="field">
+        <label for="enrollment-form-name">Enrollment Form Title (for Sign-Off Certificate)</label>
+        <input type="text" id="enrollment-form-name" value="">
+      </div>
+
+      <div class="field">
+        <label for="enrollment-form-input">HTML Enrollment Form Snippet to Audit</label>
+        <textarea id="enrollment-form-input" rows="10"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="run-enrollment-qa-btn">Run 12 Automated Form Checks</button>
+        <button type="button" class="btn" id="export-goal4-cert-btn">Export Goal 4 Sign-Off Certificate</button>
+      </div>
+
+      <div id="enrollment-qa-summary" class="summary-bar" aria-live="polite"></div>
+
+      <div class="table-scroll">
+        <table>
+          <caption>12 Automated WCAG 2.1 AA Enrollment Form QA Results</caption>
+          <thead>
+            <tr>
+              <th scope="col">Automated Check</th>
+              <th scope="col">WCAG / Standard</th>
+              <th scope="col">Status</th>
+              <th scope="col">Findings &amp; Evidence</th>
+            </tr>
+          </thead>
+          <tbody id="enrollment-qa-tbody"></tbody>
+        </table>
+      </div>
+
+      <fieldset class="at-fieldset">
+        <legend>6 Mandatory Human Assistive-Technology &amp; Multilingual Verification Gates</legend>
+        <div id="enrollment-at-checklist"></div>
+      </fieldset>
+    </section>
+  </main>
+
+  <footer class="wb-footer">
+    <p><strong>Privacy &amp; Compliance Boundary:</strong> AlloFlow PPS ADA Title II &amp; Title VI Workbench runs 100% locally in your browser with strict CSP (<code>connect-src 'none'</code>), zero external URLs, and zero PII collection. Automated linting cannot replace human assistive-technology testing or native-speaker MMC review.</p>
+  </footer>
+</body>
+
+</html>

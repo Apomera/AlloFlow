@@ -812,6 +812,7 @@ describe('Dino Lab 3D Field Station accessibility contract', () => {
     expect(resume).not.toBeNull();
     await api.React.act(async () => { resume?.click(); });
     expect(lastPatch?.tab).toBe('field3d');
+    expect(lastPatch?.livingView).toBe(false);
     expect(lastPatch?.field3dSelected).toBe('tyrannosaurus');
     expect(lastPatch?.field3dScanTargetIdx).toBe(1);
     expect(lastPatch?.field3dScanLogged?.skull).toBe(true);

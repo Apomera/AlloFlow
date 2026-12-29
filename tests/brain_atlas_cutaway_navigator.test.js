@@ -68,7 +68,7 @@ describe('Brain Atlas cutaway orientation navigator', () => {
       expect(Number(start.y)).toBe(Number(end.y));
       expect(Number(start.x) + 10).toBeLessThan(Number(firstPlane.x1));
       expect(Number(end.x) - 10).toBeGreaterThan(Number(lastPlane.x1));
-      expect([start.children, end.children]).toEqual(axis === 'sagittal' ? ['L', 'R'] : ['P', 'A']);
+      expect([start.children, end.children]).toEqual(axis === 'sagittal' ? ['R', 'L'] : ['P', 'A']);
     }
     expect(start.textAnchor).toBe('middle');
     expect(end.textAnchor).toBe('middle');

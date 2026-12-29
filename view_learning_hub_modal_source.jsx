@@ -616,6 +616,12 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
                     if (event.key === 'Enter') {
                       event.preventDefault();
                       launchSingleVisibleHubMatch();
+                    } else if (event.key === 'ArrowDown') {
+                      const firstCard = dialogRef.current?.querySelector('[data-hub-recommendation]:not([disabled]), [data-hub-card-id] button:not([disabled]), [data-hub-card] button:not([disabled])');
+                      if (firstCard) {
+                        event.preventDefault();
+                        firstCard.focus();
+                      }
                     }
                   }}
                   placeholder={tr('hub.search_label', 'Search tools')}
@@ -661,7 +667,17 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
                   <p className="text-xs text-emerald-700 mt-2">{bt(tr('hub.recommended_hint', 'Based on your role and local tool use'))}</p>
                 </div>
               )}
-              <details data-hub-more-options="true" open={hubManageFavorites || undefined} className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5">
+              <details data-hub-more-options="true" open={hubManageFavorites || undefined} onKeyDown={(event) => {
+                if (event.key !== 'Escape' || event.defaultPrevented || !event.currentTarget.open || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+                const openSelect = event.target && typeof event.target.closest === 'function' ? event.target.closest('select') : null;
+                if (openSelect) { try { if (openSelect.matches(':open')) return; } catch (_) {} }
+                event.preventDefault();
+                event.stopPropagation();
+                if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation();
+                if (hubManageFavorites) setHubManageFavorites(false);
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector('summary')?.focus();
+              }} className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5">
                 <summary className="cursor-pointer select-none min-h-11 flex items-center justify-between gap-2 text-xs font-bold text-slate-700">
                   <span>{tr('common.more_options', 'More options')}</span>
                   <span className="text-xs font-medium text-slate-600">{hubRoleLabel}</span>
@@ -677,7 +693,22 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
                 </div>
               </details>
               {hubSections.length >= 2 && (
-                <div data-hub-section-filter-bar="true" data-help-key="learning_hub_category_filter" className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('hub.filter_by_category', 'Filter tools by category')}>
+                <div data-hub-section-filter-bar="true" data-help-key="learning_hub_category_filter" className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('hub.filter_by_category', 'Filter tools by category')} onKeyDown={(e) => {
+                  if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                  if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                  const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && !b.closest('[hidden], [inert]'));
+                  const cur = btns.indexOf(e.target);
+                  if (cur < 0 || btns.length < 2) return;
+                  let rtl = false;
+                  try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                  let nextIdx = cur;
+                  if (e.key === 'Home') nextIdx = 0;
+                  else if (e.key === 'End') nextIdx = btns.length - 1;
+                  else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+                  else nextIdx = (cur - 1 + btns.length) % btns.length;
+                  e.preventDefault();
+                  btns[nextIdx]?.focus();
+                }}>
                   <button
                     type="button"
                     data-hub-section-filter="all"

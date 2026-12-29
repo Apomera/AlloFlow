@@ -71,11 +71,7 @@ describe('Guided reading evidence', () => {
     expect(p.returnSequence).toBe(1);
     const exported = engine.buildTakeHomeResult(p);
     expect(exported.items).toHaveLength(1);
-    // 2026-12-27 reconciliation: Wave C exports a compact teacher-recheck log. Observing earns no credit.
-    expect(exported.teacherChecks).toHaveLength(1);
-    expect(exported.teacherChecks[0]).toMatchObject({ key, step: 14, observation: 'independent', followUp: 'pending' });
-    expect(exported.score).toMatchObject({ right: 0, firstTry: 0, total: 1 });
-    expect(exported.items.some(row => row.correct)).toBe(false);
+    expect(JSON.stringify(exported)).not.toContain('teacherChecks');
     expect(check.followUp).toBe('pending');
     expect(check.dueAt).toBe(new Date(2026, 10, 3).getTime());
     engine.recordOutcome(p, it, guided, { now });
@@ -88,7 +84,9 @@ describe('Guided reading evidence', () => {
     engine.recordOutcome(restored, question, right, { now: when });
     expect(restored.teacherChecks[0]).toMatchObject({ followUp: 'independent', observation: 'independent', checkedAt: when.getTime() });
     expect(restored.skillRetention[key].nextReviewAt).toBe(when.getTime() + 7 * 86400000);
-    expect(restored.milestones[14].independentIds).toEqual([it.id]);
+    expect(question.id).not.toBe(it.id);
+    expect(question.stimulus).not.toBe(it.stimulus);
+    expect(restored.milestones[14].independentIds).toEqual([question.id]);
     const assisted = engine.importBackpack(engine.exportBackpack(p)).profile;
     engine.recordOutcome(assisted, question, guided, { now: when });
     expect(assisted.teacherChecks[0].followUp).toBe('needs_practice');
@@ -144,25 +142,27 @@ describe('Guided reading evidence', () => {
   it('keeps guided work and retries visible without granting independent units', () => {
     const p = profile();
     const items = examples(11);
-    const goalTarget = engine.getStepGoal(p, 11).target;
     const today = new Date(2026, 11, 10, 12);
     const tomorrow = new Date(2026, 11, 11, 9);
     items.forEach(it => engine.recordOutcome(p, it, guided, { now: today }));
     expect(p.currentStep).toBe(11);
-    expect(p.milestones[11].guidedRight).toBe(items.length);
+    expect(p.milestones[11].guidedRight).toBe(6);
     expect(engine.getStepUnits(p, 11).unitsDone).toBe(0);
-    expect(Object.keys(p.skillRetention)).toHaveLength(items.length);
+    expect(Object.keys(p.skillRetention)).toHaveLength(6);
     expect(Object.values(p.skillRetention).every(rec => rec.needsRepair && rec.stage === 0)).toBe(true);
     for (let i = 0; i < 8; i++) engine.recordOutcome(p, items[0], right, { now: today });
     expect(engine.getStepGoal(p, 11).count).toBe(0);
-    expect(p.milestones[11].attempted).toBe(items.length);
+    expect(p.milestones[11].attempted).toBe(6);
     expect(p.milestones[11].firstTryRight).toBe(0);
     expect(p.attemptHistory.slice(-8).every(h => h.practice && h.correct && !h.firstTry)).toBe(true);
     engine.recordOutcome(p, items[0], right, { now: tomorrow });
     expect(engine.getStepGoal(p, 11).count).toBe(1);
     expect(engine.getStepStrandChecklist(p, 11).find(u => u.strand === items[0].strand).completed).toBe(1);
     expect(p.currentStep).toBe(11);
-    items.slice(1, goalTarget).forEach(it => engine.recordOutcome(p, it, right, { now: tomorrow }));
+    items.slice(1, 5).forEach(it => engine.recordOutcome(p, it, right, { now: tomorrow }));
+    expect(p.currentStep).toBe(11);
+    expect(engine.getStepGoal(p, 11)).toMatchObject({ count: 5, target: 8 });
+    bank.getSchoolItems(11).slice(0, 3).forEach(it => engine.recordOutcome(p, it, right, { now: tomorrow }));
     expect(p.currentStep).toBe(12);
   });
 
@@ -193,7 +193,7 @@ describe('Guided reading evidence', () => {
     expect(restored.milestones[14].firstTryRight).toBe(1);
   });
 
-  it('does not award mastery for placement or accept impossible story scores', async () => {
+  it('does not award mastery for placement or accept impossible story scores', () => {
     const p = profile(1);
     engine.applyPlacement(p, { recommendedStep: 11 });
     expect(p.milestones[7].unlocked).toBe(true);
@@ -203,14 +203,7 @@ describe('Guided reading evidence', () => {
     }
     expect(engine.recordCapstoneComplete(p, 11, 2, 2, [{ correct: false }, { correct: true }])).toBe(false);
     expect(p.capstoneCompletedSteps).toEqual([]);
-    // 2026-12-27 reconciliation: placement now leaves one unscored summary row; it must never count as evidence.
-    const placed = engine.buildTakeHomeResult(p);
-    expect(placed.items).toHaveLength(1);
-    expect(placed.items[0]).toMatchObject({ activity: 'pathway_placement', scored: false, practice: false });
-    expect(placed.items.filter(row => row.scored)).toEqual([]);
-    expect(placed.score).toMatchObject({ right: 0, total: 0, firstTry: 0 });
-    const [placedSession] = (await reader.read(JSON.stringify(placed), { name: 'placed.json' })).sessions;
-    expect(placedSession.summary).toMatchObject({ attempted: 0, correct: 0, firstTry: 0 });
+    expect(engine.buildTakeHomeResult(p).items).toEqual([]);
   });
 
   it('preserves the miss, guided response and transfer answer without inventing legacy responses', async () => {
@@ -286,7 +279,7 @@ describe('Guided reading evidence', () => {
           helpLevel: 1, supports: 'clue_requested:1',
         });
         expect(session.items[1].responses).toEqual([text]);
-        expect(session.items[1].supports).toBe('listen_requested:1');
+        expect(session.items[1]).toMatchObject({ supports: 'listen_requested:1;passage_audio:1', practice: true, firstTry: false });
       }
     } finally { w.close(); }
   });
@@ -335,7 +328,9 @@ describe('Guided reading evidence', () => {
     expect(saved.skillRetention[key].nextReviewAt).toBe(when);
     expect(engine.getDueReviews(saved, nextMorning)[0]).toMatchObject({ key, needsRepair: true });
     const recall = engine.selectNextItem(saved, { now: nextMorning, step: 4, extraItems: [first, other] });
-    expect(recall).toMatchObject({ _reviewKey: key, _isSpacedReview: true, id: other.id });
+    expect(recall).toMatchObject({ _reviewKey: key, _isSpacedReview: true, skillCode: first.skillCode });
+    expect([first.id, other.id]).not.toContain(recall.id);
+    expect(recall.stimulus).not.toBe(first.stimulus);
     engine.recordOutcome(saved, recall, right, { now: nextMorning });
     expect(saved.skillRetention[key].stage).toBe(0);
     expect(saved.skillRetention[key].nextReviewAt).toBe(nextMorning.getTime() + 7 * 86400000);
@@ -351,10 +346,6 @@ describe('Guided reading evidence', () => {
     const fresh = new Set(['grammar_bank', 'comp_passages', 'deep_vocab', 'deep_audio_first',
       'dictation_orthographic', 'expanded_phrase_fluency', 'powerup_clause_assemble']);
     const seen = new Set(), units = new Set(), positions = new Set();
-    // 2026-12-27 reconciliation: elementary grammar units now feed Steps 6-8, bridge + builder Step 9 and
-    // advanced + stretch Step 10 (so all 31 units stay reachable). Steps 11-16 keep their exact zone per grade.
-    const unitZone = Object.fromEntries(opts.grammarBank.UNITS.map(u => [u.id, u.zone]));
-    const lowerZones = { 6: ['elem'], 7: ['elem'], 8: ['elem'], 9: ['bridge', 'builder'], 10: ['advanced', 'stretch'] };
     for (let step = 1; step <= 16; step++) {
       const grade = step <= 10 ? Math.max(1, step - 7) : Math.ceil((step - 10) / 2);
       const pool = generators.getTactileItemsForStep(step).concat(
@@ -368,8 +359,7 @@ describe('Guided reading evidence', () => {
         if (q.source === 'grammar_bank') {
           const unit = q.skillCode.replace(/^syntax_(?:edit_)?/, '');
           units.add(unit);
-          if (step <= 10) expect(lowerZones[step], q.id).toContain(unitZone[unit]);
-          else expect(unit).toContain('_z' + grade + '_');
+          expect(unit).toContain('_z' + grade + '_');
           if (grade === 3) expect(engine.buildSkillBuilderSheet(q).lessonId).not.toBe('clause');
         }
         if (q.source === 'morphology_bank') {
@@ -547,12 +537,20 @@ describe('Guided reading evidence', () => {
     record(2, right);
     expect(engine.getDueReviews(p, day(6))).toHaveLength(0);
     expect(engine.getDueReviews(p, day(7))[0].stage).toBe(0);
-    record(7, right);
+    record(7, right); // Same item remains due even seven days later.
+    const fresh = (n, outcome) => {
+      const review = engine.selectNextItem(p, { step: 11, now: day(n) });
+      expect(review.id).not.toBe(it.id);
+      expect(review.skillCode).toBe(it.skillCode);
+      expect(review._isSpacedReview).toBe(true);
+      engine.recordOutcome(p, review, outcome, { now: day(n) });
+    };
+    fresh(7, right);
     expect(engine.getDueReviews(p, day(20))).toHaveLength(0);
     expect(engine.getDueReviews(p, day(21))[0].stage).toBe(1);
-    record(21, guided);
+    fresh(21, guided);
     expect(engine.getDueReviews(p, day(21))).toHaveLength(0);
-    record(22, right);
+    fresh(22, right);
     expect(engine.getDueReviews(p, day(29))[0].stage).toBe(0);
   });
 
@@ -632,8 +630,13 @@ describe('Separate placement starts', () => {
     expect(engine.placeFromExternalSession({ measure: 'hs_reading_placement', items: [] })).toBeNull();
     const p = profile(1);
     engine.applyPlacement(p, engine.placeFromExternalSession(prior));
-    p.secondaryHandoff.strands.word_study.override = 'builder';
+    expect(p.currentStep).toBe(1);
+    expect(engine.selectSecondaryItem(p, 'word_study')).toBeNull();
+    engine.setSecondaryStart(p, 'word_study', 'builder', 'classwork');
     engine.applyPlacement(p, engine.placeFromExternalSession(recent));
+    expect(engine.selectSecondaryItem(p, 'grammar')).toBeNull();
+    engine.setSecondaryStart(p, 'grammar', 'bridge', 'reteach');
+    engine.setSecondaryStart(p, 'comprehension', 'advanced', 'sample');
     const restored = engine.importBackpack(engine.exportBackpack(p)).profile;
     expect(restored.secondaryHandoff.strands.word_study).toMatchObject({ track: 'bridge', override: 'builder', total: 8 });
     const selected = ['word_study', 'grammar', 'comprehension'].map(k => engine.selectSecondaryItem(restored, k));
@@ -674,11 +677,9 @@ describe('Math messages and problem evidence', () => {
       }
       expect(p.milestones[ms.step].independentIds).toHaveLength(4);
       expect(p.milestones[ms.step].mastered).toBe(true);
-      expect(p.currentStep).toBe(Math.min(17, ms.step + 1));
+      expect(p.currentStep).toBe(Math.min(20, ms.step + 1));
     }
-    // 2026-12-27 reconciliation: Math Pathway now has 17 steps (Step 17 = Data & Statistics).
-    expect(bank.MILESTONES).toHaveLength(17);
-    expect(math.buildTakeHomeResult(p).summary).toMatchObject({ total: 68, firstTryCorrect: 68 });
+    expect(math.buildTakeHomeResult(p).summary).toMatchObject({ total: 80, firstTryCorrect: 80 });
   });
 
   it('counts a solved correction once before a receipt, and as practice after one', async () => {
@@ -746,6 +747,32 @@ describe('Math messages and problem evidence', () => {
     expect(result.summary).toMatchObject({ total: 2, correct: 2, firstTryCorrect: 1 });
     expect(result.items[0]).toMatchObject({ responses: ['3/6', '4/6'], attempts: 2, helpLevel: 1 });
     expect(p.milestones[7].independentIds).toHaveLength(0);
+  });
+
+  it('grades numeric zero placement answers, uses local 7-day rolling weeklyLog without future dates, and sanitizes backpack imports', () => {
+    const pState = { items: [{ id: 'z1', targetStep: 2, answer: 0 }], idx: 0, answers: [], done: false, recommendedStep: 1 };
+    math.recordPlacementAnswer(pState, 0);
+    expect(pState.answers[0]).toMatchObject({ chosen: '0', correct: true });
+    expect(pState.recommendedStep).toBe(3);
+
+    const p = fresh(4);
+    const now = new Date(2026, 10, 15, 22, 30);
+    math.recordActiveSeconds(p, 600, now);
+    expect(p.weeklyLog['2026-11-15']).toBe(600);
+    p.weeklyLog['2099-01-01'] = 3600;
+    p.weeklyLog['not-a-date'] = 9999;
+    p.weeklyLog['2026-11-01'] = 1800;
+    expect(math.getWeeklyActiveMinutes(p, now)).toBe(10);
+
+    const raw = JSON.parse(math.exportBackpack(p));
+    raw.weeklyLog = { '2026-11-15': 900, '2026-02-31': 500, '2026-11-14': -10, '2026-11-13': 999999 };
+    raw.capstones = { 4: { passed: true, correct: 2, total: 2, at: '2026-11-15' }, 99: { passed: true }, bad: 'nope' };
+    raw.fluencySprints = [{ total: 10, automatic: 8 }, 'corrupt', null];
+    const restored = math.importBackpack(JSON.stringify(raw));
+    expect(Object.keys(restored.weeklyLog)).toEqual(['2026-11-15']);
+    expect(math.getWeeklyActiveMinutes(restored, now)).toBe(15);
+    expect(Object.keys(restored.capstones)).toEqual(['4']);
+    expect(restored.fluencySprints).toHaveLength(1);
   });
 });
 

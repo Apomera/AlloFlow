@@ -23701,7 +23701,39 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
 
 
 
+          React.useEffect(function () {
+            var el = workspaceRootRef.current;
+            if (!el || typeof window === 'undefined') return;
+            function syncAqInset() {
+              var link = document.querySelector('[role=complementary] > a[href="/app/"]');
+              var note = link && link.parentElement;
+              if (!note) {
+                el.removeAttribute('data-aquarium-inset');
+                el.style.paddingBottom = '';
+                el.style.removeProperty('--aq-stage-room');
+                return;
+              }
+              var noteRect = note.getBoundingClientRect();
+              var hPx = Math.max(64, Math.ceil(noteRect.height) + 24);
+              var stageEl = el.querySelector('.aquarium-3d-canvas');
+              var topRef = stageEl ? Math.max(0, Math.min(220, Math.round(stageEl.getBoundingClientRect().top))) : 140;
+              var room = Math.max(240, Math.round(Math.min(window.innerHeight, noteRect.top) - topRef - 12));
+              el.style.paddingBottom = hPx + 'px';
+              el.style.setProperty('--aq-stage-room', room + 'px');
+              el.setAttribute('data-aquarium-inset', 'true');
+            }
+            syncAqInset();
+            var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(syncAqInset) : null;
+            if (mo) mo.observe(document.body, { childList: true, subtree: true });
+            window.addEventListener('resize', syncAqInset);
+            return function () {
+              if (mo) mo.disconnect();
+              window.removeEventListener('resize', syncAqInset);
+            };
+          }, []);
+
           return React.createElement("div", { className: "space-y-4 max-w-5xl mx-auto animate-in fade-in duration-300", 'data-aquarium-tool': 'true', ref: workspaceRootRef },
+            React.createElement('style', null, '[data-aquarium-tool="true"][data-aquarium-inset="true"] .aquarium-3d-canvas:not(:fullscreen){height:clamp(210px,calc(var(--aq-stage-room,320px) - 56px),320px)!important}'),
 
 
 
@@ -23751,7 +23783,55 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
                       if (addToast) addToast('\uD83D\uDCF8 Snapshot saved!', 'success');
                     },
                     className: "aq-studio-snap"
-                  }, __alloT('stem.aquarium.snapshot_2', "\uD83D\uDCF8 Snapshot"))
+                  }, __alloT('stem.aquarium.snapshot_2', "\uD83D\uDCF8 Snapshot")),
+
+                  React.createElement("button", {
+                    type: "button",
+                    "data-aquarium-export": "sheet",
+                    "aria-label": __alloT('stem.aquarium.export_sheet_aria', 'Export Aquarium & Ocean Lab Sheet as printable HTML'),
+                    onClick: function () {
+                      var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+                      var fishCount = Array.isArray(tankFish) ? tankFish.length : 0;
+                      var plantCount = Array.isArray(tankPlants) ? tankPlants.length : 0;
+                      var rows = [
+                        ['Active Station', activeModeMeta && activeModeMeta.label ? activeModeMeta.label : String(mode || 'tank')],
+                        ['Selected Tank', activeTankMeta && activeTankMeta.name ? activeTankMeta.name : 'Not selected yet'],
+                        ['Simulation Day', selectedTank ? ('Day ' + (simDay || 0)) : 'Ready (Day 0)'],
+                        ['Living Stock', fishCount + ' organisms \u00B7 ' + plantCount + ' aquatic plants'],
+                        ['Ocean Reference Year', typeof oceanYear === 'number' ? String(oceanYear) : 'Present']
+                      ].map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+                      var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                        '<meta name="referrer" content="no-referrer"><title>Aquarium &amp; Ocean Lab Sheet</title>' +
+                        '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0e7490;margin:0 0 6px;}h2{color:#155e75;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#ecfeff;width:36%;}.box{border:1.5px solid #0891b2;border-radius:8px;padding:12px;background:#ecfeff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+                        '<h1>AlloFlow Aquarium &amp; Ocean Lab Sheet</h1><p>Zero-PII printable offline aquatic ecology record.</p>' +
+                        '<table><tbody>' + rows + '</tbody></table>' +
+                        '<h2>Water Chemistry &amp; Nitrogen Cycle Log</h2><table><thead><tr><th>Parameter</th><th>Observed Value</th><th>Safe Target Range</th></tr></thead><tbody>' +
+                        '<tr><td>Ammonia (NH\u2083)</td><td>__________ ppm</td><td>0.0 ppm</td></tr>' +
+                        '<tr><td>Nitrite (NO\u2082\u207B)</td><td>__________ ppm</td><td>0.0 ppm</td></tr>' +
+                        '<tr><td>Nitrate (NO\u2083\u207B)</td><td>__________ ppm</td><td>&lt; 20 ppm</td></tr>' +
+                        '<tr><td>pH &amp; Dissolved O\u2082</td><td>__________</td><td>Species-matched</td></tr>' +
+                        '</tbody></table>' +
+                        '<div class="box"><strong>Student Evidence Reflection</strong><p>1. How did biofilter bacteria and aquatic plants work together to stabilize ammonia and nitrate in your tank?<br>________________________________________________________________________</p>' +
+                        '<p>2. How does stocking density or feeding rate affect dissolved oxygen and water quality?<br>________________________________________________________________________</p></div></body></html>';
+                      try {
+                        if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                          var u = URL.createObjectURL(blob);
+                          var a = document.createElement('a');
+                          a.href = u;
+                          a.download = 'aquarium-lab-sheet.html';
+                          document.body.appendChild(a);
+                          a.click();
+                          document.body.removeChild(a);
+                          setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                          if (typeof announceToSR === 'function') announceToSR(__alloT('stem.aquarium.sheet_exported_sr', 'Downloaded printable Aquarium & Ocean Lab Sheet (.html).'));
+                          if (typeof addToast === 'function') addToast(__alloT('stem.aquarium.sheet_exported_toast', 'Aquarium Lab Sheet (.html) downloaded'), 'success');
+                        }
+                      } catch (_) {}
+                    },
+                    className: "aq-studio-snap"
+                  }, '\u2B07 ' + __alloT('stem.aquarium.export_sheet_btn', 'Export Lab Sheet (.html)'))
 
                 ),
 

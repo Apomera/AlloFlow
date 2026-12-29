@@ -198,6 +198,10 @@ describe('Middle School Reading Pathway (Grades 6-8) — Comprehension Bank, 36 
         expect(bundle.startHere).toContain('00-Reading-Placement-Check.html');
         expect(bundle.startHere).toContain('NOT a standardized test');
         expect(bundle.startHere).toContain('packets-cat.html');
+        expect(bundle.startHere).toContain('This folder has Form ' + (sem === 2 ? 'B' : 'A'));
+        expect(bundle.startHere).toContain('packets-reading-plan.html');
+        expect(bundle.startHere).toContain('on a later day');
+        expect(bundle.startHere).not.toMatch(/ready to advance|85%/i);
         expect(bundle.startHere).toContain('packets-my-progress.html');
         expect(bundle.startHere).toContain('packets-results.html');
         expect(bundle.startHere).not.toMatch(BRITISH);

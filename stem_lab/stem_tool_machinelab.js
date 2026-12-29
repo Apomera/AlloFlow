@@ -8765,6 +8765,34 @@ window.StemLab = window.StemLab || {
 
   if (typeof window === 'undefined' || !window.StemLab || typeof window.StemLab.registerTool !== 'function') { return; }
 
+  function MachineLabSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#1e293b', color: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#fffbeb', color: '#92400e', border: '1px solid #d97706', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-machinelab-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 12px', marginTop: 8, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-machinelab-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
   window.StemLab.registerTool('machineLab', {
     _engine: _mlPureEngine,
     icon: '⚙️',
@@ -8916,6 +8944,63 @@ window.StemLab = window.StemLab || {
         overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0
       };
 
+      var exportMachineLabSheetHtml = function (stateObj, liveMa) {
+        var esc = function (s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        };
+        var sd = (stateObj && typeof stateObj === 'object') ? stateObj : defaultState();
+        var viewVal = (typeof sd.view === 'string' && sd.view) ? sd.view : 'bench';
+        var machVal = (typeof sd.machine === 'string' && sd.machine) ? sd.machine : 'lever';
+        var bandVal = (typeof sd.band === 'string' && BAND_LABELS[sd.band]) ? BAND_LABELS[sd.band] : String(sd.band || 'Explorer');
+        var provCnt = (sd.provenBenches && typeof sd.provenBenches === 'object' && !Array.isArray(sd.provenBenches)) ? Object.keys(sd.provenBenches).length : 0;
+        var fireCnt = Array.isArray(sd.machinesFired) ? sd.machinesFired.length : 0;
+        var streakVal = (typeof sd.oneChangeStreak === 'number' && isFinite(sd.oneChangeStreak)) ? sd.oneChangeStreak : 0;
+        var maStr = (typeof liveMa === 'number' && isFinite(liveMa)) ? (fmt(liveMa, 2) + 'x') : 'Adjust bench parameters';
+        var metaRows = [
+          ['Active Station / View', viewVal],
+          ['Active Simple Machine', machVal],
+          ['Reading Band', bandVal],
+          ['Mechanical Advantage (MA)', maStr],
+          ['Benches Proven / Fired', String(provCnt) + ' / 6 benches \u00B7 ' + String(fireCnt) + ' / 3 fired'],
+          ['Controlled One-Change Streak', String(streakVal) + ' in a row']
+        ].map(function (r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Machine Lab Engineering Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#92400e;margin:0 0 6px;}h2{color:#b45309;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fffbeb;}.box{border:1.5px solid #d97706;border-radius:8px;padding:12px;background:#fffbeb;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+          '<h1>AlloFlow Machine Lab Sheet</h1>' +
+          '<p>Zero-PII printable offline simple-machines engineering sheet \u00B7 Force-distance trade-offs, ideal vs. actual mechanical advantage, and work conservation.</p>' +
+          '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Simple Machines &amp; Work Conservation</h2><table><thead><tr><th>Principle</th><th>Relationship</th></tr></thead><tbody>' +
+          '<tr><td><strong>Work Conservation</strong></td><td>Work = Force \u00D7 Distance (reducing effort force requires moving through a longer distance).</td></tr>' +
+          '<tr><td><strong>Ideal Mechanical Advantage</strong></td><td>IMA = d_effort \u00F7 d_load (lever arm ratio, pulley support strands, or ramp length \u00F7 height).</td></tr>' +
+          '<tr><td><strong>Efficiency</strong></td><td>Efficiency = (Work_out \u00F7 Work_in) \u00D7 100% (friction converts part of input work to heat).</td></tr>' +
+          '</tbody></table>' +
+          '<div class="box"><strong>Student Engineering Reflection</strong>' +
+          '<p>1. When you doubled mechanical advantage on this bench, what happened to effort force and effort distance?<br>________________________________________________________________________</p>' +
+          '<p>2. Why does a fair one-change-at-a-time test produce clearer evidence than changing two variables together?<br>________________________________________________________________________</p></div>' +
+          '</main></body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-machinelab-lab-sheet.html';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+          var srMsg = __alloT('stem.machinelab.sr_sheet_exported', 'Exported printable zero-PII Machine Lab Sheet (.html).');
+          if (typeof announceToSR === 'function') announceToSR(srMsg);
+          if (typeof addToast === 'function') addToast(__alloT('stem.machinelab.toast_sheet_exported', 'Machine Lab Sheet (.html) downloaded'), 'success');
+        } catch (_) {}
+      };
+
       // ── State init guard ──
       var _rawMlObj = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToolData) &&
         labToolData.machineLab && typeof labToolData.machineLab === 'object' && !Array.isArray(labToolData.machineLab))
@@ -8927,10 +9012,20 @@ window.StemLab = window.StemLab || {
             return Object.assign({}, safePrev, { machineLab: defaultState() });
           });
         }
-        return h('div', {
-          className: 'p-8 text-center',
-          style: { color: T.muted, background: T.bg }
-        }, __alloT('stem.machinelab.loading', 'Loading Machine Lab...'));
+        return h(React.Fragment, null,
+          h('div', {
+            className: 'p-8 text-center',
+            style: { color: T.muted, background: T.bg }
+          }, __alloT('stem.machinelab.loading', 'Loading Machine Lab...')),
+          h(MachineLabSheetExportBar, {
+            React: React,
+            isDark: isDark && !isContrast,
+            isContrast: isContrast,
+            onExport: function () { exportMachineLabSheetHtml(defaultState(), null); },
+            ariaLabel: __alloT('stem.machinelab.export_lab_sheet_aria', 'Export printable zero-PII Machine Lab Sheet HTML'),
+            label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.machinelab.export_lab_sheet', 'Lab Sheet (.html)')
+          })
+        );
       }
 
       // Fill any key this build expects but the stored state lacks. State can
@@ -19301,7 +19396,16 @@ window.StemLab = window.StemLab || {
         h('p', { key: 'sr', style: srOnlyStyle },
           __alloT('stem.machinelab.sr_summary', 'Machine Lab, ') + bench.label +
           __alloT('stem.machinelab.sr_ma', ', mechanical advantage ') + (ma === null ? '—' : fmt(ma, 2)) +
-          __alloT('stem.machinelab.sr_level', ', reading level ') + BAND_LABELS[band])
+          __alloT('stem.machinelab.sr_level', ', reading level ') + BAND_LABELS[band]),
+        h(MachineLabSheetExportBar, {
+          key: 'ml-sheet-bar',
+          React: React,
+          isDark: isDark && !isContrast,
+          isContrast: isContrast,
+          onExport: function () { exportMachineLabSheetHtml(d, ma); },
+          ariaLabel: __alloT('stem.machinelab.export_lab_sheet_aria', 'Export printable zero-PII Machine Lab Sheet HTML'),
+          label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.machinelab.export_lab_sheet', 'Lab Sheet (.html)')
+        })
       ]);
     }
   });

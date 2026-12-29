@@ -310,6 +310,11 @@
 
 /* Field-station hub and activity finder. Scoped to this tool, including embedded widths. */
 [data-raptorhunt-root="true"]{container-type:inline-size;min-width:0;width:100%;}
+/* Leave the last control reachable under the optional direct-link notice,
+   including when the notice moves up for a voice download. */
+body:has([role=complementary] > a[href="/app/"]) [data-stem-scroll-region]:has([data-stem-tool-shell="raptorHunt"]){
+  padding-block-end:max(120px,7.5rem)!important;scroll-padding-block-end:max(120px,7.5rem);
+}
 .rh-hub-layout{display:grid;gap:20px;}.rh-hub-layout> *{margin-top:0!important;min-width:0;}
 .rh-command-deck{padding:28px!important;background:linear-gradient(120deg,#142b32,#101c30 72%)!important;border-color:#425465!important;box-shadow:0 12px 32px #02061733!important;}
 .rh-command-deck::after{opacity:.45;}.rh-command-deck::before{background:radial-gradient(circle,#60b8aa22,transparent 68%);}
@@ -622,9 +627,13 @@
 .rh-spotlight-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;color:#bfe3db;font:750 9px/1.4 ui-sans-serif,system-ui;letter-spacing:.12em;}
 [data-raptorhunt-root] .rh-spotlight-motion{padding:5px 8px;min-height:32px;border:1px solid #607e88;border-radius:6px;background:#193846;color:#d9eee9;font:650 11px/1.3 ui-sans-serif,system-ui;letter-spacing:0;white-space:nowrap;}
 .rh-spotlight-stage{position:relative;overflow:hidden;height:220px;min-height:0;aspect-ratio:auto;background:#204b60;}
-.rh-field-art{display:block;width:100%;height:100%;}
+.rh-field-art{display:block;width:100%;height:100%;overflow:visible;}
+.rh-field-hand{transition:transform .65s cubic-bezier(.22,.68,.3,1);}
+.rh-field-art[data-wing-posture=spread][data-animate=true] .rh-field-hand{animation:rh-foil 5s ease-in-out infinite;}
+@keyframes rh-foil{0%,20%,70%,100%{transform:rotate(0deg)}31%,54%{transform:rotate(5deg)}41%,64%{transform:rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.rh-field-hand{animation:none!important;transition:none!important;}}
 .rh-field-wing{transform-origin:0 0;transition:transform .65s cubic-bezier(.22,.68,.3,1);}
-.rh-spotlight-caption{position:absolute;bottom:0;left:0;right:0;padding:25px 15px 12px;background:linear-gradient(transparent,#0b2434e8);color:#f3f6ec;text-shadow:0 1px 3px #102534;pointer-events:none;}
+.rh-spotlight-caption{position:absolute;bottom:0;left:0;right:0;padding:27px 15px 12px;background:linear-gradient(10deg,#081c27f0,#08223888 42%,transparent 63%);color:#f3f6ec;text-shadow:0 1px 3px #102534;pointer-events:none;}
 .rh-spotlight-caption strong{display:block;font:750 20px/1.2 ui-sans-serif,system-ui;letter-spacing:-.025em;}
 .rh-spotlight-caption span{display:block;margin-top:4px;font:italic 12px/1.3 ui-sans-serif,system-ui;color:#d1e0dc;}
 .rh-spotlight-profile-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:10px 10px 7px;}
@@ -761,7 +770,7 @@
 @container(max-width:850px){
   .rh-launch{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;}
   .rh-launch-art{grid-row:1;min-height:105px;}
-  .rh-launch-art .rh-field-bird{transform:scale(.65);}
+  .rh-launch-art .rh-field-bird{transform:scale(.98);}
   .rh-launch-choices,.rh-launch-actions{grid-column:1/-1;}
 }
 @container(max-width:520px){
@@ -869,7 +878,7 @@
   .rh-roster-specimen[aria-pressed=false] .rh-roster-span{display:block;font-size:13px;font-weight:700;margin-top:5px;color:#9deadd;}
   .rh-roster-specimen[aria-pressed=false] .rh-roster-specimen-body .font-bold.text-amber-200{font-size:16px;}
   .rh-lab-page-roster .rh-roster-kicker{display:none;}
-  .rh-roster-specimen[aria-pressed=false] .rh-field-bird{transform:scale(.68);}
+  .rh-roster-specimen[aria-pressed=false] .rh-field-bird{transform:scale(.97);}
   .rh-lab-page-roster .rh-roster-specimen[aria-pressed=true] .rh-roster-metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px;}
   .rh-roster-metrics>div{min-width:0;overflow-wrap:anywhere;}
 }
@@ -900,6 +909,199 @@
   .rh-command-deck .rh-hero-actions{margin-top:12px;}
   .rh-command-deck .rh-workbench-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
 }
+.rh-review{padding:clamp(13px,2vw,22px);border:1px solid #426864;border-radius:16px;color:#f4faf3;overflow-wrap:anywhere;}
+.rh-review h3{font-size:22px;font-weight:780;line-height:1.24;margin:0;}
+.rh-review p{font-size:15px;color:#d5ebe8;line-height:1.55;margin:6px 0 12px;}
+.rh-review-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:start;gap:9px;}
+.rh-review details{border-radius:12px;border:1px solid #45716e;background:#102830;min-width:0;}
+.rh-review summary{padding:13px;min-height:48px;cursor:pointer;line-height:1.43;font-size:15px;font-weight:700;list-style:revert;}
+.rh-review summary::marker{color:#ffdb89;}
+.rh-review details[open]{border-color:#91c7b9;}
+.rh-review details[open] summary{color:#ffdf9e;}
+.rh-review details p{margin:0 13px 10px;}
+[data-raptorhunt-root] .rh-review button{display:block;margin:0 12px 12px;min-height:44px;max-width:calc(100% - 24px);border-radius:9px;padding:8px 12px;background:#bde6d5;color:#132e31;border:1px solid #d5fae9;font-size:14px;line-height:1.4;font-weight:750;text-align:start;white-space:normal;}
+.rh-review summary:focus-visible,.rh-review button:focus-visible{outline:3px solid #ffdb89;outline-offset:2px;border-radius:8px;}
+@media (hover:hover){.rh-review summary:hover{text-decoration:underline;text-underline-offset:3px;}[data-raptorhunt-root] .rh-review button:hover{background:#e2f8e1;}}
+.rh-survey{display:block;max-width:830px;margin:auto;color:#e8f7f1;font:500 15px/1.48 system-ui,sans-serif;overflow-wrap:anywhere;}
+.rh-survey-bar,.rh-survey-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;}
+.rh-survey-bar label,.rh-survey-question summary{display:flex;min-height:44px;align-items:center;gap:8px;cursor:pointer;}
+.rh-survey-bar input{width:20px;height:20px;accent-color:#b2e8d9;}
+.rh-survey strong{font-size:17px;font-variant-numeric:tabular-nums;}
+.rh-survey-chart{position:relative;height:clamp(142px,21vw,214px);margin:20px 14px 42px 4.85em;font:650 13px/1.2 system-ui,sans-serif;color:#cedeef;}
+.rh-survey-chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.rh-survey-rule{position:absolute;inset-inline:0;border-top:1px dashed #586b80;}
+.rh-survey-rule span{position:absolute;right:calc(100% + 10px);width:max-content;white-space:nowrap;font-variant-numeric:tabular-nums;transform:translateY(-50%);}
+.rh-survey-first,.rh-survey-last{position:absolute;top:calc(100% + 12px);}
+.rh-survey-first{left:-8px;}.rh-survey-last{right:-8px;}
+.rh-survey-point{position:absolute;border-radius:50%;width:10px;height:10px;background:#0b2534;border:2px solid #93f2d7;transform:translate(-50%,-50%);}
+.rh-survey-point[data-current=true]{border:3px solid #ffda83;background:#102638;width:18px;height:18px;z-index:1;}
+.rh-survey-years{display:flex;gap:6px;}
+[data-raptorhunt-root] .rh-survey-years :is(button,select){border-radius:9px;border:1px solid #709f9e;color:#ecf8fb;background:#142e40;min-height:44px;min-width:44px;font:750 16px/1.3 system-ui,sans-serif;padding:6px 8px;}
+[data-raptorhunt-root] .rh-survey-years button:disabled{opacity:.58;}
+.rh-survey-controls [role=status] strong,.rh-survey b{color:#ffdb87;}
+.rh-survey [role=status]{font-size:15px;}
+[data-raptorhunt-root] .rh-survey-years select{appearance:auto;background-image:none;color-scheme:dark;}
+.rh-survey p{margin:9px 0;color:#d9e6ef;font-size:14px;line-height:1.6;}
+.rh-survey-note{border-inline-start:3px solid #89cebf;padding-inline-start:12px;}
+.rh-survey a{color:#b1f6e6;text-decoration:underline;text-underline-offset:3px;}
+.rh-survey-question summary{display:list-item;list-style:revert;padding:11px 0;color:#abf0dc;font-weight:700;}
+[data-rh-station] .rh-survey+.rh-traj-data>summary{min-height:44px;font-size:13px;}
+[data-rh-station] .rh-survey+.rh-traj-data table{font-size:14px;overflow-wrap:anywhere;}
+[data-rh-station] .rh-survey+.rh-traj-data :is(td,th){padding:7px 4px;font-size:13px;letter-spacing:normal;text-transform:none;}
+[data-rh-station] .rh-survey+.rh-traj-data :is(th:first-child,td:first-of-type){white-space:nowrap;}
+.rh-survey :focus-visible{outline:3px solid #ffdb87;outline-offset:2px;}
+@media(forced-colors:active){.rh-survey-point{background:Canvas;border-color:CanvasText;}.rh-survey-point[data-current=true]{border:5px double Highlight;}.rh-survey polyline{stroke:CanvasText;}.rh-survey line{stroke:Highlight;}}
+/* A turn is one crossing or one circuit in lift. Keep the instrument readouts
+   and the next decision in the same visual field, including split panes. */
+.rh-ridge{container:rh-ridge / inline-size;position:relative;isolation:isolate;min-width:0;padding:clamp(10px,2vw,22px);background:linear-gradient(145deg,#123944 0,#0c2234 40%,#101e31);color:#f5faef;font:500 15px/1.5 system-ui,sans-serif;border:1px solid #537887;border-radius:18px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+.rh-ridge *{box-sizing:border-box;min-width:0;}
+.rh-ridge p,.rh-ridge h2,.rh-ridge h3{margin:0;}
+.rh-ridge-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;scroll-margin-top:18px;}
+.rh-ridge h2{font-size:clamp(24px,4cqi,40px);font-weight:820;line-height:1.08;letter-spacing:-.035em;color:#fff3ca;}
+.rh-ridge h3{font-size:clamp(18px,2.25cqi,23px);font-weight:800;line-height:1.2;color:#ffefbc;margin:5px 0 7px;}
+.rh-ridge-head+p{margin:6px 0 14px;color:#d1e9eb;max-width:85ch;}
+[data-raptorhunt-root] .rh-ridge button,[data-raptorhunt-root] .rh-ridge-link{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px 12px;font:700 14px/1.3 system-ui,sans-serif;border-radius:11px;background:#193447;border:1px solid #678797;color:#eff7f5;cursor:pointer;white-space:normal;overflow-wrap:anywhere;padding:9px 12px;transition:background-color .16s,border-color .16s;}
+[data-raptorhunt-root] .rh-ridge button:hover:enabled,[data-raptorhunt-root] .rh-ridge-link:hover{border-color:#7ee7d2;background:#245058;}
+[data-raptorhunt-root] .rh-ridge button:disabled{cursor:default;color:#abbcc9;background:#172433;border-color:#485e6a;opacity:1;border-style:dashed;}
+[data-raptorhunt-root] .rh-ridge button[aria-pressed=true],[data-raptorhunt-root] .rh-ridge .rh-ridge-go,[data-raptorhunt-root] .rh-ridge button[aria-pressed=true]:hover,[data-raptorhunt-root] .rh-ridge button.rh-ridge-go:hover{background:#f4db96;border-color:#fff6c9;color:#142531;}
+[data-raptorhunt-root] .rh-ridge :focus-visible,[data-raptorhunt-root] .rh-ridge-link:focus-visible{outline:3px solid #fff4a8;outline-offset:3px;box-shadow:0 0 0 3px #081927;}
+.rh-ridge-routes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 12px;}
+.rh-ridge-routes button{flex-wrap:wrap;}
+.rh-ridge-routes small{font-weight:750;font-size:12px;white-space:nowrap;}
+.rh-ridge-body{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(305px,1fr);align-items:start;gap:16px;}
+.rh-ridge-visual,.rh-ridge-panel,.rh-ridge-science{border-radius:14px;background:#0b1a29;border:1px solid #426074;}
+.rh-ridge-visual{overflow:hidden;}
+.rh-ridge-chart{display:block;position:relative;width:100%;height:auto;}
+.rh-ridge-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 3%;align-items:stretch;text-align:center;gap:6px;}
+.rh-ridge-metrics span{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 9px;color:#c9e4eb;font-size:13px;line-height:1.25;font-weight:600;}
+.rh-ridge-metrics span+span{border-inline-start:1px solid #435b6e;}
+.rh-ridge-metrics strong{display:block;direction:ltr;unicode-bidi:isolate;font-size:clamp(19px,2.3cqi,25px);color:#ffe79c;font-weight:800;}
+.rh-ridge-last{padding:13px 16px;color:#e7f7f4;font-size:15px;min-height:4.7em;border-inline-start:4px solid #86d2bc;}
+.rh-ridge[data-ridge-state=blocked] .rh-ridge-last{border-color:#ffa38c;color:#ffe4c5;}
+.rh-ridge-panel{padding:clamp(12px,1.8cqi,20px);scroll-margin:16px;}
+.rh-ridge-panel p{font-size:14px;color:#d2e7ee;}
+.rh-ridge-sub{font-size:13px;font-weight:800;color:#99eadb;letter-spacing:.035em;}
+.rh-ridge-moves,.rh-ridge-question{display:grid;gap:7px;margin-top:12px;}
+[data-raptorhunt-root] .rh-ridge-moves button,[data-raptorhunt-root] .rh-ridge-question button{text-align:start;align-items:center;justify-content:space-between;gap:8px;}
+[data-raptorhunt-root] .rh-ridge-moves button{background:linear-gradient(110deg,#164454,#163344);}
+[data-raptorhunt-root] .rh-ridge-moves button[data-ridge-move=circle]:enabled{background:#35443b;border-color:#f0cf79;color:#fff2b8;}
+[data-raptorhunt-root] .rh-ridge-moves button[data-ridge-move=circle]:hover:enabled{background:#4b5947;}
+.rh-ridge-moves strong{font-size:16px;font-weight:800;}
+.rh-ridge-moves small{display:block;margin-top:2px;font-size:13px;font-weight:500;}
+.rh-ridge-moves b{color:#f8d884;font-size:16px;white-space:nowrap;}
+.rh-ridge label,.rh-ridge summary{display:flex;align-items:center;gap:9px;font-weight:680;color:#abecdf;min-height:44px;cursor:pointer;width:fit-content;font-size:14px;}
+.rh-ridge label{margin-top:5px;}
+.rh-ridge input[type=checkbox]{flex:none;accent-color:#8af3df;width:20px;height:20px;margin:0;}
+.rh-ridge-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;}
+[data-raptorhunt-root] .rh-ridge-tools button{background:#0a202e;font-size:13px;padding:6px;}
+.rh-ridge-recover,.rh-ridge-question{margin-bottom:14px;}
+.rh-ridge-question [role=status]:not(:empty){padding:10px;margin-top:4px;color:#d1f7e5;border-inline-start:3px solid #9ee8cc;background:#14343c;}
+[data-raptorhunt-root] .rh-ridge button[data-retry=true],[data-raptorhunt-root] .rh-ridge button[data-retry=true]:hover:enabled{border-color:#ffb192;background:#402b26;color:#ffddc5;}
+.rh-ridge-science{padding:14px 18px 5px;margin-top:14px;background:#122d3b;color:#d5ebed;font-size:14px;}
+.rh-ridge-science p+p{margin-top:6px;}
+.rh-ridge-science strong{color:#fee9ae;}
+.rh-ridge-compare{border-inline-start:3px solid #b2dacc;background:#0a1e30;padding:12px;margin:4px 0 12px;}
+.rh-wind-test{padding:14px;margin:10px 0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:center;gap:14px 22px;background:#081b2d;border-radius:12px;border:1px solid #52778a;color:#edf9f7;overflow-wrap:anywhere;}
+.rh-wind-test h3{color:#ffeba5;line-height:1.3;font-weight:850;font-size:19px;}
+.rh-wind-test svg{display:block;max-width:370px;width:100%;margin:0 auto 8px;border-radius:10px;background:linear-gradient(#1e4656,#0c2236);}
+.rh-wind-test label{width:100%;margin:8px 0 12px;}
+.rh-wind-test select{min-height:44px;min-width:0;max-width:100%;flex:1;padding:6px 28px 6px 10px;border:1px solid #7da9bd;background-color:#152d3c;color:#eff9fa;border-radius:9px;font-weight:670;font-size:16px;}
+.rh-wind-picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+[data-raptorhunt-root] .rh-wind-picks button{flex:1 1 80px;padding:7px 8px;font-size:14px;white-space:normal;}
+.rh-wind-before{color:#cdfcff;}
+.rh-wind-after{color:#ffd677;}
+.rh-wind-test [role=status] p{margin:4px 0;font-weight:650;}
+.rh-wind-test [role=status] p:last-child{border-top:1px solid #52778a;margin-top:8px;padding-top:8px;font-weight:500;}
+.rh-ridge[data-contrast=true] .rh-wind-test,.rh-ridge[data-contrast=true] .rh-wind-test select{border-color:#fff;background:#000;color:#fff;}
+.rh-ridge-log{border-top:1px solid #406376;margin-top:6px;}
+.rh-ridge-log summary{display:list-item;line-height:1.5;padding:11px 0;}
+.rh-ridge-log ol{padding:0 0 6px 23px;list-style:decimal;}
+.rh-ridge-log button{margin:10px 0 7px;}
+.rh-ridge-log li{margin:7px 0;}
+.rh-ridge-scroll{overflow:auto;margin:10px 0;}
+.rh-ridge-scroll table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap;}
+.rh-ridge-scroll caption{text-align:start;padding-bottom:8px;font-weight:700;}
+.rh-ridge-scroll th,.rh-ridge-scroll td{text-align:start;padding:8px;border:1px solid #587685;}
+.rh-ridge-scroll th{color:#ffedad;}
+.rh-ridge-scroll tr[data-next=true]{background:#1c4a52;color:#f1fffe;}
+[data-raptorhunt-root] .rh-ridge-link{width:100%;margin:0 auto 14px;justify-content:flex-start;gap:14px;min-height:60px;text-align:start;background:linear-gradient(110deg,#153c43,#152b3e);border-color:#6a9b9a;color:#fff5d3;padding:10px 16px;scroll-margin-top:14px;}
+.rh-ridge-link svg{width:55px;height:35px;flex-shrink:0;}
+.rh-ridge-link strong,.rh-ridge-link small{display:block;}
+.rh-ridge-link strong{font-weight:800;font-size:17px;}
+.rh-ridge-link small{margin-top:4px;font-size:14px;font-weight:540;color:#cbe9e7;}
+.rh-ridge-link span:last-child{margin-left:auto;font-size:22px;}
+@container rh-ridge (max-width:770px) {
+  .rh-ridge-body{grid-template-columns:minmax(0,1fr);gap:10px;}
+  .rh-ridge-panel{padding:11px;}
+  .rh-ridge-sub{font-size:13px;}
+  .rh-ridge-moves{margin-top:8px;}
+  .rh-ridge-moves button span{display:flex;align-items:baseline;gap:3px 9px;flex-wrap:wrap;}
+  [data-raptorhunt-root] .rh-ridge-moves button{min-height:46px;padding:7px 10px;}
+  .rh-ridge-last{font-size:14px;padding:8px 12px;min-height:4.2em;}
+  .rh-ridge-science{padding:12px 12px 5px;}
+  .rh-ridge-metrics{padding:7px;}
+}
+@container rh-ridge (max-width:535px) {
+  .rh-ridge-head+p{font-size:14px;margin:4px 0 9px;line-height:1.35;}
+  .rh-ridge-routes{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:9px;}
+  [data-raptorhunt-root] .rh-ridge-head button,[data-raptorhunt-root] .rh-ridge-routes button{font-size:13px;padding:6px 8px;gap:3px;}
+  .rh-ridge-metrics span{font-size:12px;flex-direction:column;}
+  .rh-ridge h3{margin:4px 0;}
+  .rh-ridge-panel p{line-height:1.35;}
+}
+.rh-ridge[data-contrast=true],.rh-ridge[data-contrast=true] :is(.rh-ridge-panel,.rh-ridge-visual,.rh-ridge-science,.rh-ridge-compare){background:#000;color:white;border-color:#ff0;}
+[data-raptorhunt-root] .rh-ridge[data-contrast=true] button{background:#000;color:#fff;border-color:#fff;}
+[data-raptorhunt-root] .rh-ridge[data-contrast=true] button[aria-pressed=true]{background:#ff0;color:#000;}
+[data-raptorhunt-root] .rh-ridge[data-contrast=true] button:disabled{color:#ccc;border-color:#bbb;}
+@media(prefers-reduced-motion:reduce){[data-raptorhunt-root] .rh-ridge button,[data-raptorhunt-root] .rh-ridge-link{transition:none;}}
+
+[data-raptorhunt-root] .rh-hero-actions .rh-hero-action{padding-inline:14px;min-height:46px;}
+[data-raptorhunt-root] .rh-hero-actions .rh-hero-action-ridge{background:#14383c;border:1px solid #85c9be;color:#c7fff1;}
+[data-raptorhunt-root] .rh-hero-actions .rh-hero-action-ridge:hover{background:#245359;}
+[data-raptorhunt-root] .rh-spotlight-note{font-size:12px;color:#c3dbe2;line-height:1.4;}
+[data-raptorhunt-root] .rh-spotlight-posture span{font-size:12px;}
+[data-raptorhunt-root] .rh-spotlight-posture button,[data-raptorhunt-root] .rh-spotlight-motion{min-height:40px;}
+[data-raptorhunt-root] .rh-spotlight-heading{padding-block:6px;}
+[data-raptorhunt-root] .rh-hero-actions .rh-hero-action:focus-visible{outline:3px solid #f7d773;outline-offset:3px;}
+[data-raptorhunt-root] .rh-nav-home,[data-raptorhunt-root] .rh-nav-breadcrumb,[data-raptorhunt-root] [data-raptor-section-switcher]{min-height:44px;}
+[data-raptorhunt-root][data-ridge-open=true] .rh-section-intro{gap:8px;padding-block:8px;}
+[data-raptorhunt-root][data-ridge-open=true] :is(.rh-section-intro-kicker,.rh-section-intro-copy,.rh-section-visited,.rh-section-progress-label,.rh-section-progress){display:none;}
+@container(max-width:750px){
+  [data-raptorhunt-root] .rh-nav-topbar{gap:6px;padding:6px;display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;}
+  .rh-nav-topbar>.rh-nav-home{grid-row:1;grid-column:1;}
+  .rh-nav-topbar>.rh-search-field{grid-column:2;grid-row:1;width:100%;max-width:none;}
+  [data-raptorhunt-root] .rh-nav-topbar .rh-nav-search{font-size:16px;padding-inline:10px 36px;}
+  [data-raptorhunt-root] .rh-nav-topbar .rh-nav-search:placeholder-shown{padding-inline-end:5px;text-overflow:ellipsis;}
+  [data-raptorhunt-root] .rh-nav-topbar .rh-nav-search::placeholder{font-size:14px;text-overflow:ellipsis;}
+  .rh-nav-topbar>span.text-slate-400{display:none;}
+  .rh-nav-topbar>.rh-nav-breadcrumb{grid-column:1;grid-row:2;max-width:120px;white-space:normal;overflow-wrap:anywhere;}
+  .rh-nav-topbar>.rh-inquiry-button{grid-column:1/-1;width:100%;}
+  .rh-nav-topbar>label{grid-column:2;grid-row:2;display:block;min-width:0;width:100%;}
+  .rh-nav-topbar>label>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+  [data-raptorhunt-root] [data-raptor-section-switcher]{display:block;width:100%;max-width:100%;min-width:0;font-size:15px;}
+  [data-raptorhunt-root] .rh-nav-topbar .rh-nav-breadcrumb{padding-inline:8px;max-width:min(34cqi,149px);font-size:12px;}
+  [data-raptorhunt-root] .rh-section-intro{grid-template-columns:minmax(0,1fr);padding:10px;gap:7px;}
+  [data-raptorhunt-root] .rh-section-intro .rh-section-intro-kicker{display:none;}
+  [data-raptorhunt-root] .rh-section-intro-copy{line-height:1.4;font-size:14px;margin-top:4px;}
+  [data-raptorhunt-root] .rh-section-intro-title{line-height:1.2;font-size:21px;margin:0;}
+  [data-raptorhunt-root] .rh-section-intro .rh-section-intro-side{display:flex;flex-wrap:wrap;flex-direction:row;gap:4px 10px;align-items:center;}
+  [data-raptorhunt-root] .rh-section-intro-side .rh-section-progress{flex:1 1 32px;}
+  [data-raptorhunt-root] .rh-section-intro-side .rh-section-intro-actions{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr));width:100%;gap:4px;}
+  [data-raptorhunt-root] .rh-section-intro .rh-section-intro-action{display:flex;justify-content:center;align-items:center;gap:3px;padding:5px;min-height:44px;font-size:12px;white-space:normal;overflow-wrap:anywhere;}
+  [data-raptorhunt-root] .rh-ridge-link{padding-inline:10px;gap:8px;}
+  .rh-ridge-link svg{width:42px;}
+  .rh-ridge-link small{font-size:13px;}
+  .rh-command-deck .rh-hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+  .rh-command-deck .rh-hero-actions .rh-hero-action-primary{grid-column:1/-1;}
+  [data-raptorhunt-root] .rh-hero-actions .rh-hero-action{font-size:14px;padding:8px;min-height:44px;white-space:normal;}
+  [data-raptorhunt-root] .rh-spotlight-posture button,[data-raptorhunt-root] .rh-spotlight-motion{min-height:44px;}
+}
+@container(max-width:345px){
+  [data-raptorhunt-root] .rh-nav-topbar .rh-nav-breadcrumb{max-width:85px;font-size:12px;padding-inline:4px;}
+  [data-raptorhunt-root] .rh-nav-topbar .rh-nav-search{padding-inline:6px 32px;}
+  .rh-hero-actions .rh-hero-action{overflow-wrap:anywhere;}
+}
+
 .rh-workbench-footer{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;}
 .rh-aero-strip{padding:11px 14px;border-radius:12px;background:#0b1c29;border:1px solid #355264;min-width:0;}
 .rh-aero-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:6px;}
@@ -1390,14 +1592,14 @@
     '.rh-flight-species-profile-emoji{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(251,191,36,.7);border-radius:10px;background:rgba(120,53,15,.5);font-size:23px;}',
     '.rh-flight-species-profile-name{color:#fef3c7;font:900 14px/1.2 ui-sans-serif,system-ui;}',
     '.rh-flight-species-profile-style{display:block;margin-top:3px;color:#bae6fd;font:700 10px/1.35 ui-sans-serif,system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-    '.rh-flight-species-profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}',
+    '.rh-flight-species-profile-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;}',
     '.rh-flight-species-profile-stat{min-width:0;padding:7px 8px;border:1px solid rgba(100,116,139,.55);border-radius:8px;background:rgba(2,6,23,.38);}',
     '.rh-flight-species-profile-label{display:block;color:#a5f3fc;font:800 9px/1.1 ui-sans-serif,system-ui;letter-spacing:.08em;text-transform:uppercase;}',
     '.rh-flight-species-profile-value{display:block;margin-top:3px;color:#fff;font:900 12px/1.15 ui-monospace,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
     '.rh-flight-telemetry-strip{position:absolute;z-index:12;top:10px;left:50%;transform:translateX(-50%);display:flex;max-width:calc(100% - 20px);overflow:hidden;border:1px solid rgba(103,232,249,.72);border-radius:11px;background:rgba(2,6,23,.86);box-shadow:0 8px 24px rgba(0,0,0,.28);backdrop-filter:blur(6px);pointer-events:none;}',
     '.rh-flight-state{position:absolute;z-index:13;top:64px;left:10px;display:inline-flex;align-items:center;gap:6px;min-height:25px;padding:5px 8px;border:1px solid rgba(148,163,184,.62);border-radius:999px;background:rgba(2,6,23,.84);color:#e2e8f0;font:900 9px/1 ui-sans-serif,system-ui;letter-spacing:.1em;text-transform:uppercase;box-shadow:0 5px 14px rgba(0,0,0,.24);pointer-events:none;}.rh-flight-state::before{content:"";width:6px;height:6px;border-radius:50%;background:#94a3b8;box-shadow:0 0 8px currentColor;}.rh-flight-state[data-flight-state="glide"]{border-color:rgba(103,232,249,.68);color:#cffafe;}.rh-flight-state[data-flight-state="glide"]::before{background:#67e8f9;}.rh-flight-state[data-flight-state="climb"],.rh-flight-state[data-flight-state="thermal"]{border-color:rgba(74,222,128,.72);color:#dcfce7;}.rh-flight-state[data-flight-state="climb"]::before,.rh-flight-state[data-flight-state="thermal"]::before{background:#4ade80;}.rh-flight-state[data-flight-state="thermal"]::after{content:" · LIFT";font-size:8px;letter-spacing:.06em;color:#86efac;}.rh-flight-state[data-flight-state="dive"],.rh-flight-state[data-flight-state="descent"]{border-color:rgba(251,191,36,.82);color:#fef3c7;}.rh-flight-state[data-flight-state="dive"]::before,.rh-flight-state[data-flight-state="descent"]::before{background:#fbbf24;}.rh-flight-state[data-flight-state="pull-up"]{border-color:rgba(244,114,182,.78);color:#fce7f3;}.rh-flight-state[data-flight-state="pull-up"]::before{background:#f472b6;}.rh-flight-state[data-flight-state="landed"],.rh-flight-state[data-flight-state="stunned"]{border-color:rgba(251,146,60,.78);color:#ffedd5;}.rh-flight-state[data-flight-state="landed"]::before,.rh-flight-state[data-flight-state="stunned"]::before{background:#fb923c;}.rh-flight-state[data-flight-state="paused"]{border-color:rgba(148,163,184,.78);color:#e2e8f0;}.rh-flight-state[data-flight-state="paused"]::before{background:#cbd5e1;}.rh-flight-state[data-flight-state="stunned"]::before{width:10px;height:10px;flex:0 0 10px;background:conic-gradient(#fdba74 var(--rh-recovery-progress,0%),rgba(251,146,60,.2) 0);mask:radial-gradient(farthest-side,transparent 55%,#000 60%);box-shadow:none;}.rh-flight-state[data-flight-state="focus"]{border-color:rgba(165,243,252,.9);color:#ecfeff;}.rh-flight-state[data-flight-state="focus"]::before{background:#a5f3fc;}@media(forced-colors:active){.rh-flight-state[data-flight-state="stunned"]::before{background:CanvasText;mask:none;}}',
     '.rh-flight-wind{position:absolute;z-index:13;top:94px;left:10px;display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:4px 7px;border:1px solid rgba(103,232,249,.48);border-radius:7px;background:rgba(2,6,23,.72);color:#bae6fd;font:800 9px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;box-shadow:0 4px 12px rgba(0,0,0,.2);pointer-events:none;}.rh-flight-wind::before{content:"↑";display:inline-block;flex:0 0 11px;width:11px;text-align:center;color:#67e8f9;font-size:11px;transform:rotate(var(--rh-wind-angle,0deg));}.rh-flight-wind[data-wind-flow="calm"]::before{content:"·";transform:none;}.rh-flight-wind[data-wind-state="thermal"]{border-color:rgba(74,222,128,.72);color:#dcfce7;}.rh-flight-wind[data-wind-state="thermal"]::before{color:#4ade80;}',
-    '.rh-flight-altitude-gauge{position:absolute;z-index:13;top:50%;right:10px;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translateY(-50%);pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.8));}.rh-flight-altitude-label{color:#bae6fd;font:900 8px/1 ui-sans-serif,system-ui;letter-spacing:.12em;}.rh-flight-altitude-track{position:relative;width:8px;height:112px;border:1px solid rgba(148,163,184,.72);border-radius:999px;background:rgba(2,6,23,.78);overflow:visible;}.rh-flight-altitude-track::before,.rh-flight-altitude-track::after{content:"";position:absolute;left:12px;width:5px;border-top:1px solid rgba(148,163,184,.62);}.rh-flight-altitude-track::before{top:25%;}.rh-flight-altitude-track::after{top:50%;}.rh-flight-altitude-fill{position:absolute;right:0;bottom:0;left:0;height:0;border-radius:inherit;background:linear-gradient(0deg,#f97316,#fbbf24 48%,#67e8f9);transition:height .18s linear,background .18s linear;}.rh-flight-altitude-marker{position:absolute;left:50%;bottom:0;width:16px;height:3px;transform:translate(-50%,50%);border-radius:99px;background:#fff7ed;box-shadow:0 0 8px rgba(251,191,36,.85);transition:bottom .18s linear,background .18s linear;}.rh-flight-altitude-value{min-width:36px;color:#f8fafc;font:800 9px/1 ui-monospace,Menlo,monospace;text-align:center;white-space:nowrap;}.rh-flight-altitude-gauge[data-altitude-state="low"] .rh-flight-altitude-track{border-color:rgba(248,113,113,.92);}.rh-flight-altitude-gauge[data-altitude-state="low"] .rh-flight-altitude-fill{background:#f87171;}.rh-flight-altitude-gauge[data-altitude-state="low"] .rh-flight-altitude-marker{background:#fecaca;box-shadow:0 0 10px rgba(248,113,113,.9);}.rh-flight-altitude-gauge[data-altitude-state="high"] .rh-flight-altitude-track{border-color:rgba(103,232,249,.82);}',
+    '.rh-flight-altitude-gauge{position:absolute;z-index:13;top:50%;right:10px;display:flex;flex-direction:column;align-items:center;gap:4px;transform:translateY(-50%);pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.8));}.rh-flight-altitude-label{color:#bae6fd;font:900 8px/1 ui-sans-serif,system-ui;letter-spacing:.12em;}.rh-flight-altitude-track{position:relative;width:8px;height:112px;border:1px solid rgba(148,163,184,.72);border-radius:999px;background:rgba(2,6,23,.78);overflow:visible;}.rh-flight-altitude-track::before,.rh-flight-altitude-track::after{content:"";position:absolute;left:12px;width:5px;border-top:1px solid rgba(148,163,184,.62);}.rh-flight-altitude-track::before{top:25%;}.rh-flight-altitude-track::after{top:50%;}.rh-flight-altitude-fill{position:absolute;right:0;bottom:0;left:0;height:0;border-radius:inherit;background:linear-gradient(0deg,#f97316,#fbbf24 48%,#67e8f9);transition:height .18s linear,background .18s linear;}.rh-flight-altitude-marker{position:absolute;left:50%;bottom:0;width:16px;height:3px;transform:translate(-50%,50%);border-radius:99px;background:#fff7ed;box-shadow:0 0 8px rgba(251,191,36,.85);transition:bottom .18s linear,background .18s linear;}.rh-flight-altitude-value{min-width:36px;color:#f8fafc;font:800 9px/1 ui-monospace,Menlo,monospace;text-align:center;white-space:nowrap;}.rh-flight-altitude-gauge[data-altitude-state="low"] .rh-flight-altitude-track{border-color:rgba(248,113,113,.92);}.rh-flight-altitude-gauge[data-altitude-state="low"] .rh-flight-altitude-fill{background:#f87171;}.rh-flight-altitude-gauge[data-altitude-state="low"] .rh-flight-altitude-marker{background:#fecaca;box-shadow:0 0 10px rgba(248,113,113,.9);}.rh-flight-altitude-gauge[data-altitude-state="thermal"] .rh-flight-altitude-track{border-color:rgba(74,222,128,.92);}.rh-flight-altitude-gauge[data-altitude-state="thermal"] .rh-flight-altitude-fill{background:linear-gradient(0deg,#16a34a,#4ade80 55%,#bbf7d0);}.rh-flight-altitude-gauge[data-altitude-state="thermal"] .rh-flight-altitude-marker{background:#dcfce7;box-shadow:0 0 10px rgba(74,222,128,.92);}.rh-flight-altitude-gauge[data-altitude-state="high"] .rh-flight-altitude-track{border-color:rgba(103,232,249,.82);}',
     '.rh-talon-ratio-panel{display:grid;gap:10px;padding:11px 12px;border:1px solid rgba(251,146,60,.42);border-radius:11px;background:linear-gradient(110deg,rgba(67,20,7,.5),rgba(15,23,42,.78));}.rh-talon-ratio-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#fed7aa;font:800 10px/1.25 ui-sans-serif,system-ui;letter-spacing:.04em;text-transform:uppercase;}.rh-talon-ratio-head strong{color:#fef3c7;font:800 9px/1.25 ui-monospace,Menlo,monospace;letter-spacing:0;text-transform:none;}',
     '.rh-talon-ratio-row{display:grid;gap:5px;}.rh-talon-ratio-label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#fed7aa;font:800 10px/1.1 ui-sans-serif,system-ui;}.rh-talon-ratio-label span{letter-spacing:.05em;text-transform:uppercase;}.rh-talon-ratio-label strong{color:#fff7ed;font:900 12px/1 ui-monospace,Menlo,monospace;white-space:nowrap;}.rh-talon-ratio-track{position:relative;height:10px;border:1px solid rgba(148,163,184,.62);border-radius:999px;background:rgba(2,6,23,.78);overflow:visible;}.rh-talon-ratio-track::after{content:"";position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:2px;background:#fef3c7;box-shadow:0 0 0 1px rgba(15,23,42,.75),0 0 8px rgba(254,243,199,.72);}.rh-talon-ratio-row[data-ratio-kind="grip"] .rh-talon-ratio-track::after{left:66.6667%;}.rh-talon-ratio-row[data-ratio-kind="reach"] .rh-talon-ratio-track::after{left:33.3333%;}.rh-talon-ratio-fill{display:block;height:100%;max-width:100%;border-radius:inherit;background:linear-gradient(90deg,#fbbf24,#fed7aa);transition:width .2s ease,background .2s ease;}.rh-talon-ratio-row[data-ratio-state="clear"] .rh-talon-ratio-fill{background:linear-gradient(90deg,#34d399,#a7f3d0);}.rh-talon-ratio-row[data-ratio-state="partial"] .rh-talon-ratio-fill{background:linear-gradient(90deg,#f59e0b,#fde68a);}.rh-talon-ratio-row[data-ratio-state="risk"] .rh-talon-ratio-fill{background:linear-gradient(90deg,#f87171,#fecaca);}.rh-talon-ratio-caption{color:#cbd5e1;font:700 9px/1.2 ui-sans-serif,system-ui;}.rh-talon-ratio-scale{display:flex;justify-content:space-between;color:#94a3b8;font:700 8px/1 ui-monospace,Menlo,monospace;}.rh-talon-ratio-row[data-ratio-state="clear"] .rh-talon-ratio-caption{color:#bbf7d0;}.rh-talon-ratio-row[data-ratio-state="risk"] .rh-talon-ratio-caption{color:#fecaca;}@media(max-width:520px){.rh-talon-ratio-panel{padding:10px;}.rh-talon-ratio-head strong{flex-basis:100%;}.rh-talon-ratio-label strong{font-size:11px;}}@media(prefers-reduced-motion:reduce){.rh-talon-ratio-fill{transition:none;}}@media(forced-colors:active){.rh-talon-ratio-panel,.rh-talon-ratio-track{border-color:CanvasText;background:Canvas;color:CanvasText}.rh-talon-ratio-head,.rh-talon-ratio-head strong,.rh-talon-ratio-label,.rh-talon-ratio-label strong,.rh-talon-ratio-caption,.rh-talon-ratio-scale{color:CanvasText}.rh-talon-ratio-track::after{background:CanvasText;box-shadow:none}.rh-talon-ratio-fill{background:Highlight!important;}}',
     '.rh-vision-field-map{display:grid;gap:9px;padding:11px 12px;border:1px solid rgba(129,140,248,.42);border-radius:11px;background:linear-gradient(110deg,rgba(30,27,75,.48),rgba(15,23,42,.78));}.rh-vision-field-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#c7d2fe;font:800 10px/1.2 ui-sans-serif,system-ui;letter-spacing:.06em;text-transform:uppercase;}.rh-vision-field-head strong{display:block;margin-top:3px;color:#eef2ff;font:900 12px/1.1 ui-sans-serif,system-ui;letter-spacing:0;text-transform:none;}.rh-vision-field-legend{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#cbd5e1;font:700 9px/1.1 ui-sans-serif,system-ui;letter-spacing:0;text-transform:none;}.rh-vision-field-legend-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}.rh-vision-field-swatch{width:9px;height:9px;border:1px solid rgba(255,255,255,.42);border-radius:3px;background:#f59e0b;}.rh-vision-field-swatch-binocular{background:#fde047;}',
@@ -1444,7 +1646,7 @@
     '[data-raptor-flight-stage="true"]:fullscreen canvas,[data-raptor-flight-stage="true"]:-webkit-full-screen canvas,[data-raptor-flight-stage="true"][data-allo-fullscreen-active="true"] canvas{width:100%!important;height:100%!important;}',
     '@media(max-width:760px){[data-raptor-flight-stage="true"]{height:58vh;min-height:390px;}.rh-flight-controls{display:grid;grid-template-columns:1fr;align-items:stretch;gap:8px;max-height:42vh;overflow-y:auto;overscroll-behavior:contain;}.rh-flight-controls-group{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:7px;}.rh-flight-controls-run{grid-template-columns:repeat(3,minmax(0,1fr));}.rh-flight-controls-flight{grid-template-columns:repeat(3,minmax(0,1fr));}.rh-flight-control-label{grid-column:1/-1;}.rh-flight-btn{width:100%;min-width:0;padding-left:6px;padding-right:6px;}.rh-flight-mission-hud{top:104px;left:auto;right:8px;bottom:auto;max-width:calc(50% - 12px);}.rh-flight-wind{max-width:calc(47% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.rh-flight-altitude-gauge{right:7px;top:58%;}.rh-flight-lock-meters{left:8px;transform:none;top:184px;width:min(190px,calc(50% - 16px));}.rh-flight-altitude-track{height:96px;}.rh-flight-coach{left:8px;right:8px;bottom:8px;width:auto;}}@media(max-width:400px){.rh-flight-controls-flight{grid-template-columns:repeat(2,minmax(0,1fr));}}',
     '@media(max-width:760px){.rh-flight-telemetry-strip{top:8px;left:8px;right:8px;transform:none;max-width:none;width:auto;}.rh-flight-metric{min-width:0;flex:1 1 0;padding:6px 4px;overflow:hidden;}.rh-flight-metric-value{font-size:11px;}.rh-flight-metric:nth-child(6){display:none;}.rh-flight-settings{width:100%;}.rh-flight-settings>summary{width:100%;}.rh-flight-settings-panel{position:static;width:100%;margin-top:8px;}.rh-active-flight-bar{align-items:flex-start;}}',
-    '@media(prefers-reduced-motion:reduce){.rh-flight-reticle{transition:none;}.rh-flight-reticle[data-target-state="ready"]{transform:translate(-50%,-50%);}}@media(max-width:760px){.rh-flight-species-profile{grid-template-columns:1fr;gap:9px;}.rh-flight-species-profile-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}@media(max-width:430px){[data-raptor-flight-stage="true"]{height:54vh;min-height:350px;}.rh-flight-btn{font-size:11px;padding:8px 4px;}.rh-flight-target-cue{top:54px;font-size:10px;}.rh-flight-lock-meters{top:176px;width:min(160px,calc(50% - 14px));}.rh-flight-mission-hud{top:91px;font-size:10px;max-width:calc(48% - 10px);}.rh-flight-wind{font-size:8px;letter-spacing:0;}.rh-flight-altitude-gauge{right:5px;}.rh-flight-altitude-label{font-size:7px;}.rh-flight-altitude-track{height:84px;width:7px;}.rh-flight-altitude-value{font-size:8px;min-width:30px;}.rh-flight-coach-copy{font-size:11px;}.rh-flight-coach-actions .rh-flight-btn{width:auto;min-width:68px;}.rh-flight-species-profile-grid{gap:5px;}.rh-flight-species-profile-stat{padding:6px;}.rh-flight-debrief{grid-template-columns:repeat(2,minmax(0,1fr));}}',
+    '@media(prefers-reduced-motion:reduce){.rh-flight-reticle{transition:none;}.rh-flight-reticle[data-target-state="ready"]{transform:translate(-50%,-50%);}}@media(max-width:760px){.rh-flight-species-profile{grid-template-columns:1fr;gap:9px;}.rh-flight-species-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}@media(max-width:430px){[data-raptor-flight-stage="true"]{height:54vh;min-height:350px;}.rh-flight-btn{font-size:11px;padding:8px 4px;}.rh-flight-target-cue{top:54px;font-size:10px;}.rh-flight-lock-meters{top:176px;width:min(160px,calc(50% - 14px));}.rh-flight-mission-hud{top:91px;font-size:10px;max-width:calc(48% - 10px);}.rh-flight-wind{font-size:8px;letter-spacing:0;}.rh-flight-altitude-gauge{right:5px;}.rh-flight-altitude-label{font-size:7px;}.rh-flight-altitude-track{height:84px;width:7px;}.rh-flight-altitude-value{font-size:8px;min-width:30px;}.rh-flight-coach-copy{font-size:11px;}.rh-flight-coach-actions .rh-flight-btn{width:auto;min-width:68px;}.rh-flight-species-profile-grid{gap:5px;}.rh-flight-species-profile-stat{padding:6px;}.rh-flight-debrief{grid-template-columns:repeat(2,minmax(0,1fr));}}',
     '@media(max-width:760px){[data-raptor-flight-stage]{min-height:460px;}[data-raptor-flight-stage] .rh-flight-target-cue{top:64px;left:max(144px,calc(47% + 10px));right:8px;max-width:none;transform:none;box-sizing:border-box;padding:5px 7px;font-size:10px;line-height:1.3;overflow-wrap:anywhere;}[data-raptor-flight-stage] .rh-flight-mission-hud{top:max(104px,var(--rh-cue-bottom,104px));}}',
     '@media(max-width:430px){.rh-flight-mission-hud[data-hunt-step] .rh-flight-mission-route-label{font-size:6px;letter-spacing:0;}}',
     '@media(max-width:430px){.rh-flight-metric{min-width:0}.rh-flight-metric:nth-child(4),.rh-flight-metric:nth-child(6){display:none;}.rh-flight-metric-value{font-size:12px;}}',
@@ -1924,6 +2126,74 @@
 }
 @media(forced-colors:active){.rh-flight-reticle{filter:none;opacity:1;}.rh-reticle-ring{-webkit-mask-image:none;mask-image:none;border:2px solid CanvasText!important;}.rh-reticle-tick,.rh-reticle-dot{background:CanvasText!important;}.rh-target-corner{border-width:2px;}.rh-target-label{background:Canvas;box-shadow:none;}}
 `;
+  st.textContent += `
+/* Flight school. Give the pilot one task at a time and reuse the mission
+   instrument for an observation, keeping the same space for the control row. */
+[data-raptor-school-basics=true] .rh-target-tracker,
+[data-raptor-school-basics=true] .rh-flight-target-cue,
+[data-raptor-school-basics=true] .rh-flight-reticle,
+[data-raptor-school-basics=true] .rh-flight-lock-meters,
+[data-raptor-school-watch=true] .rh-flight-mission-route{display:none!important}
+.rh-flight-mission-hud[data-raptor-school-watch=true] .rh-flight-mission-phase{color:#a1e3e2}
+[data-raptor-sim-shell] .rh-flight-coach{background:linear-gradient(125deg,#0a212cfa,#081628fa);border:1px solid #81d1d6;border-radius:13px;box-shadow:0 5px 20px #07132240;padding:11px 13px;max-width:calc(100% - 16px);box-sizing:border-box;width:min(354px,calc(100% - 20px))}
+[data-raptor-sim-shell] .rh-flight-coach-head{font-size:11px;color:#a9efe8;letter-spacing:.075em;align-items:center}
+[data-raptor-sim-shell] .rh-flight-coach-title{font-size:18px;line-height:1.24;letter-spacing:-.025em;margin:4px 0;color:#fff}
+[data-raptor-sim-shell] .rh-flight-coach-copy{font-size:13px;line-height:1.37;color:#e4f1f4}
+.rh-flight-coach .rh-school-meter{display:inline-flex;align-items:center;gap:4px}
+.rh-school-meter i{height:5px;width:14px;border-radius:8px;border:1px solid #65828d}
+.rh-school-meter [data-current=true]{background:#ffe0a1;border-color:#ffe0a1;width:21px}
+.rh-school-meter [data-complete=true]{background:#82d3c4;border-color:#82d3c4}
+[data-raptor-sim-shell] .rh-flight-coach-actions{display:flex;align-items:center;gap:6px;margin-top:9px}
+[data-raptor-sim-shell] .rh-flight-coach-actions button{flex:0 1 auto;font:700 13px/1.2 system-ui;min-height:44px;min-width:44px;padding:6px 10px;display:inline-flex;align-items:center;justify-content:center}
+[data-raptor-sim-shell] .rh-flight-coach-actions .rh-lesson-action{color:#062b30;background:#a2e6df;border-color:#b5ede4}
+[data-raptor-sim-shell] .rh-flight-coach-actions .rh-lesson-action:hover{color:#062b30;background:#d6fcfa}
+.rh-flight-coach-actions .rh-scenic-toggle svg{width:20px;height:20px}
+.rh-flight-coach[data-raptor-flight-tutorial=target] .rh-flight-coach-copy[data-revise=true]{color:#ffe4af}
+@media(max-width:365px){
+  [data-raptor-sim-shell] .rh-flight-coach{padding:9px}
+  [data-raptor-sim-shell] .rh-flight-coach-actions button{padding:5px}
+  [data-raptor-sim-shell] .rh-flight-coach-actions{gap:4px}
+}
+/* In an embedded phone viewport put the main controls immediately under the
+   scene. Keep them in place as the instructions change or are skipped. */
+[data-raptor-sim-shell][data-raptor-inset][data-raptor-short-portrait=true]>[data-raptor-flight-stage=true]:not([data-raptor-study=true]):not([data-raptor-path-review=true]){
+  min-height:214px;
+  height:clamp(214px,calc(var(--rh-flight-room) - 252px),460px);
+}
+[data-raptor-sim-shell][data-raptor-inset][data-raptor-short-portrait=true]>.rh-flight-mission-dock{order:1;}
+[data-raptor-inset] .rh-flight-controls .rh-flight-coach{
+  position:relative;inset:auto;grid-column:1/-1;grid-row:3;z-index:1;
+  width:100%;max-width:none;margin:0;padding:6px 9px;border-radius:10px;scroll-margin-block-end:96px;
+}
+[data-raptor-inset] .rh-flight-coach .rh-flight-coach-title{margin:1px 0;font-size:15px;line-height:1.2}
+[data-raptor-inset] .rh-flight-coach .rh-flight-coach-copy{font-size:12px;line-height:1.3}
+[data-raptor-inset] .rh-flight-coach .rh-flight-coach-actions{margin-top:5px}
+[data-raptor-sim-shell][data-raptor-inset][data-raptor-short-portrait=true] .rh-flight-pause{padding:6px}
+[data-raptor-sim-shell][data-raptor-inset][data-raptor-short-portrait=true] .rh-flight-pause-card{max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px}
+[data-raptor-sim-shell][data-raptor-inset][data-raptor-short-portrait=true] .rh-flight-pause-card p{margin:3px 0}
+[data-raptor-sim-shell][data-raptor-inset][data-raptor-short-portrait=true] .rh-flight-pause-card button{min-height:44px;padding:6px 8px}
+[data-raptor-sim-shell][data-raptor-inset][data-raptor-short-portrait=true] .rh-pause-views{margin-top:6px;gap:6px}
+[data-raptor-sim-shell][data-raptor-inset][data-raptor-short-portrait=true]>[data-raptor-flight-stage=true][data-raptor-study=true]{
+  min-height:330px;
+  height:clamp(330px,var(--rh-flight-room),670px);
+}
+[data-raptor-sim-shell][data-raptor-inset][data-raptor-short-portrait=true] [data-raptor-study=true]>.rh-study-header{top:8px;left:8px;right:8px}
+[data-raptor-sim-shell][data-raptor-inset][data-raptor-short-portrait=true] [data-raptor-study=true]>.rh-study-panel{
+  grid-template-columns:minmax(0,1fr);gap:10px;left:8px;right:8px;bottom:8px;
+  padding:10px 12px;max-height:48%;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;
+}
+[data-raptor-sim-shell][data-raptor-inset][data-raptor-short-portrait=true]>[data-raptor-flight-stage=true]{order:-2}
+[data-raptor-sim-shell][data-raptor-inset][data-raptor-short-portrait=true]>:is(.rh-path-panel,.rh-motion-panel):not([hidden]){order:-1;padding:10px 12px}
+[data-raptor-sim-shell][data-raptor-inset][data-raptor-short-portrait=true]>[data-raptor-flight-stage=true][data-raptor-path-review=true]{
+  min-height:204px;
+  height:clamp(204px,calc(var(--rh-flight-room) - 210px),320px);
+}
+[data-raptor-sim-shell]>.rh-flight-coach{position:relative;inset:auto;flex:none;order:0;max-width:none;width:100%;z-index:1;border-radius:0;border-inline:0;padding:9px 12px}
+[data-raptor-sim-shell]>.rh-flight-coach .rh-flight-coach-title{margin:2px 0;font-size:16px}
+[data-raptor-sim-shell]>.rh-flight-coach .rh-flight-coach-actions{margin-top:6px}
+[data-raptor-flight-stage][data-raptor-school-position=below]:not([data-raptor-perched=true])+.rh-flight-mission-dock:has(.rh-flight-mission-hud[data-boundary-return=""]){display:none!important}
+@container(min-width:500px){[data-raptor-sim-shell]>.rh-flight-coach{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}[data-raptor-sim-shell]>.rh-flight-coach>.rh-flight-coach-actions{grid-area:1 / 2 / 4;max-width:288px}}
+@media(forced-colors:active){.rh-school-meter [data-current=true]{background:Highlight;border:2px solid Highlight}.rh-school-meter [data-complete=true]{border:2px solid CanvasText}}\n`;
   if (document.head) document.head.appendChild(st);
 })();
 
@@ -4940,9 +5210,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     { id: 'q39', difficulty: 'medium', q: 'Which conservation action contributed MOST to peregrine recovery from 50 pairs (1972) to 3,200 pairs (2020)?',
       options: ['Habitat restoration', 'Captive breeding + hacking using falconry techniques', 'Translocation of wild-caught adults from Europe and Alaska into the eastern US', 'Predator removal'], correctIdx: 1,
       explanation: 'The Peregrine Fund (founded 1970 by Tom Cade at Cornell) ran captive-breeding using falconry methods — particularly "hacking" (soft-release via falconry hack-box techniques). ~7,000 captive-bred peregrines were released over 25 years. Without this, the species would have remained extinct east of the Rockies despite the DDT ban.' },
-    { id: 'q40', difficulty: 'hard', q: 'What is the kinetic energy delivered by a peregrine in a 242 mph stoop (mass 0.95 kg)?',
+    { id: 'q40', difficulty: 'hard', q: 'A model peregrine of mass 0.95 kg moves at 108 m/s. Approximately how much kinetic energy does it have at that instant?',
       options: ['~500 J', '~2000 J', '~5500 J', '~15000 J'], correctIdx: 2,
-      explanation: 'KE = ½mv² = 0.5 × 0.95 × (108 m/s)² = 0.5 × 0.95 × 11664 ≈ 5540 J. For context: a .22 caliber bullet at muzzle = ~150 J. A peregrine impact = ~37× a .22 bullet, concentrated into a 5ms strike — peregrines deliver pistol-bullet-class kinetic energy with clenched feet.' },
+      explanation: 'KE = ½ × 0.95 kg × (108 m/s)² ≈ 5,540 J. This is the energy of motion at that speed. Estimating energy transferred in a collision requires more evidence, including motion before and after contact.' },
     { id: 'q41', difficulty: 'hard', q: 'Why is a pressure value alone insufficient to compare the total grip forces of two raptors?',
       options: ['Pressure and force are the same physical quantity', 'The actual contact area and measurement conditions are also needed', 'A larger bird must always exert a larger contact pressure on its prey', 'Pressure gives the exact time needed to restrain prey'], correctIdx: 1,
       explanation: 'Pressure is force per contact area. Two different total forces can produce the same mean pressure when their contact areas differ. Real talon contacts are curved and nonuniform, and force measurements also depend on experimental conditions.' },
@@ -5283,7 +5553,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         action: 'RECOVERY (1972-2007)',
         actionDetail: 'DDT ban (1972). Bald + Golden Eagle Protection Act (1940; teeth added 1972). Endangered Species Act listing (1978). Captive-breeding programs at Patuxent Wildlife Research Center + Sutton Avian Research Center. Nest platform construction. Bald eagles benefited from a key advantage over peregrines: they tolerate human presence well + readily occupy artificial nest platforms on utility poles, buoys, and tree snags. Recovery was steady + remarkable. The species was downlisted to Threatened (1995) + delisted (2007).',
         keyPerson: 'Patuxent Wildlife Research Center biologists; the legal coalition that drove the 1972 DDT ban; volunteer nest-platform builders across the Mississippi flyway',
-        currentStatus: '~316,000 individuals in lower 48 (2020 USFWS). Bald eagles are now common enough to be sighted regularly in suburban + even urban areas. Pittsburgh, Philadelphia, DC, Boston all have city-pair nests.',
+        currentStatus: 'The 2020 USFWS report estimated about 71,400 nesting pairs among 316,700 individual eagles in the lower 48 states. Bald eagles are now common enough to be sighted regularly in suburban + even urban areas. Pittsburgh, Philadelphia, DC, Boston all have city-pair nests.',
         whatNext: 'Lead-shot poisoning is the current crisis. Lead-shot ammunition leaves fragments in deer carcasses + gut piles, which eagles scavenge. California banned lead ammunition for hunting in 2019 to protect condors + eagles; other states have not. Estimated 120,000+ eagles killed by lead since 1990.',
         lesson: 'Different recovery profile from peregrine: bald eagles needed habitat + nest sites + protection, not breeding centers. Tolerant species recover faster + cheaper than intolerant species — peregrine recovery hinged on hacking; bald-eagle recovery on simply giving the birds space + safety.'
       },
@@ -10939,7 +11209,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       { category: 'Biology', q: 'Why do raptors have larger eyes than mammals of similar body size?', followup: 'What\'s the trade-off?', level: 'Middle school' },
       { category: 'Biology', q: 'Explain why female raptors are larger than males. List three theories.', followup: 'Which theory has best evidence?', level: 'High school' },
       { category: 'Biology', q: 'Describe owl asymmetric ear placement + how it enables 3D acoustic localization.', followup: 'Why didn\'t hawks evolve this?', level: 'High school' },
-      { category: 'Physics', q: 'A peregrine stoops at 242 mph. Calculate the kinetic energy of a 1 kg peregrine at this speed.', followup: 'How does the bird survive this impact?', level: 'High school' },
+      { category: 'Physics', q: 'A peregrine stoops at 242 mph. Calculate the kinetic energy of a 1 kg peregrine at this speed.', followup: 'How would the kinetic energy change if the speed halved and the mass stayed the same?', level: 'High school' },
       { category: 'Physics', q: 'Compare wing loading for a peregrine (~9 kg/m²) + vulture (~3 kg/m²). Explain how this relates to flight style.', followup: 'Why don\'t vultures dive like peregrines?', level: 'Middle school' },
       { category: 'Physics', q: 'Why do soaring eagles have slotted wing tips? Explain induced drag.', followup: 'How is this engineered into modern aircraft?', level: 'High school' },
       { category: 'Ecology', q: 'Describe the trophic cascade if all great horned owls disappeared from a forest.', followup: 'What would replace them ecologically?', level: 'Middle school' },
@@ -11724,6 +11994,665 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // ═══════════════════════════════════════════════════════════
   // A planar, stationary-target geometry study. This is not a flight-physics
   // integrator or a model of proportional navigation/retinal anatomy.
+  // Shared highland panorama for the flight plates and the soaring course.
+  function raptorHorizon(h, scope, night, water) {
+    var id = function(name) { return scope + '-' + name; };
+    function wash(name, stops, radial) {
+      return h(radial ? 'radialGradient' : 'linearGradient', Object.assign({ id:id(name) }, radial ? {} :
+        { gradientUnits:'userSpaceOnUse', x1:0, y1:0, x2:0, y2:215 }),
+        stops.map(function(c, i) { return h('stop', { key:i, offset:i / (stops.length - 1), stopColor:c[0], stopOpacity:c.length > 1 ? c[1] : 1 }); }));
+    }
+    var light = night ? '#e2f3ff' : '#fff5c8';
+    return h('g', { 'data-rh-sky':night ? 'moon' : water ? 'water' : 'alpine' },
+      h('defs', null,
+        wash('sky', night ? [['#121831'],['#243557'],['#4a6692'],['#8a85a1'],['#e3af8b']] :
+          water ? [['#295572'],['#588997'],['#9cc5c2'],['#fae0a9'],['#efb387']] :
+            [['#315771'],['#6b98a7'],['#edc099'],['#ffcf8d'],['#c97756']]),
+        wash('glow', [[light,.8],[night ? '#9aabf4' : '#ffc479',.38],[night ? '#628ad3' : '#ffcc87',0]],true),
+        h('path',{id:id('fir'),d:'M0 0l-3 -3 -11 3 6 -6 -8 1 9 -9 -5 1 6 -7 -5 1 7 -12 -4 3 5 -10 -3 1 6 -16 4 14 -2 -2 6 12 -5 -1 8 12 -5 -2 8 9 -5 -1 6 8 -6 -1 5 6 -11 -5Z'})),
+      h('rect', { x:-810, y:-460, width:2140, height:920, fill:'url(#' + id('sky') + ')' }),
+      h('circle', { cx:400, cy:83, r:night ? 100 : 164, fill:'url(#' + id('glow') + ')' }),
+      h('circle', { cx:400, cy:83, r:night ? 26 : 41, fill:light, opacity:.96 }),
+      night && h('circle', { cx:411, cy:75, r:23, fill:'#44577f' }),
+      night && Array.from({length:26}, function(_,i) {
+        return h('circle', { key:i, cx:(i * 179 + 20) % 575, cy:(i * i * 21 + 8) % 140, r:i % 4 ? .65 : 1.1, fill:light, opacity:.78 });
+      }),
+      h('path', { d:'M-380 49 Q-42 21 66 52 L181 66 Q57 59 -350 65 Z M272 54 Q375 45 490 50 L610 30 813 61 Q463 52 364 63 Z M45 91 Q124 75 200 89 L256 96 H23 Z M331 105 Q430 89 500 94 L560 96 463 98Z', fill:light, opacity:night ? .08 : .32 }),
+      h('path', { d:'M-810 180 V120 L-50 82 28 134 86 105 114 122 182 84 276 151 312 124 349 137 429 92 487 131 538 98 1310 123 V210 Z', fill:night ? '#46597e' : '#a18179', opacity:.52 }),
+      h('path', { d:'M-810 210V128L-35 94 31 124 62 114 109 148 183 96 202 110 217 108 259 139 291 125 325 151 365 129 381 137 452 100 464 106 470 102 513 130 573 99 1310 116 V215Z', fill:night ? '#334864' : '#556777' }),
+      h('path', { d:'M109 148 183 96 202 110 187 107 197 119 177 107 164 124 166 116Z M131 144l48 -30 -18 16 4 -2Z M381 137 452 100 464 106 470 102 495 121 465 110 477 126 454 109 446 120 436 118 415 136 428 119 Z M31 124l31 -10 30 25 -32 -19Z', fill:night ? '#9fbeda' : '#ffdeae', opacity:.78 }),
+      h('path', { d:'M-820 206 V105L0 116 Q54 102 136 164 L190 146 Q264 180 339 154 L379 168 422 150 Q487 112 556 126 L1310 143 V206Z', fill:night ? '#203651' : '#385667' }),
+      h('path', { d:'M-810 176 Q151 141 211 175 Q357 153 477 182 L1320 183 V346H-810Z', fill:night ? '#495978' : water ? '#609699' : '#668a8c' }),
+      h('path', { d:'M296 178 H451 M330 182 H456 M372 186 H422 M359 190 H433 M366 198 H425 M379 194 H416 M394 204 H425 M334 204 H367 M396 211 H412 M270 190 H289 M205 186H245 M96 169H193 M101 178H220 M168 193H254', stroke:light, fill:'none', strokeWidth:1, opacity:.55 }),
+      h('path', { d:'M-800 141 L-50 109 44 158 Q92 152 204 206 L341 205 405 232 500 186 570 161 1310 149 V670 H-800Z', fill:night ? '#132237' : '#193b44' }),
+      !water && h('g', { fill:night ? '#122237' : '#193b44' },
+        Array.from({length:27}, function(_,i) {
+          var x = i < 19 ? -25 + i * 11 : 421 + (i - 19) * 13;
+          var y = i < 19 ? 154 + x * .305 : 441 - x * .49;
+          return h('use', { key:i, href:'#' + id('fir'), transform:'translate(' + x + ' ' + y.toFixed(1) + ') scale(' + (.32 + (i * 73 % 29) / 48).toFixed(2) + ')' });
+        })),
+      h('path', { d:'M-800 190 L0 195 Q94 183 166 233 Q353 255 566 191 L1310 180 V700 H-800Z', fill:'#0f2833' }));
+  }
+
+  // Underwing view. The arm sweeps back at the shoulder and the long hand
+  // feathers fold at the wrist, with a separate tail fan for each posture.
+  function raptorPlateBird(h, species, scope, tucked) {
+    var id = species.id;
+    var owl = !!species.isOwl, falcon = species.family === 'Falconidae';
+    var white = id === 'snowyOwl' || id === 'gyrfalcon';
+    var eagle = /Eagle/.test(id), bald = id === 'baldEagle';
+    var osprey = id === 'osprey', vulture = id === 'turkeyVulture' || id === 'condor';
+    var forest = ['northernGoshawk','coopersHawk','sharpShin'].indexOf(id) >= 0;
+    var kite = id === 'missKite', harrier = id === 'northernHarrier';
+    var pointed = falcon || kite, rounded = owl || forest;
+    var dark = vulture || id === 'goldenEagle' || bald;
+    var red = ['kestrel','redShouldered','coopersHawk','sharpShin'].indexOf(id) >= 0;
+    var cool = falcon || forest || kite || id === 'harpyEagle';
+    var ink = cool ? '#1b283d' : '#33272a';
+    var top = white ? '#eee9d9' : vulture ? '#262331' : cool ? '#455773' : owl ? '#937050' : '#654433';
+    var mid = white ? '#b8b6b2' : red ? '#bd744c' : eagle ? '#845637' : owl ? '#b48a65' : cool ? '#899bad' : '#ac8057';
+    var light = dark ? '#865b3a' : white ? '#fffaf0' : osprey ? '#fff6dc' : red ? '#e4aa76' : owl ? '#e8cba2' : '#e8dac3';
+    var cream = dark ? '#573729' : kite ? '#acb5c1' : '#fff4d9';
+    var fanned = (forest || harrier) ? 106 : pointed ? 87 : 77;
+    var shade = function(k) { return 'url(#' + scope + '-' + k + ')'; };
+    function paint(k, colors, radial) {
+      return h(radial ? 'radialGradient' : 'linearGradient', Object.assign({id:scope + '-' + k},
+        radial ? { cx:'.4', cy:'.16', r:'.9' } : { x1:'.2', y1:0, x2:'.4', y2:1 }),
+        colors.map(function(c,i) { return h('stop',{key:i,offset:i / (colors.length - 1),stopColor:c}); }));
+    }
+    function p(d, fill, opacity, stroke, width) {
+      return h('path',{ d:d, fill:fill, stroke:stroke, strokeWidth:width, strokeLinecap:'round', strokeLinejoin:'round', opacity:opacity });
+    }
+    function line(d, color, w, alpha) { return p(d,'none',alpha,color,w); }
+    function mirror(side) { return { key:side, transform:'scale(' + side + ' 1)' }; }
+    function feather(a,b,x,y,width,index,primary) {
+      var len = Math.hypot(x - a,y - b);
+      var angle = Math.atan2(y - b,x - a) * 180 / Math.PI;
+      var tips = primary && !rounded;
+      var vane = tips ? 'M0 0 Q33 -14 66 -6 L76 -7 Q94 -5 100 0 Q89 6 60 6 L53 10 Q27 10 0 0Z'
+        : 'M0 0 Q51 -15 94 -6 Q107 0 94 7 Q35 15 0 0Z';
+      return h('g',{key:index,transform:'translate(' + a + ' ' + b + ') rotate(' + angle.toFixed(2) + ') scale(' + (len/100).toFixed(3) + ' ' + (width/10).toFixed(2) + ')'},
+        p(vane, primary && !white ? shade('quill') : shade('wing'),1,ink,.45),
+        !dark && !kite && line('M43 -8 L41 8 M55 -7 L54 7 M68 -6 L67 5 M79 -5 L78 5 M90 -4 L89 4',ink,owl ? 4 : 2.4,white ? .22 : .39),
+        line('M6 -1 Q61 1 95 0',primary ? '#f8e9cd' : ink,primary ? .8 : .55,.45),
+        line('M48 8 Q76 6 96 2','#ffe5b0',.8,.45));
+    }
+    var fingerTips = pointed
+      ? [[224,-63],[216,-50],[204,-37],[189,-25],[175,-14],[159,-4],[142,5],[130,11]]
+      : rounded
+        ? [[181,-32],[199,-21],[206,-8],[205,6],[198,18],[181,29],[159,37],[140,40]]
+        : osprey
+          ? [[203,-22],[219,-9],[220,4],[210,16],[196,25],[177,30],[157,31],[137,30]]
+          : [[198,-55],[216,-42],[224,-24],[225,-5],[215,13],[201,28],[181,37],[156,40],[136,39]];
+    function wing(side) {
+      var span = forest ? .84 : owl ? .98 : vulture ? 1.05 : 1;
+      var wrist = osprey ? -47 : pointed ? -33 : -29;
+      return h('g',mirror(side),
+        h('g',{transform:'scale(' + span + ' 1)'},
+          h('g',{className:'rh-field-wing', style:{ transformOrigin:'13px -7px', transform:tucked ? 'scale(.44,.74) rotate(18deg)' : 'scale(1,1) rotate(0deg)' }},
+            p('M9 -16 Q45 -26 90 ' + (wrist - 5) + ' L114 ' + wrist + ' L129 ' + (pointed ? 7 : 26) + ' Q57 39 10 26Z', shade('wing')),
+            h('g',{className:'rh-field-hand', style:{transformOrigin:'103px ' + wrist + 'px',transform:tucked ? 'rotate(62deg)' : 'rotate(0deg)'}},
+              p(pointed ? 'M94 -38 Q137 -35 217 -62 Q177 -11 122 8Z' : rounded ? 'M94 -31 Q153 -60 194 -19 Q209 30 128 37Z'
+                : osprey ? 'M96 -48 Q141 -52 207 -14 Q202 26 132 26Z' : 'M94 -32 Q142 -44 191 -35 Q211 3 165 32 L130 32 Z', top),
+              fingerTips.map(function(t,i) { return feather(99 + i * 1.6,wrist + 6 + i * 2.1,t[0],t[1],(rounded ? 14 : pointed ? 10 : 13),i,true); }),
+              p(pointed ? 'M96 -37 Q137 -36 218 -62 Q159 -33 127 -8L103 0Z'
+                : rounded ? 'M95 -33 Q148 -65 189 -29 Q159 -31 132 2L113 5Z'
+                : osprey ? 'M94 -48 Q164 -60 201 -24 Q158 -36 128 -9L100 -12Z'
+                : 'M91 -33 Q139 -47 193 -48 L177 -39 179 -37 163 -34 168 -31 Q129 -24 115 0Z',shade('mantle')),
+              line(pointed ? 'M100 -37 Q165 -44 221 -63' : rounded ? 'M99 -33 Q152 -62 185 -30' :
+                osprey ? 'M101 -49 Q145 -55 196 -27' : 'M97 -35 Q141 -47 194 -49','#ffdfaa',1.2,.86)),
+            Array.from({length:10},function(_,i) {
+              var q = i / 9, hEnd = (pointed ? 14 + 18 * q : 37 - 7 * q) + 7 * Math.sin(q * Math.PI);
+              return feather(105 - 9.5 * i, wrist + 13 + q * 10,127 - 11.8 * i,hEnd,9.5,i,false);
+            }),
+            p('M10 -14 Q65 ' + (wrist + 1) + ' 102 ' + (wrist - 6) + ' L128 -1 Q105 16 76 17 Q53 20 15 28Z',shade('wing')),
+            [0,1,2,3,4,5,6,7].map(function(i) {
+              var x = 15 + i * 11.8, y = -7 - i * 2.1;
+              return h('g',{ key:i, transform:'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (-17 - i * 2) + ')' },
+                p('M0 0 Q15 8 13 26 Q5 30 0 23 L-2 27 Q-9 23 -5 13Z', i % 2 ? cream : light,.8),
+                line('M2 6 Q1 17 5 23 M-4 17 L2 20 10 16 M-3 10 L2 13 8 9',ink,owl ? 2.6 : 1.45,dark ? .68 : .47));
+            }),
+            p('M8 -15 Q48 -27 86 ' + (wrist - 4) + ' L107 ' + (wrist - 6) + ' 126 -11 115 -13 120 -7 104 -12 110 -6 96 -9 98 -6 Q65 -8 48 2 L39 0 39 4 25 7 18 13Z',shade('mantle')),
+            line('M12 -16 Q62 ' + (wrist + 3) + ' 104 ' + (wrist - 6),'#ffe2af',1.7,.95),
+            line('M24 -6 L39 -11 M38 -8 L52 -13 M55 -15 L72 -20 M79 -21 L95 -25 M94 -21 L107 -23',cream,2,.42),
+            (osprey || id === 'roughLeg') && p('M89 -20 Q93 -33 113 -24 L127 -4 Q102 2 89 -20',ink,.94),
+            id === 'redTail' && p('M19 -14 Q57 -24 88 -27 L64 -17 41 -12 16 -2Z',ink),
+            id === 'condor' && p('M0 -11 Q59 -30 84 -32 L67 -9 52 -13 54 -5 23 11Z','#ede6d4'),
+            id === 'redShouldered' && p('M9 -15 L48 -24 28 -5 18 5Z','#ba6440'))));
+    }
+    var sides = [-1,1];
+    var face = bald || osprey || white ? '#fff8df' : id === 'turkeyVulture' ? '#a44132' : id === 'condor' ? '#df9270' : id === 'goldenEagle' ? '#ae7242' : top;
+    var eye = owl && id === 'barred' || falcon ? '#55351e' : forest ? '#d26726' : '#f4c44c';
+    var beak = bald || id === 'goldenEagle' ? '#f1b946' : vulture ? '#f0dcad' : ink;
+    return h('g',{ className:'rh-field-bird', 'data-raptor-plate':id },
+      h('defs',null,
+        paint('wing',[light,mid,top,ink]), paint('mantle',[mid,top,ink]),
+        paint('quill',[mid,top,ink]), paint('breast',[cream,light,mid,top],true),
+        paint('face',[face,face,white || bald || osprey ? '#baad99' : ink],true)),
+      h('g',{transform:tucked ? 'scale(.52,.77)' : 'scale(1 1)'},
+        [-3,-2,-1,0,1,2,3].map(function(i) {
+          return h('g',{key:i,transform:'rotate(' + (i * (forest ? 4.8 : 6.8)) + ' 0 14) scale(1 ' + (fanned / 84).toFixed(2) + ')'},
+            p('M-4 8 Q-11 52 -7 82 Q0 86 7 82 L5 8Z',bald ? '#fff9e4' : id === 'redTail' || id === 'kestrel' ? '#b5542f' : shade('quill'),1,ink,.65),
+            !bald && line('M-7 75 Q0 77 7 75 M-7 61 Q0 63 7 61 M-7 47 Q0 49 7 47',ink,forest ? 6 : 3,.66),
+            line('M0 20 V81 M-6 82 Q0 84 6 82','#fff1d4',1,.55));
+        })),
+      sides.map(wing),
+      p('M-25 -12 Q-37 19 -12 52 L-4 50 0 56 5 51 12 52 Q37 19 25 -12Z',shade('breast'),1,ink,.8),
+      !dark && !osprey && [0,1,2,3,4].map(function(row) {
+        return h('g',{key:row,transform:'translate(0 ' + (6 + row * 7) + ') scale(' + (1 - row * .08) + ')'},
+          line('M-22 -3 Q-16 3 -11 0 M-9 2 Q-5 5 0 3 M1 3 Q7 5 10 1 M12 1 Q18 2 22 -3',ink,white ? 1 : owl || forest ? 2.6 : 1.8,white ? .26 : .68));
+      }),
+      sides.map(function(side) { return h('g',mirror(side),
+        p('M7 26 Q22 20 23 34 Q23 46 14 46 L15 43 9 45Z',shade('breast')),
+        line('M14 43 Q13 50 7 48 M17 43 Q17 52 12 51',owl ? cream : '#e8ae49',3),
+        line('M7 48 l-2 -2 M12 51 l-3 -2',ink,1.9)); }),
+      p('M-28 -22 Q-33 1 -13 10 L-13 7 0 14 8 9 13 11 Q33 0 28 -22Z',cream),
+      h('g',{transform:'translate(0 -20) rotate(8) scale(' + (owl ? 1.13 : vulture ? .78 : 1) + ')'},
+        id === 'greatHorned' && p('M-24 -2 L-34 -30 -16 -23 -10 -12 H10 L17 -23 34 -30 24 -2Z',shade('mantle')),
+        p('M-25 0 C-30 -33 28 -35 25 0 L21 12 16 10 13 17 8 11 0 14 -8 11 -13 17 -17 11 -22 12Z',shade('face'),1,ink,.8),
+        sides.map(function(side) {
+          return h('g',mirror(side),
+            owl ? h('g',null,
+              p('M0 -3 C5 -20 29 -19 24 4 Q21 17 7 17 L1 8Z',white ? '#fffce9' : '#ddbf92',1,ink,1),
+              line('M4 -5 Q20 -18 22 -1 M20 7 Q19 11 10 14 M22 7 Q18 16 8 16',top,1.2))
+              : !dark && p('M4 2 Q10 -6 23 2 L21 12 14 16 11 19 8 14 6 15Z',cream),
+            (id === 'peregrine' || id === 'kestrel') && p('M10 0 L20 -2 16 18 13 17Z',ink),
+            osprey && p('M5 0 L25 -5 25 4 12 5Z',ink),
+            h('circle',{cx:12,cy:0,r:owl ? 8 : 5.4,fill:ink,stroke:owl || vulture ? mid : '#efbd61',strokeWidth:1.2}),
+            h('circle',{cx:12,cy:.2,r:owl ? 6.2 : 4.25,fill:eye}),
+            h('circle',{cx:12,cy:.2,r:owl ? 4 : 3.15,fill:'#080f18'}),
+            h('circle',{cx:12 - 1.4 * side,cy:-1.7,r:1.35,fill:'#fff7db'}),
+            !owl && p('M2 -3 Q14 -12 23 -7 L15 -4 6 0Z',face),
+            line('M4 -3 L11 -7 20 -8',bald ? '#ccb692' : light,1.6,.84));
+        }),
+        p('M-7 5 Q0 -2 7 5 L5 9 H-5 Z',owl ? top : '#eab346'),
+        p('M-5 7 Q0 4 5 7 Q6 14 0 19 Q-6 13 -5 7',beak,1,ink,.7),
+        line('M-2 8 L0 15','#f5e4b0',1.1,.78),
+        line('M-4 5 h1 M3 5 h1',ink,1.5)));
+  }
+
+  // Ridge Run uses one constant airspeed and a straight ground profile between
+  // waypoints. Replaying only the decisions keeps the chart, log and undo in sync.
+  var RAPTOR_RIDGE_COURSES = [
+    { id:'pine', start:60, ground:[24,32,43,30,24], wind:[0,0,0,0], lift:[0,3,0,0], rings:[50,60,50,40] },
+    { id:'pass', start:64, ground:[30,28,30,41,35,21], wind:[3,-4,-4,0,3], lift:[0,2,0,3,0], rings:[56,51,66,76,68] },
+    { id:'coast', start:52, ground:[32,30,22,40,28,23,36], wind:[0,3,-4,0,3,-4], lift:[2,0,4,0,2,0], rings:[42,34,49,39,31,46] },
+    { id:'dusk', start:56, ground:[40,30,43,45,48,37,40], wind:[-4,0,-4,3,0,-4], lift:[0,3,2,0,3,0], rings:[41,51,66,58,68,53] }
+  ];
+  var RIDGE_LEG = 120, RIDGE_AIRSPEED = 12, RIDGE_MARGIN = 5, RIDGE_HALF_RING = 4;
+  function raptorRidgeTrace(course, actions) {
+    var steps = [], position = 0, z = course.start, seconds = 0, burst = true, rings = 0;
+    var paused = false, circled = false, legs = course.wind.length;
+    if (!Array.isArray(actions)) actions = [];
+    for (var n = 0; n < Math.min(actions.length, 2 * legs) && !paused && position < legs; n++) {
+      var action = actions[n], circle = action === 'circle', powered = action === 'flap';
+      if (circle ? !course.lift[position] || circled : (powered ? !burst : action !== 'glide')) break;
+      var wind = course.wind[position], lift = course.lift[position];
+      var rate = circle ? lift - 1 : powered ? 1 : -1;
+      var duration = circle ? 10 : RIDGE_LEG / (RIDGE_AIRSPEED + wind);
+      var predicted = z + rate * duration, next = circle ? position : position + 1;
+      var required = course.ground[next] + RIDGE_MARGIN;
+      var gap = z - course.ground[position] - RIDGE_MARGIN;
+      paused = predicted < required;
+      // Intersect the straight glide and the five-metre clearance line, even
+      // when a rising ridge stops a powered flight partway through a leg.
+      var fraction = paused ? gap / (gap + required - predicted) : 1;
+      var collected = !circle && !paused && Math.abs(predicted - course.rings[position]) <= RIDGE_HALF_RING;
+      steps.push({ action:action, start:position, at:position + (circle ? 0 : fraction), from:z, to:z + fraction * rate * duration,
+        duration:duration * fraction, fullTime:duration, predicted:predicted, required:required, wind:wind, lift:lift,
+        blocked:paused, ring:collected });
+      if (collected) rings++;
+      if (powered) burst = false;
+      circled = circle;
+      seconds += duration * fraction;
+      z = steps[n].to;
+      if (!paused) position = next;
+    }
+    return { steps:steps, leg:position, z:z, seconds:seconds, burst:burst, circled:circled, rings:rings, blocked:paused, finished:position === legs };
+  }
+
+  function raptorRidgeChart(h, course, run, chartLabel, animate, forecast, hoveredMove) {
+    var last = run.steps[run.steps.length - 1], legs = course.wind.length;
+    function x(i) { return 43 + 494 * i / legs; }
+    function y(z) { return 270 - z * 2.37; }
+    function points(project) { return course.ground.map(function(g, i) { return x(i) + ',' + y(project(g,i)); }).join(' '); }
+    var path = x(0) + ',' + y(course.start) + ' ' + run.steps.map(function(s) { return x(s.at) + ',' + y(s.to); }).join(' ');
+    var current = last ? last.at : 0, bx = x(current), by = y(run.z);
+    var thermalTurn = last && last.action === 'circle', flap = last && last.action === 'flap';
+    var forecastMove = forecast && !run.finished && !run.blocked;
+    var activeWind = !run.finished && !run.blocked ? course.wind[run.leg] : 0;
+    var thermalHere = !run.finished && !run.blocked && course.lift[run.leg] > 0 && !run.steps.some(function(s) { return s.start === run.leg && s.action === 'circle'; });
+    var dx = last ? x(last.start) - bx : 0, dy = last ? y(last.from) - by : 0;
+    var move = thermalTurn ? '0 ' + dy + ';16 ' + (dy * .75) + ';0 ' + (dy * .5) + ';-16 ' + (dy * .25) + ';0 0' : dx + ' ' + dy + ';0 0';
+    return h('svg',{className:'rh-ridge-chart',direction:'ltr',viewBox:'0 0 580 302',role:'img','aria-label':chartLabel, focusable:'false'},
+      h('g',{transform:'scale(1.12 1.22)'},raptorHorizon(h,'rh-ridge',course.id === 'dusk',course.id === 'coast')),
+      h('rect',{width:580,height:302,fill:'#072335',opacity:.22}),
+      [40,60,80,100].map(function(z) {
+        return h('g',{key:z,transform:'translate(0 ' + y(z) + ')'},
+          h('path',{d:'M32 0H571',stroke:'#fffce8',strokeDasharray:'3 6',opacity:.58}),
+          h('text',{x:29,y:4,fill:'#fffdf1',textAnchor:'end',fontWeight:700,fontSize:15,stroke:'#193448',strokeWidth:3,paintOrder:'stroke'},z));
+      }),
+      course.lift.map(function(rate, i) {
+        if (!rate) return null;
+        var visited = run.steps.some(function(step) { return step.start === i && step.action === 'circle'; });
+        return h('g',{key:i,transform:'translate(' + x(i) + ' 0)', opacity:visited || i < run.leg ? .43 : 1},
+          h('path',{d:'M-11 252 Q-27 140 -12 25 L12 25 Q23 139 11 252Z',fill:'#ffda72',opacity:.42}),
+          h('path',{d:'M-11 252 Q-27 140 -12 25 M12 25 Q23 139 11 252',fill:'none',stroke:'#fff4ad',strokeDasharray:'5 5',strokeWidth:1.6}),
+          [54,86,118,150,182,214].map(function(a) {
+            return h('path',{key:a,d:'M-6 ' + a + ' l6 -6 6 6',stroke:'#fff7ae',strokeWidth:3,fill:'none',strokeLinecap:'round'}); }),
+          h('rect',{x:-24,y:5,width:48,height:22,rx:7,fill:'#413117',stroke:'#f4d188'}),
+          h('text',{x:0,y:21,fontWeight:800,fontSize:16,fill:'#ffedab',textAnchor:'middle'},'↑ ' + rate));
+      }),
+      h('polygon',{points:'-10,305 -10,' + y(course.ground[0]) + ' ' + points(function(g) { return g; }) + ' 590,' + y(course.ground[legs]) + ' 590,305',fill:'#183834'}),
+      course.ground.map(function(g,i) {
+        if (i === legs) return null;
+        var a = x(i), b = x(i + 1), bottom = y(g), top = y(course.ground[i + 1]);
+        return h('g',{key:i},
+          h('path',{d:'M' + a + ' ' + bottom + ' L' + b + ' ' + top + ' L' + (b - 17) + ' ' + (top + 27) + ' l-8 -7 -14 39 -14 -19 -27 16Z',fill:top < bottom ? '#40645a' : '#295047'}),
+          h('path',{d:'M' + a + ' ' + (bottom + 3) + ' L' + b + ' ' + (top + 3) + ' l-15 15 -8 -7 -9 14Z',fill:top < bottom ? '#78956a' : '#476b53'}),
+          h('path',{d:'M' + (b - 18) + ' ' + (top + 16) + ' l-29 36 5 -19 -12 9 M' + (a + 16) + ' ' + (bottom + 18) + ' l4 17 17 9 -22 1Z',fill:'#163932',opacity:.8}));
+      }),
+      h('polyline',{points:points(function(g) { return g; }),fill:'none',stroke:'#cce6ab',strokeWidth:2.4}),
+      h('polyline',{points:points(function(g) { return g + RIDGE_MARGIN; }),fill:'none',stroke:'#ffe9af',strokeWidth:1.8,strokeDasharray:'6 5'}),
+      h('path',{d:'M0 268 Q85 251 167 266 T355 261 L580 270 V305 H0Z',fill:'#0e272d'}),
+      course.ground.map(function(g,i) {
+        var end = run.steps.find(function(s) { return s.action !== 'circle' && !s.blocked && s.start + 1 === i; });
+        var next = !run.blocked && run.leg + 1 === i, color = end ? end.ring ? '#8effd7' : '#ffd6a4' : next ? '#fff5ac' : '#ebf8fc';
+        return h('g',{key:i,transform:'translate(' + x(i) + ' 0)'},
+          i > 0 && h('g',{transform:'translate(0 ' + y(course.rings[i-1]) + ')'},
+            h('ellipse',{rx:8,ry:10.1,stroke:'#122838',strokeWidth:7,fill:'#09263850'}),
+            h('ellipse',{rx:8,ry:10.1,stroke:color,strokeWidth:next ? 4.1 : 2.8,fill:'none'}),
+            end && h('path',{d:end.ring ? 'M-4 0 L-1 4 5 -5' : 'M-3 -4 L3 4 M3 -4 L-3 4',stroke:color,strokeWidth:2,fill:'none'})),
+          h('text',{x:0,y:292,fontWeight:700,textAnchor:'middle',fontSize:17,fill:color},(i * RIDGE_LEG) + (i === legs ? ' m' : '')));
+      }),
+      activeWind !== 0 && h('g', { 'data-ridge-wind-cue': activeWind > 0 ? 'tail' : 'head', 'aria-hidden': 'true', transform: 'translate(' + ((bx + x(current + 1)) / 2) + ' ' + Math.max(36, Math.min(118, by - 36)) + ')' },
+        h('rect', { x: -34, y: -12, width: 68, height: 22, rx: 11, fill: '#0b2232d9', stroke: activeWind > 0 ? '#7ef0d1' : '#ffb88c', strokeWidth: 1.2 }),
+        h('text', { x: 0, y: 3, fill: activeWind > 0 ? '#b7ffea' : '#ffd8bd', fontSize: 12, fontWeight: 800, textAnchor: 'middle' },
+          (activeWind > 0 ? '→ +' : '← −') + Math.abs(activeWind) + ' m/s')),
+      forecastMove && thermalHere && (function() {
+        var climbTo = run.z + (course.lift[run.leg] - 1) * 10;
+        var active = hoveredMove === 'circle';
+        return h('g', { 'data-ridge-preview-move': 'circle', 'data-ridge-preview-active': String(active) },
+          h('path', { d: 'M' + bx + ' ' + by + ' L' + bx + ' ' + y(climbTo), stroke: '#ffe47a', strokeWidth: active ? 4 : 2.6, strokeDasharray: active ? 'none' : '4 4' }),
+          h('circle', { cx: bx, cy: y(climbTo), r: active ? 5.5 : 4, fill: '#ffe47a', stroke: '#102631', strokeWidth: 1.8 }),
+          active && h('g', { transform: 'translate(' + Math.min(542, Math.max(46, bx + 28)) + ' ' + Math.max(24, y(climbTo)) + ')' },
+            h('rect', { x: -24, y: -11, width: 48, height: 20, rx: 6, fill: '#102631eb', stroke: '#ffe47a', strokeWidth: 1.4 }),
+            h('text', { x: 0, y: 3, fill: '#fff5c2', fontSize: 12, fontWeight: 800, textAnchor: 'middle' }, Math.round(climbTo) + ' m')));
+      })(),
+      forecastMove && ['glide','flap'].map(function(action,i) {
+        if (i && !run.burst) return null;
+        var to = run.z + (i ? 1 : -1) * RIDGE_LEG / (RIDGE_AIRSPEED + course.wind[run.leg]);
+        var minSafe = course.ground[run.leg + 1] + RIDGE_MARGIN;
+        var ringZ = course.rings[run.leg];
+        var hitsRing = to >= minSafe && Math.abs(to - ringZ) <= 4.0001;
+        var active = hoveredMove === action;
+        var strokeColor = to < minSafe ? '#ff9074' : hitsRing ? '#7ef0d1' : (i ? '#ffc760' : '#80f6ff');
+        var endX = x(current + 1), endY = y(to);
+        return h('g', { key: action, 'data-ridge-preview-move': action, 'data-ridge-preview-active': String(active) },
+          h('path', { d: 'M' + bx + ' ' + by + ' L' + endX + ' ' + endY, stroke: strokeColor, strokeWidth: active ? 4.2 : 2.6, strokeDasharray: active ? 'none' : (i ? '2 5' : '9 5'), opacity: hoveredMove && !active ? .42 : 1 }),
+          h('circle', { cx: endX, cy: endY, r: active ? 5.5 : 3.5, fill: strokeColor, stroke: '#102631', strokeWidth: 1.6, opacity: hoveredMove && !active ? .45 : 1 }),
+          active && h('g', { transform: 'translate(' + Math.min(544, Math.max(46, endX - 28)) + ' ' + Math.max(24, Math.min(254, endY - 14)) + ')' },
+            h('rect', { x: -24, y: -11, width: 48, height: 20, rx: 6, fill: '#102631eb', stroke: strokeColor, strokeWidth: 1.4 }),
+            h('text', { x: 0, y: 3, fill: strokeColor, fontSize: 12, fontWeight: 800, textAnchor: 'middle' }, Math.round(to) + ' m')));
+      }),
+      h('polyline',{points:path,stroke:'#10242d',strokeWidth:5,fill:'none',strokeLinecap:'round'}),
+      h('polyline',{points:path,stroke:'#fff9d9',strokeWidth:2.4,fill:'none',strokeLinecap:'round'}),
+      run.steps.map(function(s, i) {
+        return h('circle',{key:i,cx:x(s.start),cy:y(s.from),r:3,fill:s.action === 'circle' ? '#ffe579' : '#fff',stroke:'#18333e',strokeWidth:1.3});
+      }),
+      h('g',{transform:'translate(' + bx + ' ' + by + ')','data-ridge-location':current.toFixed(3)},
+        h('g',{key:'bird-' + run.steps.length, className:'rh-ridge-hawk'},
+          animate && last && h('animateTransform',{attributeName:'transform',type:'translate',values:move,dur:thermalTurn ? '1.1s' : '.72s',repeatCount:1,fill:'freeze'}),
+          h('g',{transform:'translate(0 -13)'},
+            h('path',{d:'M-7 1 Q-6 -12 -18 -20 L-13 -21 Q5 -17 7 1Z',fill:'#584238',stroke:'#272735',strokeWidth:1}),
+            h('path',{d:'M-11 -1 L-29 -6 -28 1 -31 4 -11 5Z',fill:'#b55936',stroke:'#422620',strokeWidth:1}),
+            h('path',{d:'M-17 1 Q-5 -5 7 -4 Q21 -12 24 -3 L29 -1 24 2 Q18 4 13 3 Q1 13 -17 1Z',fill:'#eed7a4',stroke:'#26242c',strokeWidth:1.45}),
+            h('path',{d:'M-15 1 Q-4 -5 11 -5 Q20 -11 24 -3 L21 -4 17 -1 12 -1 12 1Z',fill:'#654334'}),
+            h('path',{d:'M24 -3 Q32 -2 28 2 L26 0 23 0Z',fill:'#ffbd52'}),
+            h('circle',{cx:21,cy:-3,r:1.45,fill:'#151e25',stroke:'#ffe486',strokeWidth:.55}),
+            h('g',null,
+              animate && flap && h('animateTransform',{attributeName:'transform',type:'rotate',values:'0;35;0;-35;0',dur:'.24s',repeatCount:3}),
+              h('path',{d:'M6 -1 Q0 -17 -13 -23 L-28 -24 -22 -19 -29 -21 -20 -15 -28 -16 -18 -11 -24 -11 Q-14 2 2 3Z',fill:'#452e28',stroke:'#f2daab',strokeWidth:.8}),
+              h('path',{d:'M3 -3 L-12 -18 -19 -19 -9 -13 -16 -15 -7 -8 -17 -12 -5 -4Z',fill:'#ab774d'}),
+              h('path',{d:'M-13 -10 L-8 -8 M-6 -13 L-1 -7 M-12 -4 L-8 -3',stroke:'#f0c389',strokeWidth:1.45}))),
+          h('circle',{cx:0,cy:0,r:4.5,fill:run.blocked ? '#ff9074' : '#ffdb60',stroke:'#102631',strokeWidth:2}))));
+  }
+
+  function RaptorRidgeRun(props) {
+    var React = props.React, h = React.createElement, __alloT = props.t, fill = props.fill;
+    var state = props.game || {}, courses = RAPTOR_RIDGE_COURSES;
+    var names = [__alloT('stem.raptorhunt.ridge_pine', 'Pine Gap'), __alloT('stem.raptorhunt.ridge_pass', 'Headwind Pass'),
+      __alloT('stem.raptorhunt.ridge_coast', 'Sea Cliffs'), __alloT('stem.raptorhunt.ridge_dusk', 'Dusk Crossing')];
+    var courseIndex = Math.max(0, courses.findIndex(function(c) { return c.id === state.course; }));
+    var course = courses[courseIndex], name = names[courseIndex], legs = course.wind.length;
+    var flights = state.flights || {}, records = state.records || {};
+    var run = raptorRidgeTrace(course, flights[course.id]);
+    var planned = run.steps.map(function(s) { return s.action; });
+    var hoverState = React.useState(null), hoveredMove = hoverState[0], setHoveredMove = hoverState[1];
+    var last = run.steps[run.steps.length - 1], leg = run.leg, wind = course.wind[leg], lift = course.lift[leg];
+    var seconds = run.finished ? 0 : RIDGE_LEG / (RIDGE_AIRSPEED + wind);
+    var thermal = !run.finished && lift > 0 && !run.steps.some(function(s) { return s.start === leg && s.action === 'circle'; });
+    var forecast = state.forecast === true, compare = state.compare === true;
+    var calm = raptorRidgeTrace(Object.assign({}, course, {wind:course.wind.map(function() { return 0; })}), planned);
+    var summaries = courses.map(function(c) { return raptorRidgeTrace(c, records[c.id]); });
+    var best = summaries[courseIndex];
+    var top = React.useRef(null), panel = React.useRef(null), actionGroup = React.useRef(null);
+    var focus = React.useRef('top'), direction = React.useRef(null);
+    var feedback = React.useState(null), answer = feedback[0], respond = feedback[1];
+    var legPair = React.useState(null), selectedLeg = legPair[0], selectLeg = legPair[1];
+    var windPair = React.useState(null), chosenWind = windPair[0], chooseWind = windPair[1];
+    var recorded = run.finished && Array.isArray(state.explained) && state.explained.indexOf(course.id) >= 0;
+    var reduce = props.reduce || typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var labels = { glide:__alloT('stem.raptorhunt.ridge_glide', 'Glide'), flap:__alloT('stem.raptorhunt.ridge_flap', 'Power flight'), circle:__alloT('stem.raptorhunt.ridge_circle', 'Circle in lift') };
+    var number = function(v) { return String(Math.round(v * 10) / 10); };
+    // Keep each measure together when an RTL sentence mixes SI units and ranges.
+    var rtl = typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl';
+    function measure(value, unit) { return rtl ? '\u2066' + value + '\u00a0' + unit + '\u2069' : value + ' ' + unit; }
+    function meters(z) { return measure(number(z), 'm'); }
+    function duration(s) { return measure(number(s), 's'); }
+    function ring(i) { return measure((course.rings[i] - RIDGE_HALF_RING) + '–' + (course.rings[i] + RIDGE_HALF_RING), 'm'); }
+    function windName(w) {
+      return w === 0 ? __alloT('stem.raptorhunt.ridge_calm', 'Calm') : (w > 0 ? __alloT('stem.raptorhunt.ridge_tail', 'Tailwind') :
+        __alloT('stem.raptorhunt.ridge_head', 'Headwind')) + ' ' + measure(Math.abs(w), 'm/s');
+    }
+    // Recreate just one recorded crossing. The previous turn's height already
+    // includes any thermal. Never spend a second burst or alter the flight log.
+    function windTest() {
+      if (!compare || !last) return null;
+      var crossings = run.steps.filter(function(s) { return s.action !== 'circle'; });
+      if (!crossings.length) return null;
+      var index = selectedLeg === null ? crossings.length - 1 : Math.min(crossings.length - 1,selectedLeg);
+      var old = crossings[index], i = old.start;
+      var testWind = chosenWind === null ? (old.wind === 0 ? 3 : 0) : chosenWind;
+      var segment = {start:old.from, wind:[testWind], ground:course.ground.slice(i,i+2),
+        lift:[0], rings:[course.rings[i]]};
+      var changed = raptorRidgeTrace(segment,[old.action]).steps[0];
+      function report(step) {
+        var base = windName(step.wind) + ' · ' + duration(step.duration) + ' · ' + meters(step.to);
+        return base + (step.blocked ? ' · ' + fill(__alloT('stem.raptorhunt.ridge_stop_at', 'Stopped after {distance}'),
+          {distance:meters((step.at-step.start)*RIDGE_LEG)}) : step.ring ? ' · ' + __alloT('stem.raptorhunt.ridge_through', 'Through the ring!') : '');
+      }
+      var intro = fill(__alloT('stem.raptorhunt.ridge_test_leg', 'Leg {leg} · {move} from {height}. The ring spans {range}.'),
+        {leg:i+1,move:labels[old.action],height:meters(old.from),range:ring(i)});
+      var explanation = fill(__alloT('stem.raptorhunt.ridge_test_speed', 'Ground speed is {speed} m/s. At that speed, the full 120 m takes {time}.'),
+        {speed:RIDGE_AIRSPEED + testWind,time:duration(changed.fullTime)});
+      var result = changed.blocked ? __alloT('stem.raptorhunt.ridge_test_stopped', 'The ridge stops this crossing early, so the bird flies for less time.') :
+        old.action === 'glide' ? __alloT('stem.raptorhunt.ridge_test_sink', 'Every extra second in the air costs 1 m of height on a glide.') :
+        __alloT('stem.raptorhunt.ridge_test_gain', 'Each extra second of powered flight adds 1 m of height.');
+      return { index:index, steps:crossings, old:old, wind:testWind, changed:changed, ground:segment.ground,
+        title:__alloT('stem.raptorhunt.ridge_test_title', 'Change the wind on one leg'), intro:intro,
+        actual:__alloT('stem.raptorhunt.ridge_original', 'Original') + ' · ' + report(old),
+        outcome:__alloT('stem.raptorhunt.ridge_test', 'Test') + ' · ' + report(changed),
+        why:explanation + ' ' + result };
+    }
+    function windDiagram(test) {
+      var old = test.old, ringHeight = course.rings[old.start];
+      // One scale for every wind choice on this leg, including a stopped flight.
+      var low = Math.min(test.ground[0],test.ground[1],old.from-15,ringHeight-RIDGE_HALF_RING);
+      var high = Math.max(test.ground[0]+RIDGE_MARGIN,test.ground[1]+RIDGE_MARGIN,old.from+15,ringHeight+RIDGE_HALF_RING);
+      function y(m) { return 139 - 119 * (m-low)/(high-low); }
+      function profile(offset,color) {
+        return h('line',{x1:19,y1:y(test.ground[0]+offset),x2:299,y2:y(test.ground[1]+offset),
+          stroke:color,strokeWidth:2,strokeDasharray:offset ? '3 5' : undefined});
+      }
+      function plot(s,original) {
+        var end = 19 + 280 * (s.at-s.start), col = original ? '#cdfcff' : '#ffd677';
+        return h('g',null,
+          h('line',{x1:19,y1:y(old.from),x2:end,y2:y(s.to),stroke:col,strokeWidth:original ? 7 : 3.5,
+            strokeDasharray:original ? '10 7' : undefined}),
+          original ? h('rect',{x:end-6,y:y(s.to)-6,width:12,height:12,stroke:col,strokeWidth:2,fill:'#081b2d'}) :
+            h('circle',{cx:end,cy:y(s.to),r:5,stroke:'#1b2230',strokeWidth:1.5,fill:col}));
+      }
+      return h('svg',{viewBox:'0 0 320 160','aria-hidden':true,focusable:'false'},
+        h('path',{d:'M19 160 V'+y(test.ground[0])+' L299 '+y(test.ground[1])+' V160Z',fill:'#214d4c'}),
+        profile(0,'#70998e'),profile(RIDGE_MARGIN,'#d5e7c8'),
+        h('ellipse',{cx:299,cy:y(ringHeight),rx:9,ry:y(ringHeight)-y(ringHeight+RIDGE_HALF_RING),fill:'#113748',stroke:'#81e9ce',strokeWidth:2.5}),
+        plot(old,true),plot(test.changed,false),h('circle',{cx:19,cy:y(old.from),r:5,fill:'#fff',stroke:'#0b2231',strokeWidth:2}));
+    }
+    function windPanel(test) {
+      return h('section',{className:'rh-wind-test','aria-label':test.title},
+        h('div',null,
+          h('h3',null,test.title),
+          h('label',null,__alloT('stem.raptorhunt.ridge_leg_label', 'Leg'),
+            h('select',{'data-wind-leg':true,value:String(test.index),onChange:function(e){selectLeg(Number(e.target.value));}},
+              test.steps.map(function(s,k) { return h('option',{key:s.start,value:String(k)},(s.start+1) + ' · ' + labels[s.action]); }))),
+          h('p',null,test.intro),
+          h('p',null,__alloT('stem.raptorhunt.ridge_test_prompt', 'Which wind gives the highest finish? Keep the starting height and move fixed. Test your prediction.')),
+          h('div',{className:'rh-wind-picks',role:'group','aria-label':__alloT('stem.raptorhunt.ridge_wind', 'Wind')},
+            [-4,0,3].map(function(w) {return h('button',{type:'button',key:w,'data-test-wind':w,'aria-pressed':test.wind===w,
+              onClick:function() {chooseWind(w);}},windName(w));}))),
+        h('div',null,windDiagram(test),
+          h('div',{role:'status','aria-atomic':true},
+            h('p',null,h('span',{className:'rh-wind-before','aria-hidden':true},'▰ ▰ □ '),test.actual),
+            h('p',null,h('span',{className:'rh-wind-after','aria-hidden':true},'━━ ● '),test.outcome),
+            h('p',null,test.why))));
+    }
+    function traceSummary(result) {
+      return fill(__alloT('stem.raptorhunt.ridge_trace', '{distance} flown in {time}. Height {height}. Rings {rings} of {total}.'),
+        { distance:meters((result.steps.length ? result.steps[result.steps.length - 1].at : 0) * RIDGE_LEG), time:duration(result.seconds), height:meters(result.z), rings:result.rings, total:legs });
+    }
+    function moveSummary(step) {
+      if (step.blocked) return fill(__alloT('stem.raptorhunt.ridge_block', 'Paused at the safety line. That move would end at {end}. You need at least {safe}. Undo and try a different move here or earlier.'), {end:meters(step.predicted),safe:meters(step.required)});
+      if (step.action === 'circle') return fill(__alloT('stem.raptorhunt.ridge_gain', 'The air rose at {lift} m/s. After 1 m/s of sink you gained {gain} in 10 seconds.'), {lift:step.lift, gain:meters(step.to - step.from)});
+      var status = step.ring ? __alloT('stem.raptorhunt.ridge_through', 'Through the ring!') : step.to < course.rings[step.start] ?
+        __alloT('stem.raptorhunt.ridge_below', 'Below the ring.') : __alloT('stem.raptorhunt.ridge_above', 'Above the ring.');
+      return status + ' ' + fill(__alloT('stem.raptorhunt.ridge_arrival', '{move} took {time}. Your height went from {from} to {to}.'),
+        {move:labels[step.action], time:duration(step.duration), from:meters(step.from), to:meters(step.to)});
+    }
+    function save(patch) { props.onSave(Object.assign({}, state, patch)); }
+    function chooseCourse(id) {
+      if (id === course.id) return;
+      direction.current = null; respond(null); focus.current = 'top';
+      selectLeg(null); chooseWind(null);
+      save({ course:id });
+    }
+    function fly(action) {
+      var added = action !== 'undo' && action !== 'reset';
+      var moves = added ? planned.concat(action) : action === 'undo' ? planned.slice(0,-1) : [];
+      var next = raptorRidgeTrace(course,moves);
+      if (added && next.steps.length !== moves.length) return;
+      selectLeg(null); chooseWind(null);
+      direction.current = added ? moves.length : null;
+      // Keep repeatable keyboard actions focused unless the action is gone.
+      if (next.finished || next.blocked || run.finished || run.blocked) focus.current = 'panel';
+      else if (!added || action !== 'glide') focus.current = 'actions';
+      respond(null);
+      save({ flights:Object.assign({}, flights, { [course.id]:moves }), explained:courses.filter(function(c) {
+        return c.id !== course.id && Array.isArray(state.explained) && state.explained.indexOf(c.id) >= 0;
+      }).map(function(c){return c.id;}) });
+    }
+    React.useEffect(function() {
+      var dest = focus.current === 'top' ? top.current : focus.current === 'actions' ? actionGroup.current : focus.current === 'panel' ? panel.current : null;
+      focus.current = null;
+      if (!dest) return;
+      dest.focus({ preventScroll:true });
+      if (dest.scrollIntoView) dest.scrollIntoView({ block:dest === top.current ? 'start' : 'nearest' });
+    }, [course.id, run.steps.length, answer]);
+    function courseQuestion() {
+      var checks = [
+        { ask:__alloT('stem.raptorhunt.ridge_q1', 'How could you gain 20 m at Pine Gap without using the power burst?'),
+          options:[__alloT('stem.raptorhunt.ridge_q1a', 'Glide through calm air for 10 seconds.'),
+            __alloT('stem.raptorhunt.ridge_q1b', 'Circle for 10 seconds in air rising at 3 m/s.'),
+            __alloT('stem.raptorhunt.ridge_q1c', 'Stay level by pointing into a headwind.')],
+          correct:1, why:__alloT('stem.raptorhunt.ridge_a1', 'Subtract 1 m/s of sink from 3 m/s of rising air. The net climb is 2 m/s for 10 seconds.') },
+        { ask:__alloT('stem.raptorhunt.ridge_q2', 'Why did the second leg take 15 seconds instead of 10?'),
+          options:[__alloT('stem.raptorhunt.ridge_q2a', 'The headwind reduced ground speed to 8 m/s.'),
+            __alloT('stem.raptorhunt.ridge_q2b', 'The ridge made the 120 m leg longer.'),
+            __alloT('stem.raptorhunt.ridge_q2c', 'The wind increased airspeed to 16 m/s.')],
+          correct:0, why:__alloT('stem.raptorhunt.ridge_a2', 'The bird moves at 12 m/s through the air. A 4 m/s headwind leaves 8 m/s over the ground. At that speed 120 m takes 15 seconds.') },
+        { ask:__alloT('stem.raptorhunt.ridge_q3', 'On the last leg, why does the burst change arrival height more than on the second leg?'),
+          options:[__alloT('stem.raptorhunt.ridge_q3a', 'The last leg is farther.'),
+            __alloT('stem.raptorhunt.ridge_q3b', 'The sea makes each wingbeat stronger.'),
+            __alloT('stem.raptorhunt.ridge_q3c', 'A headwind gives the bird more seconds to climb.')],
+          correct:2, why:__alloT('stem.raptorhunt.ridge_a3', 'Power replaces a 1 m/s descent with a 1 m/s climb. The difference is 30 m over 15 seconds, versus 16 m over 8 seconds.') },
+        { ask:__alloT('stem.raptorhunt.ridge_q4', 'What would change if the last headwind became a 3 m/s tailwind on a glide?'),
+          options:[__alloT('stem.raptorhunt.ridge_q4a', 'The bird would lose only 8 m instead of 15 m.'),
+            __alloT('stem.raptorhunt.ridge_q4b', 'The bird would gain 3 m every second.'),
+            __alloT('stem.raptorhunt.ridge_q4c', 'The bird would lose the same height as before.')],
+          correct:0, why:__alloT('stem.raptorhunt.ridge_a4', 'A tailwind raises ground speed to 15 m/s. The bird needs 8 seconds to cross and sinks 1 m each second. Horizontal wind alone supplies no climb here.') }
+      ];
+      return checks[courseIndex];
+    }
+    function reasoning() {
+      var q = courseQuestion();
+      function explain(i) {
+        if (i !== q.correct) { respond(i); return; }
+        focus.current = 'panel'; respond('yes');
+        var better = !best.finished || run.rings > best.rings || (run.rings === best.rings &&
+          (run.burst && !best.burst || run.burst === best.burst && run.seconds < best.seconds));
+        save({ records:better ? Object.assign({}, records, { [course.id]:planned }) : records,
+          explained:courses.filter(function(c){return c === course || Array.isArray(state.explained) && state.explained.indexOf(c.id) >= 0;}).map(function(c){return c.id;}) });
+      }
+      var passed = answer === 'yes' || recorded;
+      var hints = [
+        __alloT('stem.raptorhunt.ridge_hint_1', 'Check the gold column. How much rising air is left after subtracting the sink rate?'),
+        __alloT('stem.raptorhunt.ridge_hint_2', 'Both legs cover 120 m. Find the wind on leg 2 and subtract its speed from 12 m/s.'),
+        __alloT('stem.raptorhunt.ridge_hint_3', 'Compare legs 2 and 6 in the log. A burst lasts for one crossing, however many seconds that takes.'),
+        __alloT('stem.raptorhunt.ridge_hint_4', 'Add 3 m/s to the 12 m/s airspeed. Divide 120 m by that ground speed, then count 1 m of sink per second.')
+      ];
+      return h('div',{className:'rh-ridge-question'},
+        h('h3',null,passed ? __alloT('stem.raptorhunt.ridge_explained', 'Flight explained') : q.ask),
+        !passed && q.options.map(function(item,i) {
+          return h('button',{type:'button',key:i,'data-ridge-answer':i,'data-retry':answer === i,onClick:function(){ explain(i); }},item);
+        }),
+        h('div',{role:'status','aria-atomic':true},passed ? q.why : answer !== null ?
+          hints[courseIndex] : null),
+        passed && run.rings < legs && h('p',null,__alloT('stem.raptorhunt.ridge_retry_rings', 'You crossed safely. Replay to try for the missed rings. Your best explained flight stays marked on the route.')),
+        passed && courseIndex < courses.length - 1 && h('button',{type:'button',className:'rh-ridge-go',onClick:function(){chooseCourse(courses[courseIndex+1].id);}},
+          __alloT('stem.raptorhunt.ridge_next', 'Next course') + ' · ' + names[courseIndex+1] + (rtl ? ' ←' : ' →')),
+        passed && h('button',{type:'button',onClick:props.onPractice},props.practiceLabel));
+    }
+    var moveKeys = { glide:'1', circle:'2', flap:'3' };
+    function control(id, description, possible, projection) {
+      return h('button',{ type:'button','data-ridge-move':id,'aria-keyshortcuts':moveKeys[id],disabled:!possible,
+        onMouseEnter:function(){ if (possible) setHoveredMove(id); },
+        onMouseLeave:function(){ setHoveredMove(function(prev){ return prev === id ? null : prev; }); },
+        onFocus:function(){ if (possible) setHoveredMove(id); },
+        onBlur:function(){ setHoveredMove(function(prev){ return prev === id ? null : prev; }); },
+        onClick:function(){ setHoveredMove(null); fly(id); }},
+        h('span',null,h('strong',null,labels[id]),h('small',null,description)),
+        possible && forecast && h('b',null,meters(projection)));
+    }
+    function plan() {
+      var arrival = course.ground[leg+1] + RIDGE_MARGIN;
+      var turnLabel = thermal ? fill(__alloT('stem.raptorhunt.ridge_circle_rate', 'Air rises {n} m/s for 10 s'), {n:lift}) :
+        run.circled ? __alloT('stem.raptorhunt.ridge_used', 'Lift used here') : __alloT('stem.raptorhunt.ridge_none', 'No rising air here');
+      return h('div',{ className:'rh-ridge-plan',ref:actionGroup,tabIndex:-1 },
+        h('div',{className:'rh-ridge-sub'},fill(__alloT('stem.raptorhunt.ridge_leg', 'Leg {n} of {total}'),{n:leg+1,total:legs}), ' · ',windName(wind)),
+        h('h3',null, __alloT('stem.raptorhunt.ridge_target', 'Aim for the ring'), ' · ',ring(leg)),
+        h('p',null,fill(__alloT('stem.raptorhunt.ridge_safe', 'Clear the ridge at {height} or higher. The crossing takes {time}.'),{height:meters(arrival),time:duration(seconds)})),
+        h('div',{ className:'rh-ridge-moves' },
+          control('glide',__alloT('stem.raptorhunt.ridge_sink', 'Descend 1 m/s'),true,run.z-seconds),
+          control('circle',turnLabel,thermal,run.z+(lift-1)*10),
+          control('flap',run.burst ? __alloT('stem.raptorhunt.ridge_burst', 'Climb 1 m/s · one burst left') : __alloT('stem.raptorhunt.ridge_spent', 'Burst already used'),run.burst,run.z+seconds)),
+        h('label',null,h('input',{type:'checkbox',checked:forecast,onChange:function(e){save({forecast:e.target.checked});}}),
+          __alloT('stem.raptorhunt.ridge_forecast', 'Preview heights before flying')));
+    }
+    function downloadRoute() {
+      var rows = [__alloT('stem.raptorhunt.ridge_title', 'Ridge Run') + ' · ' + name, traceSummary(run), ''];
+      run.steps.forEach(function(step) {
+        rows.push(__alloT('stem.raptorhunt.ridge_leg_label', 'Leg') + ' ' + (step.start + 1) + ' · ' + windName(step.wind) + ' · ' + labels[step.action]);
+        rows.push(moveSummary(step), '');
+      });
+      if (compare) rows.push(__alloT('stem.raptorhunt.ridge_counter', 'Same moves with no horizontal wind'), traceSummary(calm), '');
+      if (experiment) rows.push(experiment.title, experiment.intro, experiment.actual, experiment.outcome, experiment.why, '');
+      if (recorded) {
+        var q = courseQuestion();
+        rows.push(q.ask, q.options[q.correct], q.why, '');
+      }
+      rows.push(__alloT('stem.raptorhunt.ridge_reflect', 'Pick one leg. How would a stronger headwind change the time and height on a glide? Use a measurement from your flight.'), '');
+      var url = URL.createObjectURL(new Blob([rows.join('\n')], {type:'text/plain;charset=utf-8'}));
+      var link = document.createElement('a'); link.href = url; link.download = 'ridge-run-' + course.id + '.txt';
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    }
+    function routeLog() {
+      var snapshots = run.steps.filter(function(s) { return s.action !== 'circle'; });
+      return h('details',{className:'rh-ridge-log'},
+        h('summary',null,__alloT('stem.raptorhunt.ridge_log', 'Flight log & route plan')),
+        h('p',null,__alloT('stem.raptorhunt.ridge_log_note', 'Each leg spans 120 m. Lift is the air rising at the start of that leg. The minimum includes 5 m of clearance.')),
+        h('div',{className:'rh-ridge-scroll',tabIndex:0,role:'region','aria-label':__alloT('stem.raptorhunt.ridge_table', 'Scrollable route data')},
+          h('table',null,
+            h('caption',null,name + ' · ' + traceSummary(run)),
+            h('thead',null,h('tr',null,[__alloT('stem.raptorhunt.ridge_leg_label', 'Leg'),__alloT('stem.raptorhunt.ridge_wind', 'Wind'),
+              __alloT('stem.raptorhunt.ridge_lift', 'Lift'),__alloT('stem.raptorhunt.ridge_time', 'Crossing'),__alloT('stem.raptorhunt.ridge_min', 'Minimum'),
+              __alloT('stem.raptorhunt.ridge_ring', 'Ring'),__alloT('stem.raptorhunt.ridge_taken', 'Your move'),__alloT('stem.raptorhunt.ridge_result', 'Arrival')].map(function(v,i){return h('th',{key:i,scope:'col'},v);}))),
+            h('tbody',null,course.wind.map(function(w,i) {
+              var entry = snapshots[i], circle = run.steps.some(function(s){return s.start === i && s.action === 'circle';});
+              return h('tr',{ key:i,'data-next':i === run.leg },
+                h('th',{scope:'row'},i+1),h('td',null,windName(w)),h('td',null,measure(course.lift[i], 'm/s')),
+                h('td',null,duration(RIDGE_LEG / (RIDGE_AIRSPEED+w))),h('td',null,meters(course.ground[i+1]+RIDGE_MARGIN)),
+                h('td',null,ring(i)),h('td',null,circle ? labels.circle + (entry ? ' + ' : '') : '',entry ? labels[entry.action] : !circle ? '—' : ''),
+                h('td',null,entry ? entry.blocked ? __alloT('stem.raptorhunt.ridge_stopped', 'Stopped short') : meters(entry.to) + (entry.ring ? ' ✓' : ' ×') : '—'));
+            })))),
+        last && h('ol',null,run.steps.map(function(step,i) { return h('li',{key:i},moveSummary(step)); })),
+        last && h('p',null,__alloT('stem.raptorhunt.ridge_reflect', 'Pick one leg. How would a stronger headwind change the time and height on a glide? Use a measurement from your flight.')),
+        last && h('button',{type:'button','data-ridge-download':true,onClick:downloadRoute},__alloT('stem.raptorhunt.ridge_save', 'Download this flight log')));
+    }
+    var guide = __alloT('stem.raptorhunt.ridge_guide', 'Keep your gold marker on or above the dashed line. Aim for the rings. Take as long as you need.');
+    var status = last ? moveSummary(last) : __alloT('stem.raptorhunt.ridge_opening', 'Predict your height after one glide. Use the wind, crossing time and sink rate.');
+    var experiment = windTest();
+    var label = traceSummary(run) + ' ' + (run.blocked ? status : run.finished ? '' : fill(__alloT('stem.raptorhunt.ridge_chart_alt', 'Next ring {ring}. Minimum height {min}. Rising air here {lift} m/s.'),
+      {ring:ring(leg),min:meters(course.ground[leg+1] + RIDGE_MARGIN),lift:thermal ? lift : 0}));
+    function onRidgeKeyDown(e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      var tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      var k = String(e.key || '').toLowerCase();
+      if (!run.finished && !run.blocked) {
+        if (k === '1') { e.preventDefault(); fly('glide'); return; }
+        if (k === '2' && thermal) { e.preventDefault(); fly('circle'); return; }
+        if (k === '3' && run.burst) { e.preventDefault(); fly('flap'); return; }
+      }
+      if (k === 'u' && last) { e.preventDefault(); fly('undo'); return; }
+      if (k === 'r' && last) { e.preventDefault(); fly('reset'); return; }
+    }
+    return h('section',{ className:'rh-ridge','data-ridge-course':course.id,'data-ridge-state':run.finished ? 'arrived' : run.blocked ? 'blocked' : 'flying',
+      'aria-labelledby':'rh-ridge-title','data-contrast':String(!!props.contrast),onKeyDown:onRidgeKeyDown },
+      h('div',{className:'rh-ridge-head',ref:top,tabIndex:-1},
+        h('h2',{id:'rh-ridge-title'},__alloT('stem.raptorhunt.ridge_title', 'Ridge Run')),
+        h('button',{type:'button',onClick:props.onBack},rtl ? '→ ' : '← ',__alloT('stem.raptorhunt.flight_physics','Flight Physics'))),
+      h('p',null,guide),
+      h('div',{ className:'rh-ridge-routes',role:'group','aria-label':__alloT('stem.raptorhunt.ridge_courses', 'Soaring courses') },
+        courses.map(function(c,i) {
+          return h('button',{type:'button',key:c.id,'data-ridge-route':c.id,'aria-pressed':course === c,onClick:function(){ chooseCourse(c.id); }},
+            names[i], summaries[i].finished && h('small',{'aria-label':fill(__alloT('stem.raptorhunt.ridge_best', 'Best explained flight, {n} of {total} rings'),{n:summaries[i].rings,total:c.wind.length})},' ✓ ',summaries[i].rings,'/',c.wind.length));
+        })),
+      h('div',{className:'rh-ridge-body'},
+        h('div',{className:'rh-ridge-visual'},
+          h('div',{className:'rh-ridge-metrics'},
+            h('span',null,__alloT('stem.raptorhunt.ridge_height', 'Height'), h('strong',{'data-ridge-height':number(run.z)},meters(run.z))),
+            h('span',null,__alloT('stem.raptorhunt.ridge_rings', 'Rings'), h('strong',null, run.rings + ' / ' + legs)),
+            h('span',null,__alloT('stem.raptorhunt.ridge_airtime', 'Flight time'),h('strong',null,duration(run.seconds)))),
+          raptorRidgeChart(h, course, run, label, !reduce && direction.current === planned.length, forecast, hoveredMove),
+          h('p',{className:'rh-ridge-last', role:'status','aria-atomic':true},status)),
+        h('div',{className:'rh-ridge-panel',ref:panel,tabIndex:-1},
+          run.finished ? h('div',null,
+            h('div',{className:'rh-ridge-sub'},name,' · ',__alloT('stem.raptorhunt.ridge_arrived', 'Course complete')),
+            h('p',null,traceSummary(run)),reasoning()) :
+          run.blocked ? h('div',{ className:'rh-ridge-recover' },
+            h('h3',null,__alloT('stem.raptorhunt.ridge_recover', 'Where could you gain height?')),
+            h('p',null,thermal ? __alloT('stem.raptorhunt.ridge_hint_circle', 'Try circling in this column of rising air before you cross.') :
+              run.burst && last.from + seconds >= course.ground[leg+1] + RIDGE_MARGIN ? __alloT('stem.raptorhunt.ridge_hint_flap', 'You have a power burst left. How high would it take you?') :
+                __alloT('stem.raptorhunt.ridge_hint_back', 'Rewind to an earlier leg. Look for a column of rising air or save your power burst for a longer crossing.'))) : plan(),
+          h('div',{className:'rh-ridge-tools'},
+            h('button',{type:'button','data-ridge-move':'undo','aria-keyshortcuts':'u',disabled:!last,onClick:function(){fly('undo');}},'↶ ',__alloT('stem.raptorhunt.ridge_undo', 'Undo move')),
+            h('button',{type:'button','data-ridge-move':'reset','aria-keyshortcuts':'r',disabled:!last,onClick:function(){fly('reset');}},__alloT('stem.raptorhunt.ridge_restart', 'Start over'))))),
+      h('div',{className:'rh-ridge-science'},
+        h('p',null,h('strong',null,__alloT('stem.raptorhunt.ridge_model', 'How this model works')), ' · ',
+          __alloT('stem.raptorhunt.ridge_rules', 'Each leg is 120 m. Airspeed stays at 12 m/s. A tailwind adds ground speed and a headwind subtracts it. Circling in a thermal uses 10 seconds and no forward distance. Subtract 1 m/s of sink from the lift shown by ↑. Each column works once.')),
+        h('p',null,__alloT('stem.raptorhunt.ridge_limits', 'Heights are metres above the valley floor. This is a simplified side view with exaggerated slopes. Real winds, lift and bird speeds vary.')),
+        last && h('label',null,h('input',{type:'checkbox',checked:compare,onChange:function(e){save({compare:e.target.checked});}}),
+          __alloT('stem.raptorhunt.ridge_whatif', 'Compare my moves in calm air and test a different wind')),
+        compare && last && h('div',{className:'rh-ridge-compare',role:'status'},
+          h('p',null,__alloT('stem.raptorhunt.ridge_actual', 'Course wind'), ' · ',traceSummary(run)),
+          h('p',null,__alloT('stem.raptorhunt.ridge_counter', 'Same moves with no horizontal wind'), ' · ',traceSummary(calm),
+            calm.blocked && ' ' + __alloT('stem.raptorhunt.ridge_stopped', 'Stopped short')),
+          h('p',null,__alloT('stem.raptorhunt.ridge_controls', 'Keep the terrain, rising air and airspeed fixed. Each flight stops at its own safety line.'))),
+        experiment && windPanel(experiment),
+        routeLog()));
+  }
+
   function RaptorSpiralStudy(props) {
     var __alloT = typeof props.translateStudy === "function" ? props.translateStudy : function (key, fallback) { return fallback == null ? key : fallback; };
     var React = props.React, h = React.createElement;
@@ -11867,6 +12796,80 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('a', { href: 'https://pubmed.ncbi.nlm.nih.gov/29203660/', target: '_blank', rel: 'noopener noreferrer' }, 'Brighton et al., 2017 · tracked attack guidance'))));
   }
 
+
+  // Keep the display scale and the year being inspected local to each chart.
+  // The line connects selected observations. It does not estimate missing years.
+  function RaptorRecoveryPlot(props) {
+    var React = props.React, h = React.createElement, __alloT = props.t, fill = props.fill;
+    var pts = props.points, first = pts[0], end = pts[pts.length - 1];
+    var measure = React.useState(false), linear = measure[0];
+    var index = React.useState(pts.length - 1), active = index[0], selected = pts[active];
+    var counts = pts.map(function(pt) { return pt.p; });
+    var high = Math.max.apply(null, counts), low = linear ? 0 : Math.min.apply(null, counts);
+    function scale(n) { return linear ? n : Math.log10(n); }
+    function x(pt) { return 100 * (pt.y - first.y) / (end.y - first.y); }
+    function y(pt) { return 100 * (scale(high) - scale(pt.p)) / (scale(high) - scale(low)); }
+    var points = pts.map(function(pt) { return x(pt) + ',' + y(pt); }).join(' ');
+    var midpoint = linear ? high / 2 : Math.sqrt(low * high);
+    var axis = linear ? __alloT('stem.raptorhunt.station_plot_linear', 'Linear scale') : __alloT('stem.raptorhunt.station_plot_log', 'Log scale');
+    var caption = linear
+      ? __alloT('stem.raptorhunt.station_plot_difference', 'Equal steps up add the same number. Compare the size of two changes in the counts.')
+      : __alloT('stem.raptorhunt.station_plot_ratio', 'Equal steps up multiply by the same factor. Compare two changes in proportion to their starting counts.');
+    return h('div', { className: 'rh-survey', role: 'group', 'aria-label': props.title, 'data-recovery-series': props.id, 'data-scale': linear ? 'linear' : 'log' },
+      h('div', { className: 'rh-survey-bar' },
+        h('strong', null, props.unit),
+        h('label', null, h('input', { type: 'checkbox', checked: linear, onChange: function(e) { measure[1](e.target.checked); } }),
+          __alloT('stem.raptorhunt.station_plot_toggle', 'Use a linear scale'))),
+      h('div', { className: 'rh-survey-chart', dir: 'ltr' },
+        [high, midpoint, low].map(function(value, i) {
+          return h('span', { className: 'rh-survey-rule', key: i, style: { top: i * 50 + '%' }, 'aria-hidden': 'true' },
+            h('span', null, (Number.isInteger(value) ? '' : '≈') + props.format(Math.round(value))));
+        }),
+        h('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', role: 'img', 'aria-label': props.describe(linear) },
+          h('polygon', { points: '0,100 ' + points + ' 100,100', fill: '#4dd7b9', opacity: .12 }),
+          h('polyline', { points: points, fill: 'none', stroke: '#79e4cb', strokeWidth: 3, vectorEffect: 'non-scaling-stroke' }),
+          h('line', { x1: x(selected), x2: x(selected), y1: 0, y2: 100, stroke: '#ffda83', strokeWidth: 2, strokeDasharray: '5 5', vectorEffect: 'non-scaling-stroke' })),
+        pts.map(function(pt, i) {
+          return h('span', { className: 'rh-survey-point', key: pt.y, 'aria-hidden': 'true', 'data-current': String(active === i),
+            onClick: function() { index[1](i); },
+            style: { top: y(pt) + '%', left: x(pt) + '%', cursor: 'pointer' } });
+        }),
+        h('span', { className: 'rh-survey-first', 'aria-hidden': 'true' }, first.y),
+        h('span', { className: 'rh-survey-last', 'aria-hidden': 'true' }, end.y)),
+      h('div', { className: 'rh-survey-controls' },
+        h('div', { className: 'rh-survey-years', dir: 'ltr', onKeyDown: function(e) {
+            if (e.target && e.target.tagName === 'SELECT') return;
+            if (e.key === 'ArrowLeft' && active > 0) { e.preventDefault(); index[1](active - 1); }
+            else if (e.key === 'ArrowRight' && active < pts.length - 1) { e.preventDefault(); index[1](active + 1); }
+          } },
+          h('button', { type: 'button', disabled: active === 0, onClick: function() { index[1](active - 1); },
+            'aria-keyshortcuts': 'ArrowLeft',
+            'aria-label': __alloT('stem.raptorhunt.station_plot_earlier', 'Previous observation') }, '←'),
+          h('select', { value: active, 'aria-label': __alloT('stem.raptorhunt.station_plot_select', 'Survey year or report year'),
+            onChange: function(e) { index[1](Number(e.target.value)); } },
+            pts.map(function(pt, i) { return h('option', { key: pt.y, value: i }, pt.y); })),
+          h('button', { type: 'button', disabled: active === pts.length - 1, onClick: function() { index[1](active + 1); },
+            'aria-keyshortcuts': 'ArrowRight',
+            'aria-label': __alloT('stem.raptorhunt.station_plot_later', 'Next observation') }, '→')),
+        h('div', { role: 'status', 'aria-atomic': 'true' },
+          h('strong', null, selected.y + ' · ' + props.format(selected.p)), ' ', props.unit.toLocaleLowerCase(),
+          active > 0 && first.p > 0 && (function() {
+            var mult = selected.p / first.p;
+            var ratioText = mult >= 100 ? Math.round(mult) + '×' : mult >= 10 ? mult.toFixed(1) + '×' : mult.toFixed(2) + '×';
+            return h('span', { 'data-recovery-ratio': ratioText, dir: 'ltr' }, ' · ' + ratioText + ' (' + first.y + ')');
+          })(),
+          selected.lbl && h('span', null, ' · ' + selected.lbl))),
+      h('p', null, h('b', null, axis + ' · '), caption),
+      props.id === 'baldEagle' && h('p', { className: 'rh-survey-note' },
+        __alloT('stem.raptorhunt.station_plot_eagles', 'Lower 48 US states. The 2020 report used 2018–19 aerial surveys and community bird counts to estimate about 71,400 nesting pairs among 316,700 individual eagles. Survey methods changed over time.'),
+        ' ', h('a', { href: 'https://www.fws.gov/press-release/2021-03/americas-bald-eagle-population-continues-soar', target: '_blank', rel: 'noopener noreferrer' },
+          __alloT('stem.raptorhunt.station_plot_source', 'US Fish and Wildlife Service'))),
+      h('details', { className: 'rh-survey-question' },
+        h('summary', null, __alloT('stem.raptorhunt.station_plot_ask', 'Does changing the scale change the counts?')),
+        h('p', null, fill(__alloT('stem.raptorhunt.station_plot_check', 'Check {year}. Both scales show {count}. The spacing changes. Compare two years in the table to check the difference yourself.'), {
+          year: selected.y, count: props.format(selected.p)
+        }))));
+  }
 
   // Feather structures are enlarged schematics. Particle paths and contact motion
   // are visual explanations, never acoustics/CFD or a measured owl performance model.
@@ -14095,11 +15098,67 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('p', null, h('a', { href: 'https://link.springer.com/article/10.1186/s13213-024-01759-6', target: '_blank', rel: 'noopener noreferrer' }, 'Caprari et al., 2024 · pellet morphological observations and minimum counts')), h('p', null, h('a', { href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3889517/', target: '_blank', rel: 'noopener noreferrer' }, 'Buś et al., 2013 · sided mandible sampling')))));
   }
 
+  // ── Okabe-Ito Colorblind-Safe Thermal, Wind & Prey Marker Cues Bar ──
+  function RaptorHuntCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('[data-raptorhunt-root]')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'thm', txt: '\u25B2 Thermal Updraft [THM]', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'wnd', txt: '\u2794 Wind Vector [WND]', bg: '#56B4E9', fg: '#0f172a' },
+      { k: 'pry', txt: '\u25CF Prey Target [PRY]', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'rdg', txt: '\u25C6 Ridge Lift Corridor [RDG]', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'stp', txt: '\u2605 Optimal Stoop Zone [STP]', bg: '#009E73', fg: '#ffffff' },
+      { k: 'hzd', txt: '\u25A0 Downdraft / Hazard [HZD]', bg: '#CC79A7', fg: '#0f172a' }
+    ];
+    return el('div', {
+      className: 'cvd-bar raptorhunt-cvd-bar',
+      'data-raptorhunt-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 12, background: '#0f172a', border: '1px solid rgba(148,163,184,0.35)' }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: '#1e293b', color: '#f8fafc', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      active && el('div', {
+        'data-raptorhunt-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito thermal, wind, and prey marker cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#020617', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
   window.StemLab.registerTool('raptorHunt', {
     title: 'Raptor Hunt: Predator Physics + Biology',
     label: 'Raptor Hunt: Predator Physics + Biology',
-    description: 'Three.js stoop simulator + deep science of raptor hunt mechanics: talon grip force, vision, flight physics, silent flight, and the DDT-era recovery story. 20-species roster from peregrine to harpy.',
-    desc: 'Three.js stoop simulator + deep science of raptor hunt mechanics: talon grip force, vision, flight physics, silent flight, and the DDT-era recovery story. 20-species roster from peregrine to harpy.',
+    description: 'Raptor Lab combines an untimed Ridge Run with Flight School and 3D hunting missions. Test wind and thermals, compare wing postures across 23 raptor species and explore a peregrine stoop. Investigate vision, talon pressure, silent flight and bald eagle recovery with interactive graphs.',
+    desc: 'Raptor Lab combines an untimed Ridge Run with Flight School and 3D hunting missions. Test wind and thermals, compare wing postures across 23 raptor species and explore a peregrine stoop. Investigate vision, talon pressure, silent flight and bald eagle recovery with interactive graphs.',
     color: 'amber',
     category: 'science',
     icon: '🦅',
@@ -14373,42 +15432,86 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           (event.shiftKey ? last : first).focus({ preventScroll: true });
         }
       }
+      // Reserve the five hunting lessons for Free Hunt. Other missions teach
+      // their own actions (e.g. riding lift and following rings have no strike).
+      var schoolAvailable = !!flightSession && flightSession.missionId === 'open' && !simUI.routeInfo;
+      var schoolActive = schoolAvailable && tutorialStep >= 0 && simUI.missionState === 'active';
+      var sighted = simUI.tutorialSignals && simUI.tutorialSignals.target;
       var HUNT_TUTORIAL = [
-        { signal: 'steer', title: 'Steer the bird', copy: 'Drag across the sky, or use ' + (controlPair('turnLeft', 'turnRight') || 'the turn keys') + ', to turn toward open terrain.' },
-        { signal: 'altitude', title: 'Manage altitude', copy: oneTapButtons ? 'Tap Dive or Pull up to start. Tap again to stop, or change moves with Climb and Descend.' : 'Hold ' + controlLabel('dive') + ' to dive or ' + controlLabel('pullUp') + ' to pull up.' + (controlPair('altUp', 'altDown') ? ' ' + controlPair('altUp', 'altDown') + ' trims altitude precisely.' : '') },
-        { signal: 'acuity', title: 'Look with raptor eyes', copy: 'Prey are small at 100 m, as they are for a real raptor. Press ' + (controlLabel('zoom') || 'Zoom') + ' for acuity zoom: the view narrows to a raptor\'s central fovea.' },
-        { signal: 'target', title: 'Acquire prey', copy: 'Turn until the target assist brackets prey. Follow the text cue above.' },
-        { signal: 'strike', title: 'Commit to the strike', copy: 'Close the distance, then press ' + controlLabel('strike') + ' (Strike) or click the prey when the cue says STRIKE WINDOW or READY. A moment early still counts: the talons stay out for about half a second.' }
+        { signal: 'steer', title: 'Steer the bird', titleKey: 'stem.raptorhunt.school_title_steer', copy: __alloFill(__alloT('stem.raptorhunt.school_steer', 'Drag sideways across the sky or press {keys}. Watch the horizon tilt.'), {keys:controlPair('turnLeft','turnRight') || __alloT('stem.raptorhunt.school_turn_keys','the turn keys')}) },
+        { signal: 'altitude', title: 'Manage altitude', titleKey: 'stem.raptorhunt.school_title_altitude', copy: oneTapButtons ?
+          __alloT('stem.raptorhunt.school_tap_altitude','Tap Pull up or Dive, then tap again to stop. Watch your height.') :
+          __alloFill(__alloT('stem.raptorhunt.school_altitude','Try a short Pull up ({up}) or Dive ({down}). Watch your height.'), {up:controlLabel('pullUp') || __alloT('stem.raptorhunt.school_hold','hold'), down:controlLabel('dive') || __alloT('stem.raptorhunt.school_hold','hold')}) },
+        { signal: 'acuity', title: 'Look with raptor eyes', titleKey: 'stem.raptorhunt.school_title_acuity', copy: simUI.zoom ?
+          __alloT('stem.raptorhunt.school_restore_view','Zoom out for a wider view. Then zoom in and compare the same landscape.') : __alloFill(__alloT('stem.raptorhunt.school_zoom','Try the zoom button{key}. What detail can you see? What leaves the frame?'),{key:controlLabel('zoom') ? ' ('+controlLabel('zoom')+')' : ''}) },
+        { signal: 'target', title: 'Acquire prey', titleKey: 'stem.raptorhunt.school_title_target', copy: sighted ?
+          (simUI.schoolReason === 'retry' ? __alloT('stem.raptorhunt.school_retry','Aim tells direction. Range tells how close you are. Can they differ?') :
+            __alloFill(__alloT('stem.raptorhunt.school_aim','Tracked at {meters} m with {aim}% aim. Could aim reach 100% while prey is still too far away?'),{meters:sighted.meters,aim:sighted.aim})) :
+          (simUI.assist === false ? __alloT('stem.raptorhunt.school_assist','Turn on target assist to find the brackets.') :
+            simUI.targetState === 'search' || !simUI.targetState ? __alloT('stem.raptorhunt.school_search','Make a slow turn to scan for prey. Watch for brackets or an arrow at the edge.') :
+            __alloT('stem.raptorhunt.school_target','An arrow points toward prey outside the frame. Turn toward it or zoom out to search.')) },
+        { signal: 'strike', title: 'Commit to the strike', titleKey: 'stem.raptorhunt.school_title_strike', copy: __alloFill(__alloT('stem.raptorhunt.school_strike','Right. Aim and reach both matter. Close in and try Strike{key} at READY or STRIKE WINDOW.'), {key:controlLabel('strike') ? ' ('+controlLabel('strike')+')' : ''}) }
       ];
+      function schoolTitle(step) { return __alloT(step.titleKey, step.title); }
+      function revisitHuntStep() {
+        // Clear both copies before revisiting so a past action cannot silently
+        // satisfy the step the learner chose to repeat.
+        sendHuntCommand('resetTutorial');
+        patchSimUI({ tutorialSignals:{}, schoolReason:null });
+        setTutorialStep(Math.max(0,tutorialStep - 1));
+      }
+      function schoolButton(key, label, action) {
+        return h('button',{type:'button',key:key, className:'rh-flight-btn rh-lesson-action', 'data-school-choice':key,
+          onClick:function(e){
+            action();
+            if (huntCanvasRef.current && huntCanvasRef.current.focus && (e.detail || key !== 'no')) huntCanvasRef.current.focus({preventScroll:true});
+          }},label);
+      }
+      function schoolOptions() {
+        if (tutorialStep === 2 || ((tutorialStep === 4 || (tutorialStep === 3 && !sighted)) && simUI.zoom && simUI.assist !== false)) {
+          return schoolButton('zoom',simUI.zoom ? __alloT('stem.raptorhunt.school_wide','Zoom out') : __alloT('stem.raptorhunt.school_detail','Zoom in'),function(){sendHuntCommand('zoom');});
+        }
+        if (tutorialStep !== 3) return null;
+        if (!sighted) return simUI.assist === false && schoolButton('assist',__alloT('stem.raptorhunt.school_enable','Assist on'),function(){sendHuntCommand('assist');});
+        return [
+          schoolButton('yes',__alloT('stem.raptorhunt.school_yes','Yes'),function(){patchSimUI({schoolReason:'ready'});}),
+          schoolButton('no',__alloT('stem.raptorhunt.school_no','No'),function(){patchSimUI({schoolReason:'retry'});})
+        ];
+      }
       function finishHuntTutorial(message) {
         setTutorialStep(-1);
         setRH({ huntTutorialDismissed: true });
-        rhAnnounce(message || 'Flight tutorial complete');
+        rhAnnounce(message || __alloT('stem.raptorhunt.school_completed', 'Flight tutorial complete'));
       }
       function replayHuntTutorial() {
         setRH({ huntTutorialDismissed: false });
-        patchSimUI({ tutorialSignals: {} });
+        patchSimUI({ tutorialSignals: {}, schoolReason:null });
         setTutorialStep(0);
         sendHuntCommand('resetTutorial');
         rhAnnounce(__alloT('stem.raptorhunt.sr_flight_tutorial_restarted', 'Flight tutorial restarted'));
       }
       useEffect(function() {
-        if (!flightSession || tutorialStep < 0) return;
+        if (!schoolActive || (tutorialStep === 3 && simUI.schoolReason !== 'ready')) return;
         var current = HUNT_TUTORIAL[tutorialStep];
         var signals = simUI.tutorialSignals || {};
         if (!current || !signals[current.signal]) return;
         if (tutorialStep >= HUNT_TUTORIAL.length - 1) finishHuntTutorial();
         else {
           setTutorialStep(tutorialStep + 1);
-          rhAnnounce(__alloFill(__alloT('stem.raptorhunt.sr_tutorial_step_complete', 'Tutorial step complete. {value1}'), { value1: HUNT_TUTORIAL[tutorialStep + 1].title }));
+          rhAnnounce(__alloFill(__alloT('stem.raptorhunt.sr_tutorial_step_complete', 'Tutorial step complete. {value1}'), { value1: schoolTitle(HUNT_TUTORIAL[tutorialStep + 1]) }));
         }
-      }, [flightSession && flightSession.speciesId, tutorialStep, simUI.tutorialSignals]);
+      }, [flightSession && flightSession.speciesId, tutorialStep, simUI.tutorialSignals, simUI.schoolReason, schoolActive]);
       function sendHuntCommand(action, value) {
         var canvas = huntCanvasRef.current;
         if (canvas && typeof canvas._rhCommand === 'function') {
           canvas._rhCommand(action, value);
         }
       }
+      // Changing the cue or meters reattaches this ref on the mounted stage.
+      // Measure after the DOM update and before paint, even on a paused flight.
+      var fitFlightStage = React.useCallback(function(stage) {
+        if (stage) sendHuntCommand('layoutGuidance');
+      }, [simUI.ready, simUI.paused, simUI.targetHint, simUI.targetState, simUI.strikeStage, simUI.talonsOut, simUI.diveReady, schoolActive, tutorialStep]);
       useEffect(function() {
         sendHuntCommand('controls', { scheme: controlScheme, keys: customControlKeys, invertPitch: invertPitch });
       }, [controlScheme, JSON.stringify(customControlKeys), invertPitch, flightSession && flightSession.speciesId]);
@@ -14426,9 +15529,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         sendHuntCommand('tapMode', oneTapButtons);
       }, [oneTapButtons, flightSession && flightSession.speciesId]);
       useEffect(function() {
-        var step = tutorialStep >= 0 && HUNT_TUTORIAL[tutorialStep];
+        var step = schoolActive && HUNT_TUTORIAL[tutorialStep];
         sendHuntCommand('tutorialSignal', { signal: step ? step.signal : '' });
-      }, [tutorialStep, flightSession && flightSession.speciesId]);
+      }, [tutorialStep, schoolActive, flightSession && flightSession.speciesId]);
       function sendHuntCommandFromControl(event, action, value) {
         sendHuntCommand(action, value);
         if (event && event.detail > 0) {
@@ -14437,10 +15540,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
       }
       function startHuntFlight() {
+        if (activeMissionId === 'open' && !rh.huntTutorialDismissed) setTutorialStep(0);
         var nextSession = { speciesId: selectedSpecies, missionId: activeMissionId };
         revealFlightRef.current = true;
         setRH({ flightSession: nextSession });
-        patchSimUI({ ready: false, paused: false, studyActive: false, missionState: 'active', missionMessage: '', strikeReady: true, lastStrikeResult: null, targetAnnouncement: '', flightSummary: null, fps: 0, touchHint: true, recorderReplay: 0 });
+        patchSimUI({ tutorialSignals:{}, schoolReason:null, ready: false, paused: false, studyActive: false, missionState: 'active', missionMessage: '', strikeReady: true, lastStrikeResult: null, targetAnnouncement: '', flightSummary: null, fps: 0, touchHint: true, recorderReplay: 0 });
         rhAnnounce(__alloT('stem.raptorhunt.fly_preparing', 'Preparing flight'));
       }
       function editHuntFlight() {
@@ -14452,13 +15556,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             panel.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'instant' });
           }
         });
-        patchSimUI({ ready: false, paused: false, studyActive: false, missionState: 'active', missionMessage: '', strikeReady: true, lastStrikeResult: null, targetAnnouncement: '', flightSummary: null, fps: 0, touchHint: true, recorderReplay: 0 });
+        patchSimUI({ tutorialSignals:{}, schoolReason:null, ready: false, paused: false, studyActive: false, missionState: 'active', missionMessage: '', strikeReady: true, lastStrikeResult: null, targetAnnouncement: '', flightSummary: null, fps: 0, touchHint: true, recorderReplay: 0 });
         rhAnnounce(__alloT('stem.raptorhunt.sr_flight_setup_opened', 'Flight setup opened'));
       }
       function restartHuntRun() {
         if (!flightSession) return;
         revealFlightRef.current = true;
-        patchSimUI({ ready: false, paused: false, studyActive: false, missionState: 'active', missionMessage: '', strikeReady: true, lastStrikeResult: null, targetAnnouncement: '', flightSummary: null, fps: 0, touchHint: true, recorderReplay: 0 });
+        patchSimUI({ tutorialSignals:{}, schoolReason:null, ready: false, paused: false, studyActive: false, missionState: 'active', missionMessage: '', strikeReady: true, lastStrikeResult: null, targetAnnouncement: '', flightSummary: null, fps: 0, touchHint: true, recorderReplay: 0 });
         setSimRevision(function(value) { return value + 1; });
         rhAnnounce(__alloT('stem.raptorhunt.sr_flight_restarted', 'Flight restarted'));
       }
@@ -14476,7 +15580,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           selectedSpecies: nextSpeciesId,
           flightSession: { speciesId: nextSpeciesId, missionId: nextMission.id }
         });
-        patchSimUI({ ready: false, paused: false, studyActive: false, missionState: 'active', missionMessage: '', strikeReady: true, lastStrikeResult: null, targetAnnouncement: '', flightSummary: null, fps: 0, touchHint: true, recorderReplay: 0 });
+        patchSimUI({ tutorialSignals:{}, schoolReason:null, ready: false, paused: false, studyActive: false, missionState: 'active', missionMessage: '', strikeReady: true, lastStrikeResult: null, targetAnnouncement: '', flightSummary: null, fps: 0, touchHint: true, recorderReplay: 0 });
         setSimRevision(function(value) { return value + 1; });
         rhAnnounce(nextMission.name + ' started');
       }
@@ -14812,7 +15916,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         wingformula: true
       };
 
-      function openCollectionSection(sid) {
+      function openCollectionSection(sid, options) {
         var section = findSection(sid);
         if (!section) return;
         setRH(function(cur) {
@@ -14821,7 +15925,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var recent = (cur.recentlyViewed || []).filter(function(id) { return id !== sid; });
           recent.push(sid);
           if (recent.length > 20) recent = recent.slice(-20);
-          return Object.assign({}, cur, {
+          return Object.assign({}, cur, { ridgeOpen:false }, options, {
             activeSection: sid,
             activeCategory: SECTION_TO_CATEGORY[sid] || cur.activeCategory,
             sectionSearch: '',
@@ -15496,57 +16600,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // Authored vector field plates stay crisp offline and share the same species
       // selection as the flight simulator. These are illustrative, not scale models.
       function raptorFieldArtwork(species, plateId, tucked, motion) {
-        var owl = species.isOwl;
-        var falcon = species.family === 'Falconidae';
-        var snowy = species.id === 'snowyOwl';
-        var night = owl && !snowy;
-        var pale = species.id === 'baldEagle' || species.id === 'osprey';
-        var russet = species.id === 'redTail' || species.id === 'kestrel';
-        var cool = ['northernGoshawk', 'coopersHawk', 'sharpShin', 'missKite', 'harpyEagle', 'northernHarrier'].indexOf(species.id) > -1;
-        var upper = snowy ? '#eeeadd' : species.id === 'gyrfalcon' ? '#d2d6cf' : owl ? '#be9a70' : falcon || cool ? '#7792a2' : '#987253';
-        var lower = snowy ? '#b2b6ae' : species.id === 'gyrfalcon' ? '#7e8b8c' : owl ? '#74614f' : falcon || cool ? '#344d60' : '#463e35';
-        var skyId = 'rh-plate-sky-' + plateId;
-        var featherId = 'rh-plate-feather-' + plateId;
-        return h('svg', { className: 'rh-field-art', viewBox: '0 0 520 260', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true', focusable: 'false', 'data-wing-posture': tucked ? 'tucked' : 'spread', 'data-animate': motion ? 'true' : 'false' },
-          h('defs', null,
-            h('linearGradient', { id: skyId, x1: '0', y1: '0', x2: '0.7', y2: '1' }, h('stop', { offset: '0%', stopColor: night ? '#101e3f' : '#204b60' }), h('stop', { offset: '65%', stopColor: night ? '#34415b' : '#52777e' }), h('stop', { offset: '100%', stopColor: night ? '#a58783' : '#d7b680' })),
-            h('linearGradient', { id: featherId, x1: '0', y1: '0', x2: '0.4', y2: '1' }, h('stop', { offset: '0%', stopColor: upper }), h('stop', { offset: '100%', stopColor: lower }))),
-          h('rect', { width: 520, height: 260, fill: 'url(#' + skyId + ')' }),
-          h('circle', { cx: 410, cy: 61, r: night ? 24 : 33, fill: night ? '#e3e6d3' : '#f6d7a0', opacity: .88 }),
-          night && h('circle', { cx: 422, cy: 52, r: 22, fill: '#27344f' }),
-          h('g', { fill: '#e5ece5', opacity: night ? .8 : .14 }, [35, 94, 171, 286, 347, 468].map(function(x, i) { return h('circle', { key: x, cx: x, cy: 27 + (i * 31) % 64, r: night ? 1.4 : 2 }); })),
-          h('path', { d: 'M-20 178 L38 133 84 167 151 100 219 171 276 138 342 181 408 117 473 164 548 131 V280 H-20 Z', fill: '#42636b', opacity: .65 }),
-          h('path', { d: 'M-30 204 Q76 140 176 201 T372 197 Q435 158 550 201 V280 H-30 Z', fill: '#274f56' }),
-          h('path', { d: 'M-20 240 Q88 190 177 234 Q287 180 384 233 Q452 197 550 220 V280 H-20 Z', fill: '#143c43' }),
-          h('path', { d: 'M303 208 Q285 221 317 234 Q343 247 286 265', fill: 'none', stroke: '#a8cbc1', strokeWidth: 7, opacity: .35 }),
-          h('g', { className: 'rh-field-airflow', fill: 'none', stroke: '#d0e9e5', strokeWidth: 1, strokeDasharray: '5 10', opacity: .32 },
-            h('path', { d: tucked ? 'M204 14 Q226 116 215 214' : 'M43 78 Q121 44 185 67 M336 67 Q414 38 490 78' }),
-            h('path', { d: tucked ? 'M319 14 Q297 116 310 214' : 'M22 99 Q102 67 162 87 M359 87 Q438 62 510 99' })),
-          // Keep the entire wingspan inside the wide hero crop, including the
-          // peregrine's pointed primaries; gallery plates can use a closer view.
-          h('g', { transform: 'translate(260 130) rotate(-12) scale(' + (plateId === 'hero' ? '.72' : plateId.indexOf('wing-atlas-') === 0 ? '.62' : '.8') + ')' },
-            h('g', { className: 'rh-field-bird' },
-              h('ellipse', { cx: 0, cy: 11, rx: tucked ? 38 : 162, ry: 16, fill: '#102a37', opacity: .2, transform: 'translate(6 12)' }),
-              h('path', { d: owl ? 'M-12 24 L-21 78 Q0 91 21 78 L12 24 Z' : 'M-11 23 L-24 89 Q0 95 24 89 L11 23 Z', fill: russet ? '#bc774d' : lower, stroke: '#d0bc93', strokeWidth: .8 }),
-              [0, 1].map(function(side) {
-                return h('g', { key: side, transform: side ? 'scale(-1 1)' : undefined },
-                  h('g', { className: 'rh-field-wing', style: { transform: tucked ? 'rotate(-57deg) scale(.6,.94)' : 'rotate(0deg)' } },
-                    h('path', { d: falcon ? 'M-4 -25 C-39 -48 -81 -55 -186 -68 Q-147 -16 -96 11 L-19 29 Z' : owl ? 'M-4 -25 C-65 -63 -139 -60 -183 -28 Q-197 9 -139 41 Q-79 54 -18 27 Z' : 'M-4 -25 C-52 -52 -114 -52 -163 -37 L-193 -47 -181 -24 -202 -25 -185 -7 -200 -2 -176 12 -183 22 -157 29 -158 38 Q-79 57 -18 28 Z', fill: 'url(#' + featherId + ')', stroke: '#cabd9c', strokeWidth: .9 }),
-                    [0, 1, 2, 3, 4, 5, 6, 7].map(function(i) {
-                      var x = -40 - i * 16;
-                      return h('path', { key: i, d: 'M' + x + ' ' + (-27 - Math.sin(i / 7 * Math.PI) * 15) + ' Q' + (x - 10) + ' -2 ' + (x - 12) + ' ' + (falcon ? 23 - i * 9 : 37 - Math.max(0, i - 4) * 9), fill: 'none', stroke: i % 2 ? '#dcc9a6' : '#243642', strokeWidth: owl ? 3 : 2, opacity: .45 });
-                    }),
-                    h('path', { d: 'M-13 -24 Q-71 -49 -142 -32 Q-76 -22 -20 10 Z', fill: upper, opacity: .7 }),
-                    owl && h('path', { d: 'M-48 -28 L-55 23 M-73 -34 L-80 31 M-97 -37 L-104 32 M-121 -34 L-129 27', fill: 'none', stroke: '#3f3b36', strokeWidth: 4, opacity: .36 })));
-              }),
-              h('path', { d: 'M-13 -24 Q-24 5 -12 39 L0 54 12 39 Q24 5 13 -24 Z', fill: 'url(#' + featherId + ')', stroke: '#d4c4a0', strokeWidth: .7 }),
-              [0, 1, 2, 3].map(function(i) { return h('path', { key: i, d: 'M-8 ' + (i * 10) + ' Q0 ' + (6 + i * 10) + ' 8 ' + (i * 10), fill: 'none', stroke: '#d3c5a3', strokeWidth: 1, opacity: .5 }); }),
-              h('ellipse', { cx: 0, cy: -29, rx: owl ? 20 : 13, ry: owl ? 17 : 19, fill: pale || snowy ? '#e6e3d6' : owl ? '#cfb18c' : upper, stroke: '#d2c5a7', strokeWidth: 1 }),
-              species.id === 'greatHorned' && h('path', { d: 'M-18 -32 L-23 -53 -6 -42 M18 -32 L23 -53 6 -42', fill: lower }),
-              h('path', { d: 'M-5 -43 L0 -54 5 -43 0 -39 Z', fill: '#d9b869' }),
-              h('path', { d: 'M-11 -31 L-5 -34 M5 -34 L11 -31', fill: 'none', stroke: '#111f28', strokeWidth: 3, strokeLinecap: 'round' }),
-              h('path', { d: 'M0 56 L0 87 M-8 55 L-10 86 M8 55 L10 86', fill: 'none', stroke: '#c8b28a', strokeWidth: 1, opacity: .5 }))),
-          h('path', { d: 'M25 22 H56 M25 22 V53 M495 22 H464 M495 22 V53 M25 238 H56 M25 238 V207 M495 238 H464 M495 238 V207', fill: 'none', stroke: '#d3e4df', strokeWidth: 1, opacity: .44 }));
+        var night = species.isOwl && species.id !== 'snowyOwl';
+        var scope = 'rh-flight-' + plateId;
+        var water = species.id === 'osprey' || species.id === 'baldEagle';
+        return h('svg', { className:'rh-field-art', viewBox:'0 -3 520 233', preserveAspectRatio:'xMidYMid meet',
+          'aria-hidden':'true', focusable:'false', 'data-wing-posture':tucked ? 'tucked' : 'spread', 'data-animate':motion ? 'true' : 'false' },
+          raptorHorizon(h, scope, night, water),
+          h('g', { className:'rh-field-airflow', fill:'none', stroke:'#fff4ce', strokeWidth:1.3, strokeLinecap:'round', strokeDasharray:'7 11', opacity:.6 },
+            h('path', { d:tucked ? 'M175 72 Q196 137 185 197 M334 46 Q327 130 360 160' : 'M22 134 Q106 183 180 159 M370 153 Q480 152 512 103' })),
+          h('g', {transform:'translate(260 107) rotate(-8) scale(' + (tucked ? 1.1 : .99) + ')'},
+            raptorPlateBird(h, species, scope, tucked)));
       }
 
       function renderFlightSpotlight() {
@@ -15567,7 +16630,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('button', { type: 'button', 'aria-pressed': !tucked, onClick: function() { setRH({ spotlightPosture: 'spread' }); } }, __alloT('stem.raptorhunt.spotlight_spread', 'Wings spread')),
             h('button', { type: 'button', 'aria-pressed': tucked, onClick: function() { setRH({ spotlightPosture: 'tucked' }); } }, __alloT('stem.raptorhunt.spotlight_tucked', 'Wings tucked')),
             h('span', { role: 'status' }, tucked ? __alloT('stem.raptorhunt.spotlight_tucked_note', 'Less exposed wing area') : __alloT('stem.raptorhunt.spotlight_spread_note', 'More wing area for lift'))),
-          h('p', { className: 'rh-spotlight-note' }, __alloT('stem.raptorhunt.spotlight_illustration_note', 'Explore a stylized flight posture. Illustrations are not to scale.')));
+          h('p', { className: 'rh-spotlight-note' }, sp.isOwl ? __alloT('stem.raptorhunt.ridge_owl_observe', 'Trace the broad wings. What changes when they tuck? Illustration, not to scale.') :
+            sp.id === 'peregrine' ? __alloT('stem.raptorhunt.ridge_falcon_observe', 'Follow the pointed wingtips as they tuck. Illustration, not to scale.') :
+              __alloT('stem.raptorhunt.ridge_wing_observe', 'Compare the outline of the two wing postures. Illustration, not to scale.')));
       }
 
       // History is stored oldest first. Only compare earlier attempts at the same task.
@@ -15680,14 +16745,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var hubVisitedCount = Object.keys(hubVisited).filter(function(k) { return k !== 'hub' && findSection(k) && hubVisited[k] > 0; }).length;
         var hubSpecies = sp || findSpecies('peregrine');
         var hubHuntStats = huntStats[selectedSpecies] || { catches: 0, attempts: 0, bestRun: 0 };
-        var hubSuccess = hubHuntStats.attempts ? Math.round((hubHuntStats.catches / hubHuntStats.attempts) * 100) + '% success' : 'ready to fly';
+        var hubSuccess = hubHuntStats.attempts ? __alloFill(__alloT('stem.raptorhunt.station_success', '{n}% success'), { n:Math.round((hubHuntStats.catches / hubHuntStats.attempts) * 100) }) : __alloT('stem.raptorhunt.station_ready', 'Ready to fly');
         var hubRecent = Array.isArray(rh.recentlyViewed) ? rh.recentlyViewed.filter(function(id) { return id !== 'hub' && findSection(id); }) : [];
         var hubResumeId = hubRecent.length ? hubRecent[hubRecent.length - 1] : 'hunt';
         var hubResumeSection = findSection(hubResumeId) || findSection('hunt');
         var hubStats = [
-          { label: __alloT('stem.raptorhunt.selected_species', 'Selected species'), value: hubSpecies.name, note: hubSpecies.family },
-          { label: __alloT('stem.raptorhunt.flight_profile', 'Flight profile'), value: (hubSpecies.stoopMph || 0) + ' mph stoop', note: (hubSpecies.visualAcuityX || 1) + 'x human acuity' },
-          { label: __alloT('stem.raptorhunt.hunt_record', 'Hunt record'), value: (hubHuntStats.catches || 0) + ' catches', note: hubSuccess },
+          { label: __alloT('stem.raptorhunt.selected_species', 'Selected species'), value: flightName(hubSpecies), note: hubSpecies.family },
+          { label: __alloT('stem.raptorhunt.ridge_sim_profile', 'Simulation profile'), value: __alloFill(__alloT('stem.raptorhunt.station_dive', '{n} mph stoop'), { n:hubSpecies.stoopMph || 0 }), note: __alloFill(__alloT('stem.raptorhunt.station_eyes', '{n}× human acuity'), { n:hubSpecies.visualAcuityX || 1 }) },
+          { label: __alloT('stem.raptorhunt.hunt_record', 'Hunt record'), value: __alloFill(__alloT('stem.raptorhunt.station_catches', 'Catches · {n}'), { n:hubHuntStats.catches || 0 }), note: hubSuccess },
           { label: __alloT('stem.raptorhunt.tour_progress_2', 'Tour progress'), value: hubVisitedCount + '/' + contentSectionCount, note: __alloT('stem.raptorhunt.sections_opened', 'sections opened') }
         ];
         function openHubSection(sid) {
@@ -15710,8 +16775,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'rh-hero-copy flex-1' },
                 h('div', { className: 'rh-hero-eyebrow' }, __alloT('stem.raptorhunt.field_station', 'Interactive field station')),
                 h('h2', { id: 'rh-command-title', tabIndex: -1, className: 'rh-hero-title text-xl font-bold text-amber-200' }, __alloT('stem.raptorhunt.station_title', 'Raptor Lab')),
-                h('div', { className: 'rh-hero-lede text-sm text-amber-100/80 mt-1' }, __alloT('stem.raptorhunt.station_intro', 'Take flight. Follow your curiosity. Explore the physics, senses, and survival strategies of the world’s birds of prey.')),
-                h('div', { className: 'text-xs text-amber-300/80 mt-2 font-semibold' }, CATEGORIES.length + ' collections · ' + contentSectionCount + ' sections · ' + speciesCount + ' species · 3D flight missions · ' + quizQuestionCount + '-question quiz'),
+                h('div', { className: 'rh-hero-lede text-sm text-amber-100/80 mt-1' }, __alloT('stem.raptorhunt.station_investigate', 'How does a raptor stay aloft? Try a 3D mission, read the wind in Ridge Run or compare wing shapes.')),
+                h('div', { className: 'text-xs text-amber-300/80 mt-2 font-semibold' }, __alloFill(__alloT('stem.raptorhunt.station_counts', '{groups} collections · {n} sections · {species} species · 3D flight missions · {quiz}-question quiz'), { groups:CATEGORIES.length, n:contentSectionCount, species:speciesCount, quiz:quizQuestionCount })),
                 h('div', { className: 'rh-hero-actions' },
                   h('button', {
                     type: 'button',
@@ -15719,7 +16784,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     className: 'rh-hero-action rh-hero-action-primary',
                     'data-raptor-primary-action': hubRecent.length ? 'resume' : 'start',
                     'aria-label': hubRecent.length ? __alloFill(__alloT('stem.raptorhunt.a11y_continue_in', 'Continue in {label}'), { label: hubResumeSection.label }) : __alloT('stem.raptorhunt.a11y_start_the_guided_3d_hunt', 'Start the guided 3D hunt')
-                  }, hubRecent.length ? 'Continue: ' + hubResumeSection.label + '  →' : 'Start a flight mission  →'),
+                  }, hubRecent.length ? __alloFill(__alloT('stem.raptorhunt.station_continue', 'Continue: {label}'), { label:hubResumeSection.label }) + '  →' : __alloT('stem.raptorhunt.station_start', 'Start a flight mission') + '  →'),
+                  playRidge('hub'),
                   h('button', {
                     type: 'button',
                     onClick: function() { openHubSection('roster'); },
@@ -16169,17 +17235,39 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             );
           })(),
 
-          // Pedagogy framing
-          h('div', { className: 'rh-hub-card rh-hub-learn bg-emerald-900/20 border border-emerald-700/30 rounded-xl p-4' },
-            h('div', { className: 'text-xs font-bold text-emerald-300 mb-2' }, __alloT('stem.raptorhunt.what_students_learn', '📖 What students learn')),
-            h('ul', { className: 'text-xs text-emerald-100/90 space-y-1 list-disc list-inside' },
-              h('li', null, __alloT('stem.raptorhunt.force_mass_acceleration_kinetic_energy', 'Force = mass × acceleration: kinetic energy of a 200 mph dive ≈ pistol bullet')),
-              h('li', null, __alloT('stem.raptorhunt.pressure_force_area_why_talon_length_g', 'Pressure = force / area: why talon length × grip muscle = lethal precision')),
-              h('li', null, __alloT('stem.raptorhunt.fluid_dynamics_drag_coefficient_wing_l', 'Fluid dynamics: drag coefficient + wing loading + terminal velocity')),
-              h('li', null, __alloT('stem.raptorhunt.feather_acoustics_evidence', 'Feather acoustics: distinguish airflow sound, rubbing sound, and the experiments used to study them')),
-              h('li', null, __alloT('stem.raptorhunt.predator_ecology_the_ddt_story_how_sci', 'Predator ecology + the DDT story: how science + policy reversed a near-extinction')),
-              h('li', null, __alloT('stem.raptorhunt.field_id_using_gestalt_wing_shape_flig', 'Field ID using gestalt — wing shape + flight pattern over species checklist'))
-            )
+          // Short retrieval prompts for a lesson close or an independent return visit.
+          h('section', { className: 'rh-hub-card rh-hub-learn rh-review', 'aria-labelledby': 'rh-review-title' },
+            h('h3', { id: 'rh-review-title' }, __alloT('stem.raptorhunt.station_review_title', 'What can you explain?')),
+            h('p', null, __alloT('stem.raptorhunt.station_review_note', 'Choose a question. Say, sketch or write your prediction, then open it to check your reasoning.')),
+            h('div', { className: 'rh-review-list' }, [
+              { id: 'stoop', q: __alloT('stem.raptorhunt.station_goal_speed', 'A bird doubles its speed. What happens to its kinetic energy?'),
+                answer: __alloT('stem.raptorhunt.station_explain_speed', 'At the same mass, the energy quadruples because speed is squared in ½mv². Change only the drag coefficient from 0.40 to 0.10. Compare the two terminal speeds and energies.') },
+              { id: 'talons', q: __alloT('stem.raptorhunt.station_goal_pressure', 'What if a talon presses just as hard on half the area?'),
+                answer: __alloT('stem.raptorhunt.station_explain_pressure', 'Mean pressure doubles. Divide the force perpendicular to the surface by the contact area. Keep the force at 20 N and try 10 mm², then 5 mm².') },
+              { id: 'flight', q: __alloT('stem.raptorhunt.station_goal_wind', 'How much longer does a 120 m glide take in a 4 m/s headwind?'),
+                answer: __alloT('stem.raptorhunt.station_explain_wind', 'In Ridge Run, airspeed stays at 12 m/s. The headwind cuts ground speed to 8 m/s. A full crossing takes 15 seconds instead of 10. Try both winds on the same glide.') },
+              { id: 'silent', q: __alloT('stem.raptorhunt.station_goal_sound', 'Can you tell whether wing noise comes from air or from feathers rubbing?'),
+                answer: __alloT('stem.raptorhunt.station_explain_sound', 'Both can make sound. Test airflow over a fixed feather, then rub feathers together in still air. Which experiment would you use to study the soft, velvety surface?') },
+              { id: 'recoveries', q: __alloT('stem.raptorhunt.station_goal_recovery', 'What helped bald eagles recover in the United States?'),
+                answer: __alloT('stem.raptorhunt.station_explain_recovery', 'Banning the pesticide DDT and protecting eagles and their habitat helped. Check the timeline. Why would a count of individual birds differ from a count of nesting pairs?') },
+              { id: 'fieldid', q: __alloT('stem.raptorhunt.station_goal_shape', 'What clues can you use when a bird is too far away to see its colors?'),
+                answer: __alloT('stem.raptorhunt.station_explain_shape', 'Compare the wing tips and tail shape, then watch how the bird flaps or glides. Find two silhouettes that look alike. Which clue helps you tell them apart?') }
+            ].map(function(item) {
+              var label = item.id === 'flight' ? __alloT('stem.raptorhunt.ridge_title', 'Ridge Run') : findSection(item.id).label;
+              return h('details', { key: item.id, 'data-rh-review': item.id },
+                h('summary', null, item.q),
+                h('p', null, item.answer),
+                h('button', { type: 'button', onClick: function(event) {
+                  var root = event.currentTarget.closest('[data-raptorhunt-root]');
+                  openCollectionSection(item.id, { ridgeOpen: item.id === 'flight' });
+                  if (root) window.setTimeout(function() {
+                    var target = root.querySelector('.rh-ridge-head') || root.querySelector('#rh-active-section-title');
+                    if (target) { target.focus(); target.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+                  }, 0);
+                } }, __alloFill(__alloT('stem.raptorhunt.station_review_open', 'Open {lab}'), { lab: label }),
+                  h('span', { 'aria-hidden': 'true' }, ' ↗'))
+              );
+            }))
           )
         );
       }
@@ -17120,10 +18208,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         if (fishFlight) readoutTargetLabel = (simUI.targetHint || '').split(' - ')[0] || __alloT('stem.raptorhunt.fish_dive', 'Fish Dive');
         var readoutAim = Math.round(Math.max(0, Math.min(1, Number(simUI.targetAlign) || 0)) * 100);
         var readoutRange = Math.round(Math.max(0, Math.min(1, Number(simUI.targetRange) || 0)) * 100);
-        var coaching = tutorialStep >= 0 && HUNT_TUTORIAL[tutorialStep];
+        var coaching = schoolActive && HUNT_TUTORIAL[tutorialStep];
         var scenicToggle = h('button', {
           type: 'button', className: 'rh-scenic-toggle',
           'aria-label': __alloT('stem.raptorhunt.scenic_view','Scenic view'), 'aria-pressed': !!rh.scenicView,
+          title: __alloT('stem.raptorhunt.scenic_view','Scenic view'),
           onClick: function(event) {
             var nextScenicView = !rh.scenicView;
             setRH({ scenicView: nextScenicView });
@@ -17131,7 +18220,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             rhAnnounce(rh.scenicView ? __alloT('stem.raptorhunt.scenic_restored', 'Flight overlays restored') : __alloT('stem.raptorhunt.scenic_hidden', 'Scenic view. Flight overlays hidden. Pause and flight controls remain available.'));
             if (event.detail > 0 && huntCanvasRef.current) huntCanvasRef.current.focus({ preventScroll: true });
           }
-        }, rh.scenicView ? __alloT('stem.raptorhunt.scenic_show', 'Show flight overlays') : __alloT('stem.raptorhunt.scenic_view', 'Scenic view'));
+        }, coaching && tutorialStep > 0 ? h('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.7,'aria-hidden':true},h('rect',{x:2,y:4,width:20,height:16,rx:3}),h('circle',{cx:16,cy:9,r:2}),h('path',{d:'M3 17l6-7 5 6 3-3 5 5'})) : rh.scenicView ? __alloT('stem.raptorhunt.scenic_show', 'Show flight overlays') : __alloT('stem.raptorhunt.scenic_view', 'Scenic view'));
+        var lessonBelow = !!(coaching && simUI.lessonBelow && !simUI.studyActive && !simUI.flightPathActive && (!simUI.paused || simUI.lessonInControls));
+        var lessonCard = coaching && h('aside', {
+          className: 'rh-flight-coach',
+          'data-raptor-flight-tutorial': HUNT_TUTORIAL[tutorialStep].signal,
+          'aria-labelledby': 'rh-flight-coach-title'
+        },
+          h('div', { className: 'rh-flight-coach-head' },
+            h('span', null, __alloFill(__alloT('stem.raptorhunt.school_step', 'Flight school {step} of {total}'), { step:tutorialStep + 1, total:HUNT_TUTORIAL.length })),
+            h('span', {className:'rh-school-meter','aria-hidden':'true'}, HUNT_TUTORIAL.map(function(item,i){
+              return h('i',{key:item.signal,'data-current':i === tutorialStep,'data-complete':i < tutorialStep});
+            }))
+          ),
+          h('div', { id: 'rh-flight-coach-title', className: 'rh-flight-coach-title' }, schoolTitle(HUNT_TUTORIAL[tutorialStep])),
+          h('div', { className: 'rh-flight-coach-copy', 'aria-live':'polite', 'aria-atomic':'true', 'data-revise':simUI.schoolReason === 'retry' }, HUNT_TUTORIAL[tutorialStep].copy),
+          h('div', { className: 'rh-flight-coach-actions' },
+            scenicToggle,
+            tutorialStep > 0 && h('button', { type: 'button', className: 'rh-flight-btn', onClick: revisitHuntStep }, __alloT('stem.raptorhunt.school_back', 'Back')),
+            schoolOptions(),
+            h('button', { type: 'button', className: 'rh-flight-btn', onClick: function() { finishHuntTutorial(__alloT('stem.raptorhunt.school_skipped', 'Flight tutorial skipped')); } }, __alloT('stem.raptorhunt.school_skip', 'Skip'))
+          )
+        );
         var flightResolved = simUI.missionState === 'success' || simUI.missionState === 'failed';
         var flightGrounded = simUI.flightState === 'perched' || simUI.flightState === 'landed';
         var flightMoves = {
@@ -17458,6 +18568,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             flightButtonPreference(),
+            playRidge('setup'),
             renderHuntModePicker(mission),
             h('details', { className: 'rh-studio-drawer mt-3', 'data-raptor-studio-drawer': 'flight-briefing' },
               h('summary', { style: { minHeight: 44 } }, 'Flight profile, controls & mission route (' + setupSpecies.name + ')'),
@@ -17573,7 +18684,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'data-raptor-sim-shell': 'true'
                 },
                   h('div', {
+                    ref: fitFlightStage,
                     'data-raptor-flight-stage': 'true',
+                    'data-raptor-school-basics': coaching && tutorialStep < 3 ? 'true' : undefined,
+                    'data-raptor-school-position': lessonBelow ? 'below' : undefined,
                     'data-raptor-preparing': !simUI.ready ? 'true' : undefined,
                     'data-raptor-flight-mission': flightMission ? flightMission.id : 'open',
                     'data-raptor-scenic-view': rh.scenicView ? 'true' : 'false',
@@ -17627,7 +18741,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       'data-raptor-focus-slowmo': focusSlowmoEnabled ? 'true' : 'false',
                       'data-raptor-one-tap-enabled': oneTapButtons ? 'true' : 'false',
                       'data-raptor-invert-pitch': invertPitch ? 'true' : 'false',
-                      'data-raptor-tutorial-signal': (tutorialStep >= 0 && HUNT_TUTORIAL[tutorialStep] && HUNT_TUTORIAL[tutorialStep].signal) || undefined,
+                      'data-raptor-tutorial-signal': (coaching && coaching.signal) || undefined,
                       tabIndex: 0,
                       style: { width: '100%', height: '100%', display: 'block', cursor: 'crosshair' }
                     }),
@@ -17700,7 +18814,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       'aria-live': 'polite',
                       'aria-atomic': 'true',
                       'data-raptor-target-announcement': 'true'
-                    }, simUI.targetAnnouncement),
+                    }, coaching && tutorialStep < 3 ? '' : simUI.targetAnnouncement),
                     // Direct range measures instantaneous reach. Once an intercept
                     // is possible, let the strike cue replace the approach meters.
                     hasStrike && !strikePrompt && !simUI.talonsOut && (simUI.targetState === 'align' || simUI.targetState === 'close' || simUI.targetState === 'stoop') && h('div', {
@@ -17722,23 +18836,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         );
                       })
                     ),
-                    coaching && h('aside', {
-                      className: 'rh-flight-coach',
-                      'data-raptor-flight-tutorial': HUNT_TUTORIAL[tutorialStep].signal,
-                      'aria-labelledby': 'rh-flight-coach-title'
-                    },
-                      h('div', { className: 'rh-flight-coach-head' },
-                        h('span', null, 'Flight school ' + (tutorialStep + 1) + ' of ' + HUNT_TUTORIAL.length),
-                        h('span', null, 'Try it now')
-                      ),
-                      h('div', { id: 'rh-flight-coach-title', className: 'rh-flight-coach-title' }, HUNT_TUTORIAL[tutorialStep].title),
-                      h('div', { className: 'rh-flight-coach-copy' }, HUNT_TUTORIAL[tutorialStep].copy),
-                      h('div', { className: 'rh-flight-coach-actions' },
-                        scenicToggle,
-                        tutorialStep > 0 && h('button', { type: 'button', className: 'rh-flight-btn', onClick: function() { setTutorialStep(tutorialStep - 1); } }, 'Back'),
-                        h('button', { type: 'button', className: 'rh-flight-btn', onClick: function() { finishHuntTutorial('Flight tutorial skipped'); } }, 'Skip')
-                      )
-                    ),
+                    !lessonBelow && lessonCard,
                     simUI.missionState !== 'active' && h('div', {
                       ref: flightResultRef,
                       className: 'rh-flight-result',
@@ -17825,10 +18923,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         ),
                         flightSummary && flightSummary.physics && (function() {
                           var p = flightSummary.physics;
+                          var contrastId = (p.wingLoading >= 6.0)
+                            ? (flightSession && flightSession.speciesId === 'broadWinged' ? 'turkeyVulture' : 'broadWinged')
+                            : (flightSession && flightSession.speciesId === 'peregrine' ? 'goldenEagle' : 'peregrine');
+                          var contrastBird = SPECIES.find(function(item) { return item.id === contrastId; });
                           return h('section', { className: 'rh-flight-debrief-coach', role: 'group', 'aria-label': __alloT('stem.raptorhunt.a11y_the_physics_of_this_flight', 'The physics of this flight'), 'data-raptor-flight-physics': 'true' },
                             h('div', { className: 'rh-flight-debrief-coach-head' }, __alloT('stem.raptorhunt.a11y_the_physics_of_this_flight', 'The physics of this flight')),
                             h('div', { className: 'rh-flight-debrief-coach-copy' }, __alloT('stem.raptorhunt.your', 'Your ') + p.speciesName + __alloT('stem.raptorhunt.has_a_wing_loading_of', ' has a wing loading of ') + p.wingLoading.toFixed(1) + __alloT('stem.raptorhunt.kg_m2_and_an_aspect_ratio_of', ' kg/m² and an aspect ratio of ') + p.aspectRatio.toFixed(1) + __alloT('stem.raptorhunt.so_in_this_simulation_it_sinks_about', ', so in this simulation it sinks about ') + p.glideSinkMps.toFixed(1) + __alloT('stem.raptorhunt.m_s_in_a_glide_this_flight_peaked_at', ' m/s in a glide. This flight peaked at ') + flightSummary.maxSpeedMph + __alloT('stem.raptorhunt.mph_and', ' mph and ') + flightSummary.peakAltitudeM + ' m.'),
-                            h('div', { className: 'rh-flight-debrief-coach-next' }, __alloT('stem.raptorhunt.why_more_weight_on_each_square_meter_of_wing_higher_loading', 'Why? More weight on each square meter of wing (higher loading) sinks faster; long, narrow wings (higher aspect ratio) sink slower. Fly a species with a different wing shape, then compare them in Compare your flights on the hub.')));
+                            h('div', { className: 'rh-flight-debrief-coach-next' }, __alloT('stem.raptorhunt.why_more_weight_on_each_square_meter_of_wing_higher_loading', 'Why? More weight on each square meter of wing (higher loading) sinks faster; long, narrow wings (higher aspect ratio) sink slower. Fly a species with a different wing shape, then compare them in Compare your flights on the hub.')),
+                            contrastBird && h('button', {
+                              type: 'button',
+                              className: 'rh-flight-debrief-coach-action',
+                              'data-raptor-contrast-species': contrastBird.id,
+                              onClick: function() {
+                                setRH({ selectedSpecies: contrastBird.id, activeMission: (flightSession && flightSession.missionId) || activeMission, flightSession: null });
+                                rhAnnounce(contrastBird.name);
+                              }
+                            }, contrastBird.name + ' (' + contrastBird.wingLoadingKgM2.toFixed(1) + ' kg/m²) →'));
                         })(),
                         flightSummary && flightSummary.debriefCoach && h('section', {
                           className: 'rh-flight-debrief-coach',
@@ -17840,15 +18951,34 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           h('div', { className: 'rh-flight-debrief-coach-title' }, flightSummary.debriefCoach.title),
                           h('div', { className: 'rh-flight-debrief-coach-copy' }, flightSummary.debriefCoach.copy),
                           h('div', { className: 'rh-flight-debrief-coach-next' }, flightSummary.debriefCoach.next),
-                          h('button', {
-                            type: 'button',
-                            className: 'rh-flight-debrief-coach-action',
-                            onClick: function() {
-                              editHuntFlight();
-                              rhAnnounce(__alloT('stem.raptorhunt.sr_flight_setup_opened_from_coach_read', 'Flight setup opened from coach read'));
-                            },
-                            'aria-label': __alloT('stem.raptorhunt.a11y_adjust_the_next_flight_setup', 'Adjust the next flight setup')
-                          }, 'Adjust setup')
+                          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 } },
+                            h('button', {
+                              type: 'button',
+                              className: 'rh-flight-debrief-coach-action',
+                              onClick: function() {
+                                editHuntFlight();
+                                rhAnnounce(__alloT('stem.raptorhunt.sr_flight_setup_opened_from_coach_read', 'Flight setup opened from coach read'));
+                              },
+                              'aria-label': __alloT('stem.raptorhunt.a11y_adjust_the_next_flight_setup', 'Adjust the next flight setup')
+                            }, 'Adjust setup'),
+                            (function() {
+                              var mid = flightSession && flightSession.missionId;
+                              var bridge = (mid === 'thermalKettle' || mid === 'crossDesert')
+                                ? { section: 'flight', ridge: true, label: __alloT('stem.raptorhunt.ridge_title', 'Ridge Run') }
+                                : (mid === 'highStoop')
+                                  ? { section: 'stoop', ridge: false, label: __alloT('stem.raptorhunt.stoop_physics', 'Stoop Physics') }
+                                  : { section: 'flight', ridge: false, label: __alloT('stem.raptorhunt.flight_physics', 'Flight Physics') };
+                              return h('button', {
+                                type: 'button',
+                                className: 'rh-flight-debrief-coach-action',
+                                'data-raptor-debrief-lab': bridge.ridge ? 'ridge' : bridge.section,
+                                onClick: function() {
+                                  setRH({ activeSection: bridge.section, ridgeOpen: !!bridge.ridge, flightSession: null });
+                                  rhAnnounce(bridge.label);
+                                }
+                              }, bridge.label + ' →');
+                            })()
+                          )
                         ),
                         ),
                         h('div', { className: 'rh-flight-result-actions' },
@@ -17863,6 +18993,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       )
                     )
                   ),
+                  lessonBelow && !simUI.lessonInControls && lessonCard,
                   h('section', {
                     className: 'rh-flight-readout',
                     'data-raptor-flight-readout': 'true',
@@ -17981,6 +19112,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         holdFlightButton('\u2193 ' + flightMoves.q, 'q', '', __alloFill(__alloT('stem.raptorhunt.a11y_hold_to', 'Hold to {value1}{value2}'), { value1: flightMoves.q.toLowerCase(), value2: '' })),
                         holdFlightButton('\u2191 ' + flightMoves.e, 'e', '', __alloFill(__alloT('stem.raptorhunt.a11y_hold_to', 'Hold to {value1}{value2}'), { value1: flightMoves.e.toLowerCase(), value2: '' }))
                       ),
+                      lessonBelow && simUI.lessonInControls && lessonCard,
                       h('div', { className: 'rh-flight-controls-group rh-flight-controls-run' },
                         h('span', { className: 'rh-flight-control-label' }, __alloT('stem.raptorhunt.fly_run', 'Run')),
                         simToggleButton(__alloT('stem.raptorhunt.motion_lens', 'Motion lens'), 'motionLens', !!simUI.motionLens, __alloT('stem.raptorhunt.motion_lens_toggle', 'Show horizontal motion lens')),
@@ -18004,7 +19136,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         simToggleButton('Zoom', 'zoom', simUI.zoom, __alloT('stem.raptorhunt.fly_zoom_toggle', 'Toggle raptor acuity zoom')),
                         hasStrike && simToggleButton(__alloT('stem.raptorhunt.fly_assist', 'Target assist'), 'assist', simUI.assist, __alloT('stem.raptorhunt.fly_assist_toggle', 'Toggle target assist')),
                         simToggleButton(simUI.sound ? __alloT('stem.raptorhunt.fly_sound_on', 'Sound on') : __alloT('stem.raptorhunt.fly_sound_off', 'Sound off'), 'sound', simUI.sound, __alloT('stem.raptorhunt.fly_sound_toggle', 'Toggle flight sound')),
-                        h('button', { type: 'button', className: 'rh-flight-btn', onClick: replayHuntTutorial }, __alloT('stem.raptorhunt.fly_tutorial', 'Replay tutorial')),
+                        schoolAvailable && h('button', { type: 'button', className: 'rh-flight-btn', onClick: replayHuntTutorial }, __alloT('stem.raptorhunt.fly_tutorial', 'Replay tutorial')),
                         h('button', {
                           type: 'button',
                           className: 'rh-flight-btn',
@@ -29100,6 +30232,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var touchHintDismissed = false;
         var touchYawSensitivity = 0.005;
         var touchPitchSensitivity = 0.003;
+        var lessonAimPercent = 0;
         var tutorialSignals = {};
         var lastTargetState = '';
         var lastStrikeStage = 'approach';
@@ -29116,8 +30249,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var offscreenIndicatorEdge = '';
 
         function markTutorialSignal(signal) {
-          if (tutorialSignals[signal]) return;
-          tutorialSignals[signal] = true;
+          if (tutorialSignal !== signal || tutorialSignals[signal]) return;
+          tutorialSignals[signal] = signal === 'target' && lastTrackerTargetInfo ? {
+            meters:Math.round(lastTrackerTargetInfo.distance), aim:lessonAimPercent
+          } : true;
           notifyUI({ tutorialSignals: Object.assign({}, tutorialSignals) });
         }
         var stoopTrim=0;
@@ -30884,6 +32019,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         missionDock.setAttribute('aria-label', 'Flight mission');
         missionDock.hidden = true;
         hudParent2.insertAdjacentElement('afterend', missionDock);
+        var lessonBelowStage = null, lessonInControls = false;
+        var flightViewport = hudParent2.closest('[data-stem-scroll-region]');
+        function findLaunchNote() {
+          var link = flightViewport && document.querySelector('[role=complementary] > a[href="/app/"]');
+          return link && link.parentElement;
+        }
+        var launchNote = findLaunchNote();
+        // Use the part of the app scroller that a pilot can actually touch.
+        function availableFlightHeight() {
+          var bounds = flightViewport.getBoundingClientRect();
+          var bottom = Math.min(window.innerHeight, bounds.bottom);
+          var noteEl = (launchNote && launchNote.isConnected) ? launchNote : findLaunchNote();
+          if (noteEl && noteEl.isConnected) {
+            var note = noteEl.getBoundingClientRect();
+            if (note.width && note.height && note.top > bounds.top) bottom = Math.min(bottom, note.top);
+          }
+          return Math.max(0, Math.floor(bottom - Math.max(0, bounds.top) - 8));
+        }
         function layoutMissionPanel() {
           var width = hudParent2.clientWidth;
           var fullscreenEl = document.fullscreenElement || document.webkitFullscreenElement;
@@ -30896,9 +32049,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Use actual panel width so a narrow host keeps the portrait layout.
           var shortWindow = !stageFullscreen && width >= 424 && width > window.innerHeight && window.innerHeight < 600;
           if (shell && shell.dataset.raptorShortWindow !== String(shortWindow)) shell.dataset.raptorShortWindow = String(shortWindow);
-          var shortPortrait = !shellFullscreen && !stageFullscreen && width > 0 && width < 628 && window.innerHeight < 765 && !shortWindow;
+          var portrait = !shellFullscreen && !stageFullscreen && width > 0 && width < 628 && !shortWindow;
+          var room = portrait && flightViewport ? availableFlightHeight() : 0;
+          var compactPanel = room > 0 && room < 850;
+          var shortPortrait = portrait && (compactPanel || window.innerHeight < 765);
+          if (shell) {
+            var size = compactPanel ? room + 'px' : '';
+            if (shell.style.getPropertyValue('--rh-flight-room') !== size) shell.style.setProperty('--rh-flight-room',size);
+            if (shell.hasAttribute('data-raptor-inset') !== compactPanel) shell.toggleAttribute('data-raptor-inset', compactPanel);
+          }
           if (shell && shell.dataset.raptorShortPortrait !== String(shortPortrait)) shell.dataset.raptorShortPortrait = String(shortPortrait);
           var docked = width > 0 && !stageFullscreen && !shortWindow && (width < 628 || compactFullscreen);
+          // React owns the tutorial. Give it the dock on narrow screens without
+          // moving its nodes behind React or shrinking the camera's frame.
+          var nextLessonBelow = !stageFullscreen && !shortFullscreen && (docked || shortWindow || (width > 0 && width < 890));
+          if (nextLessonBelow !== lessonBelowStage || compactPanel !== lessonInControls) {
+            lessonBelowStage = nextLessonBelow;
+            lessonInControls = compactPanel;
+            notifyUI({lessonBelow:lessonBelowStage,lessonInControls:lessonInControls});
+          }
           if (hudParent2.dataset.raptorMissionDocked !== String(docked)) hudParent2.dataset.raptorMissionDocked = String(docked);
           if (hudParent2.dataset.raptorFullscreenCompact !== String(compactFullscreen)) hudParent2.dataset.raptorFullscreenCompact = String(compactFullscreen);
           if (shell && shell.dataset.raptorCompactFullscreen !== String(compactFullscreen)) shell.dataset.raptorCompactFullscreen = String(compactFullscreen);
@@ -31228,6 +32397,23 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             refreshKeyGuide();
           }
           var phaseText = missionPhaseText();
+          // During these steps the ordinary target readout remains available in Flight instruments.
+          var watchLesson = mission.id === 'open' && missionOutcome === 'active' && !boundaryAction &&
+            !raptor.landed && !raptor.crashed && !activePerch &&
+            (tutorialSignal === 'steer' || tutorialSignal === 'altitude' || tutorialSignal === 'acuity');
+          if (missionPanel.dataset.raptorSchoolWatch !== String(!!watchLesson)) missionPanel.dataset.raptorSchoolWatch = String(!!watchLesson);
+          if (watchLesson) {
+            if (tutorialSignal === 'steer') {
+              phaseText = __alloT('stem.raptorhunt.school_bank','Bank and turn');
+              focusText = __alloT('stem.raptorhunt.school_bank_note','The wings tilt into a turn. Compare the direction of the tilt with your heading.');
+            } else if (tutorialSignal === 'altitude') {
+              phaseText = __alloT('stem.raptorhunt.school_energy','Speed and height');
+              focusText = __alloT('stem.raptorhunt.school_energy_note','During a dive, height can turn into speed. Look for opposite changes on the two gauges.');
+            } else {
+              phaseText = __alloT('stem.raptorhunt.school_fov','Field of view');
+              focusText = __alloT('stem.raptorhunt.school_fov_note','Zoom magnifies a smaller area. This camera simulates a trade-off between detail and coverage.');
+            }
+          }
           // Text can change panel height before ResizeObserver delivers its next callback.
           if (missionProgressEl.textContent !== progressText || missionPhaseEl.textContent !== phaseText || missionFocusEl.textContent !== focusText) targetHudBoundsDirty = true;
           if (missionProgressEl.textContent !== progressText) missionProgressEl.textContent = progressText;
@@ -31530,7 +32716,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           top = Math.max(8, Math.min(Math.max(8, screenH - 52), top));
           return { left: left - screenX + 24, top: top - screenY + 24, width: width, placement: above ? 'above' : 'below' };
         }
+        function refitFlightGuidance() {
+          if (disposed || !reticle || reticle.style.display !== 'block' ||
+              studyActive || flightPathActive || practiceTrail.active || hudParent.dataset.raptorScenicView === 'true') return;
+          targetHudBoundsDirty = true;
+          updateTargetTracker(lastTrackerTargetInfo, lastTargetState);
+          if (eventRows && eventRows.length) positionFlightEvents();
+        }
         canvasEl._rhCommand = function(action, value) {
+          if (action === 'layoutGuidance') { refitFlightGuidance(); return; }
           if (action === 'study') { enterStudy(); return; }
           if (disposed) return;
           if (action === 'refreshLabels') {
@@ -31677,6 +32871,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             focusSlowmoEnabled = !!value.enabled;
           } else if (action === 'tutorialSignal') {
             tutorialSignal = value && value.signal ? String(value.signal) : '';
+            targetHudBoundsDirty = true;
+            updateMissionHud();
             refreshKeyGuide(true);
           } else if (action === 'perchPractice') {
             startPerchedPractice();
@@ -32377,11 +33573,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var lastCatchCapped = false;
         function strike(preferredPrey) {
           if(simPaused || raptor.landed || raptor.crashed || activePerch)return;
-          markTutorialSignal('strike');
           if (mission.id === 'fishDive') { rhAnnounce(tapMode ? __alloT('stem.raptorhunt.fly_tap_fish', 'Tap Dive above a fish. The Osprey catches it feet first.') : __alloT('stem.raptorhunt.fly_hold_fish', 'An Osprey catches fish by plunging in feet first. Hold dive over the fish.')); return; }
           if (carriedPrey && carriedPrey.toNest) { rhAnnounce('Talons full. Carry this catch to the nest first.'); return; }
           if (!strikeReady) return;
           strikeReady = false;
+          markTutorialSignal('strike');
           talonThrow.active = true;
           talonThrow.until = motionNow + RAPTOR_TALON_THROW_MS;
           talonThrow.preferred = preferredPrey || null;
@@ -34547,7 +35743,6 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           targetProximity = targetInfo
             ? Math.max(0, Math.min(1, 1 - targetInfo.distance / 300))
             : 0;
-          if (targetInfo && recordProgress) markTutorialSignal('target');
           var targetDistanceDisplay = delivering ? nestNav.distance : soaring ? (thermalActive ? __alloT('stem.raptorhunt.lift_in', 'IN LIFT') : liftNavigation.distance) : targetInfo ? targetRangeLabel(targetInfo.distance) : targetLockOn ? 'None' : 'Off';
           // All target readouts use the same acquisition sample; only change DOM text when needed.
           updateNavigationReadout(targetInfo, targetDistanceDisplay);
@@ -34681,6 +35876,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
           lastTrackerTargetInfo = targetInfo;
           updateTargetTracker(targetInfo, nextTargetState);
+          // A tracked animal can move out of the camera frame while the student reads.
+          // Freeze one real acquisition. Never infer an answer from a test marker.
+          if (tutorialSignal === 'target' && recordProgress && targetInfo && !tutorialSignals.target &&
+              !targetProbe && (targetProjectionState === 'onscreen' || targetProjectionState === 'offscreen')) {
+            lessonAimPercent = _alignPct;
+            markTutorialSignal('target');
+          }
           return targetInfo;
         }
         // The same projection path runs during flight and single paused redraws.
@@ -34747,18 +35949,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var labelViewportHeight = projectedTarget.offscreen ? screenH : screenH - Math.max(0, targetHudInsets.bottom - 80);
             if (targetLabelPrey !== lockTarget || targetLabelOffscreen !== projectedTarget.offscreen) targetLabelPlacement = '';
             var labelLayout = layoutTargetLabel(screenX, screenY, screenW - (projectedTarget.offscreen ? targetHudInsets.labelRight : 0), labelViewportHeight, targetLabelPlacement);
-            // On phones the lesson occupies the lower third. Keep the caption
-            // under the guidance cue while the brackets continue tracking the bird.
-            if (screenW <= 480 && screenH >= 390 && canvasEl.dataset.raptorTutorialSignal) {
-              var captionWidth = Math.min(176, Math.floor(screenW * .47));
-              labelLayout = { left: screenW - captionWidth - 8 - screenX + 24,
-                top: 102 - screenY + 24, width: captionWidth, placement: 'guidance' };
-            }
+            // Tutorials use the same measured free regions as ordinary flight.
+            // A fixed position under the cue collides with the AIM and RANGE meters.
             var preyPixels=lockTarget&&!projectedTarget.offscreen&&!targetProbe ?
               (lockTarget.visualSize||0)*screenH*0.5*camera.projectionMatrix.elements[5]/Math.max(0.5,camera.position.distanceTo(lockTarget.mesh.position)):0;
             var marginX=Math.max(32,Math.min(screenW*0.19,preyPixels*0.65+6));
             var marginY=Math.max(32,Math.min(screenH*0.14,preyPixels*0.36+6));
-            if (labelLayout.placement !== 'guidance') fitTargetCaption(labelLayout, screenX, screenY, targetHudInsets.regions, pilotBounds,marginX,marginY,targetHudInsets);
+            fitTargetCaption(labelLayout, screenX, screenY, targetHudInsets.regions, pilotBounds,marginX,marginY,targetHudInsets);
             targetCaptionBox.left=screenX-24+labelLayout.left;
             targetCaptionBox.right=targetCaptionBox.left+labelLayout.width;
             targetCaptionBox.top=screenY-24+labelLayout.top;
@@ -35866,7 +37063,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             flightAltitudeFill.style.height = altitudePercent + '%';
             flightAltitudeMarker.style.bottom = altitudePercent + '%';
             flightAltitudeValue.textContent = alt + 'm';
-            flightAltitudeGauge.dataset.altitudeState = altitudeAboveGround < 12 ? 'low' : altitudeRatio > 0.82 ? 'high' : 'cruise';
+            flightAltitudeGauge.dataset.altitudeState = altitudeAboveGround < 12 ? 'low' : thermalActive ? 'thermal' : altitudeRatio > 0.82 ? 'high' : 'cruise';
             // Instruments describe the bird, independently of camera mode or motion effects.
             var attitudeGrounded = raptor.landed || raptor.crashed;
             var pitchDegrees = attitudeGrounded ? 0 : Math.max(-89, Math.min(89, Math.round(raptor.pitch * 180 / Math.PI)));
@@ -36185,6 +37382,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var cueBottom=(cueRect&&cueRect.height?Math.ceil(cueRect.bottom-hudParent.getBoundingClientRect().top+8):104)+'px';
           if(hudParent.style.getPropertyValue('--rh-cue-bottom')!==cueBottom)hudParent.style.setProperty('--rh-cue-bottom',cueBottom);
           if (syncFlightSize()) repaintPausedFlight(false);
+          else refitFlightGuidance();
         };
         var resizeObserver = null, resizeTask = null;
         window.addEventListener('resize', onResize);
@@ -36198,7 +37396,35 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             resizeTask=setTimeout(function(){resizeTask=null;onResize();},0);
           });
           resizeObserver.observe(canvasEl.parentElement || canvasEl);
+          if (flightViewport) resizeObserver.observe(flightViewport);
+          if (launchNote) resizeObserver.observe(launchNote);
           hudParent.querySelectorAll(targetHudSelector + ',.rh-flight-altitude-gauge').forEach(function(node) { resizeObserver.observe(node); });
+          if (typeof MutationObserver !== 'undefined') {
+            // The readouts mount only when a target enters range. Recompute the
+            // free space when they appear or disappear, even if the cue itself
+            // did not change height. Observe direct children only.
+            var panelObserver = new MutationObserver(function(changes){
+              changes.forEach(function(change){
+                [change.addedNodes,change.removedNodes].forEach(function(nodes,i){
+                  Array.prototype.forEach.call(nodes,function(node){
+                    if (!node.matches || !node.matches(targetHudSelector)) return;
+                    targetHudBoundsDirty = true;
+                    if (!i) resizeObserver.observe(node);
+                    else if (resizeObserver.unobserve) resizeObserver.unobserve(node);
+                  });
+                });
+              });
+            });
+            panelObserver.observe(hudParent,{childList:true});
+            if (launchNote && launchNote.parentElement) {
+              var noteObserver = new MutationObserver(function(){
+                if (disposed || (launchNote && launchNote.isConnected)) return;
+                noteObserver.disconnect();
+                if (resizeTask === null) resizeTask = setTimeout(function(){ resizeTask = null; onResize(); }, 0);
+              });
+              noteObserver.observe(launchNote.parentElement, { childList: true });
+            }
+          }
         }
 
         var cleanupComplete = false;
@@ -36210,6 +37436,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           hudParent2.removeAttribute('data-raptor-mission-docked');
           hudParent2.removeAttribute('data-raptor-fullscreen-compact');
           var fullscreenShell = hudParent2.closest('[data-raptor-sim-shell]');
+          if (fullscreenShell) {
+            fullscreenShell.style.removeProperty('--rh-flight-room');
+            fullscreenShell.removeAttribute('data-raptor-inset');
+          }
           if (fullscreenShell) { fullscreenShell.removeAttribute('data-raptor-compact-fullscreen'); fullscreenShell.removeAttribute('data-raptor-short-fullscreen'); fullscreenShell.removeAttribute('data-raptor-short-window'); fullscreenShell.removeAttribute('data-raptor-short-portrait'); }
           cancelAnimationFrame(animId);
           pendingFlightActions = [];
@@ -36232,6 +37462,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           canvasEl.removeEventListener('pointerup', onPointerUp);
           canvasEl.removeEventListener('pointercancel', onPointerUp);
           canvasEl.removeEventListener('lostpointercapture', onPointerUp);
+          if (panelObserver) panelObserver.disconnect();
+          if (noteObserver) noteObserver.disconnect();
           if (resizeObserver) resizeObserver.disconnect();
           if (resizeTask!==null) clearTimeout(resizeTask);
           if (reducedMotionMedia && reducedMotionMedia.removeEventListener) {
@@ -36752,9 +37984,46 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rh-wing-atlas-foot' }, h('strong', null, __alloT('stem.raptorhunt.wing_atlas_read_map', 'Read the map: ')), __alloT('stem.raptorhunt.wing_atlas_read_map_copy', 'Right means more mass per wing area. Up means a higher aspect ratio. Values come from this lab’s species profiles; the illustrations are not to scale.')));
       }
 
+      function playRidge(where) {
+        var isHub = where === 'hub';
+        return h('button', { type:'button','data-ridge-launch':where,
+          className:isHub ? 'rh-hero-action rh-hero-action-ridge' : 'rh-ridge-link',
+          onClick:function(){ openCollectionSection('flight', {ridgeOpen:true}); } },
+          !isHub && h('svg',{viewBox:'0 0 70 42','aria-hidden':true,focusable:'false'},
+            h('path',{d:'M0 41 L0 34 17 24 31 35 49 23 70 30 V41Z',fill:'#618973'}),
+            h('path',{d:'M1 34 L17 24 31 35 49 23 69 30',stroke:'#b7e1ce',fill:'none',strokeWidth:2}),
+            h('path',{d:'M4 11 L22 18 Q36 23 30 10 Q28 5 33 6 L65 16',stroke:'#ffe39f',fill:'none',strokeWidth:2.5,strokeDasharray:'4 3'}),
+            h('path',{d:'M46 2 L58 9 68 8 61 12 66 16 56 14Z',fill:'#fff8da'}),
+            h('circle',{cx:4,cy:11,r:3,fill:'#ffc759'})),
+          isHub ? __alloT('stem.raptorhunt.ridge_play', 'Play Ridge Run') :
+            h('span',null,h('strong',null,__alloT('stem.raptorhunt.ridge_play', 'Play Ridge Run')),
+              h('small',null,__alloT('stem.raptorhunt.ridge_tease', 'Plan a crossing one move at a time. Find rising air and save a power burst for the high ridge.'))),
+          !isHub && h('span',{'aria-hidden':true},'→'));
+      }
+      function leaveRidge(event, practice) {
+        var root = event.currentTarget.closest('[data-raptorhunt-root]');
+        if (practice) {
+          var mission = MISSIONS.find(function(m) { return m.id === 'thermalKettle'; });
+          // Leaving the simulator disposes its scene. Prepare the thermal
+          // mission even if a previous launch left a species in flightSession.
+          openCollectionSection('hunt', {flightSession:null,activeMission:mission.id,selectedSpecies:mission.recommendedSpecies});
+        } else setRH({ridgeOpen:false});
+        if (root) window.setTimeout(function(){
+          var control = root.querySelector(practice ? '[data-raptor-start-flight]' : '[data-ridge-launch=flight]');
+          if (control) { control.focus({preventScroll:true}); control.scrollIntoView({block:'center',behavior:'instant'}); }
+        }, 0);
+      }
       function renderFlight() {
+        if (rh.ridgeOpen) return h(RaptorRidgeRun, {
+          React:React, t:__alloT, fill:__alloFill, reduce:ctx.reduceMotion, contrast:ctx.isContrast,
+          game:rh.ridgeGame, onSave:function(game){setRH({ridgeGame:game});},
+          onBack:function(event){leaveRidge(event,false);}, onPractice:function(event){leaveRidge(event,true);},
+          practiceLabel:flightSession ? __alloT('stem.raptorhunt.ridge_resume', 'Set up Ride the Thermal in 3D →') :
+            __alloT('stem.raptorhunt.ridge_practice', 'Try Ride the Thermal in 3D →')
+        });
         var selectedFlightProfile = findSpecies(rh.selectedSpecies || 'peregrine');
         return h('div', { className: 'rh-lab-page rh-lab-page-flight space-y-4' },
+          playRidge('flight'),
           h('div', { className: 'rh-lab-banner rh-lab-banner-flight bg-gradient-to-br from-cyan-900/40 to-sky-900/40 border border-cyan-700/40 rounded-xl p-4' },
             h('div', { className: 'text-lg font-bold text-cyan-200 mb-2 tracking-tight' }, FLIGHT_FACTS.header),
             h('div', { className: 'text-sm text-cyan-100/90 leading-relaxed' }, __alloT('stem.raptorhunt.wing_atlas_flight_intro', FLIGHT_FACTS.overview))
@@ -39990,6 +41259,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // RENDER: RECOVERY CASE STUDIES
       // ────────────────────────────────────────────────────────
       function renderRecoveries() {
+        // Use the same grouping separators in the graph, narration and table.
+        var chartLocale = ctx.locale || ctx.lang || (typeof document !== 'undefined' && document.documentElement.lang) || 'en';
+        var countFormat;
+        try { countFormat = new Intl.NumberFormat(chartLocale).format; }
+        catch (err) { countFormat = function(n) { return n.toLocaleString(); }; }
         // Per-case-study log-population trajectory data
         // Each: array of { year, pop } anchor points
         var trajectories = {
@@ -40002,14 +41276,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             { y: 1999, p: 1700, lbl: 'Delisted' },
             { y: 2020, p: 3200 }
           ],
+          // Comparable units throughout. Counts through 1986 follow Table 1 in
+          // https://www.fws.gov/sites/default/files/federal_register_document/95-16981.pdf
+          // 2000 and 2007: https://www.fws.gov/story/2007-06/bald-eagle-will-retain-strong-federal-protections-if-removed-endangered-species-0
+          // 2020 report: https://www.fws.gov/press-release/2021-03/americas-bald-eagle-population-continues-soar
           baldEagle: [
-            { y: 1800, p: 100000, lbl: '~baseline' },
-            { y: 1940, p: 50000 },
-            { y: 1963, p: 417, lbl: 'Crisis low' },
-            { y: 1972, p: 800, lbl: 'DDT ban' },
-            { y: 1995, p: 9000, lbl: 'Downlisted' },
-            { y: 2007, p: 50000, lbl: 'Delisted' },
-            { y: 2020, p: 316000 }
+            { y: 1963, p: 417, lbl: __alloT('stem.raptorhunt.station_plot_known', 'Known nests') },
+            { y: 1974, p: 791 },
+            { y: 1981, p: 1188 },
+            { y: 1986, p: 1875 },
+            { y: 2000, p: 6471 },
+            { y: 2007, p: 9789, lbl: __alloT('stem.raptorhunt.station_plot_delist', 'Delisted') },
+            { y: 2020, p: 71400, lbl: __alloT('stem.raptorhunt.station_plot_estimate', 'Report estimate') }
           ],
           condor: [
             { y: 1980, p: 25 },
@@ -40042,69 +41320,34 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         // charts also shared one label, "Population trajectory plot", so a screen
         // reader announced five identical strings carrying none of the data. Build
         // the series into a sentence instead, and offer the same figures as a table.
-        function trajectorySummary(caseId, title) {
+        function trajectorySummary(caseId, title, linear) {
           var pts = trajectories[caseId];
           if (!pts) return '';
           var first = pts[0], last = pts[pts.length - 1];
           var lowest = pts.reduce(function(a, b) { return b.p < a.p ? b : a; }, pts[0]);
           var parts = pts.map(function(pt) {
-            return pt.y + ': ' + pt.p.toLocaleString() + (pt.lbl ? ' (' + pt.lbl + ')' : '');
+            return pt.y + ': ' + countFormat(pt.p) + (pt.lbl ? ' (' + pt.lbl + ')' : '');
           });
           return __alloFill(
+            linear ? __alloT('stem.raptorhunt.station_plot_summary_linear', '{value1} on a linear scale, {value2} to {value3}. Starts at {value4}, lowest {value5} in {value6}, ends at {value7}. Points: {value8}.') :
             __alloT('stem.raptorhunt.a11y_population_trajectory',
               '{value1} population on a log scale, {value2} to {value3}. Starts at {value4}, lowest {value5} in {value6}, ends at {value7}. Points: {value8}.'),
             {
               value1: title, value2: first.y, value3: last.y,
-              value4: first.p.toLocaleString(),
-              value5: lowest.p.toLocaleString(), value6: lowest.y,
-              value7: last.p.toLocaleString(),
+              value4: countFormat(first.p),
+              value5: countFormat(lowest.p), value6: lowest.y,
+              value7: countFormat(last.p),
               value8: parts.join('; ')
             }
           );
         }
-        function trajectorySvg(caseId, title) {
-          var pts = trajectories[caseId];
-          if (!pts) return null;
-          var pw = 600, ph = 130, pad = 30;
-          // Year range
-          var yMin = Math.min.apply(null, pts.map(function(p) { return p.y; }));
-          var yMax = Math.max.apply(null, pts.map(function(p) { return p.y; }));
-          // Log-pop range
-          var popMin = Math.min.apply(null, pts.map(function(p) { return p.p; }));
-          var popMax = Math.max.apply(null, pts.map(function(p) { return p.p; }));
-          var lMin = Math.log10(Math.max(1, popMin));
-          var lMax = Math.log10(popMax);
-          function xAt(y) { return pad + (y - yMin) / (yMax - yMin) * (pw - 2 * pad); }
-          function yAt(p) { return ph - pad - (Math.log10(Math.max(1, p)) - lMin) / Math.max(0.1, (lMax - lMin)) * (ph - 2 * pad); }
-          var pathD = pts.map(function(pt, i) { return (i === 0 ? 'M ' : 'L ') + xAt(pt.y).toFixed(1) + ' ' + yAt(pt.p).toFixed(1); }).join(' ');
-          return h('svg', { viewBox: '0 0 ' + pw + ' ' + ph, style: { width: '100%', height: 'auto' }, role: 'img', 'aria-label': trajectorySummary(caseId, title) || __alloT('stem.raptorhunt.population_trajectory_plot_2', 'Population trajectory plot') },
-            h('rect', { x: 0, y: 0, width: pw, height: ph, fill: '#0f172a' }),
-            // Axes
-            h('line', { x1: pad, y1: ph - pad, x2: pw - pad, y2: ph - pad, stroke: '#475569', strokeWidth: 1 }),
-            h('line', { x1: pad, y1: pad, x2: pad, y2: ph - pad, stroke: '#475569', strokeWidth: 1 }),
-            // Year ticks
-            pts.map(function(pt, i) {
-              return h('text', { key: 'yt' + i, x: xAt(pt.y), y: ph - pad + 12, fontSize: 9, fill: '#94a3b8', textAnchor: 'middle' }, pt.y);
-            }),
-            // Population trajectory (gradient stroke from red to green)
-            h('path', { d: pathD, fill: 'none', stroke: '#fbbf24', strokeWidth: 2.5 }),
-            // Points + labels
-            pts.map(function(pt, i) {
-              var cx = xAt(pt.y), cy = yAt(pt.p);
-              var lowest = pt.p === popMin;
-              var fill = lowest ? '#ef4444' : (i === pts.length - 1 ? '#10b981' : '#fde047');
-              return h('g', { key: 'pt' + i },
-                h('circle', { cx: cx, cy: cy, r: 4, fill: fill, stroke: '#1c1917', strokeWidth: 1.5 }),
-                h('text', { x: cx, y: cy - 8, fontSize: 9, fill: '#fde047', textAnchor: 'middle', fontWeight: 'bold' },
-                  pt.p >= 1000 ? (pt.p / 1000).toFixed(pt.p >= 10000 ? 0 : 1) + 'K' : pt.p
-                ),
-                pt.lbl && h('text', { x: cx, y: cy + 14, fontSize: 8, fill: '#fbbf24', textAnchor: 'middle' }, pt.lbl)
-              );
-            }),
-            // Y-axis label
-            h('text', { x: 4, y: ph / 2, fontSize: 9, fill: '#94a3b8', transform: 'rotate(-90 4 ' + (ph / 2) + ')' }, __alloT('stem.raptorhunt.population_log', 'Population (log)'))
-          );
-        }
+        var units = {
+          peregrine: __alloT('stem.raptorhunt.station_plot_pairs', 'Breeding pairs'),
+          baldEagle: __alloT('stem.raptorhunt.station_plot_nests', 'Nesting pairs'),
+          condor: __alloT('stem.raptorhunt.station_plot_condors', 'Birds in the wild and in care'),
+          mauritius: __alloT('stem.raptorhunt.station_plot_birds', 'Birds'),
+          philippine: __alloT('stem.raptorhunt.station_plot_adults', 'Wild adults')
+        };
 
         return h('div', { className: 'space-y-4' },
           h('div', { className: 'bg-gradient-to-br from-emerald-900/40 to-cyan-900/40 border border-emerald-700/40 rounded-xl p-4' },
@@ -40124,13 +41367,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { className: 'text-3xl' }, c.emoji),
                   h('div', { className: 'text-lg font-bold text-amber-200 tracking-tight' }, c.title)
                 ),
-                // ── NEW v0.8: Population trajectory plot ──
+                // The chart, its text alternative and its table use one series.
                 trajectories[c.id] && h('div', { className: 'bg-slate-950/60 border border-amber-700/30 rounded-lg p-2 mb-3' },
-                  h('div', { className: 'text-xs text-amber-300 mb-1 font-bold uppercase tracking-wider' }, __alloT('stem.raptorhunt.population_trajectory_log_scale', '📈 Population trajectory (log scale)')),
-                  trajectorySvg(c.id, c.title),
-                  // The plot's own numbers live in SVG <text>, which role="img"
-                  // hides. Offer the same series as a real table so the figures can
-                  // be read, copied and compared without relying on the drawing.
+                  h(RaptorRecoveryPlot, { id: c.id, title: c.title, points: trajectories[c.id], unit: units[c.id],
+                    React: React, t: __alloT, fill: __alloFill, format: countFormat, describe: function(linear) {
+                      return trajectorySummary(c.id, c.title + ' · ' + units[c.id], linear);
+                    } }),
                   h('details', { className: 'rh-traj-data' },
                     h('summary', null, __alloT('stem.raptorhunt.show_trajectory_data', 'Show the numbers')),
                     h('table', null,
@@ -40138,7 +41380,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('thead', null,
                         h('tr', null,
                           h('th', { scope: 'col' }, __alloT('stem.raptorhunt.year', 'Year')),
-                          h('th', { scope: 'col' }, __alloT('stem.raptorhunt.population', 'Population')),
+                          h('th', { scope: 'col' }, units[c.id]),
                           h('th', { scope: 'col' }, __alloT('stem.raptorhunt.milestone', 'Milestone'))
                         )
                       ),
@@ -40146,7 +41388,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         trajectories[c.id].map(function(pt, pi) {
                           return h('tr', { key: pi },
                             h('th', { scope: 'row' }, pt.y),
-                            h('td', null, pt.p.toLocaleString()),
+                            h('td', null, countFormat(pt.p)),
                             h('td', null, pt.lbl || '—')
                           );
                         })
@@ -52226,7 +53468,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var recent = Array.isArray(cur.recentlyViewed) ? cur.recentlyViewed.slice() : [];
           recent.push(sectionMeta.id);
           if (recent.length > 20) recent = recent.slice(-20);
-          return Object.assign({}, cur, { activeSection: sectionMeta.id, visited: visited, recentlyViewed: recent, activeCategory: SECTION_TO_CATEGORY[sectionMeta.id] || cur.activeCategory, sectionSearch: '' });
+          return Object.assign({}, cur, { activeSection: sectionMeta.id, ridgeOpen:false, visited: visited, recentlyViewed: recent, activeCategory: SECTION_TO_CATEGORY[sectionMeta.id] || cur.activeCategory, sectionSearch: '' });
         });
         rhAnnounce(sectionMeta.label + ' opened');
       }
@@ -52234,7 +53476,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         setRH(function(cur) { return Object.assign({}, cur, { activeSection: 'hub', activeCategory: activeCategoryMeta ? activeCategoryMeta.id : null, sectionSearch: '' }); });
         rhAnnounce(activeCategoryMeta ? activeCategoryMeta.label + ' collection' : 'Hub');
       }
-      return h('div', { className: 'space-y-4 text-slate-200', 'data-raptorhunt-root': 'true', 'data-raptor-active-section': activeSection, 'data-raptor-flight-active': flightSession ? 'true' : 'false', role: 'region', 'aria-label': __alloT('stem.raptorhunt.raptor_hunt_tool', 'Raptor Hunt tool') },
+      return h('div', { className: 'space-y-4 text-slate-200', 'data-raptorhunt-root': 'true', 'data-cvd-palette': (rh && rh._cvdPalette) ? 'okabe-ito' : 'standard', 'data-raptor-active-section': activeSection, 'data-raptor-flight-active': flightSession ? 'true' : 'false', 'data-ridge-open':activeSection === 'flight' && !!rh.ridgeOpen, role: 'region', 'aria-label': __alloT('stem.raptorhunt.raptor_hunt_tool', 'Raptor Hunt tool') },
         // Category-aware navigation
         (function() {
           var activeCategoryId = rh.activeCategory || null;
@@ -52246,6 +53488,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           // Include classroom vocabulary without scanning the reference articles on every keystroke.
           var aliases = {
+            flight: __alloT('stem.raptorhunt.ridge_search', 'ridge run soaring thermal lift glide wind headwind tailwind airspeed crossing game'),
             talons: __alloT('stem.raptorhunt.search_grip', 'talons claws grip pressure'),
             conservation: __alloT('stem.raptorhunt.search_recovery', 'DDT pesticides eggshell recovery'),
             acuity: __alloT('stem.raptorhunt.search_distance', 'distance distant detail stripes contrast investigation')
@@ -52274,6 +53517,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             searchResults = [findSection('roster')].concat(searchResults.filter(function(section) { return section.id !== 'roster'; }));
           }
           var distanceMatch = /\b(distance|distant|stripes|contrast)\b/.test(searchTerm);
+          var ridgeMatch = searchTerm.length >= 3 && searchTerm.split(/\s+/).some(function(word) {
+            return word.length >= 3 && aliases.flight.toLowerCase().split(/\s+/).indexOf(word) >= 0;
+          });
           function goSection(sid, event, fromSearch) {
             var navRoot = event && event.currentTarget.closest('[data-raptorhunt-root]');
             setRH(function(cur) {
@@ -52284,13 +53530,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (recent.length > 20) recent = recent.slice(-20);
               var filter = fromSearch && sid === 'roster' && rosterMatch
                 ? { rosterView: 'cards', rosterFamily: 'all', rosterQuery: searchTerm } : {};
-              return Object.assign({}, cur, filter, { activeSection: sid, visited: visited, recentlyViewed: recent, activeCategory: SECTION_TO_CATEGORY[sid] || cur.activeCategory, sectionSearch: '' });
+              return Object.assign({}, cur, filter, { activeSection: sid, ridgeOpen:!!(fromSearch && sid === 'flight' && ridgeMatch), visited: visited, recentlyViewed: recent, activeCategory: SECTION_TO_CATEGORY[sid] || cur.activeCategory, sectionSearch: '' });
             });
             var sec = findSection(sid);
             rhAnnounce((sec ? sec.label : sid) + ' opened');
             if (navRoot) window.setTimeout(function() {
               var launch = fromSearch && sid === 'acuity' && distanceMatch && navRoot.querySelector('[data-raptor-distance-launch]');
-              var heading = launch || navRoot.querySelector('#rh-active-section-title');
+              var heading = launch || navRoot.querySelector('.rh-ridge-head') || navRoot.querySelector('#rh-active-section-title');
               if (heading) { heading.focus(); heading.scrollIntoView({ block: 'start', behavior: 'instant' }); }
             }, 0);
           }
@@ -52323,7 +53569,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   className: 'rh-nav-breadcrumb px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800/60 text-amber-200 hover:bg-slate-700',
                   'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_open_collection', 'Open {value1} collection'), { value1: activeCategory.label })}, activeCategory.icon + ' ' + activeCategory.label)),
             activeSection !== 'hub' && h('label', { className: 'ml-auto flex items-center gap-2 text-xs text-slate-300' },
-              h('span', null, 'Switch lab'),
+              h('span', null, __alloT('stem.raptorhunt.station_switch', 'Switch lab')),
               h('select', {
                 value: activeSection,
                 onChange: function(event) { goSection(event.target.value, event); },
@@ -52339,7 +53585,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'rh-search-field' },
               h('input', {
                 type: 'search',
-                placeholder: 'Search ' + contentSectionCount + ' activities...',
+                placeholder: __alloFill(__alloT('stem.raptorhunt.station_search', 'Search {n} activities...'), { n:contentSectionCount }),
                 'aria-controls': searchResults ? 'rh-search-results' : undefined,
                 onKeyDown: function(event) {
                   if (event.key === 'Escape') { event.preventDefault(); setRH(function(cur) { return Object.assign({}, cur, { sectionSearch: '' }); }); }
@@ -52369,7 +53615,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       onClick: function(event) { goSection(s.id, event, true); },
                       className: 'rh-search-result'
                     }, h('span', { className: 'rh-search-result-icon', 'aria-hidden': 'true' }, s.icon),
-                      h('span', null, h('strong', null, s.label, s.id === 'acuity' && distanceMatch ? __alloT('stem.raptorhunt.distance_result', ' · Distance investigation') : s.id === 'roster' && rosterMatch ? ' · ' + searchTerm : ''), h('small', null, (CATEGORIES.find(function(c) { return c.id === SECTION_TO_CATEGORY[s.id]; }) || {}).label)),
+                      h('span', null, h('strong', null, s.label, s.id === 'flight' && ridgeMatch ? ' · ' + __alloT('stem.raptorhunt.ridge_title', 'Ridge Run') : s.id === 'acuity' && distanceMatch ? __alloT('stem.raptorhunt.distance_result', ' · Distance investigation') : s.id === 'roster' && rosterMatch ? ' · ' + searchTerm : ''), h('small', null, (CATEGORIES.find(function(c) { return c.id === SECTION_TO_CATEGORY[s.id]; }) || {}).label)),
                       h('span', { 'aria-hidden': 'true' }, '→'));
                   })
             ));
@@ -52377,6 +53623,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
           return h('div', { key: 'nav-wrapper', 'data-raptor-nav': 'true' }, elements);
         })(),
+        h(RaptorHuntCvdBar, {
+          React: ctx.React,
+          initial: !!(rh && rh._cvdPalette),
+          onToggle: function(next) {
+            setRH(function(cur) { return Object.assign({}, cur, { _cvdPalette: next }); });
+            var msg = next
+              ? 'Okabe-Ito colorblind-safe thermal, wind, and prey marker cues enabled.'
+              : 'Standard Raptor Hunt palette restored.';
+            if (typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+            if (typeof rhAnnounce === 'function') rhAnnounce(msg);
+          }
+        }),
         activeSection !== 'hub' && activeSectionMeta && h('section', { className: 'rh-section-intro', 'aria-labelledby': 'rh-active-section-title' },
           h('div', { className: 'rh-section-intro-main' },
             h('div', { className: 'rh-section-intro-kicker' }, (activeCategoryMeta ? activeCategoryMeta.icon + ' ' + activeCategoryMeta.label : __alloT('stem.raptorhunt.raptor_field_station', 'RAPTOR FIELD STATION'))),

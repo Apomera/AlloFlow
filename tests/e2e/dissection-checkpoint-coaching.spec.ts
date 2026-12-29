@@ -84,7 +84,7 @@ for (const layout of [
   const responseKey = reflecting ? 'reflection' : 'prediction';
   await expect(choices).toHaveCount(3);
   const names = await choices.locator('.diss-learning-check__answer').allInnerTexts();
-  const correctIndex = guided ? names.findIndex(name => name.includes('Lighter, thinner ventral surface')) : (reflecting ? 1 : 0);
+  const correctIndex = guided ? names.findIndex(name => name.includes('A pale, smooth surface with few spots')) : (reflecting ? 1 : 0);
   expect(correctIndex).toBeGreaterThanOrEqual(0);
   const wrongIndices = names.map((_, index) => index).filter(index => index !== correctIndex);
   const wrongIndex = guided ? wrongIndices[0] : (reflecting ? 0 : 1);

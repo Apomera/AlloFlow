@@ -858,7 +858,17 @@
                 h('div', {
                   role: 'group',
                   'aria-label': __alloT('stem.moleculeShelf.starters_group_aria', 'Featured Protein Data Bank structure presets'),
-                  className: 'flex flex-wrap gap-2'
+                  className: 'flex flex-wrap gap-2',
+                  onKeyDown: function (e) {
+                    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+                    var btns = e.currentTarget && e.currentTarget.querySelectorAll ? Array.prototype.slice.call(e.currentTarget.querySelectorAll('button')) : [];
+                    var cur = btns.indexOf(document.activeElement);
+                    if (cur < 0 || !btns.length) return;
+                    e.preventDefault();
+                    var next = e.key === 'Home' ? 0 : (e.key === 'End' ? btns.length - 1 : (cur + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length);
+                    if (moleculeStarters[next]) setSelectedPdb(moleculeStarters[next].pdb);
+                    if (btns[next] && btns[next].focus) btns[next].focus();
+                  }
                 },
                   moleculeStarters.filter(function (item) {
                     if (!item.pdb) return !catalogQuery && catalogFamily === 'all';
@@ -892,7 +902,7 @@
             )
           ),
 
-          // Launch Action Bar + Live Status
+          // Launch Action Bar + Live Status + Offline Lab Sheet Export
           h('div', {
             className: 'flex flex-wrap items-center gap-3 rounded-xl p-3.5',
             style: { backgroundColor: pal.cardBg, border: '1px solid ' + pal.cardBorder }
@@ -922,6 +932,43 @@
                 style: { width: 9, height: 9, borderRadius: '50%', backgroundColor: statusMeta.dot, flexShrink: 0, display: 'inline-block' }
               }),
               h('span', null, statusMeta.text)
+            ),
+            h('div', { className: 'flex flex-wrap gap-2' },
+              h('button', {
+                type: 'button',
+                'data-moleculeshelf-export': 'download',
+                onClick: function () {
+                  var summary = [
+                    'AlloFlow Molecule Shelf — Notice & Wonder Lab Guide',
+                    'Selected Specimen: ' + selectedStarter.label + (selectedPdb ? (' (PDB ' + selectedPdb + ')') : ' (Browse All 13)'),
+                    'Family: ' + selectedStarter.family,
+                    'Observation Cue: ' + selectedStarter.cue,
+                    '',
+                    '1. NOTICE (concrete shapes, helices, sheets, grooves, symmetry):',
+                    '   ____________________________________________________________',
+                    '2. WONDER (one testable structural question):',
+                    '   ____________________________________________________________',
+                    '',
+                    'Sessions opened: ' + openedCount + ' | Coach prompts: ' + coachCount
+                  ].join('\n');
+                  try {
+                    if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                      var blob = new Blob([summary], { type: 'text/plain;charset=utf-8' });
+                      var u = URL.createObjectURL(blob);
+                      var a = document.createElement('a');
+                      a.href = u;
+                      a.download = 'molecule-shelf-' + (selectedPdb || 'guide').toLowerCase() + '.txt';
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                      setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                      if (announceToSR) announceToSR(__alloT('stem.moleculeShelf.export_sr', 'Downloaded Molecule Shelf observation guide (.txt).'));
+                    }
+                  } catch (_) {}
+                },
+                className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none',
+                style: { backgroundColor: pal.chipBg, color: pal.chipText, border: '1px solid ' + pal.chipBorder }
+              }, '⬇ ' + __alloT('stem.moleculeShelf.download_guide', 'Download Lab Guide (.txt)'))
             )
           ),
 

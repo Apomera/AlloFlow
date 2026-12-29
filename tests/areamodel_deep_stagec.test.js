@@ -219,7 +219,7 @@ describe('tabs ordered for the level', () => {
     expect(q('[role="tabpanel"]').id).toBe('stem-areamodel-panel-basic');
     await mount({}, { gradeLevel: GRADE.g6 });
     expect(order().slice(0, 3)).toEqual(['algebra', 'grid100', 'word']);
-    expect(order()).toHaveLength(9);
+    expect(order()).toHaveLength(11);
     expect(q('[role="tabpanel"]').id).toBe('stem-areamodel-panel-algebra');
     expect(q('[data-tab-more]')).toBeTruthy();
     expect(q('[data-tab-more]').getAttribute('aria-hidden')).toBe('true');
@@ -312,7 +312,7 @@ describe('quest labels are translated', () => {
     expect(hook.label).toBe('Resuelve 5 retos de área');
     expect(hook.progress({ score: { correct: 2 } })).toBe('2/5 resueltos');
     const ids = window.StemLab._registry.areamodel.questHooks.map((x) => x.id);
-    expect(ids).toEqual(['solve_5', 'all_modes', 'streak_5', 'word_3']);
+    expect(ids).toEqual(['solve_5', 'all_modes', 'streak_5', 'word_3', 'maze_3', 'pen_3']);
   });
 });
 

@@ -525,8 +525,20 @@ function MtssTriagePanel(props) {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
         event.preventDefault();
         event.stopPropagation();
+        if (dialog.querySelector('[data-mtss-listen="true"][aria-pressed="true"]')) {
+          if (typeof stopMtssSpeechRef.current === 'function') stopMtssSpeechRef.current();
+          return;
+        }
+        const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+          return;
+        }
         if (typeof stopMtssSpeechRef.current === 'function') stopMtssSpeechRef.current();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
@@ -840,7 +852,22 @@ function MtssTriagePanel(props) {
               <h2 id="mtss-title" className="text-lg font-bold text-slate-800 flex items-center gap-2"><span aria-hidden="true">🧮</span> {tt('mtss.title', 'MTSS Triage')}</h2>
               <p id="mtss-subtitle" className="text-xs text-slate-600">{bt(tt('mtss.subtitle', 'Screening scores in, team-review flags out — your cut scores, your decisions, on this device.'))}</p>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div data-mtss-header-actions="true" onKeyDown={(e) => {
+              if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+              if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+              const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden], [inert]'));
+              const cur = btns.indexOf(e.target);
+              if (cur < 0 || btns.length < 2) return;
+              let rtl = false;
+              try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+              let next = cur;
+              if (e.key === 'Home') next = 0;
+              else if (e.key === 'End') next = btns.length - 1;
+              else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+              else next = (cur - 1 + btns.length) % btns.length;
+              e.preventDefault();
+              btns[next]?.focus();
+            }} className="flex items-center gap-1.5 shrink-0">
               {canOpenMtssReadingSettings && (
                 <button type="button" data-mtss-reading-settings="true" data-help-key="mtss_reading_settings" aria-haspopup="dialog" onClick={openMtssReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="min-w-11 min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100"><span aria-hidden="true">Aa</span></button>
               )}
@@ -855,9 +882,11 @@ function MtssTriagePanel(props) {
                 onClick={() => setTab(tb.id)}
                 onKeyDown={(e) => {
                   if ((e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                  let rtl = false;
+                  try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
                   let next = null;
-                  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (tbIdx + 1) % tabs.length;
-                  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (tbIdx - 1 + tabs.length) % tabs.length;
+                  if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl) || e.key === 'ArrowDown') next = (tbIdx + 1) % tabs.length;
+                  else if ((e.key === 'ArrowLeft' && !rtl) || (e.key === 'ArrowRight' && rtl) || e.key === 'ArrowUp') next = (tbIdx - 1 + tabs.length) % tabs.length;
                   else if (e.key === 'Home') next = 0;
                   else if (e.key === 'End') next = tabs.length - 1;
                   if (next == null) return;
@@ -1158,10 +1187,10 @@ function MtssTriagePanel(props) {
                 ))}
               </div>
               {dsA && dsB && dsA.id !== dsB.id && dsA.label !== dsB.label && (
-                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 mb-2">{tt('mtss.measure_mismatch', 'These windows are different measures — deltas across different measures are not comparable.')}</p>
+                <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2 mb-2">{tt('mtss.measure_mismatch', 'These windows are different measures — deltas across different measures are not comparable.')}</p>
               )}
               {dsA && dsB && dsA.id !== dsB.id && Boolean(dsA.cutpoints && dsA.cutpoints.higherBetter) !== Boolean(dsB.cutpoints && dsB.cutpoints.higherBetter) && (
-                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 mb-2">{tt('mtss.direction_mismatch', 'Window A and Window B have opposite score directions (higher-is-better vs. lower-is-better) — verify your cut-score direction before interpreting deltas.')}</p>
+                <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2 mb-2">{tt('mtss.direction_mismatch', 'Window A and Window B have opposite score directions (higher-is-better vs. lower-is-better) — verify your cut-score direction before interpreting deltas.')}</p>
               )}
               {progress && (
                 <div>

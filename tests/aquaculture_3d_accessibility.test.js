@@ -21,12 +21,12 @@ describe('Aquaculture Lab 3D farm accessibility contract', () => {
     expect(source).toContain('event.currentTarget.focus()');
     expect(source).toContain("event.currentTarget.style.outline = '3px solid #5eead4'");
     expect(source).toContain("target.matches('input, textarea, select, button, [contenteditable=\"true\"]')");
-    expect(source).toContain("window.addEventListener('keydown', onKeyDown)");
+    expect(source).toContain("canvas.addEventListener('keydown', onKeyDown)");
     expect(source).toContain('if (target !== canvas) return');
     expect(source).toContain("if (e.repeat && (key === 'f' || key === 'p' || key === 'c')) return");
     expect(source).toContain("canvas.addEventListener('blur', clearKeys)");
     expect(source).toContain("canvas.removeEventListener('blur', clearKeys)");
-    expect(source).toContain("window.removeEventListener('keydown', onKeyDown)");
+    expect(source).toContain("canvas.removeEventListener('keydown', onKeyDown)");
     expect(source).toContain('WASD or arrow keys to pilot');
     expect(source).toContain('P for a surface sample');
     expect(source).toContain('C for a crop-depth sample');
@@ -47,17 +47,17 @@ describe('Aquaculture Lab 3D farm accessibility contract', () => {
     expect(source).toContain('setProbes(function(prev)');
     expect(source).toContain('(prev || []).concat([ev.reading]).slice(-50)');
     expect(source).toContain("typeof ev.count === 'number' ? ev.count : c + 1");
-    expect(source).toContain('boatState.passedRedNun && boatState.droppersDeployed >= 5');
+    expect(source).toContain('boatState.passedRedNun && aqMissionSeedingComplete(missionScenario.id, boatState.droppersDeployed, boatState.decisionId)');
     expect(source).toContain('boatState.surfaceSampled && boatState.cropDepthSampled');
     expect(source).toContain('boatState.surfaceSampled && boatState.cropDepthSampled && boatState.decisionId');
     expect(source).toContain("takeProbeReading('surface')");
     expect(source).toContain("takeProbeReading('crop')");
     expect(source).toContain('initialDroppers: 0');
     expect(source).not.toContain('initialDroppers: loadState().droppersDeployed');
-    expect(source).toContain("s3.completedMissions['mission-1'] = { completedAt: Date.now(), mode: '3d', summary: missionSummary }");
+    expect(source).toContain("s3.completedMissions['mission-1'] = aqRecordMissionRun(s3.completedMissions['mission-1'], { completedAt: missionCompletedAt, mode: '3d', summary: missionSummary })");
     expect(source).toContain('missionProgress: (boatState.passedRedNun ? 1 : 0)');
     expect(source).toContain('(boatState.decisionId ? 1 : 0) + (boatState.returnedHome ? 1 : 0)');
-    expect(source).toContain('setMissionDebrief(missionSummary)');
+    expect(source).toContain('setMissionDebrief(Object.assign({}, missionSummary, { completedAt: missionCompletedAt }))');
   });
 
   it('provides touch and assistive-technology controls with safe release cleanup', () => {
@@ -81,8 +81,8 @@ describe('Aquaculture Lab 3D farm accessibility contract', () => {
     expect(source).toContain("addBuoy(4, -5, 'red-nun')");
     expect(source).toContain("addBuoy(-4, -5, 'green-can')");
     expect(source).not.toContain("addBuoy(-4, -5, 'red-nun')");
-    expect(source).toContain('var inbound = Math.cos(boatState.heading) > 0.35 && boatState.speed > 0.5');
-    expect(source).toContain('!bb.userData.wrongSideWarned');
+    expect(source).toContain('var crossedGate = aqCrossedGate(previousZ, boatState.pos.x, boatState.pos.z)');
+    expect(source).toContain("boatState.gates[crossedGate.index] !== 'correct'");
     expect(source).toContain('boatState.buoyViolations += 1');
     expect(source).toContain("[{ x: 350, y: 125 }, { x: 350, y: 190 }, { x: 350, y: 255 }]");
     expect(source).toContain('Inbound / returning');
@@ -92,7 +92,9 @@ describe('Aquaculture Lab 3D farm accessibility contract', () => {
     const source = readFileSync(resolve(process.cwd(), 'stem_lab/stem_tool_aquaculture.js'), 'utf8');
     expect(source).toContain('var actionRequests = {}');
     expect(source).toContain("actionRequests['f'] = false");
-    expect(source).toContain('Deploy all five droppers before comparing depth samples.');
+    // Samples open at the lease: low oxygen is a reason to hold the seed, so seeding cannot come first.
+    expect(source).not.toContain('Deploy all five droppers before comparing depth samples.');
+    expect(source).toContain('First pass a red nun on your right. Then you can take samples.');
     expect(source).toContain('var missionWaterProfile = {');
     expect(source).toContain("type: 'comparison', text: describeDepthComparison");
     expect(source).toContain("className: 'aq-3d-route-map'");
@@ -167,20 +169,20 @@ describe('Aquaculture Lab 3D farm accessibility contract', () => {
     expect(source).toContain('reviseDecision: function()');
     expect(source).toContain('boatState.surfaceSampled && boatState.cropDepthSampled && boatState.decisionId');
     expect(source).toContain('decisionId: boatState.decisionId');
-    expect(source).toContain("missing.push('choose the best next verification')");
+    expect(source).toContain("missing.push('choose the best next step')");
 
     expect(source).toContain("className: 'aq-mission-decision-panel '");
     expect(source).toContain("h('fieldset',");
     expect(source).toContain("type: 'radio', name: prefix + '-choice'");
     expect(source).toContain("role: 'status', 'aria-live': 'polite'");
-    expect(source).toContain('The return leg remains locked until the evidence-aligned response is recorded.');
+    expect(source).toContain('You can head home when you have found the best step.');
     expect(source).toContain("className: 'aq-guided-decision-panel'");
     expect(source).toContain("className: 'aq-3d-decision-panel'");
 
-    expect(source).toContain("var steps = ['Leave the town landing', 'Pass the red nun correctly', 'Follow the marked channel to the lease', 'Deploy five seeded droppers', 'Compare surface and crop-depth samples', 'Choose the best next verification', 'Return to the landing'];");
+    expect(source).toContain("var steps = ['Leave the town landing', 'Pass the red nun correctly', 'Follow the marked channel to the lease', 'Hang five seeded lines (droppers)', 'Compare surface and crop-depth samples', 'Choose the best next step', 'Return to the landing'];");
     expect(source).toContain('var complete = guidedMission.step >= 7');
     expect(source).toContain('guidedMission.step !== 7');
-    expect(source).toContain("(guidedMission.step + 1) + ' of 7'");
+    expect(source).toContain("guidedDone.filter(Boolean).length + 1 + ' of 7'");
     expect(source).toContain("else if (guidedMission.step === 5) actions = missionDecisionPanel({");
     expect(source).toContain("else if (guidedMission.step === 6) actions = h('div', { className: 'aq-guided-decision-result'");
   });
@@ -246,7 +248,7 @@ describe('Aquaculture Lab 3D farm accessibility contract', () => {
     expect(source).toContain("window.matchMedia('(prefers-reduced-motion: reduce)')");
     expect(source).toContain("content.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth'");
     expect(source).toContain("href: '#aq-topic-content', className: 'aq-skip-link'");
-    expect(source).toContain("h('main', { id: 'aq-topic-content'");
+    expect(source).toContain("h('section', { id: 'aq-topic-content'"); // the app shell owns the main landmark
     expect(source).toContain("'aria-labelledby': 'aq-topic-heading'");
     expect(source).toContain("h('h1', { id: 'aq-topic-heading'");
   });
@@ -254,9 +256,9 @@ describe('Aquaculture Lab 3D farm accessibility contract', () => {
     const source = readFileSync(resolve(process.cwd(), 'stem_lab/stem_tool_aquaculture.js'), 'utf8');
     const registry = sliceBetween(source, 'var TAB_GROUPS = [', 'function getTopicLocation', { file: 'stem_lab/stem_tool_aquaculture.js', label: 'TAB_GROUPS' });
     const topicIds = [...registry.matchAll(/\{ id: '([^']+)', label: '[^']+' \}/g)].map((match) => match[1]);
-    const router = sliceBetween(source, "tab === 'home' ? homeTab()", "h('div', null, 'Unknown tab')));", { file: 'stem_lab/stem_tool_aquaculture.js', label: 'topic router' });
+    const router = sliceBetween(source, "tab === 'home' ? homeTab()", "h('div', null, 'Unknown tab');", { file: 'stem_lab/stem_tool_aquaculture.js', label: 'topic router' });
     const routeIds = [...router.matchAll(/tab === '([^']+)'/g)].map((match) => match[1]);
-    expect(topicIds).toHaveLength(142);
+    expect(topicIds).toHaveLength(146);
     expect(new Set(topicIds).size).toBe(topicIds.length);
     expect(new Set(routeIds).size).toBe(routeIds.length);
     expect([...new Set(routeIds)].sort()).toEqual([...new Set(topicIds)].sort());
@@ -282,7 +284,7 @@ describe('Aquaculture Lab 3D farm accessibility contract', () => {
     expect(source).toContain('var MISSION_SCENARIOS = {');
     expect(source.match(/'mission-(?:[2-9]|1[0-3])': {/g) || []).toHaveLength(12);
     expect(source).toContain("done ? 'Evidence saved' : (is3D ? '3D or guided 2D' : 'Decision scenario')");
-    expect(source).toContain('Missions 2–13 are decision scenarios');
+    expect(source).toContain('In Missions 2 to 13, you read a problem');
   });
 
   it('extends comfortable reading to small interface text and higher-contrast muted copy', () => {

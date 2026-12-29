@@ -807,14 +807,33 @@ var require_stdin = __commonJS({
             style: { background: palette.headerBg || palette.border, color: palette.text, borderBottom: "1px solid " + palette.border }
           },
           /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4DD} "), a.author === "teacher" ? tr("annotation.ui.teacher_note", "Teacher note") : a.authorName || tr("annotation.ui.student_note", "Student note")),
-          /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
+          /* @__PURE__ */ React.createElement("div", { "data-anno-note-actions": "true", onKeyDown: function(e) {
+            if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+            const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((b) => !b.hidden && b.getAttribute("aria-hidden") !== "true");
+            const cur = btns.indexOf(e.target);
+            if (cur < 0 || btns.length < 2) return;
+            let rtl = false;
+            try {
+              rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+            } catch (_) {
+              rtl = false;
+            }
+            let next = cur;
+            if (e.key === "Home") next = 0;
+            else if (e.key === "End") next = btns.length - 1;
+            else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+            else next = (cur - 1 + btns.length) % btns.length;
+            e.preventDefault();
+            btns[next] && btns[next].focus();
+          }, className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
             "button",
             {
               type: "button",
               onClick: commit,
               className: "inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/85 hover:bg-white text-xs font-bold",
               style: { color: palette.text },
-              "aria-label": t("a11y.save_note"),
+              "aria-label": t("a11y.save_note") || "Save note",
               title: isEditable ? tr("annotation.ui.save_close", "Save & close") : tr("annotation.ui.close", "Close")
             },
             "\u2713"
@@ -830,7 +849,7 @@ var require_stdin = __commonJS({
               },
               className: "inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/85 hover:bg-red-100 text-xs font-bold",
               style: { color: palette.text },
-              "aria-label": t("a11y.delete_note"),
+              "aria-label": t("a11y.delete_note") || "Delete note",
               title: tr("annotation.ui.delete", "Delete")
             },
             "\u2715"
@@ -862,7 +881,7 @@ var require_stdin = __commonJS({
             rows: 3,
             className: "w-full p-2 text-xs resize-y bg-transparent outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-600",
             style: { color: palette.text, minHeight: 60 },
-            "aria-label": t("a11y.note_content")
+            "aria-label": t("a11y.note_content") || "Note content"
           }
         ),
         safetyHit && /* @__PURE__ */ React.createElement(
@@ -994,8 +1013,27 @@ var require_stdin = __commonJS({
             className: "flex items-center justify-between gap-2 px-2 py-1 text-xs font-bold uppercase tracking-wide rounded-t-lg",
             style: { background: accent, color: "white" }
           },
-          /* @__PURE__ */ React.createElement("span", null, "\u{1F3A4} ", isT ? tr("annotation.ui.teacher_voice_note", "Teacher voice note") : a.authorName || tr("annotation.ui.voice_note", "Voice note"), dur != null ? " \u2022 " + dur + "s" : ""),
-          /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
+          /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F3A4} "), isT ? tr("annotation.ui.teacher_voice_note", "Teacher voice note") : a.authorName || tr("annotation.ui.voice_note", "Voice note"), dur != null ? " \u2022 " + dur + "s" : ""),
+          /* @__PURE__ */ React.createElement("div", { "data-anno-voice-actions": "true", onKeyDown: function(e) {
+            if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+            const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((b) => !b.hidden && b.getAttribute("aria-hidden") !== "true");
+            const cur = btns.indexOf(e.target);
+            if (cur < 0 || btns.length < 2) return;
+            let rtl = false;
+            try {
+              rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+            } catch (_) {
+              rtl = false;
+            }
+            let next = cur;
+            if (e.key === "Home") next = 0;
+            else if (e.key === "End") next = btns.length - 1;
+            else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+            else next = (cur - 1 + btns.length) % btns.length;
+            e.preventDefault();
+            btns[next] && btns[next].focus();
+          }, className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
             "button",
             {
               ref: closeBtnRef,
@@ -1005,7 +1043,7 @@ var require_stdin = __commonJS({
               },
               className: "inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/90 hover:bg-white text-xs font-bold",
               style: { color: accent },
-              "aria-label": t("a11y.close_voice_note"),
+              "aria-label": t("a11y.close_voice_note") || "Close voice note",
               title: tr("annotation.ui.close", "Close")
             },
             "\u2713"
@@ -1018,7 +1056,7 @@ var require_stdin = __commonJS({
               },
               className: "inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/90 hover:bg-red-100 text-xs font-bold",
               style: { color: accent },
-              "aria-label": t("a11y.delete_voice_note"),
+              "aria-label": t("a11y.delete_voice_note") || "Delete voice note",
               title: tr("annotation.ui.delete", "Delete")
             },
             "\u2715"
@@ -1085,13 +1123,32 @@ var require_stdin = __commonJS({
           }
         },
         /* @__PURE__ */ React.createElement("div", { "data-allo-recording-header": "true", className: "flex items-center gap-2 px-3 py-2 text-xs font-bold rounded-t-lg", style: { background: "#b91c1c", color: "white" } }, /* @__PURE__ */ React.createElement("span", { className: "inline-block w-2 h-2 rounded-full bg-white animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, tr("annotation.ui.recording", "RECORDING")), /* @__PURE__ */ React.createElement("span", { className: "ms-auto font-mono" }, Math.floor(elapsedSec || 0), "s / ", VOICE_MAX_SECONDS, "s")),
-        /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2" }, /* @__PURE__ */ React.createElement("div", { className: "w-full h-1.5 rounded-full bg-slate-200 overflow-hidden", role: "progressbar", "aria-label": tr("annotation.ui.voice_note_recording_time", "Voice note recording time"), "aria-valuemin": 0, "aria-valuemax": VOICE_MAX_SECONDS, "aria-valuenow": Math.min(VOICE_MAX_SECONDS, Math.floor(elapsedSec || 0)) }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-red-600 transition-all motion-reduce:transition-none", style: { width: pct + "%" } })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-end gap-2 mt-2" }, /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement("div", { className: "px-3 py-2" }, /* @__PURE__ */ React.createElement("div", { className: "w-full h-1.5 rounded-full bg-slate-200 overflow-hidden", role: "progressbar", "aria-label": tr("annotation.ui.voice_note_recording_time", "Voice note recording time"), "aria-valuemin": 0, "aria-valuemax": VOICE_MAX_SECONDS, "aria-valuenow": Math.min(VOICE_MAX_SECONDS, Math.floor(elapsedSec || 0)) }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-red-600 transition-all motion-reduce:transition-none", style: { width: pct + "%" } })), /* @__PURE__ */ React.createElement("div", { "data-allo-recording-actions": "true", onKeyDown: function(e) {
+          if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+          const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])"));
+          const cur = btns.indexOf(e.target);
+          if (cur < 0 || btns.length < 2) return;
+          let rtl = false;
+          try {
+            rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+          } catch (_) {
+            rtl = false;
+          }
+          let next = cur;
+          if (e.key === "Home") next = 0;
+          else if (e.key === "End") next = btns.length - 1;
+          else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+          else next = (cur - 1 + btns.length) % btns.length;
+          e.preventDefault();
+          btns[next] && btns[next].focus();
+        }, className: "flex items-center justify-end gap-2 mt-2" }, /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
             onClick: onCancel,
-            className: "min-h-6 px-2 py-1 rounded text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200",
-            "aria-label": t("a11y.cancel_recording")
+            className: "min-h-11 px-3 py-1.5 rounded text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600",
+            "aria-label": t("a11y.cancel_recording") || "Cancel recording"
           },
           tr("annotation.ui.cancel", "Cancel")
         ), /* @__PURE__ */ React.createElement(
@@ -1102,10 +1159,10 @@ var require_stdin = __commonJS({
             "data-allo-recording-stop": "true",
             "data-help-key": "annotation_recording_stop",
             onClick: onStop,
-            className: "min-h-6 px-3 py-1 rounded text-xs font-bold text-white bg-red-700 hover:bg-red-800 flex items-center gap-1",
-            "aria-label": t("a11y.stop_save_recording")
+            className: "min-h-11 px-3.5 py-1.5 rounded text-xs font-bold text-white bg-red-700 hover:bg-red-800 flex items-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600",
+            "aria-label": t("a11y.stop_save_recording") || "Stop and save recording"
           },
-          /* @__PURE__ */ React.createElement("span", { className: "inline-block w-2 h-2 bg-white" }),
+          /* @__PURE__ */ React.createElement("span", { className: "inline-block w-2 h-2 bg-white", "aria-hidden": "true" }),
           " ",
           tr("annotation.ui.stop", "Stop")
         )))
@@ -1206,7 +1263,7 @@ var require_stdin = __commonJS({
               lineHeight: 1,
               zIndex: 50
             },
-            "aria-label": t("a11y.delete_highlight"),
+            "aria-label": t("a11y.delete_highlight") || "Delete highlight",
             title: tr("annotation.ui.delete_highlight", "Delete highlight")
           },
           "\u2715"
@@ -1333,7 +1390,7 @@ var require_stdin = __commonJS({
               color: "#475569",
               lineHeight: 1
             },
-            "aria-label": t("a11y.delete_drawing"),
+            "aria-label": t("a11y.delete_drawing") || "Delete drawing",
             title: tr("annotation.ui.delete_drawing", "Delete drawing")
           },
           "\u2715"
@@ -2714,6 +2771,19 @@ var require_stdin = __commonJS({
           onKeyDown: function(e) {
             if (!e || e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
             if (e.key === "Escape") {
+              try {
+                if (e.target && typeof e.target.matches === "function" && e.target.matches("select:open")) return;
+              } catch (_) {
+              }
+              const openDetails = e.target && typeof e.target.closest === "function" ? e.target.closest("details[open]") : null;
+              if (openDetails && e.currentTarget.contains(openDetails)) {
+                e.preventDefault();
+                e.stopPropagation();
+                openDetails.open = false;
+                const sum = openDetails.querySelector(":scope > summary");
+                if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+                return;
+              }
               e.preventDefault();
               e.stopPropagation();
               if (searchQuery) setSearchQuery("");
@@ -2721,7 +2791,26 @@ var require_stdin = __commonJS({
             }
           }
         },
-        /* @__PURE__ */ React.createElement("div", { "data-anno-sidebar-header": "true", className: "flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 bg-slate-50 rounded-t-xl" }, /* @__PURE__ */ React.createElement("h2", { id: "annotation-list-title", className: "text-xs font-bold text-slate-800" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4CB} "), tr("annotation.ui.annotations", "Annotations"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 font-normal" }, "(", hasSidebarFilters ? visible.length + "/" + counts.total : counts.total, ")")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, onImport && /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement("div", { "data-anno-sidebar-header": "true", className: "flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-200 bg-slate-50 rounded-t-xl" }, /* @__PURE__ */ React.createElement("h2", { id: "annotation-list-title", className: "text-xs font-bold text-slate-800" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4CB} "), tr("annotation.ui.annotations", "Annotations"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 font-normal" }, "(", hasSidebarFilters ? visible.length + "/" + counts.total : counts.total, ")")), /* @__PURE__ */ React.createElement("div", { "data-anno-sidebar-actions": "true", onKeyDown: function(e) {
+          if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+          const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((b) => !b.hidden && b.getAttribute("aria-hidden") !== "true");
+          const cur = btns.indexOf(e.target);
+          if (cur < 0 || btns.length < 2) return;
+          let rtl = false;
+          try {
+            rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+          } catch (_) {
+            rtl = false;
+          }
+          let next = cur;
+          if (e.key === "Home") next = 0;
+          else if (e.key === "End") next = btns.length - 1;
+          else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+          else next = (cur - 1 + btns.length) % btns.length;
+          e.preventDefault();
+          btns[next] && btns[next].focus();
+        }, className: "flex items-center gap-1" }, onImport && /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
@@ -2820,14 +2909,14 @@ var require_stdin = __commonJS({
           },
           X ? /* @__PURE__ */ React.createElement(X, { size: 12, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2715")
         ))),
-        studyItems.length > 0 && /* @__PURE__ */ React.createElement("details", { "data-anno-study-drawer": "true", className: "border-b border-slate-200 bg-indigo-50/40 px-3 py-1.5 text-xs text-slate-800" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold text-indigo-900 py-0.5" }, tr("annotation.ui.study_tools_summary", "Study guide & self-check ({v1})", { v1: studyItems.length })), /* @__PURE__ */ React.createElement("div", { className: "mt-2 space-y-2 pb-1" }, strategyBalance.tags.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, strategyBalance.tags.map(function(entry) {
+        studyItems.length > 0 && /* @__PURE__ */ React.createElement("details", { "data-anno-study-drawer": "true", className: "border-b border-slate-200 bg-indigo-50/40 px-3 py-1.5 text-xs text-slate-800" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 content-center cursor-pointer font-bold text-indigo-900 py-0.5" }, tr("annotation.ui.study_tools_summary", "Study guide & self-check ({v1})", { v1: studyItems.length })), /* @__PURE__ */ React.createElement("div", { className: "mt-2 space-y-2 pb-1" }, strategyBalance.tags.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, strategyBalance.tags.map(function(entry) {
           return /* @__PURE__ */ React.createElement("span", { key: entry.label, "data-anno-tag-chip": "true", className: "rounded-full bg-white border border-indigo-200 px-2 py-0.5 text-xs font-semibold text-indigo-900" }, entry.label, ": ", entry.count);
         })), strategyBalance.nudge && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 leading-snug" }, strategyBalance.nudge), /* @__PURE__ */ React.createElement("div", { className: "space-y-1 max-h-36 overflow-y-auto" }, studyItems.slice(0, 6).map(function(item, idx) {
           const key = String(item.id != null ? item.id : idx);
           const checked = !!recalledIds[key];
           const promptText = item.kind === "highlight" ? tr("annotation.ui.recall_highlight_prompt", "Why did you mark {v1}?", { v1: item.tag || tr("annotation.ui.this_passage", "this passage") }) : tr("annotation.ui.recall_note_prompt", "Recall your note #{v1}", { v1: idx + 1 });
           const answerText = item.kind === "highlight" ? item.text : item.content;
-          return /* @__PURE__ */ React.createElement("details", { key, className: "rounded border border-slate-200 bg-white px-2 py-1" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-semibold text-slate-800" }, promptText), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-slate-700 break-words" }, answerText), /* @__PURE__ */ React.createElement("label", { className: "mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900 cursor-pointer" }, /* @__PURE__ */ React.createElement(
+          return /* @__PURE__ */ React.createElement("details", { key, "data-anno-recall-item": key, className: "rounded border border-slate-200 bg-white px-2 py-1" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 content-center cursor-pointer font-semibold text-slate-800" }, promptText), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-slate-700 break-words" }, answerText), /* @__PURE__ */ React.createElement("label", { className: "mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900 cursor-pointer" }, /* @__PURE__ */ React.createElement(
             "input",
             {
               type: "checkbox",

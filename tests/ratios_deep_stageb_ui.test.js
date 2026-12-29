@@ -305,9 +305,9 @@ describe('mission tabs and teacher lock', () => {
     // 2026-11-04: missions sit behind their tab, and Mixtures is a grade 6 mission.
     const app = await mount({ _ratioLab: { labView: 'missions' } }, { gradeLevel: '6th Grade' });
     const tabs = [...document.querySelectorAll('[role="tablist"] [id^="ratio-mission-tab-"]')];
-    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1, -1]);
-    // Stage C: the tabs follow the band's order (grade 6: mixture, recipe, scale, detective).
-    expect(tabs.map((tab) => tab.id.replace('ratio-mission-tab-', ''))).toEqual(['mixture', 'recipe', 'scale', 'detective']);
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1, -1, -1, -1]);
+    // Stage C: the tabs follow the band's order (grade 6: mixture, recipe, gears, scale, race, detective).
+    expect(tabs.map((tab) => tab.id.replace('ratio-mission-tab-', ''))).toEqual(['mixture', 'recipe', 'gears', 'scale', 'race', 'detective']);
     tabs[0].focus();
     await key(tabs[0], 'ArrowRight');
     expect(app.state().missionTab).toBe('recipe');
@@ -328,7 +328,7 @@ describe('mission tabs and teacher lock', () => {
 describe('robustness', () => {
   it('mounts every mission in every theme, and survives hostile saved mission state', async () => {
     const states = [];
-    for (const missionTab of ['scale', 'mixture', 'recipe', 'detective']) {
+    for (const missionTab of ['scale', 'mixture', 'recipe', 'detective', 'race', 'gears']) {
       states.push([{ missionTab }, {}], [{ missionTab }, { isDark: true }], [{ missionTab }, { isContrast: true, isTeacherMode: true }]);
     }
     states.push([{ missionTab: 'zzz', missions: 'x', missionsDone: 3, missionXp: [], aiHints: [], aiHintAsked: 'y' }, {}]);

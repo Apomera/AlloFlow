@@ -43,6 +43,37 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     document.head.appendChild(st);
   })();
 
+  // ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-nutritionlab-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-nutritionlab-forced-colors-css';
+    var scopes = ['[data-stem-tool-shell="nutritionLab"]', '[data-nutritionlab-root]'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.nl-hero-deck,.nutritionlab-card)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
   function _nlPrefersReducedMotion() {
     try {
       if (typeof document !== 'undefined') {
@@ -19967,7 +19998,27 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
                 __alloT('stem.nutritionlab.roughly_60_of_your_body_weight_is_wate_v2', 'Up to 60% of an adult\'s body weight is water. Every cell uses it. The brain is about three-quarters water, and even mild dehydration (losing 1-2% of body weight as fluid) can make it harder to pay attention and remember. This lab covers four things: how much fluid you actually need, how to read your own body for status, which drinks help and which do not, and how to handle hydration as a student athlete. Hydration is never a substitute for eating. If you find yourself using water to feel full or skip meals, talk to a trusted adult or call the eating disorder helpline at 1-866-662-1235.'))
             ),
             // Tabs
-            h('div', { role: 'tablist', 'aria-label': __alloT('stem.nutritionlab.hydration_lab_sections', 'Hydration Lab sections'), className: 'flex flex-wrap gap-2' },
+            h('div', {
+              role: 'tablist',
+              'aria-label': __alloT('stem.nutritionlab.hydration_lab_sections', 'Hydration Lab sections'),
+              'aria-keyshortcuts': 'ArrowLeft ArrowRight Home End',
+              className: 'flex flex-wrap gap-2',
+              onKeyDown: function(e) {
+                if (!e || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                var idx = TABS.findIndex(function(item) { return item.id === tab; });
+                if (idx < 0) return;
+                var next = null;
+                if (e.key === 'ArrowRight') next = (idx + 1) % TABS.length;
+                else if (e.key === 'ArrowLeft') next = (idx + TABS.length - 1) % TABS.length;
+                else if (e.key === 'Home') next = 0;
+                else if (e.key === 'End') next = TABS.length - 1;
+                if (next === null) return;
+                e.preventDefault();
+                setTab(TABS[next].id);
+                var btn = e.currentTarget.querySelectorAll('[role="tab"]')[next];
+                if (btn && typeof btn.focus === 'function') btn.focus();
+              }
+            },
               TABS.map(tabBtn)
             ),
             h('div', {

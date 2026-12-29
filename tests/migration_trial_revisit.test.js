@@ -86,7 +86,7 @@ describe('Migration recorded trial and paired baseline revisits', () => {
       expect(action.props['aria-label']).toBe(baseline ? 'Revisit baseline for trial 1' : 'Revisit trial 1');
       expect(document.getElementById(action.props['aria-describedby'])).toBe(ui.host.querySelector('[data-migration-id="migration-experiment-revisit-help"]'));
     }
-    expect(ui.host.textContent).toContain('Revisit a trial and its paired baseline');
+    expect(ui.host.textContent).toContain('Look at a trial and its baseline again');
     expect(ui.host.textContent).toContain('does not replay the original animation frame');
     expect(ui.node(node => node.props?.['data-experiment-revisit-status'] != null).props.role).toBe('status');
     expect(ui.status()).toBe('');
@@ -105,7 +105,7 @@ describe('Migration recorded trial and paired baseline revisits', () => {
     expect(ui.state.flightChallenges).toBe(challenges); expect(ui.state.inquiry).toBe(inquiry);
     expect(ui.state).toMatchObject({ selectedSpecies: 'monarch', aiExplorerText: 'Keep route facts', aiExplorerReqId: 19, flightWingStep: 13, flightStudyYaw: -80, flightStudyPitch: 50 });
     expect(document.activeElement).toBe(ui.host.querySelector('[data-migration-id="migration-flight-stage"]'));
-    expect(ui.status()).toContain('Revisited trial 1. Paused flight view with speed vectors.');
+    expect(ui.status()).toContain('Revisited trial 1. Paused flight view with speed arrows.');
     expect(ui.announce).toHaveBeenLastCalledWith(ui.status());
     expect(ui.awardXP).not.toHaveBeenCalled();
   });

@@ -75,9 +75,78 @@
       }));
     }
     region.appendChild(toolbar);
-    region.appendChild(el('p', 'hint', 'Mark a paragraph to keep your place. You can change your mark at any time.'));
+    region.appendChild(el('p', 'hint', 'Tap any word to hear it aloud. Mark a paragraph to keep your place. You can change your mark at any time.'));
     region.appendChild(notice);
     region.appendChild(flow);
+
+    var tappedWordBtn = null;
+    function clearWordHighlights(scopeNode) {
+      var target = scopeNode || region;
+      if (!target || typeof target.querySelectorAll !== 'function') return;
+      var lit = target.querySelectorAll('.pw-passage-word.is-speaking-word, .pw-passage-word.is-word-tapped');
+      for (var i = 0; i < lit.length; i += 1) {
+        lit[i].classList.remove('is-speaking-word');
+        lit[i].classList.remove('is-word-tapped');
+        lit[i].removeAttribute('data-pw-speaking-word');
+      }
+      tappedWordBtn = null;
+    }
+
+    function speakSingleWord(cleanWord, displayWord, btn) {
+      if (!cleanWord) return;
+      stop();
+      if (options.stop) options.stop();
+      clearWordHighlights(region);
+      branch.listenRequested = true;
+      tappedWordBtn = btn;
+      btn.classList.add('is-word-tapped');
+      notice.textContent = 'Reading word: “' + (displayWord || cleanWord) + '”.';
+      var done = function () {
+        if (tappedWordBtn === btn) {
+          btn.classList.remove('is-word-tapped');
+          tappedWordBtn = null;
+        }
+      };
+      if (typeof options.playWord === 'function') {
+        options.playWord(cleanWord, done);
+      } else if (options.speech && typeof options.speech.speak === 'function') {
+        options.speech.speak(cleanWord, isSlowNow() ? 0.85 : 0.96, done, done);
+      } else {
+        done();
+      }
+    }
+
+    function buildSentenceWords(span, text) {
+      var str = String(text || '');
+      var re = /([A-Za-z0-9]+(?:['\u2019-][A-Za-z0-9]+)*)/g;
+      var wordBtns = [];
+      var lastIndex = 0;
+      var match;
+      var idx = 0;
+      while ((match = re.exec(str)) !== null) {
+        if (match.index > lastIndex) {
+          span.appendChild(root.document.createTextNode(str.slice(lastIndex, match.index)));
+        }
+        var raw = match[1];
+        var clean = raw.replace(/[^A-Za-z0-9'-]/g, '').toLowerCase();
+        var wb = el('button', 'pw-passage-word', raw);
+        wb.type = 'button';
+        wb.setAttribute('data-pw-word-idx', String(idx));
+        wb.setAttribute('data-pw-word', clean);
+        wb.setAttribute('aria-label', 'Hear word ' + raw);
+        (function (c, r, b) {
+          b.addEventListener('click', function () { speakSingleWord(c, r, b); });
+        })(clean, raw, wb);
+        span.appendChild(wb);
+        wordBtns.push(wb);
+        idx += 1;
+        lastIndex = match.index + raw.length;
+      }
+      if (lastIndex < str.length) {
+        span.appendChild(root.document.createTextNode(str.slice(lastIndex)));
+      }
+      return wordBtns;
+    }
 
     function button(label, action, fn) {
       var b = el('button', 'pw-btn pw-btn-quiet', label);
@@ -125,11 +194,12 @@
       }
       var body = el('p');
       paragraph.forEach(function (text, s) {
-        var span = el('span', '', text);
+        var span = el('span', '', '');
+        var wordBtns = buildSentenceWords(span, text);
         if (s) body.appendChild(root.document.createTextNode(' '));
         if (p === clue && s === passage.evidenceSentence) span.classList.add('pw-reading-evidence');
         body.appendChild(span);
-        sentences.push({ key: 's_' + p + '_' + s, p: p, text: text, node: span });
+        sentences.push({ key: 's_' + p + '_' + s, p: p, text: text, node: span, words: wordBtns });
       });
       row.appendChild(body);
       rows.push(row);
@@ -176,13 +246,50 @@
       }
     }
 
+    function computeTimeline(text) {
+      if (root.AlloPathwaySpeech && typeof root.AlloPathwaySpeech.computeWordTimeline === 'function') {
+        return root.AlloPathwaySpeech.computeWordTimeline(text);
+      }
+      var parts = String(text || '').match(/[A-Za-z0-9]+(?:['\u2019-][A-Za-z0-9]+)*/g) || [];
+      var total = 0;
+      var weights = parts.map(function (w) { var wt = Math.max(2, w.length) + 1.4; total += wt; return wt; });
+      var acc = 0;
+      return weights.map(function (wt) {
+        var startF = total ? acc / total : 0;
+        acc += wt;
+        return { fracStart: startF, fracEnd: total ? acc / total : 1 };
+      });
+    }
+
     function play(index) {
       options.stop();
       stop();
+      clearWordHighlights(region);
       branch.listenRequested = true;
       end.hidden = false;
       notice.textContent = 'Loading paragraph ' + (sentences[index].p + 1) + '…';
-      var current, clips, player;
+      var current, clips, player, karaokeTimer = null, litWordIdx = -1;
+      function stopKaraoke() {
+        if (karaokeTimer != null) {
+          root.clearInterval(karaokeTimer);
+          karaokeTimer = null;
+        }
+        litWordIdx = -1;
+      }
+      function highlightWord(wordIdx) {
+        if (!current || !Array.isArray(current.words) || !current.words.length) return;
+        if (wordIdx === litWordIdx || wordIdx < 0 || wordIdx >= current.words.length) return;
+        if (litWordIdx >= 0 && current.words[litWordIdx]) {
+          current.words[litWordIdx].classList.remove('is-speaking-word');
+          current.words[litWordIdx].removeAttribute('data-pw-speaking-word');
+        }
+        litWordIdx = wordIdx;
+        var wBtn = current.words[wordIdx];
+        if (wBtn) {
+          wBtn.classList.add('is-speaking-word');
+          wBtn.setAttribute('data-pw-speaking-word', '1');
+        }
+      }
       var run = {
         control: pause,
         paused: false,
@@ -195,18 +302,23 @@
           setMountedSlow(enabled);
         },
         cleanup: function () {
+          stopKaraoke();
           if (player) {
-            player.onended = player.onerror = null;
+            player.onended = player.onerror = player.onplaying = null;
             player.pause();
           }
           if (options.speech) options.speech.cancel();
-          if (current) current.node.classList.remove('is-speaking');
+          if (current) {
+            current.node.classList.remove('is-speaking');
+            clearWordHighlights(current.node);
+          }
           pause.hidden = end.hidden = true;
           pause.textContent = 'Pause';
           notice.textContent = '';
           notifyState(false);
         },
         pause: function () {
+          stopKaraoke();
           if (player) player.pause();
           else if (options.speech) options.speech.cancel();
           notice.textContent = 'Paused at paragraph ' + ((current ? current.p : 0) + 1) + '.';
@@ -216,7 +328,7 @@
           notifyState(true);
           if (player) {
             notice.textContent = 'Reading paragraph ' + ((current ? current.p : 0) + 1) + '.';
-            startClip(player);
+            startClip(player, current);
           } else next();
         }
       };
@@ -227,14 +339,39 @@
         stop();
         notice.textContent = message;
       }
-      function startClip(audio) {
+      function startClip(audio, sent) {
         function failed() {
           if (active !== run || player !== audio || run.paused) return;
-          audio.onerror = audio.onended = null;
+          stopKaraoke();
+          audio.onerror = audio.onended = audio.onplaying = null;
           player = null;
           device();
         }
+        var marks = sent && clips && clips.marks && Array.isArray(clips.marks[sent.key]) ? clips.marks[sent.key] : null;
+        var timeline = sent ? computeTimeline(sent.text) : [];
+        function syncWords() {
+          if (active !== run || player !== audio || run.paused || audio.paused) return;
+          if (marks && marks.length) {
+            var ms = (audio.currentTime || 0) * 1000;
+            var wi = 0;
+            while (wi + 1 < marks.length && marks[wi + 1] <= ms) wi += 1;
+            highlightWord(wi);
+          } else if (isFinite(audio.duration) && audio.duration > 0 && timeline.length) {
+            var p = Math.max(0, Math.min(0.9999, (audio.currentTime || 0) / audio.duration));
+            var idxFound = timeline.length - 1;
+            for (var k = 0; k < timeline.length; k += 1) {
+              if (p < timeline[k].fracEnd) { idxFound = k; break; }
+            }
+            highlightWord(idxFound);
+          }
+        }
         audio.onerror = failed;
+        audio.onplaying = function () {
+          if (active !== run || player !== audio || run.paused) return;
+          highlightWord(0);
+          stopKaraoke();
+          karaokeTimer = root.setInterval(syncWords, 55);
+        };
         try {
           var promise = audio.play();
           if (promise && promise.catch) promise.catch(failed);
@@ -245,11 +382,14 @@
         function unavailable() {
           endRead('Read-aloud is unavailable. The full passage is here to read.');
         }
-        if (!speech || !speech.speak(current.text, isSlowNow() ? 0.85 : 0.96, advance, unavailable)) unavailable();
+        highlightWord(0);
+        if (!speech || !speech.speak(current.text, isSlowNow() ? 0.85 : 0.96, advance, unavailable, { onWordIndex: highlightWord })) unavailable();
       }
       function advance() {
         if (active !== run || run.paused) return;
+        stopKaraoke();
         current.node.classList.remove('is-speaking');
+        clearWordHighlights(current.node);
         player = null;
         index++;
         next();
@@ -272,7 +412,7 @@
             player = new root.Audio(src);
             player.playbackRate = isSlowNow() ? 0.85 : 1;
             player.onended = advance;
-            startClip(player);
+            startClip(player, current);
             return;
           } catch (_) { player = null; }
         }
@@ -280,7 +420,6 @@
       }
       recording(passage.id).then(function (bank) { clips = bank; next(); });
     }
-
     return {
       stop: function () { if (active && active.control === pause) stop(); },
       setSlow: setMountedSlow,

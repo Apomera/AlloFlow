@@ -9,7 +9,7 @@
   "portfolioCategories": [
     "workforce-vocational"
   ],
-  "version": "1.0.0-internal-preview",
+  "version": "1.0.1-internal-preview",
   "status": "preview",
   "visibility": "public",
   "released": false,
@@ -4139,20 +4139,20 @@
         "CE2"
       ],
       "difficulty": "advanced",
-      "prompt": "Under the Fair Credit Billing Act summary printed on the back of a credit card statement, a cardholder notices an unfamiliar $145.00 charge on a June 10 statement. What step preserves full legal billing-error protection?",
+      "prompt": "A cardholder finds an unfamiliar $145 charge on a credit card statement. The statement explains how to report billing errors. Which step should the cardholder take to dispute the charge in writing?",
       "choices": [
-        "Send a written billing-error dispute to the issuer billing address within 60 days.",
+        "Make sure written notice reaches the billing-dispute address listed on the statement within 60 days.",
         "Wait six months to see whether the merchant refunds the $145.00 automatically.",
         "Cancel the credit card without notifying the issuer about the $145.00 error.",
         "Refuse to pay any undisputed charges on the statement until the case closes."
       ],
       "answerIndex": 0,
-      "rationale": "The Fair Credit Billing Act protects cardholders who submit a written dispute to the issuer billing-inquiries address within 60 days of the statement date while continuing to pay undisputed portions of the bill.",
+      "rationale": "Send a written dispute to the billing-dispute address listed on the statement. The card issuer must receive it within 60 days after sending the first statement showing the error. Pay undisputed charges on time.",
       "choiceRationales": [
-        "Correct: Submitting written notice within the 60-day statutory window triggers mandatory issuer investigation and payment protection.",
+        "Correct: Use the address for billing disputes, which may differ from the address for payments.",
         "Incorrect: Waiting six months passes the 60-day legal deadline and can forfeit statutory Fair Credit Billing Act dispute rights.",
         "Incorrect: Closing the card does not erase the $145.00 balance or formally initiate a billing-error investigation.",
-        "Incorrect: Cardholders may withhold only the disputed $145.00 charge during investigation, not unrelated valid purchases."
+        "Incorrect: Continue to pay undisputed amounts on time while the issuer investigates the disputed charge."
       ],
       "references": [
         "https://www.casas.org/product-overviews/curriculum-management-instruction/casas-competencies",
@@ -4221,19 +4221,19 @@
         "CE3"
       ],
       "difficulty": "foundational",
-      "prompt": "A Greater Portland METRO Route 4 weekday timetable shows Outbound departures from Elm Street Pulse: 6:45 a.m. (arrives Brighton Ave 7:03 a.m.), 7:15 a.m. (arrives Brighton Ave 7:33 a.m.), and 7:45 a.m. (arrives Brighton Ave 8:03 a.m.). A worker needs to walk 8 minutes from Brighton Ave to punch in by 7:45 a.m. Which bus must the worker board?",
+      "prompt": "A sample weekday bus timetable shows outbound departures from Elm Street Pulse: 6:45 a.m. (arrives Brighton Ave 7:03 a.m.), 7:15 a.m. (arrives Brighton Ave 7:33 a.m.), and 7:45 a.m. (arrives Brighton Ave 8:03 a.m.). A worker needs to walk 8 minutes from Brighton Ave to punch in by 7:45 a.m. What is the latest bus the worker can take to arrive on time?",
       "choices": [
         "The 7:45 a.m. bus from Elm Street Pulse.",
         "The 7:15 a.m. bus from Elm Street Pulse.",
-        "The 6:45 a.m. bus is the only bus before noon.",
+        "The 6:45 a.m. bus from Elm Street Pulse.",
         "Any outbound bus leaving after 8:00 a.m."
       ],
       "answerIndex": 1,
-      "rationale": "Boarding the 7:15 a.m. bus arrives at Brighton Ave at 7:33 a.m., and an 8-minute walk brings the worker to work at 7:41 a.m.—four minutes before the 7:45 a.m. punch-in. The 7:45 a.m. bus arrives at 8:03 a.m., which is too late.",
+      "rationale": "The 7:15 a.m. bus arrives at 7:33 a.m. After an 8-minute walk, the worker arrives at 7:41 a.m. The next bus would get the worker there at 8:11 a.m., after the 7:45 a.m. deadline.",
       "choiceRationales": [
         "Incorrect: Boarding at 7:45 a.m. arrives at Brighton Ave at 8:03 a.m., making the worker 26 minutes late after walking.",
         "Correct: Arriving at Brighton Ave at 7:33 a.m. plus an 8-minute walk gets the worker to the timeclock at 7:41 a.m.",
-        "Incorrect: The 6:45 a.m. bus is not the only morning bus—the 7:15 a.m. departure also arrives in time for a 7:45 a.m. shift.",
+        "Incorrect: The 6:45 a.m. bus lets the worker arrive at 7:11 a.m., but the later 7:15 a.m. bus also works.",
         "Incorrect: Boarding any outbound bus after 8:00 a.m. occurs well past the required 7:45 a.m. shift start time."
       ],
       "references": [
@@ -5369,7 +5369,7 @@
         "CE3"
       ],
       "difficulty": "intermediate",
-      "prompt": "A city emergency-preparedness checklist for coastal storms recommends: \"Store at least 1 gallon of drinking water per person per day for 3 days, keep a battery flashlight and extra batteries, charge phones before the storm, and NEVER run a portable gas generator or charcoal grill indoors or inside a closed garage.\" How many gallons of water should a family of 4 store, and why are indoor generators banned?",
+      "prompt": "A city emergency-preparedness checklist for coastal storms recommends: \"Store at least 1 gallon of drinking water per person per day for 3 days, keep a battery flashlight and extra batteries, charge phones before the storm, and NEVER run a portable gas generator or charcoal grill indoors or in any garage, even with the door open.\" How many gallons of water should a family of 4 store, and why are indoor generators banned?",
       "choices": [
         "4 gallons of water; indoor generators raise monthly electric bills sharply.",
         "7 gallons of water; indoor generators violate nighttime city noise rules.",
@@ -5377,7 +5377,7 @@
         "12 gallons of water; indoor generators produce deadly carbon monoxide gas."
       ],
       "answerIndex": 3,
-      "rationale": "Four people times 1 gallon/day times 3 days equals 4 x 1 x 3 = 12 gallons of stored water. Portable gas generators and charcoal grills release odorless, lethal carbon monoxide gas if operated indoors or in a garage.",
+      "rationale": "Four people need 4 × 1 × 3 = 12 gallons. Gas generators and charcoal grills give off carbon monoxide, a deadly gas that can build up inside a garage even with the door open.",
       "choiceRationales": [
         "Incorrect: 4 gallons covers only one day for a family of four, and the safety ban is due to carbon monoxide, not electric bills.",
         "Incorrect: 7 gallons adds 4 + 3 instead of multiplying 4 x 3, and indoor generators are banned for deadly fumes, not noise.",
@@ -6189,7 +6189,7 @@
         "CE4"
       ],
       "difficulty": "foundational",
-      "prompt": "A Maine long-term care center posts: \"Certified Nursing Assistant (CNA) — Required: Active listing on the Maine CNA Registry, current CPR card, and background check. Preferred: 1 year nursing-home experience and fluency in French, Somali, or Spanish.\" An applicant is newly listed on the Maine CNA Registry, holds a valid CPR card, speaks English only, and has no prior job experience. Should this applicant apply?",
+      "prompt": "A Maine long-term care center posts: \"Certified Nursing Assistant (CNA) — Required: Active listing on the Maine CNA Registry, current CPR card, and background check. Preferred: 1 year nursing-home experience and fluency in French, Somali, or Spanish.\" An applicant is newly listed on the Maine CNA Registry, holds a valid CPR card, and has passed the required background check. The applicant speaks English only and has no prior job experience. Should this applicant apply?",
       "choices": [
         "No, because speaking a second language is required for every Maine CNA.",
         "No, because applicants without one full year of experience are automatically rejected.",
@@ -6197,7 +6197,7 @@
         "Yes, but only after waiting twelve months to let the CNA Registry listing expire."
       ],
       "answerIndex": 2,
-      "rationale": "Active Maine CNA Registry status and a current CPR card satisfy the posted Requirements (with background check run upon hire). Prior experience and additional languages are listed only as Preferred bonuses, not mandatory barriers.",
+      "rationale": "The applicant has an active registry listing, a current CPR card, and a passing background check. The ad lists experience and fluency in another language as preferred qualifications, so the applicant meets every requirement.",
       "choiceRationales": [
         "Incorrect: Fluency in French, Somali, or Spanish is listed under Preferred rather than under Required qualifications.",
         "Incorrect: One year of nursing-home experience is preferred, not mandatory, so new CNA graduates are welcome to apply.",
@@ -7009,20 +7009,20 @@
         "CE4"
       ],
       "difficulty": "advanced",
-      "prompt": "A custodial chemical label warns: \"CONTAINS SODIUM HYPOCHLORITE (BLEACH). Use only in well-ventilated areas. NEVER mix with ammonia, glass cleaners, or acidic toilet-bowl cleaners—mixing releases toxic chlorine gas.\" A coworker runs out of spray and suggests pouring glass cleaner into a half-empty bleach bucket to finish the restrooms faster. How should you respond?",
+      "prompt": "A custodial chemical label warns: \"CONTAINS SODIUM HYPOCHLORITE (BLEACH). Use only in well-ventilated areas. NEVER mix with ammonia, glass cleaners, or acidic toilet-bowl cleaners. Mixing can release dangerous fumes.\" A coworker runs out of spray and suggests pouring glass cleaner into a half-empty bleach bucket to finish the restrooms faster. How should you respond?",
       "choices": [
         "Mix them quickly inside a small closed restroom so customers do not smell strong fumes.",
-        "Add cold tap water to the mixture so bleach and ammonia become safe to scrub together.",
-        "Wear a paper dust mask while mixing them so toxic fumes cannot enter the lungs.",
-        "Stop immediately, explain the chlorine-gas hazard, and use separate rinsed tools and buckets."
+        "Add cold tap water so the bleach and glass cleaner become safe to use together.",
+        "Wear a paper dust mask while mixing the cleaners to protect yourself from fumes.",
+        "Stop and explain that mixing the cleaners can release dangerous fumes. Keep them separate."
       ],
       "answerIndex": 3,
-      "rationale": "Mixing bleach with ammonia-based glass cleaners or acid cleaners immediately generates lethal chlorine/chloramine gas. Refusing to mix chemicals and using separate rinsed containers prevents severe respiratory poisoning.",
+      "rationale": "The label warns against mixing bleach with other cleaners. The mixture can release dangerous fumes that harm the lungs. Keep the cleaners separate and follow the directions on each label.",
       "choiceRationales": [
-        "Incorrect: Mixing bleach and ammonia in a closed, unventilated restroom concentrates deadly fumes and can cause unconsciousness.",
-        "Incorrect: Adding water does not stop the chemical reaction between bleach and ammonia from producing hazardous gases.",
-        "Incorrect: Standard paper dust masks filter solid dust particles only and offer zero protection against toxic chlorine gases.",
-        "Correct: Stopping the mix immediately and keeping bleach strictly separated from glass cleaner prevents toxic gas exposure."
+        "Incorrect: Dangerous fumes can build up in a closed room. Never mix these cleaners.",
+        "Incorrect: Adding water does not make it safe to mix bleach with glass cleaner.",
+        "Incorrect: A paper dust mask does not protect against dangerous fumes from mixed cleaners.",
+        "Correct: Keeping bleach and glass cleaner separate follows the warning and avoids creating dangerous fumes."
       ],
       "references": [
         "https://www.casas.org/product-overviews/curriculum-management-instruction/casas-competencies",

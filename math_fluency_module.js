@@ -96,10 +96,17 @@
       '.mf-wide-sheet .mf-teacher-report-actions button, .mf-wide-sheet .mf-teacher-report-chips button { font-size: 13px; padding: 8px 12px; min-height: 36px; }',
       '.mf-wide-sheet .mf-teacher-report-targets, .mf-wide-sheet .mf-teacher-report-maze { font-size: 13px; }',
       '.mf-wide-sheet .mf-metric-card > div:first-of-type { white-space: nowrap; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-mf-learner-bar="true"] { background-color: #1e293b !important; border-color: #475569 !important; color: #f8fafc !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-mf-learner-bar="true"] #mf-learner-name { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-mf-learner-bar="true"] [role="status"] { color: #cbd5e1 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-mf-learner-bar="true"] { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffffff !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-mf-learner-bar="true"] #mf-learner-name { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffffff !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-mf-learner-bar="true"] [role="status"] { color: #ffffff !important; }',
       // The results sheet was laid out for a 400px sidebar (9-11px text). At full width, scale its sections up so a student can read them.
       '@media (min-width: 900px) { .mf-results-panel.mf-wide-sheet > *:not(header) { zoom: 1.18; } }',
       '@media (max-width: 520px) { .mf-wide-sheet .mf-results-metrics { grid-template-columns: repeat(2, 1fr) !important; } }',
       '@media print { .mf-wide-sheet { position: absolute !important; inset: auto !important; left: 0 !important; top: 0 !important; width: 100% !important; padding: 0 !important; overflow: visible !important; border: 0 !important; } }',
+      '@media (forced-colors: active) { .fixed.inset-0, .mf-wide-sheet, .mf-results-panel, .mf-problem-card, .mf-metric-card, .mf-maze-hud, .mf-maze-quest, .mf-maze-gate { background: Canvas !important; color: CanvasText !important; border: 1px solid CanvasText !important; box-shadow: none !important; } .fixed.inset-0 :is(button, input, select, [tabindex]):focus-visible, .mf-maze-action-button:focus-visible, .mf-maze-move-button:focus-visible, .mf-maze-gate-key:focus-visible, [data-math-maze-canvas]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } .fixed.inset-0 :is(button, input, select), .mf-maze-hud-stat, .mf-maze-comfort-toggle, .mf-maze-view-control { border: 1px solid ButtonText !important; color: ButtonText !important; } .fixed.inset-0 :is(button[aria-pressed="true"], [aria-current="step"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; forced-color-adjust: none !important; } }',
     ].join('\n');
     document.head.appendChild(mfA11yStyle);
   }
@@ -3095,7 +3102,7 @@
             student: probeStudent,
             grade: setupNormalizedGrade || tt('math_fluency.grade_unknown', 'unknown')
           })) : null,
-          h('div', { style: { marginTop: '7px', color: '#64748b', fontSize: '10px', lineHeight: 1.4 } },
+          h('div', { style: { marginTop: '7px', color: '#475569', fontSize: '10px', lineHeight: 1.4 } },
             supportLabels.length
               ? tt('math_fluency.supports_on', 'Supports on') + ': ' + supportLabels.join(', ')
               : tt('math_fluency.standard_display_and_controls', 'Standard display and controls'))
@@ -3147,7 +3154,7 @@
             h('p', { style: { margin: '3px 0 0', fontSize: '10px', lineHeight: 1.35, color: highContrast ? '#000' : 'rgba(255,255,255,0.82)' } }, tt('math_fluency.fluency_hero_subtitle', 'Build accuracy, confidence, and efficient recall - one fact at a time.'))
           )
         ),
-        h('div', { className: 'mf-fluency-hero-controls', 'aria-expanded': String(soundEnabled), style: { display: 'flex', gap: '6px' } },
+        h('div', { className: 'mf-fluency-hero-controls', style: { display: 'flex', gap: '6px' } },
           h('button', { 'aria-expanded': String(soundEnabled),
             onClick: function () { setSoundEnabled(!soundEnabled); },
             title: soundEnabled ? tt('math_fluency.mute_sounds', 'Mute sounds') : tt('math_fluency.enable_sounds', 'Enable sounds'),
@@ -11492,9 +11499,9 @@
           style: { minHeight: '44px', border: 0, background: '#92400e', color: '#fff', fontWeight: 800, fontSize: '14px', cursor: 'pointer' }
         }, tt('math_fluency.return_to_teacher', 'Return to teacher'))
       ) : null,
-      !isStudentView && h('div', { className: 'mb-3 rounded-lg border border-slate-300 p-3' },
+      !isStudentView && h('div', { 'data-mf-learner-bar': 'true', className: 'mb-3 rounded-lg border border-slate-300 bg-white p-3' },
         h('label', { htmlFor: 'mf-learner-name' }, tt('math_fluency.learner_name', 'Learner name or unique classroom identifier')),
-        h('input', { id: 'mf-learner-name', value: name, disabled: active || locked || !!props.learnerId, onChange: function (e) { setName(e.target.value); }, className: 'ml-2 min-h-11 border border-slate-400 rounded p-2' }),
+        h('input', { id: 'mf-learner-name', value: name, disabled: active || locked || !!props.learnerId, onChange: function (e) { setName(e.target.value); }, className: 'ml-2 min-h-11 border border-slate-400 bg-white text-slate-900 rounded p-2' }),
         !props.learnerId && h('button', { type: 'button', disabled: active || locked, className: 'ml-2 min-h-11 rounded bg-indigo-700 text-white px-3', onClick: function () { var clean = name.trim(); setWho(function (previous) { var prev = (previous && typeof previous === 'object') ? previous : { epoch: 0 }; return { id: clean ? 'name:' + clean.toLowerCase() : null, name: clean, pending: null, epoch: (Number(prev.epoch) || 0) + 1 }; }); } }, tt('math_fluency.use_learner', 'Use learner')),
         h('p', { role: 'status', className: 'mt-2 text-sm text-slate-600' }, who.id ? tt('math_fluency.learner_separate', 'Progress is kept separately for this learner: ') + who.name : tt('math_fluency.anonymous_session', 'Unnamed practice stays in this session. Choose a learner to save separate progress.'))),
       h(MathFluencySession, Object.assign({}, props, { key: (who.id || 'session') + ':' + who.epoch, learnerId: who.id, learnerName: who.name, initialPendingConfig: who.pending, onActiveChange: setActive,

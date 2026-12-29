@@ -192,7 +192,7 @@ async function expectSelected(page: Page, index: number) {
 async function inspectWithoutChanges(page: Page, before: any, beforeVisual: any, tips: number[][], touch: boolean) {
   await expect(inspect(page)).toHaveAccessibleName('Inspect current 3D view');
   await expect(inspect(page)).toBeEnabled(); await checkTarget(inspect(page));
-  await expect(inspect(page)).toHaveAttribute('aria-controls', 'migration-flight-stage');
+  await expect(inspect(page)).toHaveAttribute('aria-controls', /^migration-flight-stage(-|$)/);
   await activate(page, inspect(page), touch); await expect(stage(page)).toBeFocused();
   const bounds = await stage(page).evaluate(element => {
     const r = element.getBoundingClientRect();

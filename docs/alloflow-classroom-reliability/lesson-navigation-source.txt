@@ -1,0 +1,313 @@
+<div id="af-map-lab">
+  <style>
+    #af-map-lab .af-outside {display:flex;flex-wrap:wrap;align-items:center;gap:9px 15px;margin:0 0 12px;padding-inline-end:62px}
+    #af-map-lab .af-outside>label:first-child {min-width:0;max-width:100%}
+    #af-map-lab .af-stage {padding:14px 6px;border-radius:14px}
+    #af-map-lab .af-host {container:mapPane / inline-size;max-inline-size:100%;margin:auto}
+    #af-map-lab .af-host.af-slim {max-inline-size:360px}
+    #af-map-lab .af-product {
+      --paper:light-dark(#fff,#171d30);--head:light-dark(#f8fafc,#202942);--ink:light-dark(#202d45,#f2f5ff);--slate:light-dark(#4d5d77,#cad4e7);--rule:light-dark(#d5dceb,#495672);
+      --blue:light-dark(#4037bd,#bcb6ff);--fill:light-dark(#4338ca,#bcb6ff);--white:light-dark(#fff,#201855);--soft:light-dark(#edeeff,#34335e);--shadow:light-dark(#21376512,#0004);
+      --rose:light-dark(#bd3455,#ff9cb8);--sun:light-dark(#fff9e9,#382f25);--bronze:light-dark(#835000,#ffd697);--leaf:light-dark(#367853,#90d5a1);--mint:light-dark(#eaf4ed,#203f33);
+      color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:14px;box-shadow:0 3px 12px var(--shadow);font:14px/1.45 "Segoe UI",Arial,sans-serif;text-align:start;overflow-wrap:anywhere;position:relative
+    }
+    #af-map-lab .af-product * {box-sizing:border-box}
+    #af-map-lab [hidden] {display:none!important}
+    #af-map-lab .af-product :is(h2,h3,p){margin:0;color:inherit}
+    #af-map-lab .af-product button,#af-map-lab .af-product select {font:600 14px/1.25 "Segoe UI",Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:7px 10px;background:var(--paper);color:var(--blue);border:1px solid var(--rule);border-radius:10px;max-width:100%}
+    #af-map-lab .af-product button:enabled:hover {background:var(--soft);color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+    #af-map-lab .af-product svg {display:block;flex:none;color:inherit}
+    #af-map-lab .af-bar {display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--head);padding:11px 14px;border-radius:14px 14px 0 0;border-bottom:1px solid var(--rule)}
+    #af-map-lab .af-name {display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+    #af-map-lab .af-name h2 {font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.25px}
+    #af-map-lab .af-name svg {color:var(--rose)}
+    #af-map-lab .af-context {font-size:12px;color:var(--slate);font-weight:600;display:flex;align-items:center;gap:6px}
+    #af-map-lab .af-context.af-annotate {margin-inline-start:9px}
+    #af-map-lab .af-group {display:flex;align-items:center;gap:5px;max-width:100%;flex-wrap:wrap}
+    #af-map-lab .af-arrows {display:flex}
+    #af-map-lab .af-arrows button:first-child {border-start-end-radius:0;border-end-end-radius:0}
+    #af-map-lab .af-arrows button:last-child {border-start-start-radius:0;border-end-start-radius:0;border-inline-start:0}
+    #af-map-lab .af-product[dir="rtl"] .af-arrows svg,#af-map-lab .af-product[dir="rtl"] .af-dock svg {transform:scaleX(-1)}
+    #af-map-lab .af-product .af-strong {background:var(--fill);border-color:var(--fill);color:var(--white)}
+    #af-map-lab .af-product .af-map {min-height:48px;font-size:14px;padding-block:4px}
+    #af-map-lab .af-map small {display:block;font-size:11px;line-height:1.4;font-weight:500}
+    #af-map-lab .af-product .af-dock {padding-inline:8px;font-size:12px;touch-action:none;user-select:none}
+    #af-map-lab .af-placement {display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+    #af-map-lab .af-product[data-edge="true"] .af-placement {grid-template-columns:48px minmax(0,1fr)}
+    #af-map-lab .af-product .af-tab {width:48px;border-start-start-radius:0;border-end-start-radius:0;flex-direction:column;gap:4px;min-height:80px;padding:8px 1px;margin-top:12px;touch-action:none;user-select:none;font-size:12px}
+    #af-map-lab .af-panel {display:flex;flex-wrap:wrap;gap:7px;background:var(--head);border-bottom:1px solid var(--rule);padding:10px 14px}
+    #af-map-lab .af-panel button {flex:1 1 auto;font-size:13px}
+    #af-map-lab .af-panel button[aria-current="true"] {background:var(--soft);border-color:var(--blue);text-decoration:underline}
+    #af-map-lab .af-space {container:activityPane / inline-size;min-width:0}
+    #af-map-lab .af-jumps {display:flex;align-items:center;gap:9px;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding:10px 14px}
+    #af-map-lab .af-index {display:flex;gap:4px;flex-wrap:wrap}
+    #af-map-lab .af-index button {height:44px;width:44px;border-radius:100%;padding:0}
+    #af-map-lab .af-index [aria-current="step"] {background:var(--fill);color:var(--white);border-color:var(--fill);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+    #af-map-lab .af-product .af-first {font-size:13px;border-radius:30px}
+    #af-map-lab .af-product .af-choose {display:none}
+    #af-map-lab .af-scene {margin:18px 16px;display:flex;gap:16px;align-items:center;padding:17px;border-radius:12px;border:1px solid var(--rule);box-shadow:0 2px 5px var(--shadow)}
+    #af-map-lab .af-thumb {display:grid;place-items:center;min-width:96px;min-height:96px;border-radius:9px;background:var(--sun);color:var(--leaf)}
+    #af-map-lab .af-thumb svg {width:90px;height:90px}
+    #af-map-lab .af-tag {font-size:13px;font-weight:700;color:var(--blue);background:var(--soft);padding:4px 8px;border-radius:5px;display:inline-block;margin-bottom:8px}
+    #af-map-lab .af-scene p {font-size:16px;line-height:1.55}
+    #af-map-lab .af-reading {font-family:"Segoe UI",Arial,sans-serif;padding:18px 24px 20px;max-width:640px;margin:auto}
+    #af-map-lab .af-reading h3 {font-size:19px;letter-spacing:-.2px;line-height:1.4}
+    #af-map-lab .af-reading p {font-size:18px;line-height:1.9;margin-top:12px}
+    #af-map-lab .af-reading .af-help {background:var(--soft);color:var(--blue);box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:5px;padding:.07em .22em;font-weight:400;font-style:normal}
+    #af-map-lab [data-style="bold"] .af-help {font-weight:700}
+    #af-map-lab [data-style="italic"] .af-help {font-style:italic}
+    #af-map-lab [data-style="mixed"] .af-first-help {font-weight:700}
+    #af-map-lab .af-product .af-term {display:inline;min-width:0;min-height:0;padding:0;background:transparent;color:var(--blue);font:inherit;line-height:inherit;border:none;border-radius:2px;text-decoration:underline dotted;text-underline-offset:.2em}
+    #af-map-lab .af-meaning {margin-top:12px;border-inline-start:3px solid var(--blue);background:var(--head);font-size:15px;padding:11px 12px}
+    #af-map-lab .af-image {max-width:480px;margin:auto;padding:18px}
+    #af-map-lab .af-illustration {background:var(--mint);border-radius:10px;color:var(--leaf);margin-bottom:12px;padding:8px;display:grid;place-items:center}
+    #af-map-lab .af-illustration svg {max-width:100%;height:auto}
+    #af-map-lab .af-edit {background:var(--sun);color:var(--bronze);padding:12px;border-radius:10px;display:block;font-weight:700}
+    #af-map-lab .af-edit input {margin-top:8px;padding:9px;display:block;min-width:0;width:100%;min-height:44px;border-radius:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);font:400 16px/1.4 "Segoe UI",Arial,sans-serif}
+    #af-map-lab .af-edit input::placeholder {color:var(--slate)}
+    #af-map-lab .af-foot {display:flex;align-items:center;gap:10px;justify-content:center;font-size:12px;color:var(--slate);background:var(--head);border-top:1px solid var(--rule);border-radius:0 0 14px 14px;padding:10px 12px;flex-wrap:wrap}
+    #af-map-lab .af-foot b {color:var(--ink)}
+    #af-map-lab .af-drop {position:absolute;z-index:2;pointer-events:none;inset-inline-start:0;inset-block:0;display:grid;place-items:center;padding:6px;width:58px;border-radius:12px;background:var(--soft);border:2px dashed var(--blue);color:var(--blue);font-weight:700;text-align:center}
+    #af-map-lab .af-product[data-edge="true"] .af-drop {inset-block-end:auto;width:100%;min-height:62px}
+    #af-map-lab .af-drop.af-ready {background:var(--fill);color:var(--white)}
+    @container mapPane (max-width:735px) {
+      #af-map-lab .af-context.af-annotate {display:none}
+    }
+    @container mapPane (max-width:640px) {
+      #af-map-lab .af-context span {display:none}
+    }
+    @container mapPane (max-width:610px) {
+      #af-map-lab .af-name {flex:1 1 0}
+      #af-map-lab .af-group {order:3;flex:1 0 100%;justify-content:flex-start}
+      #af-map-lab .af-bar {padding:10px}
+      #af-map-lab .af-product[data-edge="true"] {display:grid;grid-template-columns:52px minmax(0,1fr)}
+      #af-map-lab .af-product[data-edge="true"] .af-bar {grid-column:2;grid-row:1;min-height:66px;border-start-start-radius:0}
+      #af-map-lab .af-product[data-edge="true"] .af-placement {display:contents}
+      #af-map-lab .af-product[data-edge="true"] .af-tab {grid-column:1;grid-row:1;min-height:54px;align-self:center;margin-top:0;gap:1px;padding-block:3px}
+      #af-map-lab .af-product[data-edge="true"] :is(.af-space,.af-foot) {grid-column:1 / -1}
+    }
+    @container mapPane (max-width:395px) {
+      #af-map-lab .af-dock span,#af-map-lab .af-map>svg:first-child {display:none}
+      #af-map-lab .af-product .af-map {flex:1;padding-inline:5px}
+    }
+    @container activityPane (max-width:570px) {
+      #af-map-lab .af-index,#af-map-lab .af-steps-label {display:none}
+      #af-map-lab .af-product .af-choose {display:inline-flex;font-size:16px}
+      #af-map-lab .af-jumps {padding:9px 10px;gap:6px}
+      #af-map-lab .af-scene {margin:12px;gap:12px;padding:12px}
+      #af-map-lab .af-reading {padding:16px}
+    }
+    @container activityPane (max-width:390px) {
+      #af-map-lab .af-thumb {min-width:0;min-height:0;width:100%;padding:2px}
+      #af-map-lab .af-scene {flex-direction:column;align-items:stretch}
+      #af-map-lab .af-thumb svg {height:60px}
+      #af-map-lab .af-first span {display:none}
+      #af-map-lab .af-reading {padding:13px}
+      #af-map-lab .af-image {padding:12px}
+    }
+    @media(forced-colors:active) {#af-map-lab .af-product .af-help {border:1px solid CanvasText} #af-map-lab .af-product button[aria-current] {border:2px solid Highlight}}
+  </style>
+  <div class="af-outside">
+    <label class="form-label">Sample resource
+      <select class="form-select" id="af-sample">
+        <option value="0">Sequence Builder</option>
+        <option value="1">Lesson Images</option>
+        <option value="2">Original with supports</option>
+      </select>
+    </label>
+    <label class="form-label" id="af-font-field" hidden>Added explanations
+      <select class="form-select" id="af-font">
+        <option value="regular">Regular</option>
+        <option value="bold">Bold</option>
+        <option value="italic">Italic</option>
+        <option value="mixed">Mixed</option>
+      </select>
+    </label>
+    <label class="form-check form-switch"><input type="checkbox" class="form-check-input" id="af-rtl"><span class="form-check-label">Right to left</span></label>
+    <label class="form-check form-switch"><input type="checkbox" class="form-check-input" id="af-slim"><span class="form-check-label">Narrow screen</span></label>
+  </div>
+  <div class="af-stage viz-dotted-background">
+    <div class="af-host">
+      <section class="af-product" aria-label="AlloFlow resource preview" dir="ltr" data-edge="false">
+        <header class="af-bar">
+          <div class="af-name">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="af-symbol" d="M9 5h12M9 12h12M9 19h12M3 4h1v3M3 11h2l-2 2h2M3 18h2v2H3"/></svg>
+            <h2 dir="auto" id="af-name">Sequence Builder</h2>
+            <span class="af-context af-annotate" aria-hidden="true">Annotate · List</span>
+          </div>
+          <div class="af-group" aria-label="Lesson navigation" role="group">
+            <button type="button" class="af-map af-strong cursor-interaction" aria-expanded="false" aria-controls="af-resources">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>
+              <span>Lesson Map<small>5 of 6 ready</small></span><span aria-hidden="true" id="af-chevron">▾</span>
+            </button>
+            <div class="af-arrows">
+              <button type="button" class="cursor-interaction" id="af-prev" aria-label="Previous resource"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 5-5 5 5 5"/></svg></button>
+              <button type="button" class="cursor-interaction" id="af-next" aria-label="Next resource"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 5 5-5 5"/></svg></button>
+            </div>
+            <button type="button" class="af-dock cursor-interaction" aria-label="Move Lesson Map to the left edge">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M8 3v18m10-9h-7m3-3-3 3 3 3"/></svg><span>To side</span>
+            </button>
+          </div>
+          <span class="af-context" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 4h7"/></svg><span>Documents</span></span>
+        </header>
+        <nav id="af-resources" class="af-panel" aria-label="Sample resources" hidden>
+          <button type="button" class="cursor-interaction">Sequence Builder</button>
+          <button type="button" class="cursor-interaction">Lesson Images</button>
+          <button type="button" class="cursor-interaction">Original with supports</button>
+        </nav>
+        <div class="af-placement">
+          <button type="button" class="af-tab af-strong cursor-interaction" aria-label="Restore Lesson Map beside the title" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>Map
+            <svg width="22" height="8" viewBox="0 0 22 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 2h.1M11 2h.1M17 2h.1M5 6h.1M11 6h.1M17 6h.1"/></svg>
+          </button>
+          <div class="af-space">
+            <section class="af-timeline" aria-label="Follow One Carbon Atom">
+              <nav aria-label="Sequence steps" class="af-jumps">
+                <strong class="af-steps-label">Steps</strong>
+                <div class="af-index"></div>
+                <select aria-label="Go to step" class="af-choose cursor-interaction"></select>
+                <button type="button" class="af-first cursor-interaction" aria-label="Back to top">↑ <span>Back to top</span></button>
+              </nav>
+              <div class="af-scene" aria-live="polite">
+                <div class="af-thumb" aria-hidden="true">
+                  <svg viewBox="0 0 100 100">
+                    <g id="af-plant"><path d="M48 80C21 71 16 45 24 24c16 14 39 12 36 43M50 75c-7-37 12-49 33-60 6 37-8 55-33 60" fill="currentColor"/><path d="M50 86Q52 60 73 33M51 79Q38 66 30 44" stroke="var(--sun)" stroke-width="2.8" fill="none"/></g>
+                    <g id="af-oxygen" fill="var(--rose)"><circle cx="38" cy="49" r="18"/><circle cx="62" cy="49" r="18"/></g>
+                    <g id="af-carbon" fill="var(--rose)"><circle cx="21" cy="49" r="15"/><circle cx="79" cy="49" r="15"/><circle cx="50" cy="49" r="17" fill="var(--slate)"/></g>
+                  </svg>
+                </div>
+                <div dir="ltr"><span class="af-tag">Step 6</span><p id="af-description"></p></div>
+              </div>
+            </section>
+            <section class="af-image" aria-label="Lesson image example" hidden>
+              <div class="af-illustration">
+                <svg width="234" height="96" viewBox="0 0 234 96" role="img" aria-label="Sunlight reaching a leaf">
+                  <g fill="none" stroke="var(--bronze)" stroke-width="2.3" stroke-linecap="round">
+                    <circle cx="37" cy="35" r="15" fill="var(--sun)"/><path d="M37 6v7m0 44v7M8 35h7m44 0h7M17 15l5 5m30 30 5 5m0-40-5 5M22 50l-5 5M75 33l38 10-9-9m9 9-12 3"/>
+                  </g>
+                  <path d="M130 70Q117 14 209 9Q196 83 130 70Z" fill="currentColor"/><path d="M117 85Q147 55 191 24m-31 24 2-20m-14 30 28-2" stroke="var(--mint)" fill="none" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <label class="af-edit">Image Editor<input dir="auto" type="text" placeholder="Describe changes for this example" aria-label="Sample image editing note" maxlength="100"></label>
+            </section>
+            <section class="af-reading" dir="ltr" aria-label="Example passage" data-style="regular" hidden>
+              <h3>The Sugar Factory in Every Leaf</h3>
+              <p><strong><button type="button" class="af-term cursor-interaction" aria-controls="af-definition" aria-expanded="false">Photosynthesis</button></strong> <span class="af-help af-first-help">(how plants use light to make food)</span> uses light energy <span class="af-help">(the power to make a change)</span> to build sugars. In plant cells, it takes place in <strong><button type="button" class="af-term cursor-interaction" aria-controls="af-definition" aria-expanded="false">chloroplasts</button></strong>.</p>
+              <div id="af-definition" class="af-meaning" role="status" hidden></div>
+            </section>
+          </div>
+        </div>
+        <footer class="af-foot"><b id="af-count" dir="ltr">Resource 11 of 20</b><span id="af-caption" dir="auto">Follow One Carbon Atom</span></footer>
+        <div class="af-drop" hidden aria-hidden="true"></div>
+      </section>
+    </div>
+  </div>
+  <div class="sr-only" role="status" id="af-notice"></div>
+  <script>
+    (function () {
+      const root = document.getElementById('af-map-lab');
+      const q = s => root.querySelector(s), all = s => Array.from(root.querySelectorAll(s));
+      const product=q('.af-product'), map=q('.af-map'), tab=q('.af-tab'), dock=q('.af-dock'), chooser=q('.af-choose'), samples=q('#af-sample');
+      const panel=q('#af-resources'), resources=all('#af-resources button'), views=[q('.af-timeline'),q('.af-image'),q('.af-reading')];
+      const paths=['M9 5h12M9 12h12M9 19h12M3 4h1v3M3 11h2l-2 2h2M3 18h2v2H3','M4 3h16q2 0 2 2v14q0 2-2 2H4q-2 0-2-2V5q0-2 2-2Zm-2 14 6-6 4 4 3-3 7 7M17 7h.1','M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15'];
+      const captions=['Follow One Carbon Atom','Inputs and living leaves','The Sugar Factory in Every Leaf'];
+      const events=['A carbon dioxide molecule drifts through the air and reaches a leaf surface.','The molecule passes through an open stoma into the inside of the leaf.','Chlorophyll and other pigments absorb light. Leaves can use some green light as well as red and blue.','That captured energy powers a reaction between the carbon dioxide and water drawn up from the roots.','Water is split in light-driven reactions, releasing oxygen. Linked reactions use carbon dioxide to make sugars.','Oxygen exits through the stomata into the air, and the glucose is stored or used to build plant tissue.',"An animal eats the plant, and that same carbon atom becomes part of the animal's body."];
+      const notes=['Photosynthesis uses light, carbon dioxide and water to make sugars. Oxygen is released.','Chloroplasts are parts of plant cells that contain chlorophyll and use light to make sugars.'];
+      const words=all('.af-term'), font=q('#af-font'), rtl=q('#af-rtl'), slim=q('#af-slim'), notice=q('#af-notice');
+      let opened=false, word=-1, edge=false, resource=0, step=6;
+      const controls={progress:true};
+      const steps=events.map((item,i)=>{
+        const n=i+1, b=document.createElement('button');
+        b.type='button';b.textContent=String(n);b.className='cursor-interaction';
+        b.setAttribute('aria-label','Step '+n);q('.af-index').appendChild(b);
+        chooser.add(new Option('Step '+n+' of 7',String(n)));
+        b.onclick=()=>go(n);return b;
+      });
+      function draw(){
+        product.dir=rtl.checked?'rtl':'ltr';
+        q('.af-host').classList.toggle('af-slim',slim.checked);
+        dock.setAttribute('aria-label','To side. Move Lesson Map to the '+(rtl.checked?'right':'left')+' edge');
+        product.dataset.edge=String(edge);q('.af-group').hidden=edge;tab.hidden=!edge;
+        map.querySelector('small').hidden=!controls.progress;
+        map.setAttribute('aria-expanded',String(opened));q('#af-chevron').textContent=opened?'▴':'▾';panel.hidden=!opened;
+        resources.forEach((b,i)=>{b.setAttribute('aria-current',String(i===resource));views[i].hidden=i!==resource});
+        samples.value=String(resource);q('#af-name').textContent=resources[resource].textContent;
+        q('#af-symbol').setAttribute('d',paths[resource]);
+        q('#af-caption').textContent=captions[resource];q('#af-count').textContent='Resource '+[11,19,20][resource]+' of 20';
+        q('#af-font-field').hidden=resource!==2;views[2].dataset.style=font.value;
+        q('#af-prev').setAttribute('aria-label','Previous sample resource, '+resources[(resource+2)%3].textContent);
+        q('#af-next').setAttribute('aria-label','Next sample resource, '+resources[(resource+1)%3].textContent);
+        steps.forEach((b,i)=>{if(i+1===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+        chooser.value=String(step);q('.af-tag').textContent='Step '+step;q('#af-description').textContent=events[step-1];
+        q('#af-oxygen').style.display=step===6?'':'none';q('#af-carbon').style.display=step===1?'':'none';q('#af-plant').style.display=step===6||step===1?'none':'';
+        words.forEach((b,i)=>b.setAttribute('aria-expanded',String(word===i)));
+        q('#af-definition').hidden=word<0;q('#af-definition').textContent=notes[word]||'';
+      }
+      function save(){
+        if(window.openai && window.openai.setWidgetState) window.openai.setWidgetState({modelContent:{position:edge?'side':'title',explanationStyle:font.value},privateContent:{resource,step,rtl:rtl.checked,narrow:slim.checked}}).catch(()=>{});
+      }
+      function load(state){
+        const m=state?.modelContent||{}, p=state?.privateContent||{};
+        edge=m.position==='side';font.value=['bold','regular','mixed','italic'].includes(m.explanationStyle)?m.explanationStyle:'regular';
+        resource=[0,1,2].includes(p.resource)?p.resource:0;
+        step=Number.isInteger(p.step)&&p.step>=1&&p.step<=7?p.step:6;
+        rtl.checked=p.rtl===true;slim.checked=p.narrow===true;
+        opened=false;word=-1;draw();
+      }
+      function go(n){step=n;draw();save()}
+      function show(i,focus){
+        resource=i;opened=false;word=-1;draw();if(focus)map.focus();
+        notice.textContent=resources[i].textContent;save();
+      }
+      function place(side){
+        edge=side;opened=false;draw();(side?tab:map).focus();
+        notice.textContent=side?'Lesson Map is at the '+(rtl.checked?'right':'left')+' edge.':'Lesson Map is beside the title.';save();
+      }
+      map.onclick=()=>{opened=!opened;draw()};
+      resources.forEach((b,i)=>b.onclick=()=>show(i,true));
+      q('#af-prev').onclick=()=>show((resource+2)%3);q('#af-next').onclick=()=>show((resource+1)%3);
+      samples.onchange=()=>show(Number(samples.value));
+      chooser.onchange=()=>go(Number(chooser.value));
+      q('.af-first').onclick=()=>{go(1);(chooser.getClientRects().length?chooser:steps[0]).focus()};
+      words.forEach((b,i)=>b.onclick=()=>{word=word===i?-1:i;draw()});
+      [font,rtl,slim].forEach(el=>el.onchange=()=>{draw();save()});
+      const drop=q('.af-drop');let drag=null;
+      function cancel(){
+        if(drag&&drag.el.hasPointerCapture(drag.id))drag.el.releasePointerCapture(drag.id);
+        drag=null;drop.hidden=true;
+      }
+      product.addEventListener('keydown',e=>{
+        if(e.key!=='Escape')return;
+        if(drag){cancel();return}
+        if(opened){opened=false;draw();map.focus()}else if(word>=0){const w=word;word=-1;draw();words[w].focus()}
+      });
+      [dock,tab].forEach(el=>{
+        let ignore=false;
+        el.onclick=e=>{if(e.detail&&ignore){ignore=false;return}place(!edge)};
+        el.onpointerdown=e=>{
+          if(e.button!==0||!e.isPrimary)return;
+          ignore=false;drag={x:e.clientX,y:e.clientY,id:e.pointerId,el,moved:false,ready:false};el.setPointerCapture(e.pointerId);
+        };
+        el.onpointermove=e=>{
+          if(!drag||drag.id!==e.pointerId)return;
+          if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+          drag.moved=true;ignore=true;drop.hidden=false;
+          drop.textContent=edge?'Beside the title':(rtl.checked?'Right edge':'Left edge');
+          const r=product.getBoundingClientRect(),h=q('.af-bar').getBoundingClientRect();
+          const d=rtl.checked?r.right-e.clientX:e.clientX-r.left;
+          drag.ready=d>=0&&d<=r.width&&e.clientY>=r.top&&e.clientY<=r.bottom&&(edge?e.clientY<=h.bottom+5:d<=65);
+          drop.classList.toggle('af-ready',drag.ready);
+        };
+        el.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;const ok=drag.ready;cancel();if(ok)place(!edge)};
+        el.onpointercancel=cancel;
+        el.onlostpointercapture=()=>{if(drag&&drag.el===el){drag=null;drop.hidden=true}};
+      });
+      load(window.openai?.widgetState);
+      window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals && 'widgetState' in e.detail.globals)load(e.detail.globals.widgetState)});
+      if(globalThis.Tweak){
+        const tweak=new Tweak({container:product,onChange:draw});
+        tweak.addToggle(controls,'progress',{label:'Show suggestions count'});
+      }
+    })();
+  </script>
+</div>

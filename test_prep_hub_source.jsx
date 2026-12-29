@@ -3400,16 +3400,30 @@ const TEST_PREP_LARGE_TEXT_STYLES = `
 @media (min-width: 640px) {
   [data-test-prep-text-size="large"] [class~="sm:text-2xl"] { font-size: 1.875rem !important; line-height: 2.375rem !important; }
 }
+[data-test-prep-hub-root="true"] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible,
+[data-test-prep-text-size] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #4f46e5 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.25) !important;
+}
 @media (prefers-reduced-motion: reduce) {
-  [data-test-prep-hub="true"], [data-test-prep-hub="true"] *, [data-test-prep-hub="true"] *::before, [data-test-prep-hub="true"] *::after {
+  [data-test-prep-hub="true"], [data-test-prep-hub="true"] *, [data-test-prep-hub="true"] *::before, [data-test-prep-hub="true"] *::after,
+  [data-test-prep-hub-root="true"], [data-test-prep-hub-root="true"] *,
+  [data-test-prep-text-size], [data-test-prep-text-size] * {
     animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;
   }
 }
 @media (forced-colors: active) {
-  [data-test-prep-hub="true"] [role="dialog"] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; }
-  [data-test-prep-hub="true"] :where(button, input, select, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }
+  [data-test-prep-hub="true"] [role="dialog"],
+  [data-test-prep-hub-root="true"],
+  [data-test-prep-text-size] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; }
+  [data-test-prep-hub="true"] :where(button, input, select, textarea),
+  [data-test-prep-hub-root="true"] :where(button, input, select, textarea),
+  [data-test-prep-text-size] :where(button, input, select, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; forced-color-adjust: auto; }
   [data-test-prep-hub="true"] button:is([aria-pressed="true"], [aria-selected="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; }
-  [data-test-prep-hub="true"] :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
+  [data-test-prep-hub="true"] :focus-visible,
+  [data-test-prep-hub-root="true"] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible,
+  [data-test-prep-text-size] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }
 }
 @media print {
   [data-test-prep-hub="true"] { display: none !important; }
@@ -3494,6 +3508,22 @@ const TEST_PREP_LARGE_TEXT_STYLES = `
   }
 }
 `;
+
+function ensureTestPrepA11yCss() {
+  try {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function') return null;
+    const existing = document.getElementById('allo-test-prep-a11y-css');
+    if (existing) return existing;
+    const style = document.createElement('style');
+    style.id = 'allo-test-prep-a11y-css';
+    style.textContent = TEST_PREP_LARGE_TEXT_STYLES;
+    document.head.appendChild(style);
+    return style;
+  } catch (_) {
+    return null;
+  }
+}
+ensureTestPrepA11yCss();
 
 function testPrepQuestionSpeechText(item, questionIndex, totalQuestions, promptMode) {
   if (!item) return '';
@@ -5825,6 +5855,93 @@ function TestPrepNativeGlossaryLibrary({ glossary, chapters, libraryTitle, query
   </section>;
 }
 
+function testPrepPaeStudySnapshot(progress, packId) {
+  const tracks = TEST_PREP_PAE_BUNDLE.tracks;
+  const marks = {};
+  let lastPack = '';
+  // Use only the latest independent result per item from the same pack bytes.
+  // Timed-out attempts can mark unanswered questions wrong, so omit them.
+  const attempts = Array.isArray(progress?.attempts) ? progress.attempts.slice(-100) : [];
+  attempts.filter(attempt => attempt && !attempt.timedOut && attempt.mode !== 'guided-review')
+    .sort((a, b) => a.completedAt - b.completedAt)
+    .forEach(attempt => {
+      const track = tracks.find(t => t.id === attempt.packId);
+      if (!track || testPrepContentIdentityStatus(attempt, {
+        packVersion: track.version, packContentFingerprint: 'sha256:' + track.sha256,
+      }) !== 'current') return;
+      const assisted = new Set(Array.isArray(attempt.assistedItemIds) ? attempt.assistedItemIds : []);
+      for (const [id, result] of Object.entries(attempt.itemResults || {})) {
+        if (!/^(hiset|casas|uscis)-(00[1-9]|0[1-9]\d|100)$/.test(id) ||
+            !id.startsWith(track.title.toLowerCase() + '-') || assisted.has(id) || typeof result?.correct !== 'boolean') continue;
+        marks[id] = result.correct;
+        lastPack = track.id;
+      }
+    });
+  return { pack: tracks.find(t => t.id === packId)?.id || lastPack || tracks[0].id, marks };
+}
+
+function TestPrepPaeStudy({ progress, packId, timeoutMs, progressTab }) {
+  const [busy, setBusy] = React.useState(false);
+  const [notice, setNotice] = React.useState('');
+  const request = React.useRef(null);
+  React.useEffect(() => () => { request.current?.abort(); }, []);
+  const snapshot = React.useMemo(() => testPrepPaeStudySnapshot(progress, packId), [progress, packId]);
+  const count = Object.keys(snapshot.marks).length;
+  if (progressTab && !count && !TEST_PREP_PAE_BUNDLE.tracks.some(t => t.id === packId)) return null;
+  // The hosted React shell may live under /app/. The downloadable file is at the site root.
+  const onAssetHost = /^(localhost|127\.0\.0\.1|\[::1\]|(?:[a-z0-9-]+\.)?alloflow-cdn\.pages\.dev)$/i.test(window.location.hostname);
+  const base = onAssetHost ? '/' : window._isDesktopBundledApp ? './' : TEST_PREP_CDN_BASE;
+  const url = base + 'pae-study.html?v=' + TEST_PREP_PAE_BUNDLE.sha256.slice(0, 12);
+  async function saveDashboard() {
+    if (busy) return;
+    setBusy(true);
+    setNotice('');
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : { abort() { this.cancelled = true; } };
+    request.current = controller;
+    try {
+      const bytes = await testPrepFetchCandidate(url, { signal: controller.signal, timeoutMs }, response => {
+        if (!response?.ok) throw Error('Dashboard unavailable');
+        return response.arrayBuffer();
+      });
+      if (await testPrepSha256Hex(bytes) !== TEST_PREP_PAE_BUNDLE.sha256) throw Error('Unexpected dashboard version');
+      if (controller.signal?.aborted || controller.cancelled) return;
+      const page = new TextDecoder().decode(bytes);
+      const marker = '<script id="pae-start" type="application/json">{}<\/script>';
+      if (!page.includes(marker)) throw Error('Missing dashboard data slot');
+      const html = page.replace(marker, () => marker.replace('{}', JSON.stringify(snapshot).replace(/</g, '\\u003c')));
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      link.download = 'AlloFlow-adult-study.html';
+      document.body.appendChild(link);
+      try { link.click(); } finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+      }
+      setNotice('Open the downloaded HTML file in a browser to study offline. Keep copies with scores private.');
+    } catch (_) {
+      if (!controller.signal?.aborted && !controller.cancelled) setNotice('The dashboard could not be verified or saved. Reconnect and try again, or open a blank dashboard.');
+    } finally {
+      if (!controller.signal?.aborted && !controller.cancelled) setBusy(false);
+    }
+  }
+  return (
+    <section data-test-prep-pae-study="true" className="rounded-xl border border-teal-300 bg-teal-50 p-4 text-sm text-teal-950">
+      <h3 className="font-black text-base">Adult education · Study dashboard</h3>
+      <p className="mt-1">Practice HiSET, CASAS and USCIS skills, try a spoken civics interview and print a scorecard.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-teal-600 bg-white px-3 py-2 font-bold text-teal-900 focus:ring-2 focus:ring-teal-700">
+          Open blank dashboard (new tab)
+        </a>
+        <button type="button" data-pae-save="true" disabled={busy} onClick={saveDashboard} className="min-h-11 rounded-lg bg-teal-800 px-3 py-2 font-bold text-white hover:bg-teal-900 focus:ring-2 focus:ring-teal-700">
+          {busy ? 'Preparing file…' : count ? 'Save offline with my scores' : 'Save for offline study'}
+        </button>
+      </div>
+      {count > 0 && <p className="mt-2">Your private file includes scores for {count} adult education {count === 1 ? 'question' : 'questions'}. It uses each question’s latest independent result and skips timed-out sets. It excludes notes and personal details.</p>}
+      <p aria-live="polite" aria-atomic="true" className="mt-1 font-semibold">{notice}</p>
+    </section>
+  );
+}
+
 function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
   const {
     isOpen = true,
@@ -6015,6 +6132,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
   const [assistedItemIds, setAssistedItemIds] = React.useState([]);
   const [mobileHeaderControlsOpen, setMobileHeaderControlsOpen] = React.useState(false);
   const dialogRef = React.useRef(null);
+  const backdropDownRef = React.useRef(false);
   // Hosts commonly pass inline close handlers. Keep the latest handler in a
   // ref so routine parent renders do not tear down and restart the modal focus
   // lifecycle. Restarting it calls focus() again, which dismisses native iOS
@@ -6539,12 +6657,15 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
       return true;
     };
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229) return;
       const topTrap = stack[stack.length - 1];
       if (topTrap && (topTrap.root || topTrap) !== dialogRef.current) return;
       if (event.key === 'Escape') {
         if (event.ctrlKey || event.metaKey || event.altKey) return;
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
         event.preventDefault();
+        event.stopPropagation();
         const ps = practiceShortcutStateRef.current;
         if (ps && ps.active && ps.practiceRefOpen && typeof ps.setPracticeRefOpen === 'function') {
           ps.setPracticeRefOpen(false);
@@ -6558,11 +6679,18 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
           ps.setPracticeShortcutsOpen(false);
           return;
         }
+        const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && dialogRef.current && dialogRef.current.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+          return;
+        }
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
       }
       if (event.key !== 'Tab' || !dialogRef.current) return;
-      const focusable = Array.from(dialogRef.current.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')).filter(isVisibleFocusable);
+      const focusable = Array.from(dialogRef.current.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [href], [tabindex]:not([tabindex="-1"])')).filter(isVisibleFocusable);
       if (!focusable.length) return;
       const first = focusable[0], last = focusable[focusable.length - 1];
       if (document.activeElement === dialogRef.current) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
@@ -9574,9 +9702,11 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
         : '';
 
   return (
-    <div data-test-prep-hub="true" className="no-print print:hidden fixed inset-0 z-[290] flex items-center justify-center bg-slate-950/70 p-2 sm:p-5" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div data-test-prep-hub="true" role="presentation" className="no-print print:hidden fixed inset-0 z-[290] flex items-center justify-center bg-slate-950/70 p-2 sm:p-5"
+      onMouseDown={(event) => { if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) { backdropDownRef.current = false; return; } backdropDownRef.current = (event.target === event.currentTarget); }}
+      onClick={(event) => { if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return; const allow = backdropDownRef.current; backdropDownRef.current = false; if (allow && event.target === event.currentTarget) onClose(); }}>
       <style data-test-prep-accessibility-styles="true">{TEST_PREP_LARGE_TEXT_STYLES}</style>
-      <section ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="test-prep-title" data-test-prep-text-size={largeText ? 'large' : 'standard'} className="allo-docsuite flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-4 ring-indigo-300">
+      <section ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="test-prep-title" data-test-prep-hub-root="true" data-test-prep-text-size={largeText ? 'large' : 'standard'} className="allo-docsuite flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-4 ring-indigo-300">
         <header className="flex flex-wrap items-center gap-2 sm:gap-3 border-b border-slate-200 bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 px-3 py-2.5 text-white sm:px-6 sm:py-4">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 sm:gap-3">
@@ -9602,7 +9732,22 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
           </button>
           <button type="button" onClick={onClose} aria-label={_alloE2T("test_prep.ui.close_test_prep_hub", "Close Test Prep Hub")} className="sm:order-last min-h-11 min-w-11 rounded-lg border border-indigo-200 bg-indigo-800 px-3 py-2 text-lg font-black text-white hover:bg-indigo-700 focus:ring-2 focus:ring-white">{'\u2715'}</button>
           <div id="test-prep-header-display-controls" data-test-prep-header-controls="true" className={(mobileHeaderControlsOpen ? 'flex' : 'hidden') + ' sm:flex w-full sm:w-auto flex-wrap items-center gap-2'}>
-          <div className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-800/90 px-1.5 py-0.5" role="group" aria-label={_alloE2T("test_prep.ui.read_aloud_speed", "Read-aloud speed")}>
+          <div data-test-prep-rate-group="true" onKeyDown={(e) => {
+            if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+            const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true');
+            const cur = btns.indexOf(e.target);
+            if (cur < 0 || btns.length < 2) return;
+            let rtl = false;
+            try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+            let next = cur;
+            if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = btns.length - 1;
+            else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+            else next = (cur - 1 + btns.length) % btns.length;
+            e.preventDefault();
+            btns[next]?.focus();
+          }} className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-800/90 px-1.5 py-0.5" role="group" aria-label={_alloE2T("test_prep.ui.read_aloud_speed", "Read-aloud speed")}>
             <span className="px-1 text-xs font-bold text-indigo-100" aria-hidden="true">{'\uD83D\uDD0A'}</span>
             <button type="button" data-test-prep-global-rate-slower="true" aria-label={_alloE2T("test_prep.ui.slower_read_aloud_speed", "Slower read-aloud speed")} disabled={handsFreeRate <= 0.75} onClick={() => adjustHandsFreeRate(-0.1)} className="min-h-11 min-w-11 rounded border border-indigo-300/60 bg-indigo-900 px-2 py-1 text-xs font-black text-white hover:bg-indigo-700 disabled:opacity-40 focus:ring-2 focus:ring-white">{'\u2212'}</button>
             <button type="button" data-test-prep-global-rate-reset="true" aria-label={(_alloE2T("test_prep.ui.read_aloud_speed", "Read-aloud speed") + " ") + Math.round(handsFreeRate * 100) + (" " + _alloE2T("test_prep.ui.percent_click_to_reset_to_100", "percent; click to reset to 100 percent"))} onClick={() => adjustHandsFreeRate('reset')} className="min-h-11 rounded border border-indigo-300/60 bg-indigo-900 px-2 py-1 text-xs font-black text-white hover:bg-indigo-700 focus:ring-2 focus:ring-white">{Math.round(handsFreeRate * 100)}%</button>
@@ -9615,7 +9760,26 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
         </header>
 
         {/* shrink-0: a scrolling flex child may shrink to nothing, which squeezed these tabs to a 10px strip. */}
-        <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 px-3 pt-2" role="tablist" aria-label={_alloE2T("test_prep.ui.test_prep_hub_sections", "Test Prep Hub sections")}>
+        <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 px-3 pt-2" role="tablist" aria-label={_alloE2T("test_prep.ui.test_prep_hub_sections", "Test Prep Hub sections")}
+          onKeyDown={(e) => {
+            if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+            const tabs = Array.from(e.currentTarget.querySelectorAll('[role="tab"]:not([disabled])'));
+            const cur = tabs.indexOf(e.target);
+            if (cur < 0 || tabs.length < 2) return;
+            let rtl = false;
+            try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+            let next = cur;
+            if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = tabs.length - 1;
+            else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % tabs.length;
+            else next = (cur - 1 + tabs.length) % tabs.length;
+            e.preventDefault();
+            const nextBtn = tabs[next];
+            const nextId = nextBtn?.getAttribute('data-test-prep-tab');
+            if (nextId) setTab(nextId);
+            nextBtn?.focus();
+          }}>
           {[
             ['explore', 'Explore packs'],
             ['practice', 'Practice'],
@@ -9623,7 +9787,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
             ['notes', 'Notes & highlights'],
             ['progress', 'Progress'],
           ].map(([id, label]) => (
-            <button key={id} data-test-prep-tab={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={'min-h-11 whitespace-nowrap rounded-t-lg border-x border-t px-4 py-2 text-sm font-bold focus:ring-2 focus:ring-indigo-600 ' + (tab === id ? 'border-indigo-300 bg-white text-indigo-900' : 'border-transparent text-slate-700 hover:bg-slate-100')}>
+            <button key={id} data-test-prep-tab={id} type="button" role="tab" aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)} className={'min-h-11 whitespace-nowrap rounded-t-lg border-x border-t px-4 py-2 text-sm font-bold focus:ring-2 focus:ring-indigo-600 ' + (tab === id ? 'border-indigo-300 bg-white text-indigo-900' : 'border-transparent text-slate-700 hover:bg-slate-100')}>
               {label}
             </button>
           ))}
@@ -9649,6 +9813,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   </button>
                 )}
               </div>
+              <TestPrepPaeStudy progress={progress} packId={selectedPackContextId} timeoutMs={assetFetchTimeoutMs} />
               {packManifestStatus === 'loading' && (
                 <p role="status" aria-live="polite" aria-atomic="true" className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm font-semibold text-indigo-950">{_alloE2T("test_prep.ui.updating_the_exam_pack_catalog_built", "Updating the exam-pack catalog. Built-in public packs remain available while this finishes.")}</p>
               )}
@@ -13780,6 +13945,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
           )}
           {tab === 'progress' && (
             <div className="mx-auto max-w-6xl space-y-5">
+              <TestPrepPaeStudy progress={progress} packId={selectedPackContextId} timeoutMs={assetFetchTimeoutMs} progressTab />
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div><h3 className="text-xl font-black text-slate-900">{_alloE2T("test_prep.ui.practice_progress", "Practice progress")}</h3><p className="mt-1 text-sm text-slate-700">{_alloE2T("test_prep.ui.stored_only_in_this_browser_results", "Stored only in this browser. Results describe practice activity, not credential readiness, an official score, or a pass prediction.")}</p></div>
                 <div className="flex flex-wrap items-end gap-2">

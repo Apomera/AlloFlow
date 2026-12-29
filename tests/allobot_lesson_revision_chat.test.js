@@ -38,6 +38,25 @@ const prepare = async h => { await h.send(h.action('prepare', { resourceIds: ['q
 const apply = async h => { await prepare(h); await h.send(h.action('apply')); };
 
 describe('AlloBot existing lesson revision controller', () => {
+  it('suggests only for the chosen saved resources without starting a revision or forwarding chat text',async()=>{
+    const h = harness();
+    Object.assign(h.ctx,{canSuggestLesson:true,startAdjustmentPlan:vi.fn(()=>true)});
+    await start(h);
+    expect(h.current().lessonRevision.canSuggestLesson).toBe(true);
+    for(const ids of [[],['quiz-1','deleted'],['image-1']]) await h.send(h.action('suggest',{resourceIds:ids}));
+    expect(h.ctx.startAdjustmentPlan).not.toHaveBeenCalled();
+    await h.send(h.action('suggest',{resourceIds:['faq-1','quiz-1','faq-1'],instruction:'PRIVATE UNSENT FORM'}));
+    expect(h.ctx.startAdjustmentPlan).toHaveBeenCalledTimes(1);
+    expect(h.ctx.startAdjustmentPlan).toHaveBeenCalledWith('access',['faq-1','quiz-1'],[]);
+    expect(h.ctx.prepareLessonRevision).not.toHaveBeenCalled();
+    expect(h.ctx.applyLessonRevision).not.toHaveBeenCalled();
+    expect(h.deps._sendUdlToChat).not.toHaveBeenCalled();
+    expect(JSON.stringify(h.messages())).not.toContain('PRIVATE UNSENT FORM');
+    h.ctx.commandWorkspaceToken='workspace-2';
+    await h.send(h.action('suggest',{resourceIds:['quiz-1']}));
+    expect(h.ctx.startAdjustmentPlan).toHaveBeenCalledTimes(1);
+  });
+
   it('starts without AI or generation and selects exactly the current editable resource', async () => {
     const h = harness(); await start(h);
     expect(h.current().lessonRevision.selectedIds).toEqual(['quiz-1']);

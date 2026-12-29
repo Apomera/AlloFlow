@@ -10514,6 +10514,285 @@
     }
   }
 
+
+  /* === Merged Staging Optional Script Loader, Word Pictures & Karaoke === */
+  var PW_OPTIONAL_SCRIPTS = ['word_sounds_take_home_loader.js', 'packets_results_reader.js', 'word_sounds_wordlist_en.js', 'packets_grammar_bank.js', 'packets_comp_passages.js'];
+  var PW_WORD_PICTURES_SVG = 'packets_pathway_word_pictures.svg';
+    function ensureOptionalScript(file) {
+      var getter = Object.prototype.hasOwnProperty.call(ALLOWED_OPTIONAL_SCRIPTS, file) ? ALLOWED_OPTIONAL_SCRIPTS[file] : null;
+      if (!getter) return Promise.resolve(null);
+      var ready = getter();
+      if (ready) {
+        refreshOptionalRefs();
+        return Promise.resolve(ready);
+      }
+      if (typeof document === 'undefined' || !document.head) return Promise.resolve(null);
+      if (!optionalScriptLoads[file]) {
+        optionalScriptLoads[file] = new Promise(function (resolve) {
+          var settled = false;
+          var sc = document.createElement('script');
+          var finish = function () {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            sc.onload = sc.onerror = null;
+            if (sc.parentNode) sc.parentNode.removeChild(sc);
+            refreshOptionalRefs();
+            var val = getter();
+            if (!val) delete optionalScriptLoads[file];
+            resolve(val || null);
+          };
+          var timer = setTimeout(finish, 6000);
+          sc.src = file;
+          sc.onload = sc.onerror = finish;
+          try {
+            document.head.appendChild(sc);
+          } catch (_) {
+            finish();
+          }
+        });
+      }
+      return optionalScriptLoads[file];
+    }
+
+    function clearPromptKaraoke() {
+      if (promptKaraokeTimer != null) {
+        clearInterval(promptKaraokeTimer);
+        promptKaraokeTimer = null;
+      }
+      ['pw-stage-host', 'pw-hilo-drawer'].forEach(function (id) {
+        var host = $(id);
+        if (!host || typeof host.querySelectorAll !== 'function') return;
+        var lit = host.querySelectorAll('.pw-prompt-word.is-speaking-word');
+        for (var i = 0; i < lit.length; i += 1) {
+          lit[i].classList.remove('is-speaking-word');
+          lit[i].removeAttribute('data-pw-speaking-word');
+        }
+      });
+    }
+
+    function ensureKaraokeSpans(node) {
+      if (!node || typeof node.querySelectorAll !== 'function') return [];
+      var existing = node.querySelectorAll('.pw-prompt-word');
+      if (existing.length) return Array.prototype.slice.call(existing);
+      var raw = String(node.textContent || '');
+      if (!raw.trim()) return [];
+      var re = /([A-Za-z0-9]+(?:['\u2019-][A-Za-z0-9]+)*)/g;
+      var spans = [];
+      var last = 0;
+      var m;
+      var idx = 0;
+      node.textContent = '';
+      while ((m = re.exec(raw)) !== null) {
+        if (m.index > last) node.appendChild(document.createTextNode(raw.slice(last, m.index)));
+        var sp = el('span', 'pw-prompt-word mpw-prompt-word', m[1]);
+        sp.setAttribute('data-pw-word-idx', String(idx));
+        node.appendChild(sp);
+        spans.push(sp);
+        idx += 1;
+        last = m.index + m[1].length;
+      }
+      if (last < raw.length) node.appendChild(document.createTextNode(raw.slice(last)));
+      return spans;
+    }
+
+    function computeFallbackWordTimeline(text) {
+      var speechApi = root.AlloPathwaySpeech;
+      if (speechApi && typeof speechApi.computeWordTimeline === 'function') {
+        return speechApi.computeWordTimeline(text);
+      }
+      var src = String(text || '');
+      var re = /[A-Za-z0-9]+(?:['\u2019-][A-Za-z0-9]+)*/g;
+      var tokens = [];
+      var m;
+      while ((m = re.exec(src)) !== null) {
+        var w = Math.max(2, m[0].length) + 1.4;
+        tokens.push({ word: m[0], weight: w });
+      }
+      var total = tokens.reduce(function (a, b) { return a + b.weight; }, 0) || 1;
+      var acc = 0;
+      tokens.forEach(function (t) {
+        t.fracStart = acc / total;
+        acc += t.weight;
+        t.fracEnd = acc / total;
+      });
+      return tokens;
+    }
+
+    function computeFallbackWordTimeline(text) {
+      var speechApi = root.AlloPathwaySpeech;
+      if (speechApi && typeof speechApi.computeWordTimeline === 'function') {
+        return speechApi.computeWordTimeline(text);
+      }
+      var src = String(text || '');
+      var re = /[A-Za-z0-9]+(?:['\u2019-][A-Za-z0-9]+)*/g;
+      var tokens = [];
+      var m;
+      while ((m = re.exec(src)) !== null) {
+        var w = Math.max(2, m[0].length) + 1.4;
+        tokens.push({ word: m[0], weight: w });
+      }
+      var total = tokens.reduce(function (a, b) { return a + b.weight; }, 0) || 1;
+      var acc = 0;
+      tokens.forEach(function (t) {
+        t.fracStart = acc / total;
+        acc += t.weight;
+        t.fracEnd = acc / total;
+      });
+      return tokens;
+    }
+
+    function wordIndexForProgress(timeline, progress) {
+      var speechApi = root.AlloPathwaySpeech;
+      if (speechApi && typeof speechApi.wordIndexForProgress === 'function') {
+        return speechApi.wordIndexForProgress(timeline, progress);
+      }
+      if (!Array.isArray(timeline) || !timeline.length) return -1;
+      var p = Math.max(0, Math.min(0.9999, Number(progress) || 0));
+      for (var i = 0; i < timeline.length; i += 1) {
+        if (p < timeline[i].fracEnd) return i;
+      }
+      return timeline.length - 1;
+    }
+
+    function highlightKaraokeSpan(spans, idx) {
+      if (!Array.isArray(spans) || !spans.length) return;
+      var clamped = Math.max(0, Math.min(spans.length - 1, Number(idx) || 0));
+      for (var i = 0; i < spans.length; i += 1) {
+        var on = i === clamped;
+        spans[i].classList.toggle('is-speaking-word', on);
+        if (on) spans[i].setAttribute('data-pw-speaking-word', 'true');
+        else spans[i].removeAttribute('data-pw-speaking-word');
+      }
+    }
+
+    function startAudioKaraoke(audio, ticket, targetNode, spokenText) {
+      clearPromptKaraoke();
+      if (!targetNode || !audio) return;
+      var spans = ensureKaraokeSpans(targetNode);
+      if (!spans.length) return;
+      var timeline = computeFallbackWordTimeline(spokenText || targetNode.textContent || '');
+      if (!timeline.length) return;
+      var lastIdx = -1;
+      var mapIdx = function (ti) {
+        if (timeline.length === spans.length) return Math.max(0, Math.min(spans.length - 1, ti));
+        var ratio = timeline.length > 1 ? (ti / (timeline.length - 1)) : 0;
+        return Math.round(ratio * (spans.length - 1));
+      };
+      var emit = function (ti) {
+        var si = mapIdx(ti);
+        if (si !== lastIdx) {
+          lastIdx = si;
+          highlightKaraokeSpan(spans, si);
+        }
+      };
+      emit(0);
+      promptKaraokeTimer = setInterval(function () {
+        if (ticket !== audioTicket || !audio || audio.paused) return;
+        if (isFinite(audio.duration) && audio.duration > 0) {
+          emit(wordIndexForProgress(timeline, (audio.currentTime || 0) / audio.duration));
+        }
+      }, 55);
+    }
+
+    function promptKaraokeNodeForPart(part, litNode) {
+      if (!part || part[0] !== 'lines') return null;
+      if (litNode && litNode.tagName && litNode.tagName.toUpperCase() === 'H3') return litNode;
+      var h3 = document.querySelector('#pw-stage-host h3');
+      if (!h3) return null;
+      var h3Norm = cleanForSpeech(h3.textContent || '').toLowerCase();
+      var partNorm = cleanForSpeech(part[1] || '').toLowerCase();
+      if (h3Norm && partNorm && (h3Norm === partNorm || partNorm.indexOf(h3Norm) >= 0 || h3Norm.indexOf(partNorm) >= 0)) {
+        return h3;
+      }
+      return null;
+    }
+
+    function loadBookAudio(step) {
+      var first = Math.floor((step - 1) / 4) * 4 + 1;
+      var files = {
+        1: 'packets_pathway_book_audio/steps_01_04.js',
+        5: 'packets_pathway_book_audio/steps_05_08.js',
+        9: 'packets_pathway_book_audio/steps_09_12.js',
+        13: 'packets_pathway_book_audio/steps_13_16.js',
+      };
+      if (!files[first]) return Promise.resolve(null);
+      return loadAudioScript(first, files[first], function () {
+        return root.AlloPathwayBookAudio && root.AlloPathwayBookAudio[first];
+      });
+    }
+
+    function loadAudioScript(first, file, loaded) {
+      if (loaded()) return Promise.resolve(loaded());
+      if (!bookBankLoads[first]) {
+        bookBankLoads[first] = new Promise(function (resolve) {
+          var script = document.createElement('script');
+          var finish = function () {
+            clearTimeout(timeout);
+            script.onload = script.onerror = null;
+            if (script.parentNode) script.parentNode.removeChild(script);
+            delete bookBankLoads[first];
+            resolve(loaded() || null);
+          };
+          var timeout = setTimeout(finish, 8000);
+          script.src = file;
+          script.onload = script.onerror = finish;
+          document.head.appendChild(script);
+        });
+      }
+      return bookBankLoads[first];
+    }
+
+    // Only published prompts are keys. Recordings load from this same site
+    // after a listen action. No account, learner code or response is sent.
+    var rememberedAudio = [];
+    function hasQuestionAudio(step) {
+      return builder && builder.stepMedia && (root.AlloPathwayRecordings || []).indexOf(builder.stepMedia(step).practiceFile) >= 0;
+    }
+    function loadPracticeAudio(n, extra) {
+      if (!Number.isInteger(n) || n < 1 || n > (extra ? 128 : 16)) return Promise.resolve(null);
+      var file = (extra ? 'support_' : 'lesson_') + String(n).padStart(extra ? 3 : 2, '0');
+      var address = 'packets_pathway_book_audio/' + file + '.js';
+      if ((root.AlloPathwayRecordings || []).indexOf(address) < 0) return Promise.resolve(null);
+      var index = rememberedAudio.indexOf(file);
+      if (index !== -1) rememberedAudio.splice(index, 1);
+      rememberedAudio.push(file);
+      return loadAudioScript('practice-' + file, address, function () {
+        return root.AlloPathwayPracticeAudio && root.AlloPathwayPracticeAudio[file];
+      }).then(function (bank) {
+        // Avoid retaining a full day's lesson audio as learners change stations.
+        while (rememberedAudio.length > 10) {
+          var old = rememberedAudio.shift();
+          if (root.AlloPathwayPracticeAudio) delete root.AlloPathwayPracticeAudio[old];
+        }
+        return bank;
+      });
+    }
+
+    function wordIndexForProgress(timeline, progress) {
+      var speechApi = root.AlloPathwaySpeech;
+      if (speechApi && typeof speechApi.wordIndexForProgress === 'function') {
+        return speechApi.wordIndexForProgress(timeline, progress);
+      }
+      if (!Array.isArray(timeline) || !timeline.length) return -1;
+      var p = Math.max(0, Math.min(0.9999, Number(progress) || 0));
+      for (var i = 0; i < timeline.length; i += 1) {
+        if (p < timeline[i].fracEnd) return i;
+      }
+      return timeline.length - 1;
+    }
+
+    function highlightKaraokeSpan(spans, idx) {
+      if (!Array.isArray(spans) || !spans.length) return;
+      var clamped = Math.max(0, Math.min(spans.length - 1, Number(idx) || 0));
+      for (var i = 0; i < spans.length; i += 1) {
+        var on = i === clamped;
+        spans[i].classList.toggle('is-speaking-word', on);
+        if (on) spans[i].setAttribute('data-pw-speaking-word', 'true');
+        else spans[i].removeAttribute('data-pw-speaking-word');
+      }
+    }
+
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();

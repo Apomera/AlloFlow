@@ -17,6 +17,44 @@
     return (typeof v === 'string' && v && v !== key) ? v : fallback;
   };
   var _selHasOwn = Object.prototype.hasOwnProperty;
+  function AdvisoryPanel(props) {
+    var React = window.React || require('react');
+    var h = React.createElement;
+    var expanded = React.useState(false), host = React.useRef(null);
+    var currentTool = React.useRef(props.openTool);
+    currentTool.current = props.openTool;
+    React.useEffect(function () {
+      if (!expanded[0] || !host.current) return;
+      var slot = host.current, cleanup, styles;
+      function show() {
+        var scope = window.AlloSelScopeSequence30Wk;
+        if (cleanup || !scope || !scope.mount) return;
+        styles = document.createElement('style');
+        styles.textContent = scope.styles;
+        document.head.appendChild(styles);
+        cleanup = scope.mount(slot, function (id, label) { currentTool.current(id, label); });
+      }
+      window.addEventListener('alloflow:advisory-ready', show);
+      show();
+      if (!cleanup && window.__alloLazyAdvisory) window.__alloLazyAdvisory();
+      var timeout = window.setTimeout(function () {
+        if (!cleanup) slot.textContent = 'Advisory materials did not load. Close and reopen to try again, or use the Focus & Calm-Down Tools page in Packets.';
+      }, 12000);
+      return function () {
+        window.clearTimeout(timeout);
+        window.removeEventListener('alloflow:advisory-ready', show);
+        if (cleanup) cleanup();
+        if (styles) styles.remove();
+      };
+    }, [expanded[0]]);
+    return h('div', { 'data-sel-scope-30wk': 'true', style: { marginBottom: 14 } },
+      h('button', { type: 'button', 'data-sel-scope-toggle': 'true', 'aria-expanded': expanded[0],
+        'aria-controls': 'sel-scope-30wk-body', onClick: function () { expanded[1](!expanded[0]); },
+        style: { width: '100%', minHeight: 48, textAlign: 'start', color: props.theme.text, background: props.theme.bgSoft,
+          border: '1px solid ' + props.theme.border, fontWeight: 700, padding: 12, borderRadius: 8, cursor: 'pointer' }
+      }, (expanded[0] ? '− ' : '+ ') + 'Advisory slides and guides · 30 weeks / 12 weeks of regulation practice'),
+      h('div', { id: 'sel-scope-30wk-body', ref: host, hidden: !expanded[0] }, expanded[0] ? 'Getting advisory materials…' : null));
+  }
   var _selIsSafeKey = function (k) { return typeof k === 'string' && k.length > 0 && k !== '__proto__' && k !== 'constructor' && k !== 'prototype'; };
   var _selJsonReviver = function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; };
   var _selFallbackAudioCtx = null;
@@ -839,9 +877,9 @@
           var url = URL.createObjectURL(blob);
           var a = document.createElement('a');
           a.href = url; a.download = 'sel-hub-reflection.html';
-          var okD = false;
-          try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 2000 : 0); }
-          return okD;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 2000);
+          return true;
         } catch (_) {}
         return false;
       };
@@ -5152,7 +5190,7 @@
             onClick: function() { var fromTool = selHubTool; setSelHubTool(null); announceToSR(__alloT('sel.hub.ui.returned_to_grid', 'Returned to tool grid')); alloFocusToolCard(fromTool); },
             'data-sel-focus': 'back-header',
             'aria-label': __alloT('sel.hub.ui.back_to_tools', 'Back to tools'),
-            style: { background: 'none', border: 'none', color: _t.headerText, cursor: 'pointer', padding: 4, minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }
+            style: { background: 'none', border: 'none', color: _t.headerText, cursor: 'pointer', padding: 4, display: 'flex', alignItems: 'center' }
           }, ArrowLeft ? h(ArrowLeft, { size: 20 }) : '\u2190'),
           h('h2', { style: { margin: 0, fontSize: isCompact ? 18 : 20, fontWeight: 800, color: _t.headerText, whiteSpace: 'nowrap' } },
             '\u2764\uFE0F\u200D\uD83D\uDD25 SEL Hub'
@@ -5196,7 +5234,7 @@
             'data-sel-focus': 'educators',
             'aria-label': __alloT('sel.hub.ui.educators_aria', 'For Educators: how to use this Hub responsibly'),
             title: __alloT('sel.hub.ui.for_educators', 'For Educators'),
-            style: { background: isContrast ? '#000000' : 'rgba(15,23,42,0.38)', border: isContrast ? '2px solid #00ff00' : '1px solid rgba(255,255,255,0.28)', color: _t.headerText, cursor: 'pointer', padding: isCompact ? '6px 8px' : '4px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, minWidth: isCompact ? 44 : undefined, minHeight: 44 }
+            style: { background: isContrast ? '#000000' : 'rgba(15,23,42,0.38)', border: isContrast ? '2px solid #00ff00' : '1px solid rgba(255,255,255,0.28)', color: _t.headerText, cursor: 'pointer', padding: isCompact ? '6px 8px' : '4px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4, minHeight: isCompact ? 36 : 36 }
           }, '\uD83C\uDF93 ', h('span', { style: { display: isCompact ? 'none' : 'inline' } }, __alloT('sel.hub.ui.for_educators', 'For Educators'))),
           // Theme toggle button
           h('button', {
@@ -5205,7 +5243,7 @@
             'data-sel-focus': 'theme',
             'aria-label': (isContrast ? __alloT('sel.hub.ui.theme_contrast_short', 'Hi-Con') : isDark ? __alloT('sel.hub.ui.theme_dark_short', 'Dark') : __alloT('sel.hub.ui.theme_light_short', 'Light')) + ' — ' + __alloT('sel.hub.ui.theme_aria', 'Toggle theme (light / dark / high contrast)'),
             title: isContrast ? __alloT('sel.hub.ui.theme_contrast', 'High Contrast') : isDark ? __alloT('sel.hub.ui.theme_dark', 'Dark Mode') : __alloT('sel.hub.ui.theme_light', 'Light Mode'),
-            style: { background: isContrast ? '#000000' : 'rgba(15,23,42,0.38)', border: isContrast ? '2px solid #00ff00' : '1px solid rgba(255,255,255,0.28)', color: _t.headerText, cursor: 'pointer', padding: isCompact ? '6px 8px' : '4px 10px', borderRadius: 8, fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, minWidth: isCompact ? 44 : undefined, minHeight: 44 }
+            style: { background: isContrast ? '#000000' : 'rgba(15,23,42,0.38)', border: isContrast ? '2px solid #00ff00' : '1px solid rgba(255,255,255,0.28)', color: _t.headerText, cursor: 'pointer', padding: isCompact ? '6px 8px' : '4px 10px', borderRadius: 8, fontSize: 14, display: 'flex', alignItems: 'center', gap: 4, minHeight: isCompact ? 36 : 36 }
           }, isContrast ? '\uD83D\uDC41' : isDark ? '\uD83C\uDF19' : '\u2600\uFE0F', h('span', { style: { display: isCompact ? 'none' : 'inline', fontSize: 10, fontWeight: 700 } }, isContrast ? __alloT('sel.hub.ui.theme_contrast_short', 'Hi-Con') : isDark ? __alloT('sel.hub.ui.theme_dark_short', 'Dark') : __alloT('sel.hub.ui.theme_light_short', 'Light'))),
           // XP badge (fixed: removed bogus role=button from display-only element)
           h('div', {
@@ -6686,7 +6724,8 @@
               h('summary', {
                 'data-sel-fold-summary': 'top', style: _selFoldSummaryStyle(true, false)
               }, h('span', { 'aria-hidden': 'true', style: { marginRight: 6 } }, '🎓'), __alloT('simplified.teacher_actions', 'Teacher tools')),
-              h('div', { style: { padding: '10px 12px 0', borderTop: '1px solid ' + _t.border } }, launch, scope30, stations)
+              h('div', { style: { padding: '10px 12px 0', borderTop: '1px solid ' + _t.border } },
+                launch, h(AdvisoryPanel, { theme: _t, openTool: openSelToolById }), stations)
             );
           })(
           selTeacherView && !activePathway && !activeStation && h('details', {

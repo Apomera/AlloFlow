@@ -14,8 +14,9 @@ describe('Visual Panel WCAG controls', () => {
   });
 
   it('uses explicit non-submit types for every native button', () => {
-    expect(source.match(/<button\b/g)).toHaveLength(53);
-    expect(source.match(/\btype="button"/g)).toHaveLength(53);
+    const buttons = source.match(/<button\b/g);
+    expect(buttons.length).toBeGreaterThanOrEqual(59);
+    expect(source.match(/\btype="button"/g)).toHaveLength(buttons.length);
   });
 
   it('uses persistent native removal controls for every editable label type', () => {

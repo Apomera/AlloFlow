@@ -593,11 +593,15 @@
     }
 
     $('drive-file').addEventListener('change', function () {
-      var list = Array.prototype.slice.call($('drive-file').files || []).slice(0, MAX_BATCH_FILES);
+      var rawFiles = Array.prototype.slice.call($('drive-file').files || []);
+      var list = rawFiles.slice(0, MAX_BATCH_FILES);
       queuedFiles = list;
       if (list.length === 1) $('drive-name').value = list[0].name;
       else if (list.length > 1) $('drive-name').value = '';
       updateQueueUi();
+      if (rawFiles.length > MAX_BATCH_FILES && $('drive-file-status')) {
+        $('drive-file-status').textContent = 'Selected the first ' + MAX_BATCH_FILES + ' of ' + rawFiles.length + ' files (50-file batch limit). Send the remaining files in a second batch.';
+      }
     });
 
     if ($('drive-clear-queue')) {
@@ -1046,7 +1050,8 @@
         formLangSel.appendChild(opt);
       });
     }
-    function withFormQr(cb) {
+    var derivingQr = false;
+    function withFormQr(triggerBtn, cb) {
       var pass = $('form-qr-pass') ? String($('form-qr-pass').value || '') : '';
       var pub = $('form-qr-pub') ? String($('form-qr-pub').value || '').trim() : '';
       if (!pub && !pass) {
@@ -1071,14 +1076,21 @@
         $('drive-form-status').textContent = 'Sealed QR key derivation is unavailable in this browser.';
         return;
       }
+      if (derivingQr) return;
+      derivingQr = true;
+      if (triggerBtn) triggerBtn.disabled = true;
       $('drive-form-status').textContent = 'Deriving Sealed QR public key from password…';
       qe.resolveQrPublicKeyAsync({ qrPassword: pass, qrPublicKey: '', qrCrypto: win.AlloPacketQrCrypto }).then(function (qrRes) {
+        derivingQr = false;
+        if (triggerBtn) triggerBtn.disabled = false;
         if (!qrRes || !qrRes.ok) {
           $('drive-form-status').textContent = (qrRes && qrRes.error) || 'Could not enable Sealed QR.';
           return;
         }
         cb({ qrPublicKey: qrRes.qrPublicKey || qrRes.publicKey || '', qrCrypto: win.AlloPacketQrCrypto });
       }, function () {
+        derivingQr = false;
+        if (triggerBtn) triggerBtn.disabled = false;
         $('drive-form-status').textContent = 'Could not derive Sealed QR key in this browser.';
       });
     }
@@ -1086,6 +1098,8 @@
     function quizDownload(id, kind) {
       if (!$(id)) return;
       $(id).addEventListener('click', function () {
+        var btn = $(id);
+        if (btn && btn.disabled) return;
         var items = checkedQuiz();
         if (!items) return;
         // Freeze the form, options and assignment list before awaiting a helper.
@@ -1114,7 +1128,7 @@
           $('drive-form-status').textContent = 'Offline quiz verification is unavailable. Reload the page before exporting a student file.';
           return;
         }
-        withFormQr(function (qrOpts) {
+        withFormQr(btn, function (qrOpts) {
           Object.assign(o, qrOpts);
           if (kind === 'offline') {
             saveQuizFile(stem + '-offline-student-quiz.html', quiz.buildOfflineStudentQuizHtml(o.title, items, o),
@@ -1146,6 +1160,11 @@
         var f = $('form-roster-file').files && $('form-roster-file').files[0];
         $('form-roster-file').value = '';
         if (!f) return;
+        var _hr = win && win.AlloPacketStudioHelpers;
+        if (_hr && typeof _hr.isFileWithinLimit === 'function' ? !_hr.isFileWithinLimit(f, 2 * 1024 * 1024) : f.size > 2 * 1024 * 1024) {
+          $('drive-form-status').textContent = 'Choose a roster file up to 2 MB.';
+          return;
+        }
         readFileAsUtf8(f).then(function (txt) {
           var qe = quiz;
           if (!qe || typeof qe.extractCodeNamesFromRoster !== 'function') {
@@ -1207,16 +1226,27 @@
       }
       if (dpPromise) return dpPromise;
       dpPromise = new Promise(function (resolve) {
+        var settled = false, timer = 0, sc = null;
+        var finish = function (mod) {
+          if (settled) return;
+          settled = true;
+          if (timer) { try { clearTimeout(timer); } catch (_) {} timer = 0; }
+          if (!mod) {
+            dpPromise = null;
+            try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+          }
+          resolve(mod || null);
+        };
         try {
-          var sc = doc.createElement('script');
+          sc = doc.createElement('script');
           sc.src = 'packets_domain_portal_source.js';
           sc.async = true;
-          sc.onload = function () { resolve(win.AlloDomainPortalSource || null); };
-          sc.onerror = function () { dpPromise = null; resolve(null); };
+          sc.onload = function () { finish(win.AlloDomainPortalSource || null); };
+          sc.onerror = function () { finish(null); };
+          timer = setTimeout(function () { finish(null); }, 12000);
           (doc.head || doc.body || doc.documentElement).appendChild(sc);
         } catch (_) {
-          dpPromise = null;
-          resolve(null);
+          finish(null);
         }
       });
       return dpPromise;
@@ -1292,16 +1322,27 @@
       }
       if (mlPromise) return mlPromise;
       mlPromise = new Promise(function (resolve) {
+        var settled = false, timer = 0, sc = null;
+        var finish = function (mod) {
+          if (settled) return;
+          settled = true;
+          if (timer) { try { clearTimeout(timer); } catch (_) {} timer = 0; }
+          if (!mod) {
+            mlPromise = null;
+            try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+          }
+          resolve(mod || null);
+        };
         try {
-          var sc = doc.createElement('script');
+          sc = doc.createElement('script');
           sc.src = 'packets_mailbox_lite_source.js';
           sc.async = true;
-          sc.onload = function () { resolve(win.AlloMailboxLiteSource || null); };
-          sc.onerror = function () { mlPromise = null; resolve(null); };
+          sc.onload = function () { finish(win.AlloMailboxLiteSource || null); };
+          sc.onerror = function () { finish(null); };
+          timer = setTimeout(function () { finish(null); }, 12000);
           (doc.head || doc.body || doc.documentElement).appendChild(sc);
         } catch (_) {
-          mlPromise = null;
-          resolve(null);
+          finish(null);
         }
       });
       return mlPromise;

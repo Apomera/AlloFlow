@@ -30019,7 +30019,41 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
           if (typeof window !== 'undefined' && typeof window.print === 'function') window.print();
         } catch (err) {}
       }
-      return h('div', { className: 'iss-root', style: { maxWidth: 1440, margin: '0 auto' } },
+
+      var issRootRef = React.useRef(null);
+      React.useEffect(function () {
+        var el = issRootRef.current;
+        if (!el || typeof window === 'undefined') return;
+        function syncIssInset() {
+          var link = document.querySelector('[role=complementary] > a[href="/app/"]');
+          var note = link && link.parentElement;
+          if (!note) {
+            el.removeAttribute('data-iss-inset');
+            el.style.paddingBottom = '';
+            el.style.removeProperty('--iss-stage-room');
+            return;
+          }
+          var noteRect = note.getBoundingClientRect();
+          var hPx = Math.max(64, Math.ceil(noteRect.height) + 24);
+          var stageEl = el.querySelector('.iss-spin-scene,[data-dock-canvas]');
+          var topRef = stageEl ? Math.max(0, Math.min(220, Math.round(stageEl.getBoundingClientRect().top))) : 140;
+          var room = Math.max(240, Math.round(Math.min(window.innerHeight, noteRect.top) - topRef - 12));
+          el.style.paddingBottom = hPx + 'px';
+          el.style.setProperty('--iss-stage-room', room + 'px');
+          el.setAttribute('data-iss-inset', 'true');
+        }
+        syncIssInset();
+        var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(syncIssInset) : null;
+        if (mo) mo.observe(document.body, { childList: true, subtree: true });
+        window.addEventListener('resize', syncIssInset);
+        return function () {
+          if (mo) mo.disconnect();
+          window.removeEventListener('resize', syncIssInset);
+        };
+      }, []);
+
+      return h('div', { ref: issRootRef, className: 'iss-root', style: { maxWidth: 1440, margin: '0 auto' } },
+        h('style', null, '.iss-root[data-iss-inset="true"] :is(.iss-spin-scene,[data-dock-canvas]):not(:fullscreen){min-height:0!important;height:clamp(220px,calc(var(--iss-stage-room,360px) - 24px),360px)!important}'),
         wcagStyles(),
         enhancementStyles(),
         h('header', { className: 'iss-hero' },

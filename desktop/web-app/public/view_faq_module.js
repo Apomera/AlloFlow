@@ -445,7 +445,7 @@ function _ensureFaqViewA11yCss() {
     st.id = 'allo-faq-view-a11y-css';
     st.textContent = ['[data-faq-view] p,[data-faq-view] button,[data-faq-view] textarea,[data-faq-view] [data-faq-audio-group]{line-height:1.5}', '[data-faq-view] button,[data-faq-view] input,[data-faq-view] textarea{touch-action:manipulation;box-sizing:border-box}', '[data-faq-view] :focus-visible{outline:3px solid #0891b2;outline-offset:2px}', '@media(forced-colors:active){[data-faq-view] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-faq-view] button,[data-faq-view] input,[data-faq-view] textarea{border-color:ButtonText!important}}', '@media(prefers-reduced-motion:reduce){[data-faq-view] *{animation:none!important;transition:none!important}}', '@media screen{', '/* Reading themes (tinted & dim) */', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] :where(div,section,article,aside,p,span)[class*="bg-"]:not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]):not([data-faq-sentence="true"]){background-color:var(--allo-rt-surface-raised,#fffdf8)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] :where([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-cyan-50"],[class*="bg-cyan-100"],[class*="bg-indigo-50"],[class*="bg-emerald-50"],[class*="bg-amber-50"],[class*="bg-rose-50"]):not(button):not([data-faq-sentence="true"]){background-color:var(--allo-rt-surface-muted,#f5efe2)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] :where(h1,h2,h3,h4,p,span,li,label,strong,em,div){color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] :is([class*="bg-cyan-700"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-amber-700"]),:is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] :is([class*="bg-cyan-700"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-amber-700"]) *{color:#ffffff!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] button:not([data-faq-sentence="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]){background-color:var(--allo-rt-control,#fffaf0)!important;border-color:var(--allo-rt-border,#94a3b8)!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] button:not([data-faq-sentence="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]) *{color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] button[data-faq-sentence="true"]{background-color:transparent!important;border-color:transparent!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] button[data-faq-sentence="true"][data-faq-speaking="true"]{background-color:#facc15!important;color:#000000!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-faq-view] :is(input:not([type="range"]),textarea){background-color:var(--allo-rt-control,#fffaf0)!important;border-color:var(--allo-rt-border,#64748b)!important;color:var(--allo-rt-fg,#1e293b)!important}', /* Dark theme */
     ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)){color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,p,span)[class*="bg-"]:not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]):not([data-faq-sentence="true"]){background-color:#1e293b!important;border-color:#334155!important;color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-cyan-50"],[class*="bg-cyan-100"],[class*="bg-indigo-50"],[class*="bg-emerald-50"],[class*="bg-amber-50"],[class*="bg-rose-50"]):not(button):not([data-faq-sentence="true"]){background-color:#0f172a!important;border-color:#475569!important;color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,p,span,li,label,strong,em,div){color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(.text-cyan-700,.text-cyan-800,.text-cyan-900){color:#a5f3fc!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(.text-indigo-800,.text-indigo-900,.text-indigo-950){color:#c7d2fe!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(.text-emerald-700,.text-emerald-800){color:#a7f3d0!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(.text-amber-800,.text-amber-900){color:#fde68a!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(.text-rose-700,.text-rose-800,.text-rose-900){color:#fecdd3!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-cyan-700"]){background-color:#0e7490!important;border-color:#22d3ee!important;color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-indigo-700"]){background-color:#4338ca!important;border-color:#818cf8!important;color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-emerald-700"]){background-color:#047857!important;border-color:#34d399!important;color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-amber-700"]){background-color:#b45309!important;border-color:#fbbf24!important;color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-cyan-700"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-amber-700"]) *{color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:not([data-faq-sentence="true"]):not(:disabled):not([aria-disabled="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]){background-color:#1e293b!important;border-color:#64748b!important;color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:not([data-faq-sentence="true"]):not(:disabled):not([aria-disabled="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]) *{color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]):not([data-faq-sentence="true"]){background-color:#0f172a!important;border:1px dashed #475569!important;color:#94a3b8!important;opacity:1!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]):not([data-faq-sentence="true"]) *{color:#94a3b8!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) button[data-faq-sentence="true"]{background-color:transparent!important;border-color:transparent!important;color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) button[data-faq-sentence="true"][data-faq-speaking="true"]{background-color:#facc15!important;color:#000000!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is(input:not([type="range"]),textarea){background-color:#0f172a!important;border-color:#64748b!important;color:#f8fafc!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is(input,textarea)::placeholder{color:#cbd5e1!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-faq-view]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #67e8f9!important;outline-offset:2px}', /* High contrast theme */
-    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)){color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,p,span)[class*="bg-"]:not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]):not([data-faq-sentence="true"]){background-color:#000000!important;border-color:#ffffff!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,p,span,li,label,strong,em,div){color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4){color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-cyan-700"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-amber-700"]){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-cyan-700"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-amber-700"]) *{color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:not([data-faq-sentence="true"]):not(:disabled):not([aria-disabled="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:not([data-faq-sentence="true"]):not(:disabled):not([aria-disabled="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]) *{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]):not([data-faq-sentence="true"]){background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]):not([data-faq-sentence="true"]) *{color:#cbd5e1!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button[data-faq-sentence="true"]{background-color:transparent!important;border-color:transparent!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) h4 button[data-faq-sentence="true"]{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button[data-faq-sentence="true"][data-faq-speaking="true"]{background-color:#ffff00!important;color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is(input:not([type="range"]),textarea){background-color:#000000!important;border:2px solid #ffffff!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is(input,textarea)::placeholder{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}', '}'].join('\n');
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)){color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,p,span)[class*="bg-"]:not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]):not([data-faq-sentence="true"]){background-color:#000000!important;border-color:#ffffff!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,p,span,li,label,strong,em,div){color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4){color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-cyan-700"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-amber-700"]){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is([class*="bg-cyan-700"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-amber-700"]) *{color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:not([data-faq-sentence="true"]):not(:disabled):not([aria-disabled="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:not([data-faq-sentence="true"]):not(:disabled):not([aria-disabled="true"]):not([class*="bg-cyan-700"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-amber-700"]) *{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]):not([data-faq-sentence="true"]){background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]):not([data-faq-sentence="true"]) *{color:#cbd5e1!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button[data-faq-sentence="true"]{background-color:transparent!important;border-color:transparent!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) h2 button[data-faq-sentence="true"]{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) button[data-faq-sentence="true"][data-faq-speaking="true"]{background-color:#ffff00!important;color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is(input:not([type="range"]),textarea){background-color:#000000!important;border:2px solid #ffffff!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :is(input,textarea)::placeholder{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-faq-view]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}', '}'].join('\n');
     document.head.appendChild(st);
   } catch (_) {}
 }
@@ -930,7 +930,7 @@ function FaqView(props) {
     setSearchQuery('');
     setStudyFilter('all');
     setShowSupportingText(false);
-    setOpenSupportingSet(new Set());
+    setOpenSupportingSet(new Set((visibleFaqEntries || []).flatMap((entry, index) => entry.item?.openEvidence === true ? [index] : [])));
     setTryDrafts({});
     setCrisisNotice('');
     setCopiedAllFaq(false);
@@ -1214,7 +1214,7 @@ function FaqView(props) {
         },
         "aria-disabled": unavailable,
         "aria-busy": busy,
-        className: 'min-h-11 min-w-11 max-w-full inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md text-xs font-bold border aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors motion-reduce:transition-none ' + (status === 'ready' ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : status === 'stale' || status === 'corrupt' ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'),
+        className: 'min-h-11 min-w-11 max-w-full inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md text-xs font-bold border aria-disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors motion-reduce:transition-none ' + (status === 'ready' ? 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100' : status === 'stale' || status === 'corrupt' ? 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'),
         title: name + ' ' + entry.text.slice(0, 90),
         "aria-label": name
       }, busy ? /*#__PURE__*/React.createElement(RefreshCw, {
@@ -1278,6 +1278,7 @@ function FaqView(props) {
   };
   var handleAddFaqItem = function () {
     if (!canMutateFaqList) return;
+    var nextIdx = faqItems.length;
     var blank = leveledTextLanguage !== 'English' ? {
       question: '',
       answer: '',
@@ -1289,6 +1290,12 @@ function FaqView(props) {
     };
     replaceFaqList(faqItems.concat([blank]), null);
     announceFaq(label('faq.added_sr', 'Added new question.'));
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(function () {
+        var inputs = faqRootRef.current?.querySelectorAll('[data-faq-edit-question]');
+        (inputs?.[nextIdx] || inputs?.[inputs.length - 1])?.focus();
+      });
+    }
   };
   var handleRemoveFaqItem = function (idx) {
     if (!canMutateFaqList || idx < 0 || idx >= faqItems.length) return;
@@ -1302,6 +1309,19 @@ function FaqView(props) {
       after: JSON.stringify(nextList)
     });
     announceFaq(label('faq.removed_sr', 'Removed question.'));
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(function () {
+        var root = faqRootRef.current;
+        if (!root) return;
+        var undoBtn = root.querySelector('[data-faq-undo]');
+        if (undoBtn) {
+          undoBtn.focus();
+          return;
+        }
+        var inputs = root.querySelectorAll('[data-faq-edit-question]');
+        (inputs[Math.min(idx, inputs.length - 1)] || root.querySelector('[data-faq-add-first]') || root.querySelector('[data-faq-add]'))?.focus();
+      });
+    }
   };
   var handleMoveFaqItem = function (idx, delta) {
     if (!canMutateFaqList) return;
@@ -1321,6 +1341,30 @@ function FaqView(props) {
     nextList.splice(insertAt, 0, lastRemovedFaq.item);
     replaceFaqList(nextList, null);
     announceFaq(label('faq.restored_sr', 'Restored removed question.'));
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(function () {
+        var inputs = faqRootRef.current?.querySelectorAll('[data-faq-edit-question]');
+        (inputs?.[insertAt] || inputs?.[inputs.length - 1])?.focus();
+      });
+    }
+  };
+  var handleFaqHorizontalGroupKey = function (e, selector) {
+    if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+    var btns = Array.from(e.currentTarget.querySelectorAll(selector)).filter(function (b) {
+      return !b.disabled;
+    });
+    var cur = btns.indexOf(e.target);
+    if (cur < 0 || btns.length < 2) return;
+    var rtl = false;
+    try {
+      rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    } catch (_) {
+      rtl = false;
+    }
+    var nextIdx = e.key === 'Home' ? 0 : e.key === 'End' ? btns.length - 1 : (cur + (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1) + btns.length) % btns.length;
+    e.preventDefault();
+    btns[nextIdx]?.focus();
   };
   // PASS 1: precompute sentence index ranges over rawFaqItems (matching
   // handleSpeak's unfiltered 'faq-active' queue) and project them onto
@@ -1503,7 +1547,7 @@ function FaqView(props) {
     ref: faqRootRef,
     "data-faq-view": true,
     className: "space-y-6"
-  }, /*#__PURE__*/React.createElement("span", {
+  }, isTeacherMode && !isEditingFaq && props.adjustmentPanel, /*#__PURE__*/React.createElement("span", {
     className: "sr-only",
     role: "status",
     "aria-live": "polite",
@@ -1796,6 +1840,7 @@ function FaqView(props) {
     "data-faq-search-clear": true,
     onClick: function () {
       setSearchQuery('');
+      faqRootRef.current?.querySelector('[data-faq-search]')?.focus();
     },
     "aria-label": label('faq.clear_search', 'Clear search'),
     style: {
@@ -1810,7 +1855,12 @@ function FaqView(props) {
     "data-faq-study-bar": true,
     className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap items-center gap-1.5"
+    className: "flex flex-wrap items-center gap-1.5",
+    role: "group",
+    "aria-label": label('faq.study_mode', 'Self-Check Mode'),
+    onKeyDown: function (e) {
+      handleFaqHorizontalGroupKey(e, 'button[data-faq-study-filter]');
+    }
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-bold text-indigo-900 me-1",
     role: "status",
@@ -1831,7 +1881,10 @@ function FaqView(props) {
   })), reviewedCount > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-faq-study-reset": true,
-    onClick: clearStudyMarks,
+    onClick: function () {
+      clearStudyMarks();
+      faqRootRef.current?.querySelector('[data-faq-study-filter="all"]')?.focus();
+    },
     className: "min-h-11 px-2.5 py-1 rounded-full text-xs font-semibold text-indigo-800 hover:bg-indigo-100 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, label('faq.reset_checks', 'Reset checks'))), normalizedQuery && /*#__PURE__*/React.createElement("p", {
     role: "status",
@@ -1868,6 +1921,11 @@ function FaqView(props) {
     onClick: function () {
       setSearchQuery('');
       setStudyFilter('all');
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(function () {
+          (faqRootRef.current?.querySelector('[data-faq-search]') || faqRootRef.current?.querySelector('[data-faq-study-filter="all"]') || faqRootRef.current?.querySelector('button[aria-expanded]'))?.focus();
+        });
+      }
     },
     className: "min-h-11 px-4 py-1.5 rounded-full text-xs font-bold bg-white text-cyan-800 border border-cyan-300 hover:bg-cyan-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600"
   }, label('faq.clear_filters', 'Show all questions'))), isTeacherMode && isEditingFaq && typeof handleFaqChange === 'function' && (hasFaqTranslations || hideFaqTranslationsForStudents) && /*#__PURE__*/React.createElement("div", {
@@ -1919,6 +1977,7 @@ function FaqView(props) {
           flex: '1 1 12rem'
         }
       }, isEditingFaq ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("textarea", {
+        "data-faq-edit-question": idx,
         "aria-label": t('faq.edit_question') || 'Edit FAQ question',
         value: faq.question ?? '',
         onChange: e => {
@@ -1968,7 +2027,7 @@ function FaqView(props) {
         placeholder: t('common.placeholder_answer_trans')
       })))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
         className: "flex flex-wrap items-center gap-2"
-      }, /*#__PURE__*/React.createElement("h4", {
+      }, /*#__PURE__*/React.createElement("h2", {
         className: "font-bold text-slate-800 text-lg mb-1 leading-relaxed flex-1 min-w-0"
       }, qSentencesForCount.map((s, sIdx) => {
         const currentGlobalIdx = qBase + sIdx;
@@ -2027,7 +2086,7 @@ function FaqView(props) {
         className: "font-bold"
       }, label('faq.your_recall', 'Your recall'), ":"), " ", tryDrafts[idx]), isExpanded && (() => {
         const aSentences = splitTextToSentences(faq.answer || '').filter(s => s && s.trim().length > 0);
-        return aSentences.map((s, sIdx) => {
+        const readings = aSentences.map((s, sIdx) => {
           const currentGlobalIdx = aBase + sIdx;
           const isActive = isPlaying && playingContentId === 'faq-active' && activeSentenceIdx === currentGlobalIdx;
           return /*#__PURE__*/React.createElement("button", {
@@ -2045,6 +2104,21 @@ function FaqView(props) {
             }
           }, renderFaqSentence(s), " ");
         });
+        const lead = faq.answerLead;
+        if (![1, 2].includes(lead) || lead >= readings.length || normalizedQuery || idx === currentlyReadingFaqIdx) return readings;
+        return /*#__PURE__*/React.createElement(React.Fragment, null, readings.slice(0, lead), /*#__PURE__*/React.createElement("details", {
+          "data-faq-more": idx,
+          className: "mt-1",
+          onKeyDown: function (e) {
+            if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.currentTarget.open = false;
+            e.currentTarget.querySelector('summary')?.focus();
+          }
+        }, /*#__PURE__*/React.createElement("summary", {
+          className: "min-h-11 cursor-pointer rounded-md py-3 font-semibold text-cyan-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600"
+        }, label('resource_nav.adjust.full_answer', 'Read the rest of the answer')), readings.slice(lead)));
       })(), isExpanded && (faq.evidence || faq.quote || faq.sourceRef) && /*#__PURE__*/React.createElement("p", {
         "data-faq-evidence": idx,
         className: "mt-2 pt-2 border-t border-cyan-200 text-xs text-cyan-900 bg-cyan-50/70 rounded px-2.5 py-1.5"
@@ -2071,7 +2145,10 @@ function FaqView(props) {
       }, studyMode ? /*#__PURE__*/React.createElement("div", {
         className: "flex flex-wrap items-center gap-1.5",
         role: "group",
-        "aria-label": label('faq.self_check_group', 'Mark how well you know this answer')
+        "aria-label": label('faq.self_check_group', 'Mark how well you know this answer'),
+        onKeyDown: function (e) {
+          handleFaqHorizontalGroupKey(e, 'button');
+        }
       }, /*#__PURE__*/React.createElement("button", {
         type: "button",
         "data-faq-mark-got-it": idx,

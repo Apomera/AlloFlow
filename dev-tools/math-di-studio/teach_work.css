@@ -30,7 +30,7 @@
 .teach-right select{display:block;width:100%;margin-top:.25em}
 #teach-coach{margin:.9rem 0 0}
 #teach-key{margin:.5rem 0 0;border-block:1px solid #b5cdbf}
-#teach-lines{border-left:.23rem solid #95551a;padding-left:.7rem;margin-bottom:1rem}
+#teach-lines{border-inline-start:.23rem solid #95551a;padding-inline-start:.7rem;margin-bottom:1rem}
 #teach-lines p{color:#4f321d}
 #teach-lines strong{display:block;font-size:.92rem;color:#70411d}
 #teach-record .between{margin-top:.55rem}
@@ -45,7 +45,7 @@
 #teach-list li{border-top:1px solid #c7dbd1;padding:.65rem 0}
 #teach-list label{display:flex;min-height:44px;cursor:pointer;font-weight:600}
 #teach-list label span{flex:auto}
-#teach-list li>div{margin-left:1.8rem;font-size:.94rem;color:#405e54}
+#teach-list li>div{margin-inline-start:1.8rem;font-size:.94rem;color:#405e54}
 #teach-here-view{border-radius:0;position:fixed;inset:0;max-width:none;width:100%;max-height:none;height:100vh;height:100dvh;margin:0;background:#f8faf5;overflow-y:auto;overscroll-behavior:contain}
 #teach-here-view::backdrop{background:#0f302c}
 #teach-here-view .class-screen{display:flex;flex-direction:column}
@@ -81,3 +81,15 @@
  #teach-paper .teach-row small{color:#583319}
  #teach-paper .teach-checks{margin-top:3mm;padding-bottom:1mm;border-bottom:1px solid #999;font-size:10.5pt;white-space:pre-wrap}
 }
+@media screen and (prefers-color-scheme:dark){
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(#teach-sheet,.teach-right){background:#1b302d;color:#e6f2ee;border-color:#355650}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) #teach-sheet:hover{background:#24403c}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) #teach-status.issue{background:#332814;color:#fde68a}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) #teach-list li>div{color:#a5cbc2}
+}
+@media screen{
+ :root[data-udl-warm="1"] :is(#teach-sheet,.teach-right,#teach-status.issue){background:#efe5ce;color:#2c2416}
+ :root[data-udl-hc="1"] :is(#teach-sheet,.teach-right,#teach-status.issue){background:#000;color:#fff;border:2px solid #ff0}
+ :root[data-udl-hc="1"] :is(.teach-controls button[aria-pressed=true],#teach-ratings button[aria-pressed=true]){background:#ff0;color:#000}
+}
+@media (prefers-reduced-motion:reduce){:is(#teach-preview,.teach-controls,.teach-right) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}

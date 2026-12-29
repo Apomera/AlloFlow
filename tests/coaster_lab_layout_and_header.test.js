@@ -26,7 +26,7 @@ describe('Coaster Lab header mission pill', () => {
     const html = renderTool('coasterLab', { coasterLab: { missionCount: 9, runs: 4 } });
     const missionsBlock = sliceBetween(SRC, 'const MISSIONS = [', '\n];', { file: FILE });
     const listed = (missionsBlock.match(/\{ id: '/g) || []).length;
-    expect(listed).toBe(15);
+    expect(listed).toBe(16);
     expect(html).toContain('Missions: 9/' + listed);
     expect(html).not.toContain('9/6');
   });

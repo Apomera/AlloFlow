@@ -17,6 +17,37 @@
   if (document.head) document.head.appendChild(st);
 })();
 
+// ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+(function() {
+  if (typeof document === 'undefined' || !document.head || document.getElementById('allo-llm-literacy-forced-colors-css')) return;
+  var st = document.createElement('style');
+  st.id = 'allo-llm-literacy-forced-colors-css';
+  var scopes = ['[data-stem-tool-shell="llmLiteracy"]', '[data-llm-literacy-root]', '.llm-lit-print-root'];
+  var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+  var focusSel = scopes.map(function(sc) {
+    return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+  }).join(', ');
+  var activeSel = scopes.map(function(sc) {
+    return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+  }).join(', ');
+  st.textContent = [
+    '@media (forced-colors: active) {',
+    '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+    '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+    '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.llm-lit-print-card)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+    '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+    '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+    '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+    '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+    '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+    '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+    '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+    '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+    '}'
+  ].join('\n');
+  document.head.appendChild(st);
+})();
+
 // ═══════════════════════════════════════════════════════════════
 // stem_tool_llm_literacy.js — AI Literacy Lab (v1.0)
 // Teaches LLM mechanics (tokenization, next-token prediction,
@@ -4021,6 +4052,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
       var useState = React.useState;
       var useCallback = React.useCallback;
       var useMemo = React.useMemo;
+      var _citAuditState = useState({});
+      var citationAuditPicks = _citAuditState[0], setCitationAuditPicks = _citAuditState[1];
       var _rawAiFn = ctx.callGemini;
       var addToast = ctx.addToast || function(){};
       var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast');
@@ -11144,11 +11177,137 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               }, __alloT('stem.llm_literacy.export_session_report', '\uD83D\uDCDD Export session report')),
               h('button', {
                 type: 'button',
+                'data-llm-rubric-export': 'html',
+                onClick: function() {
+                  var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+                  var auditTotal = 4;
+                  var auditCorrect = ['cit1','cit2','cit3','cit4'].filter(function(k, idx) {
+                    var ans = ['fabricated','overclaim','verified','cutoff'][idx];
+                    return citationAuditPicks[k] === ans;
+                  }).length;
+                  var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                    '<meta name="referrer" content="no-referrer"><title>AI Claim &amp; Citation Verification Rubric</title>' +
+                    '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:740px;margin:24px auto;padding:0 16px;color:#0f172a;}h1{color:#4f46e5;margin:0 0 6px;}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;}th{background:#eef2ff;}.box{border:1.5px solid #6366f1;border-radius:8px;padding:12px;background:#f8fafc;margin-top:12px;}</style></head><body>' +
+                    '<h1>AlloFlow AI Literacy — Claim &amp; Citation Verification Rubric</h1>' +
+                    '<p>Citation Audit Sandbox score on this session: <strong>' + auditCorrect + ' / ' + auditTotal + '</strong> · Zero-PII classroom handout.</p>' +
+                    '<table><thead><tr><th>Check Step</th><th>What to Verify</th><th>Red Flag Sign</th></tr></thead><tbody>' +
+                    '<tr><td><strong>1. Source Existence</strong></td><td>Search exact title, author, year, and DOI in Google Scholar or CrossRef.</td><td>Plausible author + journal combo whose DOI returns 404 or a different paper.</td></tr>' +
+                    '<tr><td><strong>2. Claim-to-Quote Match</strong></td><td>Open the abstract or table and verify exact numbers, scope, and species/population.</td><td>AI turns a small pilot correlation into a sweeping causal claim.</td></tr>' +
+                    '<tr><td><strong>3. Currency &amp; Cutoff</strong></td><td>Check whether guidelines, laws, or stats changed after model training cutoff.</td><td>Confident citation of outdated threshold or superseded study.</td></tr>' +
+                    '<tr><td><strong>4. Human Responsibility</strong></td><td>Cite only primary sources you actually opened and verified yourself.</td><td>Copying an unchecked AI bibliography into a report.</td></tr>' +
+                    '</tbody></table>' +
+                    '<div class="box"><strong>My Verified Claim Log:</strong><p>AI Claim Tested: _____________________________________________________________</p>' +
+                    '<p>Primary Source Checked (URL/DOI/Title): _______________________________________</p>' +
+                    '<p>Verdict: [ ] Verified  [ ] Partially Accurate / Overclaimed  [ ] Fabricated / Unverifiable</p></div></body></html>';
+                  try {
+                    if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                      var u = URL.createObjectURL(blob);
+                      var a = document.createElement('a');
+                      a.href = u;
+                      a.download = 'ai-citation-verification-rubric.html';
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                      setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                      addToast(esc('Downloaded printable AI Verification Rubric (.html).'), 'success');
+                    }
+                  } catch (_) {}
+                },
+                style: btn('#ede9fe', '#5b21b6', false),
+                title: __alloT('stem.llm_literacy.download_rubric_title', 'Download a zero-PII printable Citation Verification Rubric (.html)')
+              }, '\u2B07\uFE0F ' + __alloT('stem.llm_literacy.download_rubric_btn', 'Verification Rubric (.html)')),
+              h('button', {
+                type: 'button',
                 onClick: function() { window.print && window.print(); },
                 style: btn('#0f766e', '#fff', false)
               }, __alloT('stem.llm_literacy.print', '\uD83D\uDDA8\uFE0F Print'))
             )
           ),
+          // Interactive Claim & Citation Verification Sandbox (offline drill, zero AI calls)
+          (function() {
+            var AUDIT_CASES = [
+              {
+                id: 'cit1',
+                claim: '"A 2023 Nature Education study by K. Morales et al. (DOI: 10.1038/ned.2023.4491) proved that flashcard spacing triples algebra scores in 4 days."',
+                evidence: 'CrossRef lookup: DOI 10.1038/ned.2023.4491 does not exist, and no paper by K. Morales matches that title in Nature Education.',
+                answer: 'fabricated',
+                why: 'Classic confabulated citation: plausible author, real journal brand, syntactically neat DOI — completely nonexistent.'
+              },
+              {
+                id: 'cit2',
+                claim: '"Cepheid et al. (2021) proved in a nationwide randomized trial of 50,000 students that ambient lo-fi music raises reading comprehension by 38%."',
+                evidence: 'Actual 2021 paper: 28 college volunteers completed a 10-minute focus survey; no reading comprehension test or 38% gain appears in the results.',
+                answer: 'overclaim',
+                why: 'Real paper, inflated claim: always check sample size, population, and actual measured outcome against the AI summary.'
+              },
+              {
+                id: 'cit3',
+                claim: '"Roediger & Karpicke (2006, Psychological Science) found that retrieval practice improved 1-week retention compared with repeated restudying."',
+                evidence: 'Verified primary source: Roediger & Karpicke, Psychological Science 17(3), 249-255 (2006) directly reports this delayed-test advantage.',
+                answer: 'verified',
+                why: 'Author, year, journal, and core direction of finding match the opened primary source.'
+              },
+              {
+                id: 'cit4',
+                claim: '"As of today, the current U.S. federal minimum wage for all states is $15/hour under the 2025 amendment."',
+                evidence: 'Primary U.S. Dept. of Labor check: The federal minimum wage remains $7.25/hour (though individual states set higher rates).',
+                answer: 'cutoff',
+                why: 'Always verify current laws, dates, and live thresholds directly on the official agency site rather than trusting a model\'s training memory.'
+              }
+            ];
+            var opts = [
+              { id: 'verified', label: 'Verified Primary Source' },
+              { id: 'fabricated', label: 'Fabricated Citation' },
+              { id: 'overclaim', label: 'Real Paper · Overclaimed' },
+              { id: 'cutoff', label: 'Outdated / False Live Fact' }
+            ];
+            var solved = AUDIT_CASES.filter(function(c) { return citationAuditPicks[c.id] === c.answer; }).length;
+            return h('details', {
+              'data-llm-citation-sandbox': '1',
+              className: 'llm-lit-no-print',
+              style: { marginBottom: '14px', padding: '12px 14px', borderRadius: '12px', border: '1.5px solid ' + COLORS.border, background: COLORS.card }
+            },
+              h('summary', { style: { cursor: 'pointer', fontWeight: 800, fontSize: '13px', color: COLORS.text } },
+                '\uD83D\uDD0D ' + __alloT('stem.llm_literacy.citation_sandbox_title', 'Claim & Citation Verification Sandbox') + ' (' + solved + '/' + AUDIT_CASES.length + ' verified)'),
+              h('p', { style: { margin: '8px 0 10px', fontSize: '12px', color: COLORS.subtext, lineHeight: 1.5 } },
+                __alloT('stem.llm_literacy.citation_sandbox_desc', 'Compare each AI-drafted claim against the primary-source check below and classify the verification verdict.')),
+              h('div', { style: { display: 'grid', gap: '10px' } },
+                AUDIT_CASES.map(function(c) {
+                  var pick = citationAuditPicks[c.id] || '';
+                  var ok = pick === c.answer;
+                  return h('div', { key: c.id, 'data-llm-audit-case': c.id, style: { padding: '10px 12px', borderRadius: '10px', border: '1px solid ' + COLORS.border, background: '#f8fafc' } },
+                    h('p', { style: { margin: '0 0 4px', fontSize: '12.5px', fontWeight: 700, color: COLORS.text } }, 'AI Claim: ' + c.claim),
+                    h('p', { style: { margin: '0 0 8px', fontSize: '12px', color: COLORS.subtext } }, 'Source Check: ' + c.evidence),
+                    h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' }, role: 'group', 'aria-label': 'Verification verdict for ' + c.id },
+                      opts.map(function(o) {
+                        var active = pick === o.id;
+                        return h('button', {
+                          key: o.id, type: 'button',
+                          'data-llm-audit-opt': o.id,
+                          'aria-pressed': active ? 'true' : 'false',
+                          onClick: function() {
+                            var next = Object.assign({}, citationAuditPicks);
+                            next[c.id] = o.id;
+                            setCitationAuditPicks(next);
+                          },
+                          style: {
+                            padding: '6px 10px', minHeight: '36px', borderRadius: '8px', fontSize: '11.5px', fontWeight: 700, cursor: 'pointer',
+                            border: '1.5px solid ' + (active ? COLORS.accent : COLORS.border),
+                            background: active ? '#e0e7ff' : '#ffffff',
+                            color: COLORS.text
+                          }
+                        }, o.label);
+                      })),
+                    pick ? h('p', {
+                      role: 'status', 'aria-live': 'polite',
+                      'data-llm-audit-correct': ok ? 'true' : 'false',
+                      style: { margin: '8px 0 0', fontSize: '12px', fontWeight: 700, color: ok ? '#15803d' : '#b45309' }
+                    }, (ok ? '\u2713 Spot-on: ' : '\u2717 Try again — look closely at the source check: ') + c.why) : null);
+                }))
+            );
+          })(),
           // Print-friendly header
           h('div', { style: { marginBottom: '14px' } },
             h('h1', { style: { margin: 0, fontSize: '22px', fontWeight: 800, color: COLORS.text, letterSpacing: '-.01em' } }, __alloT('stem.llm_literacy.ai_literacy_lab_quick_reference', 'AI Literacy Lab \u2014 Quick Reference')),

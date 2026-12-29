@@ -815,7 +815,25 @@ function OutlineView(props) {
   }), " ", standardsInput))), /*#__PURE__*/React.createElement("div", {
     role: "group",
     "aria-label": tl('outline.toolbar_aria', 'Graphic organizer controls'),
-    className: "no-print print:hidden flex flex-wrap gap-2"
+    className: "no-print print:hidden flex flex-wrap gap-2",
+    onKeyDown: e => {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+      var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled]):not([hidden])')).filter(function (b) {
+        return !b.classList.contains('hidden');
+      });
+      var cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      var rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+      } catch (_) {
+        rtl = false;
+      }
+      var nextIdx = e.key === 'Home' ? 0 : e.key === 'End' ? btns.length - 1 : (cur + (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1) + btns.length) % btns.length;
+      e.preventDefault();
+      btns[nextIdx]?.focus();
+    }
   }, isTeacherMode && (generatedContent?.data?.structureType !== 'Venn Diagram' || isInteractiveVenn || isVennPlaying) && /*#__PURE__*/React.createElement("button", {
     type: "button",
     style: controlSize,
@@ -1001,7 +1019,25 @@ function OutlineView(props) {
   }, /*#__PURE__*/React.createElement("span", {
     className: "font-semibold flex-1 min-w-0"
   }, "🔊 ", outlineAudio.entries[outlineAudio.activeIdx].text), Array.isArray(generatedContent?.data?.branches) && generatedContent.data.branches.length > 1 && /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap gap-1"
+    role: "group",
+    "aria-label": tl('outline.toolbar_aria', 'Graphic organizer controls'),
+    className: "flex flex-wrap gap-1",
+    onKeyDown: e => {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+      var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+      var cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      var rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+      } catch (_) {
+        rtl = false;
+      }
+      var nextIdx = e.key === 'Home' ? 0 : e.key === 'End' ? btns.length - 1 : (cur + (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1) + btns.length) % btns.length;
+      e.preventDefault();
+      btns[nextIdx]?.focus();
+    }
   }, generatedContent.data.branches.map(function (b, bi) {
     var bIdx = outlineAudioData.firstIndexByGroup['branch:' + bi];
     if (bIdx === undefined) return null;
@@ -1014,7 +1050,7 @@ function OutlineView(props) {
       },
       className: `min-h-11 px-2.5 py-1 rounded-full text-xs font-bold border ${bActive ? 'bg-amber-300 border-amber-600 text-slate-950' : 'bg-white border-amber-300 text-slate-700 hover:bg-amber-100'}`
     }, b?.title || 'Section ' + (bi + 1));
-  }))), isTeacherMode && isEditingOutline && !isInteractiveMap && !isInteractiveVenn && !isVennPlaying && /*#__PURE__*/React.createElement("p", {
+  }))), isTeacherMode && !isEditingOutline && !isInteractiveMap && !isInteractiveVenn && !isVennPlaying && !isChallengeActive && props.adjustmentPanel, isTeacherMode && isEditingOutline && !isInteractiveMap && !isInteractiveVenn && !isVennPlaying && /*#__PURE__*/React.createElement("p", {
     role: "status",
     "data-outline-edit-banner": "true",
     className: "rounded-xl border border-orange-300 bg-orange-50 px-4 py-2.5 text-xs font-semibold text-orange-950"
@@ -1041,10 +1077,19 @@ function OutlineView(props) {
     style: controlSize,
     "data-outline-remove-concept": true,
     "aria-label": tl('outline.remove_concept_named', 'Remove concept {name}').replace('{name}', String(branch?.title || '')),
-    onClick: () => {
+    onClick: e => {
       if (typeof handleRemoveFromMapList === 'function') {
+        var container = e.currentTarget.closest('[data-outline-view="true"]');
         handleRemoveFromMapList(idx);
         announceOutline(tl('outline.concept_removed_sr', 'Removed concept {name}').replace('{name}', String(branch?.title || '')));
+        if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+          window.requestAnimationFrame(function () {
+            if (!container || !container.isConnected) return;
+            var btns = container.querySelectorAll('[data-outline-remove-concept]');
+            var target = btns[Math.min(idx, btns.length - 1)] || container.querySelector('[data-outline-add-concept-input]');
+            target?.focus();
+          });
+        }
       }
     },
     className: "inline-flex items-center justify-center shrink-0 text-indigo-700 hover:text-red-700 hover:bg-red-50 rounded-full p-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",

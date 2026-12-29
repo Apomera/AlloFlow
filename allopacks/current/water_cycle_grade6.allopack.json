@@ -123,6 +123,40 @@
             "kind": "manual",
             "resourceRef": "wc-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "wc-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "wc-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "wc-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "wc-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "wc-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "wc-frames",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "wc-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "wc-challenge",
+            "instruction": 8
+          }
         ]
       },
       "meta": "6th Grade • Homework mission • 4 auto-checking goals"
@@ -170,6 +204,68 @@
                   "anchorX": 71,
                   "anchorY": 26
                 }
+              ],
+              "explore": {
+                "imageHash": "img-1nmv-74245b93",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "leaving-the-surface",
+                  "label": "Leaving the surface",
+                  "description": "Arrows rise from sunlit water. They represent water changing to a gas that can mix with the air.",
+                  "x": 21,
+                  "y": 46,
+                  "check": {
+                    "resourceRef": "wc-quiz",
+                    "itemKey": "question-cc098062ab"
+                  },
+                  "explain": {
+                    "resourceRef": "wc-frames",
+                    "itemKey": "frame-ba6ec2ba80"
+                  },
+                  "reading": {
+                    "resourceRef": "wc-reading",
+                    "cue": "invisible gas called",
+                    "glossaryRef": "wc-glossary",
+                    "term": "Evaporation"
+                  },
+                  "practice": {
+                    "question": "If a shallow pool loses water this way, where does the water go first?",
+                    "first": "Under the pool as liquid water",
+                    "second": "Into the air as water vapor",
+                    "correctIndex": 1,
+                    "hint": "Trace the arrows and consider which change of state they show."
+                  }
+                },
+                {
+                  "id": "coming-back-down",
+                  "label": "Coming back down",
+                  "description": "The streaks below the cloud show water falling toward land. Drops may grow before they fall.",
+                  "x": 65,
+                  "y": 21,
+                  "check": {
+                    "resourceRef": "wc-quiz",
+                    "itemKey": "question-b51ce43020"
+                  },
+                  "explain": {
+                    "resourceRef": "wc-frames",
+                    "itemKey": "frame-0da81764a0"
+                  },
+                  "reading": {
+                    "resourceRef": "wc-reading",
+                    "cue": "reach the ground",
+                    "glossaryRef": "wc-glossary",
+                    "term": "Precipitation"
+                  },
+                  "practice": {
+                    "question": "Which event here counts as precipitation?",
+                    "first": "Rain reaching the mountainside",
+                    "second": "Vapor rising above the sea",
+                    "correctIndex": 0,
+                    "hint": "Check the direction and destination of the moving water."
+                  }
+                }
               ]
             },
             {
@@ -196,7 +292,69 @@
               "altSource": "vision",
               "altHash": "img-1q7b-4e4fb772",
               "decorative": false,
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1q7b-4e4fb772",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "pores-in-the-soil",
+                  "label": "Pores in the soil",
+                  "description": "Below the grass, some spaces between grains contain water and others contain air. Water entering soil has several possible paths.",
+                  "x": 26,
+                  "y": 65,
+                  "check": {
+                    "resourceRef": "wc-quiz",
+                    "itemKey": "question-9e4b2322f9"
+                  },
+                  "explain": {
+                    "resourceRef": "wc-frames",
+                    "itemKey": "frame-4d3922e732"
+                  },
+                  "reading": {
+                    "resourceRef": "wc-reading",
+                    "cue": "stay as soil moisture",
+                    "glossaryRef": "wc-glossary",
+                    "term": "Collection"
+                  },
+                  "practice": {
+                    "question": "What could happen before this water reaches the water table?",
+                    "first": "It must all reach a deep well.",
+                    "second": "Plant roots could take it up.",
+                    "correctIndex": 1,
+                    "hint": "Remember what plants need from the soil near their roots."
+                  }
+                },
+                {
+                  "id": "a-saturated-zone",
+                  "label": "A saturated zone",
+                  "description": "Water fills the spaces between the particles in the lower blue band. It can move slowly through connected gaps.",
+                  "x": 57,
+                  "y": 85,
+                  "check": {
+                    "resourceRef": "wc-quiz",
+                    "itemKey": "question-9e4b2322f9"
+                  },
+                  "explain": {
+                    "resourceRef": "wc-frames",
+                    "itemKey": "frame-4d3922e732"
+                  },
+                  "reading": {
+                    "resourceRef": "wc-reading",
+                    "cue": "saturated zone",
+                    "glossaryRef": "wc-glossary",
+                    "term": "Groundwater"
+                  },
+                  "practice": {
+                    "question": "Which part of the drawing models groundwater?",
+                    "first": "Water filling the gaps below the water table",
+                    "second": "The stream flowing across the land surface",
+                    "correctIndex": 0,
+                    "hint": "Look under the soil for an area where every gap is full of water."
+                  }
+                }
+              ]
             },
             {
               "id": "wc-img-surface-ground",
@@ -371,7 +529,41 @@
               "altSource": "vision",
               "altHash": "img-1i4b-da7582c4",
               "decorative": false,
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1i4b-da7582c4",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "droplets-outside",
+                  "label": "Droplets outside",
+                  "description": "Air next to the cold glass cools. Some of its invisible vapor can become liquid drops on the outside.",
+                  "x": 35,
+                  "y": 33,
+                  "check": {
+                    "resourceRef": "wc-quiz",
+                    "itemKey": "question-f14ec9b298"
+                  },
+                  "explain": {
+                    "resourceRef": "wc-frames",
+                    "itemKey": "frame-3e1f31cf6a"
+                  },
+                  "reading": {
+                    "resourceRef": "wc-reading",
+                    "cue": "outside of a cold glass",
+                    "glossaryRef": "wc-glossary",
+                    "term": "Condensation"
+                  },
+                  "practice": {
+                    "question": "What would make droplets possible on a sealed cold container?",
+                    "first": "Water vapor already in the room",
+                    "second": "Ice passing through the container wall",
+                    "correctIndex": 0,
+                    "hint": "Look above the liquid level on the outer surface. What touches it?"
+                  }
+                }
+              ]
             },
             {
               "id": "wc-img-rain-snow",
@@ -512,6 +704,68 @@
                   "position": "bottom-right",
                   "anchorX": 76,
                   "anchorY": 46
+                }
+              ],
+              "explore": {
+                "imageHash": "img-13ab-edb349e7",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "from-the-soil",
+                  "label": "From the soil",
+                  "description": "Roots take in water. Some of it moves up the stem and reaches the leaves.",
+                  "x": 27,
+                  "y": 75,
+                  "check": {
+                    "resourceRef": "wc-quiz",
+                    "itemKey": "question-9e4b2322f9"
+                  },
+                  "explain": {
+                    "resourceRef": "wc-frames",
+                    "itemKey": "frame-063d0a3dd2"
+                  },
+                  "reading": {
+                    "resourceRef": "wc-reading",
+                    "cue": "through their roots",
+                    "glossaryRef": "wc-glossary",
+                    "term": "Cycle"
+                  },
+                  "practice": {
+                    "question": "What source supplies the upward path inside the stem in this picture?",
+                    "first": "Rain still in a cloud",
+                    "second": "Moisture in the soil",
+                    "correctIndex": 1,
+                    "hint": "Follow the blue arrows backward to the roots."
+                  }
+                },
+                {
+                  "id": "a-leaf-releases-vapor",
+                  "label": "A leaf releases vapor",
+                  "description": "The enlarged view shows a tiny pore. Water can pass through it from the leaf into the air.",
+                  "x": 75,
+                  "y": 44,
+                  "check": {
+                    "resourceRef": "wc-quiz",
+                    "itemKey": "question-cc098062ab"
+                  },
+                  "explain": {
+                    "resourceRef": "wc-frames",
+                    "itemKey": "frame-ba6ec2ba80"
+                  },
+                  "reading": {
+                    "resourceRef": "wc-reading",
+                    "cue": "pores in their leaves",
+                    "glossaryRef": "wc-glossary",
+                    "term": "Transpiration"
+                  },
+                  "practice": {
+                    "question": "What name describes water vapor leaving this leaf through its pores?",
+                    "first": "Precipitation",
+                    "second": "Transpiration",
+                    "correctIndex": 1,
+                    "hint": "Check which process moves water from a plant into the air."
+                  }
                 }
               ]
             },
@@ -695,7 +949,8 @@
               "It changed into water vapor and mixed into the air"
             ],
             "correctAnswer": "It changed into water vapor and mixed into the air",
-            "conceptLabel": "evaporation basics"
+            "conceptLabel": "evaporation basics",
+            "studyKey": "question-cc098062ab"
           },
           {
             "type": "mcq",
@@ -707,7 +962,8 @@
               "Cotton-like fibers of frozen air"
             ],
             "correctAnswer": "Tiny floating water droplets and ice crystals",
-            "conceptLabel": "condensation and clouds"
+            "conceptLabel": "condensation and clouds",
+            "studyKey": "question-036339f356"
           },
           {
             "type": "mcq",
@@ -719,7 +975,8 @@
               "Water is made from the solid glass"
             ],
             "correctAnswer": "Water vapor cools at the surface and becomes liquid",
-            "conceptLabel": "condensation and clouds"
+            "conceptLabel": "condensation and clouds",
+            "studyKey": "question-f14ec9b298"
           },
           {
             "type": "mcq",
@@ -731,7 +988,8 @@
               "Sleet hitting a window"
             ],
             "correctAnswer": "Fog sitting over a field",
-            "conceptLabel": "precipitation forms"
+            "conceptLabel": "precipitation forms",
+            "studyKey": "question-b51ce43020"
           },
           {
             "type": "mcq",
@@ -743,7 +1001,8 @@
               "Every drop follows the same route in the same amount of time"
             ],
             "correctAnswer": "Water can return to the air without first reaching a river",
-            "conceptLabel": "multiple water pathways"
+            "conceptLabel": "multiple water pathways",
+            "studyKey": "question-9e4b2322f9"
           },
           {
             "type": "shortAnswer",
@@ -778,22 +1037,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "When the Sun warms water, it changes into ____ through a process called ____."
+            "text": "When the Sun warms water, it changes into ____ through a process called ____.",
+            "studyKey": "frame-ba6ec2ba80"
           },
           {
-            "text": "Clouds form when water vapor ____ because the air high up is ____."
+            "text": "Clouds form when water vapor ____ because the air high up is ____.",
+            "studyKey": "frame-55f4f72173"
           },
           {
-            "text": "Precipitation can fall as ____, ____, or ____, depending on ____."
+            "text": "Precipitation can fall as ____, ____, or ____, depending on ____.",
+            "studyKey": "frame-0da81764a0"
           },
           {
-            "text": "After rain, runoff ____. Water entering soil may ____. Groundwater differs from soil moisture because ____."
+            "text": "After rain, runoff ____. Water entering soil may ____. Groundwater differs from soil moisture because ____.",
+            "studyKey": "frame-4d3922e732"
           },
           {
-            "text": "The water cycle never makes new water; instead, it ____ the same water because ____."
+            "text": "The water cycle never makes new water; instead, it ____ the same water because ____.",
+            "studyKey": "frame-063d0a3dd2"
           },
           {
-            "text": "One place I saw the water cycle in real life was ____, where I noticed ____."
+            "text": "One place I saw the water cycle in real life was ____, where I noticed ____.",
+            "studyKey": "frame-3e1f31cf6a"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Scientist |\n|---|---|---|---|\n| Vocabulary | Uses everyday words only | Uses 1-2 glossary words correctly | Uses 3+ glossary words correctly and naturally |\n| Accuracy | Ideas partly mixed up | Mostly correct with one slip | Every statement scientifically correct |\n| Completeness | Fills some blanks | Fills all blanks simply | Fills all blanks with detail and connects ideas |"
@@ -854,7 +1119,41 @@
               "altSource": "vision",
               "altHash": "img-u63-a6843c17",
               "decorative": false,
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-u63-a6843c17",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "inside-a-cloud",
+                  "label": "Inside a cloud",
+                  "description": "The inset enlarges many tiny droplets. A cold cloud may also contain ice crystals.",
+                  "x": 77,
+                  "y": 32,
+                  "check": {
+                    "resourceRef": "wc-quiz",
+                    "itemKey": "question-036339f356"
+                  },
+                  "explain": {
+                    "resourceRef": "wc-frames",
+                    "itemKey": "frame-55f4f72173"
+                  },
+                  "reading": {
+                    "resourceRef": "wc-reading",
+                    "cue": "Clouds contain tiny",
+                    "glossaryRef": "wc-glossary",
+                    "term": "Vapor"
+                  },
+                  "practice": {
+                    "question": "Which material makes a cloud visible?",
+                    "first": "Tiny droplets or ice crystals",
+                    "second": "Invisible water vapor alone",
+                    "correctIndex": 0,
+                    "hint": "Compare what light can reveal in the enlarged circle with a colorless gas."
+                  }
+                }
+              ]
             },
             {
               "id": "wc-img-kettle-gap",

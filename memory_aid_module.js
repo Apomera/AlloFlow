@@ -4098,6 +4098,15 @@ function MemoryAidView(props) {
               e.stopPropagation();
               if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === "function") e.nativeEvent.stopPropagation();
               setTargetFilter("");
+            } else if (e.key === "ArrowDown") {
+              const firstChip = e.currentTarget.closest("[data-memory-aid-target-pills]")?.querySelector("button[data-memory-aid-target-chip]");
+              if (firstChip) {
+                e.preventDefault();
+                firstChip.focus();
+              }
+            } else if (e.key === "Enter" && targetFilter.trim() && matchingCards.length === 1) {
+              e.preventDefault();
+              navigateStudy(matchingCards[0].card.id);
             }
           },
           placeholder: tr("target_filter_placeholder", "Filter memory targets\u2026"),
@@ -4119,29 +4128,72 @@ function MemoryAidView(props) {
           className: "min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-teal-600"
         },
         tr("target_filter_clear", "Show all")
-      )), matchingCards.length > 0 ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1.5", role: "group", "aria-label": tr("target_stepper_group", "Quick jump to memory targets") }, matchingCards.map(({ card, i }) => {
-        const isActive = card.id === selectedCardId;
-        const hasProgress = !isTeacherMode && !previewMode && (privatePracticeByCard[card.id] || []).length > 0 || !!(card.studentDraft && card.studentDraft.trim());
-        const labelText = card.target || tr("memory_target", "Memory target");
-        return /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            key: card.id,
-            type: "button",
-            "data-memory-aid-target-chip": i,
-            "aria-current": isActive ? "step" : void 0,
-            "aria-pressed": isActive,
-            onClick: () => navigateStudy(card.id),
-            className: "inline-flex min-h-11 max-w-[16rem] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors focus-visible:ring-2 focus-visible:ring-teal-600 " + (isActive ? "border-teal-800 bg-teal-800 text-white" : hasProgress ? "border-emerald-300 bg-emerald-50 text-emerald-950 hover:bg-emerald-100" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50")
-          },
-          /* @__PURE__ */ React.createElement("span", { className: "truncate" }, i + 1, ". ", labelText),
-          hasProgress && /* @__PURE__ */ React.createElement("span", { className: "shrink-0" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2713"), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " (", tr("target_worked", "Practiced or personalized"), ")"))
-        );
-      })) : /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("span", null, tr("target_filter_empty", 'No memory targets match "{query}".', { query: targetFilter.trim() })), /* @__PURE__ */ React.createElement(
+      )), matchingCards.length > 0 ? /* @__PURE__ */ React.createElement(
+        "div",
+        {
+          className: "flex flex-wrap gap-1.5",
+          role: "group",
+          "aria-label": tr("target_stepper_group", "Quick jump to memory targets"),
+          onKeyDown: (e) => {
+            if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+            const btns = Array.from(e.currentTarget.querySelectorAll("button[data-memory-aid-target-chip]:not([disabled])"));
+            const cur = btns.indexOf(e.target);
+            if (cur < 0) return;
+            if (e.key === "ArrowUp" && cur === 0) {
+              const filterInput = e.currentTarget.closest("[data-memory-aid-target-pills]")?.querySelector('[data-memory-aid-target-filter="true"]');
+              if (filterInput) {
+                e.preventDefault();
+                filterInput.focus();
+                return;
+              }
+            }
+            if (btns.length < 2) return;
+            let rtl = false;
+            try {
+              rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+            } catch (_) {
+              rtl = false;
+            }
+            let nextIdx = cur;
+            if (e.key === "Home") nextIdx = 0;
+            else if (e.key === "End") nextIdx = btns.length - 1;
+            else if (e.key === "ArrowDown") nextIdx = (cur + 1) % btns.length;
+            else if (e.key === "ArrowUp") nextIdx = (cur - 1 + btns.length) % btns.length;
+            else nextIdx = (cur + (e.key === "ArrowRight" ? 1 : -1) * (rtl ? -1 : 1) + btns.length) % btns.length;
+            e.preventDefault();
+            btns[nextIdx]?.focus();
+          }
+        },
+        matchingCards.map(({ card, i }) => {
+          const isActive = card.id === selectedCardId;
+          const hasProgress = !isTeacherMode && !previewMode && (privatePracticeByCard[card.id] || []).length > 0 || !!(card.studentDraft && card.studentDraft.trim());
+          const labelText = card.target || tr("memory_target", "Memory target");
+          return /* @__PURE__ */ React.createElement(
+            "button",
+            {
+              key: card.id,
+              type: "button",
+              "data-memory-aid-target-chip": i,
+              "aria-current": isActive ? "step" : void 0,
+              "aria-pressed": isActive,
+              onClick: () => navigateStudy(card.id),
+              className: "inline-flex min-h-11 max-w-[16rem] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors focus-visible:ring-2 focus-visible:ring-teal-600 " + (isActive ? "border-teal-800 bg-teal-800 text-white" : hasProgress ? "border-emerald-300 bg-emerald-50 text-emerald-950 hover:bg-emerald-100" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50")
+            },
+            /* @__PURE__ */ React.createElement("span", { className: "truncate" }, i + 1, ". ", labelText),
+            hasProgress && /* @__PURE__ */ React.createElement("span", { className: "shrink-0" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2713"), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " (", tr("target_worked", "Practiced or personalized"), ")"))
+          );
+        })
+      ) : /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("span", null, tr("target_filter_empty", 'No memory targets match "{query}".', { query: targetFilter.trim() })), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
-          onClick: () => setTargetFilter(""),
+          "data-memory-aid-target-empty-clear": "true",
+          onClick: (e) => {
+            const filterInput = e.currentTarget.closest("[data-memory-aid-target-pills]")?.querySelector('[data-memory-aid-target-filter="true"]');
+            setTargetFilter("");
+            if (filterInput && typeof filterInput.focus === "function") filterInput.focus();
+          },
           className: "min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-bold text-slate-800 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-teal-600"
         },
         tr("target_filter_clear", "Show all")

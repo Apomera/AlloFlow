@@ -2029,6 +2029,79 @@
     return withManifest(html, { learner: clean || undefined });
   }
 
+  function normalizeAudioWordKey(raw) {
+    var clean = str(raw).trim().toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
+    return /^[a-z][a-z'-]{0,30}$/.test(clean) ? clean : '';
+  }
+
+  function hydrateTilesAudio(rawFolders, rawAudio, wordLookupMap, options) {
+    var o = isObj(options) ? options : {};
+    var boardLang = str(o.lang || 'en').trim().toLowerCase() || 'en';
+    var overwrite = o.overwrite === true;
+    var folders = normalizeFolders(rawFolders);
+    var audio = Object.create(null);
+    if (isObj(rawAudio)) {
+      Object.keys(rawAudio).forEach(function (k) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        var clean = validateMediaDataUri(rawAudio[k], 'audio');
+        if (clean) audio[k] = clean;
+      });
+    }
+    var lookup = Object.create(null);
+    if (isObj(wordLookupMap)) {
+      Object.keys(wordLookupMap).forEach(function (k) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        var norm = normalizeAudioWordKey(k);
+        var clean = norm ? validateMediaDataUri(wordLookupMap[k], 'audio') : null;
+        if (norm && clean) lookup[norm] = clean;
+      });
+    }
+    var hydratedCount = 0;
+    var englishTileCount = 0;
+    var coveredCount = 0;
+    var missingWords = [];
+    var missingSeen = Object.create(null);
+    folders.forEach(function (f) {
+      var fLang = str(f.lang || boardLang).trim().toLowerCase() || 'en';
+      f.tiles.forEach(function (t) {
+        var tLang = str(t.lang || fLang).trim().toLowerCase() || 'en';
+        var isEn = tLang === 'en' || tLang.indexOf('en-') === 0;
+        var hasValid = !!(t.audioId && own(audio, t.audioId));
+        if (isEn) englishTileCount++;
+        if (hasValid && !overwrite) {
+          if (isEn) coveredCount++;
+          return;
+        }
+        if (!isEn) return;
+        var speakKey = normalizeAudioWordKey(t.speak || t.label);
+        var labelKey = normalizeAudioWordKey(t.label);
+        var matchKey = (speakKey && own(lookup, speakKey)) ? speakKey : ((labelKey && own(lookup, labelKey)) ? labelKey : '');
+        if (matchKey) {
+          var clipId = 'wb_' + matchKey;
+          audio[clipId] = lookup[matchKey];
+          t.audioId = clipId;
+          hydratedCount++;
+          coveredCount++;
+        } else {
+          var miss = str(t.speak || t.label).trim();
+          var missLow = miss.toLowerCase();
+          if (miss && !missingSeen[missLow]) {
+            missingSeen[missLow] = true;
+            missingWords.push(miss);
+          }
+        }
+      });
+    });
+    return {
+      folders: folders,
+      audio: audio,
+      hydratedCount: hydratedCount,
+      englishTileCount: englishTileCount,
+      coveredCount: coveredCount,
+      missingWords: missingWords,
+    };
+  }
+
   // ---------------------------------------------------------------------------
   // Build Offline AAC Communication Board Packet
   // ---------------------------------------------------------------------------
@@ -2060,6 +2133,12 @@
       var clean = validateMediaDataUri(rawAudio[k], 'audio');
       if (clean) audio[k] = clean;
     });
+
+    if (isObj(o.wordAudioMap)) {
+      var hydrated = hydrateTilesAudio(folders, audio, o.wordAudioMap, { lang: lang });
+      folders = hydrated.folders;
+      audio = hydrated.audio;
+    }
 
     // Only keep tile media IDs that exist, and prune unreferenced images/audio so packets stay lean
     var usedImages = Object.create(null);
@@ -2400,6 +2479,8 @@
     quickBoards: quickBoards,
     starterById: starterById,
     normalizeFolders: normalizeFolders,
+    normalizeAudioWordKey: normalizeAudioWordKey,
+    hydrateTilesAudio: hydrateTilesAudio,
     validateMediaDataUri: validateMediaDataUri,
     formatTilesText: formatTilesText,
     parseTilesText: parseTilesText,

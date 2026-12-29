@@ -61,11 +61,11 @@
   }
 
 
-  var CLAB_CSS = ".clab-root{\n    --bg:#0f151c; --panel:#161f29; --panel2:#1c2836; --card:#19242f;\n    --line:#26364a; --line2:#31465e;\n    --ink:#e8eef4; --ink2:#9fb0c1; --ink3:#66788a;\n    --accent:#f2a63c; --accent-dim:#8a5f22;\n    --ke:#3f8fd2; --pe:#c05fa0; --heat:#c47c2f;\n    --good:#59c98d; --warn:#f2c14e; --bad:#e5484d;\n    --mono:\"Cascadia Code\",Consolas,\"SF Mono\",ui-monospace,Menlo,monospace;\n    --sans:\"Segoe UI\",system-ui,-apple-system,\"Helvetica Neue\",sans-serif;\n  }.clab-root *{box-sizing:border-box}.clab-root [hidden]{display:none !important}.clab-root #clab-app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);\n       color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45}.clab-root /* ---------- top bar ---------- */\n  #clab-top{display:flex;align-items:center;justify-content:space-between;gap:12px;\n       padding:0 14px;height:52px;flex:none;background:var(--panel);\n       border-bottom:1px solid var(--line)}.clab-root .brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.clab-root .brand .name{font-weight:700;letter-spacing:.14em;font-size:15px}.clab-root .brand .name em{color:var(--accent);font-style:normal}.clab-root .brand .sub{color:var(--ink3);font-size:11px;letter-spacing:.08em;text-transform:uppercase}.clab-root .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.clab-root button{font-family:var(--sans);font-size:13px;color:var(--ink);\n         background:var(--panel2);border:1px solid var(--line2);border-radius:6px;\n         padding:6px 12px;cursor:pointer}.clab-root button:hover{border-color:var(--accent-dim)}.clab-root button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.clab-root button.primary{background:var(--accent);border-color:var(--accent);color:#22160a;font-weight:700}.clab-root button.primary:hover{filter:brightness(1.08)}.clab-root button.ghost{background:transparent;border-color:var(--line);color:var(--ink2)}.clab-root button:disabled{opacity:.45;cursor:default}.clab-root button.danger{color:var(--bad);border-color:var(--bad)}.clab-root .clab-sel{font-family:var(--sans);font-size:12.5px;color:var(--ink);\n         background:var(--panel2);border:1px solid var(--line2);border-radius:6px;\n         padding:5px 8px;cursor:pointer}.clab-root .clab-sel:hover{border-color:var(--accent-dim)}.clab-root .clab-sel:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.clab-root /* ---------- main split ---------- */\n  #clab-main{display:flex;flex:1;min-height:0}.clab-root #clab-side{width:346px;flex:none;display:flex;flex-direction:column;background:var(--panel);\n        border-right:1px solid var(--line);min-height:0}.clab-root #clab-tabs{display:flex;flex:none;border-bottom:1px solid var(--line)}.clab-root #clab-tabs button{flex:1;border:0;border-radius:0;background:transparent;color:var(--ink3);\n               padding:10px 0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;\n               border-bottom:2px solid transparent}.clab-root #clab-tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}.clab-root #clab-side section{overflow-y:auto;padding:14px;flex:1;min-height:0}.clab-root .eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);\n           margin:0 0 6px;font-weight:600}.clab-root .card{background:var(--card);border:1px solid var(--line);border-radius:8px;\n        padding:12px;margin-bottom:12px}.clab-root .card h3{margin:0 0 6px;font-size:13px;font-weight:600}.clab-root .hint{color:var(--ink2);font-size:12.5px;margin:0 0 10px}.clab-root .hint b{color:var(--ink)}.clab-root kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);\n      border:1px solid var(--line2);border-radius:4px;padding:0 5px}.clab-root .row{display:flex;gap:8px;align-items:center;margin:8px 0}.clab-root .row label{flex:none;width:64px;color:var(--ink2);font-size:12px}.clab-root .row input[type=range]{flex:1;accent-color:var(--accent)}.clab-root .row .val{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;\n            width:64px;text-align:right;color:var(--ink)}.clab-root .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.clab-root .coords{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--ink3)}.clab-root /* ---------- certification ---------- */\n  .marker-legend{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 10px}.clab-root .marker-legend span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2)}.clab-root .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}.clab-root .prob .given{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;\n               color:var(--ink2);background:var(--panel2);border-radius:6px;padding:7px 9px;margin:8px 0}.clab-root .prob .ask{font-size:13px;margin:6px 0}.clab-root .ansrow{display:flex;gap:8px;align-items:center;margin-top:8px}.clab-root .ansrow input[type=number]{font-family:var(--mono);font-variant-numeric:tabular-nums;\n      width:110px;background:var(--panel2);color:var(--ink);border:1px solid var(--line2);\n      border-radius:6px;padding:6px 8px;font-size:13px}.clab-root .ansrow input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.clab-root .ansrow .unit{color:var(--ink3);font-size:12px;width:40px}.clab-root .verdict{font-size:12px;font-weight:600;margin-left:auto}.clab-root .verdict.ok{color:var(--good)}.clab-root .verdict.no{color:var(--bad)}.clab-root details.work{margin-top:8px}.clab-root details.work summary{cursor:pointer;color:var(--ink3);font-size:12px}.clab-root details.work div{font-family:var(--mono);font-size:11.5px;color:var(--ink2);\n                   padding:6px 0 0;line-height:1.7}.clab-root table.cert{width:100%;border-collapse:collapse;font-family:var(--mono);\n             font-variant-numeric:tabular-nums;font-size:11.5px;margin-top:8px}.clab-root table.cert th{color:var(--ink3);font-weight:600;text-align:right;padding:4px 6px;\n                border-bottom:1px solid var(--line);font-size:10.5px;letter-spacing:.06em}.clab-root table.cert td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--line);color:var(--ink)}.clab-root table.cert th:first-child,.clab-root table.cert td:first-child{text-align:left}.clab-root .certbanner{border-radius:8px;padding:12px;margin-top:12px;font-weight:600;font-size:14px;\n              border:1px solid var(--line2);background:var(--panel2)}.clab-root .certbanner.pass{border-color:var(--good);color:var(--good)}.clab-root .certbanner.fail{border-color:var(--bad);color:var(--bad)}.clab-root /* ---------- report ---------- */\n  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.clab-root .stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px}.clab-root .stat .k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}.clab-root .stat .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:17px;margin-top:2px}.clab-root .stat .v small{font-size:11px;color:var(--ink3)}.clab-root .rating{margin:10px 0}.clab-root .rating .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:4px}.clab-root .rating .lbl .num{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}.clab-root .rbar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}.clab-root .rbar i{display:block;height:100%;border-radius:4px}.clab-root .modebtn.on{border-color:var(--accent);color:var(--accent)}.clab-root .choice button{display:block;width:100%;text-align:left;margin-top:6px}.clab-root .choice button.on{border-color:var(--accent);color:var(--accent);background:rgba(242,166,60,.08)}.clab-root .exline{font-size:12.5px;margin:6px 0;color:var(--ink2)}.clab-root .exline b.ok{color:var(--good)}.clab-root .exline b.no{color:var(--bad)}.clab-root .mission{display:flex;gap:10px;align-items:flex-start;background:var(--card);\n           border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}.clab-root .mission .mi{font-size:19px;flex:none;width:26px;text-align:center;filter:grayscale(1);opacity:.55}.clab-root .mission.done .mi{filter:none;opacity:1}.clab-root .mission .mt{font-size:13px;font-weight:600}.clab-root .mission.done .mt{color:var(--good)}.clab-root .mission .md{font-size:12px;color:var(--ink2)}.clab-root .mission .stamp{margin-left:auto;flex:none;font-size:11px;color:var(--good);font-weight:700}.clab-root #clab-gball{width:64px;height:64px;display:block;margin-top:4px;border-radius:6px}.clab-root .chart{width:100%;height:74px;display:block;margin:2px 0 6px}.clab-root .chlabel{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-top:6px}.clab-root .chnote{font-family:var(--mono);font-size:10px;color:var(--ink3);margin:2px 0 0}.clab-root .viol{display:flex;flex-direction:column;gap:6px;margin-top:10px}.clab-root .viol span{font-size:12px;color:var(--bad);background:rgba(229,72,77,.08);\n             border:1px solid rgba(229,72,77,.35);border-radius:6px;padding:5px 9px}.clab-root .viol span.okline{color:var(--good);background:rgba(89,201,141,.07);border-color:rgba(89,201,141,.3)}.clab-root /* ---------- viewport & HUD ---------- */\n  #clab-viewport{flex:1;position:relative;min-width:0;min-height:0;background:#121a24}.clab-root #clab-gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.clab-root #clab-hud{position:absolute;left:12px;bottom:12px;display:flex;gap:14px;align-items:flex-end;\n       background:rgba(15,21,28,.82);border:1px solid var(--line);border-radius:10px;\n       padding:10px 14px;pointer-events:none;backdrop-filter:blur(3px)}.clab-root .hudcol{display:flex;flex-direction:column;gap:2px}.clab-root .hudk{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);font-weight:600}.clab-root .hudv{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:21px;line-height:1.1}.clab-root .hudv small{font-size:10.5px;color:var(--ink3)}.clab-root .gmeter{width:120px}.clab-root .gtrack{position:relative;height:9px;background:var(--panel2);border-radius:5px;margin-top:5px;overflow:hidden}.clab-root .gtrack .zone{position:absolute;top:0;bottom:0;background:rgba(229,72,77,.28)}.clab-root .gtrack .zero{position:absolute;top:-1px;bottom:-1px;width:1px;background:var(--ink3)}.clab-root .gtrack .fill{position:absolute;top:1px;bottom:1px;background:var(--accent);border-radius:4px}.clab-root .gval{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;margin-top:3px}.clab-root .gval.hot{color:var(--bad)}.clab-root .ebar{display:flex;width:170px;height:12px;border-radius:6px;overflow:hidden;\n        background:var(--panel2);margin-top:5px}.clab-root .ebar i{display:block;height:100%}.clab-root .ebar i+i{border-left:2px solid var(--bg)}.clab-root .elegend{display:flex;gap:8px;margin-top:4px;font-size:9.5px;letter-spacing:.1em;color:var(--ink3)}.clab-root .elegend b{font-weight:600}.clab-root .elegend .ke{color:var(--ke)}.clab-root .elegend .pe{color:var(--pe)}.clab-root .elegend .heat{color:var(--heat)}.clab-root #clab-xrayLegend{position:absolute;top:12px;right:12px;background:rgba(15,21,28,.85);\n              border:1px solid var(--line);border-radius:8px;padding:8px 12px;width:190px;\n              pointer-events:none;backdrop-filter:blur(3px)}.clab-root .xbar{height:10px;border-radius:5px;margin-top:6px;\n        background:linear-gradient(90deg,#c05fa0 0%,#3f8fd2 18%,#4a5865 28%,#f2a63c 57%,#e5484d 100%)}.clab-root .xlabels{display:flex;justify-content:space-between;font-family:var(--mono);\n           font-size:9.5px;color:var(--ink3);margin-top:3px}.clab-root .photo img{width:100%;border-radius:6px;display:block}.clab-root .photo a{color:var(--accent);font-size:12px}.clab-root #clab-guide{position:absolute;inset:24px;max-width:820px;margin:0 auto;overflow-y:auto;\n         background:rgba(15,21,28,.96);border:1px solid var(--line2);border-radius:14px;\n         padding:16px 18px;backdrop-filter:blur(5px);z-index:8}.clab-root .gd-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.clab-root .gd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.clab-root .gd-grid .card{margin:0}.clab-root .gd-grid h3{margin:0 0 6px;font-size:13px}@media (max-width:900px){.clab-root .gd-grid{grid-template-columns:1fr} }.clab-root .swatch{width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);\n          padding:0;cursor:pointer}.clab-root .swatch.on{border-color:var(--ink);outline:2px solid var(--accent)}.clab-root #clab-rideQ{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);\n         width:min(470px,92%);background:rgba(15,21,28,.95);border:1px solid var(--line2);\n         border-radius:12px;padding:14px 16px;backdrop-filter:blur(4px)}.clab-root .rq-top{display:flex;justify-content:space-between;align-items:baseline}.clab-root .rq-pts{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--accent)}.clab-root #clab-rqTimer{display:block;height:4px;background:var(--panel2);border-radius:2px;margin:8px 0 10px;overflow:hidden}.clab-root #clab-rqTimerFill{display:block;height:100%;background:var(--accent);width:100%}.clab-root #clab-rqText{margin:0 0 10px;font-size:14px}.clab-root #clab-rqText b{color:var(--accent)}.clab-root .clab-viz{height:74px;margin:0 0 10px;display:none}.clab-root .clab-viz svg{display:block;height:100%;width:100%}.clab-root .clab-viz.on{display:block}.clab-root .clab-viz .clab-ans{transform-box:fill-box;transform-origin:center}.clab-root .clab-viz .clab-ans.reveal{fill:var(--good) !important;filter:drop-shadow(0 0 5px rgba(89,201,141,.75));animation:clabAnsPop .62s cubic-bezier(.2,.8,.2,1)}@keyframes clabAnsPop{0%{transform:scaleX(.06) scale(.72)}58%{transform:scaleX(1) scale(1.42)}100%{transform:scaleX(1) scale(1)}}.clab-root .clab-spark{position:absolute;width:var(--sz,7px);height:var(--sz,7px);border-radius:50%;pointer-events:none;opacity:0;animation:clabSpark .8s ease-out var(--delay,0ms) forwards}.clab-root .clab-spark.diamond{border-radius:1px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.clab-root .clab-spark.streak{width:calc(var(--sz,7px) * 1.8);height:3px;border-radius:3px}@keyframes clabSpark{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.25)}}@media (prefers-reduced-motion:reduce){.clab-root .clab-viz .clab-ans.reveal{animation:none}.clab-root .clab-spark{display:none}}.clab-root #clab-rideQ{max-height:calc(100% - 156px);overflow-y:auto;overscroll-behavior:contain;z-index:6}@media (max-width:760px),(max-height:620px){.clab-root #clab-rideQ{top:8px;bottom:auto;max-height:calc(100% - 16px)}}.clab-root .clab-build-start{border-color:rgba(242,166,60,.5);background:linear-gradient(145deg,rgba(242,166,60,.12),rgba(63,143,210,.08)),var(--card);box-shadow:inset 3px 0 0 var(--accent)}.clab-root .clab-build-start h3{font-size:16px}.clab-root .clab-build-steps{display:grid;gap:5px;margin:10px 0 12px;padding:0;list-style:none;counter-reset:build}.clab-root .clab-build-steps li{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:12px}.clab-root .clab-build-steps li:before{counter-increment:build;content:counter(build);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#22160a;font:700 11px var(--mono)}.clab-root .clab-node-prompt{border-style:dashed}.clab-root .clab-build-coach{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid rgba(242,166,60,.6);border-radius:999px;background:rgba(15,21,28,.88);box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none}.clab-root .clab-build-coach small{display:block;color:var(--ink2);font-size:10px}.clab-root .clab-node-beacon{width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px rgba(242,166,60,.14);animation:clabBeacon 1.8s ease-in-out infinite}@keyframes clabBeacon{50%{box-shadow:0 0 0 10px rgba(242,166,60,0)}}.clab-root #clab-viewport.ride-question-open:after{content:\"\";position:absolute;inset:0;z-index:5;background:radial-gradient(circle at 50% 55%,rgba(15,21,28,.18),rgba(15,21,28,.62));pointer-events:none}.clab-root #clab-rideQ:not([hidden]){animation:clabCardIn .28s ease-out}.clab-root #clab-rideQ.is-correct{border-color:rgba(89,201,141,.85);box-shadow:0 0 0 1px rgba(89,201,141,.18),0 16px 44px rgba(0,0,0,.38),0 0 28px rgba(89,201,141,.12)}.clab-root #clab-rideQ.is-wrong{border-color:rgba(229,72,77,.8);box-shadow:0 0 0 1px rgba(229,72,77,.14),0 16px 44px rgba(0,0,0,.38)}@keyframes clabCardIn{0%{opacity:0;transform:translateX(-50%) translateY(10px) scale(.98)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}.clab-root .rq-scorebox{position:relative;display:flex;align-items:center;gap:7px}.clab-root .rq-streak{padding:2px 7px;border-radius:999px;background:rgba(242,166,60,.14);border:1px solid rgba(242,166,60,.34);color:var(--accent);font:700 10px var(--mono)}.clab-root .rq-delta{position:absolute;right:0;top:16px;color:var(--good);font:800 13px var(--mono);opacity:0}.clab-root .rq-delta.on{animation:clabScoreGain .75s ease-out}@keyframes clabScoreGain{0%{opacity:0;transform:translateY(4px) scale(.8)}25%{opacity:1}100%{opacity:0;transform:translateY(-18px) scale(1.12)}}.clab-root #clab-rqTimerFill{transition:width .1s linear,background .2s}.clab-root #clab-rqTimer.urgent #clab-rqTimerFill{background:#e98436}.clab-root #clab-rqTimer.critical #clab-rqTimerFill{background:var(--bad);animation:clabTimerPulse .55s ease-in-out infinite alternate}.clab-root #clab-rqTimer.done #clab-rqTimerFill{background:var(--good)}@keyframes clabTimerPulse{to{filter:brightness(1.5)}}.clab-root .choice button{position:relative;min-height:40px;padding-left:42px;transition:border-color .18s,background .18s,color .18s,transform .18s}.clab-root .choice button:before{content:attr(data-key);position:absolute;left:10px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--panel);border:1px solid var(--line2);color:var(--ink2);font:700 10px var(--mono)}.clab-root .choice button.picked{border-color:var(--accent)}.clab-root .choice button.correct{border-color:var(--good);color:var(--good);background:rgba(89,201,141,.11)}.clab-root .choice button.correct:before{content:\"✓\";border-color:var(--good);color:var(--good)}.clab-root .choice button.wrong{border-color:var(--bad);color:#ffb4b6;background:rgba(229,72,77,.1)}.clab-root .choice button.wrong:before{content:\"×\";border-color:var(--bad);color:var(--bad)}.clab-root .choice button:disabled{opacity:1}.clab-root #clab-rqTimer.failed #clab-rqTimerFill{background:var(--bad)}.clab-root #clab-rqNumRow.correct input{border-color:var(--good);box-shadow:0 0 0 2px rgba(89,201,141,.12)}.clab-root #clab-rqNumRow.wrong input{border-color:var(--bad);box-shadow:0 0 0 2px rgba(229,72,77,.1)}.clab-root #clab-rqFeed:not(:empty){padding:8px 10px;border-radius:7px;background:rgba(255,255,255,.035);border-left:3px solid var(--line2)}.clab-root #clab-rideQ.is-correct #clab-rqFeed{border-left-color:var(--good);background:rgba(89,201,141,.07)}.clab-root #clab-rideQ.is-wrong #clab-rqFeed{border-left-color:var(--bad);background:rgba(229,72,77,.06)}.clab-root .clab-viz.on{padding:4px 8px;border:1px solid rgba(49,70,94,.72);border-radius:8px;background:linear-gradient(180deg,rgba(63,143,210,.055),rgba(89,201,141,.025))}.clab-root .ride-result-grid{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;margin:10px 0}.clab-root .ride-accuracy{--pct:0;display:grid;place-items:center;width:90px;height:90px;border-radius:50%;background:conic-gradient(var(--good) calc(var(--pct) * 1%),var(--panel2) 0);position:relative}.clab-root .ride-accuracy:before{content:\"\";position:absolute;inset:8px;border-radius:50%;background:var(--panel)}.clab-root .ride-accuracy span{position:relative;text-align:center;font:800 20px var(--mono)}.clab-root .ride-accuracy small{display:block;color:var(--ink3);font:600 9px var(--sans);text-transform:uppercase;letter-spacing:.08em}.clab-root .ride-checkpoints{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.clab-root .ride-checkpoints i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-style:normal;font-size:11px;background:var(--panel2);border:1px solid var(--line2)}.clab-root .ride-checkpoints i.ok{color:var(--good);border-color:rgba(89,201,141,.5);background:rgba(89,201,141,.08)}.clab-root .ride-checkpoints i.no{color:var(--bad);border-color:rgba(229,72,77,.45);background:rgba(229,72,77,.07)}@media (prefers-reduced-motion:reduce){.clab-root .clab-node-beacon,.clab-root #clab-rideQ:not([hidden]),.clab-root .rq-delta.on,.clab-root #clab-rqTimer.critical #clab-rqTimerFill{animation:none}}@media (max-width:760px){.clab-root .clab-build-coach{top:48px;max-width:90%}.clab-root .ride-result-grid{grid-template-columns:1fr}.clab-root .ride-accuracy{margin:auto}}.clab-root #clab-rideEnd{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);\n           width:min(400px,92%);background:rgba(15,21,28,.96);border:1px solid var(--line2);\n           border-radius:12px;padding:16px 18px;backdrop-filter:blur(4px)}.clab-root #clab-rideEnd .big{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:26px;color:var(--accent)}.clab-root #clab-rideEnd .exline{margin:4px 0}.clab-root #clab-banner{position:absolute;top:14px;left:50%;transform:translateX(-50%);\n          background:rgba(22,31,41,.94);border:1px solid var(--line2);border-radius:8px;\n          padding:9px 18px;font-size:13.5px;pointer-events:none;max-width:70%;text-align:center}.clab-root #clab-banner.pass{border-color:var(--good);color:var(--good)}.clab-root #clab-banner.fail{border-color:var(--bad);color:var(--bad)}.clab-root #clab-err{position:absolute;inset:auto 12px 12px 12px;background:#2a1214;border:1px solid var(--bad);\n       color:#ffb4b6;border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:12px;z-index:9}@media (prefers-reduced-motion:reduce){.clab-root *{scroll-behavior:auto} }@media (max-width:760px){.clab-root #clab-main{flex-direction:column}.clab-root #clab-side{width:100%;max-height:46%;border-right:0;border-bottom:1px solid var(--line)}\n  }.clab-root .clab-start-note,.clab-root .clab-element-note,.clab-root .clab-safety-note{margin:8px 0 0;color:var(--ink3);font-size:11px}.clab-root .clab-element-card{border-color:rgba(63,143,210,.38)}.clab-root .clab-element-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.clab-root .clab-element-btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:48px;padding:7px 9px;text-align:left}.clab-root .clab-element-btn b{font-size:12px}.clab-root .clab-element-btn small{color:var(--ink3);font-size:10px}.clab-root .clab-element-wide{grid-column:1/-1}.clab-root .clab-safety-card{border-color:rgba(242,193,78,.34)}.clab-root .clab-safety-summary{display:flex;align-items:center;gap:8px;font-weight:700;font-size:12.5px}.clab-root .clab-safety-summary:before{content:\"!\";display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:rgba(242,193,78,.14);border:1px solid rgba(242,193,78,.45);color:var(--warn);font:800 12px var(--mono)}.clab-root .clab-safety-summary.safe{color:var(--good)}.clab-root .clab-safety-summary.safe:before{content:\"✓\";background:rgba(89,201,141,.12);border-color:rgba(89,201,141,.42);color:var(--good)}.clab-root .clab-safety-list{display:grid;gap:7px;margin-top:9px}.clab-root .clab-safety-item{display:grid;grid-template-columns:22px 1fr auto;gap:7px;align-items:start;padding:8px;border:1px solid rgba(242,193,78,.28);border-radius:7px;background:rgba(242,193,78,.055)}.clab-root .clab-safety-item.bad{border-color:rgba(229,72,77,.34);background:rgba(229,72,77,.055)}.clab-root .clab-safety-num{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--warn);color:#241b08;font:800 10px var(--mono)}.clab-root .clab-safety-item.bad .clab-safety-num{background:var(--bad);color:white}.clab-root .clab-safety-copy b{display:block;font-size:11.5px}.clab-root .clab-safety-copy small{display:block;color:var(--ink2);font-size:10.5px;line-height:1.35;margin-top:2px}.clab-root .clab-safety-jump{padding:4px 7px;font-size:10px;white-space:nowrap}@media (max-width:760px){.clab-root .clab-element-btn{min-height:44px}}\n";
+  var CLAB_CSS = ".clab-root{\n    --bg:#0f151c; --panel:#161f29; --panel2:#1c2836; --card:#19242f;\n    --line:#26364a; --line2:#31465e;\n    --ink:#e8eef4; --ink2:#9fb0c1; --ink3:#66788a;\n    --accent:#f2a63c; --accent-dim:#8a5f22;\n    --ke:#3f8fd2; --pe:#c05fa0; --heat:#c47c2f;\n    --good:#59c98d; --warn:#f2c14e; --bad:#e5484d;\n    --mono:\"Cascadia Code\",Consolas,\"SF Mono\",ui-monospace,Menlo,monospace;\n    --sans:\"Segoe UI\",system-ui,-apple-system,\"Helvetica Neue\",sans-serif;\n  }.clab-root *{box-sizing:border-box}.clab-root [hidden]{display:none !important}.clab-root #clab-app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);\n       color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.45}.clab-root /* ---------- top bar ---------- */\n  #clab-top{display:flex;align-items:center;justify-content:space-between;gap:12px;\n       padding:0 14px;height:52px;flex:none;background:var(--panel);\n       border-bottom:1px solid var(--line)}.clab-root .brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.clab-root .brand .name{font-weight:700;letter-spacing:.14em;font-size:15px}.clab-root .brand .name em{color:var(--accent);font-style:normal}.clab-root .brand .sub{color:var(--ink3);font-size:11px;letter-spacing:.08em;text-transform:uppercase}.clab-root .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.clab-root button{font-family:var(--sans);font-size:13px;color:var(--ink);\n         background:var(--panel2);border:1px solid var(--line2);border-radius:6px;\n         padding:6px 12px;cursor:pointer}.clab-root button:hover{border-color:var(--accent-dim)}.clab-root button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.clab-root button.primary{background:var(--accent);border-color:var(--accent);color:#22160a;font-weight:700}.clab-root button.primary:hover{filter:brightness(1.08)}.clab-root button.ghost{background:transparent;border-color:var(--line);color:var(--ink2)}.clab-root button:disabled{opacity:.45;cursor:default}.clab-root button.danger{color:var(--bad);border-color:var(--bad)}.clab-root .clab-sel{font-family:var(--sans);font-size:12.5px;color:var(--ink);\n         background:var(--panel2);border:1px solid var(--line2);border-radius:6px;\n         padding:5px 8px;cursor:pointer}.clab-root .clab-sel:hover{border-color:var(--accent-dim)}.clab-root .clab-sel:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.clab-root /* ---------- main split ---------- */\n  #clab-main{display:flex;flex:1;min-height:0}.clab-root #clab-side{width:346px;flex:none;display:flex;flex-direction:column;background:var(--panel);\n        border-right:1px solid var(--line);min-height:0}.clab-root #clab-tabs{display:flex;flex:none;border-bottom:1px solid var(--line)}.clab-root #clab-tabs button{flex:1;border:0;border-radius:0;background:transparent;color:var(--ink3);\n               padding:10px 0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;\n               border-bottom:2px solid transparent}.clab-root #clab-tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}.clab-root #clab-side section{overflow-y:auto;padding:14px;flex:1;min-height:0}.clab-root .eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);\n           margin:0 0 6px;font-weight:600}.clab-root .card{background:var(--card);border:1px solid var(--line);border-radius:8px;\n        padding:12px;margin-bottom:12px}.clab-root .card h3{margin:0 0 6px;font-size:13px;font-weight:600}.clab-root .hint{color:var(--ink2);font-size:12.5px;margin:0 0 10px}.clab-root .hint b{color:var(--ink)}.clab-root kbd{font-family:var(--mono);font-size:11px;background:var(--panel2);\n      border:1px solid var(--line2);border-radius:4px;padding:0 5px}.clab-root .row{display:flex;gap:8px;align-items:center;margin:8px 0}.clab-root .row label{flex:none;width:64px;color:var(--ink2);font-size:12px}.clab-root .row input[type=range]{flex:1;accent-color:var(--accent)}.clab-root .row .val{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;\n            width:64px;text-align:right;color:var(--ink)}.clab-root .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.clab-root .coords{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--ink3)}.clab-root /* ---------- certification ---------- */\n  .marker-legend{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 10px}.clab-root .marker-legend span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2)}.clab-root .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}.clab-root .prob .given{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;\n               color:var(--ink2);background:var(--panel2);border-radius:6px;padding:7px 9px;margin:8px 0}.clab-root .prob .ask{font-size:13px;margin:6px 0}.clab-root .ansrow{display:flex;gap:8px;align-items:center;margin-top:8px}.clab-root .ansrow input[type=number]{font-family:var(--mono);font-variant-numeric:tabular-nums;\n      width:110px;background:var(--panel2);color:var(--ink);border:1px solid var(--line2);\n      border-radius:6px;padding:6px 8px;font-size:13px}.clab-root .ansrow input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.clab-root .ansrow .unit{color:var(--ink3);font-size:12px;width:40px}.clab-root .verdict{font-size:12px;font-weight:600;margin-left:auto}.clab-root .verdict.ok{color:var(--good)}.clab-root .verdict.no{color:var(--bad)}.clab-root details.work{margin-top:8px}.clab-root details.work summary{cursor:pointer;color:var(--ink3);font-size:12px}.clab-root details.work div{font-family:var(--mono);font-size:11.5px;color:var(--ink2);\n                   padding:6px 0 0;line-height:1.7}.clab-root table.cert{width:100%;border-collapse:collapse;font-family:var(--mono);\n             font-variant-numeric:tabular-nums;font-size:11.5px;margin-top:8px}.clab-root table.cert th{color:var(--ink3);font-weight:600;text-align:right;padding:4px 6px;\n                border-bottom:1px solid var(--line);font-size:10.5px;letter-spacing:.06em}.clab-root table.cert td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--line);color:var(--ink)}.clab-root table.cert th:first-child,.clab-root table.cert td:first-child{text-align:left}.clab-root .certbanner{border-radius:8px;padding:12px;margin-top:12px;font-weight:600;font-size:14px;\n              border:1px solid var(--line2);background:var(--panel2)}.clab-root .certbanner.pass{border-color:var(--good);color:var(--good)}.clab-root .certbanner.fail{border-color:var(--bad);color:var(--bad)}.clab-root /* ---------- report ---------- */\n  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.clab-root .stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px}.clab-root .stat .k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3)}.clab-root .stat .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:17px;margin-top:2px}.clab-root .stat .v small{font-size:11px;color:var(--ink3)}.clab-root .rating{margin:10px 0}.clab-root .rating .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:4px}.clab-root .rating .lbl .num{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}.clab-root .rbar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}.clab-root .rbar i{display:block;height:100%;border-radius:4px}.clab-root .modebtn.on{border-color:var(--accent);color:var(--accent)}.clab-root .choice button{display:block;width:100%;text-align:left;margin-top:6px}.clab-root .choice button.on{border-color:var(--accent);color:var(--accent);background:rgba(242,166,60,.08)}.clab-root .exline{font-size:12.5px;margin:6px 0;color:var(--ink2)}.clab-root .exline b.ok{color:var(--good)}.clab-root .exline b.no{color:var(--bad)}.clab-root .mission{display:flex;gap:10px;align-items:flex-start;background:var(--card);\n           border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}.clab-root .mission .mi{font-size:19px;flex:none;width:26px;text-align:center;filter:grayscale(1);opacity:.55}.clab-root .mission.done .mi{filter:none;opacity:1}.clab-root .mission .mt{font-size:13px;font-weight:600}.clab-root .mission.done .mt{color:var(--good)}.clab-root .mission .md{font-size:12px;color:var(--ink2)}.clab-root .mission .stamp{margin-left:auto;flex:none;font-size:11px;color:var(--good);font-weight:700}.clab-root #clab-gball{width:64px;height:64px;display:block;margin-top:4px;border-radius:6px}.clab-root .chart{width:100%;height:74px;display:block;margin:2px 0 6px}.clab-root .chlabel{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-top:6px}.clab-root .chnote{font-family:var(--mono);font-size:10px;color:var(--ink3);margin:2px 0 0}.clab-root .viol{display:flex;flex-direction:column;gap:6px;margin-top:10px}.clab-root .viol span{font-size:12px;color:var(--bad);background:rgba(229,72,77,.08);\n             border:1px solid rgba(229,72,77,.35);border-radius:6px;padding:5px 9px}.clab-root .viol span.okline{color:var(--good);background:rgba(89,201,141,.07);border-color:rgba(89,201,141,.3)}.clab-root /* ---------- viewport & HUD ---------- */\n  #clab-viewport{flex:1;position:relative;min-width:0;min-height:0;background:#121a24}.clab-root #clab-gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}.clab-root #clab-hud{position:absolute;left:12px;bottom:12px;display:flex;gap:14px;align-items:flex-end;\n       background:rgba(15,21,28,.82);border:1px solid var(--line);border-radius:10px;\n       padding:10px 14px;pointer-events:none;backdrop-filter:blur(3px)}.clab-root .hudcol{display:flex;flex-direction:column;gap:2px}.clab-root .hudk{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);font-weight:600}.clab-root .hudv{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:21px;line-height:1.1}.clab-root .hudv small{font-size:10.5px;color:var(--ink3)}.clab-root .gmeter{width:120px}.clab-root .gtrack{position:relative;height:9px;background:var(--panel2);border-radius:5px;margin-top:5px;overflow:hidden}.clab-root .gtrack .zone{position:absolute;top:0;bottom:0;background:rgba(229,72,77,.28)}.clab-root .gtrack .zero{position:absolute;top:-1px;bottom:-1px;width:1px;background:var(--ink3)}.clab-root .gtrack .fill{position:absolute;top:1px;bottom:1px;background:var(--accent);border-radius:4px}.clab-root .gval{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;margin-top:3px}.clab-root .gval.hot{color:var(--bad)}.clab-root .ebar{display:flex;width:170px;height:12px;border-radius:6px;overflow:hidden;\n        background:var(--panel2);margin-top:5px}.clab-root .ebar i{display:block;height:100%}.clab-root .ebar i+i{border-left:2px solid var(--bg)}.clab-root .elegend{display:flex;gap:8px;margin-top:4px;font-size:9.5px;letter-spacing:.1em;color:var(--ink3)}.clab-root .elegend b{font-weight:600}.clab-root .elegend .ke{color:var(--ke)}.clab-root .elegend .pe{color:var(--pe)}.clab-root .elegend .heat{color:var(--heat)}.clab-root #clab-xrayLegend{position:absolute;top:12px;right:12px;background:rgba(15,21,28,.85);\n              border:1px solid var(--line);border-radius:8px;padding:8px 12px;width:190px;\n              pointer-events:none;backdrop-filter:blur(3px)}.clab-root .xbar{height:10px;border-radius:5px;margin-top:6px;\n        background:linear-gradient(90deg,#c05fa0 0%,#3f8fd2 18%,#4a5865 28%,#f2a63c 57%,#e5484d 100%)}.clab-root .xlabels{display:flex;justify-content:space-between;font-family:var(--mono);\n           font-size:9.5px;color:var(--ink3);margin-top:3px}.clab-root .photo img{width:100%;border-radius:6px;display:block}.clab-root .photo a{color:var(--accent);font-size:12px}.clab-root #clab-guide{position:absolute;inset:24px;max-width:820px;margin:0 auto;overflow-y:auto;\n         background:rgba(15,21,28,.96);border:1px solid var(--line2);border-radius:14px;\n         padding:16px 18px;backdrop-filter:blur(5px);z-index:8}.clab-root .gd-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.clab-root .gd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.clab-root .gd-grid .card{margin:0}.clab-root .gd-grid h3{margin:0 0 6px;font-size:13px}@media (max-width:900px){.clab-root .gd-grid{grid-template-columns:1fr} }.clab-root .swatch{width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);\n          padding:0;cursor:pointer}.clab-root .swatch.on{border-color:var(--ink);outline:2px solid var(--accent)}.clab-root #clab-rideQ{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);\n         width:min(470px,92%);background:rgba(15,21,28,.95);border:1px solid var(--line2);\n         border-radius:12px;padding:14px 16px;backdrop-filter:blur(4px)}.clab-root .rq-top{display:flex;justify-content:space-between;align-items:baseline}.clab-root .rq-pts{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--accent)}.clab-root #clab-rqTimer{display:block;height:4px;background:var(--panel2);border-radius:2px;margin:8px 0 10px;overflow:hidden}.clab-root #clab-rqTimerFill{display:block;height:100%;background:var(--accent);width:100%}.clab-root #clab-rqText{margin:0 0 10px;font-size:14px}.clab-root #clab-rqText b{color:var(--accent)}.clab-root .clab-viz{height:74px;margin:0 0 10px;display:none}.clab-root .clab-viz svg{display:block;height:100%;width:100%}.clab-root .clab-viz.on{display:block}.clab-root .clab-viz .clab-ans{transform-box:fill-box;transform-origin:center}.clab-root .clab-viz .clab-ans.reveal{fill:var(--good) !important;filter:drop-shadow(0 0 5px rgba(89,201,141,.75));animation:clabAnsPop .62s cubic-bezier(.2,.8,.2,1)}@keyframes clabAnsPop{0%{transform:scaleX(.06) scale(.72)}58%{transform:scaleX(1) scale(1.42)}100%{transform:scaleX(1) scale(1)}}.clab-root .clab-spark{position:absolute;width:var(--sz,7px);height:var(--sz,7px);border-radius:50%;pointer-events:none;opacity:0;animation:clabSpark .8s ease-out var(--delay,0ms) forwards}.clab-root .clab-spark.diamond{border-radius:1px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.clab-root .clab-spark.streak{width:calc(var(--sz,7px) * 1.8);height:3px;border-radius:3px}@keyframes clabSpark{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.25)}}@media (prefers-reduced-motion:reduce){.clab-root .clab-viz .clab-ans.reveal{animation:none}.clab-root .clab-spark{display:none}}.clab-root #clab-rideQ{max-height:calc(100% - 156px);overflow-y:auto;overscroll-behavior:contain;z-index:6}@media (max-width:760px),(max-height:620px){.clab-root #clab-rideQ{top:8px;bottom:auto;max-height:calc(100% - 16px)}}.clab-root .clab-build-start{border-color:rgba(242,166,60,.5);background:linear-gradient(145deg,rgba(242,166,60,.12),rgba(63,143,210,.08)),var(--card);box-shadow:inset 3px 0 0 var(--accent)}.clab-root .clab-build-start h3{font-size:16px}.clab-root .clab-build-steps{display:grid;gap:5px;margin:10px 0 12px;padding:0;list-style:none;counter-reset:build}.clab-root .clab-build-steps li{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:12px}.clab-root .clab-build-steps li:before{counter-increment:build;content:counter(build);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#22160a;font:700 11px var(--mono)}.clab-root .clab-node-prompt{border-style:dashed}.clab-root .clab-build-coach{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid rgba(242,166,60,.6);border-radius:999px;background:rgba(15,21,28,.88);box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none}.clab-root .clab-build-coach small{display:block;color:var(--ink2);font-size:10px}.clab-root .clab-node-beacon{width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px rgba(242,166,60,.14);animation:clabBeacon 1.8s ease-in-out infinite}@keyframes clabBeacon{50%{box-shadow:0 0 0 10px rgba(242,166,60,0)}}.clab-root #clab-viewport.ride-question-open:after{content:\"\";position:absolute;inset:0;z-index:5;background:radial-gradient(circle at 50% 55%,rgba(15,21,28,.18),rgba(15,21,28,.62));pointer-events:none}.clab-root #clab-rideQ:not([hidden]){animation:clabCardIn .28s ease-out}.clab-root #clab-rideQ.is-correct{border-color:rgba(89,201,141,.85);box-shadow:0 0 0 1px rgba(89,201,141,.18),0 16px 44px rgba(0,0,0,.38),0 0 28px rgba(89,201,141,.12)}.clab-root #clab-rideQ.is-wrong{border-color:rgba(229,72,77,.8);box-shadow:0 0 0 1px rgba(229,72,77,.14),0 16px 44px rgba(0,0,0,.38)}@keyframes clabCardIn{0%{opacity:0;transform:translateX(-50%) translateY(10px) scale(.98)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}.clab-root .rq-scorebox{position:relative;display:flex;align-items:center;gap:7px}.clab-root .rq-streak{padding:2px 7px;border-radius:999px;background:rgba(242,166,60,.14);border:1px solid rgba(242,166,60,.34);color:var(--accent);font:700 10px var(--mono)}.clab-root .rq-delta{position:absolute;right:0;top:16px;color:var(--good);font:800 13px var(--mono);opacity:0}.clab-root .rq-delta.on{animation:clabScoreGain .75s ease-out}@keyframes clabScoreGain{0%{opacity:0;transform:translateY(4px) scale(.8)}25%{opacity:1}100%{opacity:0;transform:translateY(-18px) scale(1.12)}}.clab-root #clab-rqTimerFill{transition:width .1s linear,background .2s}.clab-root #clab-rqTimer.urgent #clab-rqTimerFill{background:#e98436}.clab-root #clab-rqTimer.critical #clab-rqTimerFill{background:var(--bad);animation:clabTimerPulse .55s ease-in-out infinite alternate}.clab-root #clab-rqTimer.done #clab-rqTimerFill{background:var(--good)}@keyframes clabTimerPulse{to{filter:brightness(1.5)}}.clab-root .choice button{position:relative;min-height:40px;padding-left:42px;transition:border-color .18s,background .18s,color .18s,transform .18s}.clab-root .choice button:before{content:attr(data-key);position:absolute;left:10px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--panel);border:1px solid var(--line2);color:var(--ink2);font:700 10px var(--mono)}.clab-root .choice button.picked{border-color:var(--accent)}.clab-root .choice button.correct{border-color:var(--good);color:var(--good);background:rgba(89,201,141,.11)}.clab-root .choice button.correct:before{content:\"✓\";border-color:var(--good);color:var(--good)}.clab-root .choice button.wrong{border-color:var(--bad);color:#ffb4b6;background:rgba(229,72,77,.1)}.clab-root .choice button.wrong:before{content:\"×\";border-color:var(--bad);color:var(--bad)}.clab-root .choice button:disabled{opacity:1}.clab-root #clab-rqTimer.failed #clab-rqTimerFill{background:var(--bad)}.clab-root #clab-rqNumRow.correct input{border-color:var(--good);box-shadow:0 0 0 2px rgba(89,201,141,.12)}.clab-root #clab-rqNumRow.wrong input{border-color:var(--bad);box-shadow:0 0 0 2px rgba(229,72,77,.1)}.clab-root #clab-rqFeed:not(:empty){padding:8px 10px;border-radius:7px;background:rgba(255,255,255,.035);border-left:3px solid var(--line2)}.clab-root #clab-rideQ.is-correct #clab-rqFeed{border-left-color:var(--good);background:rgba(89,201,141,.07)}.clab-root #clab-rideQ.is-wrong #clab-rqFeed{border-left-color:var(--bad);background:rgba(229,72,77,.06)}.clab-root .clab-viz.on{padding:4px 8px;border:1px solid rgba(49,70,94,.72);border-radius:8px;background:linear-gradient(180deg,rgba(63,143,210,.055),rgba(89,201,141,.025))}.clab-root .ride-result-grid{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;margin:10px 0}.clab-root .ride-accuracy{--pct:0;display:grid;place-items:center;width:90px;height:90px;border-radius:50%;background:conic-gradient(var(--good) calc(var(--pct) * 1%),var(--panel2) 0);position:relative}.clab-root .ride-accuracy:before{content:\"\";position:absolute;inset:8px;border-radius:50%;background:var(--panel)}.clab-root .ride-accuracy span{position:relative;text-align:center;font:800 20px var(--mono)}.clab-root .ride-accuracy small{display:block;color:var(--ink3);font:600 9px var(--sans);text-transform:uppercase;letter-spacing:.08em}.clab-root .ride-checkpoints{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.clab-root .ride-checkpoints i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-style:normal;font-size:11px;background:var(--panel2);border:1px solid var(--line2)}.clab-root .ride-checkpoints i.ok{color:var(--good);border-color:rgba(89,201,141,.5);background:rgba(89,201,141,.08)}.clab-root .ride-checkpoints i.no{color:var(--bad);border-color:rgba(229,72,77,.45);background:rgba(229,72,77,.07)}@media (prefers-reduced-motion:reduce){.clab-root .clab-node-beacon,.clab-root #clab-rideQ:not([hidden]),.clab-root .rq-delta.on,.clab-root #clab-rqTimer.critical #clab-rqTimerFill{animation:none}}@media (max-width:760px){.clab-root .clab-build-coach{top:48px;max-width:90%}.clab-root .ride-result-grid{grid-template-columns:1fr}.clab-root .ride-accuracy{margin:auto}}.clab-root #clab-rideEnd{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);\n           width:min(400px,92%);background:rgba(15,21,28,.96);border:1px solid var(--line2);\n           border-radius:12px;padding:16px 18px;backdrop-filter:blur(4px)}.clab-root #clab-rideEnd .big{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:26px;color:var(--accent)}.clab-root #clab-rideEnd .exline{margin:4px 0}.clab-root #clab-banner{position:absolute;top:14px;left:50%;transform:translateX(-50%);\n          background:rgba(22,31,41,.94);border:1px solid var(--line2);border-radius:8px;\n          padding:9px 18px;font-size:13.5px;pointer-events:none;max-width:70%;text-align:center}.clab-root #clab-banner.pass{border-color:var(--good);color:var(--good)}.clab-root #clab-banner.fail{border-color:var(--bad);color:var(--bad)}.clab-root #clab-err{position:absolute;inset:auto 12px 12px 12px;background:#2a1214;border:1px solid var(--bad);\n       color:#ffb4b6;border-radius:8px;padding:10px 12px;font-family:var(--mono);font-size:12px;z-index:9}@media (prefers-reduced-motion:reduce){.clab-root *{scroll-behavior:auto} }@media (max-width:760px){.clab-root #clab-main{flex-direction:column}.clab-root #clab-side{width:100%;max-height:46%;border-right:0;border-bottom:1px solid var(--line)}\n  }.clab-root .clab-start-note,.clab-root .clab-element-note,.clab-root .clab-safety-note{margin:8px 0 0;color:var(--ink3);font-size:11px}.clab-root .clab-element-card{border-color:rgba(63,143,210,.38)}.clab-root .clab-element-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.clab-root .clab-element-btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:48px;padding:7px 9px;text-align:left}.clab-root .clab-element-btn b{font-size:12px}.clab-root .clab-element-btn small{color:var(--ink3);font-size:10px}.clab-root .clab-safety-card{border-color:rgba(242,193,78,.34)}.clab-root .clab-safety-summary{display:flex;align-items:center;gap:8px;font-weight:700;font-size:12.5px}.clab-root .clab-safety-summary:before{content:\"!\";display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:rgba(242,193,78,.14);border:1px solid rgba(242,193,78,.45);color:var(--warn);font:800 12px var(--mono)}.clab-root .clab-safety-summary.safe{color:var(--good)}.clab-root .clab-safety-summary.safe:before{content:\"✓\";background:rgba(89,201,141,.12);border-color:rgba(89,201,141,.42);color:var(--good)}.clab-root .clab-safety-list{display:grid;gap:7px;margin-top:9px}.clab-root .clab-safety-item{display:grid;grid-template-columns:22px 1fr auto;gap:7px;align-items:start;padding:8px;border:1px solid rgba(242,193,78,.28);border-radius:7px;background:rgba(242,193,78,.055)}.clab-root .clab-safety-item.bad{border-color:rgba(229,72,77,.34);background:rgba(229,72,77,.055)}.clab-root .clab-safety-num{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--warn);color:#241b08;font:800 10px var(--mono)}.clab-root .clab-safety-item.bad .clab-safety-num{background:var(--bad);color:white}.clab-root .clab-safety-copy b{display:block;font-size:11.5px}.clab-root .clab-safety-copy small{display:block;color:var(--ink2);font-size:10.5px;line-height:1.35;margin-top:2px}.clab-root .clab-safety-jump{padding:4px 7px;font-size:10px;white-space:nowrap}@media (max-width:760px){.clab-root .clab-element-btn{min-height:44px}}\n";
   // the Missions tab lists this many; the header pill used to say "N/6" (the quest
   // threshold), so a student with 9 missions read "9/6" while the tab said "9 of 15"
-  var CLAB_MISSION_TOTAL = 15;
-  var CLAB_HTML = "<div id=\"clab-app\">\n  <header id=\"clab-top\">\n    <div class=\"brand\">\n      <span class=\"name\">COASTER<em>LAB</em></span>\n      <span class=\"sub\">ride design &amp; physics lab</span>\n    </div>\n    <div class=\"controls\">\n      <button type=\"button\" id=\"clab-btnRun\" class=\"primary\">▶ Test run</button>\n      <button type=\"button\" id=\"clab-btnRide\" class=\"primary\" title=\"Ride onboard — the train pauses at checkpoints with quick problems you choose\">🧠 Ride &amp; Solve</button>\n      <select id=\"clab-rideTopic\" class=\"clab-sel\" title=\"What kind of checkpoint questions to ask during Ride &amp; Solve\" aria-label=\"Ride and Solve question topic\">\n        <option value=\"physics\">🎢 Physics</option>\n        <option value=\"addition\">➕ Addition</option>\n        <option value=\"subtraction\">➖ Subtraction</option>\n        <option value=\"multiplication\">✖️ Multiplication</option>\n        <option value=\"division\">➗ Division</option>\n        <option value=\"arithmetic\">🔢 Mixed math</option>\n        <option value=\"mix\">🎲 Physics + math</option>\n        <option value=\"ai\">🤖 Any topic (AI)</option>\n      </select>\n      <select id=\"clab-rideGrade\" class=\"clab-sel\" title=\"Grade level the questions are tuned to\" aria-label=\"Question grade level\">\n        <option value=\"auto\">🎚 Grade: auto</option>\n        <option value=\"k2\">Grades K–2</option>\n        <option value=\"g35\">Grades 3–5</option>\n        <option value=\"g68\">Grades 6–8</option>\n        <option value=\"g912\">Grades 9–12</option>\n      </select>\n      <select id=\"clab-rideTimer\" class=\"clab-sel\" title=\"Time limit for each Ride &amp; Solve question\" aria-label=\"Question time limit\">\n        <option value=\"on\">⏱ Timer: on</option>\n        <option value=\"relaxed\">⏱ Timer: relaxed (3×)</option>\n        <option value=\"off\">⏱ Timer: off</option>\n      </select>\n      <input id=\"clab-rideAiSubject\" class=\"clab-sel\" type=\"text\" maxlength=\"60\" placeholder=\"Type a topic for the AI…\" aria-label=\"AI question topic\" hidden style=\"width:168px\">\n      <button type=\"button\" id=\"clab-btnCam\" title=\"Cycle camera: orbit, onboard, chase\">Camera: Orbit</button>\n      <select id=\"clab-seatSel\" class=\"clab-sel\" title=\"Which row of the train you ride in — rows do not feel the same ride\" aria-label=\"Row you ride in\">\n        <option value=\"0\">🚃 Front row</option>\n        <option value=\"2\">🚃 Middle row</option>\n        <option value=\"4\">🚃 Back row</option>\n      </select>\n      <button type=\"button\" id=\"clab-btnView\" title=\"Color the track spine by predicted seat g\">View: Track</button>\n      <button type=\"button\" id=\"clab-btnFric\" title=\"Toggle rolling friction and air drag\">Friction: Realistic</button>\n      <button type=\"button\" id=\"clab-btnSound\" title=\"Wind, chain and launch sounds (synthesized)\">🔇 Sound</button>\n      <button type=\"button\" id=\"clab-btnFx\" title=\"Lite mode disables shadows and trees for slower devices\">FX: Full</button>\n      <button type=\"button\" id=\"clab-btnVR\" hidden title=\"Ride in a VR headset — intense! Short sessions recommended\">🥽 VR ride</button>\n      <button type=\"button\" id=\"clab-btnResetDesign\" class=\"ghost\" title=\"Restore the starter layout\">Reset design</button>\n      <button type=\"button\" id=\"clab-btnGuide\" class=\"ghost\" title=\"Quick guide (H)\" aria-controls=\"clab-guide\" aria-expanded=\"false\">❓</button>\n    </div>\n  </header>\n\n  <div id=\"clab-main\">\n    <aside id=\"clab-side\">\n      <nav id=\"clab-tabs\" role=\"tablist\" aria-label=\"Coaster Lab panels\">\n        <button type=\"button\" id=\"clab-tab-build-btn\" role=\"tab\" aria-controls=\"clab-tab-build\" aria-selected=\"true\" tabindex=\"0\" data-tab=\"build\" class=\"on\">Build</button>\n        <button type=\"button\" id=\"clab-tab-cert-btn\" role=\"tab\" aria-controls=\"clab-tab-cert\" aria-selected=\"false\" tabindex=\"-1\" data-tab=\"cert\">Certify</button>\n        <button type=\"button\" id=\"clab-tab-report-btn\" role=\"tab\" aria-controls=\"clab-tab-report\" aria-selected=\"false\" tabindex=\"-1\" data-tab=\"report\">Report</button>\n        <button type=\"button\" id=\"clab-tab-missions-btn\" role=\"tab\" aria-controls=\"clab-tab-missions\" aria-selected=\"false\" tabindex=\"-1\" data-tab=\"missions\">Missions</button>\n      </nav>\n\n      <section id=\"clab-tab-build\" role=\"tabpanel\" aria-labelledby=\"clab-tab-build-btn\" tabindex=\"0\">\n        <div class=\"card clab-build-start\" id=\"clab-buildStart\">\n          <p class=\"eyebrow\">Your coaster · fully editable</p>\n          <h3>Shape the track yourself</h3>\n          <p class=\"hint\">The coaster in the 3-D view is your design—not a fixed demo.\n            Move its glowing nodes, change their height and banking, or add and remove track sections.</p>\n          <ol class=\"clab-build-steps\">\n            <li><b>Choose</b> a glowing track node</li>\n            <li><b>Shape</b> it with drag or sliders</li>\n            <li><b>Test</b> your design and revise</li>\n          </ol>\n          <button type=\"button\" id=\"clab-btnStartSimple\">Start simple</button>\n          <button type=\"button\" class=\"primary clab-edit-track\">✦ Edit a track node</button>\n        </div>\n\n        <p class=\"hint clab-build-hint\">Drag a <b>track node</b> across the ground.\n          Hold <kbd>Shift</kbd> while dragging to change <b>height</b>.\n          Drag empty space to orbit · scroll to zoom · <kbd>Ctrl+Z</kbd>/<kbd>Y</kbd> undo/redo.</p>\n\n        <div class=\"card\" id=\"clab-ptCard\" hidden>\n          <p class=\"eyebrow\">Selected node <span id=\"clab-ptIdx\"></span></p>\n          <div class=\"coords\" id=\"clab-ptCoords\"></div>\n          <div class=\"btnrow\" aria-label=\"Track node selection\">\n            <button id=\"clab-btnPrevPt\" type=\"button\" title=\"Select the previous track node\">&larr; Previous node</button>\n            <button id=\"clab-btnNextPt\" type=\"button\" title=\"Select the next track node\">Next node &rarr;</button>\n          </div>\n          <p class=\"hint\" id=\"clab-coordinateHelp\" style=\"margin:8px 0 4px\">Use arrow keys on any slider, or choose a nudge size and move across the ground plane.</p>\n          <div class=\"row\"><label for=\"clab-slX\">X</label>\n            <input type=\"range\" id=\"clab-slX\" min=\"-260\" max=\"260\" step=\"0.5\" aria-label=\"X position in meters\" aria-describedby=\"clab-coordinateHelp\">\n            <span class=\"val\" id=\"clab-slXV\"></span></div>\n          <div class=\"row\"><label for=\"clab-slZ\">Z</label>\n            <input type=\"range\" id=\"clab-slZ\" min=\"-260\" max=\"260\" step=\"0.5\" aria-label=\"Z position in meters\" aria-describedby=\"clab-coordinateHelp\">\n            <span class=\"val\" id=\"clab-slZV\"></span></div>\n          <div class=\"row\"><label for=\"clab-nodeStep\">Nudge</label>\n            <select id=\"clab-nodeStep\" class=\"clab-sel\" aria-label=\"Ground movement nudge distance\">\n              <option value=\"0.5\">0.5 m - fine</option><option value=\"2\" selected>2 m - normal</option><option value=\"5\">5 m - coarse</option>\n            </select>\n          </div>\n          <div class=\"btnrow\" aria-label=\"Move selected node across the ground\">\n            <button id=\"clab-btnXMinus\" type=\"button\" aria-label=\"Move selected node in the negative X direction\">X &minus;</button>\n            <button id=\"clab-btnXPlus\" type=\"button\" aria-label=\"Move selected node in the positive X direction\">X +</button>\n            <button id=\"clab-btnZMinus\" type=\"button\" aria-label=\"Move selected node in the negative Z direction\">Z &minus;</button>\n            <button id=\"clab-btnZPlus\" type=\"button\" aria-label=\"Move selected node in the positive Z direction\">Z +</button>\n          </div>\n          <div class=\"row\"><label for=\"clab-slHeight\">Height</label>\n            <input type=\"range\" id=\"clab-slHeight\" min=\"0.5\" max=\"45\" step=\"0.1\">\n            <span class=\"val\" id=\"clab-slHeightV\"></span></div>\n          <div class=\"row\"><label for=\"clab-slBank\">Bank</label>\n            <input type=\"range\" id=\"clab-slBank\" min=\"-180\" max=\"180\" step=\"1\">\n            <span class=\"val\" id=\"clab-slBankV\"></span></div>\n          <div class=\"btnrow\">\n            <button type=\"button\" id=\"clab-btnAddPt\">＋ Add node after</button>\n            <button type=\"button\" id=\"clab-btnDelPt\" class=\"ghost\">Delete</button>\n            <button type=\"button\" id=\"clab-btnFlagPt\" class=\"ghost\" title=\"Certification problems use this turn\">⚑ Certify this turn</button>\n          </div>\n        </div>\n\n        <div class=\"card clab-node-prompt\" id=\"clab-noSel\">\n          <p class=\"eyebrow\">Build mode</p>\n          <h3>Choose a glowing track node</h3>\n          <p class=\"hint\">Every glowing sphere is editable. Select one to move it, change\n            height and banking, insert another node, or remove a section.</p>\n          <button type=\"button\" class=\"primary clab-edit-track\">Select a node for me</button>\n        </div>\n\n        <div class=\"card clab-element-card\" id=\"clab-elementPalette\">\n          <p class=\"eyebrow\">Add track elements</p>\n          <h3>Build with pieces</h3>\n          <p class=\"hint\">Select a node, then insert an editable shape into the segment after it.</p>\n          <div class=\"clab-element-grid\">\n            <button type=\"button\" class=\"clab-element-btn\" data-element=\"hill\" disabled><b>Hill</b><small>airtime crest</small></button>\n            <button type=\"button\" class=\"clab-element-btn\" data-element=\"drop\" disabled><b>Drop</b><small>crest + plunge</small></button>\n            <button type=\"button\" class=\"clab-element-btn\" data-element=\"turn-left\" disabled><b>Left turn</b><small>banked curve</small></button>\n            <button type=\"button\" class=\"clab-element-btn\" data-element=\"turn-right\" disabled><b>Right turn</b><small>banked curve</small></button>\n            <button type=\"button\" class=\"clab-element-btn clab-element-wide\" data-element=\"loop\" disabled><b>Vertical loop</b><small>ten-node editable loop</small></button>\n          </div>\n          <p class=\"clab-element-note\" id=\"clab-elementNote\">Choose a glowing node to unlock these pieces.</p>\n        </div>\n\n        <div class=\"card clab-safety-card\" id=\"clab-safetyCoach\">\n          <p class=\"eyebrow\">Design preflight coach</p>\n          <div id=\"clab-safetySummary\" class=\"clab-safety-summary\" role=\"status\" aria-live=\"polite\"></div>\n          <div id=\"clab-safetyList\" class=\"clab-safety-list\"></div>\n          <p class=\"clab-safety-note\">Educational geometry + ideal-dynamics preview—not structural approval. Numbered markers show where to revise.</p>\n        </div>\n\n        <div class=\"card\">\n          <p class=\"eyebrow\">Surprise me</p>\n          <h3>Generate a coaster</h3>\n          <p class=\"hint\" style=\"margin:0 0 8px\">Builds a brand-new circuit: ground plan, lift, hills sized to the energy budget, and turns banked from the physics. No inversions — add those yourself with the loop piece. Every node is still yours to reshape.</p>\n          <div class=\"row\"><label for=\"clab-randomStyle\">Style</label>\n            <select id=\"clab-randomStyle\" class=\"clab-sel\" style=\"flex:1\" aria-label=\"Random coaster style\">\n              <option value=\"auto\">🎲 Any style</option>\n              <option value=\"family\">🌄 Family</option>\n              <option value=\"classic\">🎢 Classic</option>\n              <option value=\"thrill\">😱 Thrill</option>\n              <option value=\"launch\">⚡ Launched</option>\n            </select>\n          </div>\n          <div class=\"row\"><label for=\"clab-randomSeed\">Number</label>\n            <input type=\"number\" id=\"clab-randomSeed\" min=\"1\" max=\"999999\" step=\"1\" placeholder=\"any\" style=\"flex:1;min-width:0\" aria-describedby=\"clab-randomNote\">\n          </div>\n          <div class=\"btnrow\" style=\"margin-top:4px\">\n            <button type=\"button\" id=\"clab-btnRandom\" class=\"primary\">🎲 Generate</button>\n          </div>\n          <p class=\"hint\" id=\"clab-randomNote\" style=\"margin:8px 0 0\">Leave the number blank for a surprise. Type the same number to rebuild the same coaster, so a whole class can ride one design.</p>\n        </div>\n\n        <div class=\"card\">\n          <p class=\"eyebrow\">Optional starting layouts</p>\n          <p class=\"hint\" style=\"margin:0\">Templates only change your starting shape. Every node stays editable.</p>\n          <div class=\"btnrow\" style=\"margin-top:8px\">\n            <button type=\"button\" class=\"tpl\" data-tpl=\"looper\">🎢 Classic Looper</button>\n            <button type=\"button\" class=\"tpl\" data-tpl=\"accelerator\">⚡ Accelerator</button>\n            <button type=\"button\" class=\"tpl\" data-tpl=\"family\">🌄 Family Camelback</button>\n            <button type=\"button\" class=\"tpl\" data-tpl=\"twister\">🐭 Wild Mouse</button>\n            <button type=\"button\" class=\"tpl\" data-tpl=\"barrel\">🌀 Barrel Roll</button>\n            <button type=\"button\" class=\"tpl\" data-tpl=\"oval\">◻ Starter Oval</button>\n          </div>\n        </div>\n\n        <div class=\"card\">\n          <p class=\"eyebrow\">Train colors</p>\n          <div class=\"btnrow\" id=\"clab-trainColors\" style=\"margin-top:4px\">\n            <button type=\"button\" class=\"swatch\" data-c=\"#f2a63c\" style=\"background:#f2a63c\" aria-label=\"amber train\"></button>\n            <button type=\"button\" class=\"swatch\" data-c=\"#e5484d\" style=\"background:#e5484d\" aria-label=\"red train\"></button>\n            <button type=\"button\" class=\"swatch\" data-c=\"#3fb5b0\" style=\"background:#3fb5b0\" aria-label=\"teal train\"></button>\n            <button type=\"button\" class=\"swatch\" data-c=\"#b07ce8\" style=\"background:#b07ce8\" aria-label=\"violet train\"></button>\n            <button type=\"button\" class=\"swatch\" data-c=\"#8bc34a\" style=\"background:#8bc34a\" aria-label=\"lime train\"></button>\n          </div>\n        </div>\n\n        <div class=\"card\">\n          <p class=\"eyebrow\">Share your design</p>\n          <div class=\"btnrow\" style=\"margin-top:2px\">\n            <button type=\"button\" id=\"clab-btnExport\">⬆ Export</button>\n            <button type=\"button\" id=\"clab-btnImport\">⬇ Import</button>\n          </div>\n          <p class=\"hint\" style=\"margin:8px 0 0\">Export copies your design as text —\n            paste it to a classmate or teacher; Import loads one back in.\n            <b>Lab packet</b> bundles the design, guided notebook, conditions, challenge, and latest measured ride evidence.</p>\n        </div>\n\n        <div class=\"card\">\n          <p class=\"eyebrow\">Your train</p>\n          <div class=\"row\"><label for=\"clab-trainLen\">Cars</label>\n            <select id=\"clab-trainLen\" class=\"clab-sel\" style=\"flex:1\" aria-label=\"Number of cars on the train\" aria-describedby=\"clab-trainLenNote\">\n              <option value=\"3\">3 cars · short</option>\n              <option value=\"4\">4 cars</option>\n              <option value=\"5\">5 cars · standard</option>\n              <option value=\"6\">6 cars</option>\n              <option value=\"7\">7 cars</option>\n              <option value=\"8\">8 cars · long</option>\n            </select>\n          </div>\n          <p class=\"hint\" id=\"clab-trainLenNote\" style=\"margin:8px 0 0\"></p>\n        </div>\n\n        <div class=\"card\">\n          <p class=\"eyebrow\">Propulsion</p>\n          <div class=\"btnrow\" style=\"margin-top:2px\">\n            <button type=\"button\" id=\"clab-btnChain\" class=\"modebtn on\">⛓ Chain lift</button>\n            <button type=\"button\" id=\"clab-btnLaunch\" class=\"modebtn\">⚡ LSM launch</button>\n          </div>\n          <div class=\"row\" id=\"clab-launchRow\" hidden>\n            <label for=\"clab-slLaunch\">Thrust</label>\n            <input type=\"range\" id=\"clab-slLaunch\" min=\"5\" max=\"14\" step=\"0.5\">\n            <span class=\"val\" id=\"clab-slLaunchV\"></span>\n          </div>\n          <p class=\"hint\" id=\"clab-propNote\" style=\"margin:8px 0 0\"></p>\n        </div>\n\n        <div class=\"card\">\n          <p class=\"eyebrow\">Design brief</p>\n          <p class=\"hint\" style=\"margin:0\">The chain lift releases the train at the first\n            crest at <b>3.5 m/s</b>. After that, gravity is in charge: every hill, loop\n            and turn has to be paid for out of the energy bank you see in the HUD.\n            Stall on a hill and the train rolls back. Pull more than <b>+6 g</b>,\n            less than <b>−1.5 g</b>, or over <b>±1.3 g sideways</b> and the safety\n            report flags your ride.</p>\n        </div>\n      </section>\n\n      <section id=\"clab-tab-cert\" role=\"tabpanel\" aria-labelledby=\"clab-tab-cert-btn\" tabindex=\"0\" hidden>\n        <div class=\"btnrow\" style=\"margin-bottom:10px\">\n          <button type=\"button\" id=\"clab-btnExplore\" class=\"modebtn\">🔍 Explore</button>\n          <button type=\"button\" id=\"clab-btnEngineer\" class=\"modebtn on\">📐 Engineer</button>\n        </div>\n        <p class=\"hint\" id=\"clab-certIntro\">To pass this educational simulation, file predictions\n          for the flagged checkpoints — then run the inspection and see if the track agrees\n          with your math. Inspection runs are made under <b>ideal conditions</b>\n          (friction off), so conservation of energy holds exactly.</p>\n        <div class=\"marker-legend\" id=\"clab-markerLegend\"></div>\n        <div id=\"clab-problems\"></div>\n        <div class=\"btnrow\" id=\"clab-engineerBtns\">\n          <button type=\"button\" id=\"clab-btnCheck\">Check predictions</button>\n          <button type=\"button\" id=\"clab-btnCert\" class=\"primary\">🎢 Run inspection</button>\n          <p class=\"hint clab-calc-rule\" id=\"clab-calcRule\">A check says match, close or not yet. After 3 tries on one answer, wait 15 s between checks. Your tries go in your report.</p>\n        </div>\n        <div id=\"clab-certResult\"></div>\n        <div class=\"card\" id=\"clab-aiCard\" hidden>\n          <p class=\"eyebrow\">Stuck? Ask the inspector</p>\n          <p class=\"hint\" style=\"margin:0 0 8px\">Get a nudge in the right direction —\n            the inspector never hands you the answer.</p>\n          <div class=\"btnrow\">\n            <button type=\"button\" id=\"clab-btnAiHint\">🤖 Hint, please</button>\n          </div>\n          <p class=\"exline\" id=\"clab-aiHintOut\" style=\"min-height:0\"></p>\n        </div>\n      </section>\n\n      <section id=\"clab-tab-report\" role=\"tabpanel\" aria-labelledby=\"clab-tab-report-btn\" tabindex=\"0\" hidden>\n        <div id=\"clab-reportBody\">\n          <p class=\"hint\">No completed runs yet. Press <b>▶ Test run</b> and the\n            telemetry report will land here.</p>\n        </div>\n      </section>\n\n      <section id=\"clab-tab-missions\" role=\"tabpanel\" aria-labelledby=\"clab-tab-missions-btn\" tabindex=\"0\" hidden>\n        <p class=\"hint\">Engineering challenges, graded automatically from real telemetry.\n          Finish a run — or an inspection — and any mission you satisfied is stamped.</p>\n        <p class=\"eyebrow\" id=\"clab-missionProgress\"></p>\n        <div id=\"clab-missionList\"></div>\n        <div class=\"btnrow\" style=\"margin-top:4px\">\n          <button type=\"button\" id=\"clab-btnSummary\">📋 Copy student summary</button>\n          <button type=\"button\" id=\"clab-btnRideCard\" class=\"primary\">🎫 Save ride card</button>\n        </div>\n        <p class=\"hint\" style=\"margin:8px 0 0\">The summary copies as plain text for an email, doc, or LMS.\n          The <b>ride card</b> saves a picture of your coaster — your on-ride photo, its\n          vitals, and the restraint your own forces earned — to hand in.</p>\n      </section>\n    </aside>\n\n    <div id=\"clab-viewport\">\n      <canvas id=\"clab-gl\" role=\"img\" aria-label=\"Interactive 3-D coaster track visualization. Use the Build panel controls to select and edit track nodes.\"></canvas>\n      <div id=\"clab-buildCoach\" class=\"clab-build-coach\" aria-hidden=\"true\">\n        <span class=\"clab-node-beacon\"></span>\n        <span><b>Build your own track</b><small>Glowing spheres are editable nodes</small></span>\n      </div>\n\n      <div id=\"clab-hud\">\n        <div class=\"hudcol\">\n          <span class=\"hudk\">Speed</span>\n          <span class=\"hudv\" id=\"clab-hudSpeed\">0.0 <small>m/s</small></span>\n          <span class=\"gval\" id=\"clab-hudKmh\">0 km/h</span>\n        </div>\n        <div class=\"hudcol\">\n          <span class=\"hudk\">Height</span>\n          <span class=\"hudv\" id=\"clab-hudH\">0.0 <small>m</small></span>\n        </div>\n        <div class=\"hudcol gmeter\">\n          <span class=\"hudk\" id=\"clab-gvLabel\">Seat g (vertical)</span>\n          <div class=\"gtrack\" id=\"clab-gvTrack\">\n            <span class=\"zone\" style=\"left:0;width:5.6%\"></span>\n            <span class=\"zone\" style=\"right:0;width:11.1%\"></span>\n            <span class=\"zero\" style=\"left:22.2%\"></span>\n            <span class=\"fill\" id=\"clab-gvFill\"></span>\n          </div>\n          <span class=\"gval\" id=\"clab-gvVal\">+1.00 g</span>\n        </div>\n        <div class=\"hudcol gmeter\">\n          <span class=\"hudk\">Side g (lateral)</span>\n          <div class=\"gtrack\" id=\"clab-glTrack\">\n            <span class=\"zone\" style=\"left:0;width:17%\"></span>\n            <span class=\"zone\" style=\"right:0;width:17%\"></span>\n            <span class=\"zero\" style=\"left:50%\"></span>\n            <span class=\"fill\" id=\"clab-glFill\"></span>\n          </div>\n          <span class=\"gval\" id=\"clab-glVal\">+0.00 g</span>\n        </div>\n        <div class=\"hudcol\">\n          <span class=\"hudk\">G-map</span>\n          <canvas id=\"clab-gball\"></canvas>\n        </div>\n        <div class=\"hudcol\">\n          <span class=\"hudk\">Energy budget</span>\n          <div class=\"ebar\">\n            <i id=\"clab-eKE\" style=\"background:var(--ke);width:33%\"></i>\n            <i id=\"clab-ePE\" style=\"background:var(--pe);width:33%\"></i>\n            <i id=\"clab-eHeat\" style=\"background:var(--heat);width:0%\"></i>\n          </div>\n          <div class=\"elegend\"><b class=\"ke\">KINETIC</b><b class=\"pe\">POTENTIAL</b><b class=\"heat\">HEAT</b></div>\n        </div>\n      </div>\n\n      <div id=\"clab-banner\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\" hidden></div>\n\n      <div id=\"clab-rideQ\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"clab-rqText\" hidden>\n        <div class=\"rq-top\">\n          <span class=\"eyebrow\" id=\"clab-rqTag\" style=\"margin:0\">Checkpoint</span>\n          <span class=\"rq-scorebox\"><span class=\"rq-pts\" id=\"clab-rqScore\">0 pts</span><span class=\"rq-streak\" id=\"clab-rqStreak\" hidden></span><span class=\"rq-delta\" id=\"clab-rqDelta\" aria-hidden=\"true\"></span></span>\n        </div>\n        <span id=\"clab-rqTimer\" role=\"progressbar\" aria-label=\"Time remaining\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"100\"><i id=\"clab-rqTimerFill\"></i></span>\n        <p id=\"clab-rqText\"></p>\n        <div id=\"clab-rqViz\" class=\"clab-viz\" aria-hidden=\"true\"></div>\n        <div id=\"clab-rqChoices\" class=\"choice\"></div>\n        <div class=\"ansrow\" id=\"clab-rqNumRow\">\n          <input type=\"number\" id=\"clab-rqNum\" step=\"0.1\" inputmode=\"decimal\" aria-label=\"your answer\">\n          <span class=\"unit\" id=\"clab-rqUnit\"></span>\n          <button type=\"button\" id=\"clab-rqGo\" class=\"primary\">Answer</button>\n        </div>\n        <p id=\"clab-rqFeed\" class=\"exline\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\" style=\"min-height:18px;margin:8px 0 0\"></p>\n      </div>\n\n      <div id=\"clab-rideEnd\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"clab-rideEndTitle\" hidden>\n        <p class=\"eyebrow\" id=\"clab-rideEndTitle\">Ride complete</p>\n        <div id=\"clab-rideEndBody\"></div>\n        <div class=\"btnrow\" style=\"margin-top:12px\">\n          <button type=\"button\" id=\"clab-btnRideAgain\" class=\"primary\">🎢 Ride again</button>\n          <button type=\"button\" id=\"clab-btnRideClose\" class=\"ghost\">Done</button>\n        </div>\n      </div>\n      <div id=\"clab-xrayLegend\" hidden>\n        <span class=\"hudk\">Predicted seat g</span>\n        <div class=\"xbar\"></div>\n        <div class=\"xlabels\"><span>−1</span><span>0</span><span>+1</span><span>+3</span><span>+6</span></div>\n      </div>\n      <div id=\"clab-guide\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"clab-guide-title\" tabindex=\"-1\" hidden>\n        <div class=\"gd-head\">\n          <span class=\"eyebrow\" id=\"clab-guide-title\" style=\"margin:0\">Coaster Lab · quick guide</span>\n          <button type=\"button\" id=\"clab-btnGuideClose\" class=\"ghost\">✕ close</button>\n        </div>\n        <div class=\"gd-grid\">\n          <div class=\"card\"><h3>🔧 Build</h3><p class=\"hint\" style=\"margin:0\">\n            The visible coaster is editable: choose a glowing node, drag it to reshape the track · <kbd>Shift</kbd>-drag for height · sliders set\n            height &amp; banking · insert editable hills, drops, turns, and loops ·\n            follow numbered safety markers · flag a turn ⚑ for certification ·\n            🎲 <b>Generate a coaster</b> builds a whole new circuit from a number ·\n            <kbd>Ctrl+Z</kbd>/<kbd>Y</kbd> undo/redo · templates &amp; Export/Import\n            to share designs · chain lift or ⚡ LSM launch.</p></div>\n          <div class=\"card\"><h3>🎢 Run &amp; ride</h3><p class=\"hint\" style=\"margin:0\">\n            <kbd>Space</kbd> test run · <kbd>R</kbd> Ride &amp; Solve (checkpoint\n            questions — pick the <b>topic</b> &amp; <b>grade</b> in the top bar: physics,\n            addition, subtraction, multiplication, division, mixed math,\n            🎲 physics <i>and</i> math alternating, or 🤖 <b>any topic</b> the AI\n            writes from a subject you type — every checkpoint asks a different one) ·\n            <kbd>C</kbd> camera: orbit → onboard → chase, and pick the <b>row</b>\n            you ride in — front, middle and back do not feel the same ride ·\n            <kbd>X</kbd> g-heat X-ray · <kbd>P</kbd> save a snapshot ·\n            🔊 sound &amp; 🥽 VR where supported.</p></div>\n          <div class=\"card\"><h3>📐 Certify</h3><p class=\"hint\" style=\"margin:0\">\n            Explore = quick predictions, Engineer = real numbers. File predictions\n            for the marked checkpoints, then run the inspection — under ideal\n            (frictionless) conditions your math must match the measurements.\n            Explore also asks the two that transfer off the screen: which\n            <b>restraint</b> your ride will need, and which <b>row</b> gets pulled\n            hardest out of its seat.</p></div>\n          <div class=\"card\"><h3>📊 Learn from it</h3><p class=\"hint\" style=\"margin:0\">\n            HUD: energy bar (kinetic/potential/heat) &amp; G-MAP (side × seat g) ·\n            Report: <b>rider safety</b> (which restraint your forces demand, how hard\n            it has to pull, and why rides post a height), telemetry traces, on-ride\n            photo, park economics, ⬇ CSV for graphing · run with friction on\n            <i>and</i> off to see the loss · Missions tab tracks challenges.</p></div>\n        </div>\n      </div>\n      <div id=\"clab-err\" hidden></div>\n    </div>\n  </div>\n</div>";
+  var CLAB_MISSION_TOTAL = 16;
+  var CLAB_HTML = "<div id=\"clab-app\">\n  <header id=\"clab-top\">\n    <div class=\"brand\">\n      <span class=\"name\">COASTER<em>LAB</em></span>\n      <span class=\"sub\">ride design &amp; physics lab</span>\n    </div>\n    <div class=\"controls\">\n      <button type=\"button\" id=\"clab-btnRun\" class=\"primary\">▶ Test run</button>\n      <button type=\"button\" id=\"clab-btnRide\" class=\"primary\" title=\"Ride onboard — the train pauses at checkpoints with quick problems you choose\">🧠 Ride &amp; Solve</button>\n      <select id=\"clab-rideTopic\" class=\"clab-sel\" title=\"What kind of checkpoint questions to ask during Ride &amp; Solve\" aria-label=\"Ride and Solve question topic\">\n        <option value=\"physics\">🎢 Physics</option>\n        <option value=\"addition\">➕ Addition</option>\n        <option value=\"subtraction\">➖ Subtraction</option>\n        <option value=\"multiplication\">✖️ Multiplication</option>\n        <option value=\"division\">➗ Division</option>\n        <option value=\"arithmetic\">🔢 Mixed math</option>\n        <option value=\"mix\">🎲 Physics + math</option>\n        <option value=\"ai\">🤖 Any topic (AI)</option>\n      </select>\n      <select id=\"clab-rideGrade\" class=\"clab-sel\" title=\"Grade level the questions are tuned to\" aria-label=\"Question grade level\">\n        <option value=\"auto\">🎚 Grade: auto</option>\n        <option value=\"k2\">Grades K–2</option>\n        <option value=\"g35\">Grades 3–5</option>\n        <option value=\"g68\">Grades 6–8</option>\n        <option value=\"g912\">Grades 9–12</option>\n      </select>\n      <select id=\"clab-rideTimer\" class=\"clab-sel\" title=\"Time limit for each Ride &amp; Solve question\" aria-label=\"Question time limit\">\n        <option value=\"on\">⏱ Timer: on</option>\n        <option value=\"relaxed\">⏱ Timer: relaxed (3×)</option>\n        <option value=\"off\">⏱ Timer: off</option>\n      </select>\n      <input id=\"clab-rideAiSubject\" class=\"clab-sel\" type=\"text\" maxlength=\"60\" placeholder=\"Type a topic for the AI…\" aria-label=\"AI question topic\" hidden style=\"width:168px\">\n      <button type=\"button\" id=\"clab-btnCam\" title=\"Cycle camera: orbit, onboard, chase\">Camera: Orbit</button>\n      <select id=\"clab-seatSel\" class=\"clab-sel\" title=\"Which row of the train you ride in — rows do not feel the same ride\" aria-label=\"Row you ride in\">\n        <option value=\"0\">🚃 Front row</option>\n        <option value=\"2\">🚃 Middle row</option>\n        <option value=\"4\">🚃 Back row</option>\n      </select>\n      <button type=\"button\" id=\"clab-btnView\" title=\"Color the track spine by predicted seat g\">View: Track</button>\n      <button type=\"button\" id=\"clab-btnFric\" title=\"Toggle rolling friction and air drag\">Friction: Realistic</button>\n      <button type=\"button\" id=\"clab-btnSound\" title=\"Wind, chain and launch sounds (synthesized)\">🔇 Sound</button>\n      <button type=\"button\" id=\"clab-btnFx\" title=\"Lite mode disables shadows and trees for slower devices\">FX: Full</button>\n      <button type=\"button\" id=\"clab-btnVR\" hidden title=\"Ride in a VR headset — intense! Short sessions recommended\">🥽 VR ride</button>\n      <button type=\"button\" id=\"clab-btnResetDesign\" class=\"ghost\" title=\"Restore the starter layout\">Reset design</button>\n      <button type=\"button\" id=\"clab-btnGuide\" class=\"ghost\" title=\"Quick guide (H)\" aria-controls=\"clab-guide\" aria-expanded=\"false\">❓</button>\n    </div>\n  </header>\n\n  <div id=\"clab-main\">\n    <aside id=\"clab-side\">\n      <nav id=\"clab-tabs\" role=\"tablist\" aria-label=\"Coaster Lab panels\">\n        <button type=\"button\" id=\"clab-tab-build-btn\" role=\"tab\" aria-controls=\"clab-tab-build\" aria-selected=\"true\" tabindex=\"0\" data-tab=\"build\" class=\"on\">Build</button>\n        <button type=\"button\" id=\"clab-tab-cert-btn\" role=\"tab\" aria-controls=\"clab-tab-cert\" aria-selected=\"false\" tabindex=\"-1\" data-tab=\"cert\">Certify</button>\n        <button type=\"button\" id=\"clab-tab-report-btn\" role=\"tab\" aria-controls=\"clab-tab-report\" aria-selected=\"false\" tabindex=\"-1\" data-tab=\"report\">Report</button>\n        <button type=\"button\" id=\"clab-tab-missions-btn\" role=\"tab\" aria-controls=\"clab-tab-missions\" aria-selected=\"false\" tabindex=\"-1\" data-tab=\"missions\">Missions</button>\n      </nav>\n\n      <section id=\"clab-tab-build\" role=\"tabpanel\" aria-labelledby=\"clab-tab-build-btn\" tabindex=\"0\">\n        <div class=\"card clab-build-start\" id=\"clab-buildStart\">\n          <p class=\"eyebrow\">Your coaster · fully editable</p>\n          <h3>Shape the track yourself</h3>\n          <p class=\"hint\">The coaster in the 3-D view is your design—not a fixed demo.\n            Move its glowing nodes, change their height and banking, or add and remove track sections.</p>\n          <ol class=\"clab-build-steps\">\n            <li><b>Choose</b> a glowing track node</li>\n            <li><b>Shape</b> it with drag or sliders</li>\n            <li><b>Test</b> your design and revise</li>\n          </ol>\n          <button type=\"button\" id=\"clab-btnStartSimple\">Start simple</button>\n          <button type=\"button\" class=\"primary clab-edit-track\">✦ Edit a track node</button>\n        </div>\n\n        <p class=\"hint clab-build-hint\">Drag a <b>track node</b> across the ground.\n          Hold <kbd>Shift</kbd> while dragging to change <b>height</b>.\n          Drag empty space to orbit · scroll to zoom · <kbd>Ctrl+Z</kbd>/<kbd>Y</kbd> undo/redo.</p>\n\n        <div class=\"card\" id=\"clab-ptCard\" hidden>\n          <p class=\"eyebrow\">Selected node <span id=\"clab-ptIdx\"></span></p>\n          <div class=\"coords\" id=\"clab-ptCoords\"></div>\n          <div class=\"btnrow\" aria-label=\"Track node selection\">\n            <button id=\"clab-btnPrevPt\" type=\"button\" title=\"Select the previous track node\">&larr; Previous node</button>\n            <button id=\"clab-btnNextPt\" type=\"button\" title=\"Select the next track node\">Next node &rarr;</button>\n          </div>\n          <p class=\"hint\" id=\"clab-coordinateHelp\" style=\"margin:8px 0 4px\">Use arrow keys on any slider, or choose a nudge size and move across the ground plane.</p>\n          <div class=\"row\"><label for=\"clab-slX\">X</label>\n            <input type=\"range\" id=\"clab-slX\" min=\"-260\" max=\"260\" step=\"0.5\" aria-label=\"X position in meters\" aria-describedby=\"clab-coordinateHelp\">\n            <span class=\"val\" id=\"clab-slXV\"></span></div>\n          <div class=\"row\"><label for=\"clab-slZ\">Z</label>\n            <input type=\"range\" id=\"clab-slZ\" min=\"-260\" max=\"260\" step=\"0.5\" aria-label=\"Z position in meters\" aria-describedby=\"clab-coordinateHelp\">\n            <span class=\"val\" id=\"clab-slZV\"></span></div>\n          <div class=\"row\"><label for=\"clab-nodeStep\">Nudge</label>\n            <select id=\"clab-nodeStep\" class=\"clab-sel\" aria-label=\"Ground movement nudge distance\">\n              <option value=\"0.5\">0.5 m - fine</option><option value=\"2\" selected>2 m - normal</option><option value=\"5\">5 m - coarse</option>\n            </select>\n          </div>\n          <div class=\"btnrow\" aria-label=\"Move selected node across the ground\">\n            <button id=\"clab-btnXMinus\" type=\"button\" aria-label=\"Move selected node in the negative X direction\">X &minus;</button>\n            <button id=\"clab-btnXPlus\" type=\"button\" aria-label=\"Move selected node in the positive X direction\">X +</button>\n            <button id=\"clab-btnZMinus\" type=\"button\" aria-label=\"Move selected node in the negative Z direction\">Z &minus;</button>\n            <button id=\"clab-btnZPlus\" type=\"button\" aria-label=\"Move selected node in the positive Z direction\">Z +</button>\n          </div>\n          <div class=\"row\"><label for=\"clab-slHeight\">Height</label>\n            <input type=\"range\" id=\"clab-slHeight\" min=\"0.5\" max=\"45\" step=\"0.1\">\n            <span class=\"val\" id=\"clab-slHeightV\"></span></div>\n          <div class=\"row\"><label for=\"clab-slBank\">Bank</label>\n            <input type=\"range\" id=\"clab-slBank\" min=\"-180\" max=\"180\" step=\"1\">\n            <span class=\"val\" id=\"clab-slBankV\"></span></div>\n          <div class=\"btnrow\">\n            <button type=\"button\" id=\"clab-btnAddPt\">＋ Add node after</button>\n            <button type=\"button\" id=\"clab-btnDelPt\" class=\"ghost\">Delete</button>\n            <button type=\"button\" id=\"clab-btnFlagPt\" class=\"ghost\" title=\"Certification problems use this turn\">⚑ Certify this turn</button>\n          </div>\n        </div>\n\n        <div class=\"card clab-node-prompt\" id=\"clab-noSel\">\n          <p class=\"eyebrow\">Build mode</p>\n          <h3>Choose a glowing track node</h3>\n          <p class=\"hint\">Every glowing sphere is editable. Select one to move it, change\n            height and banking, insert another node, or remove a section.</p>\n          <button type=\"button\" class=\"primary clab-edit-track\">Select a node for me</button>\n        </div>\n\n        <div class=\"card clab-element-card\" id=\"clab-elementPalette\">\n          <p class=\"eyebrow\">Add track elements</p>\n          <h3>Build with pieces</h3>\n          <p class=\"hint\">Select a node, then insert an editable shape into the segment after it.</p>\n          <div class=\"clab-element-grid\">\n            <button type=\"button\" class=\"clab-element-btn\" data-element=\"hill\" disabled><b>Hill</b><small>airtime crest</small></button>\n            <button type=\"button\" class=\"clab-element-btn\" data-element=\"drop\" disabled><b>Drop</b><small>crest + plunge</small></button>\n            <button type=\"button\" class=\"clab-element-btn\" data-element=\"turn-left\" disabled><b>Left turn</b><small>banked curve</small></button>\n            <button type=\"button\" class=\"clab-element-btn\" data-element=\"turn-right\" disabled><b>Right turn</b><small>banked curve</small></button>\n            <button type=\"button\" class=\"clab-element-btn\" data-element=\"loop\" disabled><b>Vertical loop</b><small>ten-node editable loop</small></button>\n            <button type=\"button\" class=\"clab-element-btn\" data-element=\"roll\" disabled><b>Barrel roll</b><small>one full twist</small></button>\n          </div>\n          <p class=\"clab-element-note\" id=\"clab-elementNote\">Choose a glowing node to unlock these pieces.</p>\n        </div>\n\n        <div class=\"card clab-safety-card\" id=\"clab-safetyCoach\">\n          <p class=\"eyebrow\">Design preflight coach</p>\n          <div id=\"clab-safetySummary\" class=\"clab-safety-summary\" role=\"status\" aria-live=\"polite\"></div>\n          <div id=\"clab-safetyList\" class=\"clab-safety-list\"></div>\n          <p class=\"clab-safety-note\">Educational geometry + ideal-dynamics preview—not structural approval. Numbered markers show where to revise.</p>\n        </div>\n\n        <div class=\"card\">\n          <p class=\"eyebrow\">Surprise me</p>\n          <h3>Generate a coaster</h3>\n          <p class=\"hint\" style=\"margin:0 0 8px\">Builds a brand-new circuit: ground plan, lift, hills sized to the energy budget, and turns banked from the physics. No inversions — add those yourself with the loop piece. Every node is still yours to reshape.</p>\n          <div class=\"row\"><label for=\"clab-randomStyle\">Style</label>\n            <select id=\"clab-randomStyle\" class=\"clab-sel\" style=\"flex:1\" aria-label=\"Random coaster style\">\n              <option value=\"auto\">🎲 Any style</option>\n              <option value=\"family\">🌄 Family</option>\n              <option value=\"classic\">🎢 Classic</option>\n              <option value=\"thrill\">😱 Thrill</option>\n              <option value=\"launch\">⚡ Launched</option>\n            </select>\n          </div>\n          <div class=\"row\"><label for=\"clab-randomSeed\">Number</label>\n            <input type=\"number\" id=\"clab-randomSeed\" min=\"1\" max=\"999999\" step=\"1\" placeholder=\"any\" style=\"flex:1;min-width:0\" aria-describedby=\"clab-randomNote\">\n          </div>\n          <div class=\"btnrow\" style=\"margin-top:4px\">\n            <button type=\"button\" id=\"clab-btnRandom\" class=\"primary\">🎲 Generate</button>\n          </div>\n          <p class=\"hint\" id=\"clab-randomNote\" style=\"margin:8px 0 0\">Leave the number blank for a surprise. Type the same number to rebuild the same coaster, so a whole class can ride one design.</p>\n        </div>\n\n        <div class=\"card\">\n          <p class=\"eyebrow\">Optional starting layouts</p>\n          <p class=\"hint\" style=\"margin:0\">Templates only change your starting shape. Every node stays editable.</p>\n          <div class=\"btnrow\" style=\"margin-top:8px\">\n            <button type=\"button\" class=\"tpl\" data-tpl=\"looper\">🎢 Classic Looper</button>\n            <button type=\"button\" class=\"tpl\" data-tpl=\"accelerator\">⚡ Accelerator</button>\n            <button type=\"button\" class=\"tpl\" data-tpl=\"family\">🌄 Family Camelback</button>\n            <button type=\"button\" class=\"tpl\" data-tpl=\"twister\">🐭 Wild Mouse</button>\n            <button type=\"button\" class=\"tpl\" data-tpl=\"barrel\">🌀 Barrel Roll</button>\n            <button type=\"button\" class=\"tpl\" data-tpl=\"oval\">◻ Starter Oval</button>\n          </div>\n        </div>\n\n        <div class=\"card\">\n          <p class=\"eyebrow\">Train colors</p>\n          <div class=\"btnrow\" id=\"clab-trainColors\" style=\"margin-top:4px\">\n            <button type=\"button\" class=\"swatch\" data-c=\"#f2a63c\" style=\"background:#f2a63c\" aria-label=\"amber train\"></button>\n            <button type=\"button\" class=\"swatch\" data-c=\"#e5484d\" style=\"background:#e5484d\" aria-label=\"red train\"></button>\n            <button type=\"button\" class=\"swatch\" data-c=\"#3fb5b0\" style=\"background:#3fb5b0\" aria-label=\"teal train\"></button>\n            <button type=\"button\" class=\"swatch\" data-c=\"#b07ce8\" style=\"background:#b07ce8\" aria-label=\"violet train\"></button>\n            <button type=\"button\" class=\"swatch\" data-c=\"#8bc34a\" style=\"background:#8bc34a\" aria-label=\"lime train\"></button>\n          </div>\n        </div>\n\n        <div class=\"card\">\n          <p class=\"eyebrow\">Share your design</p>\n          <div class=\"btnrow\" style=\"margin-top:2px\">\n            <button type=\"button\" id=\"clab-btnExport\">⬆ Export</button>\n            <button type=\"button\" id=\"clab-btnImport\">⬇ Import</button>\n          </div>\n          <p class=\"hint\" style=\"margin:8px 0 0\">Export copies your design as text —\n            paste it to a classmate or teacher; Import loads one back in.\n            <b>Lab packet</b> bundles the design, guided notebook, conditions, challenge, and latest measured ride evidence.</p>\n        </div>\n\n        <div class=\"card\">\n          <p class=\"eyebrow\">Your train</p>\n          <div class=\"row\"><label for=\"clab-trainLen\">Cars</label>\n            <select id=\"clab-trainLen\" class=\"clab-sel\" style=\"flex:1\" aria-label=\"Number of cars on the train\" aria-describedby=\"clab-trainLenNote\">\n              <option value=\"3\">3 cars · short</option>\n              <option value=\"4\">4 cars</option>\n              <option value=\"5\">5 cars · standard</option>\n              <option value=\"6\">6 cars</option>\n              <option value=\"7\">7 cars</option>\n              <option value=\"8\">8 cars · long</option>\n            </select>\n          </div>\n          <p class=\"hint\" id=\"clab-trainLenNote\" style=\"margin:8px 0 0\"></p>\n        </div>\n\n        <div class=\"card\">\n          <p class=\"eyebrow\">Propulsion</p>\n          <div class=\"btnrow\" style=\"margin-top:2px\">\n            <button type=\"button\" id=\"clab-btnChain\" class=\"modebtn on\">⛓ Chain lift</button>\n            <button type=\"button\" id=\"clab-btnLaunch\" class=\"modebtn\">⚡ LSM launch</button>\n          </div>\n          <div class=\"row\" id=\"clab-launchRow\" hidden>\n            <label for=\"clab-slLaunch\">Thrust</label>\n            <input type=\"range\" id=\"clab-slLaunch\" min=\"5\" max=\"14\" step=\"0.5\">\n            <span class=\"val\" id=\"clab-slLaunchV\"></span>\n          </div>\n          <p class=\"hint\" id=\"clab-propNote\" style=\"margin:8px 0 0\"></p>\n        </div>\n\n        <div class=\"card\">\n          <p class=\"eyebrow\">Design brief</p>\n          <p class=\"hint\" style=\"margin:0\">The chain lift releases the train at the first\n            crest at <b>3.5 m/s</b>. After that, gravity is in charge: every hill, loop\n            and turn has to be paid for out of the energy bank you see in the HUD.\n            Stall on a hill and the train rolls back. Pull more than <b>+6 g</b>,\n            less than <b>−1.5 g</b>, or over <b>±1.3 g sideways</b> and the safety\n            report flags your ride.</p>\n        </div>\n      </section>\n\n      <section id=\"clab-tab-cert\" role=\"tabpanel\" aria-labelledby=\"clab-tab-cert-btn\" tabindex=\"0\" hidden>\n        <div class=\"btnrow\" style=\"margin-bottom:10px\">\n          <button type=\"button\" id=\"clab-btnExplore\" class=\"modebtn\">🔍 Explore</button>\n          <button type=\"button\" id=\"clab-btnEngineer\" class=\"modebtn on\">📐 Engineer</button>\n        </div>\n        <p class=\"hint\" id=\"clab-certIntro\">To pass this educational simulation, file predictions\n          for the flagged checkpoints — then run the inspection and see if the track agrees\n          with your math. Inspection runs are made under <b>ideal conditions</b>\n          (friction off), so conservation of energy holds exactly.</p>\n        <div class=\"marker-legend\" id=\"clab-markerLegend\"></div>\n        <div id=\"clab-problems\"></div>\n        <div class=\"btnrow\" id=\"clab-engineerBtns\">\n          <button type=\"button\" id=\"clab-btnCheck\">Check predictions</button>\n          <button type=\"button\" id=\"clab-btnCert\" class=\"primary\">🎢 Run inspection</button>\n          <p class=\"hint clab-calc-rule\" id=\"clab-calcRule\">A check says match, close or not yet. After 3 tries on one answer, wait 15 s between checks. Your tries go in your report.</p>\n        </div>\n        <div id=\"clab-certResult\"></div>\n        <div class=\"card\" id=\"clab-aiCard\" hidden>\n          <p class=\"eyebrow\">Stuck? Ask the inspector</p>\n          <p class=\"hint\" style=\"margin:0 0 8px\">Get a nudge in the right direction —\n            the inspector never hands you the answer.</p>\n          <div class=\"btnrow\">\n            <button type=\"button\" id=\"clab-btnAiHint\">🤖 Hint, please</button>\n          </div>\n          <p class=\"exline\" id=\"clab-aiHintOut\" style=\"min-height:0\"></p>\n        </div>\n      </section>\n\n      <section id=\"clab-tab-report\" role=\"tabpanel\" aria-labelledby=\"clab-tab-report-btn\" tabindex=\"0\" hidden>\n        <div id=\"clab-reportBody\">\n          <p class=\"hint\">No completed runs yet. Press <b>▶ Test run</b> and the\n            telemetry report will land here.</p>\n        </div>\n      </section>\n\n      <section id=\"clab-tab-missions\" role=\"tabpanel\" aria-labelledby=\"clab-tab-missions-btn\" tabindex=\"0\" hidden>\n        <p class=\"hint\">Engineering challenges, graded automatically from real telemetry.\n          Finish a run — or an inspection — and any mission you satisfied is stamped.</p>\n        <p class=\"eyebrow\" id=\"clab-missionProgress\"></p>\n        <div id=\"clab-missionList\"></div>\n        <div class=\"btnrow\" style=\"margin-top:4px\">\n          <button type=\"button\" id=\"clab-btnSummary\">📋 Copy student summary</button>\n          <button type=\"button\" id=\"clab-btnRideCard\" class=\"primary\">🎫 Save ride card</button>\n        </div>\n        <p class=\"hint\" style=\"margin:8px 0 0\">The summary copies as plain text for an email, doc, or LMS.\n          The <b>ride card</b> saves a picture of your coaster — your on-ride photo, its\n          vitals, and the restraint your own forces earned — to hand in.</p>\n      </section>\n    </aside>\n\n    <div id=\"clab-viewport\">\n      <canvas id=\"clab-gl\" role=\"img\" aria-label=\"Interactive 3-D coaster track visualization. Use the Build panel controls to select and edit track nodes.\"></canvas>\n      <div id=\"clab-buildCoach\" class=\"clab-build-coach\" aria-hidden=\"true\">\n        <span class=\"clab-node-beacon\"></span>\n        <span><b>Build your own track</b><small>Glowing spheres are editable nodes</small></span>\n      </div>\n\n      <div id=\"clab-hud\">\n        <div class=\"hudcol\">\n          <span class=\"hudk\">Speed</span>\n          <span class=\"hudv\" id=\"clab-hudSpeed\">0.0 <small>m/s</small></span>\n          <span class=\"gval\" id=\"clab-hudKmh\">0 km/h</span>\n        </div>\n        <div class=\"hudcol\">\n          <span class=\"hudk\">Height</span>\n          <span class=\"hudv\" id=\"clab-hudH\">0.0 <small>m</small></span>\n        </div>\n        <div class=\"hudcol gmeter\">\n          <span class=\"hudk\" id=\"clab-gvLabel\">Seat g (vertical)</span>\n          <div class=\"gtrack\" id=\"clab-gvTrack\">\n            <span class=\"zone\" style=\"left:0;width:5.6%\"></span>\n            <span class=\"zone\" style=\"right:0;width:11.1%\"></span>\n            <span class=\"zero\" style=\"left:22.2%\"></span>\n            <span class=\"fill\" id=\"clab-gvFill\"></span>\n          </div>\n          <span class=\"gval\" id=\"clab-gvVal\">+1.00 g</span>\n        </div>\n        <div class=\"hudcol gmeter\">\n          <span class=\"hudk\">Side g (lateral)</span>\n          <div class=\"gtrack\" id=\"clab-glTrack\">\n            <span class=\"zone\" style=\"left:0;width:17%\"></span>\n            <span class=\"zone\" style=\"right:0;width:17%\"></span>\n            <span class=\"zero\" style=\"left:50%\"></span>\n            <span class=\"fill\" id=\"clab-glFill\"></span>\n          </div>\n          <span class=\"gval\" id=\"clab-glVal\">+0.00 g</span>\n        </div>\n        <div class=\"hudcol\">\n          <span class=\"hudk\">G-map</span>\n          <canvas id=\"clab-gball\"></canvas>\n        </div>\n        <div class=\"hudcol\">\n          <span class=\"hudk\">Energy budget</span>\n          <div class=\"ebar\">\n            <i id=\"clab-eKE\" style=\"background:var(--ke);width:33%\"></i>\n            <i id=\"clab-ePE\" style=\"background:var(--pe);width:33%\"></i>\n            <i id=\"clab-eHeat\" style=\"background:var(--heat);width:0%\"></i>\n          </div>\n          <div class=\"elegend\"><b class=\"ke\">KINETIC</b><b class=\"pe\">POTENTIAL</b><b class=\"heat\">HEAT</b></div>\n        </div>\n      </div>\n\n      <div id=\"clab-banner\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\" hidden></div>\n\n      <div id=\"clab-rideQ\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"clab-rqText\" hidden>\n        <div class=\"rq-top\">\n          <span class=\"eyebrow\" id=\"clab-rqTag\" style=\"margin:0\">Checkpoint</span>\n          <span class=\"rq-scorebox\"><span class=\"rq-pts\" id=\"clab-rqScore\">0 pts</span><span class=\"rq-streak\" id=\"clab-rqStreak\" hidden></span><span class=\"rq-delta\" id=\"clab-rqDelta\" aria-hidden=\"true\"></span></span>\n        </div>\n        <span id=\"clab-rqTimer\" role=\"progressbar\" aria-label=\"Time remaining\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"100\"><i id=\"clab-rqTimerFill\"></i></span>\n        <p id=\"clab-rqText\"></p>\n        <div id=\"clab-rqViz\" class=\"clab-viz\" aria-hidden=\"true\"></div>\n        <div id=\"clab-rqChoices\" class=\"choice\"></div>\n        <div class=\"ansrow\" id=\"clab-rqNumRow\">\n          <input type=\"number\" id=\"clab-rqNum\" step=\"0.1\" inputmode=\"decimal\" aria-label=\"your answer\">\n          <span class=\"unit\" id=\"clab-rqUnit\"></span>\n          <button type=\"button\" id=\"clab-rqGo\" class=\"primary\">Answer</button>\n        </div>\n        <p id=\"clab-rqFeed\" class=\"exline\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\" style=\"min-height:18px;margin:8px 0 0\"></p>\n      </div>\n\n      <div id=\"clab-rideEnd\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"clab-rideEndTitle\" hidden>\n        <p class=\"eyebrow\" id=\"clab-rideEndTitle\">Ride complete</p>\n        <div id=\"clab-rideEndBody\"></div>\n        <div class=\"btnrow\" style=\"margin-top:12px\">\n          <button type=\"button\" id=\"clab-btnRideAgain\" class=\"primary\">🎢 Ride again</button>\n          <button type=\"button\" id=\"clab-btnRideClose\" class=\"ghost\">Done</button>\n        </div>\n      </div>\n      <div id=\"clab-xrayLegend\" hidden>\n        <span class=\"hudk\">Predicted seat g</span>\n        <div class=\"xbar\"></div>\n        <div class=\"xlabels\"><span>−1</span><span>0</span><span>+1</span><span>+3</span><span>+6</span></div>\n      </div>\n      <div id=\"clab-guide\" role=\"dialog\" aria-modal=\"false\" aria-labelledby=\"clab-guide-title\" tabindex=\"-1\" hidden>\n        <div class=\"gd-head\">\n          <span class=\"eyebrow\" id=\"clab-guide-title\" style=\"margin:0\">Coaster Lab · quick guide</span>\n          <button type=\"button\" id=\"clab-btnGuideClose\" class=\"ghost\">✕ close</button>\n        </div>\n        <div class=\"gd-grid\">\n          <div class=\"card\"><h3>🔧 Build</h3><p class=\"hint\" style=\"margin:0\">\n            The visible coaster is editable: choose a glowing node, drag it to reshape the track · <kbd>Shift</kbd>-drag for height · sliders set\n            height &amp; banking · insert editable hills, drops, turns, and loops ·\n            follow numbered safety markers · flag a turn ⚑ for certification ·\n            🎲 <b>Generate a coaster</b> builds a whole new circuit from a number ·\n            <kbd>Ctrl+Z</kbd>/<kbd>Y</kbd> undo/redo · templates &amp; Export/Import\n            to share designs · chain lift or ⚡ LSM launch.</p></div>\n          <div class=\"card\"><h3>🎢 Run &amp; ride</h3><p class=\"hint\" style=\"margin:0\">\n            <kbd>Space</kbd> test run · <kbd>R</kbd> Ride &amp; Solve (checkpoint\n            questions — pick the <b>topic</b> &amp; <b>grade</b> in the top bar: physics,\n            addition, subtraction, multiplication, division, mixed math,\n            🎲 physics <i>and</i> math alternating, or 🤖 <b>any topic</b> the AI\n            writes from a subject you type — every checkpoint asks a different one) ·\n            <kbd>C</kbd> camera: orbit → onboard → chase, and pick the <b>row</b>\n            you ride in — front, middle and back do not feel the same ride ·\n            <kbd>X</kbd> g-heat X-ray · <kbd>P</kbd> save a snapshot ·\n            🔊 sound &amp; 🥽 VR where supported.</p></div>\n          <div class=\"card\"><h3>📐 Certify</h3><p class=\"hint\" style=\"margin:0\">\n            Explore = quick predictions, Engineer = real numbers. File predictions\n            for the marked checkpoints, then run the inspection — under ideal\n            (frictionless) conditions your math must match the measurements.\n            Explore also asks the two that transfer off the screen: which\n            <b>restraint</b> your ride will need, and which <b>row</b> gets pulled\n            hardest out of its seat.</p></div>\n          <div class=\"card\"><h3>📊 Learn from it</h3><p class=\"hint\" style=\"margin:0\">\n            HUD: energy bar (kinetic/potential/heat) &amp; G-MAP (side × seat g) ·\n            Report: <b>rider safety</b> (which restraint your forces demand, how hard\n            it has to pull, and why rides post a height), telemetry traces, on-ride\n            photo, park economics, ⬇ CSV for graphing · run with friction on\n            <i>and</i> off to see the loss · Missions tab tracks challenges.</p></div>\n        </div>\n      </div>\n      <div id=\"clab-err\" hidden></div>\n    </div>\n  </div>\n</div>";
 
   CLAB_HTML = CLAB_HTML.replace('<p class="eyebrow" id="clab-missionProgress">', '<section class="card clab-pit-card" id="clab-physicsPit" aria-labelledby="clab-pitTitle"></section><p class="eyebrow" id="clab-missionProgress">');
   CLAB_HTML = CLAB_HTML.replace('<div class="card clab-build-start"', '<section class="card clab-pit-card" id="clab-pitExperiment" aria-label="Physics pit stop experiment" hidden></section><div class="card clab-build-start"');
@@ -157,8 +157,6 @@
   .clab-root .clab-element-btn:disabled svg{color:var(--ink3)}
   .clab-root .clab-element-btn:disabled .clab-element-cost{color:var(--ink3)}
   .clab-root .clab-element-btn[data-capacity="full"] .clab-element-cost{color:var(--warn)}
-  .clab-root .clab-element-wide{grid-template-columns:100px 1fr;align-content:center;column-gap:12px}
-  .clab-root .clab-element-wide svg{grid-row:1/4;align-self:center}
   .clab-root [data-piece-preview="true"] :is(#clab-hud,#clab-lapHud,#clab-buildCoach,#clab-viewTools,#clab-vectorLegend,#clab-xrayLegend){display:none!important}
   .clab-root .clab-preview-setting{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:12px;color:var(--ink);cursor:pointer}
   .clab-root .clab-preview-setting input{accent-color:var(--accent);width:17px;height:17px}
@@ -166,10 +164,43 @@
   .clab-root #clab-piecePreview{position:relative;z-index:2;margin-top:10px;padding:12px;border:1px solid var(--accent);border-radius:10px;background:var(--panel2);box-shadow:0 6px 22px rgba(0,0,0,.35)}
   .clab-root #clab-piecePreview[hidden]{display:none}
   .clab-root #clab-piecePreview:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .clab-root #clab-piecePreview[data-fit="check"]{border-color:var(--warn)}
   .clab-root #clab-piecePreview h4{margin:0 0 5px;font-size:13px;color:var(--accent)}
   .clab-root #clab-piecePreview p{margin:0 0 10px;color:var(--ink2);font-size:11px;line-height:1.5}
   .clab-root #clab-piecePreview .btnrow{display:flex;flex-wrap:wrap;gap:5px}
   .clab-root #clab-piecePreview button{min-height:34px;padding:6px 9px;font-size:11px}
+  .clab-root #clab-profileSvg{display:block;width:100%;height:auto;margin:8px 0 6px;overflow:visible;user-select:none}
+  .clab-root .clab-profile-grid path{stroke:var(--line);stroke-width:1;fill:none}
+  .clab-root :is(.clab-profile-grid text,.clab-profile-tag){fill:var(--ink2);font:9.5px var(--mono)}
+  .clab-root .clab-profile-zone{fill:var(--bad);opacity:.1}
+  .clab-root .clab-profile-gap{fill:var(--ke);opacity:.26}
+  .clab-root .clab-profile-track{fill:var(--line2);fill-opacity:.6;stroke:var(--ink2);stroke-width:1.4;stroke-linejoin:round}
+  .clab-root :is(.clab-profile-real,.clab-profile-ideal){fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round}
+  .clab-root .clab-profile-ideal{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 3;opacity:.75}
+  .clab-root .clab-profile-tight path{stroke:var(--ink);stroke-width:2.4;fill:none}
+  .clab-root .clab-profile-stop circle{fill:var(--bad);stroke:var(--ink);stroke-width:1}
+  .clab-root .clab-profile-stop path{stroke:#fff;stroke-width:2;fill:none}
+  .clab-root .clab-profile-node{cursor:ns-resize;outline:none}
+  .clab-root .clab-profile-node .hit{fill:transparent;touch-action:none}
+  .clab-root .clab-profile-node .dot{fill:var(--panel);stroke:var(--ink);stroke-width:1.5;pointer-events:none}
+  .clab-root .clab-profile-node:hover .dot{fill:var(--ink)}
+  .theme-contrast .clab-root .clab-profile-real{stroke:#ffff00}
+  .theme-contrast .clab-root .clab-profile-ideal,.theme-contrast .clab-root .clab-profile-track{stroke:#ffffff}
+  .theme-contrast .clab-root .clab-profile-node:focus-visible .hit{stroke:#ffff00;stroke-width:2.5}
+  .clab-root .clab-profile-node.on .dot{r:5px;fill:var(--accent)}
+  .clab-root .clab-profile-node:focus-visible .hit{fill:none;stroke:var(--focus);stroke-width:2.5}
+  .clab-root .clab-profile-node[aria-disabled="true"]{cursor:not-allowed}
+  .clab-root .clab-profile-train{fill:var(--good);stroke:var(--bg);stroke-width:1.5;pointer-events:none}
+  .clab-root .clab-profile-key{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--ink2);font-size:11px}
+  .clab-root .clab-profile-key i{display:inline-block;width:14px;height:0;margin-right:5px;vertical-align:middle;border-top:2px solid var(--ink2)}
+  .clab-root .clab-profile-key i.real{border-top:3px solid var(--accent)}
+  .clab-root .clab-profile-key i.ideal{border-top:2px dashed var(--ink)}
+  .clab-root .clab-profile-key i.gap{height:9px;border:0;background:var(--ke);opacity:.5}
+  .clab-root .clab-profile-note{margin:8px 0 0;color:var(--ink);font-size:12.5px;line-height:1.5}
+  .clab-root .clab-profile-note.warn{color:var(--warn)}
+  .clab-root .clab-match-bank{width:100%;min-height:34px;margin:0 0 8px}
+  .clab-root .clab-match-bank[hidden]{display:none}
+  .clab-root #clab-elementNote.roomy{min-height:6.2em}
   .clab-root .clab-node-budget{display:grid;grid-template-columns:1fr auto;gap:5px;margin:10px 0;color:var(--ink2);font:10px var(--mono)}
   .clab-root .clab-node-budget meter{grid-column:1/-1;width:100%;height:8px;appearance:none;background:var(--panel2);border-radius:5px;overflow:hidden}
   .clab-root .clab-node-budget meter::-webkit-meter-bar{background:var(--panel2);border:0}
@@ -311,7 +342,7 @@
   `;
   CLAB_CSS += `
   .clab-root #clab-viewport{container-type:inline-size;container-name:clab-stage}
-  .clab-root #clab-hud{box-sizing:border-box;left:12px;right:12px;bottom:12px;max-width:none;display:grid;grid-template-columns:90px 90px minmax(100px,1fr) minmax(100px,1fr) 78px 110px 126px;gap:10px 12px;padding:12px 14px;align-items:start;border-radius:14px;background:linear-gradient(130deg,rgba(13,27,40,.96),rgba(15,23,33,.92));overflow:visible}
+  .clab-root #clab-hud{box-sizing:border-box;left:12px;right:12px;bottom:12px;max-width:none;display:grid;grid-template-columns:112px 92px minmax(100px,1fr) minmax(100px,1fr) 78px 110px 126px;gap:10px 12px;padding:12px 14px;align-items:start;border-radius:14px;background:linear-gradient(130deg,rgba(13,27,40,.96),rgba(15,23,33,.92));overflow:visible}
   .clab-root #clab-hud .hudcol{min-width:0;width:auto;box-sizing:border-box;gap:3px}
   .clab-root #clab-hud .hudk{font-size:9px;line-height:1.3;letter-spacing:.09em;min-height:23px;color:#b3c6d7}
   .clab-root #clab-hud .hudv{font-size:25px;color:#edf6fc}
@@ -340,7 +371,7 @@
   .clab-root #clab-hud .elegend .heat{color:#ffb971}
   .clab-root #clab-hud #clab-hudKmh{color:#a9bdce}
   @container clab-stage (max-width:1100px){
-    .clab-root #clab-hud{grid-template-columns:85px 85px minmax(90px,1fr) minmax(90px,1fr) 110px;gap:8px 10px}
+    .clab-root #clab-hud{grid-template-columns:108px 85px minmax(90px,1fr) minmax(90px,1fr) 110px;gap:8px 10px}
     .clab-root #clab-hud .clab-minimap,.clab-root #clab-hud .hudcol:has(#clab-gball){display:none}
   }
   @container clab-stage (max-width:620px){
@@ -381,6 +412,17 @@
   /* @clab-phone-layout-start */
   CLAB_CSS += `
   .clab-root .clab-lap-ticks b:after{font-size:12px;color:var(--ink2)}
+@media (min-width:901px){.clab-root #clab-lapHud:has(#clab-timeBar[hidden]):has(#clab-rideCaption[hidden]){padding-bottom:26px}}
+/* the side panel is always narrow, so the three steps of the story go below each other */
+.clab-root .clab-story-steps{grid-template-columns:1fr;gap:1px}
+.clab-root .clab-story-step{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline}
+.clab-root .clab-story-step b{margin:0;text-align:right}
+.clab-root .clab-story-step p{grid-column:1/-1;margin:0;font-size:12px}
+.clab-root .clab-story-arrow{transform:rotate(90deg);min-height:16px}
+/* the countdown sits below the ride strip, clear of its Pause and Slow buttons */
+.clab-root #clab-viewport:has(#clab-lapHud:not([hidden])) #clab-dispatch{top:max(158px,31%)}
+@media (min-width:901px){.clab-root #clab-viewport:has(#clab-lens:not([hidden])) #clab-dispatch{left:calc(50% - 162px)}}
+@media (max-width:900px){.clab-root #clab-viewport:has(#clab-worldPill:not([hidden])):has(#clab-lapHud:not([hidden])) #clab-dispatch{top:max(215px,40%)}}
   .clab-root .rq-top{gap:8px;align-items:center}
   .clab-root .clab-rq-read{margin-left:auto;min-height:44px;padding:4px 12px;font-size:13px;white-space:nowrap}
   .clab-root .clab-rq-nextrow{margin-top:10px}
@@ -403,6 +445,266 @@
   .clab-root .clab-safety-item.bad .clab-safety-num{color:#1d0507}
   `;
   /* @clab-phone-layout-end */
+  /* @clab-lens-css-start */
+  CLAB_CSS += `
+  .clab-root #clab-lens{position:absolute;top:12px;right:12px;z-index:5;width:312px;max-width:calc(100% - 24px);max-height:calc(100% - var(--clab-view-bottom,150px) - 16px);overflow-y:auto;box-sizing:border-box;padding:10px 12px;border:1px solid #7ce2ef;border-radius:12px;background:rgba(9,18,27,.93);box-shadow:0 14px 34px rgba(0,0,0,.4);scrollbar-width:thin}
+  .clab-root #clab-lens[hidden]{display:none}
+  .clab-root #clab-lens:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .clab-root .clab-lens-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+  .clab-root .clab-lens-head h3{margin:0;font-size:15px;color:#a9eef7}
+  .clab-root .clab-lens-head button{min-width:34px;min-height:34px;padding:4px 8px}
+  .clab-root .clab-lens-walk{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink2)}
+  .clab-root .clab-lens-walk output{color:var(--ink);font:600 12px var(--mono);text-align:right}
+  .clab-root #clab-lensWalk{display:block;width:100%;min-height:30px;margin:0;accent-color:#7ce2ef}
+  .clab-root .clab-lens-spots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:2px 0 9px}
+  .clab-root .clab-lens-spots button{min-height:34px;padding:4px 2px;font-size:12px;border-radius:7px}
+  .clab-root .clab-lens-tour{display:flex;align-items:center;gap:6px;margin:0 0 9px;padding:4px;border:1px solid var(--line2);border-radius:9px;background:#0d1c29}
+  .clab-root .clab-lens-tour span{flex:1;min-width:0;text-align:center;font-size:12.5px;font-weight:650;line-height:1.3;color:var(--ink)}
+  .clab-root .clab-lens-tour button{min-height:34px;padding:4px 10px;font-size:12px;border-color:#35708a;color:#a9eef7}
+  .clab-root #clab-lensAsk{margin:0 0 9px;padding:7px 10px;border-left:3px solid #f2a63c;border-radius:0 7px 7px 0;background:rgba(242,166,60,.1);font-size:12.5px;line-height:1.45;color:var(--ink)}
+  .clab-root #clab-lensAsk[hidden]{display:none}
+  .clab-root .clab-lens-views{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .clab-root .clab-lens-views figure{margin:0;border:1px solid var(--line2);border-radius:9px;background:#0d1c29;overflow:hidden}
+  .clab-root .clab-lens-views figcaption{padding:3px 6px 5px;font-size:12px;color:var(--ink2);text-align:center}
+  .clab-root .clab-lens-views svg{display:block;width:100%;height:auto}
+  .clab-root .clab-lens-views :is(.shaft,.rail,.bend,.reach){fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .clab-root .clab-lens-views .shaft{stroke-width:3.4}
+  .clab-root .clab-lens-views .rail{stroke:#9fb4c6;stroke-width:3}
+  .clab-root .clab-lens-views .wheel{fill:#dceaf3}
+  .clab-root .clab-lens-views :is(.bend,.reach){stroke:#7ce2ef;stroke-width:1.2;stroke-dasharray:4 4;opacity:.75}
+  .clab-root .clab-lens-views .center{fill:#7ce2ef}
+  .clab-root .clab-lens-views .car{fill:#4f6d86;stroke:#cfe0ec;stroke-width:1.2}
+  .clab-root .clab-lens-views .head{fill:#f1d3b3;stroke:#0d1c29;stroke-width:1}
+  .clab-root .clab-lens-views .gravity .shaft{stroke:#d38bff}.clab-root .clab-lens-views .gravity .tip{fill:#d38bff}
+  .clab-root .clab-lens-views .seat .shaft{stroke:#f2a63c}.clab-root .clab-lens-views .seat .tip{fill:#f2a63c}
+  .clab-root .clab-lens-views .side .shaft{stroke:#ff8fb1}.clab-root .clab-lens-views .side .tip{fill:#ff8fb1}
+  .clab-root .clab-lens-views .speed .shaft{stroke:#55b7ff}.clab-root .clab-lens-views .speed .tip{fill:#55b7ff}
+  .clab-root .clab-lens-keys{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin:9px 0;padding:0;list-style:none;font-size:12px;color:var(--ink2)}
+  .clab-root .clab-lens-keys li{display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .clab-root .clab-lens-keys i{flex:none;width:10px;height:10px;border-radius:3px;background:var(--c)}
+  .clab-root .clab-lens-keys b{margin-left:auto;color:var(--ink);font:600 12px var(--mono)}
+  .clab-root .clab-lens-keys .wide{grid-column:1/-1}
+  .clab-root #clab-lensStory{margin:0 0 8px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+  .clab-root #clab-lensPack{margin:8px 0 0;font-size:12px;line-height:1.45;color:var(--ink2)}
+  .clab-root #clab-lensMath summary{min-height:30px;cursor:pointer;font-size:12.5px;font-weight:700;color:#a9eef7}
+  .clab-root #clab-lensRows{margin:2px 0 0;font-size:12px;line-height:1.45}
+  .clab-root #clab-lensRows dt{color:var(--ink2)}
+  .clab-root #clab-lensRows dd{margin:0 0 5px;color:var(--ink);font-family:var(--mono)}
+  .clab-root .clab-lens-follow{display:flex;gap:8px;align-items:center;min-height:30px;margin-top:6px;font-size:12px;color:var(--ink2);cursor:pointer}
+  .clab-root .clab-lens-follow input{width:17px;height:17px;accent-color:#7ce2ef}
+  .clab-root #clab-btnLens[aria-pressed="true"]{background:#7ce2ef;border-color:#7ce2ef;color:#0b1a26}
+  .clab-root #clab-viewport:has(#clab-lens:not([hidden])) :is(#clab-buildCoach,#clab-vectorLegend){display:none!important}
+  .clab-root #clab-viewport:has(#clab-vectorLegend:not([hidden])) #clab-buildCoach{top:132px}
+  .clab-root #clab-viewport:has(:is(#clab-rideQ,#clab-rideEnd,#clab-guide,#clab-stationViews):not([hidden])) #clab-lens{display:none}
+  .clab-root :is([data-piece-preview="true"],[data-scene-focus="true"]) #clab-lens{display:none}
+  .clab-root #clab-rideCaption{margin:15px 0 0;color:var(--ink);font-size:13.5px;line-height:1.4;text-align:center}
+  .clab-root #clab-rideCaption[hidden]{display:none}
+  .clab-root #clab-timeBar{display:flex;justify-content:center;gap:6px;margin-top:11px;pointer-events:auto}
+  .clab-root #clab-timeBar[hidden]{display:none}
+  .clab-root #clab-timeBar button{min-height:34px;padding:4px 12px;font-size:12px}
+  .clab-root #clab-timeBar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+  @media (min-width:761px){
+    .clab-root #clab-viewport:has(#clab-lens:not([hidden])) #clab-lapHud{left:calc(50% - 162px);width:min(440px,calc(100% - 356px))}
+    .clab-root:has(#clab-lapHud:not([hidden]) #clab-timeBar:not([hidden])) #clab-banner{margin-top:34px}
+  }
+  @media (max-width:1000px) and (orientation:portrait){
+    .clab-root #clab-lens{top:auto;bottom:calc(var(--clab-view-bottom,150px) + 8px);left:12px;right:12px;width:auto;max-width:none;max-height:54%}
+  }
+  @media (max-width:760px){
+    .clab-root #clab-viewTools{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .clab-root #clab-lens{top:auto;bottom:8px;left:8px;right:8px;width:auto;max-width:none;max-height:58%}
+    .clab-root #clab-timeBar button{min-height:44px}
+    .clab-root :is(.clab-lens-spots,.clab-lens-head,.clab-lens-tour) button{min-height:44px}
+    /* the lens borrows the side panel's room; the panel keeps its scroll position */
+    .clab-root #clab-app:has(#clab-lens:not([hidden])) #clab-side{flex:0 0 0!important;min-height:0!important;max-height:0!important;visibility:hidden;overflow:hidden}
+    .clab-root #clab-app[data-active-tab="lab"] #clab-side{max-height:60%;flex-basis:60%}
+    .clab-root :is(.clab-q-next,.clab-q-guess,.clab-idea) button{min-height:44px}
+  }
+  `;
+  /* @clab-lens-css-end */
+
+  /* @clab-lab-css-start */
+  CLAB_CSS += `
+  .clab-root #clab-tabs button{letter-spacing:.05em;font-size:11.5px;min-width:0}
+  .clab-root #clab-side section{position:relative}   /* keeps screen-reader captions inside the panel that scrolls */
+  .clab-root .clab-see-why{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;font-size:12.5px;color:var(--ink2)}
+  .clab-root .clab-see-why span{flex:1 1 100%}
+  .clab-root .clab-see-why button{flex:1;min-height:36px;padding:5px 8px;border-color:#35708a;color:#a9eef7;font-size:12px}
+  .clab-root details.mission{display:block;padding:0}.clab-root .mission>summary{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:10px 12px;box-sizing:border-box;cursor:pointer;list-style:none}
+  .clab-root .mission>summary::-webkit-details-marker{display:none}.clab-root .mission>summary:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:8px}
+  .clab-root .mission>summary::after{content:"";flex:none;width:7px;height:7px;margin:5px 2px 0 0;border:solid var(--ink2);border-width:0 2px 2px 0;transform:rotate(45deg)}.clab-root .mission[open]>summary::after{margin-top:9px;transform:rotate(-135deg)}
+  .clab-root .clab-mission-say{flex:1;min-width:0}.clab-root .clab-mission-met{display:block;margin-top:4px;font-size:12px;color:#a9eef7}
+  .clab-root .clab-mission-next{margin:0 0 10px;padding:10px 12px;border:1px solid #35708a;border-radius:8px;font-size:13px;line-height:1.5;color:var(--ink)}
+  .clab-root .clab-mission-help{padding:0 12px 12px 48px;font-size:12.5px;line-height:1.5;color:var(--ink)}.clab-root .clab-mission-help p{margin:0 0 10px}
+  .clab-root .clab-mission-help ul{margin:0 0 10px;padding:0;list-style:none}.clab-root .clab-mission-help li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;margin-bottom:7px}
+  .clab-root .clab-mission-help li>span+span{color:var(--ink2)}.clab-root .clab-mission-help li[data-ok="true"]>span:first-child{color:#8fe3b4}
+  .clab-root .clab-mission-help li i{flex:1 0 100%;height:5px;margin-top:3px;border-radius:3px;background:var(--line);overflow:hidden}.clab-root .clab-mission-help li i b{display:block;height:100%;border-radius:3px;background:#4fa3d9}.clab-root .clab-mission-help li[data-ok="true"] i b{background:#59c98d}
+  .theme-contrast .clab-root :is(.mission,.clab-mission-next){background:#000000!important;border-color:#ffff00!important}
+  .theme-contrast .clab-root .mission span{color:#ffffff!important}.theme-contrast .clab-root .mission :is(.mt,.stamp){color:#ffff00!important}
+  .theme-contrast .clab-root .clab-mission-help li i{height:7px;background:#000000;border:1px solid #ffffff}.theme-contrast .clab-root .clab-mission-help li i b{background:#ffff00!important}
+  .clab-root .clab-mission-help button{width:100%;min-height:36px;padding:6px 10px;border-color:#35708a;color:#a9eef7;font-size:12.5px;white-space:normal}
+  .clab-root #clab-buildNav{position:sticky;top:-14px;z-index:3;display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px;padding:8px 0 6px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .clab-root #clab-buildNav button{flex:1 1 auto;min-height:32px;padding:4px 5px;border-color:transparent;background:transparent;color:var(--ink2);font-size:12px}
+  .clab-root #clab-buildNav button:hover{color:var(--ink);border-color:var(--line2)}.clab-root #clab-buildNav button[aria-current]{color:#a9eef7;border-color:#35708a}
+  .theme-contrast .clab-root #clab-buildNav button[aria-current]{background:#ffff00!important;color:#000000!important}
+  .clab-root #clab-tab-build{scroll-padding-top:58px}
+  .clab-root #clab-tab-build:has(#clab-guidedWelcome:not([hidden])) #clab-buildNav{display:none}
+  @media (max-width:900px){.clab-root #clab-buildNav{position:static}.clab-root #clab-buildNav button{min-height:44px}.clab-root #clab-tab-build{scroll-padding-top:0}}
+  .clab-root :is(.chnote,.clab-start-note,.clab-element-note,.clab-safety-note){font-family:inherit;line-height:1.5}
+  .clab-root #clab-wallKey{position:absolute;left:12px;bottom:calc(var(--clab-view-bottom,150px) + 12px);z-index:4;max-width:236px;padding:9px 12px;border:1px solid rgba(118,146,170,.36);border-radius:10px;background:rgba(10,16,23,.86);color:var(--ink);font-size:12.5px;line-height:1.45;pointer-events:none}
+  .clab-root #clab-wallKey[hidden]{display:none}.clab-root #clab-wallKey ul{margin:0;padding:0;list-style:none}.clab-root #clab-wallKey li{display:flex;align-items:center;gap:8px;font-weight:600}
+  .clab-root #clab-wallKey li i{width:13px;height:13px;border-radius:3px;background:var(--pe)}.clab-root #clab-wallKey [data-part="motion"] i{background:var(--ke)}.clab-root #clab-wallKey [data-part="heat"] i{background:var(--heat)}
+  .clab-root #clab-wallKey li b{margin-left:auto;font-variant-numeric:tabular-nums}.clab-root #clab-wallKey p{margin:6px 0 0;color:var(--ink2)}
+  .clab-root #clab-viewport:has(#clab-worldPill:not([hidden])) #clab-wallKey{bottom:calc(var(--clab-view-bottom,150px) + 62px)}
+  .clab-root :is([data-piece-preview="true"],[data-scene-focus="true"]) #clab-wallKey p{display:none}
+  .clab-root [data-lab-wall]{margin-top:8px;min-height:40px}
+  .clab-root #clab-btnWall[aria-pressed="true"]{background:#1d4d74;color:#dff3ff;border-color:#5fb0ec}
+  .theme-contrast .clab-root #clab-wallKey{background:#000000;border-color:#ffff00;color:#ffffff}.theme-contrast .clab-root #clab-wallKey p{color:#ffffff}
+  .theme-contrast .clab-root #clab-btnWall[aria-pressed="true"]{background:#ffff00!important;color:#000000!important}
+  @media (max-width:700px){.clab-root #clab-wallKey{left:6px;right:6px;bottom:calc(var(--clab-view-bottom,150px) + 6px)!important;max-width:none;padding:6px 9px;font-size:12px}.clab-root #clab-wallKey ul{display:flex;flex-wrap:wrap;gap:2px 14px}.clab-root #clab-wallKey p{display:none}}
+  .clab-root .clab-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .clab-root #clab-runDiff{border-color:#35708a}
+  .clab-root #clab-runDiff select{min-height:36px;padding:4px 8px;border:1px solid var(--line2);border-radius:7px;background:var(--panel2);color:var(--ink);font-size:13px}
+  .clab-root .clab-run-pick,.clab-root .clab-run-plot label{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;color:var(--ink2)}.clab-root .clab-run-plot label{justify-content:space-between}.clab-root .clab-run-plot label select{flex:0 1 210px;min-width:0}
+  .clab-root .clab-run-changes{margin:0 0 6px;padding-left:18px;font-size:13px;line-height:1.5;color:var(--ink)}
+  .clab-root .clab-run-fair{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:#ffd58a}.clab-root .clab-run-fair[data-fair="yes"]{color:#8fe3b4}
+  .clab-root .clab-run-table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .clab-root .clab-run-table th,.clab-root .clab-run-table td{padding:6px 0 6px 6px;border-bottom:1px solid var(--line);text-align:right;font-weight:500;white-space:nowrap}
+  .clab-root .clab-run-table th:first-child{padding-left:0;text-align:left;white-space:normal}.clab-root .clab-run-table thead th{color:var(--ink2);font-size:12px}.clab-root .clab-run-table small{color:var(--ink2)}
+  .clab-root .clab-run-table td[data-way="same"]{color:var(--ink2)}
+  .clab-root .clab-run-story p{margin:10px 0 0;font-size:13px;line-height:1.55;color:var(--ink)}.clab-root .clab-run-story .clab-run-ask{color:#a9eef7}
+  .clab-root .clab-run-plot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .clab-root .clab-run-plot svg{display:block;width:100%;height:auto;margin:4px 0 8px}
+  .clab-root .clab-run-plot text{fill:var(--ink2);font-size:11px}.clab-root .clab-run-plot .now text{fill:var(--ink);font-weight:700}
+  .clab-root .clab-run-plot .axis{fill:none;stroke:var(--line2);stroke-width:1}.clab-root .clab-run-plot .grid{stroke:var(--line);stroke-width:1}
+  .clab-root .clab-run-plot .ideal{fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 4}
+  .clab-root .clab-run-plot circle{fill:#4fa3d9;stroke:var(--panel);stroke-width:2}.clab-root .clab-run-plot .now circle{fill:var(--accent)}.clab-root .clab-run-plot circle.hit{fill:transparent;stroke:none}
+  .clab-root .clab-run-copy{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--ink2)}.clab-root .clab-run-copy button{min-height:36px;padding:5px 10px;font-size:12.5px}
+  .clab-root .clab-lab-intro .hint{margin-bottom:8px}
+  .clab-root .clab-lab-meter{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink2)}
+  .clab-root .clab-lab-notes{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:10px;font-size:12px;color:var(--ink2)}
+.clab-root .clab-lab-notes[hidden]{display:none}
+.clab-root .clab-review-ask{font-size:13.5px;line-height:1.45;margin:0 0 4px;outline:none}
+.clab-root .clab-review .clab-q-next{margin-top:4px;padding-top:0;border-top:0}
+.clab-root .clab-review .clab-q-next button:disabled{opacity:1;cursor:default}
+.clab-root .clab-review button{min-height:44px;margin-top:6px}
+.clab-root .clab-review [data-review-back]{display:block;width:100%;text-align:left}
+.clab-root .clab-lab-notes button{min-height:44px;padding:6px 12px;font-size:12.5px}
+.clab-root .clab-q-words{display:block;margin:12px 0 0;font-size:12.5px;line-height:1.45}
+.clab-root .clab-q-words textarea:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.clab-root .clab-q-words textarea{background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:8px;display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:8px 10px;font:inherit;resize:vertical;min-height:58px}
+.clab-root .clab-lab-meter meter{flex:1;height:12px;min-width:0}
+  .clab-root .clab-q>summary,.clab-root .clab-more>summary{display:flex;align-items:center;gap:9px;min-height:36px;cursor:pointer;list-style:none;font-size:13.5px;font-weight:650;color:var(--ink)}
+  .clab-root :is(.clab-q,.clab-more)>summary::-webkit-details-marker{display:none}
+  .clab-root :is(.clab-q,.clab-more)>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 4px 0 auto;border:solid var(--ink2);border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .clab-root :is(.clab-q,.clab-more)[open]>summary::after{transform:rotate(-135deg)}
+  .clab-root :is(.clab-q,.clab-more)>summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:6px}
+  .clab-root :is(.clab-q,.clab-more)[open]>summary{margin-bottom:8px}
+  .clab-root .clab-table-inputs{display:grid;grid-template-columns:1fr 92px;gap:8px 10px;align-items:center;margin:12px 0 6px;font-size:13px;color:var(--ink)}
+  .clab-root .clab-table-inputs input{width:100%;min-height:40px;padding:6px 8px;box-sizing:border-box;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--ink);font-size:14px}
+  .clab-root #clab-tableSay{margin:8px 0;font-size:13px;line-height:1.5;color:#ffd58a}.clab-root #clab-tableSay:empty{display:none}
+  .clab-root .clab-q-mark{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid #7ce2ef;color:#a9eef7;font-size:14px;font-weight:800}
+  .clab-root .clab-q[data-done="true"] .clab-q-mark{background:#59c98d;border-color:#59c98d;color:#08251a}
+  .clab-root .clab-q-state{color:#8fe0b4;font-size:12px;font-weight:600}
+  .clab-root .clab-q-say{min-height:32px;margin:0 0 10px;padding:3px 11px;font-size:12px}
+@media (max-width:760px){.clab-root .clab-q-say{min-height:44px}}
+.clab-root .clab-q fieldset{margin:0 0 10px;padding:0;border:0;min-width:0}
+  .clab-root .clab-q legend{padding:0;margin-bottom:6px;font-size:13px;font-weight:650;line-height:1.4;color:var(--ink)}
+  .clab-root .clab-q .primary{width:100%;min-height:40px}
+  .clab-root .clab-world-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 11px}
+  .clab-root .clab-world-row button{display:grid;justify-items:center;gap:1px;min-height:62px;padding:6px 2px;font-size:12px}
+  .clab-root .clab-world-row button span{font-size:18px;line-height:1.1}
+  .clab-root .clab-world-row small{color:var(--ink2);font:500 11px var(--mono);letter-spacing:-.03em}
+  .clab-root .clab-world-row button[aria-pressed="true"]{border-color:#7ce2ef;background:#143645;color:#e8fdff}
+  .clab-root .clab-q-result{margin-top:11px;padding:11px;border-radius:9px;border:1px solid #35586b;background:#0d1c29;font-size:13px;line-height:1.5;color:var(--ink)}
+  .clab-root .clab-q-result[hidden]{display:none}
+  .clab-root .clab-q-result:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .clab-root .clab-q-result p{margin:0}
+  .clab-root .clab-q-verdict{font-weight:700;color:#ffd58a}
+  .clab-root .clab-q-verdict[data-matched="true"]{color:#8fe0b4}
+  .clab-root #clab-tab-lab table{width:100%;margin:8px 0;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+  .clab-root #clab-tab-lab :is(th,td){padding:4px 3px;border-bottom:1px solid var(--line2);text-align:right;color:var(--ink)}
+  .clab-root #clab-tab-lab tbody th,.clab-root #clab-realBox th:first-child{text-align:left;font-weight:600}
+  .clab-root #clab-tab-lab thead th{color:var(--ink2);font-weight:600;vertical-align:bottom}
+  .clab-root #clab-tab-lab tr.mine :is(th,td){color:#ffd58a}
+  .clab-root .clab-bench svg,.clab-root .clab-graph-link{display:block;width:100%;height:auto;margin-bottom:9px;border-radius:9px;background:#0d1c29}
+  .clab-root .clab-bench path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .clab-root .clab-bench .floor{stroke:#6f8698;stroke-width:2}.clab-root .clab-bench .flag{stroke:#dceaf3;stroke-width:2}
+  .clab-root .clab-bench .axis,.clab-root .clab-graph-link .axis{fill:none;stroke:#6f8698;stroke-width:1.5}
+  .clab-root .clab-bench text{font:600 11.5px Segoe UI,sans-serif;fill:#e6f0f6}
+  .clab-root .clab-bench .big{font-size:13px;font-weight:700}.clab-root .clab-bench .soft{fill:#b9ccd9;font-size:11px}
+  .clab-root .clab-bench circle{stroke:#0d1c29;stroke-width:1.5}.clab-root .clab-bench .on-ball{font-size:11px;font-weight:700;fill:#0b1a26}
+  .clab-root .clab-bench .car,.clab-root .clab-bench [data-loop-car] rect{fill:#e5645d;stroke:#ffd9d2;stroke-width:1.2}
+  .clab-root .clab-bench .seat{stroke:#f2a63c;stroke-width:2.6}
+  .clab-root .clab-bench .rails{stroke:#dceaf3}.clab-root .clab-bench .ties{stroke:#8a6b4d;stroke-width:5}.clab-root .clab-bench .post{stroke:#6f8698;stroke-width:3}
+  .clab-root .clab-bench .cup{stroke:#dceaf3;stroke-width:2.2}.clab-root .clab-bench .water{fill:#46a9e0;stroke:none}.clab-root .clab-bench .drop{fill:#46a9e0;stroke:none}
+  .clab-root .clab-bench .arc{stroke:#fff27a;stroke-width:1.6;stroke-dasharray:3 5}.clab-root .clab-bench #clab-seatCars .car{stroke-width:.8}
+  .clab-root .clab-bench #clab-soundWaves path{fill:none;stroke:#7fd0ff;stroke-width:1.6}.clab-root .clab-bench .ear :is(circle,path){fill:#ffe2c4}.clab-root .clab-bench .ear[data-hit=true] :is(circle,path){fill:#fff27a}
+.clab-root .clab-bench .tick{stroke:#2c4557;stroke-width:1}.clab-root .clab-bench .skid{stroke:#f2a63c;stroke-width:4}
+  .clab-root .clab-bench .ground{fill:rgba(211,139,255,.2);stroke:#d38bff;stroke-width:2}.clab-root .clab-bench .paper{fill:#132838;stroke:#35586b}
+  .clab-root .clab-bench .speed,.clab-root .clab-graph-link path.speed{fill:none;stroke:#55b7ff;stroke-width:2.2}
+  .clab-root .clab-graph-link path.height{fill:none;stroke:#d38bff;stroke-width:2.2;stroke-dasharray:7 4}.clab-root .clab-graph-link .cursor{stroke:#e6f0f6;stroke-width:1.2;stroke-dasharray:4 3}
+  .clab-root .clab-graph-link circle{stroke:#0d1c29;stroke-width:1.5}.clab-root .clab-graph-link circle.height{fill:#d38bff}.clab-root .clab-graph-link circle.speed{fill:#55b7ff}
+  .clab-root #clab-tab-lab .clab-graph-key{display:flex;gap:14px;margin:0 0 6px;font-size:12px;color:var(--ink2)}
+  .clab-root .clab-graph-key span{display:flex;align-items:center;gap:5px}.clab-root .clab-graph-key i{width:14px;height:4px;border-radius:2px}
+  .clab-root .clab-bench-slide{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;margin-top:10px;font-size:12.5px;font-weight:600;color:var(--ink)}
+  .clab-root .clab-bench-slide output{font:700 12.5px var(--mono);color:#a9eef7}
+  .clab-root .clab-bench-slide input{grid-column:1/-1;width:100%;min-height:28px;margin:0;accent-color:#7ce2ef}
+  .clab-root #clab-tab-lab .clab-bench-note{margin:4px 0 0;color:#ffd58a}
+  .clab-root .clab-q-next{margin-top:12px;padding-top:9px;border-top:1px solid var(--line2);display:grid;gap:6px}
+  .clab-root .clab-q-next button{min-height:38px;padding:7px 11px;text-align:left;font-size:12.5px;line-height:1.35}
+  .clab-root .clab-q-next button[data-right="true"]{border-color:#59c98d;background:#12382a;color:#c9f5dc}
+  .clab-root .clab-q-next button[data-right="false"]{border-color:#ffb86b;background:#3a2a14;color:#ffe0b8}
+  .clab-root .clab-q-next button[data-right="true"]::before{content:"✓ ";font-weight:700}.clab-root .clab-q-next button[data-right="false"]::before{content:"✗ ";font-weight:700}
+  .theme-contrast .clab-root .clab-q-next button[data-right="true"]{background:#ffff00!important;color:#000000!important;border-color:#ffff00!important}.theme-contrast .clab-root .clab-q-next button[data-right="false"]{border-style:dashed!important}
+  .clab-root #clab-tab-lab .clab-next-note{min-height:0;color:#ffd58a}.clab-root .clab-next-note:empty{display:none}
+  .clab-root .clab-q-math{margin-top:9px;border-top:1px solid var(--line2);padding-top:5px}
+  .clab-root .clab-q-math summary{min-height:30px;display:flex;align-items:center;cursor:pointer;font-size:12.5px;font-weight:700;color:#a9eef7}
+  .clab-root .clab-q-math dl{margin:2px 0 0}.clab-root .clab-q-math dt{font-size:12px;color:var(--ink2)}.clab-root .clab-q-math dd{margin:0 0 6px;font:600 12px var(--mono);line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+  .clab-root #clab-lens{scrollbar-width:thin;scrollbar-color:#57718b transparent}
+  .clab-root .clab-ghost-pick{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px;font-size:13px}
+  .clab-root .clab-ghost-pick select{flex:1;min-width:140px;max-width:none}
+  .clab-root .clab-real-chart{display:block;width:100%;height:auto;border-radius:9px;background:#0d1c29}
+  .clab-root .clab-real-chart .axis path{stroke:#2c4557;stroke-width:1;fill:none}
+  .clab-root .clab-real-chart text{font:600 10px Segoe UI,sans-serif;fill:#b9ccd9}
+  .clab-root .clab-real-chart .limit{fill:none;stroke:#7ce2ef;stroke-width:2;stroke-dasharray:6 4}
+  .clab-root .clab-real-chart circle{fill:#dceaf3;stroke:#0d1c29;stroke-width:1.2}
+  .clab-root .clab-real-chart .dot text{fill:#0b1a26;font-size:9px;font-weight:800}
+  .clab-root .clab-real-chart .mine{fill:#f2a63c;stroke:#fff;stroke-width:1.2}
+  .clab-root .clab-real-puzzle summary{min-height:32px;cursor:pointer;font-size:12.5px;font-weight:650;color:#a9eef7}
+  .clab-root #clab-wordList{margin:0}
+  .clab-root #clab-ideaList{margin:0;padding:0;list-style:none}
+  .clab-root #clab-ideaList li{position:relative;display:grid;grid-template-columns:52px 1fr;gap:12px;padding:0 0 14px}
+  .clab-root #clab-ideaList li:not(:last-child)::before{content:"";position:absolute;left:25px;top:24px;bottom:0;width:2px;background:#35586b}
+  .clab-root #clab-ideaList li>b{align-self:start;z-index:1;padding:3px 0;border-radius:999px;background:#143645;color:#a9eef7;font:700 12px var(--mono);text-align:center}
+  .clab-root #clab-ideaList strong{font-size:13px;color:var(--ink)}
+  .clab-root #clab-ideaList p{margin:2px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink2)}
+  .clab-root #clab-ideaList button{min-height:32px;margin-top:5px;padding:3px 10px;border-color:#35708a;color:#a9eef7;font-size:12px}
+  .clab-root .clab-word{padding:8px 0;border-top:1px solid var(--line2)}
+  .clab-root .clab-word dt{font-size:13px;font-weight:700;color:var(--ink)}
+  .clab-root .clab-word dd{margin:2px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink2)}
+  .clab-root .clab-word button{display:block;min-height:32px;margin-top:5px;padding:3px 10px;border-color:#35708a;color:#a9eef7;font-size:12px}
+  .clab-root #clab-teachers h4{margin:10px 0 3px;font-size:13px;color:var(--ink)}
+  .clab-root #clab-teachers h4 small{display:block;color:var(--ink2);font-size:12px;font-weight:500}
+  .clab-root #clab-teachers :is(ol,ul){margin:0 0 8px;padding-left:19px;font-size:12.5px;line-height:1.5;color:var(--ink2)}
+  .clab-root #clab-raceLine{margin:9px 0 0;color:#a9eef7;font:600 12.5px var(--mono);line-height:1.4;text-align:center}
+  .clab-root #clab-raceLine[hidden],.clab-root #clab-worldPill[hidden]{display:none}
+  .clab-root #clab-worldPill{position:absolute;bottom:calc(var(--clab-view-bottom,150px) + 12px);left:12px;z-index:4;display:flex;align-items:center;gap:9px;padding:6px 7px 6px 13px;border:1px solid #7ce2ef;border-radius:999px;background:rgba(9,18,27,.92);color:var(--ink);font-size:12.5px;font-weight:600}
+  .clab-root #clab-worldPill button{min-height:32px;padding:3px 12px;border-radius:999px;font-size:12px}
+  .clab-root #clab-viewport:has(#clab-worldPill:not([hidden])) :is(#clab-buildCoach,#clab-vectorLegend){display:none!important}
+  .clab-root :is([data-piece-preview="true"],[data-scene-focus="true"]) #clab-worldPill{display:none}
+  /* the view buttons have their own row now, so ride progress can sit at the very top */
+  @media (max-width:900px){.clab-root #clab-lapHud{top:8px}.clab-root:has(#clab-lapHud:not([hidden])) #clab-banner{margin-top:0}}
+  @media (max-width:760px){
+    .clab-root #clab-worldPill{top:8px;bottom:auto;left:8px}
+    .clab-root #clab-viewport:has(#clab-worldPill:not([hidden])) #clab-lapHud{top:70px}
+    .clab-root #clab-lens{background:#0a1520}
+    .clab-root #clab-lapHud{padding:6px 10px}.clab-root #clab-rideCaption{margin-top:10px;font-size:13px}.clab-root #clab-raceLine{margin-top:5px;font-size:12px}.clab-root #clab-timeBar{margin-top:6px}
+    .clab-root :is(.clab-word button,#clab-worldPill button){min-height:44px}
+    .clab-root :is(.clab-q,.clab-more)>summary{min-height:44px}
+  }
+  `;
+  /* @clab-lab-css-end */
   var fxControl = '<button type="button" id="clab-btnFx" title="Lite mode disables shadows and trees for slower devices">FX: Full</button>';
   CLAB_HTML = CLAB_HTML
     .replace('<button type="button" id="clab-btnCheck">Check predictions</button>', '<button type="button" id="clab-btnCheck">Check calculations</button>')
@@ -415,12 +717,14 @@
   var guidedWelcome = '<div class="card" id="clab-guidedWelcome" hidden style="border-color:rgba(89,201,141,.55);background:linear-gradient(145deg,rgba(89,201,141,.11),rgba(63,143,210,.08)),var(--card);box-shadow:inset 3px 0 0 var(--good)"><p class="eyebrow">Guided first coaster</p><div id="clab-guidedStep" role="status" aria-live="polite" style="margin:8px 0;color:var(--ink2);font:600 11px var(--mono)"><b style="color:var(--good)">Step 1 of 4</b> - Shape the track</div><p class="hint" id="clab-guidedText" style="margin:0">Start with a small editable track. We will shape one hill, make a prediction, and run it before the advanced lab opens up.</p><div id="clab-guidedPrediction" hidden style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><p class="eyebrow">Before the test</p><p class="hint" style="margin-bottom:8px">Make a prediction first. Then we will compare it with measured telemetry.</p><label class="hint" for="clab-guidedSpeed" style="display:block;margin:7px 0 4px">After the first drop, the train will</label><select id="clab-guidedSpeed" class="clab-sel" style="width:100%"><option value="">Choose one...</option><option value="speedUp">speed up</option><option value="slowDown">slow down</option></select><label class="hint" for="clab-guidedForce" style="display:block;margin:9px 0 4px">The strongest vertical force will appear near the</label><select id="clab-guidedForce" class="clab-sel" style="width:100%"><option value="">Choose one...</option><option value="valley">valley</option><option value="hill">hill</option><option value="turn">turn</option></select><p id="clab-guidedFeedback" role="status" aria-live="polite" hidden style="margin:9px 0 0;color:var(--ink2);font-size:12px"></p><p id="clab-guidedCompare" role="status" aria-live="polite" hidden style="margin:7px 0 0;color:var(--ink3);font:600 10px var(--mono)"></p></div><div class="clab-guide-actions"><button id="clab-guidedAction" class="primary" type="button">Begin guided build</button><button id="clab-guidedRevise" class="ghost" type="button" hidden>Revise one node</button><button id="clab-guidedSkip" class="ghost" type="button">Use full lab</button></div><details class="clab-build-instructions"><summary><h3>Build, test, explain, and revise</h3></summary><ol style="display:grid;gap:6px;margin:10px 0 12px;padding:0;list-style:none"><li>1. Choose a glowing node and shape a hill.</li><li>2. Predict what will happen, then test the ride.</li><li>3. Read the evidence and revise one node.</li></ol></details><div id="clab-guidedRecord" role="status" aria-live="polite" style="color:var(--ink3);font:600 10px var(--mono);margin-top:5px">Attempts: 0 - revisions: 0</div><p id="clab-guidedConditions" role="status" aria-live="polite" style="color:var(--ink3);font:600 10px var(--mono);margin:4px 0 0">Controlled experiment starts with the current settings.</p><div class="btnrow"><button id="clab-guidedExport" class="ghost" type="button" disabled>Copy experiment log</button><button id="clab-guidedClear" class="ghost" type="button" disabled>Clear notebook</button></div></div>'
   guidedWelcome = guidedWelcome
     .replace('id="clab-guidedPrediction"', 'id="clab-guidedPrediction" data-clab-hypothesis-credit="commit-test-explain-revise"')
-    .replace('Make a prediction first. Then we will compare it with measured telemetry.', 'Commit an ungraded hypothesis first. Match or difference is evidence, not a score.');
+    .replace('Make a prediction first. Then we will compare it with measured telemetry.', 'Make your guess first. A wrong guess costs nothing.');
   CLAB_HTML = CLAB_HTML.replace('<div class="card clab-build-start" id="clab-buildStart">', guidedWelcome + '\n\n        <div class="card clab-build-start" id="clab-buildStart">');
   var safetyCard = '<div class="card clab-safety-card" id="clab-safetyCoach">';
   CLAB_HTML = CLAB_HTML.replace(safetyCard, '<div class="card clab-workbench-card" id="clab-workbench"><p class="eyebrow">Designer workbench</p><div class="clab-history-row"><button id="clab-btnUndo" type="button">Undo</button><button id="clab-btnRedo" type="button">Redo</button></div><label class="hint" for="clab-designChallenge" style="display:block;margin-bottom:5px">Guided design challenge</label><select id="clab-designChallenge" class="clab-sel" style="width:100%"><option value="hill20">Build a smooth 20 m hill</option><option value="airtime3">Create 3 seconds of airtime</option><option value="gentle4">Finish below 4.0 vertical g</option></select><div class="clab-challenge-meter" aria-hidden="true" style="margin-top:9px"><i id="clab-challengeFill"></i></div><span id="clab-challengeStatus" role="status" aria-live="polite">Choose a challenge to begin.</span><div id="clab-adaptiveCoach" style="margin-top:10px;padding:9px 10px;border:1px solid var(--line2);border-radius:7px;background:var(--panel2)"><p class="eyebrow" style="margin:0 0 3px">Adaptive next challenge</p><b id="clab-adaptiveTitle" style="display:block;color:var(--accent)">Start with the foundation</b><div id="clab-inquiryLoop" class="clab-inquiry-loop" role="list" aria-label="Engineering learning cycle"><span class="clab-inquiry-step is-current" data-clab-inquiry-phase="predict" role="listitem"><span aria-hidden="true">1</span><b>Predict</b></span><span class="clab-inquiry-step" data-clab-inquiry-phase="test" role="listitem"><span aria-hidden="true">2</span><b>Test</b></span><span class="clab-inquiry-step" data-clab-inquiry-phase="explain" role="listitem"><span aria-hidden="true">3</span><b>Explain</b></span><span class="clab-inquiry-step" data-clab-inquiry-phase="revise" role="listitem"><span aria-hidden="true">4</span><b>Revise</b></span></div><p id="clab-inquiryPrompt" class="clab-inquiry-prompt" role="status" aria-live="polite">Predict what speed and force will do before the ride.</p><div id="clab-adaptivePlan" style="margin:4px 0 7px;padding:8px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card2)"><p class="eyebrow" style="margin:0 0 4px">Action plan</p><p id="clab-adaptiveAction" class="hint" style="margin:0 0 4px;color:var(--ink2)"><b>1. Change:</b> Raise one highlighted node into a smooth hill and leave the ride settings unchanged.</p><p id="clab-adaptiveReason" class="hint" style="margin:0 0 4px"><b>2. Why:</b> Start with one measurable hill so height, energy, and safety have a clear baseline.</p><p id="clab-adaptiveFocus" class="hint" style="margin:0 0 4px;color:var(--ink3)"><b>3. Test:</b> Capture a baseline that shows how the first drop changes speed.</p><p id="clab-adaptiveSuccess" class="hint" style="margin:0;color:var(--ink3)"><b>Done when:</b> The measured hill reaches at least 20 m with safe vertical-force limits.</p></div><div class="btnrow" style="margin-top:0"><button id="clab-btnAdaptiveInspect" type="button" class="ghost" disabled>Inspect evidence</button><button id="clab-btnAdaptiveAccept" type="button" class="ghost">Use recommendation</button></div><div id="clab-adaptiveProgress" role="group" aria-label="Adaptive challenge progress" style="margin-top:9px;padding-top:9px;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><span class="eyebrow" style="margin:0">Progress path</span><span id="clab-adaptiveProgressCount" class="chnote">0 of 3 goals met</span></div><div id="clab-adaptiveProgressTrack" role="list" aria-label="Three challenge milestones" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px"></div><p id="clab-adaptiveProgressHint" class="hint" style="margin:7px 0 0">Your first validated comparison unlocks the next engineering target.</p></div><button id="clab-btnChallengeRun" class="primary" type="button" style="margin-top:9px">Test this challenge</button></div>\n\n        ' + safetyCard);
+  var workbenchCard = '<div class="card clab-workbench-card" id="clab-workbench">';
+  CLAB_HTML = CLAB_HTML.replace(workbenchCard, '<div class="card clab-profile-card" id="clab-energyProfile"><p class="eyebrow">Energy profile</p><h3>Can the train make it round?</h3><p class="hint" id="clab-profileHelp">The train can only climb as high as its energy line. Drag a dot to change that node\'s height. On the keyboard, up and down change the height, and left and right move between nodes.</p><svg id="clab-profileSvg" viewBox="0 0 300 145" role="group" aria-label="Energy profile"></svg><div class="clab-profile-key"><span><i class="track"></i>Track height</span><span><i class="real"></i>Energy with friction</span><span><i class="ideal"></i>Energy without friction</span><span><i class="gap"></i>Gap = speed</span></div><p id="clab-profileNote" class="clab-profile-note"></p></div>' + workbenchCard);
   var pointCoords = '<div class="coords" id="clab-ptCoords"></div>';
-  CLAB_HTML = CLAB_HTML.replace(pointCoords, pointCoords + '\n          <div class="clab-node-lens" id="clab-nodeLens" role="group" aria-label="No track node selected"><span>Section <b id="clab-nodeSection">?</b></span><span>Speed <b id="clab-nodeSpeed">?</b></span><span>Vertical <b id="clab-nodeGV">?</b></span><span>Suggested bank <b id="clab-nodeBank">?</b></span><span class="wide">Bank match <b id="clab-nodeBankDelta">?</b></span><span class="wide clab-bank-key" aria-label="3-D banking guide: solid is the actual rail and dashed is the suggested bank"><i aria-hidden="true"></i>Actual rail<i class="suggested" aria-hidden="true"></i>Suggested</span></div>');
+  CLAB_HTML = CLAB_HTML.replace(pointCoords, pointCoords + '\n          <div class="clab-node-lens" id="clab-nodeLens" role="group" aria-label="No track node selected"><span>Section <b id="clab-nodeSection">?</b></span><span>Speed <b id="clab-nodeSpeed">?</b></span><span>Vertical <b id="clab-nodeGV">?</b></span><span>Suggested bank <b id="clab-nodeBank">?</b></span><span class="wide">Bank match <b id="clab-nodeBankDelta">?</b></span><span class="wide clab-bank-key" aria-label="3-D banking guide: solid is the actual rail and dashed is the suggested bank"><i aria-hidden="true"></i>Actual rail<i class="suggested" aria-hidden="true"></i>Suggested</span></div>\n          <button type="button" id="clab-btnMatchBank" class="clab-match-bank" hidden>Use the suggested bank</button>');
   var energyHud = '<div class="hudcol">\n          <span class="hudk">Energy budget</span>';
   CLAB_HTML = CLAB_HTML.replace(energyHud, '<div class="hudcol clab-ride-state">\n          <span class="hudk">Ride state</span>\n          <span class="clab-state-pill" id="clab-hudState">READY</span>\n          <span class="gval" id="clab-hudPeak">Peak +1.00 g</span>\n        </div>\n        <div class="hudcol clab-minimap">\n          <span class="hudk">Track map</span>\n          <canvas id="clab-minimap" width="224" height="128" role="img" aria-label="Top-down map of the track and train position"></canvas>\n        </div>\n        ' + energyHud);
   CLAB_HTML = CLAB_HTML.replace('<canvas id="clab-gball"></canvas>', '<canvas id="clab-gball" role="img" aria-label="G-force map: lateral 0.00 g, vertical 1.00 g"></canvas>');
@@ -442,11 +746,66 @@
   CLAB_HTML = CLAB_HTML.replace(xrayLegend, '<div id="clab-dispatch" role="status" aria-live="polite" aria-atomic="true" hidden><small>Dispatch</small><b id="clab-dispatchValue">3</b></div>\n      <div id="clab-telemetryAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>\n      <div id="clab-vectorLegend" hidden><span class="hudk">Live physics vectors</span><span class="vkey"><i style="background:#55b7ff;color:#55b7ff"></i>Velocity</span><span class="vkey"><i style="background:#f2a63c;color:#f2a63c"></i>Seat force</span><span class="vkey"><i style="background:#d38bff;color:#d38bff"></i>Gravity</span></div>\n      ' + xrayLegend);
   var dispatchHud = '<div id="clab-dispatch" role="status" aria-live="polite" aria-atomic="true" hidden>';
   CLAB_HTML = CLAB_HTML.replace(dispatchHud, '<div id="clab-lapHud" role="group" aria-label="Ride progress" hidden><div class="clab-lap-head"><b id="clab-lapSection">Station</b><span id="clab-lapPct">0%</span></div><div id="clab-lapRail" class="clab-lap-rail" role="progressbar" aria-label="Distance around the coaster circuit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="clab-lapFill"></i><span id="clab-lapTicks" class="clab-lap-ticks" aria-hidden="true"></span></div><span id="clab-lapAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></span></div>\n      ' + dispatchHud);
-  CLAB_HTML = CLAB_HTML.replace('Cycle camera: orbit, onboard, chase', 'Cycle camera: orbit, onboard, chase, scenic');
-  CLAB_HTML = CLAB_HTML.replace('camera: orbit → onboard → chase, and pick', 'camera: orbit → onboard → chase → scenic, and pick');
+  CLAB_HTML = CLAB_HTML.replace('Cycle camera: orbit, onboard, chase', 'Cycle camera: orbit, onboard, chase, scenic, trackside');
+  CLAB_HTML = CLAB_HTML.replace('camera: orbit → onboard → chase, and pick', 'camera: orbit → onboard → chase → scenic → trackside, and pick');
   CLAB_HTML = CLAB_HTML.replace('Interactive 3-D coaster track visualization. Use the Build panel controls to select and edit track nodes.', 'Interactive 3-D coaster track visualization. Direction arrows point around the circuit and illuminated rings mark major ride sections. Section portals remain visible during runs and carry distinct crown shapes for lift, launch, drop, inversion, turn, valley, and brake landmarks. The next portal grows as the train approaches and settles after passage. A tapered hoop trail and arrow identify the train position and direction in orbit and scenic views. The lead car carries a raised forward arrow and casts a tapered beam across the track in darker environments. Visible couplers show how the cars articulate through curves, and the rear lamp brightens on the brake run. High-contrast wheel markers rotate with each car’s traveled distance and remain still in reduced-motion mode. Theme-aware side light strips outline every car and brighten with speed. Numbered row plates identify front, middle, and back positions directly on the 3-D train. The active row gains a diamond marker and enlarged number plate, so selection is not conveyed by color alone. A side catwalk marks the lift hill, while center fins and paired lamps mark the brake run. Brake fins rise and paired lamps brighten when the train enters the brake run. Moving chain dogs climb the lift beside the train in chain mode. Launch mode uses paired stator banks with a repeating three-phase energy pattern. Platform edge lights sweep toward the exit during dispatch, while loading gates open before departure. The station pairs a three-aspect signal with an overhead word-and-number dispatch board. Use the Build panel controls to select and edit track nodes.');
   CLAB_HTML = CLAB_HTML.replace('pick the <b>topic</b> &amp; <b>grade</b> in the top bar:', 'pick the <b>topic</b> &amp; <b>grade</b> under ⚙ Settings:');
   CLAB_HTML = CLAB_HTML.replace('and pick the <b>row</b>\n            you ride in', 'and pick the <b>row</b>\n            you ride in (⚙ Settings)');
+  /* @clab-lens-html-start */
+  CLAB_HTML = CLAB_HTML
+    .replace('Bold track</button></div>', 'Bold track</button><button id="clab-btnLens" type="button" aria-pressed="false" aria-expanded="false" aria-controls="clab-lens" title="See the forces on the riders, and why they are that size, anywhere on the track (L)">🔍 Physics lens</button><button id="clab-btnWall" type="button" aria-pressed="false" aria-controls="clab-wallKey" title="Show the train\'s energy as a wall along the whole track (E)">⚡ Energy wall</button></div>')
+    .replace('<div id="clab-buildCoach"', '<section id="clab-lens" tabindex="-1" aria-labelledby="clab-lensTitle" hidden>'
+      + '<div class="clab-lens-head"><h3 id="clab-lensTitle">Physics lens</h3><span><button type="button" id="clab-lensListen" aria-label="Read this spot aloud">🔊</button> <button type="button" id="clab-lensClose" aria-label="Close the physics lens">✕</button></span></div>'
+      + '<label class="clab-lens-walk" for="clab-lensWalk"><span>Walk the track</span><output id="clab-lensWhere" for="clab-lensWalk"></output></label>'
+      + '<input type="range" id="clab-lensWalk" min="0" max="100" step="1" value="0">'
+      + '<div class="clab-lens-spots" role="group" aria-label="Jump to a spot on this track"><button type="button" data-lens-spot="fast">Fastest</button><button type="button" data-lens-spot="heavy">Heaviest</button><button type="button" data-lens-spot="light">Lightest</button><button type="button" data-lens-spot="side">Sideways</button></div>'
+      + '<div class="clab-lens-tour" role="group" aria-label="Tour of this track"><button type="button" id="clab-lensPrev" aria-label="Previous stop">‹</button><span id="clab-lensStop"></span><button type="button" id="clab-lensNext">Next stop ›</button></div>'
+      + '<p id="clab-lensStory"></p><p id="clab-lensSay" class="sr-only" role="status"></p>'
+      + '<p id="clab-lensAsk" hidden></p>'
+      + '<div class="clab-lens-views"><figure><div id="clab-lensSide"></div><figcaption>From the side</figcaption></figure><figure><div id="clab-lensBack"></div><figcaption>From behind</figcaption></figure></div>'
+      + '<ul class="clab-lens-keys"><li><i style="--c:#d38bff"></i>Gravity <b id="clab-lensKeyGrav"></b></li><li><i style="--c:#f2a63c"></i>Seat <b id="clab-lensKeySeat"></b></li><li><i style="--c:#55b7ff"></i>Speed <b id="clab-lensKeySpeed"></b></li><li><i style="--c:#ff8fb1"></i>Side <b id="clab-lensKeySide"></b></li><li class="wide"><i style="--c:#7ce2ef"></i>Curve circle <b id="clab-lensKeyBend"></b></li></ul>'
+      + '<details id="clab-lensMath"><summary>Show the math</summary><dl id="clab-lensRows"></dl></details>'
+      + '<p id="clab-lensPack"></p>'
+      + '<label class="clab-lens-follow"><input type="checkbox" id="clab-lensFollow" checked> Keep the camera on the train</label>'
+      + '</section>\n      <div id="clab-buildCoach"')
+    .replace('<span id="clab-lapAnnouncer"', '<p id="clab-rideCaption" hidden></p><div id="clab-timeBar" role="group" aria-label="Ride playback" hidden><button type="button" id="clab-btnHold" aria-pressed="false">⏸ Pause</button><button type="button" id="clab-btnSlow">Speed: full</button></div><span id="clab-lapAnnouncer"')
+    .replace('<button id="clab-btnSceneFocus"', '<button id="clab-btnCaptions" type="button" aria-pressed="true" title="One line during a test run that says what is happening and why">Captions: On</button><button id="clab-btnSceneFocus"')
+    .replace('Gravity</span></div>', 'Gravity</span><span class="vkey"><i style="background:#ff8fb1;color:#ff8fb1"></i>Side force</span></div>');
+  /* @clab-lens-html-end */
+
+  /* @clab-lab-html-start */
+  CLAB_HTML = CLAB_HTML
+    .replace('data-tab="missions">Missions</button>', 'data-tab="missions">Missions</button>\n        <button type="button" id="clab-tab-lab-btn" role="tab" aria-controls="clab-tab-lab" aria-selected="false" tabindex="-1" data-tab="lab">Lab</button>')
+    .replace('<section id="clab-tab-missions"', '<section id="clab-tab-lab" role="tabpanel" aria-labelledby="clab-tab-lab-btn" tabindex="0" hidden>'
+      + '<div class="card clab-lab-intro"><p class="eyebrow">Big questions</p><h3>Guess first. Then race a ghost train and see.</h3><p class="hint">Your coaster is the experiment. Both trains obey the same physics, except for one change.</p><label class="clab-lab-meter"><span id="clab-labProgress"></span><meter id="clab-labMeter" min="0" max="13" value="0"></meter></label><div class="clab-lab-notes" id="clab-labNotes" hidden><button type="button" id="clab-labCopy">Copy my notes</button><button type="button" id="clab-labClear">New student</button><span id="clab-labCopied" role="status"></span></div></div>'
+      + '<div id="clab-questionList"></div>'
+      + '<div class="card clab-lab-intro"><p class="eyebrow">Test bench</p><h3>Small experiments, one idea each.</h3></div><div id="clab-benchList"></div>'
+      + '<div class="card clab-review" id="clab-review" role="region" aria-label="Mixed review"><p class="eyebrow">Mixed review</p><h3>Same ideas, out in the world.</h3><p class="hint" id="clab-reviewHint"></p><div id="clab-reviewBox"></div><button type="button" class="primary" id="clab-reviewGo">Start</button></div>'
+      + '<div class="card"><label class="clab-ghost-pick" for="clab-ghostPick"><b>Ghost on test runs</b><select id="clab-ghostPick" class="clab-sel"><option value="off">None</option><option value="free">A train with no friction</option><option value="last">My last ride</option></select></label><p class="hint">Change your track, then race the old one to see what your change did.</p></div>'
+      + '<details class="card clab-more"><summary>Real coasters and yours</summary><div id="clab-realBox"></div></details>'
+      + '<details class="card clab-more"><summary>Seven ideas that changed coasters</summary><ol id="clab-ideaList"></ol></details>'
+      + '<details class="card clab-more"><summary>Word bank</summary><p class="hint">Each button takes you to that place on your own track.</p><dl id="clab-wordList"></dl></details>'
+      + '<details class="card clab-more" id="clab-table"><summary>Build one on your table</summary>'
+      + '<p class="hint">You need: a foam pipe cover, tape, a marble, a tape measure and some books. Keep marbles away from small children.</p>'
+      + '<ol><li>Ask an adult to cut the foam in half along its length. That makes two long gutters. Tape them end to end.</li><li>Bend a round loop about as tall as your hand and tape it down.</li><li>Rest the start on a pile of books. Guess how high it has to be.</li><li>Let the marble go without a push. Raise the start bit by bit until the marble gets around three times in a row.</li><li>Measure the start and the top of the loop, both from the bottom of the loop.</li></ol>'
+      + '<div class="clab-table-inputs"><label for="clab-tableLoop">Loop height</label><input type="number" id="clab-tableLoop" min="0" step="any" inputmode="decimal"><label for="clab-tableStart">Lowest start that worked</label><input type="number" id="clab-tableStart" min="0" step="any" inputmode="decimal"></div><p class="hint">Use centimeters or inches, the same for both.</p><p id="clab-tableSay" role="status"></p>'
+      + '<p class="hint"><b>Where does 1.35 come from?</b> The marble needs 1 loop height to reach the top. It needs a quarter more to be fast enough to stay on the track up there, and a tenth more because a rolling marble also has to spin.</p></details>'
+      + '<details class="card clab-more" id="clab-teachers"><summary>For teachers</summary>'
+      + '<h4>Energy on a hill <small>grades 3 to 5, about 20 minutes</small></h4><ol><li>Open the physics lens and walk the train down the first drop. Ask what happens to the blue and pink energy bars.</li><li>Each pair raises one hill until the train cannot make it, and writes down the height.</li><li>Test “Where does the energy go?” and compare with what they found.</li></ol>'
+      + '<h4>Forces in a loop <small>grades 6 to 8, about 30 minutes</small></h4><ol><li>Jump to the heaviest and the lightest spot with the lens. Sketch the arrows at each one.</li><li>Students explain why the seat pushes harder at the bottom, using the curve circle.</li><li>Make the loop wider, run again, and say what changed and why.</li></ol>'
+      + '<h4>Does mass matter? <small>grades 9 to 12, about 40 minutes</small></h4><ol><li>Predict, then run the full against empty race with friction off and on.</li><li>Derive v = √(2gh) and show where the mass cancels. Explain why it does not cancel once there is air.</li><li>Predict the top speed on one other world, then ride there. Work out the percent error.</li></ol>'
+      + '<h4>Loop on the table <small>grades 3 to 8, about 40 minutes</small></h4><ol><li>Groups follow “Build one on your table” and find the lowest start that works.</li><li>Compare how much energy each track lost. Each group changes one thing and measures again.</li><li>Find the lowest lift hill that still clears the loop on screen. Ask what the train does better than the marble.</li></ol>'
+      + '<h4>Ideas to listen for</h4><ul><li>“Heavy things go faster.” Try “Does a heavy train go faster?”</li><li>“You float because gravity stops.” Try “Which hill makes you float?”</li><li>“The graph should look like the track.” Try “Which graph is your ride?”</li><li>“Twice the speed needs twice the brakes.” Try “Twice the speed, how much more brake?”</li><li>“A force pushes you outward in a turn.” Try “How far should a turn tilt?” and the lens from behind.</li></ul>'
+      + '<h4>Five-minute starter</h4><p class="hint">Show one test bench question on the board. Students vote, explain their vote to a neighbor, vote again, and then you run it. “Use the idea” makes a good exit question.</p>'
+      + '<h4>Science standards (NGSS)</h4><ul><li>Grade 4: 4-PS3-1, speed and energy</li><li>Middle school: MS-PS2-2, forces and mass; MS-PS3-1, energy, mass and speed; MS-PS3-5, energy transfer</li><li>High school: HS-PS2-1, Newton\'s second law; HS-PS3-1, a computational model of energy</li></ul>'
+      + '<p class="hint">The model treats the train as rigid, with rolling friction and air drag. An empty train is given 70% of the mass of a full one. “Copy student summary” under Missions lists the questions each student has tested. “Copy my notes” at the top of the Lab adds their own words. The mixed review asks about the same ideas in everyday life, so it works well a few days later.</p></details>'
+      + '</section>\n\n      <section id="clab-tab-missions"')
+    .replace('<h3>📊 Learn from it</h3>', '<h3>🔍 Lens and Lab</h3><p class="hint" style="margin:0"><kbd>L</kbd> physics lens: see the forces anywhere on your track, or take the tour · <kbd>E</kbd> energy wall: tall blue means fast · <kbd>K</kbd> pause a ride · <kbd>S</kbd> slow motion · <b>Lab</b> tab: guess, race a ghost train, visit other worlds and compare with real coasters.</p></div>\n          <div class="card"><h3>📊 Learn from it</h3>')
+    .replace('<p id="clab-rideCaption" hidden></p>', '<p id="clab-rideCaption" hidden></p><p id="clab-raceLine" hidden></p>')
+    .replace('<section id="clab-lens"', '<div id="clab-wallKey" role="group" aria-label="Energy wall" hidden><ul>'
+      + '<li data-part="heat"><i></i>Heat <b></b></li><li data-part="motion"><i></i>Motion <b></b></li><li data-part="high"><i></i>Height <b></b></li></ul><p id="clab-wallSay"></p></div><section id="clab-lens"')
+    .replace('<section id="clab-lens"', '<div id="clab-worldPill" role="group" aria-label="Where you are" hidden><span id="clab-worldName"></span><button type="button" id="clab-worldHome">Back to Earth</button></div><section id="clab-lens"');
+  /* @clab-lab-html-end */
   /* @clab-settings-start
      The top bar held 18 controls in three rows (four on a tablet). The ones a
      student uses every minute stay in view; the rest move into ONE "Settings"
@@ -455,7 +814,7 @@
   var CLAB_SETTINGS_KEY = 'coaster_lab_settings_open';
   var CLAB_SETTINGS_GROUPS = [
     ['clab-settingsRide', 'Ride & Solve questions', ['clab-rideTopic', 'clab-rideGrade', 'clab-rideTimer', 'clab-rideAiSubject']],
-    ['clab-settingsView', 'View', ['clab-seatSel', 'clab-btnView', 'clab-trackViz', 'clab-btnVectors', 'clab-btnSceneFocus']],
+    ['clab-settingsView', 'View', ['clab-seatSel', 'clab-btnView', 'clab-trackViz', 'clab-btnVectors', 'clab-btnCaptions', 'clab-btnSceneFocus']],
     ['clab-settingsLook', 'Look, sound & motion', ['clab-visualTheme', 'clab-btnFx', 'clab-btnSound', 'clab-btnComfort']],
     ['clab-settingsPhysics', 'Physics', ['clab-btnFric']]
   ];
@@ -611,7 +970,7 @@
   .clab-root #clab-guidedWelcome .eyebrow{color:#96ddc0}
   .clab-root #clab-top #clab-settings{max-height:min(50svh,330px);overflow-y:auto}
   @container clab-stage (max-width:660px){
-    .clab-root #clab-viewTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px}
+    .clab-root #clab-viewTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:5px}
     .clab-root #clab-viewTools button{min-height:44px;white-space:normal;line-height:1.15;padding:4px 2px;overflow-wrap:anywhere}
     .clab-root #clab-hud{padding:8px;gap:6px}
     .clab-root #clab-hud .hudcol{padding-left:5px;min-width:0}
@@ -798,7 +1157,7 @@
   function bootCoasterLab(rootEl, THREE, bridge){
 'use strict';
 function __clabGet(id){ return rootEl.querySelector('#' + id); }
-rootEl.setAttribute('aria-keyshortcuts', 'Space R C X P H');
+rootEl.setAttribute('aria-keyshortcuts', 'Space R C X P H L K S');
 if(!rootEl.getAttribute('aria-label')) rootEl.setAttribute('aria-label', 'Coaster Lab interactive workspace');
 /* @clab-cleanup-start */
 let __clabDead = false;
@@ -917,13 +1276,23 @@ const COL = {
   accent: 0xf2a63c, ke: 0x3f8fd2, pe: 0xc05fa0, heat: 0xc47c2f,
   good: 0x59c98d, bad: 0xe5484d, ink: 0xe8eef4
 };
+/* Where the track stands. `g` is local gravity in m/s²; `air` is how thick the air is
+   next to Earth's, which is what drag scales with. */
+const WORLDS = {
+  earth:   { id: 'earth',   name: 'Earth',    g: G0,   air: 1 },
+  moon:    { id: 'moon',    name: 'the Moon', g: 1.62, air: 0 },
+  mars:    { id: 'mars',    name: 'Mars',     g: 3.73, air: 0.013 },
+  titan:   { id: 'titan',   name: 'Titan',    g: 1.35, air: 4.4 },
+  jupiter: { id: 'jupiter', name: 'Jupiter',  g: 23.1, air: 0.13 }
+};
+let world = WORLDS.earth;
 const VISUAL_THEMES = {
   dusk: {
-    fog: 0x241f26, fogNear: 240, fogFar: 820, exposure: 1.15,
-    hemiSky: 0x35506e, hemiGround: 0x191f16, hemi: 0.9,
-    sun: 0xffb877, sunPower: 1.35, fill: 0x46658a, fillPower: 0.28,
+    fog: 0x5a4459, fogNear: 260, fogFar: 1050, exposure: 1.15,
+    hemiSky: 0x5a6da0, hemiGround: 0x232a1c, hemi: 0.92,
+    sun: 0xffb06a, sunPower: 1.5, fill: 0x5a6db0, fillPower: 0.3,
     sunDirection: [260, 74, 50],
-    zen: 0x051024, mid: 0x111b2b, horizon: 0x5c3426, sunGlow: 0xff8a38, stars: 0.45,
+    zen: 0x0b1438, mid: 0x3a3365, horizon: 0xc4683c, sunGlow: 0xff9142, stars: 0.45,
     ground: 0xd9e2cc, rail: 0xf2a63c, bankSuggest: 0xf2c14e, railGlow: 0x3a2408, spine: 0x31424f, support: 0x3a4a58
   },
   daylight: {
@@ -951,8 +1320,48 @@ const VISUAL_THEMES = {
     ground: 0x244866, rail: 0xeaf7ff, bankSuggest: 0xd2a8ff, railGlow: 0x2b799f, spine: 0x3979a3, support: 0x315f7e
   }
 };
+/* How each world looks. Same fields as a theme, plus `ridges` for the far hills,
+   `clouds` for how much cloud the sky shows, and `soil` for the ground texture. */
+Object.assign(VISUAL_THEMES, {
+  moon: {
+    fog: 0x0a0b0e, fogNear: 700, fogFar: 2500, exposure: 1.08,
+    hemiSky: 0x8792a8, hemiGround: 0x5c5c60, hemi: 0.34,
+    sun: 0xffffff, sunPower: 1.75, fill: 0x9fb9e6, fillPower: 0.2,
+    sunDirection: [210, 118, 90],
+    zen: 0x010104, mid: 0x02030a, horizon: 0x07080f, sunGlow: 0xfff4dd, stars: 1, clouds: 0,
+    ground: 0xb4b4ba, soil: 'moon', ridges: [0x8e8e95, 0x7a7a82, 0x696971],
+    rail: 0xf2a63c, bankSuggest: 0xf2c14e, railGlow: 0x3a2408, spine: 0x31424f, support: 0x4a5a6a
+  },
+  mars: {
+    fog: 0xc49068, fogNear: 240, fogFar: 940, exposure: 0.96,
+    hemiSky: 0xe0b08a, hemiGround: 0x7a4630, hemi: 0.62,
+    sun: 0xffe6c8, sunPower: 1.12, fill: 0xb98a78, fillPower: 0.24,
+    sunDirection: [240, 92, 70],
+    zen: 0x8d6549, mid: 0xc08d67, horizon: 0xe6bb92, sunGlow: 0xdbe6ff, stars: 0, clouds: 0.18,
+    ground: 0xc6805a, soil: 'mars', ridges: [0x9b5a3e, 0xaa6c4b, 0xbb835f],
+    rail: 0x66d9f2, bankSuggest: 0xffe08a, railGlow: 0x0b2f38, spine: 0x33424f, support: 0x4e5f6e
+  },
+  titan: {
+    fog: 0xb27428, fogNear: 110, fogFar: 520, exposure: 0.92,
+    hemiSky: 0xd59b46, hemiGround: 0x5c3c1c, hemi: 0.7,
+    sun: 0xffc878, sunPower: 0.5, fill: 0x9a6a30, fillPower: 0.22,
+    sunDirection: [180, 170, 60],
+    zen: 0x865214, mid: 0xb3741f, horizon: 0xcf9139, sunGlow: 0xe9b45c, stars: 0, clouds: 0.8,
+    ground: 0xa87a45, soil: 'mars', ridges: [0x6e4a20, 0x82592a, 0x966a35],
+    rail: 0x7fe3f5, bankSuggest: 0xfff0b0, railGlow: 0x0b2f38, spine: 0x2f3a44, support: 0x55606a
+  },
+  jupiter: {
+    fog: 0xdcb890, fogNear: 220, fogFar: 860, exposure: 0.92,
+    hemiSky: 0xdfe6f2, hemiGround: 0xa8764c, hemi: 0.62,
+    sun: 0xfff2dc, sunPower: 0.95, fill: 0xd7a27c, fillPower: 0.26,
+    sunDirection: [200, 150, 110],
+    zen: 0x4c77a6, mid: 0xb59b8a, horizon: 0xf2d5ae, sunGlow: 0xfff0cc, stars: 0, clouds: 1,
+    ground: 0xf0d9b8, soil: 'jupiter', ridges: [0xc98f63, 0xdcae84, 0xeccba6],
+    rail: 0x1f6f9c, bankSuggest: 0x7a3f9c, railGlow: 0x06202e, spine: 0x33424f, support: 0x566777
+  }
+});
 let visualTheme = (() => {
-  try{ const v = localStorage.getItem('coaster_lab_theme') || 'dusk'; return VISUAL_THEMES[v] ? v : 'dusk'; }
+  try{ const v = localStorage.getItem('coaster_lab_theme') || 'dusk'; return VISUAL_THEMES[v] && !WORLDS[v] ? v : 'dusk'; }
   catch(_e){ return 'dusk'; }
 })();
 rootEl.dataset.visualTheme = visualTheme;
@@ -1027,9 +1436,9 @@ function simpleDesign(){
       { x:  0, y: 3.0, z:  0, bank:  0 },
       { x: 18, y: 4.0, z:  0, bank:  0 },
       { x: 52, y: 18,  z:  2, bank:  0 },
-      { x: 96, y: 5.0, z: 24, bank: 18 },
-      { x: 66, y: 6.0, z: 58, bank: 35 },
-      { x:  4, y: 4.0, z: 38, bank: 20 }
+      { x: 96, y: 5.0, z: 24, bank: 57 },
+      { x: 66, y: 6.0, z: 58, bank: 18 },
+      { x:  4, y: 4.0, z: 38, bank: 22 }
     ]
   };
 }
@@ -1805,7 +2214,7 @@ const scene = new THREE.Scene();
 __clabResources.sceneRoot = scene;
 scene.fog = new THREE.Fog(VISUAL_THEMES[visualTheme].fog, VISUAL_THEMES[visualTheme].fogNear, VISUAL_THEMES[visualTheme].fogFar);
 
-const camera = new THREE.PerspectiveCamera(55, 2, 0.1, 2600);
+const camera = new THREE.PerspectiveCamera(55, 2, 0.1, 2600), TINY_LAYER = 9;
 
 /* dusk lighting: one low warm sun, cool hemisphere, faint cool fill */
 const hemi = new THREE.HemisphereLight(VISUAL_THEMES[visualTheme].hemiSky, VISUAL_THEMES[visualTheme].hemiGround, VISUAL_THEMES[visualTheme].hemi);
@@ -1873,7 +2282,8 @@ const sky = new THREE.Mesh(
       midColor: { value: new THREE.Color(VISUAL_THEMES[visualTheme].mid) },
       horizonColor: { value: new THREE.Color(VISUAL_THEMES[visualTheme].horizon) },
       sunGlow: { value: new THREE.Color(VISUAL_THEMES[visualTheme].sunGlow) },
-      starStrength: { value: VISUAL_THEMES[visualTheme].stars },
+      starStrength: { value: VISUAL_THEMES[visualTheme].stars }, uClouds: { value: 1 },
+      uHills: { value: 0 }, hillColor: { value: new THREE.Color(0x4c5474) },
       uTime: { value: 2.4 },
       uHighContrast: { value: isCoasterHighContrast() ? 1.0 : 0.0 }
     },
@@ -1884,7 +2294,8 @@ const sky = new THREE.Mesh(
     fragmentShader: [
       'varying vec3 vDir;',
       'uniform vec3 sunDir, zenColor, midColor, horizonColor, sunGlow;',
-      'uniform float starStrength, uTime, uHighContrast;',
+      'uniform float starStrength, uTime, uHighContrast, uClouds, uHills;',
+      'uniform vec3 hillColor;',
       'float hash31(vec3 p){ p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }',
       'float hash21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
       'float vnoise(vec2 p){',
@@ -1908,19 +2319,28 @@ const sky = new THREE.Mesh(
       '  col += sunGlow * (mie * 0.26 * (0.45 + 0.55 * rayleigh) + pow(sd, 24.0) * 0.44 + pow(sd, 340.0) * 1.45);',
       '  float antiSun = max(dot(vDir, -sDir), 0.0);',
       '  col += mix(horizonColor, midColor, 0.45) * pow(antiSun, 3.0) * (1.0 - smoothstep(0.0, 0.28, h)) * 0.14;',
-      '  float cloudMask = smoothstep(0.035, 0.20, h) * (1.0 - smoothstep(0.58, 0.94, h));',
-      '  vec2 skyProj = vDir.xz / max(0.18, h + 0.16);',
+      '  float cloudMask = smoothstep(0.012, 0.085, h) * (1.0 - smoothstep(0.58, 0.94, h));',
+      '  vec2 skyProj = vDir.xz / (h + 0.13);',
       '  vec2 drift1 = vec2(uTime * 0.011, uTime * 0.0045);',
       '  vec2 drift2 = vec2(-uTime * 0.007, uTime * 0.009);',
       '  float c1 = fbmCloud(skyProj * 0.72 + drift1);',
       '  float c2 = fbmCloud(skyProj * 1.48 + drift2 + vec2(3.1, 5.4));',
-      '  float density = smoothstep(0.46, 0.79, c1 * 0.72 + c2 * 0.28) * cloudMask * (1.0 - starStrength * 0.65);',
+      '  float density = smoothstep(0.46, 0.79, c1 * 0.72 + c2 * 0.28) * cloudMask * (1.0 - starStrength * 0.65) * uClouds;',
       '  float litEdge = smoothstep(0.32, 0.76, c1 - c2 * 0.25) * (0.35 + 0.65 * pow(sd, 1.8));',
       '  vec3 cloudBase = mix(midColor * 0.78 + horizonColor * 0.22, vec3(0.96, 0.97, 1.0), 0.52);',
       '  vec3 cloudLit = mix(cloudBase, sunGlow * 1.15 + vec3(0.32), 0.62);',
-      '  col = mix(col, mix(cloudBase, cloudLit, litEdge), clamp(density * 0.46, 0.0, 0.68));',
+      '  float belly = smoothstep(0.50, 0.86, c1) * 0.30;',
+      '  col = mix(col, mix(cloudBase, cloudLit, litEdge) * (1.0 - belly), clamp(density * 0.86, 0.0, 0.84));',
       '  float st = step(0.9982, hash31(floor(vDir * 460.0))) * smoothstep(0.12, 0.45, h) * (1.0 - density * 0.85);',
-      '  gl_FragColor = vec4(col + vec3(st) * starStrength, 1.0);',
+      '  col += vec3(st) * starStrength;',
+      '  if(uHills > 0.5){',   // two rows of hills without a single triangle: FX Lite has no mountains
+      '    float az = atan(vDir.z, vDir.x);',
+      '    float far = 0.056 + 0.017 * sin(az * 7.0 + 1.2) + 0.010 * sin(az * 17.0) + 0.004 * sin(az * 43.0 + 2.0);',
+      '    float near = 0.030 + 0.012 * sin(az * 5.0 + 3.0) + 0.007 * sin(az * 13.0 + 1.0) + 0.003 * sin(az * 37.0);',
+      '    col = mix(col, mix(hillColor, horizonColor, 0.42), 1.0 - smoothstep(far - 0.0015, far + 0.0015, vDir.y));',
+      '    col = mix(col, hillColor * 0.8, 1.0 - smoothstep(near - 0.0015, near + 0.0015, vDir.y));',
+      '  }',
+      '  gl_FragColor = vec4(col, 1.0);',
       '}'
     ].join('\n')
   }) : new THREE.MeshBasicMaterial({ color: VISUAL_THEMES[visualTheme].mid, side: THREE.BackSide, depthWrite: false, fog: false })
@@ -1937,6 +2357,14 @@ const groundTex = (() => {
     if(st % 2){ g.fillStyle = 'rgba(255,255,255,0.030)'; g.fillRect(0, st * 32, 256, 32); }
   }
   const rnd = (() => { let s = 77; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32; })();
+  // drawn again across each edge, so the pattern repeats without a seam
+  const patch = (x, y, r, color) => { for(const dx of [-256, 0, 256]) for(const dy of [-256, 0, 256]){
+    if(x + dx < -r || x + dx > 256 + r || y + dy < -r || y + dy > 256 + r) continue;
+    const soft = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+    soft.addColorStop(0, color + ')'); soft.addColorStop(1, color.replace(/[\d.]+$/, '0') + ')');
+    g.fillStyle = soft; g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
+  } };
+  for(let i = 0; i < 34; i++) patch(rnd() * 256, rnd() * 256, 12 + rnd() * 34, ['rgba(38,66,34,0.30', 'rgba(168,176,92,0.22', 'rgba(110,146,76,0.28', 'rgba(150,132,84,0.16'][i % 4]);
   for(let i = 0; i < 5200; i++){
     const v = rnd();
     g.fillStyle = v > 0.5 ? 'rgba(140,190,120,0.05)' : 'rgba(0,0,0,0.09)';
@@ -1948,10 +2376,40 @@ const groundTex = (() => {
   tex.encoding = THREE.sRGBEncoding;
   return tex;
 })();
+/* Blades of grass in gray, 1 = as bright as the ground color. The big texture alone has
+   one dot for every 80 cm, which is a blur from the train. */
+const groundBlades = (() => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  const g = cv.getContext('2d'), rnd = _clabRng(311);
+  g.fillStyle = 'rgb(186,186,186)'; g.fillRect(0, 0, 256, 256);
+  g.lineCap = 'round';
+  for(let i = 0; i < 2600; i++){
+    const x = rnd() * 256, y = rnd() * 256, lean = (rnd() - 0.5) * 9, tall = 5 + rnd() * 11, shade = 105 + Math.floor(rnd() * 150);
+    g.strokeStyle = `rgba(${shade},${shade},${shade},0.55)`; g.lineWidth = 0.7 + rnd() * 1.1;
+    for(const dx of [-256, 0, 256]) for(const dy of [0, 256]){ g.beginPath(); g.moveTo(x + dx, y + dy); g.quadraticCurveTo(x + dx, y + dy - tall * 0.6, x + dx + lean, y + dy - tall); g.stroke(); }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+})();
+const groundLook = { clabBlades: { value: groundBlades }, clabGrass: { value: 1 } };   // 0 on other worlds: they have their own soil
 const ground = new THREE.Mesh(
   new THREE.CircleGeometry(1400, 56).rotateX(-Math.PI / 2),
   new THREE.MeshStandardMaterial({ map: groundTex, color: 0xd9e2cc, roughness: 1, metalness: 0 })
 );
+ground.material.onBeforeCompile = shader => {
+  Object.assign(shader.uniforms, groundLook);
+  if(!groundLook.clabGrass.value) return;   // other worlds and FX Lite draw the plain ground
+  shader.fragmentShader = 'uniform sampler2D clabBlades; uniform float clabGrass;\n' + shader.fragmentShader.replace('#include <map_fragment>', [
+    '#include <map_fragment>',
+    '#ifdef USE_MAP',
+    '  float clabNear = texture2D(clabBlades, vUv * 58.0).r, clabWide = texture2D(clabBlades, vUv.yx * 9.7).r;',
+    '  diffuseColor.rgb *= mix(1.0, (clabNear * 1.05 + 0.23) * (clabWide * 0.75 + 0.45), clabGrass);',
+    '#endif'
+  ].join('\n'));
+};
+ground.material.customProgramCacheKey = () => groundLook.clabGrass.value ? 'clab-grass-v1' : 'clab-ground-plain';
+ground.material.clabBlades = groundBlades;   // released with the ground
 ground.position.y = -0.02;
 ground.receiveShadow = true;
 scene.add(ground);
@@ -2601,29 +3059,196 @@ ferrisWheel.position.set(110, 0, -94); ferrisWheel.rotation.y = -0.34;
 const parkGround = new THREE.Group();
 parkGround.add(ferrisWheel);
 atmosphereGroup.add(parkGround);
-// One soft silhouette per bank instead of overlapping translucent shells.
-const cloudTex = (() => {
-  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 80;
-  const g = cv.getContext('2d');
-  if(!g) return null;
-  for(let j=0; j<16; j++){
-    const t = j / 15, x = 28 + 200*t, y = 54 - Math.sin(t * Math.PI)*15 + 6*Math.cos(13*t);
-    const r = 12 + 17*Math.sin(t*Math.PI) + 4*Math.cos(24*t);
-    const grad = g.createRadialGradient(x,y,0,x,y,r);
-    grad.addColorStop(0,'rgba(255,254,251,0.83)'); grad.addColorStop(1,'rgba(255,255,255,0)');
-    g.fillStyle = grad; g.fillRect(x-r, y-r, r*2, r*2);
+/* ---- the fairground beside the wheel, balloons above it, fireflies at night ---- */
+/* Everything here is set dressing, so it is drawn in a few instanced batches and never
+   catches a ray: the rider clearance check must only ever meet the coaster. */
+const fairGroup = new THREE.Group(), carousel = new THREE.Group(), balloonGroup = new THREE.Group(), fireflyGroup = new THREE.Group();
+const fairPart = new THREE.Object3D();
+function fairBatch(parent, geo, mat, places){
+  const batch = new THREE.InstancedMesh(geo, mat, places.length);
+  places.forEach(([x, y, z, sx = 1, sy = sx, sz = sx, turn = 0], i) => {
+    fairPart.position.set(x, y, z); fairPart.scale.set(sx, sy, sz); fairPart.rotation.set(0, turn, 0); fairPart.updateMatrix();
+    batch.setMatrixAt(i, fairPart.matrix);
+  });
+  batch.frustumCulled = false; batch.raycast = function(){}; parent.add(batch);
+  return batch;
+}
+/* Paint a round shape in upright stripes, like an awning or a balloon. */
+function stripe(geo, colors, count){
+  const flat = geo.toNonIndexed(), pos = flat.attributes.position, tint = new THREE.Color(), out = [];
+  geo.dispose();
+  for(let i = 0; i < pos.count; i += 3){
+    const x = pos.getX(i) + pos.getX(i + 1) + pos.getX(i + 2), z = pos.getZ(i) + pos.getZ(i + 1) + pos.getZ(i + 2);
+    const slot = Math.floor((Math.atan2(z, x) / (Math.PI * 2) + 1) * count) % colors.length;
+    tint.setHex(colors[slot]).convertSRGBToLinear();
+    for(let k = 0; k < 3; k++) out.push(tint.r, tint.g, tint.b);
   }
-  return new THREE.CanvasTexture(cv);
+  flat.setAttribute('color', new THREE.Float32BufferAttribute(out, 3));
+  flat.computeVertexNormals();
+  return flat;
+}
+const awningMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0, side: THREE.DoubleSide, emissive: 0x2a1408, emissiveIntensity: 0.6 });
+const fairWood = new THREE.MeshStandardMaterial({ color: 0x9a7350, roughness: 0.9 }), horseMat = new THREE.MeshStandardMaterial({ color: 0xf3ead8, roughness: 0.6 });
+carousel.position.set(-8.4, 0, 10.6);
+fairBatch(fairGroup, new THREE.CylinderGeometry(4.3, 4.5, 0.42, 28), fairWood, [[-8.4, 0.21, 10.6]]);
+fairBatch(carousel, stripe(new THREE.ConeGeometry(4.7, 1.9, 24, 1, true), [0xe5484d, 0xfff3da], 24), awningMat, [[0, 5.3, 0]]);
+fairBatch(carousel, stripe(new THREE.CylinderGeometry(4.7, 4.7, 0.55, 24, 1, true), [0xf2c14e, 0xe5484d], 24), awningMat, [[0, 4.1, 0]]);
+fairBatch(carousel, new THREE.CylinderGeometry(1, 1, 1, 12), ferrisMat, [[0, 2.4, 0, 0.55, 4.2, 0.55], [0, 6.5, 0, 0.12, 0.8, 0.12]]);
+fairBatch(carousel, new THREE.SphereGeometry(0.13, 6, 5), ferrisMat, Array.from({ length: 24 }, (_, i) => [Math.cos(i * Math.PI / 12) * 4.72, 3.8, Math.sin(i * Math.PI / 12) * 4.72]));
+fairBatch(carousel, new THREE.CylinderGeometry(0.05, 0.05, 3.4, 6), wheelSteel, Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4) * 3.3, 2.1, Math.sin(i * Math.PI / 4) * 3.3]));
+const HORSES = 8;
+const horseBody = fairBatch(carousel, new THREE.SphereGeometry(0.5, 10, 7), horseMat, Array.from({ length: HORSES }, () => [0, 0, 0]));
+const horseNeck = fairBatch(carousel, new THREE.CylinderGeometry(0.13, 0.24, 0.95, 7).rotateX(0.62), horseMat, Array.from({ length: HORSES }, () => [0, 0, 0]));
+const horseSaddle = fairBatch(carousel, new THREE.BoxGeometry(0.5, 0.16, 0.5), new THREE.MeshStandardMaterial({ color: 0x3f8fd2, roughness: 0.7 }), Array.from({ length: HORSES }, () => [0, 0, 0]));
+function seatHorses(turn){
+  for(let i = 0; i < HORSES; i++){
+    const a = i * Math.PI * 2 / HORSES, x = Math.cos(a) * 3.3, z = Math.sin(a) * 3.3, y = 1.75 + Math.sin(turn * 3 + i * Math.PI / 2) * 0.38;
+    fairPart.rotation.set(0, -a, 0);
+    fairPart.position.set(x, y, z); fairPart.scale.set(0.62, 0.66, 1.25); fairPart.updateMatrix(); horseBody.setMatrixAt(i, fairPart.matrix);
+    fairPart.position.set(x - Math.sin(a) * 0.62, y + 0.42, z + Math.cos(a) * 0.62); fairPart.scale.setScalar(1); fairPart.updateMatrix(); horseNeck.setMatrixAt(i, fairPart.matrix);
+    fairPart.position.set(x, y + 0.31, z); fairPart.updateMatrix(); horseSaddle.setMatrixAt(i, fairPart.matrix);
+  }
+  for(const batch of [horseBody, horseNeck, horseSaddle]) batch.instanceMatrix.needsUpdate = true;
+}
+seatHorses(0);
+const TENTS = [[0.4, 12.6, 1], [6.6, 11.4, 1.1], [12.4, 8.4, 0.95]];
+fairBatch(fairGroup, stripe(new THREE.ConeGeometry(2.7, 1.8, 16, 1, true), [0x2f86c9, 0xfff3da], 16), awningMat, TENTS.map(([x, z, s]) => [x, 3.7 * s, z, s]));
+fairBatch(fairGroup, stripe(new THREE.CylinderGeometry(2.25, 2.25, 2.8, 16, 1, true, 0.5, 5.3), [0xfff3da, 0x2f86c9], 16), awningMat, TENTS.map(([x, z, s]) => [x, 1.4 * s, z, s]));
+fairBatch(fairGroup, new THREE.CylinderGeometry(0.05, 0.05, 1.1, 6), wheelSteel, TENTS.map(([x, z, s]) => [x, 5 * s, z]));
+{
+  // strings of lamps, sagging from roof to roof
+  const tops = [[-8.4, 6.6, 10.6], ...TENTS.map(([x, z, s]) => [x, 5.2 * s, z])], lamps = [];
+  for(let i = 1; i < tops.length; i++) for(let k = 0; k <= 9; k++){
+    const f = k / 9, [a, b] = [tops[i - 1], tops[i]];
+    lamps.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f - Math.sin(f * Math.PI) * 1.1, a[2] + (b[2] - a[2]) * f]);
+  }
+  fairBatch(fairGroup, new THREE.SphereGeometry(0.14, 6, 5), ferrisMat, lamps);
+}
+/* visitors: some go round the carousel, the rest stroll in and out between the tents */
+const STROLL = new THREE.CatmullRomCurve3([[-2.4, 15.6], [3.5, 15.9], [8.9, 14.8], [14, 11.8], [15.8, 7.6], [12.6, 5], [8.6, 7.4], [3.6, 9], [-1.6, 8.6]].map(([x, z]) => new THREE.Vector3(x, 0, z)), true);
+let walkCurve = null;   // the lamp-lit path, seen from the fair; null until there is a clear way round
+const visitorGroup = new THREE.Group(), strollAt = new THREE.Vector3(), strollTo = new THREE.Vector3();
+const visitors = (() => {
+  const rnd = _clabRng(733);
+  return Array.from({ length: 36 }, (_, i) => ({ walk: i >= 24, ring: i < 24 && i % 3 === 0, at: (i + rnd() * 0.7) / 24, pace: (i % 2 ? 1 : -1) * (0.75 + rnd() * 0.5), lane: (rnd() - 0.5) * 1.1, size: i % 4 === 1 ? 0.62 + rnd() * 0.12 : 0.92 + rnd() * 0.16 }));
 })();
-const cloudMat = new THREE.SpriteMaterial({ map:cloudTex, color:0xdde9f4, transparent:true, opacity:0.22, depthWrite:false });
+const visitorParts = [new THREE.CylinderGeometry(0.15, 0.13, 0.78, 6), new THREE.CylinderGeometry(0.17, 0.25, 0.68, 8), new THREE.SphereGeometry(0.17, 9, 7), new THREE.SphereGeometry(0.27, 10, 8)].map((geo, part) => {
+  const batch = fairBatch(visitorGroup, geo, new THREE.MeshStandardMaterial({ roughness: part === 3 ? 0.35 : 0.85 }), Array.from({ length: part === 3 ? 4 : visitors.length }, () => [0, 0, 0]));
+  const shades = [[0x2c3a4d, 0x4a3b32, 0x5b6470], [0xe5645d, 0x3f8fd2, 0xf2c14e, 0x59c98d, 0xb48cff, 0xf3ead8, 0xf2873c], [0x8a5a3c, 0xf0c8a0, 0x5c3a28, 0xd9a273, 0xb57b52], [0xe5484d, 0x7ce2ef, 0xf7e08a, 0xff8fb1]][part], tint = new THREE.Color();
+  for(let i = 0; i < batch.count; i++) batch.setColorAt(i, tint.setHex(shades[(i * 11 + part) % shades.length]).convertSRGBToLinear());
+  return batch;
+});
+function walkVisitors(time){
+  visitors.forEach((who, i) => {
+    if(who.ring){
+      const a = who.at * Math.PI * 2 + time * who.pace * 0.14, d = 5.9 + who.lane * 0.5;
+      strollAt.set(-8.4 + Math.cos(a) * d, 0, 10.6 + Math.sin(a) * d); strollTo.set(-Math.sin(a), 0, Math.cos(a));
+    } else if(who.walk && walkCurve){
+      // there and back again, about as fast as people walk
+      const lap = (((i * 0.171 + time * Math.abs(who.pace) * 1.15 / walkCurve.long) % 2) + 2) % 2, back = lap > 1, u = back ? 2 - lap : lap;
+      walkCurve.getPoint(u, strollAt); walkCurve.getTangent(u, strollTo);
+      if(back) strollTo.negate();
+      const side = 0.5 + Math.abs(who.lane);   // everyone keeps to their right
+      strollAt.x -= strollTo.z * side; strollAt.z += strollTo.x * side;
+      if(who.pace < 0) strollTo.negate();   // the turn below undoes it
+    } else {
+      const u = (((who.at + time * who.pace * 0.016) % 1) + 1) % 1;
+      STROLL.getPoint(u, strollAt); STROLL.getTangent(u, strollTo); strollAt.x += strollTo.z * who.lane; strollAt.z -= strollTo.x * who.lane;
+    }
+    const step = time * 7.5 * Math.abs(who.pace) + i, y = Math.abs(Math.sin(step)) * 0.05, s = who.size;
+    fairPart.rotation.set(0, Math.atan2(strollTo.x, strollTo.z) + (who.pace < 0 ? Math.PI : 0), Math.sin(step) * 0.05); fairPart.scale.setScalar(s);
+    [0.39, 1.08, 1.6].forEach((up, part) => { fairPart.position.set(strollAt.x, (up + y) * s, strollAt.z); fairPart.updateMatrix(); visitorParts[part].setMatrixAt(i, fairPart.matrix); });
+    if(i % 4 === 1 && i < 16){ // the small ones carry balloons
+      fairPart.position.set(strollAt.x + 0.25, (2.75 + y) * s, strollAt.z + Math.sin(time + i) * 0.1); fairPart.updateMatrix(); visitorParts[3].setMatrixAt((i - 1) / 4, fairPart.matrix);
+    }
+  });
+  for(const batch of visitorParts) batch.instanceMatrix.needsUpdate = true;
+}
+walkVisitors(0); fairGroup.add(visitorGroup);
+fairGroup.add(carousel); ferrisWheel.add(fairGroup);
+/* hot-air balloons, well outside the track */
+const balloonProfile = [[0.12, -1.28], [0.3, -1.12], [0.72, -0.62], [0.97, -0.1], [1, 0.22], [0.86, 0.62], [0.52, 0.93], [0, 1.04]].map(([x, y]) => new THREE.Vector2(x, y));
+const balloonMat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x3a1c0a });
+const BALLOONS = [[-60, 66, -270, 11, [0xe5484d, 0xf7b23b, 0xfff3da]], [90, 78, -285, 10, [0x3f8fd2, 0xfff3da]], [262, 60, -128, 12, [0x8b6ce8, 0xff8fb1, 0xfff3da]],
+  [285, 74, 40, 10, [0x2fa87c, 0xf7e08a]], [-250, 64, 30, 11, [0xf2873c, 0x35508f]], [70, 70, 270, 11, [0xe5484d, 0x3f8fd2, 0xf7e08a]]];
+const balloons = BALLOONS.map(([x, y, z, size, colors], i) => {
+  const craft = new THREE.Group();
+  fairBatch(craft, stripe(new THREE.LatheGeometry(balloonProfile, 18), colors, 18), balloonMat, [[0, 0, 0, size]]);
+  fairBatch(craft, new THREE.BoxGeometry(1, 1, 1), fairWood, [[0, -1.62 * size, 0, 0.26 * size, 0.2 * size, 0.26 * size]]);
+  fairBatch(craft, new THREE.CylinderGeometry(0.012 * size, 0.012 * size, 0.42 * size, 4), wheelSteel, [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => [a * 0.12 * size, -1.4 * size, b * 0.12 * size]));
+  craft.position.set(x, y, z); craft.userData = { y, beat: i * 1.7 };
+  balloonGroup.add(craft);
+  return craft;
+});
+/* fireflies: two drifting swarms that fade in turn */
+const fireflyMats = [0, 1].map(which => {
+  const rnd = _clabRng(501 + which), at = [];
+  for(let i = 0; i < 70; i++){ const a = rnd() * 6.28, d = 14 + Math.sqrt(rnd()) * 105; at.push(Math.cos(a) * d, 0.7 + rnd() * 3.4, Math.sin(a) * d); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+  const mat = new THREE.PointsMaterial({ color: 0xdfff8a, size: 0.62, map: fireflyDot(), transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending });
+  const swarm = new THREE.Points(geo, mat); swarm.raycast = function(){}; fireflyGroup.add(swarm);
+  return mat;
+});
+function fireflyDot(){
+  const cv = document.createElement('canvas'); cv.width = cv.height = 32;
+  const g = cv.getContext('2d'), glow = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  glow.addColorStop(0, 'rgba(255,255,255,1)'); glow.addColorStop(0.3, 'rgba(255,255,220,0.7)'); glow.addColorStop(1, 'rgba(255,255,200,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, 32, 32);
+  return new THREE.CanvasTexture(cv);
+}
+atmosphereGroup.add(balloonGroup, fireflyGroup);
+let fairTime = 0;
+function updateFairground(step){
+  fairTime += step;
+  carousel.rotation.y += step * 0.42; seatHorses(carousel.rotation.y);
+  if(visitorGroup.visible) walkVisitors(fairTime);
+  for(const craft of balloons){
+    craft.position.y = craft.userData.y + Math.sin(fairTime * 0.22 + craft.userData.beat) * 3.2;
+    craft.rotation.y += step * 0.05;
+  }
+  balloonGroup.rotation.y += step * 0.0035;
+  if(!fireflyGroup.visible) return;
+  fireflyGroup.rotation.y += step * 0.012; fireflyGroup.position.y = Math.sin(fairTime * 0.5) * 0.35;
+  fireflyMats.forEach((mat, i) => { mat.opacity = 0.12 + 0.78 * Math.pow(0.5 + 0.5 * Math.sin(fairTime * 0.9 + i * Math.PI), 2); });
+}
+/* Balloons need air and fireflies need a warm night, so both follow the scene. */
+function dressFairground(){
+  const home = world === WORLDS.earth;
+  balloonGroup.visible = home && !fxLite && visualTheme !== 'blueprint' && !isCoasterHighContrast();
+  fireflyGroup.visible = home && !fxLite && (visualTheme === 'dusk' || visualTheme === 'neon') && !isCoasterHighContrast();
+  fairGroup.visible = home; visitorGroup.visible = !fxLite;
+  balloonMat.emissive.setHex(visualTheme === 'daylight' ? 0x0a0604 : visualTheme === 'neon' ? 0x4a2140 : 0x3a1c0a);
+}
+// Three soft cloud banks: many faint puffs heaped on a flat base, shaded from the top down.
+const cloudMats = [3, 17, 58].map(seed => {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 160;
+  const g = cv.getContext('2d'), rnd = _clabRng(seed);
+  if(g){
+    const heaps = Array.from({ length: 3 + seed % 3 }, () => ({ x: 120 + rnd() * 272, tall: 34 + rnd() * 62, wide: 46 + rnd() * 62 }));
+    for(let i = 0; i < 260; i++){
+      const heap = heaps[i % heaps.length], out = (rnd() + rnd() + rnd()) / 1.5 - 1, up = rnd() * Math.sqrt(Math.max(0, 1 - out * out));
+      const x = heap.x + out * heap.wide * 1.35, y = 128 - up * heap.tall, r = 9 + rnd() * 21 * (1 - Math.abs(out) * 0.6);
+      const puff = g.createRadialGradient(x, y, 0, x, y, r);
+      puff.addColorStop(0, 'rgba(255,255,255,0.20)'); puff.addColorStop(0.5, 'rgba(255,255,255,0.11)'); puff.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = puff; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    const shade = g.createLinearGradient(0, 30, 0, 150);
+    shade.addColorStop(0, 'rgba(255,255,255,1)'); shade.addColorStop(0.55, 'rgba(226,222,232,1)'); shade.addColorStop(1, 'rgba(150,146,172,1)');
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = shade; g.fillRect(0, 0, 512, 160);
+  }
+  return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, opacity: 0.5, depthWrite: false, fog: false });
+});
+const cloudMat = cloudMats[0];
+for(const mat of cloudMats) mat.color = cloudMat.color;   // one tint for all, set by the theme
 const cloudGroup = new THREE.Group();
-for(let i = 0; i < 6; i++){
-  const cluster = new THREE.Sprite(cloudMat);
+for(let i = 0; i < 11; i++){
+  const cluster = new THREE.Sprite(cloudMats[i % 3]);
   // A cloud is a camera-facing glow with no physical surface. In particular
   // it must not intercept the camera-free clearance rays around a rider.
   cluster.raycast = function(){};
-  cluster.scale.set(57+4*i, 13+(i%3)*2, 1);
-  cluster.position.set(Math.cos(i * 1.73) * (150 + i * 13), 58 + (i % 3) * 9, Math.sin(i * 1.73) * (150 + i * 13));
+  const wide = 270 + (i * 67) % 230, away = 860 + (i % 4) * 60;
+  cluster.scale.set(wide, wide * 0.3125, 1);
+  cluster.position.set(Math.cos(i * 1.73) * away, 175 + (i * 41) % 120, Math.sin(i * 1.73) * away);
   cloudGroup.add(cluster);
 }
 atmosphereGroup.add(cloudGroup);
@@ -2733,7 +3358,14 @@ const trainRowMarkerMat = new THREE.LineBasicMaterial({ color: 0xffc873, transpa
 const trainLeadArrowMat = new THREE.MeshStandardMaterial({ color: COL.accent, emissive: 0x3a2408, emissiveIntensity: 0.72, metalness: 0.42, roughness: 0.38 });
 const trainLeadArrowLineMat = new THREE.LineBasicMaterial({ color: 0xffe4b0, transparent: true, opacity: 0.9 });
 const trainTailMat = new THREE.MeshBasicMaterial({ color: 0xff5a4d, toneMapped: false });
-const headlightBeamMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0.11, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+const headlightBeamMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0.11, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
+{ // light thins out along the beam instead of stopping at a hard edge
+  const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64;
+  const g = cv.getContext('2d'), fade = g.createLinearGradient(0, 0, 0, 64);
+  for(const [at, level] of [[0, 255], [0.12, 170], [0.35, 84], [0.65, 28], [1, 0]]) fade.addColorStop(at, `rgb(${level},${level},${level})`);
+  g.fillStyle = fade; g.fillRect(0, 0, 4, 64);
+  headlightBeamMat.map = new THREE.CanvasTexture(cv);
+}
 let trainHeadlight = null, headlightBeam = null;
 function paintTrainRowPlate(plate, accentHex, themeName){
   const bg = themeName === 'daylight' ? '#e7f0f2' : themeName === 'blueprint' ? '#0a3150' : themeName === 'neon' ? '#160d2c' : '#081018';
@@ -3149,7 +3781,9 @@ function computeTrackData(pts){
 
   /* fillet the spline: cyclic box-blur so curvature doesn't spike at nodes
      (real track is smooth steel — design nodes are guides, not kinks) */
-  const R_SM = 25, PASSES = 3;
+  /* More nodes means fewer samples each, so a fixed width would flatten the hills
+     and loops already built whenever a node is added. Hold it steady past 28. */
+  const R_SM = Math.round(25 * Math.min(1, 28 / K)), PASSES = 3;
   for(let p = 0; p < PASSES; p++){
     for(const comp of ['x', 'y', 'z']){
       const src = pos.map(v => v[comp]);
@@ -3174,8 +3808,13 @@ function computeTrackData(pts){
   const N = [];
   let n = new THREE.Vector3(0, 1, 0).addScaledVector(T[0], -T[0].y).normalize();
   if(n.lengthSq() < 1e-6) n = new THREE.Vector3(1, 0, 0);
-  const q = new THREE.Quaternion(), axis = new THREE.Vector3();
+  const q = new THREE.Quaternion(), axis = new THREE.Vector3(), level = new THREE.Vector3();
   for(let i = 0; i < M; i++){
+    /* Upright and close to level, start again from the horizon. Otherwise roll drift
+       from earlier turns rides along into a loop, where the horizon cannot correct
+       it, and tilts riders by tens of degrees on track that is banked 0°. */
+    level.set(0, 1, 0).addScaledVector(T[i], -T[i].y);
+    if(level.length() > 0.9 && level.normalize().dot(n) > 0) n = level.clone();
     N.push(n.clone());
     const t0 = T[i], t1 = T[(i + 1) % M];
     axis.crossVectors(t0, t1);
@@ -3199,21 +3838,30 @@ function computeTrackData(pts){
     let base = N[i].clone();
     if(lh > 0.15){
       nh.divideScalar(lh);
-      const w = THREE.MathUtils.smoothstep(base.dot(nh), 0.1, 0.7);
+      /* fade the anchor out as the track nears vertical: there the "horizon" direction
+         swings wildly with a few degrees of drift and would twist the seat with it */
+      const w = THREE.MathUtils.smoothstep(base.dot(nh), 0.1, 0.7) * THREE.MathUtils.smoothstep(lh, 0.2, 0.6);
       base.lerp(nh, w).addScaledVector(T[i], -base.dot(T[i])).normalize();
     }
     BASE.push(base);
   }
   /* relax the base frame so blend boundaries don't kink */
+  let cur = new Float64Array(M * 3), nxt = new Float64Array(M * 3);
+  for(let i = 0; i < M; i++) BASE[i].toArray(cur, i * 3);
   for(let p = 0; p < 12; p++){
-    const prev = BASE.map(v => v.clone());
     for(let i = 0; i < M; i++){
-      BASE[i].copy(prev[(i - 1 + M) % M]).multiplyScalar(0.25)
-        .addScaledVector(prev[i], 0.5)
-        .addScaledVector(prev[(i + 1) % M], 0.25);
-      BASE[i].addScaledVector(T[i], -BASE[i].dot(T[i])).normalize();
+      const a = ((i - 1 + M) % M) * 3, b = i * 3, c = ((i + 1) % M) * 3, t = T[i];
+      let x = cur[a] * 0.25 + cur[b] * 0.5 + cur[c] * 0.25;
+      let y = cur[a + 1] * 0.25 + cur[b + 1] * 0.5 + cur[c + 1] * 0.25;
+      let z = cur[a + 2] * 0.25 + cur[b + 2] * 0.5 + cur[c + 2] * 0.25;
+      const d = -(x * t.x + y * t.y + z * t.z);
+      x += t.x * d; y += t.y * d; z += t.z * d;
+      const k = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+      nxt[b] = x * k; nxt[b + 1] = y * k; nxt[b + 2] = z * k;
     }
+    [cur, nxt] = [nxt, cur];
   }
+  for(let i = 0; i < M; i++) BASE[i].fromArray(cur, i * 3);
 
   /* per-sample bank angle, cosine-smoothed and SHORTEST-PATH between nodes:
      0→90→180→−90→0 walks a full 360° heartline roll instead of unwinding */
@@ -3234,7 +3882,7 @@ function computeTrackData(pts){
   }
 
   /* curvature components: dT/ds projected on rider frame */
-  const kUp = new Float64Array(M), kSide = new Float64Array(M), kH = new Float64Array(M);
+  const kUp = new Float64Array(M), kSide = new Float64Array(M), kH = new Float64Array(M), kTurn = new Float64Array(M);
   const y = new Float64Array(M), Ty = new Float64Array(M);
   const upY = new Float64Array(M), sideY = new Float64Array(M);
   const dT = new THREE.Vector3();
@@ -3245,6 +3893,10 @@ function computeTrackData(pts){
     kUp[i] = dT.dot(up[i]);
     kSide[i] = dT.dot(side[i]);
     kH[i] = Math.hypot(dT.x, dT.z);
+    /* how fast the HEADING turns: + to the rider's right, which wants a + bank.
+       kH also counts pitching over a crest; this does not. Undefined near vertical. */
+    const flat = Math.hypot(T[i].x, T[i].z);
+    kTurn[i] = flat > 0.3 ? (dT.z * T[i].x - dT.x * T[i].z) / flat : 0;
     y[i] = pos[i].y; Ty[i] = T[i].y;
     upY[i] = up[i].y; sideY[i] = side[i].y;
   }
@@ -3259,12 +3911,370 @@ function computeTrackData(pts){
     if(isMax){ sCrest = s[i]; crestIdx = i; break; }
   }
 
-  return { curve, pos, T, up, side, s, L, y, Ty, kUp, kSide, kH, upY, sideY, sCrest, crestIdx, K };
+  return { curve, pos, T, up, side, s, L, y, Ty, kUp, kSide, kH, kTurn, upY, sideY, sCrest, crestIdx, K };
 }
 
 /* brake run scales with circuit length so compact layouts keep their drop */
-function brakeLen(){
-  return track ? Math.min(BRAKE_LEN, Math.max(18, track.L * 0.12)) : BRAKE_LEN;
+function brakeLen(t = track){
+  return t ? Math.min(BRAKE_LEN, Math.max(18, t.L * 0.12)) : BRAKE_LEN;
+}
+
+/* @clab-forecast-start — pure ride forecast, exercised by focused tests */
+/* One pass round the sampled track with the forces stepSim applies, so Build can
+   answer "will it finish, and how hard will it push?" before a run. It carries v²
+   because work and energy add up in v²; head is the total-energy height y + v²/2g. */
+function forecastRun(t, o){
+  const n = t.y.length, g = o.g0;
+  const v2 = new Float64Array(n), head = new Float64Array(n), gV = new Float64Array(n), gLat = new Float64Array(n);
+  const out = { v2, head, gV, gLat, stallIdx: -1, tight: null };
+  if(t.sCrest == null) return out;
+  const launch = o.mode === 'launch', sBrake = t.L - o.brakeLen, sEnd = t.L - o.stopAt;
+  let v = launch ? 0 : o.liftV * o.liftV, valleySeen = launch, top = -Infinity;
+  for(let i = 0; i < n; i++){
+    const s = t.s[i], ds = i ? s - t.s[i - 1] : 0, dy = i ? t.y[i] - t.y[i - 1] : 0;
+    if(!launch && s < t.sCrest) v = o.liftV * o.liftV;
+    else if(ds > 0 && !(launch && s <= 2)){
+      const press = Math.min(Math.abs(t.upY[i] + v * t.kUp[i] / g), 6);
+      const loss = o.friction ? o.mu * g * press + o.drag * v : 0;
+      const push = launch && s < o.sLaunchEnd ? o.accel : 0;
+      v += 2 * ((push - loss) * ds - g * dy);
+      if(s > sBrake && v > 9) v = Math.max(9, v - 2 * o.brakeDecel * ds);
+      if(v <= 0.05 && s < sEnd && !(launch && s < o.sLaunchEnd)){
+        if(out.stallIdx < 0) out.stallIdx = i;
+      }
+    }
+    if(out.stallIdx >= 0) v = 0;
+    v2[i] = Math.max(0, v);
+    head[i] = t.y[i] + v2[i] / (2 * g);
+    gV[i] = t.upY[i] + v2[i] * t.kUp[i] / g;
+    gLat[i] = t.sideY[i] + v2[i] * t.kSide[i] / g;
+    // the tightest hilltop. A chain lift carries the train over the first one, so
+    // that one is no test; a launched train has to climb it on its own energy.
+    if(out.stallIdx < 0 && i > 0 && i + 1 < n && s < sBrake && (launch || s > t.sCrest)){
+      top = Math.max(top, t.y[i]);
+      if(t.y[i] < top - 2) valleySeen = true;
+      const spare = v2[i] / (2 * g), hilltop = t.y[i] >= t.y[i - 1] && t.y[i] > t.y[i + 1];
+      if(valleySeen && hilltop && (!out.tight || spare < out.tight.spare)) out.tight = { idx: i, spare };
+    }
+  }
+  return out;
+}
+/* Strongest forces between two samples, up to wherever the train stops. */
+function forecastPeaks(f, from, to){
+  const end = f.stallIdx >= 0 ? Math.min(to, f.stallIdx - 1) : to;
+  const out = { hi: -Infinity, lo: Infinity, lat: 0 };
+  for(let i = Math.max(0, from); i <= end; i++){
+    out.hi = Math.max(out.hi, f.gV[i]);
+    out.lo = Math.min(out.lo, f.gV[i]);
+    out.lat = Math.max(out.lat, Math.abs(f.gLat[i]));
+  }
+  return out;
+}
+/* @clab-forecast-end */
+/* @clab-lens-start */
+/* What a rider feels at one spot, split into its causes. Forces are in Earth g's, so
+   1 g is your weight on Earth; gLocal is the gravity of the place the track stands.
+   Pure: no scene and no page, so the tests can check the physics directly. */
+function lensForces(at, v, gLocal, gEarth){
+  const weight = gLocal / gEarth, v2 = v * v;
+  const hold = weight * at.upY, turn = v2 * at.kUp / gEarth;
+  const sideHold = weight * at.sideY, sideTurn = v2 * at.kSide / gEarth;
+  const k = Math.hypot(at.kUp, at.kSide);
+  // the bend seen in the world: up-and-down, and around a corner
+  const level = Math.max(1e-6, Math.sqrt(Math.max(0, 1 - at.Ty * at.Ty)));
+  const kPitch = (at.kUp * at.upY + at.kSide * at.sideY) / level;
+  const kCorner = Math.abs(at.kUp * at.sideY - at.kSide * at.upY) / level;
+  return { v, y: at.y, slope: at.Ty, upY: at.upY, sideY: at.sideY, kUp: at.kUp, kSide: at.kSide, weight,
+    hold, turn, seat: hold + turn, sideHold, sideTurn, side: sideHold + sideTurn,
+    k, radius: k > 1e-4 ? 1 / k : Infinity, kPitch, kCorner, bend: v2 * k / gLocal };
+}
+/* Which story fits this spot. `spot` carries what the forces cannot know: whether a
+   chain, a motor or brakes are acting, or the train never arrives. */
+function lensKind(f, spot){
+  for(const kind of ['stuck', 'station', 'lift', 'launch', 'brakes']) if(spot[kind]) return kind;
+  if(f.upY < -0.35) return 'upside';
+  if(f.bend > 0.3 && f.kUp > 0 && f.upY < 0.1 && Math.abs(f.slope) > 0.7) return 'loop';
+  if(f.bend > 0.3){
+    if(f.kCorner > Math.abs(f.kPitch)) return 'turn';
+    if(f.kPitch < 0) return 'crest';
+    return Math.abs(f.slope) > 0.72 ? 'loop' : 'valley';
+  }
+  if(f.slope < -0.2) return 'drop';
+  if(f.slope > 0.2) return 'climb';
+  if(f.bend > 0.12) return f.kCorner > Math.abs(f.kPitch) ? 'turn' : f.kPitch < 0 ? 'crest' : 'valley';
+  return Math.abs(f.sideY) > 0.85 ? 'tipped' : Math.abs(f.sideY) > 0.3 ? 'leaning' : 'level';
+}
+/* One or two plain sentences about why it feels that way. */
+function lensStory(kind, f, young){
+  const n = (x, d = 1) => Math.abs(x).toFixed(d), earth = Math.abs(f.weight - 1) < 0.02, times = `${n(f.seat)} times your ${earth ? '' : 'Earth '}weight`;
+  const usual = earth ? 'your normal weight' : 'the weight you have on this world';
+  const heavy = f.seat >= 1.15 ? ' You feel heavy.' : f.seat <= 0.85 ? ' You feel light.' : '';
+  if(kind === 'stuck') return young ? 'The train never gets here. It runs out of energy first.'
+    : 'The train never gets here. It runs out of energy before this spot, so lower the hill in front or raise the first one.';
+  if(kind === 'station') return young ? `You are in the station. You feel ${usual}.`
+    : `You are in the station. The seat pushes up exactly as hard as gravity pulls down. That is ${earth ? '1' : n(f.weight, 2)} g.`;
+  if(kind === 'lift') return young ? 'The chain pulls you up. Height is stored energy you can use later.'
+    : 'The chain does the work here. Your speed stays the same, so all of that work is stored as height energy.';
+  if(kind === 'launch') return young ? 'The motor pushes you. It gives you speed instead of a lift hill.'
+    : 'The motor does the work here, so you gain motion energy without a drop.';
+  if(kind === 'brakes') return young ? 'The brakes slow you down. Your motion turns into heat.'
+    : 'The brakes turn your motion energy into heat. That energy cannot be used to climb again.';
+  if(kind === 'upside'){
+    if(f.seat > 0.05) return young ? 'You are upside down! You are going fast enough to stay pressed in your seat.'
+      : `You are upside down, but the track is still bending you around fast enough to press you into the seat with ${times}.`;
+    return young ? 'You are upside down and hanging. The harness holds you in.'
+      : `You are upside down and the track is not bending you fast enough to press you into the seat. The harness holds you with ${times}.`;
+  }
+  if(kind === 'crest'){
+    if(f.seat < -0.05) return young ? 'You are over the top and you lift off your seat! The lap bar holds you down.'
+      : `The track curves down faster than gravity can pull you. You would lift out of the seat, so the lap bar pulls you down with ${times}.`;
+    return young ? 'You go over the top. The track drops away under you, so you feel light.'
+      : `The track curves down, so part of gravity goes into turning you downward. Less is left for the seat to hold up: it pushes with ${times}.${heavy}`;
+  }
+  if(kind === 'valley') return young ? 'You are at the bottom of a curve. The seat pushes you back up, so you feel heavy.'
+    : `The track curves up, so the seat has two jobs: hold you up and turn you upward. It pushes with ${times}.${heavy}`;
+  if(kind === 'loop' && f.slope < 0) return young ? 'Down you go around the bend. You speed up, and the seat presses on you.'
+    : `The track bends you around while you dive. The seat pushes with ${times} while gravity speeds you up.`;
+  if(kind === 'loop') return young ? 'The track bends you up and over. You are pressed into your seat while you slow down.'
+    : `The track bends you up and over. The seat pushes with ${times} while gravity slows you down.`;
+  if(kind === 'turn'){
+    const calm = Math.abs(f.side) < 0.15, tilted = Math.abs(f.sideY) > 0.1, leansIn = tilted && f.sideHold * f.sideTurn <= 0;
+    if(young) return !calm ? 'You go around a corner. The side of the car pushes you around the bend.'
+      : tilted ? 'You go around a corner. The track tilts, so you stay in the middle of your seat.' : 'You go around an easy corner. You hardly notice it.';
+    if(f.seat < 0.05 && !calm) return `You barely touch the seat here, so the side of the car has to push you around the turn, with ${n(f.side)} g.`;
+    if(!tilted) return calm ? 'The track curves gently here, so it takes only a small push from the side to turn you.'
+      : `This turn is flat, so the side of the car has to push you around it, with ${n(f.side)} g.`;
+    if(!leansIn) return `The track tilts away from this turn, so the side of the car has to push you around it, with ${n(f.side)} g.`;
+    return 'The seat pushes you toward the inside of the turn. ' + (calm
+      ? 'The track tilts just enough for this speed, so almost nothing pushes you sideways.'
+      : `The tilt does not match this speed, so ${n(f.side)} g also pushes you from the side.`);
+  }
+  if(kind === 'drop') return young ? 'Down you go! Height turns into speed.'
+    : 'Height is turning into speed. The lower you get, the faster you go.';
+  if(kind === 'climb') return young ? 'Up you go. Speed turns back into height, so you slow down.'
+    : 'Speed is turning back into height, so you slow down as you climb.';
+  if(kind === 'leaning') return young ? 'The track is tilted here, so you lean to one side.'
+    : `The track runs straight here, but it is tilted, so you lean to one side. The seat holds up part of your weight, and the side of the car pushes with ${n(f.side)} g.`;
+  if(kind === 'tipped') return young ? 'The track has rolled you onto your side. The side of the car holds you up.'
+    : `The track runs straight here, but it has rolled you onto your side. The side of the car holds you up with ${n(f.side)} g.`;
+  return young ? `The track is nearly flat and straight. You feel ${usual}.`
+    : `The track is nearly flat and straight, so nothing is turning you and you feel close to ${usual}.`;
+}
+/* The seat force worked out line by line, with this spot's own numbers. */
+function lensMath(f, gEarth){
+  const n = (x, d = 2) => (x < 0 ? '\u2212' : '') + Math.abs(x).toFixed(d);
+  const rows = [['Holding you up', `${n(f.hold)} g`]];
+  if(Math.abs(f.turn) >= 0.005){
+    const r = 1 / Math.abs(f.kUp);
+    rows.push(['Turning you', `v² ÷ (g × r) = ${f.v.toFixed(1)}² ÷ (${gEarth} × ${r.toFixed(1)}) = ${Math.abs(f.turn).toFixed(2)} g`]);
+    rows.push(['Seat force', `${n(f.hold)} ${f.turn < 0 ? '\u2212' : '+'} ${Math.abs(f.turn).toFixed(2)} = ${n(f.seat)} g`]);
+    if(r > f.radius * 1.05) rows.push(['Why r is not the circle\'s ' + f.radius.toFixed(0) + ' m', 'The track also bends sideways here. r counts only the part of the bend that points up or down through your seat. The tilt, or the side of the car, takes care of the rest.']);
+  } else rows.push(['Turning you', 'The track is straight this way, so 0 g'], ['Seat force', `${n(f.seat)} g`]);
+  if(Math.abs(f.side) >= 0.05) rows.push(['Side force', `${n(f.sideHold)} (tilt) ${f.sideTurn < 0 ? '\u2212' : '+'} ${Math.abs(f.sideTurn).toFixed(2)} (corner) = ${n(f.side)} g`]);
+  return rows;
+}
+function lensBackpack(seat){
+  if(seat < 0.05) return 'A 5 kg backpack on your lap would lift off.';
+  return `A 5 kg backpack on your lap would press down like ${(5 * seat).toFixed(seat < 2 ? 1 : 0)} kg.`;
+}
+/* The same spot drawn twice: from the side, and from behind. World "up" is always up
+   the page, so gravity points down even when the train is upside down. */
+function lensPicture(f, view){
+  const back = view === 'back', lean = back ? f.sideY : f.slope, size = Math.hypot(lean, f.upY) || 1;
+  const up = back ? [f.sideY / size, f.upY / size] : [-f.slope / size, f.upY / size];
+  const along = back ? [-f.upY / size, f.sideY / size] : [f.upY / size, f.slope / size];
+  const W = 150, H = 128, at = (o, a, b) => [o[0] + along[0] * a + up[0] * b, o[1] - along[1] * a - up[1] * b];
+  const xy = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+  const base = [W / 2 - up[0] * 9, H / 2 + up[1] * 9], mid = at(base, 0, back ? 11 : 10);
+  // a rider facing away from us has their left on our left, so the page's right is -along there
+  const angle = (back ? -Math.atan2(-along[1], -along[0]) : -Math.atan2(along[1], along[0])) * 180 / Math.PI;
+  const perG = Math.min(27, 50 / Math.max(1, Math.abs(f.seat), Math.abs(f.side), f.weight));
+  const arrow = (cls, dx, dy, from = mid) => {
+    const len = Math.hypot(dx, dy);
+    if(len < 4) return '';
+    const ux = dx / len, uy = dy / len, tip = [from[0] + dx, from[1] - dy], neck = [tip[0] - ux * 8, tip[1] + uy * 8];
+    return `<g class="${cls}"><path class="shaft" d="M${xy(from)}L${xy(neck)}"/><path class="tip" d="M${xy(tip)}L${xy([neck[0] + uy * 4.6, neck[1] + ux * 4.6])}L${xy([neck[0] - uy * 4.6, neck[1] - ux * 4.6])}Z"/></g>`;
+  };
+  let art = '';
+  if(back){
+    art += `<path class="rail" d="M${xy(at(base, -15, 0))}L${xy(at(base, 15, 0))}"/>`;
+    for(const a of [-12, 12]) art += `<circle class="wheel" cx="${at(base, a, 0)[0].toFixed(1)}" cy="${at(base, a, 0)[1].toFixed(1)}" r="3"/>`;
+    // the middle of the corner is this way
+    const inward = up[0] * f.kUp + along[0] * f.kSide;
+    if(f.kCorner * f.v * f.v / 9.81 > 0.2 && Math.abs(inward) > 1e-4){
+      const x = inward > 0 ? W - 9 : 9;
+      art = `<path class="reach" d="M${W / 2} ${H - 8}H${x}"/><circle class="center" cx="${x}" cy="${H - 8}" r="3"/>` + art;
+    }
+    art += `<g transform="translate(${xy(mid)}) rotate(${angle.toFixed(1)})"><rect class="car" x="-14" y="-6" width="28" height="13" rx="4"/><circle class="head" cx="-6" cy="-11" r="4.4"/><circle class="head" cx="6" cy="-11" r="4.4"/></g>`;
+    art += arrow('side', along[0] * f.side * perG, along[1] * f.side * perG);
+  } else {
+    const flat = Math.abs(f.kUp) < 0.003, R = flat ? 0 : Math.max(26, Math.min(700, 3.4 / Math.abs(f.kUp))), s = Math.sign(f.kUp);
+    let rail = '';
+    for(let i = -8; i <= 8; i++){
+      const d = i * 11;
+      const p = flat ? at(base, d, 0) : at(base, Math.sin(Math.max(-3.1, Math.min(3.1, d / R))) * R, s * (1 - Math.cos(Math.max(-3.1, Math.min(3.1, d / R)))) * R);
+      rail += (rail ? 'L' : 'M') + xy(p);
+    }
+    if(!flat){
+      const c = at(base, 0, s * R);
+      art += `<circle class="bend" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${R.toFixed(1)}"/><path class="reach" d="M${xy(base)}L${xy(c)}"/><circle class="center" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3"/>`;
+    }
+    art += `<path class="rail" d="${rail}"/>`;
+    art += `<g transform="translate(${xy(mid)}) rotate(${angle.toFixed(1)})"><path class="car" d="M-18 6V-1Q-18-4-14-4H12Q18-3 19 6Z"/><circle class="head" cx="-8" cy="-8" r="4.4"/><circle class="head" cx="4" cy="-8" r="4.4"/></g>`;
+    art += arrow('speed', along[0] * Math.min(46, 8 + f.v * 1.4) * (f.v > 0.2 ? 1 : 0), along[1] * Math.min(46, 8 + f.v * 1.4) * (f.v > 0.2 ? 1 : 0), at(mid, 17, 0));
+  }
+  // both can point down over a crest; set them side by side so neither hides the other
+  const apart = f.seat * up[1] < 0 ? 5 : 0;
+  art += arrow('gravity', 0, -f.weight * perG, [mid[0] + apart, mid[1]]);
+  art += arrow('seat', up[0] * f.seat * perG, up[1] * f.seat * perG, [mid[0] - apart, mid[1]]);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${back ? 'From behind' : 'From the side'}: gravity pulls down with ${f.weight.toFixed(1)} g, the seat pushes ${f.seat < 0 ? 'nothing and the restraint pulls down' : 'up'} with ${Math.abs(f.seat).toFixed(1)} g${back && Math.abs(f.side) >= 0.05 ? `, and ${Math.abs(f.side).toFixed(1)} g pushes from the side` : ''}.">${art}</svg>`;
+}
+/* @clab-lens-end */
+
+/* @clab-race-start */
+/* A second train for the first one to race. It obeys the same rules as stepSim, one
+   small step at a time, so two trains given the same conditions stay exactly level.
+   Pure: the caller hands over the track sample and the conditions. */
+function sampleTrack(t, S, out){
+  const n = t.y.length;
+  let s = S % t.L; if(s < 0) s += t.L;
+  let lo = 0, hi = n;
+  while(hi - lo > 1){ const mid = (lo + hi) >> 1; if(t.s[mid] <= s) lo = mid; else hi = mid; }
+  const f = (s - t.s[lo]) / Math.max(t.s[lo + 1] - t.s[lo], 1e-9), j = (lo + 1) % n;
+  out.i = lo; out.j = j; out.f = f;
+  for(const key of ['y', 'Ty', 'kUp', 'kSide', 'upY', 'sideY']) out[key] = t[key][lo] + (t[key][j] - t[key][lo]) * f;
+  return out;
+}
+function newRacer(S = 2){
+  return { startS: S, S, v: 0, t: 0, sMax: S, tMax: 0, vProbe: 0, heat: 0, rub: 0, maxV: 0, maxG: -Infinity, minG: Infinity, status: '' };
+}
+function raceStep(r, at, h, p){
+  if(r.status) return;
+  const gV = p.g / p.gEarth * at.upY + r.v * r.v * at.kUp / p.gEarth;
+  if(!p.launch && r.S < p.sCrest) r.v = p.liftV;
+  else {
+    let a = -p.g * at.Ty;
+    if(p.launch && r.S < p.sLaunchEnd) a += p.accel;
+    if(p.friction){
+      const fr = p.mu * p.gEarth * Math.min(Math.abs(gV), 6) + p.drag * r.v * r.v;
+      a -= Math.sign(r.v) * fr;
+      r.heat += fr * Math.abs(r.v) * h;
+      if(r.S <= p.L - p.brakeLen) r.rub = r.heat;
+    }
+    r.v += a * h;
+  }
+  if(r.S > p.L - p.brakeLen && r.v > 3){
+    const before = r.v;
+    r.v = Math.max(3, r.v - p.brakeDecel * h);
+    r.heat += 0.5 * (before * before - r.v * r.v);
+  }
+  if(r.S <= p.probeS && r.S + r.v * h > p.probeS) r.vProbe = r.v;
+  r.S += r.v * h; r.t += h;
+  r.maxV = Math.max(r.maxV, Math.abs(r.v));
+  r.maxG = Math.max(r.maxG, gV); r.minG = Math.min(r.minG, gV);
+  if(r.S >= p.L - p.stopAt) r.status = 'complete';
+  else if(r.S > r.sMax){ r.sMax = r.S; r.tMax = r.t; }
+  else if(r.t - r.tMax > 7) r.status = 'stalled';
+  if(!p.launch && r.v < 0 && r.S < p.sCrest + 0.5) r.v = 0;
+}
+/* A whole lap worked out at once, for the results table. */
+function raceLap(t, p, h = 1 / 240){
+  const r = newRacer(p.startS), at = {};
+  while(!r.status && r.t < 900) raceStep(r, sampleTrack(t, r.S, at), h, p);
+  return r;
+}
+/* ---- three ramps, same start and same finish ---- */
+/* Points down a ramp from (0, 0) to (w, d); y is measured downward. */
+function rampPath(kind, w, d, n = 160){
+  const pts = [];
+  if(kind === 'cycloid'){
+    // the curve a dot on a rolling wheel draws; find how far that wheel has to roll
+    let lo = 0.01, hi = 2 * Math.PI - 0.01;
+    for(let i = 0; i < 60; i++){ const a = (lo + hi) / 2; if((a - Math.sin(a)) / (1 - Math.cos(a)) < w / d) lo = a; else hi = a; }
+    const R = d / (1 - Math.cos(lo));
+    for(let i = 0; i <= n; i++){ const a = lo * i / n; pts.push([R * (a - Math.sin(a)), R * (1 - Math.cos(a))]); }
+  } else for(let i = 0; i <= n; i++){
+    const x = i / n;
+    // straight, or one that stays high and drops late
+    pts.push([w * x, d * (kind === 'late' ? 0.2 * x + 0.8 * x * x * x : x)]);
+  }
+  return pts;
+}
+/* When a marble passes each point, sliding without friction. */
+function rampTimes(pts, g){
+  const times = [0];
+  for(let i = 1; i < pts.length; i++){
+    const ds = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const v = (Math.sqrt(2 * g * Math.max(0, pts[i - 1][1])) + Math.sqrt(2 * g * Math.max(0, pts[i][1]))) / 2;
+    times.push(times[i - 1] + (v > 0 ? ds / v : 0));
+  }
+  return times;
+}
+/* One loop of a given height, as points with the direction and curve at each. A circle
+   bends the same amount all the way round. A clothoid starts straight and tightens
+   steadily to the top, then opens again: the teardrop used on real coasters. */
+function loopShape(kind, height, n = 720){
+  const half = kind === 'circle' ? Math.PI * height / 2 : height / 0.504892;   // the second number is the integral of sin(πu²) from 0 to 1
+  const ds = 2 * half / n, pts = [{ x: 0, y: 0, th: 0, k: kind === 'circle' ? 2 / height : 0 }];
+  const theta = s => kind === 'circle' ? 2 * s / height : s <= half ? Math.PI * (s / half) ** 2 : 2 * Math.PI - Math.PI * ((2 * half - s) / half) ** 2;
+  const bend = s => kind === 'circle' ? 2 / height : 2 * Math.PI * Math.min(s, 2 * half - s) / (half * half);
+  for(let i = 1; i <= n; i++){
+    const mid = theta((i - 0.5) * ds), last = pts[i - 1];
+    pts.push({ x: last.x + Math.cos(mid) * ds, y: last.y + Math.sin(mid) * ds, th: theta(i * ds), k: bend(i * ds) });
+  }
+  return { kind, height, ds, pts };
+}
+/* Coast through it with no friction. `g` is the push from the seat at each point. */
+function loopRide(shape, v0, g){
+  const out = { t: [0], v: [], g: [], stop: -1, maxG: -Infinity, topG: null, topV: 0 };
+  for(let i = 0; i < shape.pts.length; i++){
+    const p = shape.pts[i], v2 = v0 * v0 - 2 * g * p.y;
+    if(v2 <= 0){ out.stop = i - 1; break; }
+    out.v.push(Math.sqrt(v2)); out.g.push(v2 * p.k / g + Math.cos(p.th));
+    if(i) out.t.push(out.t[i - 1] + 2 * shape.ds / (out.v[i] + out.v[i - 1]));
+    out.maxG = Math.max(out.maxG, out.g[i]);
+  }
+  const top = (shape.pts.length - 1) / 2;
+  if(out.stop < 0){ out.topG = out.g[top]; out.topV = out.v[top]; }
+  return out;
+}
+/* ---- a long train going over its first hill ---- */
+/* How far a round-topped hill has dropped at distance s from the top: an arc of radius r
+   that bends through `side` radians, then a straight slope. */
+function hillDrop(s, r, side = 0.873){
+  const a = Math.abs(s) / r;
+  return a < side ? r * (1 - Math.cos(a)) : r * (1 - Math.cos(side)) + (a - side) * r * Math.sin(side);
+}
+/* The speed of the whole train when its front car is at distance s past the top. The chain
+   holds it at v0 until its middle is over the top; after that, gravity pulls it along. */
+function hillSpeed(s, cars, gap, r, v0, g){
+  const back = (cars - 1) * gap, free = back / 2;
+  if(s <= free) return v0;
+  const mean = x => { let sum = 0; for(let i = 0; i < cars; i++) sum += hillDrop(x - i * gap, r); return sum / cars; };
+  return Math.sqrt(v0 * v0 + 2 * g * (mean(s) - mean(free)));
+}
+/* Speed and seat push for one car at the moment it crosses the top. */
+function seatOverTop(i, cars, gap, r, v0, g){
+  const v = hillSpeed(i * gap, cars, gap, r, v0, g);
+  return { v, seat: 1 - v * v / (g * r) };
+}
+/* ---- a hill with the shape of a thrown ball's path ---- */
+/* The hill fits a ball thrown at speed `fit`. What a rider feels at x meters past the top,
+   for a train that crosses the top at v0. */
+function floatAt(x, v0, fit, g){
+  const slope = g * x / (fit * fit), lean = 1 + slope * slope, v2 = v0 * v0 + slope * slope * fit * fit;
+  return { y: g * x * x / (2 * fit * fit), slope, v: Math.sqrt(v2), seat: 1 / Math.sqrt(lean) - v2 / (fit * fit) / (lean * Math.sqrt(lean)) };
+}
+/* The tilt that makes the seat do all the turning, in degrees. */
+function levelTilt(v, r, g){ return Math.atan(v * v / (r * g)) * 180 / Math.PI; }
+/* @clab-race-end */
+function forecastTrack(t, frictionOn, where = world){
+  return forecastRun(t, {
+    g0: where.g, friction: frictionOn, mu: MU_ROLL, drag: K_DRAG * where.air, liftV: LIFT_V,
+    mode: design.propulsion.mode, accel: design.propulsion.accel,
+    sLaunchEnd: Math.max(12, Math.min(42, (t.sCrest || 0) - 6)),
+    brakeLen: brakeLen(t), brakeDecel: BRAKE_DECEL, stopAt: STOP_AT
+  });
 }
 
 /* interpolated lookup by arc length (mod L) */
@@ -3970,17 +4980,140 @@ const promenadeMat = new THREE.MeshLambertMaterial({vertexColors:true,polygonOff
   pathMesh.receiveShadow = true;
   infield.add(new THREE.Mesh(pool,poolWater),pathMesh);
 }
+/* A lamp-lit path from the station to the fair. It goes around the outside of the whole
+   course, so no support ever stands on it. A station that faces the inside of the course
+   cannot be reached without crossing the rails: there the path starts at a round lookout. */
+const parkWalk = new THREE.Group(); parkWalk.name = 'park-walk'; parkGround.add(parkWalk);
+let walkSpots = [], walkGlow = null;
+// batched drawing needs its own materials, but the colors are the very same objects, so a new theme reaches both
+const walkPostMat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0.2 }), walkLampMat = new THREE.MeshBasicMaterial({ toneMapped: false });
+walkPostMat.color = parkBorderMat.color; walkLampMat.color = parkLampMat.color;
+const walkGlowMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: parkPoolMat.uniforms, fragmentShader: parkPoolMat.fragmentShader,
+  vertexShader: 'varying vec2 poolUv; void main(){ poolUv=uv; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0); }' });
+const WALK_CLEAR = 6;
+function walkRoute(ctr, rad){
+  const c = Math.cos(station.rotation.y), s = Math.sin(station.rotation.y), w = ferrisWheel.rotation.y, at = ferrisWheel.position;
+  const out = z => ({ x: station.position.x + s * z, z: station.position.z + c * z });
+  const fair = (x, z) => ({ x: at.x + Math.cos(w) * x + Math.sin(w) * z, z: at.z - Math.sin(w) * x + Math.cos(w) * z });
+  const from = out(-28), to = fair(3.5, 24), polar = p => ({ a: Math.atan2(p.z - ctr.z, p.x - ctr.x), r: Math.hypot(p.x - ctr.x, p.z - ctr.z) });
+  const A = polar(from), B = polar(to);
+  let turn = B.a - A.a; if(turn > Math.PI) turn -= Math.PI * 2; if(turn < -Math.PI) turn += Math.PI * 2;
+  const n = Math.max(5, Math.ceil(Math.abs(turn) * rad / 13)), reach = [];
+  let inside = false;
+  for(let k = 0; k <= n; k++){
+    const a = A.a + turn * k / n; let far = 0;
+    for(let i = 0; i < M; i += 10){
+      const q = polar(track.pos[i]), off = Math.abs(((q.a - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+      if(off < 0.24) far = Math.max(far, q.r);
+    }
+    if(!k) inside = A.r < far;
+    reach.push(Math.max(far + 14, A.r + (B.r - A.r) * k / n));
+  }
+  const smooth = reach.map((r, k) => Math.max(r, ((reach[k - 1] || r) + r + (reach[k + 1] || r)) / 3));
+  const ring = smooth.map((r, k) => { const a = A.a + turn * k / n; return { x: ctr.x + Math.cos(a) * r, z: ctr.z + Math.sin(a) * r }; });
+  const points = [...(inside ? [ring[0]] : [out(-20.4), from]), ...ring.slice(1, -1), to, fair(3.5, 15.5)];
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p.x, 0, p.z)), false, 'centripetal');
+  const long = curve.getLength(), spots = curve.getSpacedPoints(Math.max(8, Math.round(long / 2.6)));
+  for(const p of spots) for(let i = 0; i < M; i += 6) if((track.pos[i].x - p.x) ** 2 + (track.pos[i].z - p.z) ** 2 < WALK_CLEAR * WALK_CLEAR) return null;
+  return { spots, long, lookout: inside ? spots[0] : null };
+}
+let walkLookout = null;
+const LOOKOUT = 5.4, nearWalk = (x, z, room) => walkSpots.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < room * room) || !!walkLookout && Math.hypot(walkLookout.x - x, walkLookout.z - z) < LOOKOUT + room;
+function buildWalk(ctr, rad){
+  disposeGroup(parkWalk); walkSpots = []; walkCurve = null; walkGlow = null; walkLookout = null;
+  const route = walkRoute(ctr, rad);
+  if(!route) return;
+  walkSpots = route.spots; walkLookout = route.lookout;
+  const across = [[-2.05, 0, 0x4e7738], [-1.8, 0.09, 0x867056], [-1.62, 0.09, 0x9c866a], [-1.6, 0.05, 0xd0bc93], [0, 0.07, 0xdac8a2], [1.6, 0.05, 0xd0bc93], [1.62, 0.09, 0x9c866a], [1.8, 0.09, 0x867056], [2.05, 0, 0x4e7738]];
+  const pos = [], color = [], land = [], tint = new THREE.Color(), lamps = [], wide = across.length;
+  walkSpots.forEach((p, k) => {
+    const a = walkSpots[Math.max(0, k - 1)], b = walkSpots[Math.min(walkSpots.length - 1, k + 1)], len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    const nx = (b.z - a.z) / len, nz = -(b.x - a.x) / len, slab = k % 2 ? 0.93 : 1.03;
+    for(const [side, y, hex] of across){ tint.setHex(hex).multiplyScalar(slab); pos.push(p.x + nx * side, y, p.z + nz * side); color.push(tint.r, tint.g, tint.b); }
+    if(k) for(let j = 1; j < wide; j++){ const q = k * wide + j; land.push(q - wide - 1, q - 1, q - wide, q - wide, q - 1, q); }
+    if(k > 2 && k < walkSpots.length - 3 && k % 5 === 0){ const side = k % 10 ? 2.5 : -2.5; lamps.push([p.x + nx * side, p.z + nz * side]); }
+  });
+  if(walkLookout){   // a round of paving with a raised rim, and four lamps
+    const { x, z } = walkLookout, sides = 36, first = pos.length / 3, way = Math.atan2(walkSpots[3].z - z, walkSpots[3].x - x);
+    const rings = [[0, 0.085, 0xdac8a2], [LOOKOUT - 0.5, 0.085, 0xd0bc93], [LOOKOUT - 0.48, 0.12, 0x9c866a], [LOOKOUT - 0.2, 0.12, 0x867056], [LOOKOUT, 0, 0x4e7738]];
+    rings.forEach(([r, y, hex], k) => { for(let j = 0; j < sides; j++){ const a = j / sides * Math.PI * 2, open = k > 1 && Math.cos(a - way) > 0.95; tint.setHex(open ? 0xd0bc93 : hex); pos.push(x + Math.cos(a) * r, open ? 0.06 : y, z + Math.sin(a) * r); color.push(tint.r, tint.g, tint.b);
+      if(k){ const q = first + k * sides + j, side = first + k * sides + (j + 1) % sides; land.push(q - sides, side - sides, q, q, side - sides, side); } } });
+    for(let j = 0; j < 4; j++) lamps.push([x + Math.cos(j * Math.PI / 2 + 0.8) * (LOOKOUT + 0.5), z + Math.sin(j * Math.PI / 2 + 0.8) * (LOOKOUT + 0.5)]);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
+  geo.setIndex(land); geo.computeVertexNormals();
+  if(geo.attributes.normal.getY(0) < 0){ geo.setIndex(land.reverse()); geo.computeVertexNormals(); }
+  const paving = new THREE.Mesh(geo, promenadeMat); paving.receiveShadow = true; paving.raycast = function(){}; parkWalk.add(paving);
+  fairBatch(parkWalk, new THREE.CylinderGeometry(0.05, 0.085, 3.3, 7), walkPostMat, lamps.map(([x, z]) => [x, 1.65, z]));
+  fairBatch(parkWalk, new THREE.CylinderGeometry(0.2, 0.26, 0.16, 8), walkPostMat, lamps.map(([x, z]) => [x, 0.08, z]));
+  fairBatch(parkWalk, new THREE.SphereGeometry(0.27, 10, 8), walkLampMat, lamps.map(([x, z]) => [x, 3.48, z]));
+  fairBatch(parkWalk, new THREE.ConeGeometry(0.36, 0.2, 8), walkPostMat, lamps.map(([x, z]) => [x, 3.82, z]));
+  walkGlow = fairBatch(parkWalk, new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), walkGlowMat, lamps.map(([x, z]) => [x, 0.11, z, 9, 1, 9]));
+  // the visitors live in the fair's own space
+  const w = ferrisWheel.rotation.y, at = ferrisWheel.position;
+  walkCurve = new THREE.CatmullRomCurve3(walkSpots.filter((_, k) => k % 3 === 0 || k === walkSpots.length - 1).map(p => { const dx = p.x - at.x, dz = p.z - at.z; return new THREE.Vector3(Math.cos(w) * dx - Math.sin(w) * dz, 0, Math.sin(w) * dx + Math.cos(w) * dz); }));
+  walkCurve.long = route.long;
+}
 function showInfield(){
-  infield.visible = !!infield.userData.plot && visualTheme !== 'blueprint' && !isCoasterHighContrast();
+  parkWalk.visible = world === WORLDS.earth && visualTheme !== 'blueprint' && !isCoasterHighContrast();
+  if(walkGlow) walkGlow.visible = visualTheme !== 'daylight';
+  infield.visible = world === WORLDS.earth && !!infield.userData.plot && visualTheme !== 'blueprint' && !isCoasterHighContrast();
   const palette = visualTheme === 'neon' ? [0x170d46,0x14648a,0xff5ced]
     : visualTheme === 'daylight' ? [0x136882,0x54bbbc,0xe7fbff] : [0x173657,0x357e8b,0xffca85];
+  dressFairground();
   poolWater.uniforms.deep.value.setHex(palette[0]); poolWater.uniforms.edge.value.setHex(palette[1]);
   poolWater.uniforms.glow.value.setHex(palette[2]);
   promenadeMat.color.setHex(visualTheme === 'neon' ? 0x635caa : 0xebe5d3);
 }
 /* ---------------- trees (deterministic scatter, avoids the track) ------- */
+/* Light and shade are painted into the crowns: dark under each tier, bright at the tips.
+   That costs nothing to draw and is what makes a tree look round. */
+MAT.leaf.vertexColors = true;
+function paintCrown(geo, shade){
+  const pos = geo.attributes.position, out = [];
+  for(let i = 0; i < pos.count; i++){ const v = shade(pos.getX(i), pos.getY(i), pos.getZ(i), i); out.push(v * 1.04, v, v * (0.84 + 0.1 * v)); }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(out, 3));
+  return geo;
+}
+function pineGeometry(){
+  const rings = [[0, -0.5, 0.25], [1, -0.43, 0.92], [0.5, -0.17, 0.36], [0.8, -0.2, 1.02], [0.36, 0.06, 0.42], [0.57, 0.04, 1.16], [0.2, 0.25, 0.55], [0.33, 0.24, 1.3], [0, 0.5, 1.55]];
+  const geo = new THREE.LatheGeometry(rings.map(r => new THREE.Vector2(r[0], r[1])), 8), pos = geo.attributes.position, wide = rings.length;
+  for(let i = 0; i < pos.count; i++){   // every other branch is shorter and hangs less
+    const short = Math.floor(i / wide) % 2, ring = i % wide;
+    if(short && ring % 2){ pos.setX(i, pos.getX(i) * 0.8); pos.setZ(i, pos.getZ(i) * 0.8); pos.setY(i, pos.getY(i) + 0.035); }
+  }
+  geo.computeVertexNormals();
+  return paintCrown(geo, (x, y, z, i) => rings[i % wide][2]);
+}
+function crownGeometry(){
+  const lobes = [[0, 0.3, 0, 0.66, 1.06], [0.5, -0.12, 0.16, 0.54, 0.9], [-0.46, -0.04, -0.28, 0.58, 1], [-0.1, -0.22, 0.5, 0.52, 0.94], [0.16, -0.26, -0.5, 0.46, 0.86]], pos = [], normal = [], tone = [];
+  lobes.forEach(([x, y, z, size, light], which) => {
+    const ball = new THREE.IcosahedronGeometry(1, which > 2 ? 0 : 1), p = ball.attributes.position;
+    for(let i = 0; i < p.count; i++){
+      const bx = p.getX(i), by = p.getY(i), bz = p.getZ(i), bump = 1 + 0.12 * Math.sin(bx * 5.1 + by * 3.7) * Math.cos(bz * 4.3 + which);
+      pos.push(x + bx * size * bump, y + by * size * bump, z + bz * size * bump); tone.push(light);
+      // half facet, half ball: leafy, without looking like a cut stone
+      normal.push(bx, by, bz);
+    }
+    ball.dispose();
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.computeVertexNormals();
+  const flat = geo.attributes.normal;
+  for(let i = 0; i < flat.count; i++){
+    const nx = flat.getX(i) + normal[i * 3], ny = flat.getY(i) + normal[i * 3 + 1], nz = flat.getZ(i) + normal[i * 3 + 2], len = Math.hypot(nx, ny, nz) || 1;
+    flat.setXYZ(i, nx / len, ny / len, nz / len);
+  }
+  return paintCrown(geo, (x, y, z, i) => (0.5 + 0.72 * Math.max(0, Math.min(1, (y + 0.7) / 1.6))) * tone[i]);
+}
 const treeGroup = new THREE.Group();
 scene.add(treeGroup);
+const LITE_TREES = 90;   // the nearest ones and a ring of woods, enough to show the size of things
+function thinForest(){
+  for(const im of treeGroup.children) im.count = fxLite ? im.userData.lite : im.userData.full;
+}
 function rebuildTrees(){
   disposeGroup(treeGroup);
   if(!track) return;
@@ -3991,6 +5124,7 @@ function rebuildTrees(){
   const ctr = box.getCenter(new THREE.Vector3());
   const rad = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * 0.5;
   placeFerrisWheel(ctr, rad);
+  buildWalk(ctr, rad);
   const plot=coasterInfield(track.pos,station.position,ferrisWheel.position);
   infield.userData.plot = plot;
   if(plot){ infield.position.set(plot.x,0,plot.z); infield.scale.set(plot.rx,1,plot.rz); }
@@ -4002,7 +5136,7 @@ function rebuildTrees(){
     const x = ctr.x + Math.cos(ang) * rr, z = ctr.z + Math.sin(ang) * rr * 0.85;
     if(Math.hypot(x - ctr.x, z - ctr.z) > 300) continue;
     let ok = Math.hypot(x - track.pos[0].x, z - track.pos[0].z) > 16 && !insideForecourt(x,z)
-      && Math.hypot(x-ferrisWheel.position.x,z-ferrisWheel.position.z)>17
+      && Math.hypot(x-ferrisWheel.position.x,z-ferrisWheel.position.z)>17 && !nearWalk(x, z, 6)
       && (!plot || Math.hypot((x-plot.x)/plot.rx,(z-plot.z)/plot.rz)>1.28);
     for(let i = 0; ok && i < M; i += 12){
       if(Math.hypot(x - track.pos[i].x, z - track.pos[i].z) < 10) ok = false;
@@ -4017,7 +5151,7 @@ function rebuildTrees(){
     const cx=ctr.x+Math.cos(a)*r, cz=ctr.z+Math.sin(a)*r;
     for(let j=0; j<6; j++){
       const x=cx+20*rnd()-10, z=cz+20*rnd()-10;
-      if(Math.hypot(x-ferrisWheel.position.x,z-ferrisWheel.position.z)<19 || insideForecourt(x,z)) continue;
+      if(Math.hypot(x-ferrisWheel.position.x,z-ferrisWheel.position.z)<19 || insideForecourt(x,z) || nearWalk(x, z, 7)) continue;
       spots.push({ x, z, th:1.5+rnd()*1.8, ch:6+rnd()*8, cr:2.7+rnd()*2.9 });
     }
   }
@@ -4030,42 +5164,44 @@ function rebuildTrees(){
     }
   }
   const n = spots.length;
+  treeGroup.userData.spots = spots;
   if(!n) return;
   const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.38, 1, 6), MAT.trunk, n);
-  // Model the whole crown as a single object, including the underside,
-  // so the three tiers bend together in the wind.
-  const pineProfile = [[0,-0.5],[1,-0.43],[0.58,-0.15],[0.83,-0.19],
-    [0.39,0.1],[0.58,0.06],[0,0.5]].map(p=>new THREE.Vector2(p[0],p[1]));
-  const pines = new THREE.InstancedMesh(new THREE.LatheGeometry(pineProfile,7), MAT.leaf,n);
-  const broadleaf = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),MAT.leaf,n);
-  const m4 = new THREE.Matrix4(), tint = new THREE.Color();
+  // Each crown is one object, underside included, so all of it bends together in the wind.
+  const pines = new THREE.InstancedMesh(pineGeometry(), MAT.leaf,n);
+  const broadleaf = new THREE.InstancedMesh(crownGeometry(),MAT.leaf,n);
+  const m4 = new THREE.Matrix4(), tint = new THREE.Color(), size = new THREE.Vector3();
   const tones = [0x7098a4,0x91afa2,0x90b98a,0xc0bf89,0x86ad9d,0x9acce0];
   let evergreens=0, crowns=0;
+  let litePines = 0, liteCrowns = 0;
   spots.forEach((p,i)=>{
+    if(i === LITE_TREES){ litePines = evergreens; liteCrowns = crowns; }
     const stem = Math.min(1,p.cr*0.41);
     m4.makeScale(stem,p.th,stem).setPosition(p.x,p.th/2,p.z);
     trunk.setMatrixAt(i,m4);
     if(i%5===1 || p.th<1){
-      const height = p.ch*0.52;
-      m4.makeScale(p.cr,height,p.cr*0.94).setPosition(p.x,p.th+height*0.68,p.z);
+      const height = Math.min(p.ch*0.52, p.cr*1.12);   // a crown much taller than wide looks like a standing stone
+      m4.makeRotationY(i*2.4).scale(size.set(p.cr,height,p.cr*0.94)).setPosition(p.x,p.th+height*0.68,p.z);
       broadleaf.setMatrixAt(crowns,m4);
       tint.setHex(i%3===2 ? 0xd9aa48 : 0xade96c);
       if(i%7===1) tint.setRGB(3.48,0.49,0.35);
       broadleaf.setColorAt(crowns++,tint);
     }else{
-      m4.makeScale(p.cr,p.ch*1.42,p.cr).setPosition(p.x,p.th+p.ch*0.57,p.z);
+      m4.makeRotationY(i*2.4).scale(size.set(p.cr,p.ch*1.42,p.cr)).setPosition(p.x,p.th+p.ch*0.57,p.z);
       pines.setMatrixAt(evergreens,m4);
       tint.setHex(tones[Math.floor(rnd()*tones.length)]);
       pines.setColorAt(evergreens++,tint);
     }
   });
-  pines.count=evergreens; broadleaf.count=crowns;
+  if(n <= LITE_TREES){ litePines = evergreens; liteCrowns = crowns; }
+  trunk.userData = { full: n, lite: Math.min(n, LITE_TREES) }; pines.userData = { full: evergreens, lite: litePines }; broadleaf.userData = { full: crowns, lite: liteCrowns };
   for(const im of [trunk,pines,broadleaf]){
     im.instanceMatrix.needsUpdate = true;
     if(im.instanceColor) im.instanceColor.needsUpdate = true;
     im.castShadow = true;
     treeGroup.add(im);
   }
+  thinForest();
 }
 
 /* ---------------- editor handles ---------------- */
@@ -4502,6 +5638,9 @@ function predictSafetyFindings(){
   }
   if(stall) add('stall', 'bad', stall.idx, 'Train may stall here',
     'This hill is above the ideal energy ceiling. Lower or smooth the nearby node.');
+  const real = stall ? null : forecastTrack(track, true);
+  if(real && real.stallIdx >= 0) add('friction-stall', 'warn', real.stallIdx, 'Friction may stop the train here',
+    'Without friction it clears this hill, but a realistic run loses too much energy first. Lower this hill or raise the first one.');
   if(a.C && a.ans.vC < a.ans.vCmin) add('loop', 'bad', a.C.idx, 'Loop apex is too slow',
     'Riders hang in their restraints over the top. Lower or shrink the loop, or add starting energy.');
   if(hi.value > LIM.gvMax) add('vertical-high', 'bad', hi.idx, 'Too much positive seat-g',
@@ -4535,7 +5674,7 @@ function renderSafetyCoach(){
   summary.className = 'clab-safety-summary' + (safetyFindings.length ? '' : ' safe');
   summary.textContent = safetyFindings.length
     ? `${safetyFindings.length} design ${safetyFindings.length === 1 ? 'issue' : 'issues'} to investigate`
-    : 'Geometry and ideal dynamics look clear';
+    : 'Geometry, forces, and energy look clear';
   list.innerHTML = safetyFindings.map((f, i) => `
     <div class="clab-safety-item ${f.severity}">
       <span class="clab-safety-num">${i + 1}</span>
@@ -4623,7 +5762,7 @@ function analyze(){
       const d = t.pos[i].distanceToSquared(v);
       if(d < best){ best = d; iD = i; }
     }
-    D = { idx: iD, s: t.s[iD], h: t.y[iD], r: 1 / Math.max(t.kH[iD], 1e-4) };
+    D = { idx: iD, s: t.s[iD], h: t.y[iD], r: 1 / Math.max(Math.abs(t.kTurn[iD]), 1e-4) };
   }
 
   const vAt = h => Math.sqrt(Math.max(0, A.v * A.v + 2 * G0 * (A.h - h)));
@@ -4661,8 +5800,8 @@ function renderProblems(){
     ? 'Complete the checkpoint concept checks by calculating the flagged values — ' +
       'then run the inspection and compare your calculations with the model. Inspection runs ' +
       'are made under <b>ideal conditions</b> (friction off), so conservation of energy holds exactly.'
-    : 'Commit an ungraded hypothesis for each ride outcome, run the ride, then explain what the ' +
-      'measured evidence strengthened or changed. A match is not a score.';
+    : 'Guess what the ride will do. That is your hypothesis. Then run it and explain what the ' +
+      'measurements showed. A wrong guess costs nothing.';
   if(!analysis){
     legend.innerHTML = '';
     problemsEl.innerHTML = '<div class="card"><h3>No lift crest found</h3>' +
@@ -5155,7 +6294,8 @@ function gradeCertRun(tele){
 /* ---------------- simulation ---------------- */
 const sim = {
   running: false, cert: false, S: 2, v: 0, t: 0,
-  sMax: 0, tAtMax: 0, prevS: 2, done: true, tele: null
+  sMax: 0, tAtMax: 0, prevS: 2, done: true, tele: null,
+  rate: 1, hold: false   // playback only: how fast the ride is shown, and a student's pause
 };
 /* Editing the track under a moving train swaps the geometry beneath it, leaves
    Ride & Solve checkpoints stale and lets a run be rescored mid-ride (switching
@@ -5180,13 +6320,16 @@ function startRun(cert){
     banner('Add a lift hill first — the track needs a first crest.', 'fail', 3000);
     return;
   }
+  // only a Lab race may run on another world; records and certificates belong to Earth
+  if(!sim.lab) visitWorld('earth', false);
   sim.running = true; sim.cert = cert; sim.done = false;
   // phones fold the build panel away while the train runs (see the layout CSS)
   __clabGet('clab-app').setAttribute('data-running', 'true');
-  if(guidedState === 'building') setGuidedState('testing');
+  if(guidedState === 'building' && !sim.lab) setGuidedState('testing');
   if(buildCoach) buildCoach.hidden = true;
   sim.paused = false; sim.ride = false; sim.exploreCheck = false;
   sim.S = 2; sim.prevS = 2; sim.v = 0; sim.t = 0; sim.sMax = 2; sim.tAtMax = 0;
+  sim.hold = false; lens.home = null;
   sim.tele = freshTele();
   sim.tele.designKey = JSON.stringify(design.points);
   sim.tele.fricUsed = cert ? false : friction;
@@ -5209,18 +6352,21 @@ function startRun(cert){
   syncHistoryButtons();
   __clabGet('clab-btnRun').textContent = '■ Stop';
   banner(cert ? 'Inspection run — ideal conditions (friction off)' : 'Test run started', '', 2200);
+  if(!sim.lab) armGhost(cert);
 }
 function stopRun(){
-  sim.running = false; sim.done = true;
+  sim.running = false; sim.done = true; sim.hold = false;
   __clabGet('clab-app').removeAttribute('data-running');
   handleGroup.visible = true;
   safetyGroup.visible = !__clabGet('clab-tab-build').hidden;
   syncElementPalette();
   syncHistoryButtons();
   if(buildCoach) buildCoach.hidden = selIdx >= 0;
-  __clabGet('clab-btnRun').textContent = '▶ Test run';
+  __clabGet('clab-btnRun').textContent = idleRunLabel();
+  if(sim.lab) packUpRace();
 }
 function finishRun(status){
+  if(sim.lab){ finishQuestion(); return; }   // an experiment, not a test run: it earns no records
   const tele = sim.tele;
   tele.status = status; tele.duration = sim.t;
   if(guidedState === 'testing'){
@@ -5240,12 +6386,14 @@ function finishRun(status){
   }
   if(status === 'complete'){
     runHistory[tele.fricUsed ? 'real' : 'ideal'] = tele;
+    if(!sim.cert && !sim.ride && !sim.exploreCheck) ghost.last = { p: raceTerms({ friction: tele.fricUsed }), track, key: tele.designKey };
     bridgeReport({ event: 'run' });
   }
   if(tele.maxGV > LIM.gvMax) tele.violations.push(`+${fmt(tele.maxGV, 1)} g vertical (limit +${LIM.gvMax})`);
   if(tele.minGV < LIM.gvMin) tele.violations.push(`${fmt(tele.minGV, 1)} g vertical (limit ${LIM.gvMin})`);
   if(tele.maxLat > LIM.glat) tele.violations.push(`±${fmt(tele.maxLat, 1)} g lateral (limit ±${LIM.glat})`);
   stopRun();
+  if(!sim.cert && !sim.ride && !sim.exploreCheck) logRun(tele, computeScores(tele).excitement);
   const sc = renderReport(tele);
   if(ride.active) cleanupRide(true);
   missionEvent('run', { tele, sc, seats: seatSummary(tele.seats) });
@@ -5256,7 +6404,7 @@ function finishRun(status){
     if(status === 'complete') gradeExplore(tele);
     else banner(`Train ${status} — it never finished, so nothing to check. Fix the ride first!`, 'fail', 3600);
   } else {
-    banner(status === 'complete' ? 'Run complete — telemetry in the Report tab.'
+    banner(status === 'complete' ? (runLog.length > 1 && runLog[runLog.length - 1].tele === tele ? 'Run complete. The Report tab shows what your change did.' : 'Run complete — telemetry in the Report tab.')
                                  : `Train ${status} — see Report tab.`,
            status === 'complete' ? '' : 'fail', 3200);
   }
@@ -5267,26 +6415,27 @@ function stepSim(dtFrame){
   const t = track, tele = sim.tele;
   /* inspection, explore-check and fluency rides use ideal conditions so the
      analytic truths (lowest = fastest, energy conservation) hold exactly */
-  const frictionOn = (sim.cert || sim.exploreCheck || sim.ride) ? false : friction;
+  const frictionOn = sim.lab ? lab.friction : (sim.cert || sim.exploreCheck || sim.ride) ? false : friction;
   const launch = design.propulsion.mode === 'launch';
   const sLaunchEnd = launch && analysis && analysis.L ? analysis.L.s : null;
+  const g = world.g, w = g / G0, drag = K_DRAG * world.air;   // on Earth: G0, 1 and K_DRAG
   let dt = Math.min(dtFrame, 0.05);
   const sub = 8, h = dt / sub;
   for(let k = 0; k < sub; k++){
     const tr = trackAt(sim.S);
-    const gV = tr.upY + sim.v * sim.v * tr.kUp / G0;
-    const gLat = tr.sideY + sim.v * sim.v * tr.kSide / G0;
+    const gV = w * tr.upY + sim.v * sim.v * tr.kUp / G0;
+    const gLat = w * tr.sideY + sim.v * sim.v * tr.kSide / G0;
     const yRef = tr.y;      // captured now: the seat pass below clobbers the shared lookup
     if(!launch && sim.S < t.sCrest){
       sim.v = LIFT_V;                       // chain-locked on the lift
     } else {
-      let a = -G0 * tr.Ty;
+      let a = -g * tr.Ty;
       if(launch && sLaunchEnd != null && sim.S < sLaunchEnd){
         a += design.propulsion.accel;       // LSM thrust — catches rollbacks too
       }
       if(frictionOn){
         /* rolling resistance scales with how hard the wheels press the rail */
-        const fr = MU_ROLL * G0 * Math.min(Math.abs(gV), 6) + K_DRAG * sim.v * sim.v;
+        const fr = MU_ROLL * G0 * Math.min(Math.abs(gV), 6) + drag * sim.v * sim.v;
         a -= Math.sign(sim.v) * fr;
         tele.heat += fr * Math.abs(sim.v) * h;
       }
@@ -5303,12 +6452,13 @@ function stepSim(dtFrame){
     sim.prevS = sim.S;
     sim.S += sim.v * h;
     sim.t += h;
+    if(ghost.run) raceStep(ghost.run, sampleTrack(ghost.track, ghost.run.S, ghost.at), h, ghost.p);
 
     tele.maxV = Math.max(tele.maxV, Math.abs(sim.v));
     tele.maxGV = Math.max(tele.maxGV, gV);
     tele.minGV = Math.min(tele.minGV, gV);
     tele.maxLat = Math.max(tele.maxLat, Math.abs(gLat));
-    if(gV < 0.25) tele.airtime += h;
+    if(gV < 0.25 * w) tele.airtime += h;
     if(Math.abs(gLat) > 0.7) tele.latSec += h;
     // duration-aware envelope: how long each force is HELD, not just how big it got
     sustainStep(tele.sus, 'pos', gV, h, 2.0);
@@ -5331,13 +6481,13 @@ function stepSim(dtFrame){
       const sc = sim.S - c * CAR_GAP;
       const trc = trackAt(sc);
       seatStep(tele.seats, c,
-        trc.upY + vSeat2 * trc.kUp / G0,
-        trc.sideY + vSeat2 * trc.kSide / G0, h, sc);
+        w * trc.upY + vSeat2 * trc.kUp / G0,
+        w * trc.sideY + vSeat2 * trc.kSide / G0, h, sc);
     }
 
     if(sim.S - tele.lastTraceS >= 2){
       tele.lastTraceS = sim.S;
-      tele.trace.push({ s: sim.S, v: Math.abs(sim.v), g: gV, gl: gLat });
+      tele.trace.push({ s: sim.S, v: Math.abs(sim.v), g: gV, gl: gLat, y: yRef, t: sim.t, heat: tele.heat });
     }
     const rollbackFloorS = (launch && sLaunchEnd != null) ? sLaunchEnd : t.sCrest;
     if(!tele.rolledBack && sim.S > rollbackFloorS && sim.S < sim.sMax - 0.8){
@@ -5355,6 +6505,7 @@ function stepSim(dtFrame){
           // each photo costs a whole extra scene render, so FX Lite keeps only
           // the headline valley shot instead of one per checkpoint
           if(key !== 'L' && tele.photos.length + 1 < 5 && (!fxLite || key === 'B')) sim.wantPhoto = key;
+          if(sim.lab) sim.wantPhoto = null;   // an experiment keeps numbers, not souvenirs
         }
       }
     }
@@ -5638,9 +6789,12 @@ function computeScores(tele){
 let lastTele = null;
 const runHistory = { ideal: null, real: null };   // last completed run per friction mode
 function buildCsv(tele){
-  const rows = ['s_m,v_ms,seat_g,side_g'];
+  /* energies are per kilogram, so ½v², g·h and heat add up without a train mass */
+  const rows = ['s_m,v_ms,seat_g,side_g,height_m,time_s,kinetic_J_per_kg,potential_J_per_kg,heat_J_per_kg'];
+  const cell = (value, digits) => Number.isFinite(value) ? value.toFixed(digits) : '';
   for(const p of tele.trace){
-    rows.push(`${p.s.toFixed(1)},${p.v.toFixed(2)},${p.g.toFixed(3)},${(p.gl || 0).toFixed(3)}`);
+    rows.push([cell(p.s, 1), cell(p.v, 2), cell(p.g, 3), cell(p.gl || 0, 3), cell(p.y, 2), cell(p.t, 2),
+      cell(p.v * p.v / 2, 1), cell(p.y * G0, 1), cell(p.heat, 1)].join(','));
   }
   return rows.join('\n');
 }
@@ -5693,7 +6847,7 @@ function telemetryIndexAtDistance(pts, targetS){
   return lo;
 }
 function bindTelemetryCharts(tele){
-  for(const id of ['chV', 'chG', 'chL']){
+  for(const id of ['chV', 'chG', 'chL', 'chH']){
     const cv = __clabGet(id);
     if(!cv) continue;
     cv.dataset.scrubbable = 'true';
@@ -7100,8 +8254,162 @@ function bindClassroomRubric(){
     if(pasted !== null && status) status.textContent = 'Summary ready to paste.';
   });
 }
+/* ---------------- what did your change do? ----------------
+   Every ordinary test run is compared with an earlier one, so a student can see what one
+   change did. Reasons come from numbers measured on both rides, never from a fixed text. */
+const RUNS_KEPT = 8;
+let runLog = [], runCount = 0, runBase = null;
+const runPlot = { x: 'drop', y: 'top' };
+const RUN_ROWS = [
+  { key: 'top', name: 'Top speed', unit: 'km/h', d: 0 },
+  { key: 'push', name: 'Strongest push', unit: 'g', d: 1 },
+  { key: 'light', name: 'Lightest moment', unit: 'g', d: 1 },
+  { key: 'side', name: 'Sideways push', unit: 'g', d: 1 },
+  { key: 'air', name: 'Airtime', unit: 's', d: 1 },
+  { key: 'fun', name: 'Excitement', unit: 'of 10', d: 1 }
+];
+const RUN_AXES = { drop: { key: 'drop', name: 'Drop to the fastest spot', unit: 'm', d: 1 }, cars: { key: 'cars', name: 'Cars in the train', unit: '', d: 0 }, n: { key: 'n', name: 'Run number', unit: '', d: 0 } };
+const runNumber = (run, row) => Number(run[row.key].toFixed(row.d));
+const runText = (value, d) => value.toFixed(d).replace('-', '−');
+function logRun(tele, fun){
+  if(!tele.trace || tele.trace.length <= 5) return;
+  const spot = better => {
+    const p = tele.trace.reduce((best, q) => better(q, best) ? q : best), f = lensForces(trackAt(p.s), p.v, world.g, G0);
+    return { s: p.s, along: p.s / track.L, v: p.v, y: p.y, k: f.kUp, section: rideSectionAt(p.s) };
+  };
+  const fast = spot((p, q) => p.v > q.v), last = tele.trace[tele.trace.length - 1], drop = trackAt(track.sCrest).y - fast.y;
+  runLog.push({ tele, n: ++runCount, done: tele.status === 'complete', end: { s: last.s, y: last.y, section: rideSectionAt(last.s) },
+    points: JSON.parse(tele.designKey), cars: TRAIN_CARS, mode: design.propulsion.mode, accel: Number(design.propulsion.accel) || 0, friction: tele.fricUsed,
+    top: tele.maxV * 3.6, push: tele.maxGV, light: tele.minGV, side: tele.maxLat, air: tele.airtime, time: tele.duration, fun,
+    drop, lost: LIFT_V * LIFT_V / (2 * G0) + drop - fast.v * fast.v / (2 * G0), fast, heavy: spot((p, q) => p.g > q.g), soft: spot((p, q) => p.g < q.g) });
+  if(runLog.length > RUNS_KEPT) runLog.shift();
+  if(!runLog.some(run => run.n === runBase)) runBase = null;
+}
+/* What is different about the design: one entry per stretch of track or setting. */
+function runChanges(a, b){
+  const out = [], n = a.points.length, m = b.points.length, bank = p => Number(p.bank) || 0;
+  const same = (p, q) => ['x', 'y', 'z'].every(axis => Math.abs(p[axis] - q[axis]) < 0.05) && Math.abs(bank(p) - bank(q)) < 0.5;
+  if(n === m){
+    const moved = a.points.map((p, i) => same(p, b.points[i]) ? -1 : i).filter(i => i >= 0), groups = [];
+    for(const i of moved){ const g = groups[groups.length - 1]; if(g && g[g.length - 1] === i - 1) g.push(i); else groups.push([i]); }
+    if(moved.length > n * 0.6) out.push('A different track');
+    else for(const g of groups){
+      const up = g.map(i => b.points[i].y - a.points[i].y), mean = up.reduce((x, y) => x + y, 0) / g.length;
+      const across = Math.max(...g.map(i => Math.hypot(b.points[i].x - a.points[i].x, b.points[i].z - a.points[i].z))), tilts = g.map(i => bank(b.points[i]) - bank(a.points[i]));
+      const bits = [], where = g.length === 1 ? `Node ${g[0]}` : `Nodes ${g[0]} to ${g[g.length - 1]}`;
+      if(Math.abs(mean) >= 0.05) bits.push(`${runText(Math.abs(mean), 1)} m ${mean > 0 ? 'higher' : 'lower'}`);
+      if(across >= 0.05) bits.push(`moved ${runText(across, 1)} m across the ground`);
+      const tilted = tilts.some(t => Math.abs(t) >= 0.5), lifted = up.some(h => Math.abs(h) >= 0.05);
+      if(bits.length) out.push(`${where}: ${bits.join(', ')}${g.length > 1 ? ' on average' : ''}`); else if(lifted) out.push(`${where}: reshaped`);
+      // tilt is a change of its own: a fair test moves a node or tilts it, not both
+      if(tilted) out.push(g.length > 1 ? `${where}: tilted differently` : `${where}: tilted ${runText(Math.abs(tilts[0]), 0)}° ${Math.abs(bank(b.points[g[0]])) > Math.abs(bank(a.points[g[0]])) ? 'more' : 'less'}`);
+    }
+  } else {
+    let head = 0, tail = 0; const least = Math.min(n, m);
+    while(head < least && same(a.points[head], b.points[head])) head++;
+    while(tail < least - head && same(a.points[n - 1 - tail], b.points[m - 1 - tail])) tail++;
+    const gone = n - head - tail, fresh = m - head - tail, nodes = count => `${count} node${count === 1 ? '' : 's'}`;
+    if(head + tail < least * 0.4) out.push('A different track');
+    else if(!gone) out.push(`Added ${nodes(fresh)} after node ${Math.max(0, head - 1)}`);
+    else if(!fresh) out.push(`Took out ${nodes(gone)} after node ${Math.max(0, head - 1)}`);
+    else out.push(`Rebuilt the track after node ${Math.max(0, head - 1)}: ${nodes(gone)} became ${fresh}`);
+  }
+  if(a.cars !== b.cars) out.push(`Train: ${a.cars} cars, now ${b.cars}`);
+  if(a.mode !== b.mode) out.push(b.mode === 'launch' ? 'Start: chain lift, now a launch' : 'Start: launch, now a chain lift');
+  else if(b.mode === 'launch' && Math.abs(a.accel - b.accel) > 0.05) out.push(`Launch: ${runText(a.accel, 1)} m/s², now ${runText(b.accel, 1)}`);
+  if(a.friction !== b.friction) out.push(b.friction ? 'Friction: off, now on' : 'Friction: on, now off');
+  return out;
+}
+/* Seat force on a bend is v² ÷ radius on top of the train's own weight. Which part moved it? */
+function runBendWhy(a, b, more, young){
+  if(Math.abs(a.along - b.along) > 0.05 || a.k * b.k <= 0) return ` It happens at a different spot now: ${Math.round(b.s)} m along the track instead of ${Math.round(a.s)} m.`;
+  const sign = more ? 1 : -1, speed = 2 * Math.log(Math.max(b.v, 0.1) / Math.max(a.v, 0.1)), curve = Math.log(Math.abs(b.k / a.k)), bits = [];
+  if(speed * sign > 0.03) bits.push(`the train is ${more ? 'faster' : 'slower'} there${young ? '' : ` (${Math.round(a.v * 3.6)} → ${Math.round(b.v * 3.6)} km/h)`}`);
+  if(curve * sign > 0.03) bits.push(`the track bends ${more ? 'more tightly' : 'more gently'}${young ? '' : ` (radius ${Math.round(1 / Math.abs(a.k))} → ${Math.round(1 / Math.abs(b.k))} m)`}`);
+  return bits.length ? ` Why: ${bits.join(', and ')}.` : '';
+}
+function runStory(a, b, changes, young){
+  const say = [], by = row => Number((runNumber(b, row) - runNumber(a, row)).toFixed(row.d)), [top, push, , , air] = RUN_ROWS;
+  let ask = '';
+  if(!b.done) return { say: [`The train did not get around. It ran out of energy ${Math.round(b.end.s)} m along, ${Math.round(b.end.y)} m up.`], ask: 'Look at the energy line in Build. Which hill is too high for it?' };
+  if(!changes.length) return { say: ['Same track, same ride. That is why a fair test works: if you change one thing, only that can make a difference.'], ask: 'What will you change first?' };
+  if(!a.done) say.push('The train gets around now.');
+  else {
+    const speed = by(top), force = by(push), float = by(air);
+    if(Math.abs(speed) >= 1){
+      const extra = b.drop - a.drop, saved = a.lost - b.lost, up = speed > 0;
+      let why = '';
+      if(a.mode !== b.mode) why = b.mode === 'launch' ? ' Motors give the train its energy now, not the height of the first hill.' : ' The height of the first hill gives the train its energy now.';
+      else if(b.mode === 'launch' && Math.abs(a.accel - b.accel) > 0.05) why = ` The launch pushes ${b.accel > a.accel ? 'harder' : 'less hard'}.`;
+      else if(b.mode === 'launch') why = '';   // no lift, so the drop from its top explains nothing
+      else if(Math.abs(extra) >= 0.3 && (extra > 0) === up && Math.abs(extra) >= Math.abs(saved)){
+        why = ` The fastest spot is now ${runText(b.drop, 1)} m below the top of the lift. Before, it was ${runText(a.drop, 1)} m. ${up ? 'A bigger' : 'A smaller'} drop turns ${up ? 'more' : 'less'} height into speed.`;
+        ask = 'Make the same change once more. Will the top speed change by as much again?';
+      }
+      else if(Math.abs(saved) >= 0.1 && (saved > 0) === up) why = ` The train loses ${up ? 'less' : 'more'} energy to friction and air on the way to its fastest spot.`;
+      say.push(`Top speed went ${up ? 'up' : 'down'} by ${runText(Math.abs(speed), 0)} km/h.${why}`);
+    }
+    if(Math.abs(force) >= 0.1){
+      say.push(`The strongest push went ${force > 0 ? 'up' : 'down'} by ${runText(Math.abs(force), 1)} g.${runBendWhy(a.heavy, b.heavy, force > 0, young)}`);
+      ask = ask || 'What would halve the push there: a slower train, a wider curve, or both?';
+    }
+    if(Math.abs(float) >= 0.2) say.push(`Riders float ${runText(Math.abs(float), 1)} s ${float > 0 ? 'longer' : 'less'}.${a.soft.k < 0 && b.soft.k < 0 ? runBendWhy(a.soft, b.soft, float > 0, young) : ''}`);
+  }
+  if(!say.length) say.push('These numbers hardly moved. That is a result too: what you changed does not matter much for them.');
+  return { say, ask: ask || 'What do you think will happen if you change it the other way?' };
+}
+/* A dot for every finished run. The dashed line is v = √(v₀² + 2gh): a drop with no losses at all. */
+function runPlotSvg(runs, xAxis, yAxis){
+  const W = 300, H = 196, L = 40, R = 12, T = 12, B = 34, xs = runs.map(run => runNumber(run, xAxis)), ys = runs.map(run => runNumber(run, yAxis));
+  const span = (list, least) => { const lo = Math.min(...list), hi = Math.max(...list), pad = Math.max(least, hi - lo) * 0.6 - (hi - lo) / 2; return [lo - pad, hi + pad]; };
+  const line = xAxis.key === 'drop' && yAxis.key === 'top' && runs.every(run => run.mode !== 'launch'), ideal = h => Math.sqrt(Math.max(0, LIFT_V * LIFT_V + 2 * G0 * h)) * 3.6;
+  const [x0, x1] = span(xs, xAxis.d ? 8 : 3), [y0, y1] = span(line ? ys.concat(xs.map(ideal)) : ys, { top: 16, air: 1.5 }[yAxis.key] || 1);
+  const X = x => L + (W - L - R) * (x - x0) / (x1 - x0), Y = y => H - B - (H - T - B) * (y - y0) / (y1 - y0);
+  const ticks = (lo, hi, whole) => { const raw = (hi - lo) / 4, ten = 10 ** Math.floor(Math.log10(raw)), step = Math.max(whole ? 1 : 0, [1, 2, 5, 10].map(k => k * ten).find(k => k >= raw)), out = []; for(let v = Math.ceil(lo / step) * step; v <= hi; v += step) out.push(Number(v.toFixed(6))); return out; };
+  const label = v => String(v).replace('-', '−'), now = runLog[runLog.length - 1];   // a stalled run has no dot, so then none stands out
+  let svg = '';
+  for(const v of ticks(y0, y1)) svg += `<path class="grid" d="M${L} ${Y(v).toFixed(1)}H${W - R}"/><text x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${label(v)}</text>`;
+  for(const v of ticks(x0, x1, !xAxis.d)) svg += `<text x="${X(v).toFixed(1)}" y="${H - B + 16}" text-anchor="middle">${label(v)}</text>`;
+  if(line) svg += `<path class="ideal" d="M${Array.from({ length: 25 }, (_, i) => x0 + (x1 - x0) * i / 24).filter(x => ideal(x) <= y1 && ideal(x) >= y0).map(x => X(x).toFixed(1) + ' ' + Y(ideal(x)).toFixed(1)).join('L')}"/>`;
+  runs.forEach((run, i) => {
+    const x = X(xs[i]), y = Y(ys[i]), twin = runs.slice(i + 1).some((_, j) => Math.hypot(X(xs[i + 1 + j]) - x, Y(ys[i + 1 + j]) - y) < 11);
+    svg += `<g class="run${run === now ? ' now' : ''}"><title>Run ${run.n}: ${label(xs[i])}${xAxis.unit ? ' ' + xAxis.unit : ''}, ${label(ys[i])} ${yAxis.unit}</title><circle class="hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${run === now ? 6 : 4.5}"/>${twin ? '' : `<text x="${(x + 8).toFixed(1)}" y="${(y + (line ? 14 : -6)).toFixed(1)}">${run.n}</text>`}</g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph of ${runs.length} runs. Across: ${xAxis.name.toLowerCase()}. Up: ${yAxis.name.toLowerCase()}. ${runs.map((run, i) => `Run ${run.n}: ${label(xs[i])}, ${label(ys[i])}`).join('. ')}."><path class="axis" d="M${L} ${T}V${H - B}H${W - R}"/>${svg}<text class="name" x="${(L + W - R) / 2}" y="${H - 3}" text-anchor="middle">${xAxis.name}${xAxis.unit ? ` (${xAxis.unit})` : ''}</text></svg>${line ? '<p class="hint">Dashed line: a drop that loses no energy at all. The gap below it is what friction and air took.</p>' : ''}`;
+}
+function runDiffHtml(){
+  const b = runLog[runLog.length - 1], earlier = runLog.slice(0, -1);
+  const head = '<p class="eyebrow">What did your change do?</p>';
+  if(!earlier.length) return head + '<p class="hint" style="margin:0">Change one thing about your coaster and run it again. This card will compare the two rides and work out why they differ.</p>';
+  const a = earlier.find(run => run.n === runBase) || earlier[earlier.length - 1], changes = runChanges(a, b), story = runStory(a, b, changes, lensYoung());
+  const fair = changes.some(text => /^(A different|Rebuilt the) track/.test(text)) ? '<p class="clab-run-fair" data-fair="no">Too much is different to say what caused what. Change one part of this track and run it again.</p>'
+    : changes.length === 1 ? '<p class="clab-run-fair" data-fair="yes">✓ A fair test: one change.</p>'
+    : changes.length ? `<p class="clab-run-fair" data-fair="no">${changes.length} changes at once, so you cannot be sure which one did it. Try one at a time.</p>` : '';
+  let html = head + (earlier.length > 1 ? `<label class="clab-run-pick">Compare run ${b.n} with <select id="clab-runBase">${earlier.slice().reverse().map(run => `<option value="${run.n}"${run === a ? ' selected' : ''}>run ${run.n}</option>`).join('')}</select></label>` : '');
+  html += `<ul class="clab-run-changes">${(changes.length ? changes : ['Nothing changed']).slice(0, 5).map(text => `<li>${text}</li>`).join('')}${changes.length > 5 ? `<li>and ${changes.length - 5} more</li>` : ''}</ul>${fair}`;
+  if(a.done && b.done) html += `<table class="clab-run-table"><thead><tr><th scope="col">Measured</th><th scope="col">Run ${a.n}</th><th scope="col">Run ${b.n}</th><th scope="col">Change</th></tr></thead><tbody>${RUN_ROWS.map(row => {
+    const was = runNumber(a, row), is = runNumber(b, row), by = Number((is - was).toFixed(row.d));
+    return `<tr><th scope="row">${row.name} <small>${row.unit}</small></th><td>${runText(was, row.d)}</td><td>${runText(is, row.d)}</td><td data-way="${by > 0 ? 'up' : by < 0 ? 'down' : 'same'}">${by ? `<span aria-hidden="true">${by > 0 ? '▲' : '▼'}</span> <span class="clab-sr-only">${by > 0 ? 'up' : 'down'} </span>${runText(Math.abs(by), row.d)}` : 'same'}</td></tr>`; }).join('')}</tbody></table>`;
+  html += `<div class="clab-run-story">${story.say.map(text => `<p>${text}</p>`).join('')}<p class="clab-run-ask"><b>Think ahead:</b> ${story.ask}</p></div>`;
+  const whole = runLog.filter(run => run.done), pick = (id, options, chosen) => `<select id="${id}">${options.map(o => `<option value="${o.key}"${o.key === chosen ? ' selected' : ''}>${o.name}${o.unit ? ` (${o.unit})` : ''}</option>`).join('')}</select>`;
+  if(whole.length >= 3) html += `<div class="clab-run-plot"><p class="eyebrow">Your runs on a graph</p><label>Up ${pick('clab-runPlotY', RUN_ROWS.filter(row => row.key !== 'side' && row.key !== 'fun'), runPlot.y)}</label><label>Across ${pick('clab-runPlotX', Object.values(RUN_AXES), runPlot.x)}</label>${runPlotSvg(whole, RUN_AXES[runPlot.x], RUN_ROWS.find(row => row.key === runPlot.y))}</div>`;
+  else html += '<p class="hint">After three finished runs you also get a graph of them.</p>';
+  return html + '<div class="clab-run-copy"><button type="button" data-runs-copy>Copy all runs as a table</button><span role="status"></span></div>';
+}
+function drawRunDiff(focusId){
+  const card = __clabGet('clab-runDiff');
+  if(!card || !runLog.length) return;
+  card.innerHTML = runDiffHtml();
+  if(focusId) __clabGet(focusId).focus({ preventScroll: true });
+}
+/* tab-separated, so it lands in the cells of a spreadsheet */
+function runTable(){
+  const columns = [['Run', run => run.n], ['What changed', (run, i) => i ? runChanges(runLog[i - 1], run).join('; ') || 'nothing' : 'first run'], ['Got around', run => run.done ? 'yes' : 'no'],
+    ['Drop to fastest spot (m)', run => run.drop.toFixed(1)], ['Cars', run => run.cars], ['Friction', run => run.friction ? 'on' : 'off'], ...RUN_ROWS.map(row => [`${row.name} (${row.unit})`, run => run[row.key].toFixed(row.d)]), ['Ride time (s)', run => run.time.toFixed(1)]];
+  return [columns.map(c => c[0]).join('\t'), ...runLog.map((run, i) => columns.map(c => c[1](run, i)).join('\t'))].join('\n');
+}
 function renderReport(tele){
-  lastTele = tele;
+  lastTele = tele; lastRunMotors = design.propulsion.mode === 'launch';
   const sc = computeScores(tele);
   const { excitement, intensity, nausea } = sc;
   const adj = (x, words) => words[Math.min(words.length - 1, Math.floor(x / 2.51))];
@@ -7121,6 +8429,13 @@ function renderReport(tele){
   html += stat('Max side g', '±' + fmt(tele.maxLat, 2), 'g');
   html += stat('Airtime', fmt(tele.airtime, 1), 's');
   html += '</div>';
+  if(tele.trace.length > 5 && tele.designKey === JSON.stringify(design.points)){
+    const peak = pick => tele.trace.reduce((best, p) => pick(p.g, best.g) ? p : best);
+    html += `<div class="clab-see-why"><span>See why it felt that way:</span><button type="button" data-lens-at="${peak((x, y) => x > y).s.toFixed(1)}">Heaviest moment</button><button type="button" data-lens-at="${peak((x, y) => x < y).s.toFixed(1)}">Lightest moment</button></div>`;
+    const next = tele.status === 'complete' && questionForRide(tele);
+    if(next) html += `<div class="clab-see-why"><span>A big question about this ride:</span><button type="button" data-report-question="${next}">${labTitle(next)}</button></div>`;
+  }
+  if(runLog.length && runLog[runLog.length - 1].tele === tele) html += `<div class="card" id="clab-runDiff" role="region" aria-label="What did your change do?">${runDiffHtml()}</div>`;
   html += renderGuidedEvidenceStory(tele);
   html += '<div class="card"><p class="eyebrow">Park rating</p>';
   html += rating('Excitement', excitement, adj(excitement, ['dull', 'gentle', 'fun', 'thrilling', 'legendary']));
@@ -7177,6 +8492,7 @@ function renderReport(tele){
         : ''}</div><canvas id="chV" class="chart" role="img" aria-label="Speed over the full coaster circuit in meters per second"></canvas>` +
       '<div class="chlabel">Seat g</div><canvas id="chG" class="chart" role="img" aria-label="Vertical seat force over the full coaster circuit in g"></canvas>' +
       '<div class="chlabel">Side g</div><canvas id="chL" class="chart" role="img" aria-label="Lateral seat force over the full coaster circuit in g"></canvas>' +
+      (tele.trace[0].y == null ? '' : '<div class="chlabel">Height (m) — dashed: total energy height, h + v²/2g</div><canvas id="chH" class="chart" role="img" aria-label="Track height and total energy height over the full coaster circuit in meters"></canvas>') +
       '<p class="chnote">A crest · B valley · C loop apex · D cert turn · red = beyond limits</p></div>';
     tele.ghostTrace = ghost ? ghost.trace : null;
     html = html.replace('red = beyond limits', 'hatched = beyond limits');
@@ -7234,7 +8550,7 @@ const MISSIONS = [
     ev: 'cert' },
   { id: 'lean', icon: '📉', name: 'Lean lift', desc: 'Certify a looping ride whose crest is under 28 m.',
     ev: 'cert', check: () => !!(analysis && analysis.C && analysis.A.h < 28) },
-  { id: 'junior', icon: '🎖', name: 'Junior engineer', desc: 'Complete the Explore cycle: commit, test, explain, and revise.',
+  { id: 'junior', icon: '🎖', name: 'Junior engineer', desc: 'Complete the Explore cycle: guess, test, explain, and improve.',
     ev: 'explore' },
   { id: 'fluent', icon: '🧠', name: 'Quick thinker', desc: 'Answer 4 ride questions correctly in one Ride & Solve.',
     ev: 'ride', check: x => x.correct >= 4 },
@@ -7242,7 +8558,7 @@ const MISSIONS = [
     ev: 'ride', check: x => x.total >= 3 && x.correct === x.total && x.avgT < 12 },
   /* the three below are graded row by row, so they can only be won by shaping
      hills — the seat-by-seat physics turned into design goals */
-  { id: 'lapbar', icon: '🎟', name: 'Lap-bar licence', desc: 'A clean circuit where no row ever leaves its seat.',
+  { id: 'lapbar', icon: '🎟', name: 'Lap-bar license', desc: 'A clean circuit where no row ever leaves its seat.',
     ev: 'run', check: x => x.tele.status === 'complete' && x.tele.violations.length === 0 &&
       !!x.seats && x.seats.rows.every(r => r.minGV >= 0) },
   { id: 'ejector', icon: '💺', name: 'Ejector seat', desc: 'Build a hill lopsided enough that the back row is pulled 0.6 g harder than the front.',
@@ -7250,7 +8566,9 @@ const MISSIONS = [
       !!x.seats && (x.seats.rows[0].minGV - x.seats.rows[x.seats.n - 1].minGV) >= 0.6 },
   { id: 'evenkeel', icon: '⚖', name: 'Even keel', desc: 'Give every row at least 1 s of airtime, within 0.25 g of each other.',
     ev: 'run', check: x => x.tele.status === 'complete' && x.tele.violations.length === 0 &&
-      !!x.seats && x.seats.rows.every(r => r.airtime >= 1) && x.seats.gSpread <= 0.25 }
+      !!x.seats && x.seats.rows.every(r => r.airtime >= 1) && x.seats.gSpread <= 0.25 },
+  { id: 'curious', icon: '🔬', name: 'Curious mind', desc: 'Guess, race and find out: test 4 big questions in the Lab tab.',
+    ev: 'lab', check: x => x.settled >= 4 }
 ];
 const MISSION_KEY = 'coaster_lab_missions_v1';
 let missionsDone = {};
@@ -7274,18 +8592,78 @@ function designIsUnchangedLayout(){
 }
 /* @clab-mission-origin-end */
 
+/* How close did the last run come, and which physics gets it there? Each part repeats one
+   condition of the mission's own check, so "all parts met" and "mission earned" agree. */
+let missionRun = null;
+const missionYes = (label, ok) => ({ label, ok: !!ok, share: ok ? 1 : 0, text: ok ? 'yes' : 'not yet' });
+function missionPart(label, now, goal, unit, d, atMost = false){
+  const value = Number.isFinite(now) ? now : 0, ok = Number.isFinite(now) && (atMost ? value <= goal : value >= goal);
+  let digits = d; while(!ok && digits < d + 2 && value.toFixed(digits) === goal.toFixed(digits)) digits++;   // never "3.0 of 3.0" when it just missed
+  const share = ok ? 1 : Math.max(0, Math.min(0.98, atMost ? goal / value : goal ? value / goal : 1 + value)), end = unit ? ' ' + unit : '';
+  return { label, ok, share, text: `${value.toFixed(digits).replace('-', '−')}${end}, needs ${goal.toFixed(d)}${end} or ${atMost ? 'less' : 'more'}` };
+}
+const missionRound = x => missionYes('The train gets around', x.tele.status === 'complete');
+const missionSafe = x => missionYes('No force over the limits', x.tele.violations.length === 0);
+const seatRows = x => x.seats ? x.seats.rows : [];
+const MISSION_HELP = {
+  first: { parts: x => [missionRound(x)], tip: 'The lift gives the train all its energy. If it stalls, lower the hill it stopped on or raise the first one.', lab: 'loss' },
+  loop: { parts: x => [missionRound(x), missionPart('Times upside down', x.tele.inversions, 1, '', 0), missionSafe(x)], tip: 'Put the loop low, well below the top of the first hill, so the train still has speed at the top of it. If the push is too strong, make the loop bigger.', lab: 'loop' },
+  floater: { parts: x => [missionRound(x), missionPart('Airtime', x.tele.airtime, 3, 's', 1), missionSafe(x)], tip: 'Riders float when the track curves down as fast as a thrown ball would fall. Broad, round hills taken at speed give the longest floats.', lab: 'float' },
+  feather: { parts: x => [missionRound(x), missionPart('Strongest push', x.tele.maxGV, 3, 'g', 1, true), missionPart('Excitement', x.sc.excitement, 5, '', 1)], tip: 'In a valley the seat adds speed² ÷ radius to your weight. Stretch the valleys so they curve gently, and earn the excitement with airtime.', lab: 'loop' },
+  thrill: { parts: x => [missionRound(x), missionPart('Excitement', x.sc.excitement, 8.5, '', 1), missionPart('Nausea', x.sc.nausea, 5, '', 1, true), missionSafe(x)], tip: 'Speed, airtime and loops add excitement. Long sideways pushes add nausea, so tilt the turns.', lab: 'tilt' },
+  rocket: { parts: x => [missionYes('Launch switched on', design.propulsion.mode === 'launch'), missionRound(x), missionSafe(x)], tip: 'Choose LSM launch under Propulsion in Build. Motors then give the train its energy in place of the chain.' },
+  tycoon: { parts: x => [missionRound(x), missionPart('Days to break even', x.sc.payback, 21, '', 0, true)], tip: 'Height and length cost money. Excitement brings riders. A short, lively ride earns its price back soonest.' },
+  certified: { tip: 'Work through the checks in Certify, then run the inspection. “Show the physics” explains each formula.' },
+  lean: { tip: 'The train has to reach the top of the loop and still be fast there. A smaller loop needs less height for both.', lab: 'loop' },
+  junior: { tip: 'Choose Explore in Certify. Guess, test, explain what happened, then change one thing.' },
+  fluent: { tip: 'Press Ride & Solve. The questions are about the ride you are on.' },
+  lightning: { tip: 'Learn the patterns first. Twice the speed is four times the motion energy. Twice the radius is half the extra push.', lab: 'stop' },
+  lapbar: { parts: x => [missionRound(x), missionSafe(x), missionPart('Lightest row', Math.min(...seatRows(x).map(r => r.minGV)), 0, 'g', 1)], tip: 'A row lifts off when the hill falls away faster than its riders do. Make the tops broader. The back row usually lifts first.', lab: 'seat' },
+  ejector: { parts: x => [missionRound(x), missionSafe(x), missionPart('Back row lighter than the front by', seatRows(x).length ? seatRows(x)[0].minGV - seatRows(x)[seatRows(x).length - 1].minGV : NaN, 0.6, 'g', 1)], tip: 'All rows share one speed. With a gentle climb and a steep drop, the front is already falling while the back row is whipped over the top.', lab: 'seat' },
+  evenkeel: { parts: x => [missionRound(x), missionSafe(x), missionPart('Airtime in every row', Math.min(...seatRows(x).map(r => r.airtime)), 1, 's', 1), missionPart('Difference between rows', x.seats ? x.seats.gSpread : NaN, 0.25, 'g', 2, true)], tip: 'Give a hill the same shape on both sides, or run a shorter train. Then the front and the back cross the top at nearly the same speed.', lab: 'seat' },
+  curious: { parts: () => [missionPart('Questions tested', Object.keys(labAnswers).length, 4, '', 0)], tip: 'Every tested question counts, even when your guess was wrong. Being surprised is how you learn something.' }
+};
+function missionParts(m){
+  const help = MISSION_HELP[m.id];
+  if(!help || !help.parts || (m.ev === 'run' && !missionRun)) return [];
+  try{ return help.parts(missionRun || {}); }catch(_e){ return []; }
+}
+/* the unfinished ride mission the last run came nearest to */
+function nearestMission(){
+  if(!missionRun || missionRun.tele.status !== 'complete') return null;
+  let best = null;
+  for(const m of MISSIONS){
+    if(m.ev !== 'run' || missionsDone[m.id]) continue;
+    const parts = missionParts(m), share = parts.reduce((sum, p) => sum + p.share, 0) / (parts.length || 1);
+    if(parts.length && parts.some(p => !p.ok) && (!best || share > best.share)) best = { m, share, missing: parts.filter(p => !p.ok) };
+  }
+  return best;
+}
 function renderMissions(){
   const list = __clabGet('clab-missionList');
   const done = MISSIONS.filter(m => missionsDone[m.id]).length;
   __clabGet('clab-missionProgress').textContent = `${done} of ${MISSIONS.length} complete`;
-  list.innerHTML = MISSIONS.map(m => `
-    <div class="mission ${missionsDone[m.id] ? 'done' : ''}">
-      <span class="mi">${m.icon}</span>
-      <span><span class="mt">${m.name}</span><br><span class="md">${m.desc}</span></span>
-      ${missionsDone[m.id] ? '<span class="stamp">DONE</span>' : ''}
-    </div>`).join('');
+  const open = [...list.querySelectorAll('details[open]')].map(el => el.dataset.mission), near = nearestMission();
+  const top = missionRun && designIsUnchangedLayout() ? '<p class="clab-mission-next">This is still a ready-made layout. Change something about the track, and your runs count for missions.</p>'
+    : near ? `<p class="clab-mission-next"><b>You are closest to ${near.m.name}.</b> ${near.missing.map(p => `${p.label}: ${p.text}.`).join(' ')}</p>` : '';
+  list.innerHTML = top + MISSIONS.map(m => {
+    const help = MISSION_HELP[m.id] || {}, parts = missionParts(m), met = parts.filter(p => p.ok).length;
+    return `
+    <details class="mission ${missionsDone[m.id] ? 'done' : ''}" data-mission="${m.id}"${open.includes(m.id) ? ' open' : ''}>
+      <summary><span class="mi" aria-hidden="true">${m.icon}</span>
+      <span class="clab-mission-say"><span class="mt">${m.name}</span><br><span class="md">${m.desc}</span>${parts.length > 1 && !missionsDone[m.id] ? `<span class="clab-mission-met">Last run: ${met} of ${parts.length} goals met</span>` : ''}</span>
+      ${missionsDone[m.id] ? '<span class="stamp">DONE</span>' : ''}</summary>
+      <div class="clab-mission-help">${parts.length ? `<ul>${parts.map(p => `<li data-ok="${p.ok}"><span>${p.ok ? '✓' : '○'} ${p.label}</span><span>${p.text}</span><i aria-hidden="true"><b style="width:${Math.round(p.share * 100)}%"></b></i></li>`).join('')}</ul>` : m.ev === 'run' ? '<p class="hint">Finish a test run to see how close you are.</p>' : ''}
+      <p><b>Tip:</b> ${help.tip}</p>${help.lab ? `<button type="button" data-mission-lab="${help.lab}">Try “${labTitle(help.lab)}”</button>` : ''}</div>
+    </details>`; }).join('');
+}
+/* The very first track is ready-made too, and so is a saved copy nobody has changed. */
+{
+  const points = JSON.stringify(design.points);
+  if(Object.values(TEMPLATES).some(make => JSON.stringify(normalizeDesign(make()).points) === points)) markDesignOrigin();
 }
 function missionEvent(ev, ctx){
+  if(ev === 'run') missionRun = ctx;
   const fresh = [], held = [];
   const unchanged = ev === 'run' && designIsUnchangedLayout();
   for(const m of MISSIONS){
@@ -7304,7 +8682,7 @@ function missionEvent(ev, ctx){
     banner('🏆 Mission complete: ' + fresh.map(m => m.name).join(' · '), 'pass', 4200);
     jingle(true);
     bridgeReport({ event: 'missions', count: Object.keys(missionsDone).length });
-  }
+  } else if(ev === 'run') renderMissions();
 }
 
 /* run-trace strip charts: one measure per chart, shared distance axis */
@@ -7475,11 +8853,11 @@ function drawChart(cv, pts, key, yMin, yMax, color, opts){
       g.beginPath(); g.arc(x, 11, 3, 0, Math.PI * 2); g.fill();
     }
   }
-  g.fillText(String(yMax), 4, Y(yMax) + 9);
-  g.fillText(String(yMin), 4, Y(yMin) - 2);
   g.fillStyle = axisInk;
   g.font = '600 9px Consolas, monospace';
   g.textAlign = 'left';
+  g.fillText(String(yMax), 4, Y(yMax) + 9);
+  g.fillText(String(yMin), 4, Y(yMin) - 2);
 }
 function drawTraces(tele){
   const cvV = __clabGet('chV'), cvG = __clabGet('chG'), cvL = __clabGet('chL');
@@ -7509,6 +8887,13 @@ function drawTraces(tele){
     lines: [[0, false]],
     marks: tele.markSs, cursorS, cursorValue: cursorPoint ? cursorPoint.gl : null, cursorLabel: cursorPoint ? `${cursorPoint.gl >= 0 ? '+' : ''}${fmt(cursorPoint.gl, 2)} g` : '', events: events.lateral, focusRange
   });
+  const cvH = __clabGet('chH');
+  if(cvH && tele.trace[0].y != null){
+    const energy = tele.trace.map(p => ({ s: p.s, y: p.y + p.v * p.v / (2 * G0) }));
+    const tallest = tele.trace.reduce((a, b) => b.y > a.y ? b : a), peak = Math.max(...energy.map(p => p.y));
+    cvH.setAttribute('aria-label', `Track height over the circuit, with total energy height dashed. Highest point ${fmt(tallest.y, 1)} meters. Energy height peaks at ${fmt(peak, 1)} meters and ends at ${fmt(energy[energy.length - 1].y, 1)} meters. Click or drag to inspect; keyboard users can use the ride-position slider.`);
+    drawChart(cvH, tele.trace, 'y', 0, Math.ceil(peak) + 2, '#c05fa0', { marks: tele.markSs, ghost: energy, cursorS, cursorValue: cursorPoint ? cursorPoint.y : null, cursorLabel: cursorPoint ? fmt(cursorPoint.y, 1) + ' m' : '', events: [{ s: tallest.s, value: tallest.y, label: fmt(tallest.y, 1) + ' m' }], focusRange });
+  }
 }
 /* ---------------- HUD ---------------- */
 const hud = {
@@ -7702,7 +9087,7 @@ function meter(fillEl, x, lo, hi, zeroFrac){
 const telemetryAnnouncer = __clabGet('clab-telemetryAnnouncer');
 let lastTelemetryAnnouncement = -Infinity, lastTelemetryState = '';
 function announceRideTelemetry(v, gV, gLat, state){
-  if(!telemetryAnnouncer || !sim.running || sim.paused) return;
+  if(!telemetryAnnouncer || !sim.running || sim.paused || sim.hold) return;
   const now = performance.now();
   const urgent = state === 'LIMIT';
   if(!urgent && state === lastTelemetryState && now - lastTelemetryAnnouncement < 4500) return;
@@ -7733,32 +9118,33 @@ function trainSpeed2(yRef){
   }
   let ySum = 0;
   for(let c = 0; c < TRAIN_CARS; c++) ySum += trackAt(sim.S - c * CAR_GAP).y;
-  return Math.max(0, sim.v * sim.v + 2 * G0 * (yRef - ySum / TRAIN_CARS));
+  return Math.max(0, sim.v * sim.v + 2 * world.g * (yRef - ySum / TRAIN_CARS));
 }
 function updateHUD(){
-  const seat = activeSeat();
+  const seat = activeSeat(), w = world.g / G0;
   const yRef = trackAt(sim.S).y;
   const v = Math.abs(sim.v);
   let gV, gLat, ySeat;
   if(seat === 0){
     // the reference point itself — left bit-for-bit as it always was
     const tr0 = trackAt(sim.S);
-    gV = tr0.upY + sim.v * sim.v * tr0.kUp / G0;
-    gLat = tr0.sideY + sim.v * sim.v * tr0.kSide / G0;
+    gV = w * tr0.upY + sim.v * sim.v * tr0.kUp / G0;
+    gLat = w * tr0.sideY + sim.v * sim.v * tr0.kSide / G0;
     ySeat = tr0.y;
   } else {
     const v2 = trainSpeed2(yRef);
     const ts = trackAt(sim.S - seat * CAR_GAP);
-    gV = ts.upY + v2 * ts.kUp / G0;
-    gLat = ts.sideY + v2 * ts.kSide / G0;
+    gV = w * ts.upY + v2 * ts.kUp / G0;
+    gLat = w * ts.sideY + v2 * ts.kSide / G0;
     ySeat = ts.y;
   }
   const overLimit = gV > LIM.gvMax || gV < LIM.gvMin || Math.abs(gLat) > LIM.glat;
   const caution = !overLimit && (gV > 4 || gV < -1 || Math.abs(gLat) > 0.8);
-  const state = !sim.running ? 'READY' : sim.paused ? 'HOLD' : overLimit ? 'LIMIT' : caution ? 'CAUTION' : 'SAFE';
+  const state = !sim.running ? 'READY' : sim.paused || sim.hold ? 'HOLD' : overLimit ? 'LIMIT' : caution ? 'CAUTION' : 'SAFE';
   hud.state.textContent = state;
   hud.state.className = 'clab-state-pill' + (overLimit ? ' hot' : caution ? ' caution' : '');
-  const seatTele = sim.tele && sim.tele.seats && sim.tele.seats[seat];
+  // the front seat's gauge follows the train as one point, and so does its peak: the report shows the same number
+  const seatTele = seat && sim.tele && sim.tele.seats && sim.tele.seats[seat];
   const peakG = (seatTele && Number.isFinite(seatTele.maxGV)) ? seatTele.maxGV
     : (sim.tele && Number.isFinite(sim.tele.maxGV) ? sim.tele.maxGV : gV);
   hud.peak.textContent = `Peak ${peakG >= 0 ? '+' : ''}${fmt(peakG, 2)} g`;
@@ -7783,9 +9169,10 @@ function updateHUD(){
   /* energy budget vs release at the crest (per unit mass) */
   if(track.sCrest != null && analysis && analysis.B){
     const yMin = analysis.B.h;
-    const eTot = 0.5 * analysis.A.v * analysis.A.v + G0 * (analysis.A.h - yMin);
-    const ke = 0.5 * sim.v * sim.v, pe = G0 * Math.max(0, yRef - yMin);
-    const heat = Math.min(sim.tele ? sim.tele.heat : 0, Math.max(0, eTot - ke - pe));
+    const eTot = 0.5 * analysis.A.v * analysis.A.v + world.g * (analysis.A.h - yMin);
+    const ke = 0.5 * sim.v * sim.v, pe = world.g * Math.max(0, yRef - yMin);
+    const past = lens.open && !sim.running && sim.S > track.sCrest;   // standing still in the lens: whatever is missing became heat
+    const heat = Math.min(past ? Infinity : sim.tele ? sim.tele.heat : 0, Math.max(0, eTot - ke - pe));
     const sum = Math.max(ke + pe + heat, 1e-6), w = x => (100 * x / Math.max(eTot, sum));
     const kePct = w(ke), pePct = w(pe), heatPct = w(heat);
     hud.eKE.style.width = kePct + '%';
@@ -7802,6 +9189,7 @@ function updateHUD(){
   }
   drawMiniMap();
   updateLapHUD();
+  syncProfileTrain();
 }
 
 /* ---------------- banner ---------------- */
@@ -7826,8 +9214,8 @@ function banner(msg, cls = '', ms = 2500){
 
 /* ---------------- cameras & pointer input ---------------- */
 let camMode = 'orbit';
-const CAMERA_MODES = ['orbit', 'onboard', 'chase', 'scenic'];
-const CAMERA_LABELS = { orbit: 'Orbit', onboard: 'Onboard', chase: 'Chase', scenic: 'Scenic' };
+const CAMERA_MODES = ['orbit', 'onboard', 'chase', 'scenic', 'film'];
+const CAMERA_LABELS = { orbit: 'Orbit', onboard: 'Onboard', chase: 'Chase', scenic: 'Scenic', film: 'Trackside' };
 const orbit = { theta: -0.95, phi: 0.42, radius: 175, target: new THREE.Vector3(60, 8, 28) };
 /* @clab-camera-fit-start */
 function fittedOrbitRadius(bounds, theta, phi, aspect, paddingY = 0.8, minimumRadius = 15){
@@ -7983,6 +9371,7 @@ function frameStationView(){
 function fitCoasterView(view = 'overview', announce = true){
   if(xrOn || !orbitFrameBounds) return;
   clearStationViews();
+  if(lens.open) setLensFollow(false);
   camMode = 'orbit';
   __clabGet('clab-btnCam').textContent = 'Camera: Orbit';
   orbit.theta = view === 'overview' ? -0.95 : 0;
@@ -8125,6 +9514,7 @@ function lightRebuild(){
   track = computeTrackData(design.points);
   rebuildTrackMeshes();
   rebuildMiniMap();
+  renderEnergyProfile();
 }
 function throttledRebuild(){
   const now = performance.now();
@@ -8142,15 +9532,2000 @@ function fullRebuild(){
   renderSectionLabels();
   syncLapMilestones();
   renderSafetyCoach();
+  renderEnergyProfile();
   renderProblems();
   updateOrbitTarget();
   rebuildTrees();
+  if(world !== WORLDS.earth) dressWorld();
   if(xrayMode) colorizeSpine();
   if(__clabGet('clab-btnChain')) syncPropUI();
   updateDesignChallenge();
   syncHistoryButtons();
   hideElementPreview();
 }
+
+/* ---------------- energy profile (Build tab) ---------------- */
+/* Height against distance, with the train's total-energy height drawn over it. The
+   train can only be where the track is under the energy line; the gap is v²/2g. */
+const profileSvg = __clabGet('clab-profileSvg'), profileNote = __clabGet('clab-profileNote');
+const PROFILE = { left: 22, right: 296, top: 10, bottom: 128, step: 8 };
+const profileView = { yMax: 40, drag: -1, forecast: null, commit: 0 };
+const profileX = s => PROFILE.left + (PROFILE.right - PROFILE.left) * s / track.L;
+const profileY = h => PROFILE.bottom - (PROFILE.bottom - PROFILE.top) * h / profileView.yMax;
+const nodeArc = i => track.s[Math.min(M - 1, Math.round(i * M / design.points.length))];
+profileSvg.innerHTML = '<g class="clab-profile-grid" aria-hidden="true"></g><rect class="clab-profile-zone" y="10" height="118"/><text class="clab-profile-tag" y="141" text-anchor="end">BRAKES</text>'
+  + '<path class="clab-profile-gap"/><path class="clab-profile-track"/><path class="clab-profile-ideal"/><path class="clab-profile-real"/>'
+  + '<g class="clab-profile-tight"><path/></g><g class="clab-profile-stop"><circle r="7"/><path d="M-3-3 3 3M3-3-3 3"/></g>'
+  + '<g class="clab-profile-nodes"></g><circle class="clab-profile-train" r="4.5"/>';
+const profilePart = name => profileSvg.querySelector('.clab-profile-' + name);
+const profileNodes = profilePart('nodes'), profileTrain = profilePart('train');
+const showPart = (el, on) => { el.style.display = on ? '' : 'none'; };
+showPart(profileTrain, false);
+function profilePath(heights, from = 0, to = M - 1){
+  let d = '';
+  for(let i = from; i <= to; i += PROFILE.step) d += (d ? 'L' : 'M') + profileX(track.s[i]).toFixed(1) + ' ' + profileY(heights[i]).toFixed(1);
+  return d;
+}
+function syncProfileNodes(){
+  const count = design.points.length;
+  while(profileNodes.children.length > count) profileNodes.lastChild.remove();
+  while(profileNodes.children.length < count){
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'clab-profile-node');
+    for(const [name, value] of [['role', 'slider'], ['aria-orientation', 'vertical'], ['aria-valuemin', '0.5'], ['aria-valuemax', '45'], ['aria-describedby', 'clab-profileHelp']]) g.setAttribute(name, value);
+    g.innerHTML = '<circle class="hit" r="11"/><circle class="dot" r="3.6"/>';
+    profileNodes.appendChild(g);
+  }
+  const current = selIdx >= 0 && selIdx < count ? selIdx : 0;
+  design.points.forEach((p, i) => {
+    const g = profileNodes.children[i];
+    g.dataset.node = i;
+    g.setAttribute('transform', `translate(${profileX(nodeArc(i)).toFixed(1)} ${profileY(p.y).toFixed(1)})`);
+    g.setAttribute('tabindex', i === current ? '0' : '-1');
+    g.classList.toggle('on', i === selIdx);
+    g.setAttribute('aria-label', `Node ${i} height`);
+    g.setAttribute('aria-valuenow', p.y.toFixed(1));
+    g.setAttribute('aria-valuetext', p.y.toFixed(1) + ' meters');
+    g.setAttribute('aria-disabled', String(!!sim.running));
+  });
+}
+function profileMessage(real, ideal){
+  if(track.sCrest == null) return 'Raise an early node at least 4 m above the station. That first hill is where the train gets its energy.';
+  if(real.stallIdx >= 0){
+    const i = real.stallIdx, node = nearestNodeForSample(i);
+    if(ideal.stallIdx >= 0) return `The train stops near node ${node}. That hill is higher than the energy it started with, so it would stop there even without friction. Lower the hill or raise the first one.`;
+    return `With friction, the train stops near node ${node}. By then ${fmt(ideal.head[i] - real.head[i], 1)} m of its energy height has turned into heat. Lower that hill, or raise the first one.`;
+  }
+  let end = M - 1;
+  while(end > 0 && track.s[end] > track.L - brakeLen()) end--;
+  const tight = real.tight ? ` Its hardest climb is near node ${nearestNodeForSample(real.tight.idx)}, with ${fmt(real.tight.spare, 1)} m of energy height to spare.` : '';
+  return `The train makes it round.${tight} Friction turns ${fmt(ideal.head[end] - real.head[end], 1)} m into heat before the brakes.`;
+}
+/* @clab-wall-start */
+/* The energy bar, standing along the whole track. Its height is all the energy the train has
+   been given, as meters it could be lifted: below the rails that energy is height, above them
+   it is motion, and the part at the top has turned into heat. */
+const WALL_STEP = 8;
+function wallColumns(t, real, ideal, count, step){
+  const out = [], end = real.stallIdx >= 0 ? real.stallIdx : count - 1;
+  let given = 0, i = 0;
+  for(let k = 0; k <= end; k++){
+    // brakes and friction give nothing back, so the total never falls
+    given = Math.max(given, ideal.stallIdx >= 0 && k > ideal.stallIdx ? 0 : ideal.head[k], real.head[k]);
+    if(k === i || k === end){ out.push({ i: k, rail: t.y[k], left: Math.max(t.y[k], real.head[k]), given }); i += step; }
+  }
+  return out;
+}
+/* @clab-wall-end */
+const energyWall = { on: false, columns: [], stalled: false, told: 0 };
+const wallMax = Math.floor(M / WALL_STEP) + 2, wallGeo = new THREE.BufferGeometry();
+wallGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(wallMax * 6), 3));
+wallGeo.setAttribute('span', new THREE.BufferAttribute(new Float32Array(wallMax * 8), 4));
+wallGeo.setAttribute('calm', new THREE.BufferAttribute(new Float32Array(wallMax * 2), 1));
+{
+  const index = [];
+  for(let k = 0; k < wallMax - 1; k++) index.push(k * 2, k * 2 + 1, k * 2 + 2, k * 2 + 2, k * 2 + 1, k * 2 + 3);
+  wallGeo.setIndex(index);
+}
+const wallMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.DoubleSide, extensions: { derivatives: true },
+  uniforms: { high: { value: new THREE.Color(COL.pe) }, motion: { value: new THREE.Color(COL.ke) }, heat: { value: new THREE.Color(COL.heat) }, strength: { value: 1 }, near: { value: 0 } },
+  vertexShader: 'attribute vec4 span; attribute float calm; varying vec4 vSpan; varying float vY; varying float vCalm; varying float vAway; void main(){ vSpan = span; vCalm = calm; vec4 p = modelMatrix * vec4(position, 1.0); vY = p.y; vAway = distance(p.xyz, cameraPosition); gl_Position = projectionMatrix * viewMatrix * p; }',
+  fragmentShader: [
+    'varying vec4 vSpan; varying float vY; varying float vCalm; varying float vAway;',   // span: rails, energy left, energy given, distance
+    'uniform vec3 high, motion, heat; uniform float strength, near;',
+    'void main(){',
+    '  float px = max(fwidth(vY), 0.0004);',
+    '  vec3 c = high * 1.12; float a = 0.34 * vCalm;',
+    '  if(vY > vSpan.y){ c = heat; a = 0.46; }',
+    '  else if(vY > vSpan.x){',
+    '    float up = vY - vSpan.x, rung = abs(fract(up / 5.0 + 0.5) - 0.5) * 5.0;',   // a thin line for every 5 m
+    '    c = motion; a = mix(0.2, 0.36, vCalm) + 0.26 * (1.0 - smoothstep(0.5, 1.4, rung / px)) * step(1.5, up);',
+    '  }',
+    '  float left = 1.0 - smoothstep(1.0, 2.3, abs(vY - vSpan.y) / px);',
+    '  c = mix(c, vec3(0.74, 0.92, 1.0), left); a = max(a, left * 0.95);',
+    '  float given = (1.0 - smoothstep(1.0, 2.6, (vSpan.z - vY) / px)) * step(fract(vSpan.w / 6.0), 0.58);',
+    '  c = mix(c, vec3(1.0, 0.94, 0.78), given); a = max(a, given * 0.95);',
+    '  gl_FragColor = vec4(c, min(1.0, a * strength) * smoothstep(near * 0.5, near * 0.88 + 0.001, vAway));',
+    '}'
+  ].join('\n')
+});
+const wallMesh = new THREE.Mesh(wallGeo, wallMat), wallPost = new THREE.Group();
+wallMesh.frustumCulled = false; wallMesh.raycast = function(){}; wallMesh.renderOrder = 3; wallMesh.visible = wallPost.visible = false;
+for(const hex of [COL.pe, COL.ke, COL.heat]){
+  const part = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: hex, toneMapped: false, fog: false }));
+  part.raycast = function(){}; part.renderOrder = 4; wallPost.add(part);
+}
+scene.add(wallMesh, wallPost);
+const wallKey = __clabGet('clab-wallKey'), wallNumbers = ['high', 'motion', 'heat'].map(name => wallKey.querySelector(`[data-part="${name}"] b`));
+/* the same rule the train obeys: inspection runs and the friction switch leave friction out */
+function wallFriction(){ return !sim.running ? friction : sim.lab ? lab.friction : !(sim.cert || sim.exploreCheck || sim.ride) && friction; }
+function buildEnergyWall(rubbed = forecastTrack(track, true), ideal = forecastTrack(track, false)){
+  energyWall.columns = []; energyWall.friction = wallFriction();
+  const real = energyWall.friction ? rubbed : ideal;
+  if(track.sCrest != null) energyWall.columns = wallColumns(track, real, ideal, M, WALL_STEP).slice(0, wallMax);
+  energyWall.stalled = real.stallIdx >= 0;
+  const { position, span, calm } = wallGeo.attributes;
+  energyWall.columns.forEach((col, k) => {
+    const p = track.pos[col.i], still = Math.max(0, Math.min(1, track.upY[col.i] * 1.6));   // a loop passes over itself, so it is drawn fainter
+    for(const q of [k * 2, k * 2 + 1]){
+      position.setXYZ(q, p.x, q % 2 ? col.given : 0.03, p.z);
+      span.setXYZW(q, col.rail, col.left, col.given, track.s[col.i]); calm.setX(q, still);
+    }
+  });
+  wallGeo.setDrawRange(0, Math.max(0, energyWall.columns.length - 1) * 6);
+  position.needsUpdate = span.needsUpdate = calm.needsUpdate = true;
+  tellEnergyWall();
+}
+function tellEnergyWall(){
+  const young = lensYoung(), launched = design.propulsion.mode === 'launch';
+  __clabGet('clab-wallSay').textContent = !energyWall.columns.length ? 'Give the track a first hill to see its energy.'
+    : energyWall.stalled ? (young ? 'The wall stops where the train runs out of energy.' : 'The wall stops where the train runs out of energy. That hill is higher than the energy that is left.')
+    : young ? 'Tall blue means fast! Tall purple means high up.'
+    : `The ${launched ? 'motors give' : 'lift gives'} the train energy up to the dashed line. Tall blue means fast. ${energyWall.friction ? 'Orange is lost to friction and air.' : 'This train has no friction, so only the brakes make heat.'}`;
+}
+/* the three parts at the train, in meters */
+function wallSplit(){
+  const s = ((sim.S % track.L) + track.L) % track.L, at = trackAt(s).y, moving = sim.v * sim.v / (2 * world.g);
+  if(design.propulsion.mode !== 'launch' && track.sCrest != null && s < track.sCrest) return { s, high: at, motion: moving, heat: 0 };   // the chain is still giving energy
+  const k = energyWall.columns.findIndex(col => track.s[col.i] >= s), col = energyWall.columns[k < 0 ? energyWall.columns.length - 1 : k];
+  return { s, high: at, motion: moving, heat: Math.max(0, (col ? col.given : at + moving) - at - moving) };
+}
+const wallAt = new THREE.Vector3(), wallT = new THREE.Vector3(), wallU = new THREE.Vector3();
+function updateEnergyWall(){
+  if(energyWall.on && track && energyWall.friction !== wallFriction()) buildEnergyWall();
+  const show = energyWall.on && !!track && energyWall.columns.length > 1 && camMode !== 'onboard' && !xrOn && !ride.active;
+  wallMesh.visible = show;
+  if(show){
+    wallMat.uniforms.strength.value = isCoasterHighContrast() ? 1.3 : 1;
+    if(energyWall.theme !== visualTheme){   // the same three colors as the dashboard
+      energyWall.theme = visualTheme;
+      const css = getComputedStyle(rootEl);
+      ['pe', 'ke', 'heat'].forEach((name, k) => {
+        const hex = css.getPropertyValue('--' + name).trim(), color = /^#[0-9a-f]{6}$/i.test(hex) ? hex : COL[name];
+        wallMat.uniforms[['high', 'motion', 'heat'][k]].value.set(color); wallPost.children[k].material.color.set(color);
+      });
+    }
+  }
+  if(wallKey.hidden === (energyWall.on && camMode !== 'onboard' && !ride.active)) wallKey.hidden = !wallKey.hidden;
+  const live = show && (sim.running || lens.open);
+  wallPost.visible = live;
+  wallMat.uniforms.near.value = orbit.radius * 0.6;
+  if(!live){
+    if(energyWall.told){ energyWall.told = 0; for(const b of wallNumbers) b.textContent = ''; }
+    return;
+  }
+  const part = wallSplit(); frameAt(sim.S, wallAt, wallT, wallU);
+  wallMat.uniforms.near.value = camera.position.distanceTo(wallAt);
+  const wide = Math.max(0.3, Math.min(1.5, camera.position.distanceTo(wallAt) * 0.0075));
+  let from = 0.03;
+  [part.high, part.motion, part.heat].forEach((tall, k) => {
+    const box = wallPost.children[k]; box.visible = tall > 0.05;
+    box.position.set(wallAt.x, from, wallAt.z); box.scale.set(wide, Math.max(0.01, tall), wide); from += tall;
+  });
+  const now = performance.now();
+  if(sim.running && now - energyWall.told < 160) return;
+  energyWall.told = now;
+  [part.high, part.motion, part.heat].forEach((tall, k) => { const text = `${tall.toFixed(0)} m`; if(wallNumbers[k].textContent !== text) wallNumbers[k].textContent = text; });
+}
+__clabGet('clab-btnWall').addEventListener('click', () => {
+  energyWall.on = !energyWall.on;
+  __clabGet('clab-btnWall').setAttribute('aria-pressed', String(energyWall.on));
+  if(energyWall.on && track) buildEnergyWall();
+  updateEnergyWall(); wakeCoasterView();
+});
+function renderEnergyProfile(){
+  if(!track) return;
+  const hasLift = track.sCrest != null, real = forecastTrack(track, true), ideal = forecastTrack(track, false);
+  profileView.forecast = real;
+  if(energyWall.on) buildEnergyWall(real, ideal);
+  // hold the scale still during a drag, or the dot slides away from the pointer
+  if(profileView.drag < 0){
+    let top = 12;
+    for(let i = 0; i < M; i += PROFILE.step) top = Math.max(top, track.y[i], ideal.head[i]);
+    for(const p of design.points) top = Math.max(top, p.y);
+    profileView.yMax = Math.ceil((top + 1) / 5) * 5;
+  }
+  const tick = profileView.yMax > 30 ? 10 : 5;
+  let grid = '';
+  for(let h = 0; h <= profileView.yMax; h += tick){
+    const y = profileY(h).toFixed(1);
+    grid += `<path d="M${PROFILE.left} ${y}H${PROFILE.right}"/><text x="${PROFILE.left - 4}" y="${(+y + 3.4).toFixed(1)}" text-anchor="end">${h}</text>`;
+  }
+  profilePart('grid').innerHTML = grid + `<text x="${PROFILE.left}" y="141">0 m</text><text x="${(PROFILE.left + PROFILE.right) / 2}" y="141" text-anchor="middle">Track: ${fmt(track.L, 0)} m long</text>`;
+  const zone = profilePart('zone'), brakeX = profileX(track.L - brakeLen());
+  zone.setAttribute('x', brakeX.toFixed(1));
+  zone.setAttribute('width', (PROFILE.right - brakeX).toFixed(1));
+  profilePart('tag').setAttribute('x', PROFILE.right);
+  const base = profileY(0).toFixed(1), rail = profilePath(track.y);
+  profilePart('track').setAttribute('d', `${rail}V${base}H${PROFILE.left}Z`);
+  const end = real.stallIdx >= 0 ? real.stallIdx : M - 1;
+  for(const [name, on] of [['gap', hasLift], ['ideal', hasLift], ['real', hasLift], ['tight', !!real.tight && real.stallIdx < 0], ['stop', real.stallIdx >= 0]]) showPart(profilePart(name), on);
+  if(hasLift){
+    let back = '';
+    for(let i = end - end % PROFILE.step; i >= 0; i -= PROFILE.step) back += 'L' + profileX(track.s[i]).toFixed(1) + ' ' + profileY(track.y[i]).toFixed(1);
+    const energy = profilePath(real.head, 0, end);
+    profilePart('real').setAttribute('d', energy);
+    profilePart('gap').setAttribute('d', energy + back + 'Z');
+    profilePart('ideal').setAttribute('d', profilePath(ideal.head, 0, ideal.stallIdx >= 0 ? ideal.stallIdx : M - 1));
+    if(real.stallIdx >= 0) profilePart('stop').setAttribute('transform', `translate(${profileX(track.s[end]).toFixed(1)} ${profileY(track.y[end]).toFixed(1)})`);
+    else if(real.tight){
+      const i = real.tight.idx, x = profileX(track.s[i]).toFixed(1);
+      profilePart('tight').firstChild.setAttribute('d', `M${x} ${profileY(track.y[i]).toFixed(1)}V${profileY(real.head[i]).toFixed(1)}`);
+    }
+  }
+  const message = profileMessage(real, ideal);
+  profileNote.textContent = message;
+  profileNote.classList.toggle('warn', !hasLift || real.stallIdx >= 0);
+  profileSvg.setAttribute('aria-label', 'Energy profile: track height and train energy along the circuit. ' + message);
+  syncProfileNodes();
+  refreshLens();
+}
+function syncProfileTrain(){
+  const on = (sim.running || lens.open) && !!track, locked = String(!!sim.running);
+  if((profileTrain.style.display === '') !== on) showPart(profileTrain, on);
+  if(profileTrain.dataset.locked !== locked){
+    profileTrain.dataset.locked = locked;
+    for(const g of profileNodes.children) g.setAttribute('aria-disabled', locked);
+  }
+  if(!on) return;
+  const s = ((sim.S % track.L) + track.L) % track.L;
+  profileTrain.setAttribute('cx', profileX(s).toFixed(1));
+  profileTrain.setAttribute('cy', profileY(trackAt(s).y).toFixed(1));
+}
+function setProfileHeight(idx, height){
+  if(designLocked()) return;
+  const p = design.points[idx];
+  p.y = Math.max(0.5, Math.min(45, Math.round(height * 10) / 10));
+  handleGroup.children[idx].position.y = p.y;
+  userTouched = true;
+  syncPointCard(); throttledRebuild(); syncProfileNodes();
+}
+function commitProfileEdit(){
+  if(!profileView.commit) return;
+  clearTimeout(profileView.commit);
+  profileView.commit = 0;
+  if(__clabDead || sim.running) return;
+  fullRebuild(); syncPointCard(); saveDesign();
+}
+profileSvg.addEventListener('pointerdown', e => {
+  if(!e.target.closest('.clab-profile-node') || designLocked()) return;
+  // loops stack nodes closely, so take the nearest dot, not the topmost hit area
+  let idx = -1, best = Infinity;
+  [...profileNodes.children].forEach((g, i) => {
+    const r = g.lastChild.getBoundingClientRect();
+    const d = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
+    if(d < best){ best = d; idx = i; }
+  });
+  if(idx < 0) return;
+  e.preventDefault();
+  commitProfileEdit();
+  selectPoint(idx);
+  profileNodes.children[idx].focus({ preventScroll: true });
+  profileView.drag = idx;
+  profileView.from = design.points[idx].y; profileView.startY = e.clientY;
+  if(profileSvg.setPointerCapture) profileSvg.setPointerCapture(e.pointerId);
+});
+profileSvg.addEventListener('pointermove', e => {
+  if(profileView.drag < 0) return;
+  const box = profileSvg.getBoundingClientRect(), perPixel = 145 / Math.max(1, box.height) * profileView.yMax / (PROFILE.bottom - PROFILE.top);
+  setProfileHeight(profileView.drag, profileView.from + (profileView.startY - e.clientY) * perPixel);
+});
+function endProfileDrag(){
+  if(profileView.drag < 0) return;
+  const moved = design.points[profileView.drag] && design.points[profileView.drag].y !== profileView.from;
+  profileView.drag = -1;
+  if(moved && !sim.running){ fullRebuild(); syncPointCard(); saveDesign(); }
+}
+profileSvg.addEventListener('pointerup', endProfileDrag);
+profileSvg.addEventListener('pointercancel', endProfileDrag);
+profileSvg.addEventListener('keydown', e => {
+  const g = e.target.closest('.clab-profile-node');
+  if(!g || e.ctrlKey || e.metaKey || e.altKey) return;
+  const idx = +g.dataset.node, count = design.points.length;
+  const rise = { ArrowUp: 0.5, ArrowDown: -0.5, PageUp: 2, PageDown: -2 }[e.key], hop = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if(!rise && !hop) return;
+  e.preventDefault(); e.stopPropagation();
+  if(hop){
+    commitProfileEdit();
+    selectPoint((idx + hop + count) % count);
+    profileNodes.children[selIdx].focus({ preventScroll: true });
+    return;
+  }
+  if(selIdx !== idx) selectPoint(idx);
+  setProfileHeight(idx, design.points[idx].y + rise);
+  clearTimeout(profileView.commit);
+  profileView.commit = setTimeout(commitProfileEdit, 260);
+});
+profileSvg.addEventListener('focusout', commitProfileEdit);
+
+/* ---------------- physics lens: why it feels like that, right here ---------------- */
+const lensBox = __clabGet('clab-lens'), lensWalk = __clabGet('clab-lensWalk');
+// the race being run, if any: its question, the student's guesses, and the measured laps
+const lab = { q: null, guess: {}, friction: true, results: null, follow: false, zoomed: false };
+const lens = { open: false, follow: true, aim: null, forecast: null, key: null, last: -1e9, home: null, kind: '', spots: null };
+/* the curve circle: the circle this bit of track belongs to, drawn on the track itself */
+const curveGroup = new THREE.Group();
+const curveMat = new THREE.MeshBasicMaterial({ color: 0x7ce2ef, transparent: true, opacity: 0.62, depthWrite: false, toneMapped: false });
+// a wide circle needs a thinner line for its size than a tight one
+const curveRings = [[18, 0.0105], [40, 0.006], [85, 0.0032], [Infinity, 0.0018]].map(([upTo, tube]) => ({ upTo, geo: new THREE.TorusGeometry(1, tube, 6, 160) }));
+const curveRing = new THREE.Mesh(curveRings[0].geo, curveMat);
+const curveSpoke = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1, 8), curveMat);
+const curveHub = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 10), curveMat);
+const curveTag = (() => {
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 80;
+  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  sprite.renderOrder = 5; sprite.userData = { cv, tex, text: '' };
+  return sprite;
+})();
+curveGroup.add(curveRing, curveSpoke, curveHub, curveTag);
+curveGroup.visible = false;
+scene.add(curveGroup);
+const vectorSide = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 5, 0xff8fb1, 1.4, 0.75);
+vectorGroup.add(vectorSide);
+const lensP = new THREE.Vector3(), lensT = new THREE.Vector3(), lensU = new THREE.Vector3(), lensS = new THREE.Vector3(),
+  lensC = new THREE.Vector3(), lensN = new THREE.Vector3(), LENS_Z = new THREE.Vector3(0, 0, 1), LENS_Y = new THREE.Vector3(0, 1, 0);
+function paintCurveTag(text){
+  const data = curveTag.userData;
+  if(data.text === text) return;
+  data.text = text;
+  const g = data.cv.getContext('2d');
+  g.clearRect(0, 0, 256, 80);
+  g.beginPath();
+  if(g.roundRect) g.roundRect(4, 4, 248, 72, 18); else g.rect(4, 4, 248, 72);
+  g.fillStyle = 'rgba(8,20,30,0.9)'; g.fill();
+  g.strokeStyle = '#7ce2ef'; g.lineWidth = 4; g.stroke();
+  g.fillStyle = '#fff'; g.font = '700 38px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, 128, 42, 232);
+  data.tex.needsUpdate = true;
+}
+function lensForecast(){
+  if(lens.forecast && lens.track === track && lens.friction === friction && lens.place === world && lens.mode === design.propulsion.mode && lens.accel === design.propulsion.accel) return lens.forecast;
+  Object.assign(lens, { track, friction, place: world, mode: design.propulsion.mode, accel: design.propulsion.accel, spots: null, stops: null });
+  lens.forecast = forecastTrack(track, friction);
+  return lens.forecast;
+}
+/* the spots worth a look: extremes of this track, not of tracks in general */
+function lensSpots(){
+  const f = lensForecast();
+  if(lens.spots) return lens.spots;
+  const end = f.stallIdx >= 0 ? f.stallIdx - 1 : M - 1, spots = {};
+  const from = track.sCrest == null ? 0 : track.crestIdx, stop = track.L - brakeLen();
+  const pick = score => { let best = -Infinity, at = -1; for(let i = from; i <= end && track.s[i] < stop; i++){ const x = score(i); if(x > best){ best = x; at = i; } } return at; };
+  spots.fast = pick(i => f.v2[i]); spots.heavy = pick(i => f.gV[i]); spots.light = pick(i => -f.gV[i]); spots.side = pick(i => Math.abs(f.gLat[i]));
+  return lens.spots = spots;
+}
+/* A walk around the student's own track: the places worth understanding, in order, each
+   with something to look for. The story above the question answers it. */
+function tourStops(){
+  const a = analysis, spots = lensSpots(), at = i => i >= 0 ? track.s[i] : null, stops = [];
+  if(!a || track.sCrest == null) return stops;
+  let steep = track.crestIdx;
+  for(let i = steep; a.B && i < a.B.idx; i++) if(track.Ty[i] < track.Ty[steep]) steep = i;
+  const add = (name, s, ask) => { if(Number.isFinite(s) && !stops.some(x => Math.abs(x.s - s) < 5)) stops.push({ name, s, ask }); };
+  add(design.propulsion.mode === 'launch' ? 'The launch' : 'The lift', design.propulsion.mode === 'launch' && a.L ? a.L.s * 0.6 : a.A.s * 0.55, design.propulsion.mode === 'launch' ? 'Watch the blue motion bar as you move along the launch. Where does that energy come from?' : 'Watch the pink height bar as you move along the lift. Where does that energy come from?');
+  add('The first crest', a.A.s, 'Almost all your energy is height here. Will the train ever be this high again? Why not?');
+  if(a.B) add('The drop', at(steep), 'Move the slider a little. Which bar shrinks, and which one grows?');
+  if(a.B) add('The valley', a.B.s, 'Look at the curve circle. Would a smaller circle press harder or softer?');
+  if(a.C) add('Upside down', a.C.s, 'Which way does each arrow point here? What stops the riders from falling?');
+  add('The heaviest spot', at(spots.heavy), 'Is it the speed or the tight curve that makes this the heaviest place? Open the math to check.');
+  add('The lightest spot', at(spots.light), 'Compare the seat arrow with the gravity arrow. What would a loose cap do here?');
+  if(a.D) add('The turn', a.D.s, 'Look from behind. Is there a pink side arrow? When it disappears, the tilt is right for this speed.');
+  add('The brakes', track.L - brakeLen() * 0.6, 'The train must stop, so where does the last of its motion energy go?');
+  return stops.sort((x, y) => x.s - y.s);
+}
+function syncTour(s){
+  const stops = lens.stops || (lens.stops = tourStops()), here = stops.findIndex(x => Math.abs(x.s - s) < 1.5), ask = __clabGet('clab-lensAsk');
+  __clabGet('clab-lensStop').textContent = here >= 0 ? `${here + 1} of ${stops.length} · ${stops[here].name}` : `Tour: ${stops.length} stops`;
+  __clabGet('clab-lensPrev').disabled = sim.running || !stops.some(x => x.s < s - 1.5);
+  const next = __clabGet('clab-lensNext'), more = stops.some(x => x.s > s + 1.5);
+  next.disabled = sim.running || !stops.length; next.textContent = more ? 'Next stop ›' : 'Start again';
+  ask.hidden = here < 0 || sim.running;
+  if(!ask.hidden) ask.textContent = stops[here].ask;
+}
+function tourTo(step){
+  const stops = lens.stops || (lens.stops = tourStops()), s = sim.S;
+  const to = step > 0 ? stops.find(x => x.s > s + 1.5) || stops[0] : [...stops].reverse().find(x => x.s < s - 1.5);
+  if(to){ probeTo(to.s); aimLens(); lensSay(to.name + '. '); }
+}
+function lensSpot(S){
+  const s = ((S % track.L) + track.L) % track.L, f = lensForecast();
+  return {
+    stuck: !sim.running && f.stallIdx >= 0 && s > track.s[f.stallIdx] + 1,
+    station: s < 5 && Math.abs(sim.v) < 0.5,
+    lift: design.propulsion.mode !== 'launch' && track.sCrest != null && s < track.sCrest - 1,
+    launch: design.propulsion.mode === 'launch' && !!(analysis && analysis.L) && s < analysis.L.s,
+    brakes: s > track.L - brakeLen() && Math.abs(sim.v) > 3.05
+  };
+}
+/* Park the train anywhere on the track, moving as fast as the model says it would be. */
+function probeTo(S){
+  if(sim.running || !track) return;
+  stopTelemetryReplay();
+  S = Math.max(0, Math.min(track.L - 1, S));
+  const f = lensForecast();
+  trackAt(S);
+  const i = TMP.i, j = Math.min(M - 1, i + 1);
+  sim.S = sim.prevS = S; sim.v = Math.sqrt(Math.max(0, f.v2[i] + (f.v2[j] - f.v2[i]) * TMP.f));
+  wakeCoasterView();
+  updateLens(true);
+}
+const lensGrave = (x, unit, d = 1) => (x < 0 ? '\u2212' : '') + fmt(Math.abs(x), d) + ' ' + unit;
+function lensNow(){
+  const at = trackAt(sim.S), f = lensForces(at, sim.v, world.g, G0);
+  return { f, kind: lensKind(f, lensSpot(sim.S)) };
+}
+function lensYoung(){ const band = rideBand(); return band === 'k2' || band === 'g35'; }
+function updateLens(force = false){
+  if(!lens.open || !track) return;
+  updateCurveCircle();
+  const now = performance.now();
+  if(!force && now - lens.last < 90) return;
+  lens.last = now;
+  const { f, kind } = lensNow(), s = ((sim.S % track.L) + track.L) % track.L, section = kind === 'stuck' ? 'Out of reach' : rideSectionAt(s);
+  lens.kind = kind;
+  __clabGet('clab-lensWhere').textContent = `${section} · ${fmt(s, 0)} m`;
+  lensWalk.max = String(Math.floor(track.L - 1)); lensWalk.value = String(Math.round(s));
+  lensWalk.disabled = sim.running;
+  lensWalk.setAttribute('aria-valuetext', `${section}, ${fmt(s, 0)} meters along, ${fmt(Math.abs(sim.v), 1)} meters per second, seat force ${lensGrave(f.seat, 'g')}`);
+  __clabGet('clab-lensSide').innerHTML = lensPicture(f, 'side');
+  __clabGet('clab-lensBack').innerHTML = lensPicture(f, 'back');
+  __clabGet('clab-lensKeySpeed').textContent = lensGrave(Math.abs(sim.v), 'm/s');
+  __clabGet('clab-lensKeyGrav').textContent = lensGrave(f.weight, 'g');
+  __clabGet('clab-lensKeySeat').textContent = lensGrave(f.seat, 'g');
+  __clabGet('clab-lensKeySide').textContent = lensGrave(Math.abs(f.side), 'g');
+  __clabGet('clab-lensKeyBend').textContent = f.radius > 150 ? 'nearly straight' : fmt(f.radius, 0) + ' m radius';
+  const story = lensStory(kind, f, lensYoung()), storyEl = __clabGet('clab-lensStory');
+  if(storyEl.textContent !== story) storyEl.textContent = story;
+  syncTour(s);
+  __clabGet('clab-lensPack').textContent = kind === 'stuck' ? '' : lensBackpack(f.seat);
+  if(__clabGet('clab-lensMath').open) __clabGet('clab-lensRows').innerHTML = kind === 'stuck' ? '<dt>No numbers here</dt><dd>The train never arrives.</dd>'
+    : lensMath(f, G0).map(([name, sum]) => `<dt>${name}</dt><dd>${sum}</dd>`).join('');
+}
+function updateCurveCircle(){
+  frameAt(sim.S, lensP, lensT, lensU);
+  const at = trackAt(sim.S), k = Math.hypot(at.kUp, at.kSide), on = lens.open && k > 1 / 150 && !xrOn;
+  curveGroup.visible = on;
+  if(!on) return;
+  lensS.crossVectors(lensU, lensT).normalize();
+  lensN.copy(lensU).multiplyScalar(at.kUp / k).addScaledVector(lensS, at.kSide / k).normalize();
+  const r = 1 / k;
+  lensC.copy(lensP).addScaledVector(lensN, r);
+  curveRing.geometry = curveRings.find(ring => r <= ring.upTo).geo;
+  curveRing.position.copy(lensC); curveRing.scale.setScalar(r);
+  curveRing.quaternion.setFromUnitVectors(LENS_Z, lensS.crossVectors(lensT, lensN).normalize());
+  curveSpoke.position.copy(lensP).addScaledVector(lensN, r / 2); curveSpoke.scale.set(1, r, 1);
+  curveSpoke.quaternion.setFromUnitVectors(LENS_Y, lensN);
+  curveHub.position.copy(lensC);
+  // sized by its distance from the camera, so it stays readable near and far
+  const size = Math.max(3, Math.min(18, camera.position.distanceTo(lensP) * 0.15));
+  curveTag.position.copy(lensP).addScaledVector(lensN, r * 0.55).addScaledVector(lensT, size * 0.2);
+  curveTag.scale.set(size, size * 80 / 256, 1);
+  paintCurveTag('r = ' + fmt(r, 0) + ' m');
+}
+function lensCamera(){
+  if(lab.follow && sim.lab){ raceCamera(); return; }
+  if(!lens.open || !lens.follow || camMode !== 'orbit' || stationShot || dragging || !track) return;
+  frameAt(sim.S - TRAIN_CARS * CAR_GAP * 0.3, lensP, lensT, lensU);
+  orbitAutoFit = false;
+  orbit.target.lerp(lensP.addScaledVector(lensU, 1.2), reducedMotion() ? 1 : 0.16);
+  if(lens.aim){
+    const ease = reducedMotion() ? 1 : 0.1, turn = lens.aim.theta - orbit.theta, tip = lens.aim.phi - orbit.phi, zoom = lens.aim.radius - orbit.radius;
+    orbit.theta += turn * ease; orbit.phi += tip * ease; orbit.radius += zoom * ease;
+    wakeCoasterView();
+    if(Math.abs(turn) + Math.abs(tip) + Math.abs(zoom) * 0.02 < 0.004) lens.aim = null;
+  }
+}
+/* Turn to look across the track, from whichever side is nearer: that shows the curve circle
+   and the arrows face on. A flat corner is seen from higher up. */
+function aimLens(){
+  if(!lens.follow || camMode !== 'orbit' || sim.running || !track) return;
+  frameAt(sim.S, lensP, lensT, lensU);
+  lensS.crossVectors(lensU, lensT);
+  const f = lensForces(trackAt(sim.S), sim.v, world.g, G0), facing = Math.atan2(lensS.x, lensS.z);
+  let turn = (facing - orbit.theta) % Math.PI;
+  if(turn > Math.PI / 2) turn -= Math.PI; else if(turn < -Math.PI / 2) turn += Math.PI;
+  lens.aim = { theta: orbit.theta + turn + 0.22, phi: f.kCorner > Math.abs(f.kPitch) && f.bend > 0.3 ? 0.75 : 0.24, radius: Math.max(34, Math.min(62, f.radius * 2.5)) };
+}
+for(const kind of ['pointerdown', 'wheel']) canvas.addEventListener(kind, () => { lens.aim = null; }, { passive: true });
+function setLensFollow(on){
+  lens.follow = on;
+  __clabGet('clab-lensFollow').checked = on;
+}
+function openLens(S, focus = true){
+  if(!track) return;
+  if(!lens.open){
+    lens.home = sim.running ? null : { S: sim.S, v: sim.v };
+    lens.open = true;
+    lensBox.hidden = false;
+    __clabGet('clab-btnLens').setAttribute('aria-pressed', 'true');
+    __clabGet('clab-btnLens').setAttribute('aria-expanded', 'true');
+    if(camMode === 'orbit'){ clearStationViews(); orbit.radius = Math.min(orbit.radius, 52); userTouched = true; }
+    setLensFollow(true);
+  }
+  if(!sim.running) probeTo(S != null ? S : sim.S > 6 && sim.S < track.L - 6 ? sim.S : analysis && analysis.B ? analysis.B.s : track.L * 0.3);
+  updateLens(true);
+  shiftViewForLens();
+  aimLens();
+  if(focus){
+    lensBox.focus({ preventScroll: true });
+    lensBox.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }
+}
+/* The lens covers part of the picture, so slide the picture to put the train in the
+   middle of what is left. */
+function shiftViewForLens(){
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if(!lens.open || w < 1 || h < 1){ if(camera.view) camera.clearViewOffset(); return; }
+  const view = canvas.getBoundingClientRect(), box = lensBox.getBoundingClientRect(), wide = box.width > view.width * 0.75;
+  const x = wide ? 0 : Math.max(0, view.right - box.left) / 2, y = wide ? Math.max(0, view.bottom - box.top) / 2 : 0;
+  camera.setViewOffset(w, h, Math.min(x, w * 0.36), Math.min(y, h * 0.36), w, h);
+}
+function closeLens(){
+  if(!lens.open) return;
+  lens.open = false; shiftViewForLens();
+  lensBox.hidden = true; curveGroup.visible = false;
+  __clabGet('clab-btnLens').setAttribute('aria-pressed', 'false');
+  __clabGet('clab-btnLens').setAttribute('aria-expanded', 'false');
+  if(!sim.running && lens.home && !telemetryReplay.playing){ sim.S = sim.prevS = Math.min(lens.home.S, track.L - 4); sim.v = lens.home.v; }
+  if(camMode === 'orbit' && lens.follow && !sim.running) fitCoasterView('overview', false);
+  wakeCoasterView();
+}
+/* a changed track, friction setting or world moves every number, so read the spot again */
+function refreshLens(){ if(lens.open && !sim.running) probeTo(sim.S); }
+__clabGet('clab-btnLens').addEventListener('click', () => { if(lens.open) closeLens(); else openLens(); });
+__clabGet('clab-lensListen').addEventListener('click', () => sayAloud(['clab-lensStory', 'clab-lensAsk', 'clab-lensPack'].map(id => __clabGet(id)).filter(el => !el.hidden).map(el => el.textContent)));
+__clabGet('clab-lensClose').addEventListener('click', () => { closeLens(); __clabGet('clab-btnLens').focus(); });
+lensBox.addEventListener('keydown', e => {
+  if(e.key !== 'Escape' || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault(); e.stopPropagation();
+  closeLens(); __clabGet('clab-btnLens').focus();
+});
+__clabGet('clab-lensPrev').addEventListener('click', () => tourTo(-1));
+__clabGet('clab-lensNext').addEventListener('click', () => tourTo(1));
+lensWalk.addEventListener('input', () => probeTo(Number(lensWalk.value)));
+__clabGet('clab-lensFollow').addEventListener('change', e => {
+  setLensFollow(e.target.checked);
+  if(!e.target.checked) fitCoasterView('overview', false);
+});
+__clabGet('clab-lensMath').addEventListener('toggle', () => updateLens(true));
+__clabGet('clab-missionList').addEventListener('click', e => {
+  const ask = e.target.closest('[data-mission-lab]');
+  if(ask){ activateTab(__clabGet('clab-tab-lab-btn')); openQuestion(ask.dataset.missionLab); }
+});
+__clabGet('clab-reportBody').addEventListener('change', e => {
+  if(e.target.id === 'clab-runBase') runBase = Number(e.target.value);
+  else if(e.target.id === 'clab-runPlotX') runPlot.x = e.target.value;
+  else if(e.target.id === 'clab-runPlotY') runPlot.y = e.target.value;
+  else return;
+  drawRunDiff(e.target.id);
+});
+__clabGet('clab-reportBody').addEventListener('click', async e => {
+  const copy = e.target.closest('[data-runs-copy]');
+  if(!copy) return;
+  const text = runTable(), said = copy.nextElementSibling;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{ await (window.StemLab && window.StemLab.writeClipboard || (value => navigator.clipboard.writeText(value)))(text); said.textContent = 'Copied. Paste it into a spreadsheet.'; return; }catch(err){ console.warn('[CoasterLab] run table copy failed:', err && err.name || 'Error'); }
+  }
+  if(await clabPrompt('Copy your runs:', text, { title: 'My runs', confirmText: 'Done', cancelText: 'Cancel', multiline: true }, 'Copying is unavailable.') !== null) said.textContent = 'Ready to paste.';
+});
+__clabGet('clab-reportBody').addEventListener('click', e => {
+  const ask = e.target.closest('[data-report-question]');
+  if(ask){ activateTab(__clabGet('clab-tab-lab-btn')); openQuestion(ask.dataset.reportQuestion); return; }
+  const button = e.target.closest('[data-lens-at]');
+  if(!button) return;
+  if(sim.running){ banner('Stop the ride first.', 'fail', 2000); return; }
+  if(camMode !== 'orbit') fitCoasterView('overview', false);
+  openLens(Number(button.dataset.lensAt));
+});
+for(const button of lensBox.querySelectorAll('[data-lens-spot]')) button.addEventListener('click', () => {
+  if(sim.running){ banner('Stop the ride to jump to a spot.', '', 2200); return; }
+  const at = lensSpots()[button.dataset.lensSpot];
+  if(at >= 0){ probeTo(track.s[at]); aimLens(); lensSay(button.textContent + ' spot. '); }
+});
+/* Buttons move the train while focus stays put, so tell screen readers what is there now. */
+function lensSay(lead){
+  const ask = __clabGet('clab-lensAsk');
+  __clabGet('clab-lensSay').textContent = lead + __clabGet('clab-lensStory').textContent + (ask.hidden ? '' : ' ' + ask.textContent);
+}
+
+/* ---------------- ride time: pause and slow motion ---------------- */
+/* The model takes smaller steps in slow motion, so the physics is the same ride. */
+const RIDE_RATES = [1, 0.5, 0.25];
+const holdButton = __clabGet('clab-btnHold'), slowButton = __clabGet('clab-btnSlow'), timeBar = __clabGet('clab-timeBar');
+function syncTimeBar(){
+  timeBar.hidden = !sim.running || sim.ride || xrOn;
+  holdButton.textContent = sim.hold ? '▶ Resume' : '⏸ Pause';
+  holdButton.setAttribute('aria-pressed', String(!!sim.hold));
+  slowButton.textContent = `Speed: ${sim.rate === 1 ? 'full' : sim.rate === 0.5 ? 'half' : 'quarter'}`;
+  slowButton.setAttribute('aria-label', `${slowButton.textContent}. Press to change how fast the ride plays.`);
+}
+function toggleHold(){
+  if(!sim.running || sim.ride) return;
+  sim.hold = !sim.hold;
+  syncTimeBar(); updateLens(true);
+}
+function cycleRate(){
+  sim.rate = RIDE_RATES[(RIDE_RATES.indexOf(sim.rate) + 1) % RIDE_RATES.length];
+  syncTimeBar();
+  if(!sim.running) banner(sim.rate === 1 ? 'Rides play at full speed.' : `Test runs play at ${sim.rate === 0.5 ? 'half' : 'quarter'} speed. The physics is the same.`, '', 2600);
+}
+holdButton.addEventListener('click', toggleHold);
+slowButton.addEventListener('click', cycleRate);
+
+/* ---------------- ride captions ---------------- */
+const CAPTION_KEY = 'coaster_lab_captions';
+let captionsOn = (() => { try{ return localStorage.getItem(CAPTION_KEY) !== 'off'; }catch(_e){ return true; } })();
+const captionEl = __clabGet('clab-rideCaption'), captionButton = __clabGet('clab-btnCaptions');
+const caption = { kind: '', at: -9 };
+function syncCaptionButton(){
+  captionButton.textContent = captionsOn ? 'Captions: On' : 'Captions: Off';
+  captionButton.setAttribute('aria-pressed', String(captionsOn));
+}
+syncCaptionButton();
+captionButton.addEventListener('click', () => {
+  captionsOn = !captionsOn; syncCaptionButton();
+  try{ localStorage.setItem(CAPTION_KEY, captionsOn ? 'on' : 'off'); }catch(err){ console.warn('[CoasterLab] caption preference save failed:', err && err.name || 'Error'); }
+});
+/* One line that says what is happening and why. The lens tells the same story, so it
+   steps aside; a line stays long enough to read before the next one replaces it. */
+function updateCaption(){
+  if(timeBar.hidden !== (!sim.running || sim.ride || xrOn)) syncTimeBar();
+  const on = captionsOn && sim.running && !sim.ride && !lens.open && !xrOn;
+  if(captionEl.hidden === on) captionEl.hidden = !on;
+  if(!on){ caption.kind = ''; caption.at = -9; return; }
+  const { f, kind } = lensNow();
+  if(kind === caption.kind || (sim.t - caption.at) < 1.5 * sim.rate) return;
+  // a short straight between two events is not news
+  if(kind === 'level' && caption.kind) return;
+  caption.kind = kind; caption.at = sim.t;
+  captionEl.textContent = lensStory(kind, f, true);
+}
+syncTimeBar();
+
+/* ---------------- other worlds: ground, rocks and what hangs in the sky ---------------- */
+const soilTextures = {};
+function soilTexture(kind){
+  if(soilTextures[kind]) return soilTextures[kind];
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  const g = cv.getContext('2d'), rnd = _clabRng(kind.length * 977 + 5);
+  g.fillStyle = kind === 'moon' ? '#a9a9ad' : kind === 'jupiter' ? '#d9b48a' : '#b98a68';
+  g.fillRect(0, 0, 256, 256);
+  if(kind === 'jupiter'){
+    // cloud bands: soft waves, light over dark
+    for(let y = 0; y < 256; y += 4){
+      g.strokeStyle = `rgba(${rnd() > 0.5 ? '255,244,224' : '150,92,58'},${(0.08 + rnd() * 0.2).toFixed(2)})`;
+      g.lineWidth = 3 + rnd() * 5; g.beginPath();
+      const wave = 2 + rnd() * 5, shift = rnd() * 6.28;
+      for(let x = 0; x <= 256; x += 8) g.lineTo(x, y + Math.sin(x / 256 * Math.PI * 4 + shift) * wave);
+      g.stroke();
+    }
+  } else {
+    for(let i = 0; i < 4200; i++){
+      g.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.10)';
+      g.fillRect(rnd() * 256, rnd() * 256, 1 + rnd() * 2, 1 + rnd() * 2);
+    }
+    for(let i = 0; i < (kind === 'moon' ? 26 : 10); i++){
+      const x = 16 + rnd() * 224, y = 16 + rnd() * 224, r = 2 + rnd() * rnd() * 13;
+      g.fillStyle = 'rgba(0,0,0,0.16)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r, 2.4, 5.4); g.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(20, 20); tex.encoding = THREE.sRGBEncoding;
+  return soilTextures[kind] = tex;
+}
+const worldGroup = new THREE.Group();
+worldGroup.visible = false;
+scene.add(worldGroup);
+let worldDressed = '', dressedTrack = null;
+function skyBall(paint, size, direction){
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  const g = cv.getContext('2d');
+  g.beginPath(); g.arc(128, 128, 120, 0, 7); g.clip();
+  paint(g);
+  // the sun lights one side, so the far edge falls into shadow
+  const shade = g.createRadialGradient(92, 84, 30, 128, 128, 128);
+  shade.addColorStop(0, 'rgba(0,0,0,0)'); shade.addColorStop(0.62, 'rgba(0,0,6,0.18)'); shade.addColorStop(1, 'rgba(0,0,8,0.86)');
+  g.fillStyle = shade; g.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+  const ball = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, toneMapped: false }));
+  ball.position.fromArray(direction).normalize().multiplyScalar(1500);
+  ball.scale.setScalar(size);
+  return ball;
+}
+function paintEarth(g){
+  g.fillStyle = '#2566b8'; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = '#3f8a4f';
+  for(const [x, y, a, b, turn] of [[92, 88, 40, 30, 0.5], [110, 160, 22, 40, -0.2], [186, 100, 34, 26, 0.2], [180, 162, 22, 18, 0.7]]){ g.beginPath(); g.ellipse(x, y, a, b, turn, 0, 7); g.fill(); }
+  g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineCap = 'round';
+  for(const [y, width, bow] of [[62, 9, 16], [104, 6, -12], [138, 11, 14], [190, 9, -14]]){ g.lineWidth = width; g.beginPath(); g.moveTo(20, y); g.bezierCurveTo(90, y + bow, 160, y - bow, 240, y + bow / 2); g.stroke(); }
+  g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.ellipse(128, 14, 52, 14, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(128, 244, 60, 14, 0, 0, 7); g.fill();
+}
+function paintIo(g){
+  g.fillStyle = '#e8d27a'; g.fillRect(0, 0, 256, 256);
+  const rnd = _clabRng(41);
+  for(let i = 0; i < 34; i++){ g.fillStyle = rnd() > 0.4 ? 'rgba(178,104,42,0.45)' : 'rgba(250,246,220,0.5)'; g.beginPath(); g.arc(20 + rnd() * 216, 20 + rnd() * 216, 3 + rnd() * 15, 0, 7); g.fill(); }
+}
+function dressWorld(){
+  const home = world === WORLDS.earth;
+  showInfield();
+  treeGroup.visible = home && visualTheme !== 'blueprint';
+  cloudGroup.visible = birdFlock.visible = ferrisWheel.visible = home;
+  worldGroup.visible = !home;
+  if(home || (worldDressed === world.id && dressedTrack === track)) return;
+  worldDressed = world.id; dressedTrack = track;
+  for(const old of worldGroup.children) if(!old.isSprite && old.material) old.material.dispose();
+  disposeGroup(worldGroup);
+  if(world === WORLDS.jupiter){ worldGroup.add(skyBall(paintIo, 140, [300, 105, -250])); return; }   // a platform above the clouds: no rocks to stand on
+  if(world === WORLDS.moon) worldGroup.add(skyBall(paintEarth, 200, [300, 92, -215]));
+  const rnd = _clabRng(world.id.length * 131 + 7), dust = VISUAL_THEMES[world.id].ground;
+  const clear = (x, z, room) => {
+    for(let i = 0; i < M; i += 12){ const p = track.pos[i]; if((p.x - x) ** 2 + (p.z - z) ** 2 < room * room) return false; }
+    return !insideForecourt(x, z);
+  };
+  const scatter = (geo, color, count, spread, size, squash, room) => {
+    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 1, metalness: 0, flatShading: true }), count);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+    let made = 0;
+    for(let tries = 0; tries < count * 6 && made < count; tries++){
+      const a = rnd() * Math.PI * 2, d = 20 + Math.sqrt(rnd()) * spread, x = orbit.target.x + Math.cos(a) * d, z = orbit.target.z + Math.sin(a) * d, s = size * (0.35 + rnd() * rnd() * 2.2);
+      if(!clear(x, z, room * s + 3)) continue;
+      e.set(0, rnd() * 6.28, 0); q.setFromEuler(e);
+      m.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(s, s * squash, s));
+      mesh.setMatrixAt(made++, m);
+    }
+    mesh.count = made; mesh.receiveShadow = true; mesh.castShadow = squash > 0.5 && !fxLite;
+    worldGroup.add(mesh);
+  };
+  // crater rims, then loose rock (rounded pebbles of ice on Titan)
+  if(world !== WORLDS.titan) scatter(new THREE.TorusGeometry(1, 0.22, 7, 26).rotateX(Math.PI / 2), dust, world === WORLDS.moon ? 46 : 16, 330, 6, 0.42, 1.2);
+  scatter(world === WORLDS.titan ? new THREE.SphereGeometry(1, 9, 6) : new THREE.IcosahedronGeometry(1, 0), new THREE.Color(dust).multiplyScalar(0.72).getHex(), 150, 260, 0.85, 0.72, 1);
+}
+const idleRunLabel = () => world === WORLDS.earth ? '▶ Test run' : `▶ Ride on ${world.name}`;
+let homeTheme = visualTheme;
+function visitWorld(id, say = true){
+  const next = WORLDS[id] || WORLDS.earth;
+  if(sim.running || next === world) return;
+  if(world === WORLDS.earth) homeTheme = visualTheme;
+  world = next;
+  applyVisualTheme(next === WORLDS.earth ? homeTheme : next.id, false);
+  dressWorld();
+  renderEnergyProfile();
+  const pill = __clabGet('clab-worldPill');
+  pill.hidden = next === WORLDS.earth;
+  __clabGet('clab-worldName').textContent = `${next.name[0].toUpperCase()}${next.name.slice(1)} · gravity ${next.g} m/s²`;
+  for(const button of rootEl.querySelectorAll('[data-lab-world]')) button.setAttribute('aria-pressed', String(button.dataset.labWorld === next.id));
+  __clabGet('clab-btnRun').textContent = idleRunLabel();
+  if(say && camMode === 'orbit' && !lens.open){
+    // off Earth the sky is half the story, so look along the ground rather than down at it
+    fitCoasterView('overview', false);
+    if(next !== WORLDS.earth){ orbit.phi = 0.17; updateViewClearance(); }
+  }
+  wakeCoasterView();
+  if(say) banner(next === WORLDS.earth ? 'Back on Earth.' : `Welcome to ${next.name}! Rides here do not count as test runs.`, '', 3600);
+}
+__clabGet('clab-worldHome').addEventListener('click', () => {
+  if(sim.running){ banner('Stop the ride first.', 'fail', 2000); return; }
+  visitWorld('earth'); __clabGet('clab-btnRun').focus(); });
+
+/* ---------------- the ghost train ---------------- */
+/* A see-through train in the lane beside yours. It runs on the same rules (raceStep),
+   under whatever conditions the race sets, so the gap between the two is the answer. */
+const EMPTY_DRAG = 1.4;   // an empty train has about 70% of the mass, so the same air slows it 1.4 times as much
+const GHOST_KEY = 'coaster_lab_ghost';
+const ghost = { run: null, p: null, track: null, name: '', at: {}, mode: 'off', last: null };
+const ghostGroup = new THREE.Group();
+const ghostMat = new THREE.MeshBasicMaterial({ color: 0x8ff0ff, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false });
+const ghostBody = new THREE.InstancedMesh(trainPanelGeometry(1.7, 0.72, 2.2, 0.12), ghostMat, DESIGN_BOUNDS.carsMax);
+const ghostSeat = new THREE.InstancedMesh(new THREE.BoxGeometry(1.4, 0.8, 0.16), ghostMat, DESIGN_BOUNDS.carsMax * 2);
+const ghostHead = new THREE.InstancedMesh(new THREE.SphereGeometry(0.24, 10, 8), ghostMat, DESIGN_BOUNDS.carsMax * 4);
+const ghostLineMat = new THREE.LineBasicMaterial({ color: 0x8ff0ff, transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false });
+const ghostLine = new THREE.Line(new THREE.BufferGeometry(), ghostLineMat);
+const ghostTag = (() => {
+  const cv = document.createElement('canvas'); cv.width = 384; cv.height = 84;
+  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  sprite.renderOrder = 5; sprite.userData = { cv, tex };
+  return sprite;
+})();
+for(const mesh of [ghostBody, ghostSeat, ghostHead, ghostLine]) mesh.frustumCulled = false;
+ghostGroup.add(ghostBody, ghostSeat, ghostHead, ghostLine, ghostTag);
+ghostGroup.visible = false;
+scene.add(ghostGroup);
+const ghP = new THREE.Vector3(), ghT = new THREE.Vector3(), ghU = new THREE.Vector3(), ghS = new THREE.Vector3(), ghM = new THREE.Matrix4(), ghL = new THREE.Matrix4();
+function raceTerms(o = {}){
+  const place = o.world || world, t = o.track || track, launch = design.propulsion.mode === 'launch';
+  return { g: place.g, gEarth: G0, mu: MU_ROLL, drag: K_DRAG * place.air * (o.empty ? EMPTY_DRAG : 1), friction: o.friction != null ? o.friction : friction,
+    launch, accel: Number(design.propulsion.accel) || 0, sLaunchEnd: launch && analysis && analysis.L ? analysis.L.s : 0,
+    liftV: LIFT_V, sCrest: t.sCrest, L: t.L, brakeLen: brakeLen(t), brakeDecel: BRAKE_DECEL, stopAt: STOP_AT };
+}
+function setGhost(name, terms, onTrack = track, empty = false){
+  ghost.run = newRacer(terms.startS); ghost.p = terms; ghost.track = onTrack; ghost.name = name; ghost.empty = empty;
+  const g = ghostTag.userData.cv.getContext('2d');
+  g.clearRect(0, 0, 384, 84); g.beginPath();
+  if(g.roundRect) g.roundRect(4, 4, 376, 76, 20); else g.rect(4, 4, 376, 76);
+  g.fillStyle = 'rgba(6,26,34,0.9)'; g.fill(); g.strokeStyle = '#8ff0ff'; g.lineWidth = 4; g.stroke();
+  g.fillStyle = '#e8fdff'; g.font = '700 34px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('👻 ' + name, 192, 45, 356);
+  ghostTag.userData.tex.needsUpdate = true;
+  // a ghost on its own track needs that track drawn, or it would ride on nothing
+  ghostLine.visible = onTrack !== track;
+  if(ghostLine.visible){ ghostLine.geometry.dispose(); ghostLine.geometry = new THREE.BufferGeometry().setFromPoints(onTrack.pos.filter((_, i) => i % 4 === 0)); }
+}
+function clearGhost(){ ghost.run = null; ghostGroup.visible = false; }
+function ghostFrame(S){
+  const t = ghost.track, at = sampleTrack(t, S, ghost.at);
+  ghP.lerpVectors(t.pos[at.i], t.pos[at.j], at.f);
+  ghT.lerpVectors(t.T[at.i], t.T[at.j], at.f).normalize();
+  ghU.lerpVectors(t.up[at.i], t.up[at.j], at.f).normalize();
+  ghS.crossVectors(ghU, ghT).normalize();
+}
+/* certificates, explore checks and Ride & Solve are run alone */
+function ghostRacing(){ return !!ghost.run && sim.running && !sim.cert && !sim.ride && !sim.exploreCheck && !xrOn; }
+function placeGhost(){
+  ghostGroup.visible = ghostRacing();
+  if(!ghostGroup.visible) return;
+  const lane = ghost.track === track ? 2.9 : 0;   // side by side, so a tie looks like one
+  ghostMat.opacity = isCoasterHighContrast() ? 0.95 : visualTheme === 'daylight' || visualTheme === 'jupiter' || visualTheme === 'mars' ? 0.72 : 0.5;
+  for(let c = 0; c < DESIGN_BOUNDS.carsMax; c++){
+    const on = c < TRAIN_CARS;
+    if(on){
+      ghostFrame(ghost.run.S - c * CAR_GAP);
+      ghM.makeBasis(ghS, ghU, ghT).setPosition(ghP.addScaledVector(ghU, 0.62).addScaledVector(ghS, lane));
+    } else ghM.makeScale(0, 0, 0);
+    ghostBody.setMatrixAt(c, ghM);
+    for(let row = 0; row < 2; row++){
+      ghostSeat.setMatrixAt(c * 2 + row, ghL.makeTranslation(0, 0.62, row * 1.0 - 0.8).premultiply(ghM));
+      for(let side = 0; side < 2; side++){
+        if(ghost.empty) ghL.makeScale(0, 0, 0); else ghL.makeTranslation(side * 0.8 - 0.4, 1.2, row * 1.0 - 0.55);
+        ghostHead.setMatrixAt(c * 4 + row * 2 + side, ghL.premultiply(ghM));
+      }
+    }
+  }
+  for(const mesh of [ghostBody, ghostSeat, ghostHead]) mesh.instanceMatrix.needsUpdate = true;
+  ghostFrame(ghost.run.S);
+  const size = Math.max(5, Math.min(26, camera.position.distanceTo(ghP) * 0.17));
+  ghostTag.position.copy(ghP).addScaledVector(ghS, lane); ghostTag.position.y += 2.4 + size * 0.2;
+  ghostTag.scale.set(size, size * 84 / 384, 1);
+}
+/* the running score under the ride's progress bar */
+const raceLine = __clabGet('clab-raceLine');
+let raceLineAt = 0;
+function updateRaceLine(){
+  const on = ghostRacing();
+  if(raceLine.hidden === on) raceLine.hidden = !on;
+  const now = performance.now();
+  if(!on || now - raceLineAt < 140) return;
+  raceLineAt = now;
+  const gap = ghost.run.S - sim.S, same = ghost.track === track, stuck = ghost.run.status === 'stalled';
+  raceLine.textContent = `Your train ${fmt(Math.abs(sim.v) * 3.6, 0)} km/h · Ghost ${fmt(Math.abs(ghost.run.v) * 3.6, 0)} km/h`
+    + (stuck ? ' · the ghost is stuck' : ghost.run.status ? ' · the ghost has finished' : !same ? '' : Math.abs(gap) < 0.6 ? ' · level' : ` · ghost ${fmt(Math.abs(gap), 0)} m ${gap > 0 ? 'ahead' : 'behind'}`);
+}
+/* An ordinary test run can carry a ghost too: a friction-free twin, or your last ride. */
+const ghostPick = __clabGet('clab-ghostPick');
+function armGhost(cert){
+  clearGhost();
+  if(cert || !track || track.sCrest == null) return;
+  if(ghostPick.value === 'free') setGhost('No friction', raceTerms({ friction: false }));
+  else if(ghostPick.value === 'last' && ghost.last) setGhost('Last ride', ghost.last.p, ghost.last.key === JSON.stringify(design.points) ? track : ghost.last.track);
+}
+try{ const saved = localStorage.getItem(GHOST_KEY); if(saved === 'free' || saved === 'last') ghostPick.value = saved; }catch(_e){ ghostPick.value = 'off'; }
+ghostPick.addEventListener('change', () => {
+  try{ localStorage.setItem(GHOST_KEY, ghostPick.value); }catch(err){ console.warn('[CoasterLab] ghost preference save failed:', err && err.name || 'Error'); }
+  if(ghostPick.value === 'last' && !ghost.last) banner('Finish a test run first. It becomes the ghost for the next one.', '', 3400);
+});
+
+/* ---------------- test bench: small experiments, one idea each ---------------- */
+const lowerFirst = text => text[0].toLowerCase() + text.slice(1);
+const gText = x => (x < -0.05 ? '\u2212' : '') + fmt(Math.abs(x), 1) + ' g';
+const benchStage = id => __clabGet('clab-bench-' + id);
+const benchSlide = (key, name, min, max, step, value, shown) => `<label class="clab-bench-slide"><span>${name}</span><output>${shown}</output><input type="range" data-bench-slide="${key}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
+const mathBox = rows => `<details class="clab-q-math"><summary>Show the math</summary><dl>${rows.map(([name, sum]) => `<dt>${name}</dt><dd>${sum}</dd>`).join('')}</dl></details>`;
+const linePath = (list, x, y) => list.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+/* One small animation at a time. `step` gets the seconds since the start and says when it is over. */
+const bench = { frame: 0, id: '', finish: null };
+function playBench(step, finish){
+  cancelAnimationFrame(bench.frame); bench.frame = 0;
+  if(reducedMotion()){ finish(); return; }
+  let t = 0, last = performance.now();
+  const tick = now => {
+    if(__clabDead || !rootEl.isConnected){ bench.frame = 0; return; }
+    t += Math.min(0.25, Math.max(0, now - last) / 1000); last = now;
+    if(step(t)){ bench.frame = 0; finish(); }
+    else bench.frame = requestAnimationFrame(tick);
+  };
+  bench.frame = requestAnimationFrame(tick);
+}
+
+/* ramps */
+const RAMPS = [
+  { kind: 'straight', name: 'Straight', color: '#f2c14e' },
+  { kind: 'cycloid', name: 'Dips early', color: '#7ce2ef' },
+  { kind: 'late', name: 'Drops late', color: '#ff8fb1' }
+].map(r => { const pts = rampPath(r.kind, 9, 6); return { ...r, pts, times: rampTimes(pts, G0) }; });
+const rampTime = r => r.times[r.times.length - 1];
+const rampXY = p => [18 + p[0] * 28.5, 20 + p[1] * 22];
+function rampMarkup(){
+  const lines = RAMPS.map((r, i) => {
+    const label = rampXY(r.pts[[92, 34, 72][i]]);
+    return `<path d="${r.pts.filter((_, k) => k % 4 === 0 || k === r.pts.length - 1).map((p, k) => (k ? 'L' : 'M') + rampXY(p).map(v => v.toFixed(1)).join(' ')).join('')}" stroke="${r.color}"/><text x="${(label[0] + [7, -9, 6][i]).toFixed(0)}" y="${(label[1] + [-7, 17, -8][i]).toFixed(0)}" style="fill:${r.color}">${i + 1}</text>`;
+  }).join('');
+  const end = rampXY([9, 6]);
+  return `<svg viewBox="0 0 300 172" role="img" aria-label="Three ramps between the same start and the same finish: 1 straight, 2 dips early, 3 drops late"><path class="floor" d="M${end[0]} ${end[1] + 1}H296"/><path class="flag" d="M${end[0]} ${end[1]}V${end[1] - 26}l13 5-13 5"/>${lines}<g id="clab-rampBalls">${RAMPS.map((r, i) => `<g><circle r="7" fill="${r.color}"/><text class="on-ball" text-anchor="middle" y="4">${i + 1}</text></g>`).join('')}</g></svg>`;
+}
+function drawRamp(t){
+  RAMPS.forEach((r, i) => {
+    let k = r.times.findIndex(x => x >= t);
+    if(k < 0) k = r.pts.length - 1;
+    const [x, y] = rampXY(r.pts[k]);
+    // set apart at the finish, where all three would sit on one spot
+    __clabGet('clab-rampBalls').children[i].setAttribute('transform', `translate(${(x + (k === r.pts.length - 1 ? i * 15 + 8 : 0)).toFixed(1)} ${(y - 8 - (k === 0 ? i * 0.1 : 0)).toFixed(1)})`);
+  });
+}
+
+/* loops */
+const LOOP_H = 20;
+const LOOPS = [['circle', 'Circle', 64, 0], ['teardrop', 'Teardrop', 152, 0]].map(([kind, name, x0]) => ({ name, x0, shape: loopShape(kind, LOOP_H) }));
+const loopLab = { v: 80 / 3.6, rides: [] };
+const loopXY = (l, p) => [l.x0 + p.x * 5, 158 - p.y * 5];
+function loopMarkup(){
+  return `<svg viewBox="0 0 316 204" role="img" aria-label="Two loops of the same height, side by side. The circle bends the same amount everywhere. The teardrop is wide at the bottom and tight at the top.">
+    <path class="floor" d="M4 158H118M142 158H304"/>${LOOPS.map((l, i) => `<path stroke="${i ? '#7ce2ef' : '#f2c14e'}" d="M${l.x0 - (i ? 8 : 52)} 158H${l.x0}${l.shape.pts.filter((_, k) => k % 12 === 0).map(p => 'L' + loopXY(l, p).map(v => v.toFixed(1)).join(' ')).join('')}h${i ? 6 : 52}"/>
+    <text class="big" text-anchor="middle" x="${i ? 226 : 64}" y="20" style="fill:${i ? '#7ce2ef' : '#f2c14e'}">${l.name}</text>
+    <g data-loop-car="${i}"><path class="seat" d=""/><rect x="-7" y="-7" width="14" height="6" rx="2"/></g>
+    <text text-anchor="middle" x="${i ? 226 : 64}" y="178" data-loop-now="${i}"></text><text class="soft" text-anchor="middle" x="${i ? 226 : 64}" y="195" data-loop-max="${i}"></text>`).join('')}</svg>`;
+}
+/* Put both trains where they are after t seconds. One that is too slow rolls back the way it came. */
+function drawLoops(t){
+  let moving = false;
+  LOOPS.forEach((l, i) => {
+    const ride = loopLab.rides[i], stage = benchStage('loop'), end = ride.t[ride.v.length - 1], lead = i ? 0 : 52 / 5 / loopLab.v, now = t - lead;
+    let k = 0, x, y, th = 0, g = 1, rolled = false;
+    if(now <= 0){ x = l.x0 + now * loopLab.v * 5; y = 158; }
+    else {
+      const back = ride.stop >= 0 && now > end, at = back ? 2 * end - now : now;
+      rolled = back;
+      k = ride.t.findIndex(v => v >= at);
+      if(at < 0 || (k < 0 && ride.stop < 0)){ // out on the flat again, either side
+        const past = at < 0 ? at * loopLab.v * 5 : (now - end) * loopLab.v * 5, tail = l.shape.pts[l.shape.pts.length - 1];
+        x = at < 0 ? Math.max(l.x0 + past, l.x0 - (i ? 8 : 52)) : Math.min(l.x0 + tail.x * 5 + past, l.x0 + tail.x * 5 + (i ? 6 : 52)); y = 158; k = at < 0 ? 0 : -1;
+        moving = moving || (at < 0 ? x > l.x0 - (i ? 8 : 52) : x < l.x0 + tail.x * 5 + (i ? 6 : 52));
+      } else {
+        if(k < 0) k = ride.v.length - 1;
+        const p = l.shape.pts[k]; [x, y] = loopXY(l, p); th = p.th; g = ride.g[k]; moving = true;
+      }
+    }
+    if(now <= 0) moving = true;
+    const car = stage.querySelector(`[data-loop-car="${i}"]`), len = g * 7;
+    car.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(-th * 180 / Math.PI).toFixed(1)})`);
+    car.querySelector('.seat').setAttribute('d', Math.abs(len) < 2 ? '' : `M0-7V${(-7 - len).toFixed(1)}m-4 ${len > 0 ? 5 : -5}l4 ${len > 0 ? -5 : 5} 4 ${len > 0 ? 5 : -5}`);
+    const seen = k < 0 ? ride.maxG : Math.max(...ride.g.slice(0, (rolled ? ride.g.length - 1 : k) + 1));
+    stage.querySelector(`[data-loop-now="${i}"]`).textContent = t === 0 ? 'Seat push 1 g' : 'Now ' + gText(g);
+    stage.querySelector(`[data-loop-max="${i}"]`).textContent = t === 0 ? '' : ride.stop >= 0 && rolled ? 'Too slow: it rolls back' : 'Most so far ' + gText(now <= 0 ? 1 : Math.max(1, seen));
+  });
+  return !moving;
+}
+function rideLoops(v){ loopLab.v = v; loopLab.rides = LOOPS.map(l => loopRide(l.shape, v, G0)); }
+function loopTable(){
+  const top = r => r.stop >= 0 ? 'Never gets there' : gText(r.topG);
+  return `<table><caption class="sr-only">Both loops at the same entry speed</caption><thead><tr><td></td><th scope="col">Circle</th><th scope="col">Teardrop</th></tr></thead><tbody><tr><th scope="row">Heaviest push</th>${loopLab.rides.map(r => `<td>${gText(Math.max(1, r.maxG))}</td>`).join('')}</tr><tr><th scope="row">At the top</th>${loopLab.rides.map(r => `<td>${top(r)}</td>`).join('')}</tr></tbody></table>`;
+}
+function loopNote(){
+  const [a, b] = loopLab.rides;
+  if(a.stop >= 0) return 'Too slow for a loop this tall. Both trains run out of speed at the same height, because height only depends on energy.';
+  if(a.topG < 0 && b.topG < 0) return 'Both trains get round, but over the top the riders hang from their harnesses.';
+  if(a.topG < 0) return 'On the circle the riders hang from their harnesses at the top. The tight top of the teardrop still presses them into their seats.';
+  return a.maxG > 6.05 ? 'The circle now presses harder than the 6 g limit in this lab.' : 'Both loops press the riders into their seats all the way round.';
+}
+
+/* front seat or back seat */
+const SEAT_R = 10, SEAT_GAP = 2.6, SEAT_V0 = 3, SEAT_PX = 5.4, seatLab = { cars: 7, met: [] };
+const seatPicks = () => [0, Math.floor((seatLab.cars - 1) / 2), seatLab.cars - 1];
+const SEAT_COLORS = ['#f2c14e', '#ff8fb1', '#7ce2ef'], SEAT_NAMES = ['Front', 'Middle', 'Back'];
+const seatRide = i => seatOverTop(i, seatLab.cars, SEAT_GAP, SEAT_R, SEAT_V0, G0);
+/* a point on the hill, s meters past the top */
+function seatXY(s){
+  const side = 0.873, a = Math.min(Math.abs(s) / SEAT_R, side), rest = Math.max(0, Math.abs(s) - side * SEAT_R);
+  const x = SEAT_R * Math.sin(a) + rest * Math.cos(side);
+  return [150 + Math.sign(s) * x * SEAT_PX, 46 + hillDrop(s, SEAT_R) * SEAT_PX, Math.sign(s) * a];
+}
+function seatMarkup(){
+  const hill = []; for(let s = -31; s <= 31; s++) hill.push(seatXY(s));
+  return `<svg viewBox="0 0 300 190" role="img" aria-label="A long train being pulled over the top of a first hill by a chain. The front, middle and back riders are marked.">
+    <path class="floor" d="M${hill.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}"/><path class="axis" stroke-dasharray="3 4" d="M150 52V84"/><text class="soft" text-anchor="middle" x="150" y="98">top</text>
+    <g id="clab-seatCars"></g>${SEAT_NAMES.map((name, i) => `<text text-anchor="${['end', 'middle', 'start'][i]}" x="${[292, 150, 8][i]}" y="18" style="fill:${SEAT_COLORS[i]}">${name} <tspan data-seat-read="${i}"></tspan></text>`).join('')}<text class="soft" text-anchor="middle" x="150" y="182" id="clab-seatNow"></text></svg>`;
+}
+/* Put the front car at s and write down what each marked rider felt while crossing the top. */
+function drawSeats(s){
+  const picks = seatPicks(), v = hillSpeed(s, seatLab.cars, SEAT_GAP, SEAT_R, SEAT_V0, G0);
+  let art = '';
+  for(let i = seatLab.cars - 1; i >= 0; i--){
+    const [x, y, a] = seatXY(s - i * SEAT_GAP), mark = picks.indexOf(i);
+    if(x < 4 || x > 296 || y > 176) continue;
+    art += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a * 180 / Math.PI).toFixed(1)})"><rect class="car" x="-6" y="-9" width="12" height="7" rx="2"/>${mark < 0 ? '' : `<circle cx="0" cy="-13" r="4.6" fill="${SEAT_COLORS[mark]}"/>`}</g>`;
+  }
+  __clabGet('clab-seatCars').innerHTML = art;
+  picks.forEach((car, i) => { benchStage('seat').querySelector(`[data-seat-read="${i}"]`).textContent = s >= car * SEAT_GAP ? gText(seatRide(car).seat) : ''; });
+  const free = (seatLab.cars - 1) * SEAT_GAP / 2;
+  __clabGet('clab-seatNow').textContent = s > free ? `The train pulls itself over: ${kmh(v)}` : `The chain sets the speed: ${kmh(v)}`;
+}
+const seatEnd = () => (seatLab.cars - 1) * SEAT_GAP + 1.5;
+function rollSeats(done){
+  let s = -3;
+  let last = 0;
+  playBench(t => {
+    const step = (t - last) * 0.55; last = t;
+    s = Math.min(seatEnd(), s + step * hillSpeed(s, seatLab.cars, SEAT_GAP, SEAT_R, SEAT_V0, G0));
+    drawSeats(s);
+    return s >= seatEnd();
+  }, done);
+}
+function seatTable(){
+  const rides = seatPicks().map(seatRide);
+  return `<table><caption class="sr-only">The same hill in three seats</caption><thead><tr><td></td>${SEAT_NAMES.map(n => `<th scope="col">${n}</th>`).join('')}</tr></thead><tbody><tr><th scope="row">Speed at the top</th>${rides.map(r => `<td>${kmh(r.v)}</td>`).join('')}</tr><tr><th scope="row">Seat push</th>${rides.map(r => `<td>${gText(r.seat)}</td>`).join('')}</tr></tbody></table>`;
+}
+function seatNote(){
+  const back = seatRide(seatLab.cars - 1);
+  return back.seat < 0 ? 'The back riders lift right out of their seats, and the lap bar holds them down.'
+    : back.seat > 0.75 ? 'A short train has little weight over the edge, so the back seat feels almost like the front.'
+    : 'The front seat still goes over at the speed of the chain. Only the back changes.';
+}
+/* Onboard, in that row, on the student's own track. */
+function rideRow(which){
+  if(sim.running){ banner('Stop the ride first.', 'fail', 2000); return; }
+  const sel = __clabGet('clab-seatSel');
+  camMode = 'onboard'; __clabGet('clab-btnCam').textContent = 'Camera: Onboard';
+  sel.value = which === 'back' ? String(TRAIN_CARS - 1) : '0';
+  sel.dispatchEvent(new Event('change'));
+  startRun(false);
+}
+
+/* a hill shaped like a throw */
+const FLOAT_FIT = 10, floatLab = { v: FLOAT_FIT }, floatXY = (x, y) => [96 + x * 8, 40 + y * 8];
+function floatMarkup(){
+  const hill = []; for(let x = -11; x <= 15.5; x += 0.5) hill.push(floatXY(x, floatAt(x, FLOAT_FIT, FLOAT_FIT, G0).y));
+  return `<svg viewBox="0 0 300 160" role="img" aria-label="A train crossing the top of a hill while a ball is thrown forward beside it at the same speed.">
+    <path class="floor" d="M${hill.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}V150M8 150H292"/><path class="arc" id="clab-floatArc" d=""/>
+    <g id="clab-floatCar"><rect class="car" x="-11" y="-11" width="22" height="8" rx="3"/><g id="clab-floatRider"><circle cx="0" cy="-17" r="5" fill="#ffe2c4"/></g><path class="seat" d=""/></g>
+    <circle id="clab-floatBall" r="4.5" fill="#fff27a"/><text class="big" text-anchor="end" x="292" y="22" id="clab-floatRead"></text><text class="soft" x="12" y="142" id="clab-floatSpeed"></text></svg>`;
+}
+/* t seconds after crossing the top, or before it when t is negative */
+function drawFloat(t){
+  const v0 = floatLab.v, h = 0.004;
+  let x = 0;
+  for(let k = 0; k < Math.abs(t) / h && Math.abs(x) < 15; k++){ const at = floatAt(x, v0, FLOAT_FIT, G0); x += Math.sign(t) * h * at.v / Math.sqrt(1 + at.slope * at.slope); }
+  const at = floatAt(x, v0, FLOAT_FIT, G0), [cx, cy] = floatXY(x, at.y), ball = t > 0 ? [v0 * t, G0 * t * t / 2] : [x, at.y];
+  const drop = Math.min(ball[1], 13.1), held = drop < ball[1] ? v0 * Math.sqrt(2 * drop / G0) : ball[0], [bx, by] = floatXY(held, drop);
+  __clabGet('clab-floatCar').setAttribute('transform', `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${(Math.atan(at.slope) * 180 / Math.PI).toFixed(1)})`);
+  __clabGet('clab-floatRider').setAttribute('transform', `translate(0 ${(-Math.max(0, Math.min(6, 2.5 - at.seat * 6))).toFixed(1)})`);
+  const len = at.seat * 16;
+  __clabGet('clab-floatCar').querySelector('.seat').setAttribute('d', Math.abs(len) < 1.5 ? '' : `M16-3V${(-3 - len).toFixed(1)}m-3.5 ${len > 0 ? 4 : -4}l3.5 ${len > 0 ? -4 : 4} 3.5 ${len > 0 ? 4 : -4}`);
+  const show = __clabGet('clab-floatBall');
+  show.setAttribute('cx', Math.min(292, bx).toFixed(1)); show.setAttribute('cy', (by - 24).toFixed(1));
+  __clabGet('clab-floatRead').textContent = 'Seat push ' + gText(at.seat);
+  __clabGet('clab-floatSpeed').textContent = 'Over the top at ' + kmh(v0);
+  return Math.abs(x) >= 14.4 || t > 1.7;
+}
+/* where the ball goes at this speed */
+function drawArc(){
+  const pts = []; for(let x = 0; x <= 24; x += 0.5){ const y = G0 * x * x / (2 * floatLab.v * floatLab.v); if(y > 13.1) break; pts.push(floatXY(x, y)); }
+  __clabGet('clab-floatArc').setAttribute('d', 'M' + pts.map(p => p[0].toFixed(1) + ' ' + (p[1] - 24).toFixed(1)).join('L'));
+}
+function floatNote(){
+  const seat = floatAt(0, floatLab.v, FLOAT_FIT, G0).seat;
+  return Math.abs(seat) < 0.03 ? 'The ball stays right beside the train. You float.'
+    : seat < 0 ? `The ball flies above the track. So would you, but the lap bar pulls you down with ${gText(-seat)}.`
+    : `The ball falls faster than the track does. The seat holds you up with ${gText(seat)}.`;
+}
+
+/* tilt */
+const TILT_R = 22, tiltLab = { v: 10, tilt: levelTilt(10, TILT_R, G0) };
+function tiltMarkup(){
+  return `<svg viewBox="0 0 300 172" role="img" aria-label="A train car seen from behind in a left turn, with a cup of water on board. If the water is level in the cup, the tilt is right for the speed.">
+    <text class="soft" x="10" y="20">← middle of the turn</text><path class="floor" d="M20 160H280"/>
+    <g id="clab-tiltTrack"><path class="ties" d="M-52 0H52"/><path class="rails" d="M-46-4h10M36-4h10"/><rect class="car" x="-44" y="-34" width="88" height="26" rx="7"/><path class="water" id="clab-tiltWater" d=""/><path class="cup" d="M-20-82-17-34H17L20-82"/></g>
+    <path class="post" id="clab-tiltPost" d=""/><g id="clab-tiltDrops"></g><text class="big" text-anchor="end" x="290" y="20" id="clab-tiltRead"></text></svg>`;
+}
+function drawTilt(){
+  const need = levelTilt(tiltLab.v, TILT_R, G0), lean = (need - tiltLab.tilt) * Math.PI / 180, a = tiltLab.tilt * Math.PI / 180, x = 150, y = 104;
+  const rise = Math.max(-47, Math.min(47, Math.tan(lean) * 18)), spill = Math.abs(rise) > 15, side = v => Math.min(47, Math.max(1, 31 + v));
+  __clabGet('clab-tiltTrack').setAttribute('transform', `translate(${x} ${y}) rotate(${(-tiltLab.tilt).toFixed(1)})`);
+  __clabGet('clab-tiltWater').setAttribute('d', `M-17-35L${(-17 - side(-rise) * 0.063).toFixed(1)} ${(-35 - side(-rise)).toFixed(1)} ${(17 + side(rise) * 0.063).toFixed(1)} ${(-35 - side(rise)).toFixed(1)} 17-35Z`);
+  __clabGet('clab-tiltPost').setAttribute('d', [-46, 46].map(o => `M${(x + o * Math.cos(a)).toFixed(1)} ${(y - o * Math.sin(a) + 2).toFixed(1)}V160`).join(''));
+  // the lip of the cup, on the side the water runs to
+  const dir = Math.sign(rise) || 1, lx = x + dir * 20 * Math.cos(a) - 82 * Math.sin(a), ly = y - dir * 20 * Math.sin(a) - 82 * Math.cos(a);
+  __clabGet('clab-tiltDrops').innerHTML = spill ? [[6, 6], [13, 18], [17, 34]].map(([dx, dy]) => `<circle class="drop" r="3" cx="${(lx + dir * dx).toFixed(1)}" cy="${(ly + dy).toFixed(1)}"/>`).join('') : '';
+  __clabGet('clab-tiltRead').textContent = `${kmh(tiltLab.v)} · ${fmt(tiltLab.tilt, 0)}°`;
+  const off = need - tiltLab.tilt;
+  return Math.abs(off) < 3 ? 'The water sits level in the cup. Nobody slides sideways.' : (off > 0 ? 'The water climbs toward the outside, and so would the riders. Tilt more.' : 'The water runs to the inside, and so would the riders. Tilt less.') + (spill ? ' Splash!' : '');
+}
+
+/* brakes */
+/* Sound from a moving horn. passNote says when a sound that left at time te reaches someone
+   standing `off` meters beside the track, and which note (compared with the horn's own) they hear. */
+const SOUND_V = 343;
+const noteAhead = v => SOUND_V / (SOUND_V - v), noteBehind = v => SOUND_V / (SOUND_V + v);
+function passNote(te, v, off){
+  const x = v * te, far = Math.hypot(x, off);
+  return { at: te + far / SOUND_V, note: SOUND_V / (SOUND_V + v * x / far), loud: Math.min(1, off / far) };
+}
+const HORN_HZ = 440, soundLab = { v: 250 / 3.6, playing: 0 };
+const SOUND_EARS = [[14, 'Behind'], [286, 'Ahead']], WAVE_PX = 60, WAVE_EVERY = 0.4;
+function soundMarkup(){
+  return `<svg viewBox="0 0 300 150" role="img" aria-label="A train sounds its horn while it moves. The sound waves are packed close together in front of it and spread apart behind it. One friend listens ahead of the train and one behind it.">
+    <path class="floor" d="M4 104H296"/><g id="clab-soundWaves"></g>
+    <g id="clab-soundTrain"><rect class="car" x="-34" y="-17" width="16" height="11" rx="3"/><rect class="car" x="-16" y="-17" width="16" height="11" rx="3"/><circle cx="-30" cy="-4" r="3"/><circle cx="-21" cy="-4" r="3"/><circle cx="-12" cy="-4" r="3"/><circle cx="-3" cy="-4" r="3"/></g>
+    ${SOUND_EARS.map(([x], i) => `<g class="ear" id="clab-soundEar${i}" transform="translate(${x} 104)"><circle cx="0" cy="-21" r="5.5"/><path d="M-6 0V-9a6 6 0 0 1 12 0V0Z"/></g>`).join('')}
+    <text class="soft" x="6" y="122">Behind</text><text class="big" x="6" y="139" id="clab-soundRead0"></text>
+    <text class="soft" text-anchor="end" x="294" y="122">Ahead</text><text class="big" text-anchor="end" x="294" y="139" id="clab-soundRead1"></text>
+  </svg>`;
+}
+/* waves at time t, drawn slowed down but in true proportion: train speed ÷ sound speed is the real one */
+function drawSound(t){
+  const share = soundLab.v / SOUND_V, at = time => 125 + share * WAVE_PX * time, rings = [];
+  for(let n = Math.floor(t / WAVE_EVERY); n >= 0; n--){
+    const left = n * WAVE_EVERY, r = (t - left) * WAVE_PX;
+    if(r > 1 && r < 320) rings.push(`<path d="M${(at(left) - r).toFixed(1)} 104a${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${(2 * r).toFixed(1)} 0" opacity="${Math.max(0.15, 1 - r / 260).toFixed(2)}"/>`);
+  }
+  __clabGet('clab-soundWaves').innerHTML = rings.join('');
+  __clabGet('clab-soundTrain').setAttribute('transform', `translate(${at(t).toFixed(1)} 104)`);
+  SOUND_EARS.forEach(([x], i) => {
+    // the wave arriving now left the horn when: its distance then = sound speed × time since
+    const left = i ? (t - (x - 125) / WAVE_PX) / (1 - share) : (t - (125 - x) / WAVE_PX) / (1 + share), beat = ((left / WAVE_EVERY) % 1 + 1) % 1;
+    __clabGet('clab-soundEar' + i).dataset.hit = String(left > 0 && beat < 0.35);
+    __clabGet('clab-soundRead' + i).textContent = left > 0 ? `${fmt(HORN_HZ * (i ? noteAhead : noteBehind)(soundLab.v), 0)} waves a second` : '';
+  });
+  return t > 6.4;
+}
+const soundNote = () => { if(!soundLab.v) return 'The train stands still, so both friends hear the same note.'; const half = 12 * Math.log2(noteAhead(soundLab.v) / noteBehind(soundLab.v));
+  return `At ${kmh(soundLab.v)} the note drops by ${half < 0.95 ? 'less than one piano key' : `about ${fmt(half, 0)} piano ${Math.round(half) === 1 ? 'key' : 'keys'}`} as the train goes by, counting black and white keys.`; };
+/* the same sound for the ears: a horn passing 6 m from the listener */
+function playPass(){
+  try{
+    if(!audio.ctx) initAudio();
+    const c = audio.ctx, v = soundLab.v, reach = Math.min(1.6, 130 / v), first = passNote(-reach, v, 6).at;
+    const begin = () => {
+      const t0 = c.currentTime + 0.06 - first, horn = c.createOscillator(), third = c.createOscillator(), gain = c.createGain(), soft = c.createBiquadFilter();
+      horn.type = third.type = 'triangle'; soft.type = 'lowpass'; soft.frequency.value = 2400; gain.gain.setValueAtTime(0.0001, c.currentTime);
+      for(let k = 0; k <= 80; k++){
+        const p = passNote(-reach + 2 * reach * k / 80, v, 6), when = t0 + p.at, edge = Math.min(1, k / 6, (80 - k) / 14);
+        horn.frequency[k ? 'linearRampToValueAtTime' : 'setValueAtTime'](HORN_HZ * p.note, when);
+        third.frequency[k ? 'linearRampToValueAtTime' : 'setValueAtTime'](HORN_HZ * 1.25 * p.note, when);
+        gain.gain.linearRampToValueAtTime(Math.max(0.0001, 0.2 * edge * (0.25 + 0.75 * p.loud)), when);
+      }
+      const end = t0 + passNote(reach, v, 6).at + 0.05, turn = ++soundLab.playing;
+      horn.connect(soft); third.connect(soft); soft.connect(gain); gain.connect(audio.master);
+      horn.start(); third.start(); horn.stop(end); third.stop(end);
+      // the Sound button may be off: go quiet again afterwards
+      horn.onended = () => { gain.disconnect(); if(!audio.enabled && soundLab.playing === turn) silenceAudio(); };
+    };
+    if(c.state === 'suspended') c.resume().then(begin, () => {}); else begin();
+  }catch(_e){ banner('This browser cannot play the sound.', 'fail', 2400); }
+}
+const stopLab = { v: 20 }, stopRoom = v => v * v / (2 * BRAKE_DECEL), stopX = d => 26 + d * 3.55;
+function stopMarkup(){
+  return `<svg viewBox="0 0 300 132" role="img" aria-label="Two train cars on two tracks. The brakes come on for both at the same line.">
+    ${[0, 20, 40, 60].map(d => `<path class="tick" d="M${stopX(d)} 14V108"/><text class="soft" text-anchor="middle" x="${stopX(d)}" y="124">${d}${d ? '' : ' m'}</text>`).join('')}
+    ${[40, 92].map((y, i) => `<path class="floor" d="M4 ${y}H296"/><path class="skid" id="clab-stopSkid${i}" d=""/><g id="clab-stopCar${i}"><rect class="car" x="-22" y="-17" width="22" height="13" rx="4"/><circle r="3" cx="-17" cy="-3"/><circle r="3" cx="-5" cy="-3"/></g><text id="clab-stopRead${i}" x="${stopX(0)}" y="${y - 22}"></text>`).join('')}</svg>`;
+}
+function drawStops(t){
+  let moving = false;
+  [10, stopLab.v].forEach((v, i) => {
+    const time = Math.min(t, v / BRAKE_DECEL), d = v * time - BRAKE_DECEL * time * time / 2, y = [40, 92][i];
+    if(t < v / BRAKE_DECEL) moving = true;
+    __clabGet('clab-stopCar' + i).setAttribute('transform', `translate(${stopX(d).toFixed(1)} ${y})`);
+    __clabGet('clab-stopSkid' + i).setAttribute('d', d > 0.1 ? `M${stopX(0)} ${y}H${stopX(d).toFixed(1)}` : '');
+    __clabGet('clab-stopRead' + i).textContent = t === 0 ? kmh(v) : `${kmh(v)}: ${t < v / BRAKE_DECEL ? '' : 'stopped after '}${fmt(d, 1)} m`;
+  });
+  return !moving;
+}
+
+/* graphs of the student's own ride */
+const graphLab = { key: '', order: [0, 1, 2], at: 0 };
+function graphData(){
+  const step = M / 160, pick = list => Array.from({ length: 161 }, (_, i) => list[Math.min(M - 1, Math.round(i * step))]);
+  const speed = pick(Array.from(forecastTrack(track, true, WORLDS.earth).v2, Math.sqrt)), height = pick(track.y);
+  return { speed, height, lines: [speed, height, speed.map((_, i) => i)] };
+}
+const GRAPH_WORDS = ['low and flat at first, highest just after the track drops, and lower again on each hill', 'climbs at first, highest where the track is highest, and lowest in the valleys', 'climbs in a straight line from start to finish'];
+function graphMarkup(){
+  const data = graphLab.data = graphData(), top = Math.max(...data.height, 1), low = Math.min(...data.height);
+  const mini = graphLab.order.map((which, i) => {
+    const line = data.lines[which], hi = Math.max(...line), lo = which === 1 ? Math.min(...line) : 0, x0 = 4 + i * 100;
+    return `<g><rect class="paper" x="${x0}" y="96" width="92" height="72" rx="5"/><text class="big" x="${x0 + 7}" y="113">${'ABC'[i]}</text><path class="axis" d="M${x0 + 8} 118V160H${x0 + 86}"/><path class="speed" d="${linePath(line, k => x0 + 9 + k * 76 / 160, v => 158 - (v - lo) / (hi - lo || 1) * 44)}"/></g>`;
+  }).join('');
+  return `<svg viewBox="0 0 300 172" role="img" aria-label="Your track unrolled flat, with three graphs under it. ${graphLab.order.map((which, i) => `Graph ${'ABC'[i]}: ${which === 0 && design.propulsion.mode === 'launch' ? 'shoots up right at the start, dips on each hill and rises in each valley' : GRAPH_WORDS[which]}.`).join(' ')}">
+    <text class="soft" x="6" y="13">Your track, unrolled flat</text><path class="ground" d="${linePath(data.height, k => 6 + k * 288 / 160, v => 84 - (v - low) / (top - low || 1) * 62)}V88H6Z"/>${mini}</svg>`;
+}
+function graphLink(){
+  const { speed, height } = graphLab.data, X = k => 8 + k * 284 / 160, hi = Math.max(...speed), top = Math.max(...height), low = Math.min(...height);
+  return `<svg class="clab-graph-link" viewBox="0 0 300 128" role="img" aria-label="Your height and your speed on one graph. When one goes up, the other goes down."><path class="axis" d="M8 8V118H292"/>
+    <path class="height" d="${linePath(height, X, v => 112 - (v - low) / (top - low || 1) * 96)}"/><path class="speed" d="${linePath(speed, X, v => 112 - v / hi * 96)}"/><path class="cursor" id="clab-graphCursor" d=""/><circle class="height" r="5" id="clab-graphH"/><circle class="speed" r="5" id="clab-graphV"/></svg>
+    <p class="clab-graph-key"><span><i style="background:repeating-linear-gradient(90deg,#d38bff 0 6px,transparent 6px 9px)"></i>Height</span><span><i style="background:#55b7ff"></i>Speed</span></p>${benchSlide('graph', 'Slide along your track', 0, 160, 1, graphLab.at, '')}`;
+}
+function drawGraphCursor(){
+  const { speed, height } = graphLab.data, k = graphLab.at, x = 8 + k * 284 / 160, hi = Math.max(...speed), top = Math.max(...height), low = Math.min(...height);
+  __clabGet('clab-graphCursor').setAttribute('d', `M${x.toFixed(1)} 8V118`);
+  for(const [id, y] of [['clab-graphH', 112 - (height[k] - low) / (top - low || 1) * 96], ['clab-graphV', 112 - speed[k] / hi * 96]]){ const dot = __clabGet(id); dot.setAttribute('cx', x.toFixed(1)); dot.setAttribute('cy', y.toFixed(1)); }
+  return `${fmt(height[k], 0)} m high, ${kmh(speed[k])}`;
+}
+/* Concept check 4 asks for the marked turn's bank, so nothing else may give it away first. */
+const bankSealed = idx => level === 'engineer' && idx === design.certTurnIdx && !(preds.p4 && preds.p4.ok);
+/* The graphs belong to one design. When the design changes, the question starts over. */
+function syncGraphQuestion(){
+  const ready = !!track && track.sCrest != null, key = ready ? JSON.stringify(design.points) + design.propulsion.mode + design.propulsion.accel : '';
+  if(key && key === graphLab.key) return;
+  graphLab.key = key; graphLab.at = 0; delete lab.guess.graph;
+  const card = rootEl.querySelector('[data-lab-q="graph"]');
+  for(const radio of card.querySelectorAll('input[type="radio"]')) radio.checked = false;
+  card.querySelector('.clab-q-result').hidden = true; card.querySelector('[data-lab-bench]').disabled = true;
+  card.querySelector('fieldset').disabled = !ready;
+  if(!ready){ benchStage('graph').innerHTML = '<p class="hint">Your track needs a lift hill first.</p>'; return; }
+  graphLab.order = [[1, 0, 2], [2, 1, 0], [0, 2, 1]][(Math.round(track.L) + design.points.length) % 3];
+  benchStage('graph').innerHTML = graphMarkup();
+}
+
+const BENCH = [
+  { id: 'graph', title: 'Which graph is your ride?',
+    lead: 'All three graphs run from the station, round your track, to the brakes.',
+    ask: 'Which one shows your speed?', options: ['Graph A', 'Graph B', 'Graph C'], go: 'Check it',
+    stage: () => '', truth: () => graphLab.order.indexOf(0),
+    run: done => done(), show(){},
+    why: guess => (graphLab.order[guess] === 1 ? 'You picked the graph that looks like the track. That one shows height. A graph is not a picture of the ride. ' : graphLab.order[guess] === 2 ? 'That graph never slows down, but your train slows on every climb. ' : '')
+      + 'Speed is close to a mirror image of height: when one goes up, the other goes down. That is energy changing from one kind to the other and back.',
+    after: () => graphLink(), at: () => graphLab.at, slide(){ return drawGraphCursor(); }, set(value){ graphLab.at = Math.round(value); },
+    math: () => {
+      const { speed, height } = graphLab.data, k = speed.indexOf(Math.max(...speed)), c = Math.min(160, Math.round(track.crestIdx * 160 / M)), drop = height[c] - height[k];
+      if(k <= c || drop < 0.5) return [['Speed and height trade places', 'v² grows by 2 × g for every meter you drop'], ['Your fastest spot', `${fmt(speed[k], 1)} m/s, at the end of the launch. The motor gave that speed, not a drop`]];
+      return [['Speed from height', 'v = √(speed at the top² + 2 × g × drop)'], ['Your fastest spot', `√(${fmt(speed[c], 1)}² + 2 × 9.81 × ${fmt(drop, 1)}) = ${fmt(Math.sqrt(speed[c] ** 2 + 2 * G0 * drop), 1)} m/s with no friction; ${fmt(speed[k], 1)} m/s with it`]];
+    } },
+  { id: 'loop', title: 'Why are loops teardrop shaped?',
+    young: { lead: 'Two loops, both equally tall. Two trains roll in equally fast. The orange arrow shows how hard the seat pushes.' },
+    lead: 'Two loops, both 20 m tall. Two trains roll in at the same speed, 80 km/h. The orange arrow is the push from the seat.',
+    ask: 'What will the teardrop do for the riders?', options: ['Get them over the top faster', 'Press them less hard', 'Nothing. It only looks better'], go: 'Send both trains',
+    stage: loopMarkup, truth: () => 1,
+    reset(){ rideLoops(80 / 3.6); drawLoops(0); },
+    run(done){ rideLoops(loopLab.v); playBench(t => drawLoops(t * 0.5), done); },
+    show(){ drawLoops(99); },
+    table: () => `<div data-bench-live="loop">${loopTable()}</div>`,
+    why: () => `At 80 km/h the circle hits its riders with 6 g the moment it starts. The teardrop begins as a wide, gentle curve while the train is fast, and is only tight at the top, where the train is slow. Its riders never feel 4 g. Both trains cross the top at the same speed, because both climbed 20 m.`,
+    after: () => `${benchSlide('loop', 'Try another entry speed', 50, 110, 1, Math.round(loopLab.v * 3.6), '')}<p class="clab-bench-note" data-bench-note="loop"></p>`,
+    set(value){ rideLoops(value / 3.6); if(!bench.frame) drawLoops(0); const live = labPanel.querySelector('[data-bench-live="loop"]'); if(live) live.innerHTML = loopTable(); },
+    slide: () => kmh(loopLab.v), at: () => loopLab.v * 3.6, note: loopNote,
+    math: () => [['Push from the seat', 'g-force = v² ÷ (r × g) + cos(slope angle)'], ['Circle, at the bottom', '22.2² ÷ (10 × 9.81) + 1 = 6.0 g'], ['Speed at the top', '√(22.2² − 2 × 9.81 × 20) = 10.1 m/s'], ['The teardrop curve', 'A clothoid: the curve gets tighter in step with the distance along it']] },
+  { id: 'seat', title: 'Front seat or back seat?',
+    lead: 'A chain pulls a train slowly over its first hill. It lets go when the middle of the train is over the top.',
+    ask: 'Who feels lightest while crossing the top?', options: ['The front riders', 'The back riders', 'It is the same everywhere'], go: 'Send the train over',
+    stage: seatMarkup, truth: () => 1,
+    reset(){ seatLab.cars = 7; drawSeats(-3); },
+    run(done){ rollSeats(done); },
+    show(){ drawSeats(seatEnd()); },
+    table: () => `<div data-bench-live="seat">${seatTable()}</div>`,
+    why: () => `The front riders go over while the chain still holds the train at ${kmh(SEAT_V0)}. By the time the back car gets there, the front of the train is already falling and pulls it over at ${kmh(seatRide(seatLab.cars - 1).v)}. A faster trip over the same curve leaves less push from the seat. That is why many coaster fans line up for the back row.`,
+    after: () => `${benchSlide('seat', 'Cars in the train', 3, 12, 1, seatLab.cars, '')}<p class="clab-bench-note" data-bench-note="seat"></p><p class="clab-see-why">On your own track: <button type="button" data-lab-row="front">Ride in front</button><button type="button" data-lab-row="back">Ride in back</button></p>`,
+    set(value){ seatLab.cars = Math.round(value); drawSeats(seatEnd()); const live = labPanel.querySelector('[data-bench-live="seat"]'); if(live) live.innerHTML = seatTable(); },
+    slide: () => seatLab.cars + ' cars', at: () => seatLab.cars, note: seatNote,
+    math: () => { const b = seatRide(seatLab.cars - 1); return [['Seat push at the top of a hill', '1 − v² ÷ (r × g), with r = 10 m'], ['Front', `1 − ${fmt(SEAT_V0, 1)}² ÷ (10 × 9.81) = ${fmt(seatRide(0).seat, 1)} g`], ['Back', `1 − ${fmt(b.v, 1)}² ÷ (10 × 9.81) = ${fmt(b.seat, 1)} g`], ['Where the extra speed comes from', '½ × v² grows by g × the average drop of all the cars']]; } },
+  { id: 'float', title: 'Which hill makes you float?',
+    young: { lead: 'This hill has the same shape as the path of a ball you throw forward. The train crosses the top, and someone throws a ball beside it, just as fast.', options: ['Heavier than normal', 'The same as always', 'Nothing. They float'] },
+    lead: 'This hill has exactly the shape of a ball\'s path when you throw it at 36 km/h. The train crosses the top at 36 km/h, and someone throws a ball beside it.',
+    ask: 'What do the riders feel on the way down?', options: ['Heavier than normal', 'Their normal weight', 'Nothing. They float'], go: 'Go, and throw the ball',
+    stage: floatMarkup, truth: () => 2,
+    reset(){ floatLab.v = FLOAT_FIT; drawArc(); drawFloat(-0.9); },
+    run(done){ playBench(t => drawFloat(t * 0.6 - 0.9), done); },
+    show(){ drawArc(); drawFloat(0.85); },
+    why: () => 'You, the train and the ball all fall together, so the seat has nothing to push against. You feel no weight, but gravity never switched off. It is what bends your path. Hills like this are called airtime hills.',
+    after: () => `${benchSlide('float', 'Speed over the top', 20, 54, 1, Math.round(floatLab.v * 3.6), '')}<p class="clab-bench-note" data-bench-note="float"></p>`,
+    set(value){ floatLab.v = value / 3.6; drawArc(); if(!bench.frame) drawFloat(0.55); },
+    slide: () => kmh(floatLab.v), at: () => floatLab.v * 3.6, note: floatNote,
+    math: () => [['Path of a thrown ball', 'drop = g × x² ÷ (2 × v²)'], ['Built for 36 km/h, or 10 m/s', 'drop = 9.81 × x² ÷ (2 × 10²) = 0.049 × x²'], ['Seat push at the top', `1 − v² ÷ 10² = 1 − ${fmt(floatLab.v, 1)}² ÷ 100 = ${fmt(floatAt(0, floatLab.v, FLOAT_FIT, G0).seat, 1)} g`]] },
+  { id: 'tilt', title: 'How far should a turn tilt?',
+    young: { lead: 'A cup of water rides through a turn. The track tilts just enough to keep the water level.', ask: 'The train comes back twice as fast. What tilt does it need now?', options: ['The same tilt', 'Twice as much tilt', 'Even more than twice as much'], go: 'Try my tilt' },
+    lead: 'A cup of water rides through a turn. At 36 km/h, a tilt of 25° keeps the water level in the cup.',
+    ask: 'The train comes back at 72 km/h, twice as fast. What tilt does it need now?', options: ['Still 25°', 'About 50°', 'More than 60°'], go: 'Try my tilt at 72 km/h',
+    stage: tiltMarkup, truth: () => 2,
+    reset(){ tiltLab.v = 10; tiltLab.tilt = levelTilt(10, TILT_R, G0); drawTilt(); },
+    run(done){ const to = [25, 50, 62][lab.guess.tilt]; playBench(t => { const f = Math.min(1, t / 1.8), e = f * f * (3 - 2 * f); tiltLab.v = 10 + 10 * e; tiltLab.tilt = 25 + (to - 25) * e; drawTilt(); return t > 2.4; }, done); },
+    show(){ tiltLab.v = 20; tiltLab.tilt = [25, 50, 62][lab.guess.tilt] || 62; drawTilt(); },
+    why(guess){
+      const d = analysis && analysis.D, mine = d ? nodePhysics(design.certTurnIdx) : null;
+      return (guess === 2 ? '' : 'With your tilt the water ran to the outside. ') + 'It needs 62°. Going twice as fast takes four times the push toward the middle of the turn, so the tilt has to grow a lot. When the tilt is right, the seat does all the turning and nobody slides.'
+        + (mine && mine.levelTurn && !bankSealed(design.certTurnIdx) ? ` Your own marked turn is taken at ${kmh(mine.speed)}. It needs about ${fmt(mine.bank, 0)}° and has ${fmt(mine.actualBank, 0)}°.` : '');
+    },
+    after: () => `${benchSlide('tiltV', 'Speed', 20, 90, 1, Math.round(tiltLab.v * 3.6), '')}${benchSlide('tilt', 'Tilt', 0, 75, 1, Math.round(tiltLab.tilt), '')}<p class="clab-bench-note" data-bench-note="tilt"></p>`,
+    set(value, key){ if(key === 'tiltV') tiltLab.v = value / 3.6; else tiltLab.tilt = value; },
+    slide: key => key === 'tiltV' ? kmh(tiltLab.v) : fmt(tiltLab.tilt, 0) + '°', at: key => key === 'tiltV' ? tiltLab.v * 3.6 : tiltLab.tilt, note: drawTilt,
+    math: () => [['The right tilt', 'tan(tilt) = v² ÷ (r × g)'], ['At 36 km/h', '10² ÷ (22 × 9.81) = 0.46, so 25°'], ['At 72 km/h', '20² ÷ (22 × 9.81) = 1.85, so 62°']] },
+  { id: 'stop', title: 'Twice the speed, how much more brake?',
+    young: { lead: 'Two cars reach the brakes. One goes twice as fast as the other. The brakes slow both equally hard.' },
+    lead: 'Two cars reach the brakes. One is doing 36 km/h, the other 72 km/h. The brakes slow both equally hard.',
+    ask: 'How far does the fast one travel before it stops?', options: ['Twice as far', 'Three times as far', 'Four times as far'], go: 'Brake!',
+    stage: stopMarkup, truth: () => 2,
+    reset(){ stopLab.v = 20; drawStops(0); },
+    run(done){ stopLab.v = 20; playBench(t => drawStops(t), done); },
+    show(){ drawStops(99); },
+    why: () => 'The slow car needed 6.3 m and the fast one 25 m: four times as far. Motion energy grows with speed × speed, and the brakes have to turn all of it into heat. That is why coasters have long brake runs, and why real cars need so much more room when they drive a little faster.',
+    after: () => `${benchSlide('stop', 'Speed of the second car', 36, 120, 1, 72, '')}<p class="clab-bench-note" data-bench-note="stop"></p>`,
+    set(value){ stopLab.v = value / 3.6; drawStops(99); },
+    slide: () => kmh(stopLab.v), at: () => stopLab.v * 3.6, note: () => `${fmt(stopLab.v / 10, 1)} times the speed, ${fmt(stopRoom(stopLab.v) / stopRoom(10), 1)} times the distance.`,
+    math: () => [['Stopping distance', 'd = v² ÷ (2 × braking)'], ['At 36 km/h', `10² ÷ (2 × ${BRAKE_DECEL}) = 6.3 m`], ['At 72 km/h', `20² ÷ (2 × ${BRAKE_DECEL}) = 25 m`]] },
+  { id: 'sound', title: 'Why does a passing train change its note?',
+    young: { lead: 'A very fast train holds one long note on its horn. One friend stands ahead of it, one behind.' },
+    lead: 'A train rushes along at 250 km/h, about as fast as the fastest coasters. It holds one long note on its horn. One friend stands ahead of it, one behind.',
+    ask: 'Who hears the higher note?', options: ['The friend ahead', 'The friend behind', 'Both hear the same note'], go: 'Sound the horn',
+    stage: soundMarkup, truth: () => 0,
+    reset(){ soundLab.v = 250 / 3.6; drawSound(0); },
+    run(done){ playBench(drawSound, done); },
+    show(){ drawSound(5.2); },
+    why: () => 'The train chases its own sound. In front, the waves arrive packed together, so more of them reach the ear each second. That is a higher note. Behind the train they are spread apart, and the note is lower. The horn itself never changes. This is called the Doppler effect, and you hear it whenever an ambulance goes by.',
+    after: () => `${benchSlide('sound', 'Train speed', 0, 250, 5, Math.round(soundLab.v * 3.6), '')}<p class="clab-bench-note" data-bench-note="sound"></p><p class="clab-see-why"><button type="button" data-lab-hear>🔊 Hear it pass by</button></p>`,
+    set(value){ soundLab.v = value / 3.6; if(!bench.frame) drawSound(5.2); },
+    slide: () => kmh(soundLab.v), at: () => soundLab.v * 3.6, note: soundNote,
+    math: () => [['Note ahead', 'horn × 343 ÷ (343 − v), because sound travels 343 m each second'], ['Ahead', `440 × 343 ÷ (343 − ${fmt(soundLab.v, 1)}) = ${fmt(HORN_HZ * noteAhead(soundLab.v), 0)} waves each second`], ['Behind', `440 × 343 ÷ (343 + ${fmt(soundLab.v, 1)}) = ${fmt(HORN_HZ * noteBehind(soundLab.v), 0)} waves each second`]] },
+  { id: 'ramp', title: 'Is the shortest way the fastest?',
+    lead: 'Three slippery beads start together and finish at the same place. Ramp 1 is the shortest path there is.',
+    ask: 'Which bead wins?', options: ['1, the straight one', '2, the one that dips early', '3, the one that drops late', 'They all tie'], go: 'Let them slide',
+    stage: rampMarkup, truth: () => 1,
+    reset(){ drawRamp(0); },
+    run(done){ const last = Math.max(...RAMPS.map(rampTime)); playBench(t => { drawRamp(t * 0.45); return t * 0.45 > last + 0.15; }, done); },   // slowed down so the eye can follow
+    show(){ drawRamp(reducedMotion() ? Math.min(...RAMPS.map(rampTime)) : 99); },
+    table: () => `<table><caption class="sr-only">The three ramps compared</caption><thead><tr><td></td><th scope="col">Time</th><th scope="col">Speed at the end</th></tr></thead><tbody>${RAMPS.map((r, i) => `<tr><th scope="row">${i + 1} ${r.name}</th><td>${fmt(rampTime(r), 2)} s</td><td>${kmh(Math.sqrt(2 * G0 * 6))}</td></tr>`).join('')}</tbody></table>`,
+    why: () => 'All three finish at the same speed, because they all dropped the same height. But ramp 2 gets its speed early and then uses it the whole way. The longer path wins! Mathematicians call that curve a cycloid. A dot on a rolling wheel draws one.',
+    math: () => [['Speed at any point, with no rubbing', 'v = √(2 × g × drop so far)'], ['Speed at the end', '√(2 × 9.81 × 6) = 10.8 m/s on every ramp'], ['Time', 'Add up distance ÷ speed for every small piece of ramp']] }
+];
+function syncBenchSlides(q, box){
+  for(const input of box.querySelectorAll('[data-bench-slide]')){
+    const text = q.slide(input.dataset.benchSlide);
+    input.previousElementSibling.textContent = text; input.setAttribute('aria-valuetext', text);
+  }
+  const note = box.querySelector('[data-bench-note]');
+  if(note) note.textContent = q.note();
+  const sums = box.querySelector('.clab-q-math');
+  if(sums && q.math) sums.outerHTML = mathBox(q.math()).replace('<details', sums.open ? '<details open' : '<details');
+}
+function startBench(id){
+  const q = BENCH.find(x => x.id === id), card = rootEl.querySelector(`[data-lab-q="${id}"]`), button = card.querySelector('[data-lab-bench]');
+  if(bench.frame){ // one at a time: the last one jumps to its end
+    if(bench.id === id) return;
+    cancelAnimationFrame(bench.frame); bench.frame = 0; bench.finish(true);
+  }
+  // a second go keeps the answer on screen, and the sliders show whatever it ran with
+  const again = !card.querySelector('.clab-q-result').hidden;
+  const guessBox = card.querySelector('fieldset');
+  button.disabled = guessBox.disabled = true; bench.id = id;
+  q.run(bench.finish = quiet => {
+    const lostFocus = document.activeElement === document.body;
+    button.disabled = guessBox.disabled = false; finishBench(q, card, again, quiet === true);
+    if(again && lostFocus && quiet !== true) button.focus({ preventScroll: true });
+  });
+}
+function finishBench(q, card, again, quiet){
+  const box = card.querySelector('.clab-q-result'), guess = lab.guess[q.id], truth = q.truth(), matched = guess === truth;
+  q.show();
+  if(again){
+    for(const input of box.querySelectorAll('[data-bench-slide]')) if(q.at) input.value = String(Math.round(q.at(input.dataset.benchSlide)));
+    if(q.slide) syncBenchSlides(q, box);
+    return;
+  }
+  box.innerHTML = `<p class="clab-q-verdict" data-matched="${matched}">${matched ? '✓ Your idea matched the test.' : `The test said something else: ${lowerFirst(labText(q).options[truth])}.`}</p>${q.table ? q.table() : ''}<p>${labWhy(q, guess)}</p>${q.after ? q.after() : ''}${nextBox(q.id)}${mathBox(q.math())}`;
+  box.hidden = false;
+  if(q.slide) syncBenchSlides(q, box);
+  settleQuestion(q.id, matched);
+  if(!quiet) showLabResult(box);   // starting another test must not pull the view back to this one
+}
+
+/* ---------------- big questions: guess, race, find out why ---------------- */
+const LAB_KEY = 'coaster_lab_big_questions_v1', LAB_WORDS_MAX = 400;
+const kmh = v => fmt(v * 3.6, 0) + ' km/h';
+const LAB_QUESTIONS = [
+  { id: 'loss', title: 'Where does the energy go?',
+    young: { lead: 'Your train has wheels that rub and air to push through. The ghost train has neither.', ask: 'How much of its energy will your train lose before the brakes?', options: ['Less than 1 part in 10', 'More than 1 part in 10, but less than a third', 'More than a third'] },
+    lead: 'Your train has wheels that rub and air to push through. The ghost train has neither. Both start with the same energy.',
+    ask: 'By the brakes, how much of its energy will your train have lost?', options: ['Less than a tenth', 'Between a tenth and a third', 'More than a third'],
+    main: { friction: true }, ghost: { name: 'No friction', friction: false },
+    truth: r => r.lost < 0.1 ? 0 : r.lost <= 1 / 3 ? 1 : 2,
+    math: r => [['Energy for each kilogram at the start', 'g × height + v² ÷ 2'], ['Rubbing', `μ × g-force × g, with μ = ${MU_ROLL}`], ['Air', 'drag × v². Twice the speed, four times the drag'], ['Lost by the brakes', `${fmt(r.lost * 100, 0)}% of the start`]],
+    why: r => `Your train turned ${fmt(r.lost * 100, 0)}% of its energy into heat before the brakes. The energy still exists, warming the wheels, the track and the air, but the train cannot use it to climb. That is why every later hill has to be lower than the first one, unless a second chain or a motor adds energy.` },
+  { id: 'mass', title: 'Does a heavy train go faster?',
+    lead: 'Your train is full of riders. The ghost train is empty. For this race, friction is switched off.',
+    ask: 'Which one gets round first?', options: ['The full train', 'The empty train', 'They tie'],
+    main: { friction: false }, ghost: { name: 'Empty train', friction: false, empty: true },
+    truth: r => Math.abs(r.main.t - r.ghost.t) < 0.05 ? 2 : r.main.t < r.ghost.t ? 0 : 1,
+    why: r => `They tied. Both reached ${kmh(r.main.maxV)}. The full train starts with more height energy, but it also has more mass to speed up. The two cancel out, so mass is not in the formula at all: speed = √(2 × g × drop).`,
+    math: r => [['Height energy becomes motion energy', 'm × g × drop = ½ × m × v²'], ['Divide both sides by m', 'g × drop = ½ × v²'], ['So the mass is gone', 'v = √(2 × g × drop)']] },
+  { id: 'air', title: 'What if there is air?',
+    lead: 'The same race again: full train against empty train. This time there is friction and air.',
+    ask: 'Which one gets round first now?', options: ['The full train', 'The empty train', 'They tie'],
+    main: { friction: true }, ghost: { name: 'Empty train', friction: true, empty: true },
+    truth: r => r.ghost.status !== 'complete' ? 0 : Math.abs(r.main.t - r.ghost.t) < 0.05 ? 2 : r.main.t < r.ghost.t ? 0 : 1,
+    why: r => r.ghost.status !== 'complete' ? `The empty train got stuck! Air pushes about equally hard on both trains, but a lighter train is easier to slow down. The full one had enough push to get round.` : `The full train won by ${fmt(Math.abs(r.ghost.t - r.main.t), 1)} seconds. Air pushes about equally hard on both trains, but a heavier train is harder to slow down. Coasters really do run a little faster when they are full.`,
+    math: r => [['Push of the air', 'F = constant × v². The same for both trains'], ['Slowing down', 'a = F ÷ m. Less mass, more slowing'], ['An empty train here', 'has 0.7 of the mass, so air slows it 1 ÷ 0.7 = 1.4 times as much']] },
+  { id: 'drop', title: 'Twice the drop, twice the speed?', needsLift: true,
+    lead: 'The ghost rides a copy of your track whose first drop is twice as tall. You will see its track as a glowing line.',
+    ask: 'At the bottom, how fast is the ghost going?', options: ['Twice as fast as you', 'About 1.4 times as fast', 'The same speed'],
+    main: { friction: false }, ghost: { name: 'Twice the drop', friction: false, tall: true },
+    truth: r => { const x = r.ghost.vProbe / r.main.vProbe; return x > 1.75 ? 0 : x > 1.12 ? 1 : 2; },
+    why: r => `You reached ${kmh(r.main.vProbe)} and the ghost reached ${kmh(r.ghost.vProbe)}. That is ${fmt(r.ghost.vProbe / r.main.vProbe, 1)} times as fast. Twice the drop gives twice the energy, but motion energy grows with speed × speed. To double your speed you would need four times the drop.`,
+    math: r => [['Speed from a drop', 'v = √(2 × g × drop)'], ['Twice the drop', '√(2 × g × 2 × drop) = √2 × v = 1.41 × v'], ['Your two trains', `${fmt(r.ghost.vProbe, 1)} ÷ ${fmt(r.main.vProbe, 1)} = ${fmt(r.ghost.vProbe / r.main.vProbe, 2)}`]] },
+  { id: 'worlds', title: 'What if you built it on another world?', worlds: true,
+    lead: 'Pick a world, then race your train there against a ghost of the same train on Earth.',
+    ask: 'How will your ride compare with the one on Earth?', options: ['Faster than on Earth', 'The same speed', 'Slower than on Earth'],
+    main: { friction: true }, ghost: { name: 'On Earth', friction: true, earth: true },
+    truth: r => r.main.maxV > r.ghost.maxV * 1.04 ? 0 : r.main.maxV < r.ghost.maxV * 0.96 ? 2 : 1,
+    math: () => design.propulsion.mode === 'launch'
+      ? [['Speed from the motor', 'v = √(2 × push × length). There is no g in it'], ['Speed from a drop', 'v = √(2 × g × drop)'], ['Gravity here', `${world.g} ÷ 9.81 = ${fmt(world.g / G0, 2)} times as strong as on Earth`]]
+      : [['Speed from a drop', 'v = √(2 × g × drop)'], ['Compared with Earth', `√(${world.g} ÷ 9.81) = ${fmt(Math.sqrt(world.g / G0), 2)} times the speed, before friction`], ['Push from the seat, in your weight there', 'v² ÷ (r × g) = 2 × drop ÷ r. The g cancels out']],
+    why: r => {
+      const w = world.g / G0, here = r.main.maxG / w, home = r.ghost.maxG, where = world.name, motors = design.propulsion.mode === 'launch';
+      const speed = `Your top speed was ${kmh(r.main.maxV)} on ${where} and ${kmh(r.ghost.maxV)} on Earth. ` + (motors
+        ? (r.main.status === 'complete' ? 'This coaster has motors, so gravity is not its only engine.' : 'Its motors could not push it over the hill against that much gravity.')
+        : `Gravity is a coaster's engine, so ${w < 1 ? 'weaker gravity gives you less speed' : 'stronger gravity gives you more speed'} for the same drop.`);
+      const feel = `At the heaviest moment you felt ${fmt(here, 1)} times your ${where.replace('the ', '')} weight. On Earth it is ${fmt(home, 1)} times.`
+        + (motors ? '' : Math.abs(here / home - 1) < 0.12 ? ' They are almost the same, because the shape of the track sets that number, not the planet!'
+          : here > home && w < 1 ? ' It is a little more, because the push from the chain lift counts for more when gravity is weak.' : '');
+      return [r.main.status === 'complete' ? '' : `Your train got stuck on ${where}.`, speed, WORLD_NOTES[world.id] || '', feel].filter(Boolean).join(' ');
+    } }
+];
+const WORLD_NOTES = {
+  moon: 'With no air there is no drag, and no wind to hear.',
+  mars: 'Its air is so thin that it hardly slows you.',
+  titan: 'Titan pulls about as weakly as our Moon, but its air is more than four times as thick as Earth\'s, so it steals much more of your energy.',
+  jupiter: 'Jupiter has no ground, so picture a platform floating at the cloud tops.'
+};
+/* The same answers for the youngest students: one idea, short words, no formulas. */
+const LAB_SHORT = {
+  loss: () => 'Rubbing and air turned some of your energy into heat. The train cannot get it back. That is why the next hills have to be lower than the first one.',
+  mass: () => 'They tied! Gravity pulls harder on a heavy train, but a heavy train is also harder to get moving. The two cancel out.',
+  air: r => (r.ghost.status !== 'complete' ? 'The empty train got stuck! ' : 'The full train won. ') + 'Air pushes on both trains, but a light train is easier to slow down.',
+  drop: () => 'The ghost was faster, but not twice as fast. To go twice as fast, you need a drop four times as tall!',
+  worlds: r => (r.main.status === 'complete' ? '' : 'Your train got stuck there. ') + (design.propulsion.mode === 'launch'
+    ? 'Your train has motors, so gravity is not the only thing that moves it.'
+    : `Gravity pulls your train down the hills. ${world.g < G0 ? 'Weak gravity gives a slow ride.' : world.g > G0 ? 'Strong gravity gives a fast ride.' : 'This is Earth, so both rides are the same.'}`),
+  graph: guess => (graphLab.order[guess] === 1 ? 'You picked the graph of height. ' : '') + 'When your train goes down, its speed goes up. When it climbs, it slows down. So the speed graph is like a mirror of the hills.',
+  loop: () => 'The round loop squeezes the riders hard right at the start. The teardrop starts with a big, gentle curve, so it feels much better.',
+  seat: () => 'The front goes over slowly, because the chain is still holding the train. Then the front falls and pulls the back over fast! That is why the back row feels so light.',
+  float: () => 'You float! You, the train and the ball all fall together, so the seat has nothing to push on.',
+  tilt: guess => (guess === 2 ? '' : 'With your tilt the water ran to the outside. ') + 'A faster train needs a lot more tilt. When the tilt is right, the water stays level and nobody slides.',
+  sound: () => 'The train chases its own sound! In front, the sound waves get squeezed together, and that makes a high note. Behind, they get stretched, and that makes a low note.',
+  stop: () => 'Twice as fast needs four times as much room to stop! That is why coasters have long brakes, and why cars must slow down near people.',
+  ramp: () => 'Ramp 2 is longer, but it dips early. Its bead gets fast right away and stays fast. The shortest way is not always the quickest way!'
+};
+const labWhy = (q, seen) => lensYoung() ? LAB_SHORT[q.id](seen) : q.why(seen);
+/* After the explanation, the same idea in a new place. A wrong pick gets a hint, not the answer. */
+const LAB_NEXT = {
+  loss: { ask: 'Two coasters have the same first hill, but one has a much longer track. Which train is slower at the end?',
+    options: ['The one on the long track', 'The one on the short track', 'Neither'], right: 0,
+    yes: 'Every extra meter rubs away a little more energy.', hint: 'Does the rubbing ever stop while a train is moving?' },
+  mass: { ask: 'With no air, you drop a bowling ball and a marble from the same height. Which lands first?',
+    options: ['The bowling ball', 'The marble', 'They land together'], right: 2,
+    yes: 'An astronaut showed this on the Moon with a hammer and a feather.', hint: 'The bowling ball is pulled harder, but it also has more mass to get moving.' },
+  air: { ask: 'The Moon has no air. If a full train raced an empty one there, which would win?',
+    options: ['The full train', 'The empty train', 'They would tie'], right: 2,
+    yes: 'Without air, nothing treats the two trains differently.', hint: 'What slowed the empty train more in your race? Is there any of it on the Moon?' },
+  drop: { ask: 'A 10 m drop gives about 50 km/h. What drop would give 100 km/h?',
+    options: ['20 m', '30 m', '40 m'], right: 2,
+    yes: 'Twice the speed takes 2 × 2 = 4 times the drop.', hint: 'Motion energy grows with speed × speed.' },
+  worlds: { ask: 'You want the same top speed on Mars as on Earth. What should you change?',
+    options: ['Make the train heavier', 'Make the first drop taller', 'Make the first drop shorter'], right: 1,
+    yes: 'Gravity is weaker on Mars, so the train has to fall farther to pick up the same speed.', hint: 'Gravity pulls more softly on Mars. What could make up for that?' },
+  graph: () => design.propulsion.mode === 'launch'
+    ? { ask: 'Near the start, the speed line shoots up before the track drops at all. What is going on?',
+      options: ['The train is falling', 'A motor is pushing the train', 'The brakes are on'], right: 1,
+      yes: 'The motor adds energy, so the train speeds up without losing height.', hint: 'Something has to add energy. What does your train have instead of a chain?' }
+    : { ask: 'Near the start, the speed line is flat while the height line climbs. What is going on?',
+      options: ['The train is parked', 'The chain is pulling the train up at a steady speed', 'The train is falling'], right: 1,
+      yes: 'The chain adds the energy, so the train gains height without slowing down.', hint: 'Slide to the start. Is the speed zero, or just not changing?' },
+  loop: { ask: 'You make the circle twice as big and go in at the same speed. What happens to the push at the bottom?',
+    options: ['It gets harder', 'It gets gentler', 'It stays the same'], right: 1,
+    yes: 'A bigger circle turns you more gently. But a taller loop also needs more speed to get over the top.', hint: 'Look at the start of the teardrop, where the curve is widest.' },
+  seat: { ask: 'You take cars away until only 3 are left. What happens to the ride in the back?',
+    options: ['It gets even wilder', 'It feels more like the front seat', 'Nothing changes'], right: 1,
+    yes: 'A short train has less weight over the edge to pull the back along.', hint: 'Move the slider to 3 cars and compare the numbers.' },
+  float: { ask: 'Astronauts on a space station float. Why?',
+    options: ['There is no gravity up there', 'They are too far away to weigh anything', 'They are falling around the Earth all the time'], right: 2,
+    yes: 'Gravity up there is still almost 90% as strong as on the ground. The station and everyone in it fall together.', hint: 'Did gravity switch off on the hill, or was everything falling together?' },
+  tilt: { ask: 'Rain slows the train, so it takes this turn slower than planned. Which way do riders slide?',
+    options: ['Toward the inside', 'Toward the outside', 'They do not slide'], right: 0,
+    yes: 'The track is now tilted too far for the speed, so they slide down toward the inside.', hint: 'Set the tilt to 62°, then lower the speed and watch the water.' },
+  stop: { ask: 'A car needs about 50 m to stop from 100 km/h. How far does it need from 50 km/h?',
+    options: ['About 25 m', 'About 12 m', 'About 5 m'], right: 1,
+    yes: 'Half the speed takes a quarter of the distance.', hint: 'Half the speed is not half the energy.' },
+  sound: { ask: 'You ride in the train while its horn sounds. What do you hear?',
+    options: ['A note that keeps rising', 'A note that keeps falling', 'One steady note'], right: 2,
+    yes: 'You and the horn move together, so the waves reach you evenly.', hint: 'The note changes when the horn moves toward you or away from you. Does it, when you ride along?' },
+  ramp: { ask: 'You take all three ramps to the Moon. Which bead wins there?',
+    options: ['Bead 1', 'Bead 2', 'Bead 3'], right: 1,
+    yes: 'Weaker gravity slows all three, but ramp 2 still gets its speed first.', hint: 'Gravity changes in the same way for every bead.' }
+};
+const labNext = id => typeof LAB_NEXT[id] === 'function' ? LAB_NEXT[id]() : LAB_NEXT[id];
+function nextBox(id){
+  const next = labNext(id);
+  return `<div class="clab-q-next" role="group" aria-labelledby="clab-next-${id}"><p id="clab-next-${id}"><b>Use the idea.</b> ${next.ask}</p>${next.options.map((text, i) => `<button type="button" data-lab-next="${id}" data-pick="${i}" aria-pressed="false">${text}</button>`).join('')}<p class="clab-next-note" role="status"></p></div>${wordsBox(id)}`;
+}
+/* Explaining is where the learning sticks. The youngest say it aloud instead of typing. */
+function wordsBox(id){
+  if(lab.guess[id] == null && !labAnswers[id]) return '';   // a ride without a guess saves nothing
+  if(rideBand() === 'k2') return '<p class="clab-q-words"><b>Tell a friend</b> why that happened.</p>';
+  return `<label class="clab-q-words"><b>In your own words:</b> why did that happen?<textarea rows="2" maxlength="${LAB_WORDS_MAX}" data-lab-words="${id}">${guidedHtmlEscape(labAnswers[id] && labAnswers[id].words || '')}</textarea></label>`;
+}
+function answerNext(button){
+  const id = button.dataset.labNext, next = labNext(id), right = Number(button.dataset.pick) === next.right, box = button.closest('.clab-q-next');
+  for(const other of box.querySelectorAll('button')){ other.setAttribute('aria-pressed', String(other === button)); delete other.dataset.right; }
+  button.dataset.right = String(right);
+  box.querySelector('.clab-next-note').textContent = right ? '✓ Yes! ' + next.yes : 'Not quite. ' + next.hint;
+  if(right && labAnswers[id] && !labAnswers[id].used){ labAnswers[id].used = true; saveLab(); syncLabProgress(); }
+}
+let labAnswers = (() => {
+  try{
+    const raw = JSON.parse(localStorage.getItem(LAB_KEY) || '{}'), out = {};
+    for(const { id: q } of [...LAB_QUESTIONS, ...BENCH]) if(raw && typeof raw === 'object' && raw[q] && typeof raw[q] === 'object') {
+      out[q] = { matched: raw[q].matched === true, used: raw[q].used === true };
+      if(raw[q].again === true) out[q].again = true;
+      if(typeof raw[q].words === 'string' && raw[q].words.trim()) out[q].words = raw[q].words.slice(0, LAB_WORDS_MAX);
+    }
+    return out;
+  }catch(_e){ return {}; }
+})();
+const LAB_TOTAL = LAB_QUESTIONS.length + BENCH.length;
+function labSummary(){
+  const titles = {};
+  for(const q of [...LAB_QUESTIONS, ...BENCH]) titles[q.id] = q.title;
+  return Object.keys(labAnswers).map(id => titles[id] + (labAnswers[id].matched ? ' (guess matched' : ' (guess changed by the test') + (labAnswers[id].used ? ', then used the idea on a new problem)' : ')')).join('; ');
+}
+/* Mixed review: the tested ideas come back later, in a new order and in everyday life.
+   Each entry: the question, the right answer, two others, and why. */
+const LAB_REVIEW = {
+  loss: ['You sit on a moving swing and stop pumping. What happens?', 'Each swing is a little lower', 'It keeps going just as high', 'Each swing is a little higher', 'Air and rubbing take some energy every time, so you cannot get back as high.'],
+  mass: ['Two sleds of the same shape slide down the same icy hill. One carries a child, the other an adult. With no rubbing and no air, which is faster at the bottom?', 'They are equally fast', 'The one with the adult', 'The one with the child', 'Gravity pulls harder on the heavy sled, but a heavy sled is also harder to speed up. The two cancel out.'],
+  air: ['You drop a flat sheet of paper and a book. The book lands first. Why?', 'Air slows the light paper more', 'Heavy things always fall faster', 'Gravity does not pull on paper', 'Try it: crumple the paper into a ball. It weighs the same, but less air is in its way, and it lands almost together with the book.'],
+  drop: ['A slide is 1 m high. How high must a slide be to make you twice as fast at the bottom, with no rubbing?', '4 m', '2 m', '3 m', 'Twice the speed needs four times the energy, so it takes four times the height.'],
+  worlds: ['You jump on the Moon as hard as you do on Earth. What happens?', 'You go much higher, then come down slowly', 'You float away into space', 'You go just as high as on Earth', 'The Moon pulls about one sixth as hard as Earth. That is weak, but it still brings you back.'],
+  graph: ['You throw a ball straight up and draw a graph of its height. Where on the graph is the ball slowest?', 'At the very top', 'Right after you let go', 'Just before you catch it', 'At the top the ball has the most height energy, so it has the least motion energy.'],
+  loop: ['Railway builders join a straight track to a curve with a piece that bends a little more with every meter. Why?', 'So the sideways push grows gently', 'So the train speeds up', 'So they need less track', 'A sudden curve would bring the whole push at once. A teardrop loop uses the same trick.'],
+  seat: ['A rope hangs partly over the edge of a smooth table and starts to slide. What happens as more of it hangs over?', 'It slides faster and faster', 'It slides at a steady speed', 'It slows down and stops', 'More and more of its weight pulls it over the edge. A train does the same at the top of a hill, so its last car goes over fastest.'],
+  float: ['You jump up with a backpack on. How heavy does it feel while you are in the air?', 'As if it weighed nothing', 'Heavier than before', 'As heavy as before', 'You and the backpack fall together, so it cannot press on your shoulders. Gravity still pulls on both of you.'],
+  tilt: ['A cyclist takes a corner faster than last time. What must they do?', 'Lean in more', 'Lean in less', 'Lean the same as before', 'A faster turn needs a stronger push toward the middle, so the bike has to lean more.'],
+  stop: ['On a wet road, a car doing 30 km/h needs 10 m of braking to stop. How much does it need at 60 km/h?', '40 m', '20 m', '30 m', 'Twice the speed means four times the motion energy, so the brakes need four times the room.'],
+  sound: ['An ambulance has just driven past you. How does its siren sound now?', 'Lower than when it stands still', 'Higher than when it stands still', 'Just like when it stands still', 'It is moving away from the waves it sends back to you, so they arrive spread out. That is a lower note.'],
+  ramp: ['Two icy sled runs start and finish at the same places. One is the same slope all the way. The other starts a little steeper and ends flatter. Which is faster?', 'The one that starts steeper', 'The one with the even slope', 'They take the same time', 'It gains speed early and has that speed for the rest of the way, even though its path is longer.']
+};
+const REVIEW_FROM = 3, REVIEW_LONG = 5, review = { list: [], at: -1, right: 0, again: [] };
+const labTitle = id => [...LAB_QUESTIONS, ...BENCH].find(q => q.id === id).title;
+function openQuestion(id){
+  const card = rootEl.querySelector(`[data-lab-q="${id}"]`);
+  card.open = true; showLabResult(card.querySelector('summary'));
+}
+/* The untested question that fits this ride best: what it did first, then the basics. */
+function questionForRide(tele){
+  return [tele.inversions > 0 && 'loop', tele.airtime > 0.5 && 'float', 'loss', 'mass', 'graph', 'stop', 'seat', 'tilt', 'air', design.propulsion.mode !== 'launch' && 'drop', 'ramp', 'sound', 'worlds'].find(id => id && !labAnswers[id]);
+}
+function syncReview(){
+  if(review.at >= 0) return;   // a round in progress keeps its place
+  const ready = labSettled() >= REVIEW_FROM;
+  __clabGet('clab-reviewHint').textContent = ready ? 'A few quick questions about ideas you have already tested.' : `Test ${REVIEW_FROM} big questions first. Then see where else those ideas turn up.`;
+  __clabGet('clab-reviewGo').hidden = !ready;
+}
+function startReview(){
+  const ids = Object.keys(labAnswers).filter(id => LAB_REVIEW[id]);
+  // ideas not yet used in a review come first
+  review.list = [...shuffleRideChoices(ids.filter(id => !labAnswers[id].again)), ...shuffleRideChoices(ids.filter(id => labAnswers[id].again))].slice(0, REVIEW_LONG);
+  review.at = 0; review.right = 0; review.again = [];
+  askReview();
+}
+function askReview(){
+  const id = review.list[review.at], [ask, ...rest] = LAB_REVIEW[id], choices = shuffleRideChoices([0, 1, 2]);
+  __clabGet('clab-reviewHint').textContent = `Question ${review.at + 1} of ${review.list.length}`;
+  __clabGet('clab-reviewGo').hidden = true;
+  const box = __clabGet('clab-reviewBox');
+  box.innerHTML = `<p class="clab-review-ask" tabindex="-1">${ask}</p><div class="clab-q-next" role="group" aria-label="Choices">${choices.map(i => `<button type="button" data-review="${i}">${rest[i]}</button>`).join('')}</div><p class="clab-next-note" role="status"></p><button type="button" class="clab-q-say" data-review-say aria-label="Listen to this question">🔊 Listen</button>`;
+  box.querySelector('.clab-review-ask').focus({ preventScroll: true });
+}
+function answerReview(button){
+  const id = review.list[review.at], right = button.dataset.review === '0', box = __clabGet('clab-reviewBox'), last = review.at + 1 >= review.list.length;
+  for(const other of box.querySelectorAll('[data-review]')){
+    other.disabled = true;
+    if(other === button || other.dataset.review === '0') other.dataset.right = String(other.dataset.review === '0');
+  }
+  if(right){ review.right++; if(labAnswers[id]) labAnswers[id].again = true; saveLab(); } else review.again.push(id);
+  box.querySelector('.clab-next-note').textContent = (right ? '✓ Yes! ' : `Not quite. The answer is: ${lowerFirst(LAB_REVIEW[id][1])}. `) + LAB_REVIEW[id][4];
+  const go = __clabGet('clab-reviewGo');
+  go.textContent = last ? 'See how it went' : 'Next question'; go.hidden = false; go.focus({ preventScroll: true });
+}
+function endReview(){
+  const { right, list, again } = review;
+  review.at = -1;
+  __clabGet('clab-reviewBox').innerHTML = `<p class="clab-review-ask" tabindex="-1"><b>${right} of ${list.length} right.</b> ${again.length ? 'Look at these again:' : 'You can use these ideas anywhere.'}</p>${again.map(id => `<button type="button" data-review-back="${id}">${labTitle(id)}</button>`).join('')}`;
+  __clabGet('clab-reviewGo').textContent = 'Another round';
+  syncReview();
+  __clabGet('clab-reviewBox').firstElementChild.focus({ preventScroll: true });
+  if(right === list.length) jingle(true);
+}
+function resetReview(){
+  review.at = -1; __clabGet('clab-reviewBox').innerHTML = ''; __clabGet('clab-reviewGo').textContent = 'Start';
+  syncReview();
+}
+/* What the student found out, ready to paste for a teacher. */
+function labNotes(){
+  const done = [...LAB_QUESTIONS, ...BENCH].filter(q => labAnswers[q.id]);
+  return ['COASTER LAB: MY NOTES', `${done.length} of ${LAB_TOTAL} big questions tested`, ...done.map((q, i) => {
+    const { matched, used, again, words } = labAnswers[q.id];
+    return `\n${i + 1}. ${q.title}\nMy first guess: ${matched ? 'matched the test' : 'the test said something else'}${used ? '\nI used the idea on a new problem' : ''}${again ? '\nI found the idea again in everyday life' : ''}${words ? '\nIn my words: ' + words.trim() : ''}`;
+  })].join('\n');
+}
+function keepWords(id, text){
+  if(!labAnswers[id]) return;
+  if(text.trim()) labAnswers[id].words = text.slice(0, LAB_WORDS_MAX); else delete labAnswers[id].words;
+  saveLab();
+}
+function labSettled(){ return Object.keys(labAnswers).length; }
+function saveLab(){
+  try{ localStorage.setItem(LAB_KEY, JSON.stringify(labAnswers)); }catch(err){ console.warn('[CoasterLab] big question save failed:', err && err.name || 'Error'); }
+}
+function settleQuestion(id, matched){
+  const first = !labAnswers[id];
+  if(first) labAnswers[id] = { matched, used: false };
+  saveLab();
+  syncLabProgress();
+  if(first && labSettled() >= LAB_TOTAL){ banner('You have tested every question in the Lab!', 'pass', 4200); jingle(true); spawnFireworks(); }
+  missionEvent('lab', { settled: labSettled() });
+}
+function syncLabProgress(){
+  const n = labSettled();
+  __clabGet('clab-labProgress').textContent = n === 0 ? 'None tested yet' : n >= LAB_TOTAL ? `All ${LAB_TOTAL} tested` : `${n} of ${LAB_TOTAL} tested`;
+  __clabGet('clab-labMeter').value = n; __clabGet('clab-labNotes').hidden = !n;
+  syncReview();
+  for(const card of rootEl.querySelectorAll('[data-lab-q]')){
+    const mark = card.querySelector('.clab-q-mark'), done = !!labAnswers[card.dataset.labQ];
+    mark.textContent = done ? '✓' : '?'; card.dataset.done = String(done);
+    mark.nextElementSibling.nextElementSibling.textContent = !done ? '' : labAnswers[card.dataset.labQ].used ? 'Tested and used' : 'Tested';
+  }
+}
+/* The youngest students get the same question in fewer words, without the numbers. */
+const labText = q => lensYoung() && q.young ? { ...q, ...q.young } : q;
+function syncLabWording(){
+  for(const q of [...LAB_QUESTIONS, ...BENCH]) if(q.young){
+    const card = rootEl.querySelector(`[data-lab-q="${q.id}"]`), say = labText(q), spans = card.querySelectorAll('.clab-pit-choice span');
+    card.querySelector('.hint').textContent = say.lead; card.querySelector('legend').textContent = say.ask;
+    say.options.forEach((text, i) => { spans[i].textContent = text; });
+    if(say.go) card.querySelector('[data-lab-bench]').textContent = say.go;
+  }
+}
+/* Cards are built while the tool starts, before the grade setting is read, so they begin
+   with the full wording. Opening the Lab tab swaps in the simple one. */
+function questionCard(q){
+  const worlds = !q.worlds ? '' : '<div class="clab-world-row" role="group" aria-label="Choose a world">'
+    + [['moon', '🌕', 'Moon'], ['mars', '🔴', 'Mars'], ['titan', '🟠', 'Titan'], ['jupiter', '🟤', 'Jupiter']].map(([id, icon, name]) =>
+      `<button type="button" data-lab-world="${id}" aria-pressed="false"><span aria-hidden="true">${icon}</span>${name}<small>${WORLDS[id].g} m/s²</small></button>`).join('') + '</div>';
+  return `<details class="card clab-q" data-lab-q="${q.id}"><summary><span class="clab-q-mark" aria-hidden="true">?</span><span class="clab-q-title">${q.title}</span><small class="clab-q-state"></small></summary>
+    <p class="hint">${q.lead}</p><button type="button" class="clab-q-say" data-lab-say aria-label="Listen: ${q.title}">🔊 Listen</button>${worlds}${q.stage ? `<div class="clab-bench" id="clab-bench-${q.id}">${q.stage()}</div>` : ''}
+    <fieldset><legend>${q.ask}</legend>${q.options.map((text, i) => `<label class="clab-pit-choice"><input type="radio" name="clab-q-${q.id}" value="${i}"><span>${text}</span></label>`).join('')}</fieldset>
+    <button type="button" class="primary" ${q.stage ? `data-lab-bench="${q.id}" disabled>${q.go}` : `data-lab-race="${q.id}" disabled>${q.worlds ? 'Ride it there' : 'Race them'}`}</button>
+    <div class="clab-q-result" tabindex="-1" role="region" aria-label="What happened" hidden></div></details>`;
+}
+/* The bottom of the first drop: the first low point after the crest that the track clearly
+   climbs away from. A ripple on the way down is not the bottom, and neither are the brakes. */
+function firstValley(t){
+  const top = t.y[t.crestIdx], end = t.L - brakeLen(t);
+  let low = t.crestIdx;
+  for(let i = low; i < M && t.s[i] < end; i++){
+    if(t.y[i] < t.y[low]) low = i;
+    else if(top - t.y[low] > 3 && t.y[i] - t.y[low] > Math.max(0.6, 0.12 * (top - t.y[low]))) break;
+  }
+  return low;
+}
+/* The same track with its first drop twice as tall. Raising nodes bends the curve between
+   them, so measure the drop and correct until it really is twice. Both tracks are sampled
+   at the same places along their nodes, so the same valley is found at the same index. */
+function tallTrack(){
+  const low = firstValley(track), floor = track.y[low], drop = track.y[track.crestIdx] - floor;
+  if(drop < 3) return null;
+  const n = design.points.length, near = Math.ceil(M / n);
+  let stretch = 2, best = null;
+  for(let round = 0; round < 8; round++){
+    const t = computeTrackData(design.points.map((p, i) => track.s[Math.min(M - 1, Math.round(i * M / n))] < track.s[low] && p.y > floor
+      ? { ...p, y: floor + stretch * (p.y - floor) } : { ...p }));
+    if(t.sCrest == null) break;
+    const end = t.L - brakeLen(t);
+    let foot = Math.max(t.crestIdx, low - near);
+    for(let i = foot; i < Math.min(M, low + near) && t.s[i] < end; i++) if(t.y[i] < t.y[foot]) foot = i;
+    best = t; t.foot = foot;
+    const got = (t.y[t.crestIdx] - t.y[foot]) / drop;
+    if(Math.abs(got - 2) < 0.01) break;
+    stretch = 1 + (stretch - 1) / Math.max(0.2, got - 1);
+  }
+  return best;
+}
+/* Races start just before the top of the lift: the slow climb would teach nothing new. */
+const raceStart = (t, p) => p.launch ? 2 : Math.max(2, t.sCrest - 9);
+function labTerms(q){
+  const main = raceTerms({ friction: q.main.friction }), side = q.ghost.tall ? tallTrack() : track;
+  if(!side) return null;
+  const other = raceTerms({ friction: q.ghost.friction, empty: q.ghost.empty, track: side, world: q.ghost.earth ? WORLDS.earth : world });
+  main.probeS = track.s[firstValley(track)]; other.probeS = side.s[side.foot != null ? side.foot : firstValley(side)];
+  main.startS = raceStart(track, main); other.startS = raceStart(side, other);
+  return { main, ghost: other, side };
+}
+function startQuestion(id){
+  const q = LAB_QUESTIONS.find(x => x.id === id);
+  if(!q) return;
+  if(sim.running){ banner('Stop the ride first.', 'fail', 2000); return; }
+  if(!track || track.sCrest == null || !analysis || !analysis.B){ banner('The track needs a lift hill and a valley first.', 'fail', 2800); return; }
+  if(q.needsLift && design.propulsion.mode === 'launch'){ banner('This question needs a chain lift. Change Propulsion under Build, then come back.', 'fail', 3600); return; }
+  if(q.worlds && world === WORLDS.earth){ banner('Pick a world first.', 'fail', 2200); return; }
+  if(!q.worlds && world !== WORLDS.earth) visitWorld('earth', false);
+  const terms = labTerms(q), main = terms && raceLap(track, terms.main);
+  if(!terms){ banner('This question needs a first drop of at least 3 m.', 'fail', 3200); return; }
+  if(!q.worlds && main.status !== 'complete'){ banner('Your train cannot get all the way round yet. Fix the track first, then race.', 'fail', 3600); return; }
+  lab.q = q; lab.friction = q.main.friction;
+  lab.results = { main, ghost: raceLap(terms.side, terms.ghost) };
+  sim.lab = q.id;
+  setGhost(q.ghost.name, terms.ghost, terms.side, !!q.ghost.empty);
+  if(lens.open) closeLens();
+  startRun(false);
+  if(!sim.running){ sim.lab = null; clearGhost(); return; }
+  sim.S = sim.prevS = sim.sMax = terms.main.startS;
+  if(camMode === 'orbit'){ clearStationViews(); lab.follow = true; lab.zoomed = false; userTouched = true; }
+  banner(q.worlds ? `Riding on ${world.name}. The ghost is on Earth.` : q.ghost.tall ? 'Go! The ghost is on the glowing track.' : 'Go! The ghost train is on your left.', '', 2600);
+  for(const b of rootEl.querySelectorAll('[data-lab-race]')) b.disabled = b.dataset.labRace !== id;
+  const button = rootEl.querySelector(`[data-lab-race="${id}"]`);
+  button.closest('[data-lab-q]').querySelector('fieldset').disabled = true;   // no changing the guess mid-race
+  button.textContent = 'Skip to the result';
+}
+/* Before the test: the story, the question and the choices. After it: what happened and why. */
+function sayCard(card){
+  const words = list => [...list].map(el => /[.?!]$/.test(el.textContent.trim()) ? el.textContent : el.textContent + '.'), box = card.querySelector('.clab-q-result');
+  sayAloud(words(box.hidden ? card.querySelectorAll('.hint, legend, .clab-pit-choice span') : box.querySelectorAll(':scope > p, .clab-q-next p, .clab-q-next button')));
+}
+function showLabResult(box){
+  if(document.activeElement && document.activeElement.matches('[data-lab-words]')) return;   // never pull someone away mid-sentence
+  box.focus({ preventScroll: true });
+  // scroll the panel, not the page, wherever the panel has its own scrollbar
+  if(labPanel.scrollHeight > labPanel.clientHeight + 4) labPanel.scrollTop += box.getBoundingClientRect().top - labPanel.getBoundingClientRect().top - 90;
+  else box.scrollIntoView({ block: 'center' });
+}
+/* Everything a race borrowed goes back: camera, buttons, ghost. */
+function packUpRace(){
+  sim.lab = null; lab.follow = false; clearGhost();
+  sim.S = sim.prevS = 2; sim.v = 0;
+  for(const b of rootEl.querySelectorAll('[data-lab-race]')){
+    const q = LAB_QUESTIONS.find(x => x.id === b.dataset.labRace);
+    b.textContent = q.worlds ? 'Ride it there' : 'Race them';
+    b.closest('[data-lab-q]').querySelector('fieldset').disabled = false;
+    b.disabled = lab.guess[q.id] == null;
+  }
+  if(camMode === 'orbit' && !lens.open) fitCoasterView('overview', false);
+}
+function finishQuestion(){
+  const q = lab.q, r = lab.results;
+  stopRun();
+  if(!r) return;
+  const begin = world.g * (analysis.A.h - Math.min(...track.y)) + analysis.A.v ** 2 / 2;
+  r.lost = r.main.rub / begin;
+  const card = rootEl.querySelector(`[data-lab-q="${q.id}"]`), box = card.querySelector('.clab-q-result'), truth = q.truth(r), guess = lab.guess[q.id];
+  const matched = guess === truth, g = gText, done = x => x.status === 'complete' ? fmt(x.t, 1) + ' s' : 'got stuck';
+  const rows = [[r.main.startS > 2 ? 'Time from the top' : 'Lap time', done(r.main), done(r.ghost)], q.ghost.tall ? ['Speed at the bottom', kmh(r.main.vProbe), kmh(r.ghost.vProbe)] : ['Top speed', kmh(r.main.maxV), kmh(r.ghost.maxV)],
+    [q.worlds ? 'Heaviest <small>(1 g = your weight on Earth)</small>' : 'Heaviest', g(r.main.maxG), g(r.ghost.maxG)], ['Lightest', g(r.main.minG), g(r.ghost.minG)]];
+  box.innerHTML = `<p class="clab-q-verdict" data-matched="${matched}">${guess == null ? 'Here is what happened.' : matched ? '✓ Your idea matched the test.' : `The test said something else: ${lowerFirst(labText(q).options[truth])}.`}</p>
+    <table><caption class="sr-only">Both trains compared</caption><thead><tr><td></td><th scope="col">${q.worlds ? 'On ' + world.name : 'You'}</th><th scope="col">👻 ${q.ghost.name}</th></tr></thead>
+    <tbody>${rows.map(([name, x, y]) => `<tr><th scope="row">${name}</th><td>${x}</td><td>${y}</td></tr>`).join('')}</tbody></table><p>${labWhy(q, r)}</p>${q.id === 'loss' ? '<p><button type="button" class="mini" data-lab-wall>⚡ See the heat on the track</button></p>' : ''}${nextBox(q.id)}${mathBox(q.math(r))}`;
+  box.hidden = false; card.open = true;
+  if(guess != null) settleQuestion(q.id, matched);
+  activateTab(__clabGet('clab-tab-lab-btn'));
+  showLabResult(box);
+  banner('Race over. See what happened in the Lab tab.', matched ? 'pass' : '', 2800);
+}
+/* A run on another world is always a comparison with Earth, even from the Test run button. */
+function startWorldRun(){ startQuestion('worlds'); }
+function raceCamera(){
+  if(camMode !== 'orbit' || stationShot || dragging || !ghost.run) return;
+  frameAt(sim.S, lensP, lensT, lensU);
+  ghostFrame(ghost.run.S);
+  const gap = lensP.distanceTo(ghP), ease = reducedMotion() ? 1 : 0.12;
+  if(gap < 110) lensP.lerp(ghP, 0.5);
+  orbitAutoFit = false;
+  orbit.target.lerp(lensP, ease);
+  if(!lab.zoomed) orbit.radius += (Math.min(140, 34 + gap * 0.85) - orbit.radius) * ease;
+}
+canvas.addEventListener('wheel', () => { lab.zoomed = true; }, { passive: true });
+
+/* ---------------- real coasters ---------------- */
+/* Published figures, rounded: biggest drop in meters and top speed in km/h. */
+const REAL_COASTERS = [
+  { name: 'Leap-the-Dips', year: 1902, drop: 3, speed: 16 },
+  { name: 'The Beast', year: 1979, drop: 43, speed: 104 },
+  { name: 'Steel Vengeance', year: 2018, drop: 61, speed: 119 },
+  { name: 'Millennium Force', year: 2000, drop: 91, speed: 150 },
+  { name: 'Fury 325', year: 2015, drop: 98, speed: 153 },
+  { name: 'Falcons Flight', year: 2025, drop: 160, speed: 250, launched: true }
+];
+const gravityLimit = drop => Math.sqrt(2 * G0 * drop) * 3.6;
+let lastRunMotors = null;   // was the last reported ride launched?
+function renderRealCoasters(){
+  const box = __clabGet('clab-realBox'), motors = design.propulsion.mode === 'launch';
+  const tele = lastTele && lastTele.status === 'complete' && lastTele.designKey === JSON.stringify(design.points) && lastRunMotors === motors ? lastTele : null;
+  const mine = tele && analysis && analysis.B ? { name: 'Your coaster', drop: Math.max(...track.y) - Math.min(...track.y.slice(track.crestIdx)), speed: tele.maxV * 3.6, mine: true, launched: motors } : null;
+  const X = d => 34 + d / 210 * 254, Y = v => 162 - v / 270 * 142;
+  let curve = '';
+  for(let d = 0; d <= 210; d += 3) curve += (d ? 'L' : 'M') + X(d).toFixed(1) + ' ' + Y(gravityLimit(d)).toFixed(1);
+  const all = mine ? [...REAL_COASTERS, mine] : REAL_COASTERS;
+  const dots = all.map((c, i) => c.mine
+    ? `<path class="mine" d="M0-9 2.6-3 9-2.4 4 1.8 5.6 8.2 0 4.7-5.6 8.2-4 1.8-9-2.4-2.6-3Z" transform="translate(${X(c.drop).toFixed(1)} ${Y(c.speed).toFixed(1)})"/>`
+    : `<g class="dot" transform="translate(${X(c.drop).toFixed(1)} ${Y(c.speed).toFixed(1)})"><circle r="6.6"/><text text-anchor="middle" y="3.3">${i + 1}</text></g>`).join('');
+  box.innerHTML = `<svg class="clab-real-chart" viewBox="0 0 300 192" role="img" aria-label="Top speed against biggest drop for six real coasters${mine ? ' and yours' : ''}. A curve shows the most speed gravity alone can give. The table below has the numbers.">
+    <g class="axis">${[0, 100, 200].map(v => `<path d="M34 ${Y(v).toFixed(1)}H288"/><text x="30" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v}</text>`).join('')}${[0, 50, 100, 150, 200].map(d => `<text x="${X(d).toFixed(1)}" y="175" text-anchor="middle">${d}</text>`).join('')}<text x="288" y="187" text-anchor="end">Biggest drop (m)</text><text x="8" y="14">Top speed (km/h)</text></g>
+    <path class="limit" d="${curve}"/>${dots}</svg>
+    <table><caption class="sr-only">Real coasters compared with the most speed their drop can give</caption><thead><tr><th scope="col">Coaster</th><th scope="col">Drop</th><th scope="col">Gravity's best</th><th scope="col">Top speed</th></tr></thead><tbody>${all.map((c, i) => `<tr${c.mine ? ' class="mine"' : ''}><th scope="row">${c.mine ? '★' : i + 1} ${c.name}${c.year ? ` <small>${c.year}</small>` : ''}</th><td>${fmt(c.drop, 0)} m</td><td>${fmt(gravityLimit(c.drop), 0)}</td><td>${fmt(c.speed, 0)}</td></tr>`).join('')}</tbody></table>
+    <p class="hint">${mine ? (mine.launched ? 'Your train gets a push from its motor, so it is not limited by its drop.' : mine.speed <= gravityLimit(mine.drop) ? `Your train reached ${fmt(mine.speed / gravityLimit(mine.drop) * 100, 0)}% of the speed its drop could give. Friction took the rest.` : 'Your train beat its drop by a little, because the chain lift was already moving it at the top.') : 'Finish a test run to put your own coaster on this chart.'}</p>
+    <details class="clab-real-puzzle"><summary>One of these is above the curve. Did it break physics?</summary><p class="hint">No. Falcons Flight has motors that push the train, so its speed does not all come from falling. The curve only limits coasters powered by gravity alone. Leap-the-Dips sits far below it: it is slow, and its old-fashioned wheels rub a lot.</p></details>`;
+}
+
+/* ---------------- ideas that changed coasters ---------------- */
+const COASTER_IDEAS = [
+  ['1600s', 'Ice slides', 'People in Russia slid down tall wooden hills covered in ice. Height and gravity did all the work. They still do.', a => a.B && (a.A.s + a.B.s) / 2, 'Your first drop'],
+  ['1884', 'A ride for five cents', 'The Switchback Railway opened at Coney Island, New York. It dropped about 13 m and rolled along at about 10 km/h.', a => a.A.s, 'Your first hill'],
+  ['1895', 'A loop that hurt', 'The Flip Flap Railway had a small, nearly round loop. It gave riders sore necks and soon closed. A round loop hits hardest right where it starts.', () => track.s[lensSpots().heavy], 'Your heaviest spot'],
+  ['1919', 'Wheels under the rail', 'John Miller patented wheels that run beneath the track and hold the train down. Now hills could be steep enough to lift riders off their seats.', () => track.s[lensSpots().light], 'Your lightest spot'],
+  ['1959', 'Steel tubes', 'The Matterhorn Bobsleds at Disneyland ran on steel pipes instead of wooden beams. Pipes can bend and twist almost any way.', a => a.D && a.D.s, 'Your marked turn'],
+  ['1976', 'The teardrop loop', 'Revolution, in California, had a loop that was wide at the bottom and tight at the top. Engineer Werner Stengel worked out the shape.', a => a.C && a.C.s, 'The top of your loop'],
+  ['1996', 'A push from magnets', 'Flight of Fear shot its train forward with electric magnets, so a coaster no longer needed a tall hill to get going.', a => design.propulsion.mode === 'launch' && a.L && a.L.s * 0.6, 'Your launch']
+];
+function renderIdeas(){
+  __clabGet('clab-ideaList').innerHTML = COASTER_IDEAS.map(([year, name, story, , place], i) => `<li><b>${year}</b><div><strong>${name}</strong><p>${story}</p><button type="button" data-lab-idea="${i}" aria-label="${place}: show it with the physics lens">${place} ›</button></div></li>`).join('');
+}
+
+/* ---------------- word bank ---------------- */
+const LAB_WORDS = [
+  ['Gravity', 'The pull of the planet. It always points straight down, and it never switches off.', null],
+  ['Height energy', 'Energy stored by being high up. Also called gravitational potential energy. Twice as high stores twice as much.', a => a.A.s, 'Your highest point'],
+  ['Motion energy', 'Energy of moving. Also called kinetic energy. Twice as fast means four times as much.', () => track.s[lensSpots().fast], 'Your fastest spot'],
+  ['Friction', 'Rubbing. It turns motion energy into heat, which the train cannot use to climb.', () => track.L - brakeLen() + 6, 'Your brakes'],
+  ['g-force', 'How hard the seat pushes on you, compared with your normal weight. 1 g is what you feel sitting still.', () => track.s[lensSpots().heavy], 'Your heaviest spot'],
+  ['Airtime', 'A moment when the seat barely pushes and you feel light, or float.', () => track.s[lensSpots().light], 'Your lightest spot'],
+  ['Crest', 'The top of a hill.', a => a.A.s, 'Your first crest'],
+  ['Valley', 'The bottom between two hills. The track curves up, so you feel heavy.', a => a.B && a.B.s, 'Your first valley'],
+  ['Radius', 'The size of the circle a curve belongs to. A small radius is a tight curve.', () => { let best = track.crestIdx; for(let i = best; i < M && track.s[i] < track.L - brakeLen(); i++) if(Math.hypot(track.kUp[i], track.kSide[i]) > Math.hypot(track.kUp[best], track.kSide[best])) best = i; return track.s[best]; }, 'Your tightest curve'],
+  ['Centripetal force', 'The push toward the middle of a curve. Without it, you would go straight on.', a => (a.D || a.B).s, 'Your marked turn'],
+  ['Inertia', 'Things keep doing what they were doing. In a turn your body tries to go straight, so you feel thrown outward.', () => track.s[lensSpots().side], 'Your strongest sideways push'],
+  ['Banking', 'Tilting the track in a turn, so the seat turns you and nothing pushes you sideways.', a => a.D && a.D.s, 'Your marked turn'],
+  ['Inversion', 'A place where the track turns you upside down.', a => { if(a.C) return a.C.s; const i = track.up.findIndex((up, k) => k > track.crestIdx && up.y < -0.6); return i < 0 ? null : track.s[i]; }, 'Your inversion'],
+  ['Clothoid', 'The teardrop shape of most big loops. It is wide at the bottom and tight at the top, which is easier on riders than a circle.', a => a.C && a.C.s, 'The top of your loop'],
+  ['Doppler effect', 'The note of something noisy sounds higher while it comes toward you, and lower once it has gone by. Listen for it with the Trackside camera and the sound on.', null],
+  ['Meters and feet', '1 meter is a little more than 3 feet. A 10 meter hill is about 33 feet high, as tall as a three-story house.', null],
+  ['Kilometers per hour', '100 km/h is about 62 miles per hour. For any speed in km/h, multiply by 0.62 to get miles per hour. For m/s, multiply by 3.6 to get km/h.', null],
+  ['Acceleration', 'Any change in how you are moving: speeding up, slowing down, or turning.', null]
+];
+function renderWords(){
+  __clabGet('clab-wordList').innerHTML = LAB_WORDS.map(([word, meaning, spot, place], i) => `<div class="clab-word"><dt>${word}</dt><dd>${meaning}${spot ? ` <button type="button" data-lab-word="${i}" aria-label="${place}: show ${word.toLowerCase()} on my track">${place} ›</button>` : ''}</dd></div>`).join('');
+}
+function showWord(i){
+  const [word, , spot] = LAB_WORDS[i];
+  showSpot(spot, word === 'Inversion' || word === 'Clothoid');
+}
+function showSpot(spot, loop, motor){
+  if(sim.running){ banner('Stop the ride first.', 'fail', 2000); return; }
+  const s = analysis && track.sCrest != null ? spot(analysis) : null;
+  if(!Number.isFinite(s)){ banner(loop ? 'Your track has no loop yet. Add one under Build.' : motor ? 'Your train is pulled up by a chain. Choose a launch under Build to try motors.' : 'Your track has no spot like that yet.', '', 3400); return; }
+  if(camMode !== 'orbit'){ camMode = 'orbit'; __clabGet('clab-btnCam').textContent = 'Camera: Orbit'; }
+  openLens(s);
+}
+
+/* ---------------- Lab tab wiring ---------------- */
+__clabGet('clab-questionList').innerHTML = LAB_QUESTIONS.map(questionCard).join('');
+__clabGet('clab-benchList').innerHTML = BENCH.map(questionCard).join('');
+for(const q of BENCH) if(q.reset) q.reset();
+renderWords();
+renderIdeas();
+syncLabProgress();
+const labPanel = __clabGet('clab-tab-lab');
+labPanel.addEventListener('change', e => {
+  const input = e.target.closest('input[type="radio"]');
+  if(!input) return;
+  const id = input.name.replace('clab-q-', '');
+  lab.guess[id] = Number(input.value);
+  const box = input.closest('[data-lab-q]').querySelector('.clab-q-result');
+  const tried = BENCH.find(q => q.id === id);
+  if(tried ? bench.frame && bench.id === id : sim.lab === id) return;
+  box.hidden = true;
+  if(tried && tried.reset) tried.reset();
+  input.closest('[data-lab-q]').querySelector('.primary').disabled = !tried && !!sim.lab;   // another race is on: packUpRace opens it
+});
+labPanel.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if(!button) return;
+  if(button.dataset.labWorld){ if(sim.running) banner('Stop the ride first.', 'fail', 2000); else visitWorld(button.dataset.labWorld); }
+  else if(button.dataset.labRace){
+    if(sim.running && sim.lab === button.dataset.labRace) finishQuestion();
+    else startQuestion(button.dataset.labRace);
+  }
+  else if('labWall' in button.dataset){
+    if(!energyWall.on) __clabGet('clab-btnWall').click();
+    __clabGet('clab-btnFitCoaster').click();
+    __clabGet('clab-viewport').scrollIntoView({ block: 'nearest' });
+    banner('The orange part is the energy that turned into heat.', '', 3200);
+  }
+  else if(button.dataset.labWord) showWord(Number(button.dataset.labWord));
+  else if(button.dataset.labIdea){ const i = Number(button.dataset.labIdea); showSpot(COASTER_IDEAS[i][3], i === 5, i === 6); }
+  else if(button.dataset.labBench) startBench(button.dataset.labBench);
+  else if(button.dataset.labNext) answerNext(button);
+  else if(button.dataset.review) answerReview(button);
+  else if(button.dataset.reviewBack){
+    openQuestion(button.dataset.reviewBack);
+  }
+  else if(button.id === 'clab-reviewGo') (review.at < 0 ? startReview : review.at + 1 < review.list.length ? () => { review.at++; askReview(); } : endReview)();
+  else if(button.dataset.labRow) rideRow(button.dataset.labRow);
+  else if('labHear' in button.dataset) playPass();
+  else if('reviewSay' in button.dataset) sayAloud([...button.parentElement.querySelectorAll('.clab-review-ask, [data-review], .clab-next-note')].map(el => /[.?!]$/.test(el.textContent.trim()) ? el.textContent : el.textContent + '.').filter(text => text !== '.'));
+  else if('labSay' in button.dataset) sayCard(button.closest('[data-lab-q]'));
+});
+labPanel.addEventListener('input', e => {
+  if(e.target.dataset.labWords){ keepWords(e.target.dataset.labWords, e.target.value); return; }
+  const key = e.target.dataset && e.target.dataset.benchSlide;
+  if(!key) return;
+  const card = e.target.closest('[data-lab-q]'), q = BENCH.find(x => x.id === card.dataset.labQ);
+  q.set(Number(e.target.value), key);
+  syncBenchSlides(q, card);
+});
+
+__clabGet('clab-labCopy').addEventListener('click', async () => {
+  const text = labNotes(), said = __clabGet('clab-labCopied');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{ await (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text); said.textContent = 'Copied. Paste it where your teacher can see it.'; return; }catch(err){ console.warn('[CoasterLab] lab notes copy failed:', err && err.name || 'Error'); }
+  }
+  if(await clabPrompt('Copy your notes:', text, { title: 'My Lab notes', confirmText: 'Done', cancelText: 'Cancel', multiline: true }, 'Copying is unavailable.') !== null) said.textContent = 'Ready to paste.';
+});
+/* A real marble in a foam loop. It rolls, so a start of 1.35 loop heights is the least that can
+   work: 2R to reach the top, R/2 to keep v² = gR there, and R/5 more for its spin. */
+function marbleLoopText(loop, start){
+  if(!(loop > 0) || !(start > 0)) return '';
+  const least = 1.35 * loop, neat = n => String(Number(n.toFixed(1)));
+  if(start < least * 0.97) return `A marble that lost nothing would need ${neat(least)} for this loop, so ${neat(start)} is too low without a push. Measure both heights from the bottom of the loop.`;
+  const lost = Math.round(Math.max(0, 1 - least / start) * 100);
+  return `A marble that lost nothing could start at ${neat(least)} (1.35 × ${neat(loop)}). Yours needed ${neat(start)}. ${lost < 3 ? 'Almost none' : `About ${lost}%`} of its energy was gone by the top of the loop, into the foam and the air. Change one thing about the track and measure again.`;
+}
+for(const id of ['clab-tableLoop', 'clab-tableStart']) __clabGet(id).addEventListener('input', () => {
+  __clabGet('clab-tableSay').textContent = marbleLoopText(Number(__clabGet('clab-tableLoop').value), Number(__clabGet('clab-tableStart').value));
+});
+/* Shared computers: the next student starts with untested questions. */
+__clabGet('clab-labClear').addEventListener('click', async () => {
+  if(sim.running || bench.frame){ banner('Finish the test first.', 'fail', 2200); return; }
+  if(!(await clabConfirm('Clear the answers and notes for all big questions, and the list of test runs? Your coaster and missions stay.', { title: 'New student', confirmText: 'Clear answers', cancelText: 'Keep them', tone: 'warning' }, 'Clearing is unavailable.'))) return;
+  labAnswers = {}; lab.guess = {}; saveLab();
+  for(const card of rootEl.querySelectorAll('[data-lab-q]')){
+    for(const radio of card.querySelectorAll('input[type="radio"]')) radio.checked = false;
+    card.querySelector('.clab-q-result').hidden = true; card.querySelector('.primary').disabled = true; card.open = false;
+  }
+  for(const q of BENCH) if(q.reset) q.reset();
+  __clabGet('clab-labCopied').textContent = '';
+  for(const id of ['clab-tableLoop', 'clab-tableStart']) __clabGet(id).value = '';
+  runLog = []; runCount = 0; runBase = null; if(__clabGet('clab-runDiff')) __clabGet('clab-runDiff').remove();
+  __clabGet('clab-tableSay').textContent = '';
+  resetReview();
+  syncLabProgress();
+  rootEl.querySelector('[data-lab-q] summary').focus({ preventScroll: true });   // the button just pressed is gone
+  banner('Ready for a new student.', 'pass', 2400);
+});
 
 /* ---------------- build-tab UI ---------------- */
 const ptCard = __clabGet('clab-ptCard');
@@ -8168,7 +11543,8 @@ const elementArtwork = {
   drop: { view: 'SIDE VIEW', start: 30, end: 38, path: 'M8 30 C26 30 24 15 41 15 C57 15 58 43 78 43 S98 38 112 38' },
   'turn-left': { view: 'TOP VIEW', start: 39, end: 39, path: 'M8 39 C31 39 30 18 60 18 S89 39 112 39' },
   'turn-right': { view: 'TOP VIEW', start: 18, end: 18, path: 'M8 18 C31 18 30 39 60 39 S89 18 112 18' },
-  loop: { view: 'SIDE VIEW', start: 42, end: 42, path: 'M8 42 H58 C78 42 83 15 63 15 C43 15 43 42 64 42 H112' }
+  loop: { view: 'SIDE VIEW', start: 42, end: 42, path: 'M8 42 H58 C78 42 83 15 63 15 C43 15 43 42 64 42 H112' },
+  roll: { view: 'SIDE VIEW', start: 28, end: 28, path: 'M8 21 C34 21 40 36 60 36 S86 21 112 21 M8 36 C34 36 40 21 60 21 S86 36 112 36' }
 };
 for(const button of elementButtons){
   const art = elementArtwork[button.dataset.element];
@@ -8246,10 +11622,10 @@ function guidedConditionsLocked(){
   return !!(guidedRecord.conditions && ['building', 'predicting', 'testing', 'tested'].includes(guidedState));
 }
 function guidedConditionText(conditions){
-  if(!conditions) return 'Controlled experiment starts with the current settings. Change one track node per revision.';
+  if(!conditions) return 'A fair test: leave the settings alone and change one track node each time.';
   const propulsion = conditions.propulsion === 'launch' ? 'LSM launch' : 'chain lift';
   const thrust = conditions.propulsion === 'launch' ? ' at ' + fmt(Number(conditions.accel) || 0) + ' m/s^2' : '';
-  return 'Controlled conditions: ' + (conditions.friction || 'unknown') + ' friction · ' + (conditions.cars || '?') + ' cars · ' + propulsion + thrust + ' · goal ' + guidedGoalLabel(conditions.challenge) + '. Change one track node per revision.';
+  return 'Kept the same: ' + (conditions.friction || 'unknown') + ' friction · ' + (conditions.cars || '?') + ' cars · ' + propulsion + thrust + ' · goal ' + guidedGoalLabel(conditions.challenge) + '. Change one track node each time.';
 }
 function guidedRejectConditionChange(){
   if(!guidedConditionsLocked()) return false;
@@ -8311,11 +11687,11 @@ function syncGuidedWelcome(){
   guidedWelcomeEl.hidden = !active;
   if(!active) return;
   const copy = {
-    ready: ['Start with a small editable track. We will shape one hill, commit an ungraded hypothesis, and run it before the advanced lab opens up.', 'Step 1 of 4 - Shape the track', 'Begin guided build'],
-    building: ['Choose the highest glowing node, raise it into a smooth hill, then commit a hypothesis before the test.', 'Step 1 of 4 - Shape the track', 'Commit hypothesis'],
-    predicting: ['Use the energy story to form a hypothesis first: height becomes speed, and tight curves create stronger vertical force.', 'Step 2 of 4 - Predict the ride', 'Run and compare'],
-    testing: ['The train is running. Watch the HUD as height trades for speed, then read the evidence when it finishes.', 'Step 3 of 4 - Observe the ride', 'Running...'],
-    tested: ['Your hypothesis is compared with measured evidence. Match or difference is ungraded; explain it, revise one node, and run again.', 'Step 4 of 4 - Revise the design', 'Open report']
+    ready: ['Start with a small track. You shape one hill, guess what the ride will do, and then test it.', 'Step 1 of 4 - Shape the track', 'Begin guided build'],
+    building: ['Choose the highest glowing node and raise it into a smooth hill. Then make your guess.', 'Step 1 of 4 - Shape the track', 'Make my guess'],
+    predicting: ['Guess before you test. Scientists call this a hypothesis. A clue: the train trades height for speed.', 'Step 2 of 4 - Predict the ride', 'Run and compare'],
+    testing: ['The train is running. Watch the height and the speed while it goes.', 'Step 3 of 4 - Observe the ride', 'Running...'],
+    tested: ['Compare your guess with what was measured. A wrong guess is fine. Say why it happened, change one node, and run again.', 'Step 4 of 4 - Revise the design', 'Open report']
   }[guidedState];
   if(guidedTextEl) guidedTextEl.textContent = copy[0];
   if(guidedRecordEl) guidedRecordEl.textContent = 'Attempts: ' + guidedRecord.attempts + ' - revisions: ' + guidedRecord.revisions + ' - saved runs: ' + (Array.isArray(guidedRecord.history) ? guidedRecord.history.length : 0);
@@ -8573,7 +11949,7 @@ function updateDesignChallenge(tele = lastTele){
     text = done ? `Complete: ${fmt(airtime, 1)} seconds of airtime.` : sameExperiment ? `${fmt(airtime, 1)} of 3.0 seconds. Add a smooth camelback or increase crest speed.` : 'Run this design to measure airtime.';
   } else {
     const maxG = sameExperiment && tele.status === 'complete' ? tele.maxGV : null;
-    pct = maxG == null ? 0 : Math.min(100, 400 / Math.max(4, maxG) * 100);
+    pct = maxG == null ? 0 : Math.min(100, 4 / Math.max(4, maxG) * 100);
     done = maxG != null && maxG <= 4;
     text = done ? `Complete: peak vertical force is ${fmt(maxG, 2)} g.` : maxG == null ? 'Run this design to measure its peak vertical force.' : `Peak is ${fmt(maxG, 2)} g. Broaden the strongest valley to get below 4.0 g.`;
   }
@@ -8655,12 +12031,15 @@ function nodePhysics(idx){
   else if(Math.abs(track.kSide[best]) > 0.025) section = 'Turn';
   else if(track.Ty[best] < -0.18) section = 'Drop';
   const v2 = idealV2(best);
-  const bank = Math.min(80, Math.atan(Math.abs(v2 * track.kH[best]) / G0) * 180 / Math.PI);
+  /* tan(bank) = v²/(g·r) is the rule for a level turn. On steep or inverted track
+     there is no such angle to suggest, so say so instead of inventing one. */
+  const levelTurn = Math.abs(track.Ty[best]) < 0.6 && track.upY[best] > 0.15;
+  const bank = Math.min(80, Math.atan(Math.abs(v2 * track.kTurn[best]) / G0) * 180 / Math.PI);
   const actualSignedBank = Number(p.bank) || 0;
   const actualBank = Math.abs(actualSignedBank);
-  const turnSign = Math.sign(track.kH[best]) || Math.sign(actualSignedBank) || 1;
+  const turnSign = Math.sign(track.kTurn[best]) || Math.sign(actualSignedBank) || 1;
   const suggestedSignedBank = bank * turnSign;
-  return { section, speed: Math.sqrt(v2), gv: idealGV(best), bank, actualBank, actualSignedBank, suggestedSignedBank, bankDelta: actualBank - bank, sample: best };
+  return { section, speed: Math.sqrt(v2), gv: idealGV(best), bank, actualBank, actualSignedBank, suggestedSignedBank, bankDelta: actualSignedBank * turnSign - bank, levelTurn, sample: best };
 }
 function syncNodeLens(idx){
   const d = nodePhysics(idx);
@@ -8676,11 +12055,19 @@ function syncNodeLens(idx){
   put('clab-nodeSection', d.section);
   put('clab-nodeSpeed', fmt(d.speed, 1) + ' m/s');
   put('clab-nodeGV', (d.gv >= 0 ? '+' : '') + fmt(d.gv, 2) + ' g');
-  put('clab-nodeBank', fmt(d.bank, 0) + '\u00b0');
+  /* concept check 4 asks for this turn's bank, so the lens must not hand it over */
+  const sealed = bankSealed(idx);
+  const suggests = d.levelTurn && !sealed;
+  const bankText = suggests ? fmt(d.bank, 0) + '\u00b0' : sealed ? 'You solve it' : 'None here';
+  put('clab-nodeBank', bankText);
   const bankGap = Math.abs(d.bankDelta);
-  const bankMatch = bankGap < 2 ? 'Matched' : `${fmt(bankGap, 0)}\u00b0 ${d.bankDelta < 0 ? 'under' : 'over'}`;
+  const bankMatch = sealed ? 'See concept check 4' : !d.levelTurn ? 'Steep track' : bankGap < 2 ? 'Matched'
+    : d.actualSignedBank * d.suggestedSignedBank < 0 ? 'Leans the wrong way' : `${fmt(bankGap, 0)}\u00b0 ${d.bankDelta < 0 ? 'under' : 'over'}`;
   put('clab-nodeBankDelta', bankMatch);
-  if(lens) lens.setAttribute('aria-label', `${d.section} node. Predicted speed ${fmt(d.speed, 1)} meters per second; vertical force ${d.gv >= 0 ? '+' : ''}${fmt(d.gv, 2)} g; actual bank ${fmt(d.actualBank, 0)} degrees; suggested bank ${fmt(d.bank, 0)} degrees; ${bankMatch}. Solid guide is the actual rail; dashed guide is the suggested bank.`);
+  const matchButton = __clabGet('clab-btnMatchBank');
+  if(matchButton) matchButton.hidden = !suggests || bankGap < 2;
+  selectionSuggestedBankGuide.visible = suggests;
+  if(lens) lens.setAttribute('aria-label', `${d.section} node. Predicted speed ${fmt(d.speed, 1)} meters per second; vertical force ${d.gv >= 0 ? '+' : ''}${fmt(d.gv, 2)} g; actual bank ${fmt(d.actualBank, 0)} degrees; suggested bank ${suggests ? fmt(d.bank, 0) + ' degrees' : bankText}; ${bankMatch}. Solid guide is the actual rail; dashed guide is the suggested bank.`);
   const side = track.side[d.sample], up = track.up[d.sample], tangent = track.T[d.sample];
   if(side && up && tangent){
     selectionBankBasis.makeBasis(side, up, tangent);
@@ -8700,6 +12087,7 @@ function selectPoint(idx){
 }
 function syncPointCard(){
   syncElementPalette();
+  syncProfileNodes();
   if(selIdx < 0 || selIdx >= design.points.length){
     ptCard.hidden = true; noSel.hidden = false;
     if(buildCoach) buildCoach.hidden = !!sim.running;
@@ -8813,6 +12201,15 @@ __clabGet('clab-btnDelPt').addEventListener('click', () => {
   selIdx = -1;
   fullRebuild(); syncPointCard(); saveDesign();
 });
+__clabGet('clab-btnMatchBank').addEventListener('click', () => {
+  const d = selIdx < 0 || designLocked() ? null : nodePhysics(selIdx);
+  if(!d || !d.levelTurn) return;
+  design.points[selIdx].bank = Math.round(d.suggestedSignedBank);
+  userTouched = true;
+  fullRebuild(); syncPointCard(); saveDesign();
+  slBank.focus({ preventScroll: true });
+  banner(`Node ${selIdx} banked ${fmt(design.points[selIdx].bank, 0)}° to match its speed and turn.`, 'pass', 2600);
+});
 __clabGet('clab-btnFlagPt').addEventListener('click', () => {
   if(selIdx < 0 || designLocked()) return;
   design.certTurnIdx = selIdx;
@@ -8820,52 +12217,109 @@ __clabGet('clab-btnFlagPt').addEventListener('click', () => {
 });
 
 /* @clab-elements-start — pure element geometry, exercised by focused tests */
-function buildElementPoints(kind, p0, p1){
-  const dx = p1.x - p0.x, dz = p1.z - p0.z;
-  const len = Math.max(1, Math.hypot(dx, dz));
-  const ux = dx / len, uz = dz / len, sx = -uz, sz = ux;
-  const bank0 = Number.isFinite(p0.bank) ? p0.bank : 0;
-  const bank1 = Number.isFinite(p1.bank) ? p1.bank : 0;
-  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const round = v => +v.toFixed(2);
-  const at = (t, rise = 0, side = 0, bank = null) => ({
-    x: round(clamp(p0.x + dx * t + sx * side, -260, 260)),
-    y: round(clamp(p0.y + (p1.y - p0.y) * t + rise, 0.5, 45)),
-    z: round(clamp(p0.z + dz * t + sz * side, -260, 260)),
-    bank: round(bank == null ? bank0 + (bank1 - bank0) * t : bank)
-  });
+/* Every piece is sized from h0, the energy height v²/2g the train has when it
+   arrives. Going round a curve of radius r at that speed adds 2·h0/r g, so a piece
+   that suits a slow train is brutal for a fast one. Distances run along the line
+   from p0 to p1; `need` is the room the piece wants, `shift` its sideways offset. */
+function elementShape(kind, p0, p1, opts = {}){
+  const h0 = Number.isFinite(opts.h0) ? Math.max(0.6, opts.h0) : 20;
+  const size = opts.size || 1, room = opts.room || 1;
+  const lead0 = opts.lead0 || 0, lead1 = opts.lead1 || 0;
+  const lowY = Math.min(p0.y, p1.y), hMid = Math.max(2, h0 + (p0.y - p1.y) / 2);
+  // length of a smooth ramp that climbs `rise` and adds about `load` g at height h
+  const ramp = (rise, h, load) => rise < 0.05 ? 0 : Math.PI * Math.sqrt(rise * h / load) * room;
   if(kind === 'hill'){
-    const lift = clamp(len * .34, 7, 13);
-    return [at(.24, lift * .28), at(.5, lift), at(.76, lift * .28)];
+    const lift = Math.max(1.5, Math.min(13, hMid * 0.5) * size);
+    const len = 2 * Math.PI * Math.sqrt(lift * Math.max(1, hMid - lift) / 1.3) * room;
+    return { need: lead0 + len + lead1, shift: 0,
+      nodes: [[.25, .5], [.5, 1], [.75, .5]].map(([f, k]) => ({ d: lead0 + len * f, rise: lift * k })) };
   }
   if(kind === 'drop'){
-    const lift = clamp(len * .32, 7, 12), dip = clamp(len * .2, 4, 8);
-    return [at(.18, lift * .45), at(.38, lift), at(.64, -dip), at(.82, -dip * .2)];
+    const up = Math.max(1.5, Math.min(11, h0 * 0.5) * size), dip = Math.max(0, Math.min(6 * size, lowY - 2.8));
+    const top = p0.y + up, floor = lowY - dip, hLow = Math.max(3, h0 + p0.y - floor);
+    const l1 = Math.max(8, ramp(up, h0, 2)), l2 = ramp(top - floor, hLow, 2.6), l3 = Math.max(12, ramp(p1.y - floor, hLow, 2.2));
+    return { need: lead0 + l1 + l2 + l3 + lead1, shift: 0, nodes: [
+      { d: lead0 + l1 / 2, y: p0.y + up / 2 }, { d: lead0 + l1, y: top },
+      { d: lead0 + l1 + l2 / 2, y: (top + floor) / 2 }, { d: lead0 + l1 + l2, y: floor }] };
   }
   if(kind === 'turn-left' || kind === 'turn-right'){
-    const sign = kind === 'turn-left' ? 1 : -1;
-    const sweep = sign * clamp(len * .55, 10, 24);
-    return [at(.24, 0, sweep * .45, sign * 24), at(.52, 0, sweep, sign * 42), at(.78, 0, sweep * .45, sign * 24)];
+    const sign = kind === 'turn-left' ? 1 : -1, sweep = Math.max(3, 14 * size), radius = Math.max(9, 2.1 * hMid);
+    const len = 2 * Math.PI * Math.sqrt(sweep * radius / 2) * 1.1 * room;
+    return { need: lead0 + len + lead1, shift: 0,
+      nodes: [[.25, .5], [.5, 1], [.75, .5]].map(([f, k]) => ({ d: lead0 + len * f, rise: 0, side: sign * sweep * k })) };
   }
   if(kind === 'loop'){
-    const r = clamp(len * .22, 5, 8);
-    const centerD = len * .5;
-    const baseY = clamp((p0.y + p1.y) * .5, .5, 45 - 2 * r);
-    const out = [at(.16, 0, 0, 0)];
-    for(let k = 1; k <= 8; k++){
-      const th = -Math.PI / 2 + k * Math.PI / 4;
-      const along = centerD + r * Math.cos(th);
-      out.push({
-        x: round(clamp(p0.x + ux * along, -260, 260)),
-        y: round(clamp(baseY + r + r * Math.sin(th), .5, 45)),
-        z: round(clamp(p0.z + uz * along, -260, 260)),
-        bank: 0
-      });
+    /* A teardrop, not a circle: wide at the bottom where the train is fast, tight
+       at the slow top. A faster train needs a BIGGER loop, because shrinking r at
+       the same speed raises v²/r. It drifts sideways so the exit misses the entry. */
+    const base = Math.max(2.8, lowY), h = Math.max(3, h0 + p0.y - base);
+    const k = Math.min((41 - base) / 0.7, h * size), shift = 3, steps = 9;
+    const ease = 4.6 * Math.sqrt(h) * room;
+    const lin = Math.max(ease, ramp(p0.y - base, h, 2)), lout = Math.max(ease, ramp(p1.y - base, h, 2));
+    const nodes = [{ d: lead0 + lin, y: base, side: 0 }];
+    let x = 0, y = 0;
+    for(let i = 0; i < steps; i++){
+      const step = 2 * Math.PI / steps / 16;
+      for(let j = 0; j < 16; j++){
+        const th = i * 2 * Math.PI / steps + (j + .5) * step, r = (0.52 - 0.34 * Math.sin(th / 2) ** 2) * k;
+        x += Math.cos(th) * r * step; y += Math.sin(th) * r * step;
+      }
+      nodes.push({ d: lead0 + lin + x, y: base + y, side: shift * (i + 1) / steps });
     }
-    out.push(at(.84, 0, 0, 0));
-    return out;
+    return { need: lead0 + lin + x + lout + lead1, shift, nodes };
   }
-  return [];
+  if(kind === 'roll'){
+    // heartline roll: the bank walks once round while the path stays straight
+    const y = Math.max(p0.y, p1.y), v = Math.sqrt(2 * 9.81 * Math.max(3, h0 + p0.y - y));
+    const step = Math.max(8, v * 0.75 * size) * room;
+    const l0 = Math.max(9, ramp(y - p0.y, h0, 2)), l1 = Math.max(9, ramp(y - p1.y, h0, 2));
+    return { need: lead0 + l0 + 4 * step + l1 + lead1, shift: 0,
+      nodes: [0, 90, 180, -90, 0].map((bank, i) => ({ d: lead0 + l0 + i * step, y, bank })) };
+  }
+  return null;
+}
+/* World positions for a piece starting at p0 and heading for p1. The caller makes
+   the room first (stretchCircuit), so p1 only sets the direction and the height. */
+function buildElementPoints(kind, p0, p1, opts){
+  const shape = elementShape(kind, p0, p1, opts);
+  if(!shape) return [];
+  const dx = p1.x - p0.x, dz = p1.z - p0.z, len = Math.hypot(dx, dz);
+  const ux = len > 1e-6 ? dx / len : 1, uz = len > 1e-6 ? dz / len : 0;
+  const span = Math.max(len, shape.need), pad = (span - shape.need) / 2;
+  const round = v => +v.toFixed(2);
+  return shape.nodes.map(node => {
+    const d = node.d + pad, side = node.side || 0;
+    const y = node.y != null ? node.y : p0.y + (p1.y - p0.y) * d / span + (node.rise || 0);
+    return { x: round(p0.x + ux * d - uz * side), y: round(Math.max(0.5, Math.min(45, y))),
+      z: round(p0.z + uz * d + ux * side), bank: round(node.bank || 0) };
+  });
+}
+/* Make room in one segment: cut the plan across its middle and slide everything on
+   the far side along (and, for a loop, across). Every other segment crossing the
+   cut stretches by the same amount, so the circuit still closes. The side holding
+   the station stays put. */
+function stretchCircuit(points, idx, extra, shift = 0){
+  const a = points[idx], b = points[(idx + 1) % points.length];
+  const len = Math.hypot(b.x - a.x, b.z - a.z), along = Math.max(0, extra);
+  if(!(len > 1e-6)) return points.map(p => ({ ...p }));
+  const ux = (b.x - a.x) / len, uz = (b.z - a.z) / len;
+  const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
+  const ahead = p => (p.x - mx) * ux + (p.z - mz) * uz > 0;
+  const stationAhead = ahead(points[0]), sign = stationAhead ? -1 : 1;
+  const round = v => +v.toFixed(2);
+  return points.map(p => ahead(p) === stationAhead ? { ...p }
+    : { ...p, x: round(p.x + sign * (ux * along - uz * shift)), z: round(p.z + sign * (uz * along + ux * shift)) });
+}
+/* A tight corner sharpens when nodes crowd it, so keep some straight track next to
+   one: up to 26 m, never more than 70% of the segment that was there before. */
+function cornerLead(before, node, after, segment){
+  const u = [node.x - before.x, node.y - before.y, node.z - before.z];
+  const w = [after.x - node.x, after.y - node.y, after.z - node.z];
+  const lu = Math.hypot(...u), lw = Math.hypot(...w);
+  if(!(lu > 1e-6) || !(lw > 1e-6)) return 0;
+  const cos = (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / (lu * lw);
+  const angle = Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI;
+  return Math.min(1, Math.max(0, angle - 12) / 35) * Math.min(26, 0.7 * segment);
 }
 function elementNodeCapacity(kind, nodeCount){
   const added = buildElementPoints(kind, { x: 0, y: 8, z: 0, bank: 0 }, { x: 40, y: 8, z: 0, bank: 0 }).length;
@@ -8878,7 +12332,120 @@ function elementPreviewIsCurrent(pending, selectedNode, points, running){
     && elementNodeCapacity(pending.kind, points.length).fits;
 }
 /* @clab-elements-end */
+/* @clab-piece-plan-start */
+const ELEMENT_LABELS = { hill: 'Hill', drop: 'Drop', 'turn-left': 'Left turn', 'turn-right': 'Right turn', loop: 'Vertical loop', roll: 'Barrel roll' };
+/* [size, room] pairs, best-looking first; the first one that rides well wins */
+const PIECE_TRIES = [[1, 1], [1, 1.3], [.75, 1], [.75, 1.35], [.5, 1.1], [.5, 1.6], [.3, 1.4]];
+const LOOP_TRIES = [[1, 1], [1, 1.35], [.9, 1.3], [1.12, 1.2], [1.12, 1.6]];
+const piecePlans = { key: '', before: null, byPiece: {} };
+const overLimits = (f, spare = 0) => Math.max(0, f.hi - LIM.gvMax + spare) + Math.max(0, LIM.gvMin - f.lo + spare)
+  + 2 * Math.max(0, f.lat - LIM.glat + spare / 4);
+function judgeTrack(pts){
+  const t = computeTrackData(pts);
+  return { t, real: forecastTrack(t, true), ideal: forecastTrack(t, false) };
+}
+const trackFlaws = (t, pts) => geometryPreflightSamples(t.pos, t.s, t.L, pts).filter(f => f.severity === 'bad').length;
+/* Roll each new node toward the push the rider really feels there. The flat-turn
+   rule tan(bank) = v²/(g·r) only holds on level track; this works at any pitch.
+   Keeps the best pass, and returns the ride forecast that goes with it. */
+function leanIntoForce(pts, from, count, passes){
+  let best = null, step = 0.9;
+  const sampleOf = n => Math.min(M - 1, Math.round(n * M / pts.length));
+  for(let pass = 0; pass <= passes; pass++){
+    const j = judgeTrack(pts), lat = judgedPeaks(j, sampleOf(from - 1), sampleOf(from + count)).lat;
+    if(!best || lat < best.lat) best = { j, lat, banks: pts.slice(from, from + count).map(p => p.bank) };
+    else { best.banks.forEach((bank, k) => { pts[from + k].bank = bank; }); step /= 2; }
+    if(pass === passes || lat < 0.6) break;
+    for(let n = from; n < from + count; n++){
+      const i = sampleOf(n), a = best.j.real, b = best.j.ideal;
+      const seat = (a.gV[i] + b.gV[i]) / 2, side = (a.gLat[i] + b.gLat[i]) / 2;
+      if(seat < 0.4) continue;                       // floating: no side to lean toward
+      const roll = Math.atan2(side, Math.max(1, seat)) * 180 / Math.PI;
+      pts[n].bank = +Math.max(-45, Math.min(45, pts[n].bank - roll * step)).toFixed(2);
+    }
+  }
+  best.banks.forEach((bank, k) => { pts[from + k].bank = bank; });
+  return best.j;
+}
+/* Worst of the with-friction and the friction-free ride: test runs use one,
+   inspections and Ride & Solve the other, and a piece has to suit both. */
+function judgedPeaks(j, from, to){
+  const a = forecastPeaks(j.real, from, to), b = forecastPeaks(j.ideal, from, to);
+  return { hi: Math.max(a.hi, b.hi), lo: Math.min(a.lo, b.lo), lat: Math.max(a.lat, b.lat), idealLo: b.lo };
+}
+/* Fit a piece into the segment after node idx: try shapes until one stays inside
+   the force limits, still finishes with friction on, and touches nothing. If none
+   does, hand back the least bad one with the reasons — the student decides. */
+function planTrackElement(kind, idx){
+  const pts = design.points, K = pts.length;
+  const key = JSON.stringify([design.propulsion, pts]);
+  if(piecePlans.key !== key){ piecePlans.key = key; piecePlans.before = judgeTrack(pts); piecePlans.before.flaws = trackFlaws(piecePlans.before.t, pts); piecePlans.byPiece = {}; }
+  const id = kind + idx;
+  if(piecePlans.byPiece[id]) return piecePlans.byPiece[id];
+  const before = piecePlans.before, hasLift = before.t.sCrest != null;
+  const node = i => pts[(i + K) % K], gap = (a, b) => Math.hypot(b.x - a.x, b.z - a.z);
+  const p0 = node(idx), p1 = node(idx + 1), len = gap(p0, p1);
+  const sampleOf = (n, count) => Math.min(M - 1, Math.round(n * M / count));
+  const here = sampleOf(idx, K), onLift = hasLift && sampleOf(idx + 0.5, K) < before.t.crestIdx;
+  const inBrakes = hasLift && before.t.s[here] > before.t.L - brakeLen(before.t);
+  const run = before.real.stallIdx >= 0 && before.real.stallIdx <= here ? before.ideal : before.real;
+  const head = !hasLift ? p0.y + 12 : onLift ? Math.max(p0.y + 1.5, before.ideal.head[before.t.crestIdx])
+    : (run.head[here] + before.ideal.head[here]) / 2;
+  const base = { h0: head - p0.y, lead0: cornerLead(node(idx - 1), p0, p1, gap(node(idx - 1), p0)),
+    lead1: cornerLead(p0, p1, node(idx + 2), gap(p1, node(idx + 2))) };
+  let best = null, crowded = false;
+  for(const [size, room] of kind === 'loop' ? LOOP_TRIES : PIECE_TRIES){
+    const opts = { ...base, size, room }, shape = elementShape(kind, p0, p1, opts);
+    if(!shape) return null;
+    const moved = stretchCircuit(pts, idx, shape.need - len, shape.shift), from = moved[idx];
+    const added = buildElementPoints(kind, from, { ...p1, x: from.x + p1.x - p0.x, z: from.z + p1.z - p0.z }, opts);
+    const all = moved.slice();
+    all.splice(idx + 1, 0, ...added);
+    if(all.some(p => Math.abs(p.x) > 260 || Math.abs(p.z) > 260)){ crowded = true; continue; }
+    let after = null;
+    if(kind === 'loop') after = leanIntoForce(all, idx + 1, added.length, 3);
+    else if(kind.startsWith('turn')) autoBankDesign(all, head, n => n > idx && n <= idx + added.length, 2);
+    after = after || judgeTrack(all);
+    const start = sampleOf(idx, all.length), end = sampleOf(idx + added.length + 1, all.length);
+    const plan = { kind, moved, added, stretch: Math.max(0, shape.need - len), after, start, end, onLift, inBrakes, hasLift, problems: [], ok: true };
+    if(!hasLift){ best = plan; break; }
+    const peaks = plan.peaks = judgedPeaks(after, start, end);
+    const all1 = judgedPeaks(after, 0, M - 1), all0 = judgedPeaks(before, 0, M - 1), whole = overLimits(all1);
+    // a new fault counts even when the piece happens to ease another one
+    const worse = (now, was, limit) => now > Math.max(limit, was) + 0.02;
+    const sharper = worse(all1.hi, all0.hi, LIM.gvMax) || worse(-all1.lo, -all0.lo, -LIM.gvMin) || worse(all1.lat, all0.lat, LIM.glat);
+    if(after.real.stallIdx >= 0) plan.problems.push(before.real.stallIdx >= 0
+      ? 'With friction on, your train already stops before the end, so fix that first.'
+      : 'With friction on, the train would now run out of energy before the end. Put this piece earlier, or raise the first hill.');
+    const loopHead = head - Math.max(2.8, Math.min(p0.y, p1.y)), weak = kind === 'loop' && loopHead < 9;
+    if(weak) plan.problems.push(`The train has only ${fmt(loopHead, 0)} m of energy height here, and a loop needs about 10 m. Put it lower, or closer to the first drop.`);
+    if(peaks.hi > LIM.gvMax) plan.problems.push(`That is over the +${LIM.gvMax} g seat limit: the train is too fast here.`);
+    if(peaks.lo < LIM.gvMin) plan.problems.push(`Riders would be thrown upward at ${fmt(peaks.lo, 1)} g, past the ${LIM.gvMin} g limit.`);
+    if(peaks.lat > LIM.glat) plan.problems.push(`That is over the ±${LIM.glat} g side limit.`);
+    if(kind === 'loop' && !weak && peaks.idealLo < 0) plan.problems.push('The train is too slow at the top to press riders into their seats.');
+    if(!plan.problems.length && trackFlaws(after.t, all) > before.flaws) plan.problems.push('Two parts of the track end up too close together.');
+    if(!plan.problems.length && sharper) plan.problems.push('The curve next to this piece gets sharper than the limits allow.');
+    plan.ok = !plan.problems.length;
+    plan.cost = plan.problems.length * 2 + whole + (after.real.stallIdx >= 0 ? 6 : 0);
+    if(!best || plan.cost < best.cost) best = plan;
+    if(plan.ok && overLimits(peaks, 0.25) === 0) break;
+  }
+  return (piecePlans.byPiece[id] = best || { kind, crowded, added: [], problems: ['There is no room left in the park to fit this piece here. Choose another node, or move some track inward.'], ok: false });
+}
+function pieceSummary(plan){
+  const out = [];
+  if(plan.peaks) out.push(`Predicted here: ${plan.peaks.hi >= 0 ? '+' : ''}${fmt(plan.peaks.hi, 1)} g in the seat, ±${fmt(plan.peaks.lat, 1)} g sideways.`);
+  if(plan.added.length && !plan.hasLift) out.push('Add a first hill and the lab can predict the forces here.');
+  out.push(...plan.problems.slice(0, 2));
+  if(plan.peaks && plan.ok) out.push('The train still finishes with friction on.');
+  if(plan.onLift) out.push('This segment is before the first crest, so the train has little speed yet.');
+  if(plan.inBrakes) out.push('The brakes slow the train here, so it needs little energy.');
+  if(plan.stretch >= 1) out.push(`The track beyond moves ${fmt(plan.stretch, 0)} m to make room.`);
+  return out.join(' ');
+}
+/* @clab-piece-plan-end */
 const previewMat = new THREE.MeshBasicMaterial({ color: 0x44dfff, transparent: true, opacity: 0.92, depthTest: false, depthWrite: false, toneMapped: false });
+const previewPathMat = new THREE.LineBasicMaterial({ color: 0x44dfff, transparent: true, opacity: 0.45, depthTest: false, depthWrite: false, toneMapped: false });
 const previewNodeMat = new THREE.MeshBasicMaterial({ color: 0xe9fbff, transparent: true, opacity: 0.96, depthTest: false, depthWrite: false, toneMapped: false });
 function hideElementPreview(){
   const wasPinned = !!pinnedElementPreview;
@@ -8891,25 +12458,38 @@ function hideElementPreview(){
     button.classList.remove('is-previewed');
     if(button.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', 'false');
   }
+  syncElementNote();
   if(wasPinned) updateViewClearance();
 }
 function showElementPreview(kind, pinned = false){
   hideElementPreview();
   if(sim.running || selIdx < 0 || !design.points[selIdx]) return;
-  const nextIdx = (selIdx + 1) % design.points.length;
-  const added = buildElementPoints(kind, design.points[selIdx], design.points[nextIdx]);
-  if(!added.length || design.points.length + added.length > 80) return;
-  const pts = [design.points[selIdx], ...added, design.points[nextIdx]].map(p => new THREE.Vector3(p.x, p.y, p.z));
-  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5);
-  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(24, pts.length * 8), 0.24, 6, false), previewMat);
-  tube.renderOrder = 7;
-  previewGroup.add(tube);
+  if(!elementNodeCapacity(kind, design.points.length).fits) return;
+  const plan = planTrackElement(kind, selIdx);
+  if(!plan) return;
+  previewGroup.userData.kind = kind;
+  const added = plan.added;
+  if(added.length){
+    // draw the track the lab would really build, smoothing included
+    const pos = plan.after.t.pos, pts = [];
+    for(let i = plan.start; i <= plan.end; i += 6) pts.push(pos[i]);
+    const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(24, pts.length), 0.24, 6, false), previewMat);
+    tube.renderOrder = 7;
+    previewGroup.add(tube);
+    if(plan.stretch >= 1){
+      const rest = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pos.filter((_p, i) => i % 6 === 0)), previewPathMat);
+      rest.renderOrder = 6;
+      previewGroup.add(rest);
+    }
+  }
   for(const p of added){
     const node = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 7), previewNodeMat);
     node.position.set(p.x, p.y, p.z); node.renderOrder = 8;
     previewGroup.add(node);
   }
-  previewGroup.visible = true;
+  previewGroup.visible = added.length > 0;
+  if(!pinned && elementNote) elementNote.textContent = pieceSummary(plan);
   if(pinned){
     pinnedElementPreview = { kind, node: selIdx, signature: JSON.stringify(design.points) };
     const button = elementButtons.find(b => b.dataset.element === kind);
@@ -8918,8 +12498,10 @@ function showElementPreview(kind, pinned = false){
     button.setAttribute('aria-expanded', 'true');
     rootEl.dataset.piecePreview = 'true';
     __clabGet('clab-piecePreviewTitle').textContent = label + ' preview';
-    __clabGet('clab-piecePreviewDetails').textContent = '+' + added.length + ' editable nodes after node ' + selIdx + '. The cyan shape is a preview; your track has not changed.';
-    addPreviewButton.textContent = 'Add ' + label.toLowerCase();
+    piecePreviewPanel.dataset.fit = plan.ok ? 'good' : 'check';
+    __clabGet('clab-piecePreviewDetails').textContent = (added.length ? '+' + added.length + ' editable nodes after node ' + selIdx + '. ' : '') + pieceSummary(plan) + ' The cyan shape is a preview; your track has not changed.';
+    addPreviewButton.disabled = !added.length;
+    addPreviewButton.textContent = (plan.ok || !added.length ? 'Add ' : 'Add anyway: ') + label.toLowerCase();
     piecePreviewPanel.hidden = false;
     updateViewClearance();
     piecePreviewPanel.scrollIntoView({ block: 'nearest', behavior: 'auto' });
@@ -8928,10 +12510,9 @@ function showElementPreview(kind, pinned = false){
 }
 function frameElementPreview(){
   if(!elementPreviewIsCurrent(pinnedElementPreview, selIdx, design.points, sim.running) || xrOn) return;
-  const next = (selIdx + 1) % design.points.length;
-  const points = [design.points[selIdx], ...buildElementPoints(pinnedElementPreview.kind, design.points[selIdx], design.points[next]), design.points[next]];
-  const bounds = new THREE.Box3();
-  for(const point of points) bounds.expandByPoint(new THREE.Vector3(point.x, point.y, point.z));
+  const plan = planTrackElement(pinnedElementPreview.kind, selIdx);
+  if(!plan || !plan.added.length) return;
+  const bounds = new THREE.Box3().setFromPoints(plan.after.t.pos.slice(plan.start, plan.end + 1));
   bounds.expandByScalar(4);
   camMode = 'orbit'; orbitAutoFit = false; userTouched = true;
   __clabGet('clab-btnCam').textContent = 'Camera: Orbit';
@@ -8966,24 +12547,31 @@ function syncElementPalette(){
   nodeBudgetMeter.value = used;
   nodeBudgetMeter.setAttribute('aria-valuetext', used + ' of 80 nodes used; ' + free + ' free');
   nodeBudgetText.textContent = used + ' / 80 · ' + free + ' free';
+  syncElementNote();
+}
+function syncElementNote(){
+  const ready = selIdx >= 0 && selIdx < design.points.length && !sim.running;
+  // room for a forecast, so hovering a piece does not push the cards below around
+  if(elementNote) elementNote.classList.toggle('roomy', ready && !previewBeforeAdd);
   if(elementNote) elementNote.textContent = ready
-    ? (previewBeforeAdd ? `Select a piece to preview it after node ${selIdx}, then use Add piece when ready.` : `New pieces will be inserted after node ${selIdx}; every new node remains editable.`)
+    ? (previewBeforeAdd ? `Select a piece to preview it after node ${selIdx}, then use Add piece when ready.` : `Pieces go in after node ${selIdx}, sized to the speed the train has there. Every new node stays editable.`)
     : 'Choose a glowing node to unlock these pieces.';
 }
 function insertTrackElement(kind){
   if(sim.running){ banner('Stop the train before adding track.', 'fail', 2400); return; }
   if(selIdx < 0){ banner('Choose the node where the new element should begin.', 'fail', 2600); return; }
-  const nextIdx = (selIdx + 1) % design.points.length;
-  const added = buildElementPoints(kind, design.points[selIdx], design.points[nextIdx]);
-  if(!added.length) return;
-  if(design.points.length + added.length > 80){ banner('That design is at the 80-node limit.', 'fail', 2600); return; }
-  const startIdx = selIdx;
+  const capacity = elementNodeCapacity(kind, design.points.length);
+  if(!capacity.added) return;
+  if(!capacity.fits){ banner('That design is at the 80-node limit.', 'fail', 2600); return; }
+  const plan = planTrackElement(kind, selIdx);
+  if(!plan.added.length){ banner(pieceSummary(plan), 'fail', 5200); return; }
+  const startIdx = selIdx, added = plan.added.map(p => ({ ...p }));
+  design.points = plan.moved.map(p => ({ ...p }));
   design.points.splice(startIdx + 1, 0, ...added);
   if(design.certTurnIdx > startIdx) design.certTurnIdx += added.length;
   selIdx = startIdx + Math.ceil(added.length / 2);
   fullRebuild(); syncPointCard(); saveDesign();
-  const label = { hill: 'Hill', drop: 'Drop', 'turn-left': 'Left turn', 'turn-right': 'Right turn', loop: 'Vertical loop' }[kind] || 'Track element';
-  banner(`${label} added — reshape any of its glowing nodes.`, 'pass', 3000);
+  banner(`${ELEMENT_LABELS[kind]} added. ${pieceSummary(plan)}`, plan.ok ? 'pass' : 'fail', plan.ok ? 4600 : 7000);
 }
 previewFirstInput.addEventListener('change', () => {
   previewBeforeAdd = previewFirstInput.checked;
@@ -9009,11 +12597,21 @@ piecePreviewPanel.addEventListener('keydown', event => {
   if(event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
   if(event.key === 'Escape'){ event.preventDefault(); event.stopPropagation(); cancelPinnedPreview(); }
 });
+let previewTimer = 0;
 for(const b of elementButtons){
-  b.addEventListener('click', () => previewBeforeAdd ? showElementPreview(b.dataset.element, true) : insertTrackElement(b.dataset.element));
-  b.addEventListener('mouseenter', () => { if(!previewBeforeAdd) showElementPreview(b.dataset.element); });
-  b.addEventListener('focus', () => { if(!previewBeforeAdd) showElementPreview(b.dataset.element); });
-  b.addEventListener('mouseleave', () => { if(!pinnedElementPreview && !previewBeforeAdd && document.activeElement !== b) hideElementPreview(); });
+  b.addEventListener('click', () => {
+    clearTimeout(previewTimer);   // a quick click beats the hover preview, which would then appear over the finished piece
+    if(previewBeforeAdd) showElementPreview(b.dataset.element, true); else insertTrackElement(b.dataset.element);
+  });
+  const previewSoon = e => {
+    // focus scrolls the panel, which can slide another card under a resting mouse
+    if(e.type === 'mouseenter' && e.movementX === 0 && e.movementY === 0 && elementButtons.includes(document.activeElement)) return;
+    clearTimeout(previewTimer);
+    if(!previewBeforeAdd) previewTimer = setTimeout(() => { if(!__clabDead && !pinnedElementPreview && (b.matches(':hover') || document.activeElement === b)) showElementPreview(b.dataset.element); }, 110);
+  };
+  b.addEventListener('mouseenter', previewSoon);
+  b.addEventListener('focus', previewSoon);
+  b.addEventListener('mouseleave', () => { if(!pinnedElementPreview && !previewBeforeAdd && document.activeElement !== b && previewGroup.userData.kind === b.dataset.element) hideElementPreview(); });
   b.addEventListener('blur', () => { if(!pinnedElementPreview && !previewBeforeAdd) hideElementPreview(); });
 }
 if(safetyList) safetyList.addEventListener('click', e => {
@@ -9098,7 +12696,17 @@ function initAudio(){
   audio.windGain = audio.ctx.createGain(); audio.windGain.gain.value = 0;
   src.connect(audio.windFilt); audio.windFilt.connect(audio.windGain);
   audio.windGain.connect(audio.master);
+  // steel wheels on steel rail, and brake fins gripping: the same noise through two more filters
+  for(const [name, type, hz, q] of [['roar', 'bandpass', 130, 0.8], ['hiss', 'highpass', 2600, 0.6]]){
+    const filter = audio.ctx.createBiquadFilter(), gain = audio.ctx.createGain();
+    filter.type = type; filter.frequency.value = hz; filter.Q.value = q; gain.gain.value = 0;
+    src.connect(filter); filter.connect(gain); gain.connect(audio.master);
+    audio[name + 'Filt'] = filter; audio[name + 'Gain'] = gain;
+  }
   src.start();
+  audio.whineOsc = audio.ctx.createOscillator(); audio.whineOsc.type = 'triangle';
+  audio.whineGain = audio.ctx.createGain(); audio.whineGain.gain.value = 0;
+  audio.whineOsc.connect(audio.whineGain); audio.whineGain.connect(audio.master); audio.whineOsc.start();
   audio.humOsc = audio.ctx.createOscillator();
   audio.humOsc.type = 'sawtooth'; audio.humOsc.frequency.value = 55;
   const humFilt = audio.ctx.createBiquadFilter();
@@ -9147,16 +12755,26 @@ function updateAudio(dt){
   if(!audio.enabled || !audio.ctx) return;
   try{
     const v = Math.abs(sim.v);
-    const windTarget = sim.running && !sim.paused ? Math.min(0.5, Math.pow(v / 40, 1.4)) : 0;
+    const windTarget = sim.running && !sim.paused && !sim.hold ? Math.min(0.5, Math.pow(v / 40, 1.4) * Math.min(1.5, world.air * 1.5)) : 0;
     const wg = audio.windGain.gain;
     wg.value += (windTarget - wg.value) * Math.min(1, dt * 5);
     audio.windFilt.frequency.value = 220 + v * 52;
+    // the roar swells when the wheels carry more weight, and thins out as the train floats
+    const moving = sim.running && !sim.paused && !sim.hold && v > 0.2, at = trackAt(sim.S), press = Math.abs(world.g / G0 * at.upY + sim.v * sim.v * at.kUp / G0);
+    // a trackside camera hears the train come and go, a little higher coming and lower going; with no air it hears nothing
+    const film_ = camMode === 'film', heard = film_ ? (world.air ? Math.min(1, 14 / film.near) : 0) : 1, shift = film_ ? noteAhead(film.closing) : 1;
+    const braking = moving && v > 3.05 && sim.S > track.L - brakeLen();
+    audio.roarGain.gain.value += ((moving ? heard * Math.min(0.34, v / 60 * (0.35 + 0.4 * Math.min(4, press))) : 0) - audio.roarGain.gain.value) * Math.min(1, dt * 9);
+    audio.roarFilt.frequency.value = (90 + v * 7) * shift;
+    audio.whineOsc.frequency.value = (210 + v * 9) * shift;
+    audio.whineGain.gain.value += ((moving && film_ ? heard * Math.min(0.045, v * 0.002) : 0) - audio.whineGain.gain.value) * Math.min(1, dt * 9);
+    audio.hissGain.gain.value += ((braking ? 0.13 : 0) - audio.hissGain.gain.value) * Math.min(1, dt * 10);
     const launch = design.propulsion.mode === 'launch';
-    const inLaunch = launch && analysis && analysis.L && sim.running && sim.S < analysis.L.s;
+    const inLaunch = launch && analysis && analysis.L && moving && sim.S < analysis.L.s;
     const humTarget = inLaunch ? 0.22 : 0;
     audio.humGain.gain.value += (humTarget - audio.humGain.gain.value) * Math.min(1, dt * 8);
     if(inLaunch) audio.humOsc.frequency.value = 50 + v * 7;
-    if(!launch && sim.running && sim.S < track.sCrest && track.sCrest != null){
+    if(!launch && moving && sim.S < track.sCrest && track.sCrest != null){
       audio.chainAcc += v * dt;
       if(audio.chainAcc > 0.8){ audio.chainAcc = 0; chainTick(); }
     }
@@ -9167,7 +12785,7 @@ function updateAudio(dt){
    "Sound off" kept playing — silence them and suspend the context instead. */
 function silenceAudio(){
   if(!audio.ctx) return;
-  try{ audio.windGain.gain.value = 0; audio.humGain.gain.value = 0; }catch(_e){}
+  try{ for(const gain of [audio.windGain, audio.humGain, audio.roarGain, audio.hissGain, audio.whineGain]) gain.gain.value = 0; }catch(_e){}
   if(audio.ctx.state === 'running') __clabIgnoreRejection(audio.ctx.suspend());
 }
 __clabGet('clab-btnSound').addEventListener('click', e => {
@@ -9190,6 +12808,7 @@ __clabListen(document, 'visibilitychange', () => {
 let friction = true;
 __clabGet('clab-btnRun').addEventListener('click', () => {
   if(sim.running){ stopRun(); cleanupRide(false); }
+  else if(world !== WORLDS.earth) startWorldRun();
   else startRun(false);
 });
 (function wireTrainLength(){
@@ -9249,6 +12868,7 @@ __clabGet('clab-btnFric').addEventListener('click', e => {
     return;
   }
   friction = !friction;
+  refreshLens();
   e.target.textContent = 'Friction: ' + (friction ? 'Realistic' : 'Off (ideal)');
   e.target.setAttribute('aria-pressed', String(friction));
 });
@@ -9642,6 +13262,13 @@ function applyTrackViz(mode, announce = true){
   try{ localStorage.setItem('coaster_lab_track_viz', mode); }catch(err){ console.warn('[CoasterLab] track viz preference save failed:', err && err.name || 'Error'); }
   if(announce) banner(xrayMode ? HEAT_CONFIG[mode].label + ' overlay on.' : 'Track analysis overlay off.', '', 2400);
 }
+/* FX Lite draws its hills into the sky, where they cost no triangles. */
+function paintHills(palette){
+  const u = sky.material.uniforms;
+  if(!u || !u.uHills) return;
+  if(palette) u.hillColor.value.setHex(palette[1]);
+  u.uHills.value = fxLite && visualTheme !== 'blueprint' && world !== WORLDS.jupiter ? 1 : 0;
+}
 function applyVisualTheme(name, announce = true){
   if(!VISUAL_THEMES[name]) name = 'dusk';
   visualTheme = name;
@@ -9656,23 +13283,27 @@ function applyVisualTheme(name, announce = true){
   sun.color.setHex(cfg.sun); sun.intensity = cfg.sunPower;
   fill.color.setHex(cfg.fill); fill.intensity = cfg.fillPower;
   u.zenColor.value.setHex(cfg.zen); u.midColor.value.setHex(cfg.mid); u.horizonColor.value.setHex(cfg.horizon);
-  u.sunGlow.value.setHex(cfg.sunGlow); u.starStrength.value = cfg.stars;
+  u.sunGlow.value.setHex(cfg.sunGlow); u.starStrength.value = cfg.stars; u.uClouds.value = cfg.clouds == null ? 1 : cfg.clouds;
   ground.material.color.setHex(cfg.ground);
   MAT.leaf.color.setHex(name === 'daylight' ? 0x45742e : name === 'neon' ? 0x164244 : 0x255432);
   MAT.trunk.color.setHex(name === 'daylight' ? 0x68513b : 0x3d3026);
   const ridgePalette = name === 'daylight' ? [0x688980, 0x849f9b, 0x9eb6b6]
     : name === 'neon' ? [0x292345, 0x292846, 0x242b45]
     : name === 'blueprint' ? [0x3378a1, 0x285c82, 0x204868]
-    : [0x48545e, 0x606273, 0x757184];
+    : cfg.ridges ? cfg.ridges
+    : [0x4c5474, 0x6a628c, 0x8a749a];
   ridgeMaterials.forEach((material, i) => {
     material.color.setHex(ridgePalette[i]);
     material.wireframe = name === 'blueprint';
+    material.vertexColors = !cfg.ridges;   // those tints are grass and heather
     material.needsUpdate = true;
   });
-  ground.material.map = name === 'blueprint' ? null : groundTex;
+  ground.material.map = name === 'blueprint' ? null : cfg.soil ? soilTexture(cfg.soil) : groundTex;
+  groundLook.clabGrass.value = cfg.soil || fxLite ? 0 : 1;
   ground.material.needsUpdate = true;
   terrainGrid.visible = !fxLite && name === 'blueprint';
-  treeGroup.visible = !fxLite && name !== 'blueprint';
+  treeGroup.visible = name !== 'blueprint' && world === WORLDS.earth;
+  paintHills(ridgePalette);
   showInfield();
   MAT.rail.color.setHex(cfg.rail); MAT.rail.emissive.setHex(cfg.railGlow);
   readableRailMat.color.setHex(cfg.rail);
@@ -9738,8 +13369,8 @@ function applyVisualTheme(name, announce = true){
   ferrisMat.color.setHex(cfg.rail); ferrisCabinMat.color.setHex(name === 'neon' ? 0xff62c7 : 0x59c98d);
   wheelSteel.color.setHex(name === 'blueprint' ? 0x569ac3 : name === 'neon' ? 0x175997 : 0x648595);
   wheelGlazing.emissive.setHex(name === 'neon' ? 0x731b59 : name === 'dusk' ? 0x573114 : 0x072334);
-  cloudMat.color.setHex(name === 'daylight' ? 0xf3f8fb : name === 'neon' ? 0x7869b8 : 0xdde9f4);
-  cloudMat.opacity = name === 'daylight' ? 0.3 : 0.18; birdMat.color.setHex(name === 'blueprint' ? 0x8bd7ff : 0xb9cedd);
+  cloudMat.color.setHex(name === 'daylight' ? 0xffffff : name === 'neon' ? 0x5a4c94 : 0xf3bfae);
+  for(const mat of cloudMats) mat.opacity = name === 'daylight' ? 0.95 : name === 'neon' ? 0.4 : 0.62; birdMat.color.setHex(name === 'blueprint' ? 0x8bd7ff : 0xb9cedd);
   for(const flag of stationFlags){ flag.material.color.setHex(cfg.rail); flag.material.emissive.setHex(cfg.railGlow); }
   speedStreakMat.color.setHex(name === 'neon' ? 0x55e8ff : cfg.rail);
   progressTracerMats.forEach(mat => mat.color.setHex(cfg.rail));
@@ -9751,6 +13382,7 @@ function applyVisualTheme(name, announce = true){
   selectionSuggestedBankMat.color.setHex(cfg.bankSuggest);
   selectionSuggestedBankLineMat.color.setHex(cfg.bankSuggest);
   atmosphereGroup.visible = !fxLite;
+  if(WORLDS[name]){ if(track) rebuildMiniMap(); return; }   // a visit, not the student's chosen setting
   if(themeSelect) themeSelect.value = name;
   try{ localStorage.setItem('coaster_lab_theme', name); }catch(err){ console.warn('[CoasterLab] theme preference save failed:', err && err.name || 'Error'); }
   if(track){ rebuildMiniMap(); renderSectionLabels(); }
@@ -9837,7 +13469,11 @@ try {
   __clabListen(document, 'webkitfullscreenchange', onCoasterFullscreenChange);
 } catch (e) {}
 themeSelect.value = visualTheme;
-themeSelect.addEventListener('change', () => applyVisualTheme(themeSelect.value));
+themeSelect.addEventListener('change', () => {
+  const pick = themeSelect.value;
+  if(sim.running && world !== WORLDS.earth){ homeTheme = pick; banner('You will see this look when you are back on Earth.', '', 2800); return; }
+  visitWorld('earth', false); applyVisualTheme(pick);
+});
 vectorButton.addEventListener('click', () => {
   vectorsOn = !vectorsOn;
   try{ localStorage.setItem('coaster_lab_vectors', vectorsOn ? 'on' : 'off'); }catch(err){ console.warn('[CoasterLab] vectors preference save failed:', err && err.name || 'Error'); }
@@ -9863,11 +13499,14 @@ function applyFx(){
   syncSupportDetails();
   syncTrackHardware();
   syncForecourt();
-  treeGroup.visible = !fxLite && visualTheme !== 'blueprint';
+  treeGroup.visible = visualTheme !== 'blueprint' && world === WORLDS.earth;
+  thinForest(); paintHills();
+  groundLook.clabGrass.value = VISUAL_THEMES[visualTheme].soil || world !== WORLDS.earth || fxLite ? 0 : 1;
   terrainGrid.visible = !fxLite && visualTheme === 'blueprint';
   atmosphereGroup.visible = !fxLite;
   if(fxLite) speedStreaks.visible = false;
   if(headlightBeam) headlightBeam.visible = !fxLite;
+  dressFairground();
   if(trainHeadlight) trainHeadlight.visible = !fxLite;
   if(track && analysis) renderSectionLabels();
   renderer.setPixelRatio(fxLite ? 1 : _clabClampedDpr());
@@ -10142,7 +13781,7 @@ function initRideControls(){
   if(gSel){
     gSel.value = rideGradeSel;
     gSel.addEventListener('change', () => {
-      rideGradeSel = gSel.value;
+      rideGradeSel = gSel.value; syncLabWording();
       try{ localStorage.setItem('coaster_lab_ride_grade', rideGradeSel); }catch(err){ console.warn('[CoasterLab] ride grade preference save failed:', err && err.name || 'Error'); }
       // Grade also nudges the physics difficulty so "Grades K–2 / 3–5" reads as
       // Explore and "6–8 / 9–12" as Engineer. The manual toggle still overrides.
@@ -10240,6 +13879,10 @@ rootEl.addEventListener('keydown', e => {
   else if(k === 'c'){ __clabGet('clab-btnCam').click(); }
   else if(k === 'x'){ __clabGet('clab-btnView').click(); }
   else if(k === 'p'){ snapshotView(); }
+  else if(k === 'l'){ __clabGet('clab-btnLens').click(); }
+  else if(k === 'e'){ __clabGet('clab-btnWall').click(); }
+  else if(k === 'k'){ toggleHold(); }
+  else if(k === 's'){ cycleRate(); }
   else if(k === 'h' || k === '?'){ toggleGuide(); }
 });
 
@@ -10251,7 +13894,7 @@ function syncHistoryButtons(){
 }
 
 function applyHistory(idx){
-  if(idx < 0 || idx >= history.length) return;
+  if(idx < 0 || idx >= history.length || designLocked()) return;
   hIdx = idx;
   design = normalizeDesign(JSON.parse(history[idx], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
   selIdx = -1;
@@ -10270,6 +13913,32 @@ __clabGet('clab-btnUndo').addEventListener('click', () => applyHistory(hIdx - 1)
 __clabGet('clab-btnRedo').addEventListener('click', () => applyHistory(hIdx + 1));
 /* accessible sidebar tabs */
 const tabButtons = [...rootEl.querySelectorAll('#clab-tabs [role="tab"]')];
+/* Build is long, so a row of links stays at the top once you scroll. Each one goes to a card and gives it the focus. */
+const buildTab = __clabGet('clab-tab-build'), buildNav = document.createElement('nav');
+const cardCalled = title => { const label = [...buildTab.querySelectorAll('.eyebrow')].find(el => el.textContent.trim() === title); return label && label.closest('.card'); };
+const BUILD_STOPS = [['Pieces', __clabGet('clab-elementPalette')], ['Energy', __clabGet('clab-energyProfile')], ['Challenge', __clabGet('clab-workbench')], ['Layouts', cardCalled('Surprise me')], ['Train', cardCalled('Your train')], ['Share', cardCalled('Share your design')]].filter(stop => stop[1]);
+buildNav.id = 'clab-buildNav'; buildNav.setAttribute('aria-label', 'Parts of Build');
+buildNav.innerHTML = BUILD_STOPS.map(([name], i) => `<button type="button" data-build-stop="${i}">${name}</button>`).join('');
+__clabGet('clab-buildStart').after(buildNav);   // the first card keeps the first screen, above all on a phone
+let buildNavHold = 0;   // the last cards cannot reach the top, so a pressed link stays marked while the panel scrolls
+const markBuildStop = here => [...buildNav.children].forEach((button, i) => { if(i === here) button.setAttribute('aria-current', 'true'); else button.removeAttribute('aria-current'); });
+buildNav.addEventListener('click', e => {
+  const button = e.target.closest('[data-build-stop]');
+  if(!button) return;
+  const here = Number(button.dataset.buildStop), card = BUILD_STOPS[here][1];
+  markBuildStop(here); buildNavHold = performance.now() + 900;
+  card.tabIndex = -1; card.focus({ preventScroll: true });
+  // only the panel moves: scrollIntoView would drag the whole page along
+  const under = getComputedStyle(buildNav).position === 'sticky' ? buildNav.offsetHeight + 8 : 4;
+  buildTab.scrollTo({ top: buildTab.scrollTop + card.getBoundingClientRect().top - buildTab.getBoundingClientRect().top - under, behavior: reducedMotion() ? 'auto' : 'smooth' });
+});
+buildTab.addEventListener('scroll', () => {
+  if(performance.now() < buildNavHold) return;
+  const line = buildTab.getBoundingClientRect().top + 70, tops = BUILD_STOPS.map(stop => stop[1].getBoundingClientRect().top);
+  let here = -1, best = -Infinity;
+  if(buildTab.scrollTop > 40) tops.forEach((top, i) => { if(top <= line && top > best){ best = top; here = i; } });
+  markBuildStop(here);
+}, { passive: true });
 function activateTab(b){
   if(!b) return;
   __clabGet('clab-app').dataset.activeTab = b.dataset.tab;
@@ -10280,11 +13949,14 @@ function activateTab(b){
     x.setAttribute('aria-selected', String(active));
     x.tabIndex = active ? 0 : -1;
   });
-  for(const name of ['build', 'cert', 'report', 'missions']){
+  for(const name of ['build', 'cert', 'report', 'missions', 'lab']){
     __clabGet('clab-tab-' + name).hidden = name !== b.dataset.tab;
   }
   if(buildCoach) buildCoach.hidden = b.dataset.tab !== 'build' || sim.running || selIdx >= 0;
+  // concept check 4 or the level may have changed what the lens can show
+  if(b.dataset.tab === 'build' && selIdx >= 0 && design.points[selIdx]) syncNodeLens(selIdx);
   safetyGroup.visible = b.dataset.tab === 'build' && !sim.running;
+  if(b.dataset.tab === 'lab'){ renderRealCoasters(); syncGraphQuestion(); syncLabWording(); }
   if(b.dataset.tab === 'report' && lastTele && lastTele.trace.length > 5){
     requestAnimationFrame(() => drawTraces(lastTele));
   }
@@ -10311,6 +13983,7 @@ const PHOTO_W = 520, PHOTO_H = 330;
 const PHOTO_LABEL = { A: 'the first crest', B: 'the valley', C: 'the loop apex', D: 'the marked turn' };
 let photoTarget = null;
 const photoCam = new THREE.PerspectiveCamera(46, PHOTO_W / PHOTO_H, 0.1, 1200);
+photoCam.layers.enable(TINY_LAYER);   // photos are close-ups, whatever the main view shows
 function capturePhoto(tele, key){
   try{
     const mk = analysis && analysis[key || 'B'];
@@ -10415,7 +14088,10 @@ function readRideQuestionAloud(){
   rq.choices.querySelectorAll('button').forEach(b => parts.push((b.dataset.key ? b.dataset.key + ': ' : '') + b.textContent.trim() + '.'));
   const fed = rq.feed.textContent.trim();
   if(fed) parts.push(fed);
-  const text = parts.filter(Boolean).join(' ');
+  sayAloud(parts);
+}
+function sayAloud(parts){
+  const text = parts.map(part => part.replace(/[✓👻🔊]/gu, '').replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ');
   if(!text) return;
   try{
     if(typeof window!=='undefined'&&(typeof window.__alloIsGlobalMuted==='function'?window.__alloIsGlobalMuted():!!(window._alloGlobalMute||window.__alloMuted))) return;
@@ -10624,8 +14300,11 @@ function genElementMath(topic, band, f, avoid){
   }
   // drop templates this ride has already used, as long as something else remains
   const skip = avoid == null ? [] : (Array.isArray(avoid) ? avoid : [avoid]);
-  let pool = cand;
-  if(skip.length && cand.length > 1){ const filt = cand.filter(c => skip.indexOf(c.key) < 0); if(filt.length) pool = filt; }
+  // the youngest riders stay with numbers they can picture: totals to 100, arrays to 25
+  const fits = band === 'k2' ? cand.filter(c => Math.max(c.a, c.b, c.ans) <= (c.op === '×' || c.op === '÷' ? 25 : 100)) : cand;
+  const all = fits.length ? fits : cand;
+  let pool = all;
+  if(skip.length && all.length > 1){ const filt = all.filter(c => skip.indexOf(c.key) < 0); if(filt.length) pool = filt; }
   // pick a grounded candidate; if none fit (e.g. a flat track has no drop) fall
   // back to the always-available capacity question so a ride never stalls
   let p = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
@@ -11417,7 +15096,8 @@ function buildRideCard(cb){
       ['Seat g', t ? `${fmt(t.maxGV, 1)} max · ${fmt(t.minGV, 1)} min` : '—'],
       ['Airtime', t ? `${fmt(t.airtime, 1)} s` : '—'],
       ['Inspection', f.certDate ? 'CERTIFIED ' + f.certDate + (f.certChecks ? ` · ${f.certChecks.checks} checks` : '') : 'not yet certified'],
-      ['Ride & Solve', f.best ? f.best + ' best' : '—']
+      ['Ride & Solve', f.best ? f.best + ' best' : '—'],
+      ['Big questions', `${labSettled()} of ${LAB_TOTAL} tested`]
     ];
     if(f.seed) rows.push(['Generated', '#' + f.seed]);
     text('THE RIDE', RX, 88, C.ink3, '600 11px Segoe UI, sans-serif');
@@ -11477,6 +15157,7 @@ __clabGet('clab-btnSummary').addEventListener('click', async () => {
     `Missions: ${doneList.length}/${f.total}` + (doneList.length ? ' — ' + doneList.join(', ') : ''),
     `Inspection: ${certDate ? 'CERTIFIED (' + certDate + ')' + (f.certChecks ? ' after ' + calcTriesText(f.certChecks) : '') : 'not yet certified'}`,
     `Best Ride & Solve score: ${best || '—'}`,
+    labSettled() ? `Big questions tested: ${labSettled()}/${LAB_TOTAL} — ${labSummary()}` : null,
     lastTele ? `Last run: ${lastTele.status} · top ${fmt(lastTele.maxV * 3.6, 0)} km/h · max ${fmt(lastTele.maxGV, 1)} g` : 'Last run: none',
     f.spec ? `Restraint the forces demand: ${f.spec.name}` +
       (f.spec.holdKg > 0 ? ` (holds a ${f.spec.riderKg} kg rider with ~${f.spec.holdKg} kg of pull)` : '') : null,
@@ -11502,33 +15183,45 @@ __clabGet('clab-btnRideClose').addEventListener('click', () => {
 
 /* ---------------- fireworks (certification payoff) ---------------- */
 const fxList = [];
+const sparkMap = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 32;
+  const g = c.getContext('2d'), glow = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  glow.addColorStop(0, '#fff'); glow.addColorStop(0.3, 'rgba(255,255,255,0.75)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, 32, 32);
+  return new THREE.CanvasTexture(c);
+})();
+const SHELLS = [
+  { colors: [0xffc35c, 0xfff0c2], kind: 'ball' }, { colors: [0x6fe3ff, 0xffffff], kind: 'ring' }, { colors: [0xff6f9c, 0xffc3d8], kind: 'ball' },
+  { colors: [0xffb43c, 0xffd98a], kind: 'willow' }, { colors: [0x7dffa8, 0xe2ffe9], kind: 'ball' }, { colors: [0xb48cff, 0x6fe3ff], kind: 'ring' }, { colors: [0xffe07a, 0xff7a4d], kind: 'willow' }
+];
+/* Shells climb from behind the track, as seen from the camera, and open above the hills. */
 function spawnFireworks(){
   if(reducedMotion()) return;
-  const origin = station.position.clone().add(new THREE.Vector3(0, 12, 0));
-  [0xf2a63c, 0x59c98d, 0x3f8fd2].forEach((col, b) => {
-    const N = 90;
-    const posArr = new Float32Array(N * 3);
-    const vel = [];
+  const mid = orbit.target, away = new THREE.Vector3(mid.x - camera.position.x, 0, mid.z - camera.position.z);
+  if(away.lengthSq() < 1) away.set(0, 0, 1);
+  away.normalize();
+  const side = new THREE.Vector3(-away.z, 0, away.x);
+  SHELLS.slice(0, fxLite ? 3 : SHELLS.length).forEach((shell, b) => {
+    const N = { willow: 90, ring: 60, ball: 120 }[shell.kind], posArr = new Float32Array(N * 3), colArr = new Float32Array(N * 3), vel = [];
+    const at = mid.clone().addScaledVector(away, 55 + (b * 23) % 40).addScaledVector(side, ((b * 37) % 100) - 48);
+    const tilt = new THREE.Euler(0.5 + b, b * 1.7, 0), c = new THREE.Color(), rise = 1.15 + (b % 3) * 0.12, top = 36 + (b * 17) % 24;
     for(let i = 0; i < N; i++){
-      posArr[i * 3] = origin.x + (b - 1) * 7;
-      posArr[i * 3 + 1] = origin.y + b * 4;
-      posArr[i * 3 + 2] = origin.z + (b - 1) * 5;
-      const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
-      const sp = 6 + Math.random() * 7;
-      vel.push(new THREE.Vector3(
-        Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)
-      ).multiplyScalar(sp));
+      const th = i / N * Math.PI * 2, u = 2 * Math.random() - 1, r = Math.sqrt(1 - u * u), a = Math.random() * Math.PI * 2;
+      const v = shell.kind === 'ring' ? new THREE.Vector3(Math.cos(th), 0, Math.sin(th)).applyEuler(tilt).multiplyScalar(37 + Math.random() * 4)
+        : new THREE.Vector3(r * Math.cos(a), u, r * Math.sin(a)).multiplyScalar(shell.kind === 'willow' ? 14 + Math.random() * 10 : 27 + Math.random() * 13);
+      vel.push(v);
+      c.setHex(shell.colors[i % 2]).convertSRGBToLinear().toArray(colArr, i * 3);
+      // before it opens, the shell is a short tail of sparks
+      at.clone().setY(-i * 0.05).toArray(posArr, i * 3);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
-    const mat = new THREE.PointsMaterial({
-      color: col, size: 0.55, transparent: true, opacity: 1,
-      blending: THREE.AdditiveBlending, depthWrite: false
-    });
+    geo.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
+    const mat = new THREE.PointsMaterial({ map: sparkMap, vertexColors: true, size: 3.4, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });
     const pts = new THREE.Points(geo, mat);
-    pts.visible = false;
+    pts.visible = false; pts.frustumCulled = false; pts.name = 'firework';
     scene.add(pts);
-    fxList.push({ pts, vel, t: 0, delay: b * 0.35 });
+    fxList.push({ pts, vel, t: 0, delay: b * 0.55, rise, top, open: false, drag: shell.kind === 'willow' ? 0.9 : 1.6, life: shell.kind === 'willow' ? 3.4 : 2.6 });
   });
 }
 function updateFx(dt){
@@ -11537,16 +15230,24 @@ function updateFx(dt){
     if(f.delay > 0){ f.delay -= dt; continue; }
     f.pts.visible = true;
     f.t += dt;
-    const p = f.pts.geometry.attributes.position;
-    for(let k = 0; k < f.vel.length; k++){
-      f.vel[k].y -= 9.81 * dt * 0.55;
-      p.array[k * 3] += f.vel[k].x * dt;
-      p.array[k * 3 + 1] += f.vel[k].y * dt;
-      p.array[k * 3 + 2] += f.vel[k].z * dt;
+    const p = f.pts.geometry.attributes.position, n = f.vel.length;
+    if(!f.open){
+      const k = Math.min(1, f.t / f.rise), y = f.top * k * (2 - k);
+      for(let j = 0; j < n; j++) p.array[j * 3 + 1] = Math.max(0, y - j * 0.05);
+      f.pts.material.opacity = 0.8;
+      if(k === 1){ f.open = true; f.t = 0; for(let j = 0; j < n; j++) p.array[j * 3 + 1] = f.top; blip(58, 0.42, 0.16); }
+    } else {
+      const slow = Math.exp(-f.drag * dt);
+      for(let j = 0; j < n; j++){
+        const v = f.vel[j];
+        v.multiplyScalar(slow); v.y -= 4.2 * dt;
+        p.array[j * 3] += v.x * dt; p.array[j * 3 + 1] += v.y * dt; p.array[j * 3 + 2] += v.z * dt;
+      }
+      f.pts.material.opacity = Math.max(0, Math.min(1, (f.life - f.t) / (f.life * 0.45)));
+      f.pts.material.size = 3.4 + Math.min(1.6, f.t);
     }
     p.needsUpdate = true;
-    f.pts.material.opacity = Math.max(0, 1 - f.t / 2.2);
-    if(f.t > 2.2){
+    if(f.open && f.t > f.life){
       scene.remove(f.pts);
       f.pts.geometry.dispose();
       f.pts.material.dispose();
@@ -11617,11 +15318,11 @@ function placeTrain(){
   }
 }
 function updatePhysicsVectors(){
-  vectorGroup.visible = vectorsOn && !xrOn;
+  vectorGroup.visible = (vectorsOn || lens.open) && !xrOn;
   if(!vectorGroup.visible || !track) return;
   frameAt(sim.S, vectorPos, vectorTan, vectorUp);
-  const tr = trackAt(sim.S);
-  const gV = tr.upY + sim.v * sim.v * tr.kUp / G0;
+  const tr = trackAt(sim.S), w = world.g / G0;
+  const gV = w * tr.upY + sim.v * sim.v * tr.kUp / G0, gLat = w * tr.sideY + sim.v * sim.v * tr.kSide / G0;
   const origin = vectorPos.addScaledVector(vectorUp, 2.0);
   vectorVelocity.position.copy(origin);
   vectorVelocity.setDirection(vectorTan);
@@ -11632,7 +15333,14 @@ function updatePhysicsVectors(){
   vectorSeat.setLength(3 + Math.min(12, Math.abs(gV) * 1.75), 1.5, 0.8);
   vectorGravity.position.copy(origin);
   vectorGravity.setDirection(vectorGravityDir);
-  vectorGravity.setLength(6, 1.4, 0.75);
+  vectorGravity.setLength(3 + Math.min(12, w * 1.75), 1.4, 0.75);
+  vectorSide.visible = Math.abs(gLat) > 0.12;
+  if(vectorSide.visible){
+    vectorSeatDir.crossVectors(vectorUp, vectorTan).normalize().multiplyScalar(gLat < 0 ? -1 : 1);
+    vectorSide.position.copy(origin);
+    vectorSide.setDirection(vectorSeatDir);
+    vectorSide.setLength(3 + Math.min(12, Math.abs(gLat) * 1.75), 1.4, 0.75);
+  }
 }
 function updateLiftVisuals(){
   const active = design.propulsion.mode === 'chain' && track && track.sCrest != null && !fxLite;
@@ -11860,7 +15568,7 @@ function updateRiders(everyone){
 }
 function updateSpeedStreaks(){
   const v = Math.abs(sim.v);
-  const enabled = sim.running && !sim.paused && v > 9 && (camMode === 'onboard' || camMode === 'chase') && !fxLite && !xrOn && !reducedMotion();
+  const enabled = sim.running && !sim.paused && !sim.hold && v > 9 && (camMode === 'onboard' || camMode === 'chase') && !fxLite && !xrOn && !reducedMotion();
   speedStreaks.visible = enabled;
   if(!enabled) return;
   frameAt(sim.S + 2.5, streakPos, streakTan, streakUp);
@@ -11978,9 +15686,9 @@ function updateKineticShaders(dt){
   }
   const brakeStart = Math.max(0, track.L - brakeLen());
   let sq = sim.S % track.L; if(sq < 0) sq += track.L;
-  const brakingNow = sim.running && !sim.paused && sq >= brakeStart && sq <= track.L - 1 && vAbs > 3.05;
+  const brakingNow = sim.running && !sim.paused && !sim.hold && sq >= brakeStart && sq <= track.L - 1 && vAbs > 3.05;
   let highGNow = false;
-  if(sim.running && !sim.paused && vAbs > 10){
+  if(sim.running && !sim.paused && !sim.hold && vAbs > 10){
     const trS = trackAt(sim.S);
     const v2 = vAbs * vAbs;
     const gV = trS.upY + v2 * trS.kUp / G0;
@@ -12038,11 +15746,52 @@ function updateParkAtmosphere(dt){
   suspendWheelCars();
   cloudGroup.rotation.y += step * 0.0025;
   birdFlock.rotation.y += step * 0.018;
+  updateFairground(step);
   const now = performance.now() * 0.002;
   stationFlags.forEach((flag, i) => {
     flag.rotation.z = Math.sin(now * 1.15 + i * 0.63) * 0.11 + Math.sin(now * 2.55 + i * 1.37) * 0.045;
     flag.rotation.y = Math.sin(now * 1.65 + i * 0.91) * 0.09;
   });
+}
+/* Trackside cameras, like a ride film. Each one stands still beside the track, turns to
+   follow the train, and cuts to the next when the train has gone by. A spot is tried on
+   both sides, near and far, high and low, and the clearest view wins. */
+const film = { track: null, shot: -1, fov: 45, near: 20, closing: 0, pos: new THREE.Vector3(), aim: new THREE.Vector3() }, filmAt = {};
+function treeBlocks(cam, to){
+  const dx = to.x - cam.x, dz = to.z - cam.z, flat = dx * dx + dz * dz || 1;
+  return (treeGroup.userData.spots || []).some(tree => {
+    const f = Math.max(0, Math.min(1, ((tree.x - cam.x) * dx + (tree.z - cam.z) * dz) / flat));
+    return Math.hypot(cam.x + dx * f - tree.x, cam.z + dz * f - tree.z) < tree.cr + 0.4 && cam.y + (to.y - cam.y) * f < tree.th + tree.ch * 1.3;
+  });
+}
+function filmSpot(from, to, out){
+  const point = f => track.pos[sampleTrack(track, from + (to - from) * f, filmAt).i], marks = [0.05, 0.3, 0.55, 0.8, 1].map(point);
+  const base = point(0.6), before = point(0.4), after = point(0.8), run = Math.hypot(after.x - before.x, after.z - before.z) || 1;
+  const nx = (after.z - before.z) / run, nz = -(after.x - before.x) / run, cam = { x: 0, y: 0, z: 0 };
+  let best = -Infinity;
+  for(const side of [1, -1]) for(const far of [10, 15, 21]) for(const high of [0, 1]){
+    cam.x = base.x + side * nx * far; cam.z = base.z + side * nz * far; cam.y = high ? base.y + 3.5 : Math.max(1.7, base.y * 0.3);
+    let near = Infinity;
+    for(let i = 0; i < M; i += 6) near = Math.min(near, Math.hypot(cam.x - track.pos[i].x, cam.y - track.pos[i].y, cam.z - track.pos[i].z));
+    let score = -Math.abs(far - 14) * 0.12 - (high ? 0.6 : 0) - Math.max(0, 6 - near) * 3;
+    if(Math.hypot(cam.x - station.position.x, cam.z - station.position.z) < 15) score -= 6;
+    for(const mark of marks) if(treeBlocks(cam, mark)) score -= 2;
+    if(score > best){ best = score; out.set(cam.x, cam.y, cam.z); }
+  }
+}
+function filmCamera(){
+  const half = (TRAIN_CARS - 1) * CAR_GAP / 2, shots = Math.max(5, Math.round(track.L / 42)), len = track.L / shots;
+  const s = ((sim.S - half) % track.L + track.L) % track.L, shot = Math.min(shots - 1, Math.floor(s / len)), cut = film.track !== track || film.shot !== shot;
+  if(cut){ film.track = track; film.shot = shot; filmSpot(shot * len, (shot + 1) * len, film.pos); }
+  frameAt(sim.S - half, _p, _t, _u);
+  scenicAim.copy(_p).addScaledVector(_u, 0.9);
+  if(cut) film.aim.copy(scenicAim); else film.aim.lerp(scenicAim, 0.35);
+  camera.position.copy(film.pos); camera.up.set(0, 1, 0); camera.lookAt(film.aim);
+  film.near = film.pos.distanceTo(_p);
+  film.closing = sim.v * _t.dot(scenicAim.copy(film.pos).sub(_p)) / Math.max(1, film.near);
+  // zoom so the train keeps about the same size in the picture
+  film.fov = Math.max(20, Math.min(64, 2 * Math.atan((half + 4.5) / film.near) * 180 / Math.PI));
+  if(cut){ camera.fov = film.fov; camera.updateProjectionMatrix(); }
 }
 function placeCamera(){
   if(stationShot && (camMode!=='orbit' || xrOn || !sceneFocus || sim.running)) clearStationViews();
@@ -12065,11 +15814,15 @@ function placeCamera(){
     const look = _p.clone().addScaledVector(_t, 12).addScaledVector(_u, 1.2);
     camera.lookAt(look);
   } else if(camMode === 'chase'){
-    frameAt(sim.S - 2, _p, _t, _u);
-    const th = Math.atan2(_t.x, _t.z);
-    _chase.set(_p.x - Math.sin(th) * 13, _p.y + 5.5, _p.z - Math.cos(th) * 13);
+    // hang above the track the last car has just left, so a steep drop or a loop never
+    // comes between the camera and the train
+    const back = Math.min(13, (TRAIN_CARS - 1) * CAR_GAP);
+    frameAt(sim.S - back - 6.5, _chase, _t, _u);
+    _chase.addScaledVector(_u, 5);
+    if(_chase.y < 1.5) _chase.y = 1.5;
+    frameAt(sim.S - back * 0.4, _p, _t, _u);
     pullCameraClear(_occlFrom.set(_p.x, _p.y + 1, _p.z), _chase, 4);
-    camera.position.lerp(_chase, 0.09);
+    camera.position.lerp(_chase, reducedMotion() ? 1 : 0.09);
     camera.up.set(0, 1, 0);
     camera.lookAt(_p.x, _p.y + 1, _p.z);
   } else if(camMode === 'scenic'){
@@ -12085,12 +15838,15 @@ function placeCamera(){
     camera.up.set(0, 1, 0);
     scenicAim.copy(_p).addScaledVector(_u, 1.2);
     camera.lookAt(scenicAim);
+  } else if(camMode === 'film'){
+    filmCamera();
   } else {
+    lensCamera();
     applyOrbit();
   }
   /* speed widens the onboard field of view — cheap, honest sense of pace */
   const wantFov = camMode === 'onboard' ? 66 + Math.min(12, Math.abs(sim.v) * 0.3)
-                : camMode === 'chase' ? 62 : camMode === 'scenic' ? 58 : 55;
+                : camMode === 'chase' ? 62 : camMode === 'scenic' ? 58 : camMode === 'film' ? film.fov : 55;
   if(Math.abs(camera.fov - wantFov) > 0.05){
     camera.fov += (wantFov - camera.fov) * 0.08;
     camera.updateProjectionMatrix();
@@ -12106,18 +15862,38 @@ function resize(){
     renderer.setSize(w, h, false);
     camera.aspect = w / Math.max(h, 1);
     camera.updateProjectionMatrix();
+    shiftViewForLens();
     updateViewClearance();
     if(stationShot && stationShotAutoFit && camMode==='orbit' && sceneFocus) frameStationShot(stationShot);
   }
 }
+/* Turning a phone, or its keyboard opening, moves the side panel's contents. The box the
+   student is typing in stays in view, unless they had scrolled away from it themselves. */
+const sidePanel = __clabGet('clab-side');
+let fieldInView = false;
+const typingField = () => {
+  const el = document.activeElement;
+  return el && sidePanel.contains(el) && el.matches('textarea, input:not([type]), input[type="text"], input[type="number"]') ? el : null;
+};
+sidePanel.addEventListener('focusin', () => { fieldInView = !!typingField(); });
+sidePanel.addEventListener('scroll', () => {
+  const el = typingField(); if(!el) return;
+  const box = el.getBoundingClientRect(), panel = el.closest('[role="tabpanel"]').getBoundingClientRect();
+  fieldInView = box.bottom > panel.top && box.top < panel.bottom;
+}, true);
 if(typeof ResizeObserver === 'function'){
   const roTarget = canvas.parentElement || canvas;
-  const ro = new ResizeObserver(() => {
+  const ro = new ResizeObserver(entries => {
     if(__clabDead || !canvas.isConnected){ ro.disconnect(); return; }
-    renderer.setPixelRatio(fxLite ? 1 : _clabClampedDpr());
-    resize();
+    if(entries.some(entry => entry.target === roTarget)){
+      renderer.setPixelRatio(fxLite ? 1 : _clabClampedDpr());
+      resize();
+    }
+    const el = fieldInView && typingField();
+    if(el) el.scrollIntoView({ block: 'nearest' });
   });
   ro.observe(roTarget);
+  for(const part of sidePanel.querySelectorAll('[role="tabpanel"], [role="tabpanel"] > *')) ro.observe(part);
   __clabResources.resizeObserver = ro;
 }
 
@@ -12202,6 +15978,24 @@ function sameStillView(now){
   lastStillDraw = now;
   return false;
 }
+/* Rail bolts are 6 cm wide and petals 22 cm. From far off that is less than a pixel, yet they
+   took a third of the drawing time. There they move to a layer the view does not draw.
+   `visible` still belongs to FX Lite. */
+const BOLT_PX = 12.5, PETAL_PX = 7;   // pixels per meter at which each is worth drawing
+const tiny = { bolts: true, petals: true };
+function updateTinyParts(){
+  if(!track) return;
+  const p = camera.position, px = renderer.domElement.height / 2 / Math.tan(camera.fov * Math.PI / 360);
+  let near = Infinity;
+  for(let i = 0; i < M; i += 10) near = Math.min(near, p.distanceToSquared(track.pos[i]));
+  // a little slack, so they do not flicker at the border
+  tiny.bolts = xrOn || px / Math.sqrt(near) > BOLT_PX * (tiny.bolts ? 0.9 : 1);
+  tiny.petals = xrOn || px / p.distanceTo(forecourt.position) > PETAL_PX * (tiny.petals ? 0.9 : 1);
+  const show = (mesh, on) => { if(mesh) mesh.layers.set(on ? 0 : TINY_LAYER); };
+  show(trackGroup.getObjectByName('rail-fasteners'), tiny.bolts);
+  show(supportGroup.getObjectByName('coaster-support-anchors'), tiny.bolts);
+  for(const mesh of forecourtPlanting.children) if(/^garden-(petals|flower-centers|stems)$/.test(mesh.name)) show(mesh, tiny.petals);
+}
 function animate(){
   if(!rootEl.isConnected){ __clabDestroy(); return; }
   const now = performance.now();
@@ -12221,11 +16015,11 @@ function animate(){
     }
   }
   resize();
-  if(sim.running && !sim.paused) stepSim(dt);
+  if(sim.running && !sim.paused && !sim.hold) stepSim(dt * (sim.ride || xrOn ? 1 : sim.rate));
   if(!userTouched && !sim.running && camMode === 'orbit' && !reducedMotion()){
     orbit.theta += dt * 0.04;   // gentle showcase drift until first interaction
   }
-  sectionGroup.visible = !fxLite && !sim.running && camMode === 'orbit';
+  sectionGroup.visible = !fxLite && !sim.running && camMode === 'orbit' && !lens.open;
   handleGroup.visible = !sim.running && camMode === 'orbit';
   if(sceneFocus || pinnedElementPreview){ sectionGroup.visible = false; handleGroup.visible = false; }
   sectionLandmarkGroup.visible = !fxLite;
@@ -12233,6 +16027,7 @@ function animate(){
   selectionBankFrame.visible = selectionGuide.visible && !!selectionBankFrame.userData.ready;
   placeTrain();
   updateTrainPresentation();
+  updateEnergyWall();
   updateStationVisuals(now);
   updateDispatchOverlay();
   updateSpeedStreaks();
@@ -12253,12 +16048,15 @@ function animate(){
 
   if(sim.wantPhoto){ const k = sim.wantPhoto; sim.wantPhoto = null; capturePhoto(sim.tele, k); }
   updatePhysicsVectors();
+  updateLens(); updateCaption();
+  placeGhost(); updateRaceLine();
   if(xrOn && renderer.xr.isPresenting) placeXrRig();
   else placeCamera();
   updateTrackReadability();
   updateHUD();
   updateAudio(dt);
   updateFx(dt);
+  updateTinyParts();
   renderer.render(scene, camera);
 }
 
@@ -12498,7 +16296,22 @@ rootEl._lab = {
     return { score: ride.score, correct: ride.correct, total: ride.total,
              status: sim.tele && sim.tele.status };
   },
-  setLevel,
+  setLevel, visitWorld, openLens, startQuestion, fairAt: () => { const p = tents => fairGroup.localToWorld(new THREE.Vector3(...tents)); return p([1, 1, 12]).toArray(); },
+  fireworks: (ahead = 0) => { spawnFireworks(); for(let t = 0; t < ahead; t += 0.02) updateFx(0.02); return fxList.length; }, loopShape, loopRide, levelTilt, seatOverTop, floatAt,
+  lookFrom: (x, y, z, radius, theta, phi) => { clearStationViews(); userTouched = true; orbitAutoFit = false; orbit.target.set(x, y, z); Object.assign(orbit, { radius, theta, phi }); },
+  energyWall: () => ({ on: energyWall.on, visible: wallMesh.visible, post: wallPost.visible, stalled: energyWall.stalled, columns: energyWall.columns, split: track ? wallSplit() : null }),
+  parkPath: () => ({ spots: walkSpots.map(p => [p.x, p.z]), lookout: walkLookout && [walkLookout.x, walkLookout.z], shown: atmosphereGroup.visible && parkGround.visible }),
+  runs: () => runLog, runTable: () => runTable(),
+  tinyParts: () => ({ bolts: tiny.bolts, petals: tiny.petals }),
+  labResults: () => lab.results, labQuestions: () => LAB_QUESTIONS.map(q => q.id), ghost: () => ghost, world: () => world.id,
+  /* a whole race worked out in one go: the same steps the screen would show */
+  race: (id, guess) => {
+    if(guess != null) lab.guess[id] = guess;
+    startQuestion(id);
+    let guard = 0;
+    while(sim.running && guard++ < 40000) stepSim(0.05);
+    return lab.results;
+  },
   lastTele: () => lastTele,
   /* physics invariant battery — smoke harness asserts every row passes */
   runTests: () => {
@@ -12592,6 +16405,15 @@ rootEl._lab = {
   rebuildTiming: (n = 8) => { const t0 = performance.now(); for(let i = 0; i < n; i++) fullRebuild(); return +((performance.now() - t0) / n).toFixed(1); },
   ferrisPosition: () => ferrisWheel.position.toArray().map(v => +v.toFixed(1)),
   riderVisibility: (everyone = false) => { updateRiders(!!everyone); return { hiddenCar: everyone ? -1 : eyeCar(), visible: allRiders.map(g => g.visible) }; },
+  /* Where the trackside camera stands for a train at s, and how much room it has. */
+  tracksideView: s => {
+    const prev = { S: sim.S, cam: camMode };
+    sim.S = s; camMode = 'film'; placeTrain(); placeCamera();
+    const out = { shot: film.shot, at: camera.position.toArray().map(v => +v.toFixed(2)), near: film.near, fov: camera.fov,
+      room: Math.min(...track.pos.map(p => p.distanceTo(camera.position))) };
+    sim.S = prev.S; camMode = prev.cam; placeTrain(); placeCamera();
+    return out;
+  },
   /* park the train at arc length s for deterministic screenshots */
   place: (s, v) => { sim.S = s; if(v != null) sim.v = v; placeTrain(); updateHUD(); },
   setCam: mode => { camMode = mode; },
@@ -12624,7 +16446,7 @@ rootEl._lab = {
         if(d < best){ best = d; iN = i; }
       }
       const v = vAt(iN);
-      return { k, bank: p.bank, suggest: +(Math.atan(v * v * t.kH[iN] / G0) * 180 / Math.PI).toFixed(0) };
+      return { k, bank: p.bank, suggest: +(Math.atan(v * v * Math.abs(t.kTurn[iN]) / G0) * 180 / Math.PI).toFixed(0) };
     });
     return { worstGVhi, worstGVlo, worstGL, nodes };
   }
@@ -12862,6 +16684,17 @@ return { destroy: __clabDestroy };
       clothoidSamples: clothoidRes.samples,
       circularSamples: circularRes.samples
     });
+  }
+
+  /* What the two loops show at these settings, in words a student can use. */
+  function explainLoopPair(res) {
+    var tear = res.comparison.clothoid, round = res.comparison.circular, g = function (x) { return x.toFixed(1) + ' g'; };
+    var story = !tear.clearsLoop ? 'The train is too slow at the top of both loops. Raise the drop or make the loop lower.'
+      : !round.clearsLoop ? 'The train makes it over the teardrop (clothoid) loop, but it is too slow for the round one. The tight top of the teardrop keeps riders in their seats at a lower speed.'
+      : tear.peakNormalG < round.peakNormalG ? 'The teardrop (clothoid) loop presses riders with up to ' + g(tear.peakNormalG) + ', the round loop with up to ' + g(round.peakNormalG) + '. The teardrop is wide at the bottom, where the train is fastest, and tight only at the top.'
+      : 'This train is far too fast for such a small loop. Now the tight top of the teardrop presses hardest: ' + g(tear.peakNormalG) + ', against ' + g(round.peakNormalG) + ' in the round loop.';
+    var fit = { 'stall-risk': 'would not carry the train safely over the top.', comfortable: 'stays below 4.5 g, the comfort limit used here.', 'within-astm': 'is strong, but it stays under the 6 g limit used here.', 'exceeds-astm': 'goes past the 6 g limit used here, so it needs a new design.' };
+    return story + ' At the very top the curve has a radius of ' + tear.apexRadiusM.toFixed(1) + ' m in the teardrop and ' + round.apexRadiusM.toFixed(1) + ' m in the round loop. The loop you picked (' + (res.loopShape === 'circular' ? 'round' : 'teardrop') + ') ' + fit[res.astmEnvelope.envelopeStatus];
   }
 
   function computeTrackEnergyBudget(points, opts) {
@@ -13135,7 +16968,7 @@ return { destroy: __clabDestroy };
         safeStrokeRect(x1, pT, colW, pH);
         ctx2.fillStyle = ink;
         ctx2.font = '700 11px system-ui, sans-serif';
-        safeFillText('Loop Profile (Height ' + loopHeightM.toFixed(0) + 'm)', x1 + 4, 17);
+        safeFillText(colW < 160 ? 'Loop, ' + loopHeightM.toFixed(0) + ' m high' : 'Loop Profile (Height ' + loopHeightM.toFixed(0) + 'm)', x1 + 4, 17);   // three long titles collide on a phone
 
         var maxSpan = loopHeightM * 1.18;
         var scalePx = Math.min((colW - 22) / maxSpan, (pH - 22) / maxSpan);
@@ -13184,7 +17017,7 @@ return { destroy: __clabDestroy };
         safeStrokeRect(x2, pT, colW, pH);
         ctx2.fillStyle = ink;
         ctx2.font = '700 11px system-ui, sans-serif';
-        safeFillText('Normal G-Load (N/mg)', x2 + 4, 17);
+        safeFillText(colW < 160 ? 'G-force (g)' : 'Normal G-Load (N/mg)', x2 + 4, 17);
 
         var maxG = Math.max(7.0, simRes.comparison.circular.peakNormalG * 1.12, simRes.comparison.clothoid.peakNormalG * 1.12);
         var minG = -1.5;
@@ -13245,7 +17078,7 @@ return { destroy: __clabDestroy };
         safeStrokeRect(x3, pT, colW, pH);
         ctx2.fillStyle = ink;
         ctx2.font = '700 11px system-ui, sans-serif';
-        safeFillText('Curvature κ(s) (1/m)', x3 + 4, 17);
+        safeFillText(colW < 160 ? 'Bend (1/m)' : 'Curvature κ(s) (1/m)', x3 + 4, 17);
 
         var maxK = Math.max(0.05, simRes.maxCurvature * 1.18, (2 / loopHeightM) * 1.4);
         var kToY = function (kv) {
@@ -13276,7 +17109,7 @@ return { destroy: __clabDestroy };
         ctx2.font = '600 10px system-ui, sans-serif';
         var cmp = simRes.comparison;
         safeFillText(
-          'Clothoid peak: ' + cmp.clothoid.peakNormalG.toFixed(2) + 'g (top ' + cmp.clothoid.topNormalG.toFixed(2) + 'g) | Circular peak: ' + cmp.circular.peakNormalG.toFixed(2) + 'g | Reduction: -' + cmp.peakGReductionPct.toFixed(0) + '%',
+          'Clothoid peak: ' + cmp.clothoid.peakNormalG.toFixed(2) + 'g (top ' + cmp.clothoid.topNormalG.toFixed(2) + 'g) | Circular peak: ' + cmp.circular.peakNormalG.toFixed(2) + 'g | ' + (cmp.peakGReductionG < 0 ? 'Teardrop is harder here: +' : 'Reduction: -') + Math.abs(cmp.peakGReductionPct).toFixed(0) + '%',
           gap, H - 5
         );
       }
@@ -13370,7 +17203,7 @@ return { destroy: __clabDestroy };
       el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
         el('h3', { id: headingId, style: { margin: 0, fontSize: 15, fontWeight: 800, color: textCol } }, 'Clothoid vs. Circular Loop G-Force & Curvature Telemetry'),
         el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
-          'Clothoid ' + cmp.clothoid.peakNormalG.toFixed(2) + 'g vs Circular ' + cmp.circular.peakNormalG.toFixed(2) + 'g (−' + cmp.peakGReductionG.toFixed(2) + 'g / −' + cmp.peakGReductionPct.toFixed(1) + '%)')
+          'Clothoid ' + cmp.clothoid.peakNormalG.toFixed(2) + 'g vs Circular ' + cmp.circular.peakNormalG.toFixed(2) + 'g (' + (cmp.peakGReductionG < 0 ? '+' : '−') + Math.abs(cmp.peakGReductionG).toFixed(2) + 'g / ' + (cmp.peakGReductionG < 0 ? '+' : '−') + Math.abs(cmp.peakGReductionPct).toFixed(1) + '%)')
       ),
       el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
         [
@@ -13419,8 +17252,7 @@ return { destroy: __clabDestroy };
         )
       ),
       el('p', { id: summaryId, 'data-coaster-clothoid-description': 'true', style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } },
-        'ASTM Envelope (' + simRes.astmEnvelope.envelopeStatus + '): Clothoid apex radius ' + cmp.clothoid.apexRadiusM.toFixed(1) + ' m vs Circular ' + cmp.circular.apexRadiusM.toFixed(1) + ' m. ' +
-        'Clothoid top G = ' + cmp.clothoid.topNormalG.toFixed(2) + 'g, Circular top G = ' + cmp.circular.topNormalG.toFixed(2) + 'g. ' +
+        explainLoopPair(simRes) + ' ' +
         (descOpen ? ('Graph summary: ' + graphDesc) : '')
       )
     );
@@ -13428,6 +17260,7 @@ return { destroy: __clabDestroy };
 
   var __alloCoasterPure = Object.freeze({
     simulateClothoidLoop: simulateClothoidLoop,
+    explainLoopPair: explainLoopPair,
     computeTrackEnergyBudget: computeTrackEnergyBudget,
     CoasterClothoidGCanvas: CoasterClothoidGCanvas,
     clampedDpr: _clabClampedDpr

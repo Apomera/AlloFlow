@@ -54,7 +54,7 @@ async function journey(page: Page, phone: boolean) {
   } });
   const strip = page.locator('[data-scene-study-actions]'), toggle = strip.getByRole('checkbox', { name: 'Inspect without guides', exact: true });
   await expect(toggle).toBeEnabled(); await expect(toggle).not.toBeChecked();
-  await expect(toggle).toHaveAttribute('aria-controls', 'migration-flight-stage'); await expect(toggle).toHaveAttribute('aria-describedby', 'migration-study-clean-help');
+  await expect(toggle).toHaveAttribute('aria-controls', /^migration-flight-stage(-|$)/); await expect(toggle).toHaveAttribute('aria-describedby', /^migration-study-clean-help(-|$)/);
   const box = await toggle.locator('..').boundingBox(); expect(box!.width).toBeGreaterThanOrEqual(44); expect(box!.height).toBeGreaterThanOrEqual(44);
   await expect(page.locator("[data-migration-id=\"migration-study-clean-help\"]")).toContainText(/predict/i);
   await activate(page, page.getByRole('button', { name: 'Individual’s left: solid path', exact: true }), phone);
@@ -95,7 +95,7 @@ async function journey(page: Page, phone: boolean) {
     await expect(toggle).toBeChecked(); expect((await overlays(page)).visible).toEqual(hiddenOverlay.visible);
   }
   for (const selector of ["[data-migration-id=\"migration-wingtip-follow-help\"]", "[data-migration-id=\"migration-marked-pose-help\"]", "[data-migration-id=\"migration-study-cycle-help\"]"]) {
-    await expect(page.locator(selector)).toContainText('Restore the guides'); await expect(page.locator(selector)).toContainText('hidden');
+    await expect(page.locator(selector)).toContainText('Inspect without guides'); await expect(page.locator(selector)).toContainText('hidden');
   }
   expect((await writes(page)).length).toBe(writesBefore);
   const checks: any[] = [];

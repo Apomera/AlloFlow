@@ -106,6 +106,40 @@
             "label": "I described a real situation using slope and starting value",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "le-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "le-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "le-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "le-math",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "le-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "le-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "le-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "le-challenge",
+            "instruction": 8
+          }
         ]
       },
       "meta": "8th Grade • 4 goals • builds on proportions"
@@ -153,7 +187,85 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: A rising teal graph line crosses the vertical axis at 4; 2 red points are marked.",
               "caption": "For y = 3x + 4, move from (0,4) to (2,10): rise 6, run 2, slope 3. The gold right-angle path shows this change. Read horizontal x from 0 to 4, left to right; vertical y from 0 to 16, bottom to top. Each grid interval is 0.4 horizontally and 1.6 vertically. The caption supplies scales; add editable axis labels before independent graph reading.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-68j-ae6c629a",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "the-vertical-intercept",
+                  "label": "The vertical intercept",
+                  "description": "Read the dot on the vertical axis at input zero. The line crosses above the origin, so this graph has a positive intercept.",
+                  "x": 15,
+                  "y": 66,
+                  "check": {
+                    "resourceRef": "le-quiz",
+                    "itemKey": "question-01776cd75f"
+                  },
+                  "reading": {
+                    "resourceRef": "le-reading",
+                    "cue": "the output at x = 0",
+                    "glossaryRef": "le-glossary",
+                    "term": "Intercept"
+                  },
+                  "practice": {
+                    "question": "Which change would move the line upward without changing its slope?",
+                    "first": "Increase b and keep m fixed.",
+                    "second": "Increase m and keep b fixed.",
+                    "correctIndex": 0,
+                    "hint": "Check where each proposed line would meet the vertical axis when x is zero."
+                  }
+                },
+                {
+                  "id": "measure-the-run",
+                  "label": "Measure the run",
+                  "description": "The horizontal segment shows the change in x. Use the same order for subtracting both coordinates.",
+                  "x": 34,
+                  "y": 67,
+                  "check": {
+                    "resourceRef": "le-quiz",
+                    "itemKey": "question-1ea6426766"
+                  },
+                  "reading": {
+                    "resourceRef": "le-reading",
+                    "cue": "Run is a signed horizontal change",
+                    "glossaryRef": "le-glossary",
+                    "term": "Run"
+                  },
+                  "practice": {
+                    "question": "From (0,4) to (2,10), which number belongs under the rise?",
+                    "first": "2",
+                    "second": "6",
+                    "correctIndex": 0,
+                    "hint": "Read only the first coordinate of each ordered pair to get the run."
+                  }
+                },
+                {
+                  "id": "measure-the-rise",
+                  "label": "Measure the rise",
+                  "description": "The upright segment shows the change in output. Use the coordinates in the passage for the scale.",
+                  "x": 50,
+                  "y": 54,
+                  "check": {
+                    "resourceRef": "le-quiz",
+                    "itemKey": "question-1ea6426766"
+                  },
+                  "reading": {
+                    "resourceRef": "le-reading",
+                    "cue": "rise is 6 and run is 2",
+                    "glossaryRef": "le-glossary",
+                    "term": "Rise"
+                  },
+                  "practice": {
+                    "question": "An output rises by 6 as the input increases by 2. What is the change per input unit?",
+                    "first": "12",
+                    "second": "3",
+                    "correctIndex": 1,
+                    "hint": "Share the full rise across the two horizontal units."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -322,7 +434,57 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: A falling teal graph line crosses the vertical axis at 100; 0 red points are marked.",
               "caption": "A tank model y = -5x + 100 is valid only from 0 through 20 minutes, until empty. Read horizontal x from 0 to 20, left to right; vertical y from 0 to 100, bottom to top. Each grid interval is 2 horizontally and 10 vertically. The caption supplies scales; add editable axis labels before independent graph reading.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-50j-d98dfdd0",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "read-left-to-right",
+                  "label": "Read left to right",
+                  "description": "The line descends as x increases. Points above the horizontal axis can still lie on a line with negative slope.",
+                  "x": 37,
+                  "y": 37,
+                  "check": {
+                    "resourceRef": "le-quiz",
+                    "itemKey": "question-d6d9a777b6"
+                  },
+                  "reading": {
+                    "resourceRef": "le-reading",
+                    "cue": "negative slope means y decreases",
+                    "glossaryRef": "le-glossary",
+                    "term": "Negative"
+                  },
+                  "practice": {
+                    "question": "Could a line through (1,8) and (2,5) have a negative slope?",
+                    "first": "Yes, y falls as x increases.",
+                    "second": "No, both y values are positive.",
+                    "correctIndex": 0,
+                    "hint": "Compare the second output with the first instead of looking at the sign of either one."
+                  }
+                },
+                {
+                  "id": "stop-at-the-limit",
+                  "label": "Stop at the limit",
+                  "description": "Imagine this line models water draining from the tank in the passage. The horizontal intercept represents an empty tank.",
+                  "x": 83,
+                  "y": 81,
+                  "reading": {
+                    "resourceRef": "le-reading",
+                    "cue": "predict an impossible negative amount",
+                    "glossaryRef": "le-glossary",
+                    "term": "Model"
+                  },
+                  "practice": {
+                    "question": "How long does a tank with 100 liters last at 5 liters per minute?",
+                    "first": "95 minutes",
+                    "second": "20 minutes",
+                    "correctIndex": 1,
+                    "hint": "Compare removing five liters once with removing that amount once every minute."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -628,11 +790,13 @@
             "steps": [
               {
                 "explanation": "The y-intercept is the y-value when x is 0, which the point (0, 4) gives directly: 4.",
-                "latex": ""
+                "latex": "",
+                "hint": "Look for a point on the vertical axis. What is special about its horizontal coordinate?"
               },
               {
                 "explanation": "Slope is rise over run. From (0,4) to (2,10), rise is 10 minus 4 = 6, run is 2 minus 0 = 2.",
-                "latex": ""
+                "latex": "",
+                "hint": "Subtract in the same point order for both coordinates. Divide the vertical change by the horizontal change."
               },
               {
                 "explanation": "6 divided by 2 is 3, so the slope is 3 and the equation is y = 3x + 4.",
@@ -647,11 +811,13 @@
             "steps": [
               {
                 "explanation": "b is the value when x is 0 — the cost before using any data, so 10 is the flat monthly fee.",
-                "latex": ""
+                "latex": "",
+                "hint": "Try a month with no data use. Which part of the bill remains?"
               },
               {
                 "explanation": "m is how much cost rises per gigabyte, so 1 means one dollar per gigabyte.",
-                "latex": ""
+                "latex": "",
+                "hint": "Compare the cost at two data amounts one gigabyte apart. Match that change and the starting bill to the terms in the equation."
               },
               {
                 "explanation": "Together: start at $10, add $1 for each gigabyte.",
@@ -666,11 +832,13 @@
             "steps": [
               {
                 "explanation": "Multiply the amount by the slope: 15 times 1 is 15.",
-                "latex": ""
+                "latex": "",
+                "hint": "What quantity does the letter x stand for in this plan?"
               },
               {
                 "explanation": "Add the starting value: 15 plus 10.",
-                "latex": ""
+                "latex": "",
+                "hint": "Replace x with the number of gigabytes. Work out the changing charge first, then include the fixed charge."
               },
               {
                 "explanation": "The total is $25.",
@@ -685,11 +853,13 @@
             "steps": [
               {
                 "explanation": "The starting height is 20, so b is 20.",
-                "latex": ""
+                "latex": "",
+                "hint": "Choose a time variable. Will the height increase or decrease as time passes?"
               },
               {
                 "explanation": "It gets SHORTER by 4 cm each hour, so the slope is negative: -4.",
-                "latex": ""
+                "latex": "",
+                "hint": "Use starting height plus signed change per hour times hours. What time makes the height zero, and when does the model begin?"
               },
               {
                 "explanation": "The model is y = -4x + 20. Height reaches zero at five hours, so do not use it beyond 0 ≤ x ≤ 5. This is an assumed model, not a burning activity.",
@@ -704,11 +874,13 @@
             "steps": [
               {
                 "explanation": "Both have slope 2, so they rise at the same rate and are parallel.",
-                "latex": ""
+                "latex": "",
+                "hint": "Make a row for each line. Record its height at zero and at the next horizontal step."
               },
               {
                 "explanation": "Their intercepts differ: one starts at 3, the other at 7.",
-                "latex": ""
+                "latex": "",
+                "hint": "Compare the starting heights, then compare the changes over equal steps. What does each comparison tell you?"
               },
               {
                 "explanation": "Same steepness, different starting points — parallel lines.",
@@ -723,11 +895,13 @@
             "steps": [
               {
                 "explanation": "The sign-up fee is a one-time starting value, so b is 25.",
-                "latex": ""
+                "latex": "",
+                "hint": "Separate the charge you pay once from the charge you pay again each month."
               },
               {
                 "explanation": "The monthly charge is the rate, so m is 15: y = 15x + 25.",
-                "latex": ""
+                "latex": "",
+                "hint": "Write a rule for any number of months before using the requested time. Does the rule still work at zero months?"
               },
               {
                 "explanation": "For 6 months: 15 times 6 is 90, plus 25 is $115.",
@@ -876,7 +1050,8 @@
               "The number of solutions the equation has for x"
             ],
             "correctAnswer": "The slope — how fast y changes for each step in x",
-            "conceptLabel": "meaning of m"
+            "conceptLabel": "meaning of m",
+            "studyKey": "question-2b3461313a"
           },
           {
             "type": "mcq",
@@ -888,7 +1063,8 @@
               "The value zero, in every linear equation"
             ],
             "correctAnswer": "The y-intercept — the value of y when x is zero",
-            "conceptLabel": "meaning of b"
+            "conceptLabel": "meaning of b",
+            "studyKey": "question-01776cd75f"
           },
           {
             "type": "mcq",
@@ -900,7 +1076,8 @@
               "Its slope is negative"
             ],
             "correctAnswer": "Its slope is negative",
-            "conceptLabel": "sign of slope"
+            "conceptLabel": "sign of slope",
+            "studyKey": "question-d6d9a777b6"
           },
           {
             "type": "mcq",
@@ -912,7 +1089,8 @@
               "18"
             ],
             "correctAnswer": "2",
-            "conceptLabel": "meaning of m"
+            "conceptLabel": "meaning of m",
+            "studyKey": "question-1ea6426766"
           },
           {
             "type": "mcq",
@@ -924,7 +1102,8 @@
               "y = 2x - 3"
             ],
             "correctAnswer": "y = 2x + 3",
-            "conceptLabel": "writing an equation"
+            "conceptLabel": "writing an equation",
+            "studyKey": "question-c9667f908d"
           },
           {
             "type": "shortAnswer",
@@ -1004,7 +1183,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: Two rising lines have the same inclination, with the coral line above the teal line.",
               "caption": "Teal y = 2x + 3; coral y = 2x + 7. Their slopes are equal and intercepts differ, so these nonvertical lines are parallel. Horizontal range 0–5; vertical 0–20. Grid steps: 0.5 in x, 2 in y.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-757-323e53e7",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "different-base-costs",
+                  "label": "Different base costs",
+                  "description": "Two parallel lines can describe plans with the same usage rate and different fixed fees. Look at the two vertical intercepts.",
+                  "x": 15,
+                  "y": 61,
+                  "check": {
+                    "resourceRef": "le-quiz",
+                    "itemKey": "question-01776cd75f"
+                  },
+                  "reading": {
+                    "resourceRef": "le-reading",
+                    "cue": "same slope are parallel",
+                    "glossaryRef": "le-glossary",
+                    "term": "Linear"
+                  },
+                  "practice": {
+                    "question": "Which change would turn one plan into the other?",
+                    "first": "Change the starting fee alone.",
+                    "second": "Change the unit price alone.",
+                    "correctIndex": 0,
+                    "hint": "Compare what each plan costs at zero use. Then trace the gap as use increases."
+                  }
+                },
+                {
+                  "id": "a-constant-gap",
+                  "label": "A constant gap",
+                  "description": "Both lines rise by the same amount over any given horizontal distance. The higher plan stays higher.",
+                  "x": 65,
+                  "y": 56,
+                  "check": {
+                    "resourceRef": "le-quiz",
+                    "itemKey": "question-2b3461313a"
+                  },
+                  "reading": {
+                    "resourceRef": "le-reading",
+                    "cue": "change in y divided by",
+                    "glossaryRef": "le-glossary",
+                    "term": "Slope"
+                  },
+                  "practice": {
+                    "question": "If the lines start $4 apart, how far apart will they be after five more units?",
+                    "first": "$20",
+                    "second": "$4",
+                    "correctIndex": 1,
+                    "hint": "The same extra cost is added to each total. Subtract one new total from the other."
+                  }
+                }
+              ]
             },
             {
               "id": "lex-lesson-8",
@@ -1017,7 +1250,37 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: A steep teal line from the origin crosses a shallower coral line; a gold dot marks the intersection.",
               "caption": "Vendor A: y = 40x. Vendor B: y = 25x + 300. They meet at 20 weeks and $800. Horizontal range 0–30 weeks, vertical 0–1500 dollars; grid steps 3 weeks and $150. At 12 weeks A costs $480 and B $600; at 30 weeks A costs $1200 and B $1050.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-7nj-ec113c65",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "the-crossing",
+                  "label": "The crossing",
+                  "description": "The dot represents two equal costs for one input. Apply that idea to Plan A at $2 per gigabyte and Plan B at $1 per gigabyte plus $10.",
+                  "x": 62,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "le-quiz",
+                    "itemKey": "question-c9667f908d"
+                  },
+                  "reading": {
+                    "resourceRef": "le-reading",
+                    "cue": "Different slopes can produce an intersection",
+                    "glossaryRef": "le-glossary",
+                    "term": "Rate"
+                  },
+                  "practice": {
+                    "question": "At what usage do both phone plans cost $20?",
+                    "first": "20 gigabytes",
+                    "second": "10 gigabytes",
+                    "correctIndex": 1,
+                    "hint": "Substitute each input into both price rules. The crossing requires equal outputs at the same input."
+                  }
+                }
+              ]
             }
           ]
         }

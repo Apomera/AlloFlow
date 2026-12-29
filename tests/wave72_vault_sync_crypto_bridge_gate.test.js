@@ -54,6 +54,7 @@ describe('Wave 72A — Storage bridge FERPA exclusion & crash-wipe clinical pres
       alloflow_inbox_session: 'calibration-anchors',
       allo_teacher_comments: 'teacher-notes',
       allo_teacher_adv_overrides_v1: 'adv-overrides',
+      allo_teacher_learning_reviews_v1: 'learning-reviews',
       allo_cico_cards_v1: 'cico-behavior',
     }));
     const storage = {
@@ -87,6 +88,7 @@ describe('Wave 72A — Storage bridge FERPA exclusion & crash-wipe clinical pres
       'allo_educator_evaluation_v1', 'allo_sped_cases_v1', 'allo_mtss_groups_v1', 'allo_meetdocs_iep_v1',
       'alloflow_teacher_private_labels', 'alloflow_offline_grades', 'alloflow_inbox_session',
       'allo_teacher_comments', 'allo_teacher_adv_overrides_v1', 'allo_cico_cards_v1',
+      'allo_teacher_learning_reviews_v1',
     ]) {
       expect(savedRecord).not.toHaveProperty(blocked);
     }

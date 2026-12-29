@@ -40,6 +40,80 @@ describe('actual host autosave recovery',()=>{
  it('treats a refused write as an error and retries current work',async()=>{vi.useFakeTimers();let current;const storage=readBack({set:vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true)});mount(hostSave(storage,v=>current=v));await act(async()=>vi.advanceTimersByTimeAsync(1000));expect(current.studentWorkStatus).toBe('error');act(()=>current.setStudentResponses({a1:{studio:{workspace:{response:'Latest'}}}}));act(()=>current.retryStudentWorkSave());await act(async()=>vi.advanceTimersByTimeAsync(1000));expect(current.studentWorkStatus).toBe('saved');expect(storage.set.mock.lastCall[1].a1.studio.workspace.response).toBe('Latest');});
  it('serializes pending writes and ignores an old completion status',async()=>{vi.useFakeTimers();let current,release;const storage=readBack({set:vi.fn().mockImplementationOnce(()=>new Promise(resolve=>release=resolve)).mockResolvedValue(true)});mount(hostSave(storage,v=>current=v));await act(async()=>vi.advanceTimersByTimeAsync(1000));act(()=>current.setStudentResponses({a1:{answer:'New'}}));await act(async()=>vi.advanceTimersByTimeAsync(1000));expect(storage.set).toHaveBeenCalledTimes(1);await act(async()=>release(true));expect(storage.set).toHaveBeenCalledTimes(2);expect(storage.set.mock.lastCall[1]).toEqual({a1:{answer:'New'}});expect(current.studentWorkStatus).toBe('saved');});
 });
+describe('Learner backup disclosure',()=>{
+  const workspace = (id='notes') => ({id,type:'note-taking',data:{
+    templateType:'double-entry',entries:[{id:'row',quote:'',response:''}]
+  }});
+  it.each([workspace(), applied(), memory(), {id:'chart',type:'anchor-chart',data:{sections:[]}}])(
+    'keeps one backup menu through status updates and exposes failures for $type',
+    async resource => {
+      const retry = vi.fn(), View = () => null;
+      const props = {View,generatedContent:resource,isTeacherMode:false,onRetrySave:retry};
+      mount(api.Boundary,props);
+      const menu = () => host.querySelector('details[data-studio-response-ui=recovery]');
+      const render = async studentWorkStatus => act(async () => root.render(React.createElement(api.Boundary,{...props,studentWorkStatus})));
+      expect(menu().open).toBe(false);
+      for(const status of ['saving','saved','saving','saved']){
+        await render(status);
+        expect(host.querySelectorAll('summary')).toHaveLength(1);
+        expect(menu().open).toBe(false);
+      }
+      expect(host.querySelector('[data-studio-response-ui=mode]').textContent).toContain('Saved on this device');
+      await render('error');
+      expect(menu().open).toBe(true);
+      expect(button('Download my work')).toBeTruthy();
+      button('Retry save').focus();
+      await click('Retry save');
+      expect(retry).toHaveBeenCalledOnce();
+      await render('saving');
+      expect(document.activeElement).toBe(menu().querySelector('summary'));
+      expect(menu().open).toBe(true);
+      await render('saved');
+      const download = button('Download my work');
+      download.focus();
+      const esc = new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true});
+      await act(async()=>download.dispatchEvent(esc));
+      expect(esc.defaultPrevented).toBe(true);
+      expect(menu().open).toBe(false);
+      expect(document.activeElement).toBe(menu().querySelector('summary'));
+      await render('error');
+      expect(menu().open).toBe(true);
+    }
+  );
+  it('identifies both editable fields visibly when journal columns stack',()=>{
+    loadAlloModule('note_taking_templates_module.js');
+    const generatedContent=workspace();
+    generatedContent.data.title='Method detail or result → My explanation, conclusion and next test';
+    generatedContent.data.entries.push({id:'second',quote:'',response:''});
+    mount(api.Boundary,{View:window.AlloModules.NoteTakingView,generatedContent,isTeacherMode:false,t:key=>key});
+    const title=host.querySelector('[data-help-key="double_entry_title_field"]');
+    expect(title.tagName).toBe('TEXTAREA');
+    expect(title.value).toBe(generatedContent.data.title);
+    const row=host.querySelector('[data-note-entry="second"]');
+    expect(row.getAttribute('aria-label')).toBe('Notes for row 2');
+    for (const name of ['Quote 2','Response 2']) {
+      const field=row.querySelector('textarea[aria-label="'+name+'"]');
+      expect(field.readOnly).toBe(false);
+      expect(field.labels[0].querySelector('span').textContent).toBe(name);
+    }
+  });
+  it('leaves a backup error visible when closed and resets it for the next learner',async()=>{
+    const props={View:()=>null,generatedContent:workspace(),activeProfileId:'1',isTeacherMode:false};
+    mount(api.Boundary,props);
+    const details = host.querySelector('details');
+    details.open=true;
+    const input=host.querySelector('input[type=file]');
+    Object.defineProperty(input,'files',{value:[{size:2,text:async()=>'{}'}]});
+    await act(async()=>input.dispatchEvent(new Event('change',{bubbles:true})));
+    details.open=false;
+    const status = () => host.querySelector('[data-studio-response-ui=backup-msg]');
+    expect(status().closest('details')).toBeNull();
+    expect(status().textContent).toContain('Your current work has not changed');
+    await act(async()=>root.render(React.createElement(api.Boundary,{...props,activeProfileId:'2'})));
+    expect(status().textContent).toBe('');
+    expect(host.querySelector('details').open).toBe(false);
+  });
+});
 describe('Applied focus mode',()=>{
  it('shows one step, moves keyboard focus, and retains writing across navigation',async()=>{const r=applied(),saved=learner(r);expect(button('Show all steps')).toBeTruthy();const visible=()=>[...host.querySelectorAll('textarea[id^="applied-workspace-"]')].filter(n=>!n.closest('[hidden]'));expect(visible()).toHaveLength(1);const first=visible()[0];await write(first,'First-step thinking');await clickContinue();expect(document.activeElement).toBe(visible()[0]);expect(visible()[0].id).not.toBe(first.id);await click('Back');expect(visible()[0].value).toBe('First-step thinking');expect(JSON.stringify(saved())).toContain('First-step thinking');await click('Show all steps');expect(visible().length).toBeGreaterThan(1);});
  it('ignores malformed saved focus preferences',()=>{sessionStorage.setItem('allo-applied-focus:'+JSON.stringify(['p1','a1']),'null');expect(()=>learner(applied())).not.toThrow();expect(button('Show all steps')).toBeTruthy();});

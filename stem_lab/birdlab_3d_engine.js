@@ -794,6 +794,7 @@
     if(initialReduced===undefined){
       try{var mq=typeof global.matchMedia==='function'?global.matchMedia('(prefers-reduced-motion: reduce)'):null;initialReduced=!!(mq&&mq.matches);}catch(ignore){initialReduced=false;}
     }
+    var reduceCameraMotion=!!initialReduced;
     var paused=!!initialReduced, speed=1, cameraMode='orbit', lighting='daylight', season='summer', stateStamp=-1, dirty=true, repeatFlights=false;
     var studyOverlay=false, flightStudy=null, wingbeatStudy=null;
     var wingtipPaths=false,wingtipTrace=null;
@@ -2135,7 +2136,10 @@
       if(!paused||dirty) {
         // Follow damping uses real frame time on high-refresh displays too.
         // A small bootstrap step is only needed before the first timestamp.
-        dirty=updateCamera(cameraMode==='follow'&&dt>0?dt:Math.max(dt,.016),false);
+        // Reframe paused guided views in one draw with reduced motion.
+        // In free roam the camera also controls the observer's crouch height.
+        var snapView=mode==='guided'&&paused&&reduceCameraMotion;
+        dirty=updateCamera(cameraMode==='follow'&&dt>0?dt:Math.max(dt,.016),snapView);
         var observed=fieldObserver.update(dt,camera,mode==='free'&&binoculars,observer.speed,paused);
         var nextKey=observed?[observed.id,Math.floor(observed.progress*10),observed.identified,Math.round(observed.distance*10),observed.behavior].join('|'):'';
         var observationChanged=nextKey!==observationKey;observationKey=nextKey;
@@ -2338,7 +2342,11 @@
     if(global.matchMedia) {
       var reduce=global.matchMedia('(prefers-reduced-motion: reduce)');
       if(reduce){
-        var onReduceChange=function(event){if(event&&event.matches)setPaused(true);};
+        var onReduceChange=function(event){
+          if(!event)return;
+          reduceCameraMotion=!!event.matches;
+          if(reduceCameraMotion)setPaused(true);
+        };
         if(reduce.addEventListener)listen(reduce,'change',onReduceChange);
         else if(typeof reduce.addListener==='function'){reduce.addListener(onReduceChange);listeners.push(function(){if(typeof reduce.removeListener==='function')reduce.removeListener(onReduceChange);});}
       }

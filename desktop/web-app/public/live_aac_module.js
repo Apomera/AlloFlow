@@ -5,6 +5,380 @@ var React = window.React;
 var useState = React.useState;
 var useEffect = React.useEffect;
 var useRef = React.useRef;
+  // The Live AAC builder and offline HTML reuse this exact, dependency-free player.
+  // Only data from the normalized board crosses a device boundary. No executable
+  // markup or callbacks are ever accepted from a file or a live session.
+  function connectStudioAccess(root, preferences, options) {
+    var prefs = preferences || {}, motor = prefs.motor || {}, opts = options || {};
+    var manual = prefs.manual === true, scanning = prefs.mode === 'scan', group = prefs.scanPattern === 'row-col';
+    var speed = [1000, 2000, 3000, 4000].indexOf(+prefs.scanSpeed) >= 0 ? +prefs.scanSpeed : 2000;
+    var hold = [250, 500, 800].indexOf(+motor.holdMs) >= 0 ? +motor.holdMs : 0;
+    var bounce = [300, 500, 800].indexOf(+motor.bounceMs) >= 0 ? +motor.bounceMs : 0;
+    var row = -1, cursor = 0, timer, dwell, held, activated, suppress, ownedClick, lockedUntil = 0;
+    var events = [], lastCue = '', lastSet = [], paused = false;
+    function on(node, key, fn, capture) {
+      node.addEventListener(key, fn, !!capture);
+      events.push(function () { node.removeEventListener(key, fn, !!capture); });
+    }
+    function targetOf(ev) {
+      var btn = ev.target.closest && ev.target.closest('[data-ss-pick]');
+      return btn && !btn.disabled && root.contains(btn) ? btn : null;
+    }
+    function release() {
+      clearTimeout(dwell);
+      if (held) held.removeAttribute('data-holding');
+      held = null;
+    }
+    function press(btn) {
+      if (!btn || btn.disabled || !root.contains(btn) || Date.now() < lockedUntil) return;
+      ownedClick = true;
+      try { btn.click(); } finally { ownedClick = false; }
+    }
+    function start(ev, hover) {
+      if (ev.isPrimary === false || ev.button > 0) return;
+      var btn = targetOf(ev);
+      if (!btn || held === btn) return;
+      release();
+      if (hover && (ev.pointerType === 'touch' || !motor.hoverDwell || !hold)) return;
+      if (!hold && !motor.releaseToActivate) return;
+      held = btn; activated = false;
+      if (hold) {
+        btn.setAttribute('data-holding', 'true');
+        dwell = setTimeout(function () {
+          if (held !== btn) return;
+          activated = true; btn.removeAttribute('data-holding'); press(btn);
+        }, hold);
+      }
+    }
+    on(root, 'pointerover', function (ev) {
+      if (ev.buttons || !motor.hoverDwell || ev.pointerType === 'touch') return;
+      var btn = targetOf(ev);
+      if (!btn || btn.contains(ev.relatedTarget)) return;
+      start(ev, true);
+    });
+    on(root, 'pointerdown', function (ev) { start(ev, false); });
+    on(root, 'pointerout', function (ev) {
+      if (held && !held.contains(ev.relatedTarget)) release();
+    });
+    on(root, 'pointercancel', release);
+    on(root, 'pointerup', function (ev) {
+      if (!held || targetOf(ev) !== held) { release(); return; }
+      var button = held;
+      if (!hold && !activated && motor.releaseToActivate) press(button);
+      suppress = button; release();
+    });
+    on(root, 'click', function (ev) {
+      var btn = targetOf(ev);
+      if (!btn) return;
+      if (Date.now() < lockedUntil || (!ownedClick && ev.detail > 0 && (hold || motor.releaseToActivate || suppress === btn))) {
+        ev.preventDefault(); ev.stopImmediatePropagation(); suppress = null; return;
+      }
+      lockedUntil = Date.now() + bounce;
+    }, true);
+    function groups() {
+      var list = [], lastY;
+      Array.prototype.forEach.call(root.querySelectorAll('[data-ss-pick]'), function (button) {
+        if (button.disabled || button.closest('[hidden],[inert]')) return;
+        var y = button.getBoundingClientRect().top;
+        if (!group || !list.length || Math.abs(y - lastY) > 4) list.push([]);
+        list[list.length - 1].push(button); lastY = y;
+      });
+      return list;
+    }
+    function clear() {
+      lastSet.forEach(function (el) { el.removeAttribute('data-scanning'); }); lastSet = [];
+      clearTimeout(timer);
+    }
+    function show(silent) {
+      clear();
+      if (!scanning || paused || root.closest('[inert]') || document.hidden) return;
+      var all = groups();
+      if (!all.length) return;
+      if (row >= all.length) row = -1;
+      cursor %= row >= 0 ? all[row].length : all.length;
+      lastSet = row < 0 ? all[cursor] : [all[row][cursor]];
+      lastSet.forEach(function (el) { el.setAttribute('data-scanning', 'true'); });
+      var first = lastSet[0];
+      if (first.scrollIntoView) first.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+      var cue = lastSet.map(function (el) { return el.getAttribute('aria-label') || el.textContent; }).join(', ');
+      if (!silent && prefs.cues && opts.cue && lastCue !== cue) opts.cue(cue);
+      lastCue = cue;
+      if (!manual) timer = setTimeout(next, speed);
+    }
+    function next() {
+      if (row >= 0 && ++cursor >= (groups()[row] || []).length) { cursor = row + 1; row = -1; }
+      else if (row < 0) cursor++;
+      show(false);
+    }
+    function choose() {
+      if (Date.now() < lockedUntil) return;
+      if (lastSet.length > 1) { row = cursor; cursor = 0; show(false); return; }
+      var button = lastSet[0];
+      if (row >= 0) { cursor = row; row = -1; }
+      press(button); show(true);
+    }
+    function toggle() { paused = !paused; if (opts.pause) opts.pause(paused); show(false); }
+    on(root, 'keydown', function (ev) {
+      if (ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+      if (ev.key === 'Escape' || ev.code === 'Escape') {
+        if (!opts.close) return;
+        ev.preventDefault(); ev.stopPropagation(); opts.close(); return;
+      }
+      if (ev.key === 'Tab' && opts.trap) {
+        ev.stopPropagation();
+        var focusable = Array.prototype.filter.call(root.querySelectorAll('a[href],button,[tabindex="0"],input,textarea,select'), function (node) {
+          return !node.disabled && node.tabIndex !== -1 && !node.closest('[hidden],[inert]');
+        });
+        var i = focusable.indexOf(document.activeElement);
+        if (i === -1 || (ev.shiftKey ? i === 0 : i === focusable.length - 1)) {
+          ev.preventDefault(); (focusable[ev.shiftKey ? focusable.length - 1 : 0] || root).focus();
+        }
+        return;
+      }
+      if (!scanning || ![' ', 'Space', 'Enter', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'p', 'P'].includes(ev.key)) return;
+      if (ev.key === 'p' || ev.key === 'P') { ev.preventDefault(); ev.stopPropagation(); if (!ev.repeat) toggle(); return; }
+      if (paused || ev.target !== root && !targetOf(ev)) return;
+      ev.preventDefault(); ev.stopPropagation();
+      if (ev.repeat) return;
+      if (/^Arrow/.test(ev.key)) next(); else choose();
+    });
+    function refresh() { cursor = 0; row = -1; show(true); }
+    on(window, 'resize', refresh);
+    on(window, 'blur', release);
+    on(document, 'visibilitychange', refresh);
+    show(true);
+    return { toggle: toggle, reset: refresh, destroy: function () { clear(); release(); events.forEach(function (remove) { remove(); }); } };
+  }
+  function quickPlayerStrings(t) {
+    return {
+      first: t('symbol_studio.q_first', 'First'), then: t('symbol_studio.q_then', 'Then'),
+      step: t('symbol_studio.q_step', 'Step'), back: t('symbol_studio.q_back', 'Back'), next: t('symbol_studio.q_next', 'Next'),
+      reset: t('symbol_studio.q_reset', 'Reset'), exit: t('symbol_studio.q_exit', 'Back to teacher'),
+      closeName: t('symbol_studio.exit_quick_board_present', 'Exit Quick Board student view'),
+      pause: t('symbol_studio.q_pause', 'Pause scanning'), resume: t('symbol_studio.q_resume', 'Resume scanning'),
+      manual: t('symbol_studio.q_manual', 'Arrow to move · Space to select · P to pause'),
+      scan: t('symbol_studio.q_scan', 'Space to select · P to pause scanning'),
+      level: t('symbol_studio.q_level', 'Pain level'), where: t('symbol_studio.q_where', 'Where does it hurt?'),
+      levels: [t('symbol_studio.pain_none', 'No pain'), t('symbol_studio.pain_little', 'A little'), t('symbol_studio.pain_some', 'Some'),
+        t('symbol_studio.pain_mild', 'Mild'), t('symbol_studio.pain_moderate', 'Moderate'), t('symbol_studio.pain_more', 'More'),
+        t('symbol_studio.pain_strong', 'Strong'), t('symbol_studio.pain_bad', 'Very bad'), t('symbol_studio.pain_severe', 'Severe'), t('symbol_studio.pain_worst', 'Worst')],
+      token: t('symbol_studio.q_token', 'Token'), of: t('symbol_studio.q_of', 'of'),
+      done: t('symbol_studio.q_earned', 'Goal reached'), contrast: t('symbol_studio.q_contrast', 'Contrast'),
+      silent: t('symbol_studio.q_silent', 'Speech unavailable. The selection is shown on screen.'),
+      image: t('symbol_studio.q_image', 'Picture unavailable'),
+      restart: t('symbol_studio.q_restart', 'Start again'), preview: t('symbol_studio.q_preview', 'Preview · Nothing is recorded')
+    };
+  }
+  function quickPlayerCSS() {
+    return `
+    .ss-qplay{--ink:#152842;--muted:#425875;--paper:#f0f5fa;--sheet:#fff;--edge:#8ea4ba;--select:#006555;--fill:#e0f7ef;--mark:#1e48b6;--focus:#143ab0;
+      background:var(--paper);color:var(--ink);color-scheme:light;font:500 16px/1.32 system-ui,sans-serif;display:flex;flex-direction:column;isolation:isolate;text-align:start;overflow-wrap:anywhere;overscroll-behavior:contain}
+    .ss-qplay,.ss-qplay *{box-sizing:border-box}
+    .ss-qplay[data-dark=true]{--ink:#fff;--muted:#e2e8f0;--paper:#081629;--sheet:#14263d;--edge:#becde0;--select:#8ff3c9;--fill:#0d3d35;--mark:#b2d7ff;--focus:#ffde66;color-scheme:dark}
+    .ss-qplay[data-contrast=true]{--paper:#000;--ink:#fff;--sheet:#000;--muted:#fff;--edge:#fff;--select:#ffed63;--fill:#192f27;--mark:#ffed63;--focus:#8ff7ff}
+    .ss-qplay button{background:var(--sheet);color:var(--ink);border:1.5px solid var(--edge);border-radius:12px;min-height:46px;min-width:46px;font:inherit;font-weight:700;cursor:pointer;padding:.57rem .9rem;line-height:1.3;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+    .ss-qplay button:disabled{cursor:default;color:var(--muted);opacity:.65}
+    .ss-qplay button[aria-pressed=true]{background:var(--fill);border-color:var(--select);color:var(--select);box-shadow:inset 0 0 0 2px var(--select)}
+    .ss-qplay button:focus-visible,.ss-qplay a:focus-visible,.ss-qplay button[data-scanning]{outline:4px solid var(--focus);outline-offset:3px}
+    .ss-qplay button[data-holding]{box-shadow:inset 0 0 0 6px var(--mark)}
+    .ss-qplay button[data-scanning]{outline-style:double;outline-width:7px}
+    .ss-qplay .sq-head,.ss-qplay .sq-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+    .ss-qplay .sq-head{padding:12px clamp(14px,3vw,40px);border-bottom:1px solid var(--edge);background:var(--sheet);flex:none}
+    .ss-qplay .sq-titles{flex:1 1 180px;min-width:0}
+    .ss-qplay h1,.ss-qplay h2{font:800 clamp(18px,2.6vw,26px)/1.18 system-ui,sans-serif;color:var(--ink);margin:0;max-width:100%}
+    .ss-qplay h2{font-size:clamp(16px,2.2vw,21px);margin:8px 0 12px}
+    .ss-qplay .sq-note{color:var(--muted);font-size:14px;line-height:1.38;font-weight:650}
+    .ss-qplay .sq-stage{min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;scroll-padding:12px;display:flex;flex-direction:column;padding:clamp(15px,2.6vw,36px);gap:18px}
+    .ss-qplay .sq-body{width:100%;max-width:1140px;margin:auto;display:grid;gap:18px}
+    .ss-qplay .sq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(170px,21%)),1fr));gap:16px}
+    .ss-qplay .sq-card{display:flex;flex-direction:column;gap:9px;position:relative;justify-content:center;align-items:center;min-height:clamp(100px,20vh,260px);padding:clamp(12px,2.4vw,28px);font-size:clamp(18px,2.1vw,30px);border-width:2px;border-radius:18px}
+    .ss-qplay .sq-card img{display:block;width:100%;height:clamp(94px,17vh,186px);object-fit:contain;max-width:360px;border-radius:10px}
+    .ss-qplay .sq-type{color:var(--mark);font-size:clamp(14px,1.5vw,19px);letter-spacing:.02em;font-weight:800}
+    .ss-qplay .sq-card[aria-pressed=true]::after,.ss-qplay .sq-level[aria-pressed=true]::after{content:'✓';display:block;position:absolute;top:5px;inset-inline-end:6px;font-weight:900;line-height:1}
+    .ss-qplay .sq-levels,.ss-qplay .sq-tokens{display:grid;gap:13px;grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}
+    .ss-qplay .sq-level,.ss-qplay .sq-star{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;position:relative;padding:.6rem .35rem;min-height:68px}
+    .ss-qplay .sq-level b,.ss-qplay .sq-star b{font-size:25px;line-height:1.22}
+    .ss-qplay .sq-response{padding:8px 14px;color:var(--select);font-weight:750;text-align:center;flex:none;background:var(--sheet);max-height:22vh;overflow:auto}
+    .ss-qplay .sq-response:empty{display:none}
+    .ss-qplay [hidden]{display:none!important}
+    .ss-qplay .sq-credits{font-size:13px;color:var(--muted);max-width:1100px;margin:0 auto}
+    @media(min-width:800px){.ss-qplay[data-mode=firstthen] .sq-card,.ss-qplay[data-mode=transition] .sq-card{min-height:43vh;font-size:clamp(26px,3.2vw,44px)}}
+    @media(max-width:540px){.ss-qplay .sq-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr));gap:14px}.ss-qplay .sq-head{gap:8px;padding:10px 13px}.ss-qplay .sq-titles{flex-basis:130px}.ss-qplay .sq-levels{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.ss-qplay .sq-level{min-width:0;font-size:12px;min-height:72px;padding:8px 2px}.ss-qplay .sq-level b{font-size:18px}.ss-qplay .sq-level[aria-pressed=true]::after{inset-inline-end:1px;top:1px}.ss-qplay .sq-head button{font-size:14px;padding:.48rem}}
+    @media(max-width:360px){.ss-qplay[data-mode=firstthen] .sq-grid{grid-template-columns:1fr}.ss-qplay .sq-levels{gap:8px}.ss-qplay .sq-level{font-size:12px;letter-spacing:-.03em;padding-inline:0}.ss-qplay .sq-level span{hyphens:auto}}
+    @media(max-height:500px){.ss-qplay .sq-stage{padding:13px}.ss-qplay .sq-card{min-height:90px}.ss-qplay .sq-head{padding-block:7px}.ss-qplay .sq-titles{flex-basis:120px}.ss-qplay .sq-card img{height:72px}.ss-qplay .sq-response{padding:4px}}
+    @media(forced-colors:active){.ss-qplay button[aria-pressed=true]{border:4px double Highlight}.ss-qplay button:focus-visible,.ss-qplay button[data-scanning]{outline-color:Highlight}}
+    @media(prefers-reduced-motion:reduce){.ss-qplay,.ss-qplay *{transition:none!important;animation:none!important}}
+    `;
+  }
+  function mountQuickActivity(root, model, prefs, text, options) {
+    var opts = options || {}, items = model.items, mode = model.mode, state = Object.assign({}, model.state);
+    var access, alive = true, hasFocus = document.activeElement, overlay = !!opts.close;
+    root.classList.add('ss-qplay'); root.dataset.mode = mode;
+    root.setAttribute('dir', model.direction || 'ltr');
+    root.setAttribute('lang', model.language || 'en');
+    root.dataset.contrast = String(!!opts.contrast); root.dataset.dark = String(!!opts.dark);
+    root.tabIndex = -1;
+    function node(parent, tag, cls, value) {
+      var part = document.createElement(tag);
+      if (cls) part.className = cls;
+      if (value != null) part.textContent = value;
+      parent.appendChild(part);
+      return part;
+    }
+    function button(parent, cls, label, fn, pick) {
+      var btn = node(parent, 'button', cls, label);
+      btn.type = 'button'; btn.addEventListener('click', fn);
+      if (pick) btn.setAttribute('data-ss-pick', '');
+      return btn;
+    }
+    function setPressed(btn, pressed) { btn.setAttribute('aria-pressed', String(!!pressed)); }
+    function label(btn, name) { btn.setAttribute('aria-label', name); }
+    node(root, 'style', '', quickPlayerCSS());
+    var header = node(root, 'div', 'sq-head'), titles = node(header, 'div', 'sq-titles');
+    if (opts.preview) node(titles, 'div', 'sq-note', text.preview);
+    node(titles, 'h1', '', model.title);
+    var pause;
+    if (prefs.mode === 'scan') {
+      node(titles, 'div', 'sq-note', prefs.manual ? text.manual : text.scan);
+      pause = button(header, '', text.pause, function () { access.toggle(); });
+      pause.setAttribute('aria-keyshortcuts', 'P');
+    }
+    if (!overlay) {
+      var contrast = button(header, '', text.contrast, function () {
+        root.dataset.contrast = String(root.dataset.contrast !== 'true'); setPressed(contrast, root.dataset.contrast === 'true');
+      });
+      setPressed(contrast, false);
+    }
+    if (opts.actions) opts.actions(header, button);
+    if (overlay) {
+      var close = button(header, '', opts.back || text.exit, opts.close);
+      label(close, opts.closeName || text.closeName); close.setAttribute('aria-keyshortcuts', 'Escape');
+    }
+    var stage = node(root, 'div', 'sq-stage'), body = node(stage, 'div', 'sq-body');
+    var info = node(root, 'div', 'sq-response'); info.setAttribute('role', 'status'); info.setAttribute('aria-atomic', 'true');
+    var levels = [], stars = [], cards = [], count, nav, previous, next, generation = 0;
+    function say(value, id, cue) {
+      if (!alive || !value) return;
+      if (!cue) info.textContent = value;
+      var order = ++generation;
+      function unavailable() { if (alive && generation === order && !cue) info.textContent = value + ' · ' + text.silent; }
+      try {
+        if (opts.speak) return opts.speak(value, id, unavailable);
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return unavailable();
+        window.speechSynthesis.cancel();
+        var speech = new window.SpeechSynthesisUtterance(value);
+        speech.lang = model.language; speech.rate = prefs.rate || 1;
+        speech.onerror = function (ev) { if (ev.error !== 'canceled' && ev.error !== 'interrupted') unavailable(); };
+        window.speechSynthesis.speak(speech);
+      } catch (_) { unavailable(); }
+    }
+    function paint(changed) {
+      levels.forEach(function (btn, i) { setPressed(btn, i + 1 === state.level); });
+      stars.forEach(function (btn, i) {
+        var earned = i < state.earned;
+        setPressed(btn, earned);
+        btn.firstChild.textContent = earned ? '★' : '☆';
+      });
+      cards.forEach(function (btn, i) {
+        if (mode === 'transition') btn.hidden = i !== state.step;
+        else if (mode === 'firstthen') { if (i === 0) setPressed(btn, state.firstDone); }
+        else if (mode !== 'token') setPressed(btn, state.selected === i);
+      });
+      if (mode === 'transition') {
+        count.textContent = text.step + ' ' + (state.step + 1) + ' ' + text.of + ' ' + items.length;
+        previous.disabled = state.step === 0; next.disabled = state.step + 1 >= items.length;
+      }
+      if (mode === 'token') count.textContent = state.earned === state.total ? text.done : state.earned + ' ' + text.of + ' ' + state.total;
+      if (changed && opts.change) opts.change(Object.assign({}, state));
+    }
+    function pick(i) {
+      if (mode === 'firstthen') { if (i === 0) state.firstDone = !state.firstDone; }
+      else if (mode !== 'transition' && mode !== 'token') state.selected = i;
+      paint(true); say(items[i].voice, items[i].id);
+    }
+    if (mode === 'bodycheck') {
+      var scale = node(body, 'section'); node(scale, 'h2', '', text.level);
+      var levelsRow = node(scale, 'div', 'sq-levels');
+      text.levels.forEach(function (name, index) {
+        var detail = text.level + ' ' + (index + 1) + ', ' + name;
+        var item = button(levelsRow, 'sq-level', '', function () {
+          state.level = index + 1; paint(true); say(detail, 'level-' + state.level);
+        }, true);
+        node(item, 'b', '', index + 1); node(item, 'span', '', name);
+        label(item, detail); levels.push(item);
+      });
+    }
+    if (mode === 'token') {
+      var tokens = node(body, 'section'); count = node(tokens, 'h2');
+      count.setAttribute('aria-live', 'polite'); count.setAttribute('aria-atomic', 'true');
+      var track = node(tokens, 'div', 'sq-tokens');
+      Array.from({ length: state.total }).forEach(function (_, index) {
+        var star = button(track, 'sq-star', '', function () {
+          state.earned = index + 1 === state.earned ? index : index + 1; paint(true);
+          say(count.textContent + (state.earned === state.total ? '. ' + items[items.length - 1].voice : ''), 'token-' + state.earned);
+        }, true);
+        node(star, 'b').setAttribute('aria-hidden', 'true'); node(star, 'span', '', index + 1);
+        label(star, text.token + ' ' + (index + 1) + ' ' + text.of + ' ' + state.total); stars.push(star);
+      });
+    }
+    if (mode === 'transition') {
+      count = node(body, 'h2');
+      count.setAttribute('aria-live', 'polite'); count.setAttribute('aria-atomic', 'true');
+    }
+    var section = node(body, 'section');
+    if (mode === 'bodycheck') node(section, 'h2', '', text.where);
+    var grid = node(section, 'div', 'sq-grid');
+    items.forEach(function (item, i) {
+      var btn = button(grid, 'sq-card', '', function () { pick(i); }, true);
+      var prefix = mode === 'firstthen' ? (i === 0 ? text.first : text.then) : '';
+      if (prefix) node(btn, 'span', 'sq-type', prefix);
+      if (item.image) {
+        var image = node(btn, 'img'); image.alt = ''; image.referrerPolicy = 'no-referrer'; image.draggable = false;
+        image.onerror = function () { image.hidden = true; node(btn, 'span', 'sq-note', text.image); };
+        image.src = item.image;
+      }
+      node(btn, 'span', 'sq-label', item.label).dir = 'auto';
+      label(btn, (prefix ? prefix + ': ' : '') + item.label);
+      cards.push(btn);
+    });
+    var onTransitionKey = null;
+    if (mode === 'transition') {
+      nav = node(body, 'div', 'sq-controls');
+      function move(offset) {
+        state.step = Math.min(Math.max(0, state.step + offset), items.length - 1); paint(true);
+        if (document.activeElement === document.body || document.activeElement.disabled) cards[state.step].focus();
+        say(items[state.step].voice, items[state.step].id);
+        access.reset();
+      }
+      previous = button(nav, '', text.back, function () { move(-1); }, true);
+      next = button(nav, '', text.next, function () { move(1); }, true);
+      onTransitionKey = function (ev) {
+        if (!alive || (prefs && prefs.mode === 'scan') || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+        var tag = ev.target && ev.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        var isRtl = model.direction === 'rtl';
+        if (ev.key === 'ArrowRight') { ev.preventDefault(); move(isRtl ? -1 : 1); }
+        else if (ev.key === 'ArrowLeft') { ev.preventDefault(); move(isRtl ? 1 : -1); }
+      };
+      root.addEventListener('keydown', onTransitionKey);
+    }
+    if (opts.credits) node(stage, 'div', 'sq-credits', opts.credits);
+    paint(false);
+    if (overlay) root.focus({ preventScroll: true });
+    access = connectStudioAccess(root, prefs, {
+      trap: overlay, close: opts.close, pause: function (paused) { if (pause) pause.textContent = paused ? text.resume : text.pause; },
+      cue: function (cue) { say(cue, 'cue', true); }
+    });
+    return function () {
+      alive = false; access.destroy();
+      if (onTransitionKey) root.removeEventListener('keydown', onTransitionKey);
+      if (opts.stop) opts.stop(); else if (window.speechSynthesis) window.speechSynthesis.cancel();
+      root.replaceChildren();
+      if (overlay && hasFocus && hasFocus.isConnected && hasFocus.focus && !hasFocus.closest('[inert]')) hasFocus.focus({ preventScroll: true });
+    };
+  }
+
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 let _alloW2DTFn = null;
 function _alloW2DT(key, english, params) {
   const fn = typeof _alloW2DTFn === 'function' ? _alloW2DTFn : typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null;
@@ -51,7 +425,7 @@ const ALLO_AAC_PACK_AUDIO_ITEM_CHARS = 1024 * 1024;
 const ALLO_AAC_PACK_AUDIO_CHARS = 1024 * 1024;
 const _alloAacText = (value, max = 240) => String(value == null ? String() : value).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 // Device-speech fallback when no recording or cloud/host voice played the phrase.
-const _alloAacStudentDeviceVoice = (text, locale, onDone) => {
+const _alloAacStudentDeviceVoice = (text, locale, onDone, rate) => {
   const finish = () => {
     if (typeof onDone === 'function') {
       try {
@@ -85,7 +459,7 @@ const _alloAacStudentDeviceVoice = (text, locale, onDone) => {
   }
   try {
     const u = new SpeechSynthesisUtterance(phrase);
-    u.rate = Math.max(0.5, Math.min(2, Number(window.__alloPlaybackRate) || 1));
+    u.rate = Math.max(0.5, Math.min(2, Number(rate) || Number(window.__alloPlaybackRate) || 1));
     if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
     if (locale && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(locale))) u.lang = String(locale);
     let settled = false;
@@ -227,18 +601,19 @@ const _alloAacLegacyPackage = raw => {
     board: {
       id: _alloAacId(raw.id, 'legacy-board'),
       title,
-      locale: _alloAacLocale(raw.locale),
-      direction: raw.direction
+      locale: _alloAacLocale(raw.locale || raw.language),
+      direction: raw.direction,
+      pinCoreRow: raw.pinCoreRow === true
     },
     pages: pageSources.map((page, pageIndex) => ({
-      id: _alloAacId(page && page.id, 'page-' + (pageIndex + 1)),
+      id: page && page.id || 'page-' + (pageIndex + 1),
       title: _alloAacText(page && page.title, 160) || title,
       cols: type === 'schedule' ? 1 : _alloAacInteger(page && page.cols, 1, 12, _alloAacInteger(raw.cols, 1, 12, 4)),
       cells: (Array.isArray(page && page.cells) ? page.cells : Array.isArray(page && page.words) ? page.words : []).map((cell, cellIndex) => {
         const source = cell && typeof cell === 'object' ? cell : {
           word: cell
         };
-        const label = _alloAacText(source.displayLabel || source.label || source.word, 160);
+        const label = _alloAacText(source.displayLabel || source.translatedLabel || source.label || source.word, 160);
         const cols = Math.max(1, Number(page && page.cols) || Number(raw.cols) || 4);
         return {
           id: _alloAacId(source.id, 'cell-' + (pageIndex + 1) + '-' + (cellIndex + 1)),
@@ -246,7 +621,10 @@ const _alloAacLegacyPackage = raw => {
           row: type === 'schedule' ? cellIndex : Math.floor(cellIndex / cols),
           col: type === 'schedule' ? 0 : cellIndex % cols,
           displayLabel: label,
-          vocalLabel: _alloAacText(source.vocalLabel || source.word || source.label, 240) || label,
+          hidden: source.hidden === true,
+          isSpacer: source.isSpacer === true,
+          linkToPageId: source.linkToPageId,
+          vocalLabel: _alloAacText(source.spokenText || source.vocalLabel || source.translatedLabel || source.word || source.label, 500) || label,
           originalLabel: _alloAacText(source.originalLabel || source.label || source.word, 160) || label,
           description: _alloAacText(source.description, 400),
           category: _alloAacText(source.category || source.wordType, 80),
@@ -263,6 +641,50 @@ const _alloAacLegacyPackage = raw => {
       omittedCustomAudio: 0,
       omittedPreparedAudio: 0,
       warnings: ['Opened from a legacy visual support.']
+    }
+  };
+};
+// Quick Board state is bounded metadata. The student cards, words and all
+// media are reconstructed exclusively from the normalized AAC page below.
+const _alloAacQuick = (data, pages) => {
+  const modes = ['firstthen', 'choice', 'token', 'calming', 'sensory', 'askme', 'bodycheck', 'transition'];
+  if (!data || !modes.includes(data.mode) || pages.length !== 1) return null;
+  const {
+      mode
+    } = data,
+    cells = pages[0].cells;
+  if (!cells.length || cells.length > 30 || cells.some(c => !c.displayLabel || c.hidden || c.isSpacer || c.linkToPageId)) return null;
+  if (mode === 'firstthen' && cells.length !== 2 || mode === 'choice' && (cells.length < 2 || cells.length > 4)) return null;
+  const supplied = data.state || {},
+    access = data.access || {},
+    motor = access.motor || {};
+  const state = {
+    selected: _alloAacInteger(supplied.selected, -1, cells.length - 1, -1)
+  };
+  if (mode === 'token') {
+    state.total = _alloAacInteger(supplied.total, 2, 10, 5);
+    state.earned = _alloAacInteger(supplied.earned, 0, state.total, 0);
+  }
+  if (mode === 'firstthen') state.firstDone = supplied.firstDone === true;
+  if (mode === 'bodycheck') state.level = _alloAacInteger(supplied.level, 0, 10, 0);
+  if (mode === 'transition') state.step = _alloAacInteger(supplied.step, 0, cells.length - 1, 0);
+  const holdMs = [250, 500, 800].includes(motor.holdMs) ? motor.holdMs : 0;
+  return {
+    mode,
+    state,
+    access: {
+      mode: access.mode === 'scan' ? 'scan' : 'touch',
+      manual: access.manual === true,
+      cues: access.cues === true,
+      scanPattern: access.scanPattern === 'row-col' ? 'row-col' : 'linear',
+      scanSpeed: [1000, 3000, 4000].includes(access.scanSpeed) ? access.scanSpeed : 2000,
+      rate: [.75, 1.2].includes(access.rate) ? access.rate : 1,
+      motor: {
+        holdMs,
+        bounceMs: [300, 500, 800].includes(motor.bounceMs) ? motor.bounceMs : 0,
+        hoverDwell: !!holdMs && motor.hoverDwell === true,
+        releaseToActivate: !holdMs && motor.releaseToActivate === true
+      }
     }
   };
 };
@@ -285,14 +707,50 @@ const _alloNormalizePortableAacBoardPackage = (value, options = {}) => {
   let omittedImages = Math.max(0, _alloAacInteger(source.metadata && source.metadata.omittedNonportableImages, 0, 100000, 0));
   let omittedCustom = Math.max(0, _alloAacInteger(source.metadata && source.metadata.omittedCustomAudio, 0, 100000, 0));
   let omittedPrepared = Math.max(0, _alloAacInteger(source.metadata && source.metadata.omittedPreparedAudio, 0, 100000, 0));
-  const pages = source.pages.slice(0, ALLO_AAC_MAX_PAGES).map((page, pageIndex) => {
+  const boundedPages = source.pages.slice(0, ALLO_AAC_MAX_PAGES);
+  const usedIds = new Set();
+  const targets = new Map();
+  const pageIds = boundedPages.map((page, pageIndex) => {
+    const raw = String(page && page.id || '');
+    let id = _alloAacId(raw, 'page-' + (pageIndex + 1));
+    let suffix = 0;
+    while (usedIds.has(id)) id = 'page-' + (pageIndex + 1) + '-' + ++suffix;
+    usedIds.add(id);
+    if (raw) targets.set(raw, targets.has(raw) ? null : id);
+    return id;
+  });
+  let truncated = source.pages.length > boundedPages.length;
+  const pages = boundedPages.map((page, pageIndex) => {
     const sourceCells = Array.isArray(page && page.cells) ? page.cells : [];
     const columns = _alloAacInteger(page && page.cols, 1, 12, 4);
+    if (sourceCells.length > ALLO_AAC_MAX_CELLS_PER_PAGE || cellCount + sourceCells.length > ALLO_AAC_MAX_CELLS) truncated = true;
     const cells = sourceCells.slice(0, ALLO_AAC_MAX_CELLS_PER_PAGE).flatMap((cell, cellIndex) => {
-      if (!cell || typeof cell !== 'object' || cellCount >= ALLO_AAC_MAX_CELLS) return [];
+      if (cellCount >= ALLO_AAC_MAX_CELLS) return [];
       cellCount += 1;
+      if (!cell || typeof cell !== 'object' || cell.hidden === true || cell.isSpacer === true) {
+        // Old packages can still contain a masked label and audio. Only its
+        // grid coordinates may reach a student, even if audio is opted in.
+        return [{
+          id: 'empty-' + pageIndex + '-' + cellIndex,
+          index: cellIndex,
+          row: Math.floor(cellIndex / columns),
+          col: cellIndex % columns,
+          displayLabel: '',
+          vocalLabel: '',
+          originalLabel: '',
+          description: '',
+          category: 'other',
+          image: null,
+          ...(cell && cell.hidden === true ? {
+            hidden: true
+          } : {}),
+          ...(!cell || typeof cell !== 'object' || cell.isSpacer === true ? {
+            isSpacer: true
+          } : {})
+        }];
+      }
       const displayLabel = _alloAacText(cell.displayLabel || cell.vocalLabel || cell.originalLabel, 160);
-      const vocalLabel = _alloAacText(cell.vocalLabel || cell.displayLabel || cell.originalLabel, 240) || displayLabel;
+      const vocalLabel = _alloAacText(cell.spokenText || cell.vocalLabel || cell.displayLabel || cell.originalLabel, 500) || displayLabel;
       const safeImage = _alloAacSafeImage(cell.image, remainingImages, imageItemLimit);
       if (safeImage) remainingImages -= safeImage.length;else if (cell.image) omittedImages += 1;
       const clean = {
@@ -307,6 +765,8 @@ const _alloNormalizePortableAacBoardPackage = (value, options = {}) => {
         category: _alloAacText(cell.category, 80),
         image: safeImage
       };
+      const target = typeof cell.linkToPageId === 'string' && targets.get(cell.linkToPageId);
+      if (target) clean.linkToPageId = target;
       const credit = safeImage ? _alloAacCredit(cell.credit) : null;
       if (credit) clean.credit = credit;
       if (cell.audio && cell.audio.kind === 'custom') {
@@ -339,15 +799,23 @@ const _alloNormalizePortableAacBoardPackage = (value, options = {}) => {
       return isVersioned || displayLabel || vocalLabel || safeImage ? [clean] : [];
     });
     return {
-      id: _alloAacId(page && page.id, 'page-' + (pageIndex + 1)),
+      id: pageIds[pageIndex],
       title: _alloAacText(page && page.title, 160) || 'Page ' + (pageIndex + 1),
       cols: columns,
       cells
     };
   }).filter(page => isVersioned || page.cells.length);
   if (!pages.length) return null;
+  const reached = new Set(pages.filter(pg => pg.cells.length).map(pg => pg.id));
+  pages.forEach(pg => pg.cells.forEach(cell => {
+    if (cell.linkToPageId && !reached.has(cell.linkToPageId)) delete cell.linkToPageId;
+  }));
   const locale = _alloAacLocale(source.board.locale);
   const warnings = (Array.isArray(source.metadata && source.metadata.warnings) ? source.metadata.warnings : []).slice(0, 20).map(warning => _alloAacText(warning, 240)).filter(Boolean);
+  const quick = source.board.quick ? _alloAacQuick(source.board.quick, pages) : null;
+  if (source.board.quick && (!quick || truncated || omittedImages > 0)) return null;
+  const sizeWarning = 'Some pages or cells exceed this destination’s size limit.';
+  if (truncated && !warnings.includes(sizeWarning)) warnings.unshift(sizeWarning);
   return {
     format: ALLO_AAC_BOARD_FORMAT,
     version: ALLO_AAC_BOARD_VERSION,
@@ -356,6 +824,12 @@ const _alloNormalizePortableAacBoardPackage = (value, options = {}) => {
       id: _alloAacId(source.board.id, 'board'),
       title: _alloAacText(source.board.title, 160) || 'AAC Board',
       locale,
+      ...(source.board.pinCoreRow === true ? {
+        pinCoreRow: true
+      } : {}),
+      ...(quick ? {
+        quick
+      } : {}),
       direction: source.board.direction === 'rtl' || source.board.direction !== 'ltr' && _alloAacIsRtlLocale(locale) ? 'rtl' : 'ltr'
     },
     pages,
@@ -1470,16 +1944,114 @@ function _ensureLiveAacA11yCss() {
   const DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]', 'html body .dark', 'html body .theme-dark', 'html body [data-reading-theme="dark"]'];
   const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
   const on = (ps, suf) => ps.map(p => `${p} ${SC}${suf}`).join(', ');
-  style.textContent = ['[data-live-aac="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '[data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5 !important; outline-offset: 2px !important; }', '.theme-contrast [data-live-aac="true"] :focus-visible, [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }', '[data-live-aac="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background-color: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }', '.theme-dark [data-live-aac="true"] [data-aac-cell="true"] { border-color: rgba(148,163,184,0.45) !important; }', '.theme-contrast [data-live-aac="true"] [data-aac-cell="true"], [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] [data-aac-cell="true"] { background-color: #000000 !important; color: #ffff00 !important; border-color: #ffff00 !important; }', '.theme-contrast [data-live-aac="true"] [data-aac-cell="true"] span, [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] [data-aac-cell="true"] span { color: #ffff00 !important; }', '.theme-dark [data-live-aac="true"][data-aac-mailbox-monitor="true"] { background: #1e293b !important; color: #f8fafc !important; border-color: #94a3b8 !important; }', '.theme-contrast [data-live-aac="true"][data-aac-mailbox-monitor="true"] { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }', '.theme-dark [data-live-aac="true"][data-aac-mailbox-status="true"] { color: #e2e8f0 !important; }', '.theme-contrast [data-live-aac="true"][data-aac-mailbox-status="true"] { color: #ffff00 !important; }', '@media (forced-colors: active) {', '  [data-live-aac="true"][role="dialog"] > div, [data-live-aac="true"][data-aac-mailbox-monitor="true"] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; }', '  [data-live-aac="true"] :where(button, input, select, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }', '  [data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-live-aac="true"], [data-live-aac="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}', '@media screen {', `${RT} ${SC} .allo-docsuite, ${RT} ${SC}[data-aac-mailbox-monitor="true"], ${RT} ${SC} :where(div, header, section, footer, aside):is([class*="bg-"], [style*="background"]):not([data-aac-cell="true"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-teal-7"]) { background-color: var(--allo-rt-surface, #faf5eb) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }`, `${RT} ${SC} [data-aac-cell="true"] { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`, `${RT} ${SC} :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white):not(button[class*="bg-indigo-"] *):not(button[class*="bg-emerald-7"] *):not(button[class*="bg-teal-7"] *) { color: var(--allo-rt-fg, #1f2937) !important; }`, `${RT} ${SC}[data-aac-mailbox-status="true"] { color: var(--allo-rt-fg, #1f2937) !important; }`, `${RT} ${SC} :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`, `${RT} ${SC} button:not([data-aac-cell="true"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-teal-7"]):not([class*="bg-slate-9"]) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`, `${RT} ${SC} button:is([class*="bg-indigo-6"], [class*="bg-indigo-7"], [class*="bg-slate-9"]), ${RT} ${SC} button:is([class*="bg-indigo-6"], [class*="bg-indigo-7"], [class*="bg-slate-9"]) * { background-color: #3730a3 !important; color: #ffffff !important; border-color: #312e81 !important; }`, `${RT} ${SC} button:is([class*="bg-emerald-7"], [class*="bg-teal-7"]), ${RT} ${SC} button:is([class*="bg-emerald-7"], [class*="bg-teal-7"]) * { background-color: #047857 !important; color: #ffffff !important; border-color: #065f46 !important; }`, `${on(DARK, ' .allo-docsuite')}, ${on(DARK, '[data-aac-mailbox-monitor="true"]')} { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; color-scheme: dark; }`, `${on(DARK, ' :where(div, header, section, footer, aside):is([class*="bg-"], [style*="background"]):not([data-aac-cell="true"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-teal-7"])')} { background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }`, `${on(DARK, ' [data-aac-cell="true"]')} { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }`, `${on(DARK, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white)')}, ${on(DARK, '[data-aac-mailbox-status="true"]')} { color: #f1f5f9 !important; }`, `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)')} { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }`, `${on(DARK, ' button:not([data-aac-cell="true"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-teal-7"])')} { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }`, `${on(DARK, ' button:is([class*="bg-indigo-6"], [class*="bg-indigo-7"])')} { background-color: #4338ca !important; color: #ffffff !important; border-color: #818cf8 !important; }`, `${on(DARK, ' button:is([class*="bg-emerald-7"], [class*="bg-teal-7"])')} { background-color: #047857 !important; color: #ffffff !important; border-color: #34d399 !important; }`, `${on(HC, ' .allo-docsuite')}, ${on(HC, '[data-aac-mailbox-monitor="true"]')}, ${on(HC, ' :where(div, header, section, footer, aside):is([class*="bg-"], [style*="background"])')} { background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; color-scheme: dark; }`, `${on(HC, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div)')}, ${on(HC, '[data-aac-mailbox-status="true"]')} { color: #ffffff !important; }`, `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }`, `${on(HC, ' button')}, ${on(HC, ' [data-aac-cell="true"]')} { background-color: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }`, `${on(HC, ' button *')}, ${on(HC, ' [data-aac-cell="true"] *')} { color: #ffff00 !important; }`, `${on(HC, ' :focus-visible')} { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }`, '}'].join('\n');
+  style.textContent = [
+  // Keep the dialog usable in offline windows without the host utility sheet.
+  ':where([data-live-aac="true"][role="dialog"] .allo-docsuite) { background: #fff; color: #0f172a; border-radius: 20px; box-shadow: 0 14px 50px #0f172a38; }', '[data-live-aac="true"][role="dialog"] :where(h2,strong,button,span) { overflow-wrap: anywhere; }', ':where([data-live-aac="true"][role="dialog"] button, [data-live-aac="true"][role="dialog"] select) { background: #fff; color: #1e293b; font-weight: 650; font-size: 14px; border: 1px solid #b8c6db; border-radius: 9px; }', ':where([data-live-aac="true"] [data-help-key="live_aac_controls"] label) { display: inline-flex; gap: 8px; align-items:center; font-size: 13px; font-weight: 650; }', ':where([data-live-aac="true"] [data-help-key="live_aac_sentence_strip"]) { border-radius: 12px; background: #eef2ff; color: #312e81; }', ':where([data-live-aac="true"] [data-aac-cell="true"]) { position: relative; font-weight: 700; background-color: #f1f5f9; border-radius: 12px; }', ':where([data-live-aac="true"] [data-aac-cell].bg-yellow-100) { background-color: #fef9c3; }', ':where([data-live-aac="true"] [data-aac-cell].bg-green-100) { background-color: #dcfce7; }', ':where([data-live-aac="true"] [data-aac-cell].bg-blue-100) { background-color: #dbeafe; }', '[data-live-aac="true"] [data-aac-cell] img { max-width: 100%; }', ':where([data-live-aac="true"] [data-aac-cell] [aria-hidden="true"].rounded) { padding: 3px; border-radius: 4px; font-size: 12px; background: white; }', '[data-live-aac="true"] [data-aac-cell][aria-current="true"], [data-live-aac="true"] [data-ss-page-links] [aria-current="true"] { outline: 3px solid currentColor; outline-offset: -6px; }', '[data-live-aac="true"] [data-ss-page-links] button[aria-current="true"] { background: #fef08a; color: #172554; box-shadow: 0 0 0 3px #7c3aed; }', '[data-live-aac="true"] [data-ss-page-links] button:disabled { opacity: 0.48; cursor: default; }', '[data-live-aac="true"] [data-ss-page-links]:focus-visible { outline: 3px solid #6366f1; outline-offset: 3px; border-radius: 9px; }', '[data-live-aac="true"] [data-ss-page-links] select { min-width: 0; min-height: 44px; max-width: min(42%, 340px); padding-inline: 10px; text-overflow: ellipsis; }', '@media (max-width:560px) {', '  [data-live-aac="true"][role="dialog"] { padding: 6px !important; }', '  [data-live-aac="true"] [data-aac-print-label], [data-live-aac="true"] [data-aac-back-label] { display:none; }', '  [data-live-aac="true"] [data-live-aac-export-html] { min-width:44px; }', '  [data-live-aac="true"] [data-help-key="live_aac_board"] > div { padding: 10px !important; }', '  [data-live-aac="true"] [data-help-key="live_aac_grid"] { gap: 6px !important; --allo-aac-slot:60px; }', '  [data-live-aac="true"] [data-aac-cell] img { width:100% !important; max-width:62px; height:clamp(44px,13vw,60px) !important; margin-top:10px; }', '  [data-live-aac="true"] [data-aac-cell] [data-aac-shortcut] { top:2px !important; inset-inline-start:2px !important; font-size:11px; padding:1px 3px; }', '  [data-live-aac="true"] [data-help-key="live_aac_grid"] [data-aac-cell] { padding: 6px 2px !important; min-width: 0; }', '  [data-live-aac="true"] [data-help-key="live_aac_controls"] { gap: 5px !important; }', '  [data-live-aac="true"] [data-help-key="live_aac_controls"] button { padding-inline: 8px !important; }', '  [data-live-aac="true"] [data-ss-page-links] { flex-wrap: wrap; justify-content: center !important; }', '  [data-live-aac="true"] [data-ss-page-links] :is(strong,select) { order: -1; width: 100%; text-align: center; max-width: 100%; }', '  [data-live-aac="true"] [data-ss-page-links] button { flex: 1 1 0; padding-inline: 3px !important; font-size: 13px; }', '  [data-live-aac="true"] [data-help-key="live_aac_controls"] > button { flex:1 1 auto; }', '  [data-live-aac="true"] [data-help-key="live_aac_controls"] > label { flex:auto; display:grid; text-align:center; gap:2px; min-width:0; }', '  [data-live-aac="true"] [data-help-key="live_aac_controls"] select { max-width:100%; min-width:0; }', '}', '@media (max-width:360px) { [data-live-aac="true"] [data-aac-cell] [data-aac-word] { font-size:13px !important; letter-spacing:-.01em; } }', '[data-live-aac="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }', '[data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5 !important; outline-offset: 2px !important; }', '.theme-contrast [data-live-aac="true"] :focus-visible, [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }', '[data-live-aac="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) { background-color: var(--allo-rt-bg, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }', '.theme-dark [data-live-aac="true"] [data-aac-cell="true"] { border-color: rgba(148,163,184,0.45) !important; }', '.theme-contrast [data-live-aac="true"] [data-aac-cell="true"], [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] [data-aac-cell="true"] { background-color: #000000 !important; color: #ffff00 !important; border-color: #ffff00 !important; }', '.theme-contrast [data-live-aac="true"] [data-aac-cell="true"] span, [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] [data-aac-cell="true"] span { color: #ffff00 !important; }', '.theme-dark [data-live-aac="true"][data-aac-mailbox-monitor="true"] { background: #1e293b !important; color: #f8fafc !important; border-color: #94a3b8 !important; }', '.theme-contrast [data-live-aac="true"][data-aac-mailbox-monitor="true"] { background: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }', '.theme-dark [data-live-aac="true"][data-aac-mailbox-status="true"] { color: #e2e8f0 !important; }', '.theme-contrast [data-live-aac="true"][data-aac-mailbox-status="true"] { color: #ffff00 !important; }', '@media (forced-colors: active) {', '  [data-live-aac="true"][role="dialog"] > div, [data-live-aac="true"][data-aac-mailbox-monitor="true"] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; }', '  [data-live-aac="true"] :where(button, input, select, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }', '  [data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; }', '}', '@media (prefers-reduced-motion: reduce) {', '  [data-live-aac="true"], [data-live-aac="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }', '}', '@media screen {', `${RT} ${SC} .allo-docsuite, ${RT} ${SC}[data-aac-mailbox-monitor="true"], ${RT} ${SC} :where(div, header, section, footer, aside):is([class*="bg-"], [style*="background"]):not([data-aac-cell="true"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-teal-7"]) { background-color: var(--allo-rt-surface, #faf5eb) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }`, `${RT} ${SC} [data-aac-cell="true"] { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`, `${RT} ${SC} :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white):not(button[class*="bg-indigo-"] *):not(button[class*="bg-emerald-7"] *):not(button[class*="bg-teal-7"] *) { color: var(--allo-rt-fg, #1f2937) !important; }`, `${RT} ${SC}[data-aac-mailbox-status="true"] { color: var(--allo-rt-fg, #1f2937) !important; }`, `${RT} ${SC} :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`, `${RT} ${SC} button:not([data-aac-cell="true"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-teal-7"]):not([class*="bg-slate-9"]) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }`, `${RT} ${SC} button:is([class*="bg-indigo-6"], [class*="bg-indigo-7"], [class*="bg-slate-9"]), ${RT} ${SC} button:is([class*="bg-indigo-6"], [class*="bg-indigo-7"], [class*="bg-slate-9"]) * { background-color: #3730a3 !important; color: #ffffff !important; border-color: #312e81 !important; }`, `${RT} ${SC} button:is([class*="bg-emerald-7"], [class*="bg-teal-7"]), ${RT} ${SC} button:is([class*="bg-emerald-7"], [class*="bg-teal-7"]) * { background-color: #047857 !important; color: #ffffff !important; border-color: #065f46 !important; }`, `${on(DARK, ' .allo-docsuite')}, ${on(DARK, '[data-aac-mailbox-monitor="true"]')} { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important; color-scheme: dark; }`, `${on(DARK, ' :where(div, header, section, footer, aside):is([class*="bg-"], [style*="background"]):not([data-aac-cell="true"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-teal-7"])')} { background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }`, `${on(DARK, ' [data-aac-cell="true"]')} { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }`, `${on(DARK, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white)')}, ${on(DARK, '[data-aac-mailbox-status="true"]')} { color: #f1f5f9 !important; }`, `${on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)')} { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }`, `${on(DARK, ' button:not([data-aac-cell="true"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-7"]):not([class*="bg-teal-7"])')} { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }`, `${on(DARK, ' button:is([class*="bg-indigo-6"], [class*="bg-indigo-7"])')} { background-color: #4338ca !important; color: #ffffff !important; border-color: #818cf8 !important; }`, `${on(DARK, ' button:is([class*="bg-emerald-7"], [class*="bg-teal-7"])')} { background-color: #047857 !important; color: #ffffff !important; border-color: #34d399 !important; }`, `${on(HC, ' .allo-docsuite')}, ${on(HC, '[data-aac-mailbox-monitor="true"]')}, ${on(HC, ' :where(div, header, section, footer, aside):is([class*="bg-"], [style*="background"])')} { background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; color-scheme: dark; }`, `${on(HC, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div)')}, ${on(HC, '[data-aac-mailbox-status="true"]')} { color: #ffffff !important; }`, `${on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)')} { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }`, `${on(HC, ' button')}, ${on(HC, ' [data-aac-cell="true"]')} { background-color: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }`, `${on(HC, ' button *')}, ${on(HC, ' [data-aac-cell="true"] *')} { color: #ffff00 !important; }`, `${on(HC, ' :focus-visible')} { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }`, '}'].join('\n');
   document.head.appendChild(style);
 }
 _ensureLiveAacA11yCss();
-const LiveAacBoardDialog = ({
+const LiveAacBoardDialog = props => props.payload?.package?.board?.quick ? /*#__PURE__*/React.createElement(LiveQuickDialog, _extends({}, props, {
+  key: props.payload.payloadId
+})) : /*#__PURE__*/React.createElement(LiveCommunicationDialog, props);
+const LiveQuickDialog = props => {
+  const root = useRef(null),
+    latest = useRef(props);
+  latest.current = props;
+  const {
+    board,
+    pages
+  } = props.payload.package;
+  const language = React.useContext(window.AlloLanguageContext || _alloAacFallbackLangCtx);
+  React.useLayoutEffect(() => {
+    const target = root.current,
+      returnTo = document.activeElement;
+    const t = props.t || language?.t || _alloW2DT;
+    const words = quickPlayerStrings((key, fallback) => {
+      const translated = typeof t === 'function' && t(key, fallback);
+      return translated && translated !== key ? translated : fallback;
+    });
+    const credits = new Set();
+    const items = pages[0].cells.map(cell => {
+      const c = cell.credit;
+      if (c && cell.image) credits.add([c.title, c.set, c.author, c.license, c.via, c.url, c.licenseUrl].filter(Boolean).join(' · '));
+      return {
+        id: cell.id,
+        label: cell.displayLabel,
+        voice: cell.vocalLabel || cell.displayLabel,
+        image: cell.image
+      };
+    });
+    const meta = board.quick;
+    const model = {
+      title: board.title,
+      language: board.locale,
+      direction: board.direction,
+      mode: meta.mode,
+      state: meta.state,
+      items
+    };
+    let active = true,
+      request = 0;
+    const end = mountQuickActivity(target, model, meta.access, words, {
+      close: () => latest.current.onDismiss?.(),
+      closeName: t('live_aac.close', 'Close board'),
+      back: t('live_aac.close', 'Close board'),
+      preview: props.preview,
+      credits: [...credits].join(' / '),
+      speak: async (phrase, id, failed) => {
+        const order = ++request;
+        let played;
+        try {
+          played = await latest.current.onSpeak?.(phrase, pages[0].cells.find(cell => cell.id === id) || null);
+        } catch (_) {}
+        if (active && order === request && !played && !_alloAacStudentDeviceVoice(phrase, board.locale, null, meta.access.rate)) failed();
+      },
+      stop: () => {
+        active = false;
+        try {
+          window.AlloSpeechPlayer?.stop?.();
+          window.speechSynthesis?.cancel?.();
+        } catch (_) {}
+      }
+    });
+    const siblings = [];
+    for (let branch = target; branch && branch !== document.body; branch = branch.parentElement) {
+      for (const sibling of branch.parentElement?.children || []) {
+        if (sibling !== branch && !sibling.hasAttribute('inert') && !/^(SCRIPT|STYLE|LINK)$/.test(sibling.tagName)) {
+          sibling.setAttribute('inert', '');
+          siblings.push(sibling);
+        }
+      }
+    }
+    return () => {
+      siblings.forEach(node => node.removeAttribute('inert'));
+      end();
+      if (returnTo?.isConnected && !returnTo.closest('[inert]')) returnTo.focus({
+        preventScroll: true
+      });
+    };
+  }, [props.payload.payloadId]);
+  return /*#__PURE__*/React.createElement("div", {
+    ref: root,
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": board.title,
+    "data-live-quick-board": board.quick.mode,
+    style: {
+      position: 'fixed',
+      inset: 0,
+      zIndex: 2147483610,
+      overflow: 'hidden'
+    }
+  });
+};
+const LiveCommunicationDialog = ({
   payload,
   onDismiss,
   onSpeak,
   t,
-  addToast
+  addToast,
+  preview = false
 }) => {
   if (typeof t === 'function') _alloW2DTFn = t;
   const portable = payload && payload.package;
@@ -1491,6 +2063,9 @@ const LiveAacBoardDialog = ({
   const [scanIntervalMs, setScanIntervalMs] = useState(1400);
   const dialogRef = useRef(null);
   const cardRef = useRef(null);
+  const pageLinksRef = useRef(null);
+  const gridScrollRef = useRef(null);
+  const lastPageRef = useRef(0);
   const backdropDownRef = useRef(null);
   const openerRef = useRef(null);
   const onDismissRef = useRef(onDismiss);
@@ -1511,8 +2086,52 @@ const LiveAacBoardDialog = ({
     cols: 4,
     cells: []
   };
-  const cells = Array.isArray(page.cells) ? page.cells : [];
-  const interactiveCells = cells.filter(cell => !!(cell && (cell.displayLabel || cell.vocalLabel || cell.originalLabel || cell.image)));
+  const isChoice = cell => !!(cell && !cell.hidden && !cell.isSpacer && (cell.displayLabel || cell.vocalLabel || cell.originalLabel || cell.image));
+  // A separate grid preserves the home row when a topic uses a different number of columns.
+  const layoutForPage = (pg, index) => {
+    const grids = [];
+    if (index > 0 && portable?.board?.pinCoreRow && Array.isArray(pages[0]?.cells)) {
+      const homeCols = _alloAacInteger(pages[0].cols, 1, 12, 4);
+      grids.push({
+        pinned: true,
+        colCount: homeCols,
+        cells: pages[0].cells.slice(0, homeCols)
+      });
+    }
+    grids.push({
+      pinned: false,
+      colCount: _alloAacInteger(pg.cols, 1, 12, 4),
+      cells: Array.isArray(pg.cells) ? pg.cells : []
+    });
+    return grids;
+  };
+  const pictureCredits = layout => {
+    const lines = new Set();
+    for (const grid of layout) for (const cell of grid.cells) {
+      if (!isChoice(cell) || !cell.image || !cell.credit) continue;
+      const credit = _alloAacCredit(cell.credit);
+      if (!credit) continue;
+      lines.add([credit.title, credit.set, credit.author, credit.license, credit.via, credit.modified && tr('live_aac.picture_edited', 'Edited'), credit.url, credit.licenseUrl].filter(Boolean).join(' · '));
+    }
+    return Array.from(lines);
+  };
+  const grids = layoutForPage(page, safePageIndex);
+  const credits = pictureCredits(grids);
+  const interactiveCells = grids.flatMap(grid => grid.cells.filter(isChoice));
+  // A lesson page need not have a folder. Keep numeric shortcuts on the grid
+  // and let a single switch reach each distinct page action after the words.
+  const scanItems = interactiveCells.slice();
+  const addPageAction = (action, target, label) => {
+    scanItems.push({
+      action,
+      target,
+      displayLabel: label + ' · ' + pages[target].title
+    });
+  };
+  if (safePageIndex > 0) addPageAction('home', 0, tr('live_aac.home', 'Home'));
+  if (safePageIndex > 1) addPageAction('previous', safePageIndex - 1, tr('live_aac.previous_page', 'Previous page'));
+  if (safePageIndex < pages.length - 1) addPageAction('next', safePageIndex + 1, tr('live_aac.next_page', 'Next page'));
+  const activeScanItem = scanning && scanItems.length ? scanItems[scanIndex % scanItems.length] : null;
   const locale = portable && portable.board ? portable.board.locale : 'en-US';
   const direction = portable && portable.board && portable.board.direction === 'rtl' ? 'rtl' : 'ltr';
   const bionicHookRef = useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
@@ -1628,17 +2247,26 @@ const LiveAacBoardDialog = ({
     }
   }, [onSpeak, locale]);
   const activateCell = React.useCallback(cell => {
-    if (!cell) return;
+    if (!isChoice(cell)) return;
+    if (cell.linkToPageId) {
+      const target = pages.findIndex(pg => pg.id === cell.linkToPageId);
+      if (target >= 0) {
+        setScanIndex(0);
+        setPageIndex(target);
+        dialogRef.current?.focus();
+        return;
+      }
+    }
     const phrase = cell.vocalLabel || cell.displayLabel || cell.originalLabel;
     if (!phrase) return;
     const display = _alloAacText(cell.displayLabel || phrase, 160);
-    const vocal = _alloAacText(phrase, 240);
+    const vocal = _alloAacText(phrase, 500);
     setSentence(previous => previous.concat([{
       display,
       vocal
     }]).slice(-24));
     speak(phrase, cell);
-  }, [speak]);
+  }, [speak, pages]);
   useEffect(() => {
     openerRef.current = document.activeElement;
     return () => {
@@ -1664,36 +2292,56 @@ const LiveAacBoardDialog = ({
     setScanning(false);
     setScanIndex(0);
     const timer = setTimeout(() => {
-      try {
-        dialogRef.current && dialogRef.current.focus();
-      } catch (_) {}
+      const dialog = dialogRef.current;
+      if (dialog && !dialog.contains(dialog.ownerDocument.activeElement)) dialog.focus();
     }, 0);
     return () => clearTimeout(timer);
   }, [payload && payload.payloadId]);
   useEffect(() => {
-    if (scanning && interactiveCells.length < 1) {
+    if (scanning && scanItems.length < 1) {
       setScanning(false);
       return undefined;
     }
-    if (!scanning || interactiveCells.length < 1) return undefined;
-    const timer = setInterval(() => setScanIndex(current => (current + 1) % interactiveCells.length), scanIntervalMs);
+    if (!scanning || scanItems.length < 1) return undefined;
+    const timer = setInterval(() => setScanIndex(current => (current + 1) % scanItems.length), scanIntervalMs);
     return () => clearInterval(timer);
-  }, [scanning, interactiveCells.length, safePageIndex, scanIntervalMs]);
+  }, [scanning, scanItems.length, safePageIndex, scanIntervalMs]);
   useEffect(() => {
+    if (lastPageRef.current === safePageIndex) return;
+    lastPageRef.current = safePageIndex;
     setScanIndex(0);
-  }, [safePageIndex]);
-  const keyboardStateRef = useRef({
-    activateCell,
-    interactiveCells,
-    scanIndex,
-    scanning,
-    pageCount: pages.length,
-    direction
-  });
+    // A folder near the end of a long board must open at the start of the new grid.
+    const card = cardRef.current;
+    const links = pageLinksRef.current;
+    const grid = gridScrollRef.current;
+    if (!card || !links || !grid) return;
+    grid.scrollLeft = 0;
+    card.scrollTop = 0;
+    const focused = card.ownerDocument.activeElement;
+    if (!scanning && (!focused || focused.disabled || focused === card.ownerDocument.body || focused === dialogRef.current || grid.contains(focused))) {
+      links.focus({
+        preventScroll: true
+      });
+    }
+    const first = grid.querySelector('[data-help-key=live_aac_grid]:not([data-pinned-core-row]) [data-aac-cell]');
+    if (first && first.getBoundingClientRect().bottom > card.getBoundingClientRect().bottom) {
+      card.scrollTop = Math.max(0, links.getBoundingClientRect().top - card.getBoundingClientRect().top - 6);
+    }
+  }, [safePageIndex, scanning]);
+  useEffect(() => {
+    if (!scanning || !cardRef.current) return;
+    const target = cardRef.current.querySelector('[data-aac-cell][aria-current="true"], [data-ss-page-links] [aria-current="true"]');
+    if (target && target.scrollIntoView) target.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+      behavior: 'instant'
+    });
+  }, [scanning, safePageIndex, scanIndex]);
+  const keyboardStateRef = useRef(null);
   keyboardStateRef.current = {
     activateCell,
     interactiveCells,
-    scanIndex,
+    activeScanItem,
     scanning,
     pageCount: pages.length,
     direction
@@ -1814,8 +2462,12 @@ const LiveAacBoardDialog = ({
       if (kb.scanning && (event.key === 'Enter' || event.key === ' ') && !(event.target && event.target.closest && event.target.closest('button:not([data-aac-cell="true"]), a[href], summary, [role="button"]:not([data-aac-cell="true"])'))) {
         event.preventDefault();
         event.stopPropagation();
-        const activeScanned = kb.interactiveCells[kb.scanIndex % Math.max(1, kb.interactiveCells.length)];
-        if (activeScanned) kb.activateCell(activeScanned);
+        if (event.repeat) return;
+        if (kb.activeScanItem?.action) {
+          setScanIndex(0);
+          setPageIndex(kb.activeScanItem.target);
+          dialogRef.current?.focus();
+        } else if (kb.activeScanItem) kb.activateCell(kb.activeScanItem);
         return;
       }
       if (/^[1-9]$/.test(event.key)) {
@@ -1855,8 +2507,7 @@ const LiveAacBoardDialog = ({
     };
   }, []);
   const sentenceSpeakText = sentence.map(item => typeof item === 'string' ? item : item && (item.vocal || item.display) || '').filter(Boolean).join(' ');
-  const activeScannedCell = scanning && interactiveCells.length > 0 ? interactiveCells[scanIndex % interactiveCells.length] : null;
-  const activeScanAnnouncement = activeScannedCell ? tr('live_aac.scanning_current', 'Scanning:') + ' ' + (activeScannedCell.displayLabel || activeScannedCell.vocalLabel || tr('live_aac.symbol', 'Symbol')) : '';
+  const activeScanAnnouncement = activeScanItem ? tr('live_aac.scanning_current', 'Scanning:') + ' ' + (activeScanItem.displayLabel || activeScanItem.vocalLabel || tr('live_aac.symbol', 'Symbol')) : '';
   const exportBoardPrintableHtml = () => {
     try {
       const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -1872,19 +2523,21 @@ const LiveAacBoardDialog = ({
       const exportPages = pages.length ? pages : page ? [page] : [];
       if (!exportPages.length) return;
       const pagesHtml = exportPages.map((pg, pgIdx) => {
-        const cols = Math.max(1, Math.min(12, Number(pg && pg.cols) || 4));
-        const pgCells = Array.isArray(pg && pg.cells) ? pg.cells : [];
-        const tiles = pgCells.map(c => {
-          if (!c) return '<div class="cell empty"></div>';
+        const tile = c => {
+          if (!isChoice(c)) return '<div class="cell empty"></div>';
           const bg = bgMap[c.category] || bgMap[c.pos] || bgMap.other;
-          const imgSrc = typeof c.image === 'string' && /^(?:data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=\s]+|https:\/\/[^\s"'<>]+)$/i.test(c.image.trim()) ? c.image.trim() : '';
+          const imgSrc = typeof c.image === 'string' && /^(?:data:image\/(?:png|jpe?g|webp|gif|avif|svg\+xml);base64,[A-Za-z0-9+/=\s]+|https:\/\/[^\s"'<>]+)$/i.test(c.image.trim()) ? c.image.trim() : '';
           const label = c.displayLabel || c.vocalLabel || c.originalLabel || '';
           if (!label && !imgSrc) return '<div class="cell empty"></div>';
-          return '<div class="cell" style="background:' + bg + '">' + (imgSrc ? '<img src="' + esc(imgSrc) + '" alt="' + (label ? '' : esc(boardTitle)) + '"' + (label ? ' aria-hidden="true"' : '') + ' />' : '') + (label ? '<div class="lbl">' + esc(label) + '</div>' : '') + (c.vocalLabel && c.vocalLabel !== label ? '<div class="sub">' + esc(c.vocalLabel) + '</div>' : '') + '</div>';
-        }).join('');
-        return '<section class="board-page">' + (exportPages.length > 1 ? '<h2>' + esc(pg && pg.title || 'Page ' + (pgIdx + 1)) + '</h2>' : '') + '<div class="grid" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + tiles + '</div></section>';
+          return '<div class="cell" style="background:' + bg + '">' + (imgSrc ? '<img src="' + esc(imgSrc) + '" alt="' + (label ? '' : esc(boardTitle)) + '"' + (label ? ' aria-hidden="true"' : '') + ' />' : '') + (label ? '<div class="lbl">' + esc(label) + '</div>' : '') + (c.originalLabel && c.originalLabel !== label ? '<div class="sub">' + esc(c.originalLabel) + '</div>' : '') + (c.linkToPageId ? '<div class="sub">' + esc(tr('live_aac.page', 'Page')) + ' ' + (exportPages.findIndex(target => target.id === c.linkToPageId) + 1) + '</div>' : '') + '</div>';
+        };
+        const layout = layoutForPage(pg, pgIdx);
+        const lines = pictureCredits(layout);
+        const attribution = lines.length ? '<footer><b>' + esc(tr('live_aac.picture_credits', 'Picture credits')) + '</b><ul>' + lines.map(line => '<li>' + esc(line) + '</li>').join('') + '</ul></footer>' : '';
+        const sections = layout.map(grid => '<div class="grid" style="grid-template-columns:repeat(' + grid.colCount + ',minmax(0,1fr))">' + grid.cells.map(tile).join('') + '</div>').join('');
+        return '<section class="board-page">' + (exportPages.length > 1 ? '<h2>' + esc(pg.title || 'Page ' + (pgIdx + 1)) + '</h2>' : '') + sections + attribution + '</section>';
       }).join('');
-      const html = '<!DOCTYPE html><html lang="' + esc(safeLocale) + '" dir="' + safeDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: https:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + esc(boardTitle) + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:10mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:16px auto;max-width:1040px;padding:0 12px;color:#0f172a;background:#ffffff}h1{font-size:1.3rem;margin:0 0 8px;border-bottom:2px solid #4338ca;padding-bottom:6px}h2{font-size:1rem;margin:12px 0 8px}.board-page{page-break-after:always;margin-bottom:20px}.board-page:last-child{page-break-after:auto}.grid{display:grid;gap:8px}.cell{border:2px solid #475569;border-radius:10px;padding:8px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-inside:avoid}.cell.empty{border-style:dashed;border-color:#cbd5e1;background:#ffffff}.cell img{max-width:56px;max-height:56px;object-fit:contain;margin-bottom:4px}.lbl{font-size:14px;font-weight:800}.sub{font-size:11px;color:#475569;margin-top:2px}@media print{body{margin:0;padding:0}}</style></head><body><main><h1>' + esc(boardTitle) + '</h1>' + pagesHtml + '</main></body></html>';
+      const html = '<!DOCTYPE html><html lang="' + esc(safeLocale) + '" dir="' + safeDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: https:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + esc(boardTitle) + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:10mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:16px auto;max-width:1040px;padding:0 12px;color:#0f172a;background:#ffffff}h1{font-size:1.3rem;margin:0 0 8px;border-bottom:2px solid #4338ca;padding-bottom:6px}h2{font-size:1rem;margin:12px 0 8px}.board-page{page-break-after:always;margin-bottom:20px}.board-page:last-child{page-break-after:auto}.grid{display:grid;gap:8px}.cell{border:2px solid #475569;border-radius:10px;padding:8px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-inside:avoid}.cell.empty{border-style:dashed;border-color:#cbd5e1;background:#ffffff}.cell{min-width:0;overflow-wrap:anywhere}.cell img{max-width:min(56px,100%);max-height:56px;object-fit:contain;margin-bottom:4px}footer{margin-top:10px;font-size:10px;overflow-wrap:anywhere}footer ul{margin:2px 0;padding-inline-start:18px}.lbl{font-size:14px;font-weight:800}.sub{font-size:11px;color:#475569;margin-top:2px}@media print{body{margin:0;padding:0}}</style></head><body><main><h1>' + esc(boardTitle) + '</h1>' + pagesHtml + '</main></body></html>';
       const slug = (String(boardTitle || 'aac-board').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'aac-board').slice(0, 60);
       const blob = new Blob([html], {
         type: 'text/html;charset=utf-8'
@@ -1916,7 +2569,7 @@ const LiveAacBoardDialog = ({
     "data-live-aac": "true",
     role: "dialog",
     "aria-modal": "true",
-    "aria-label": tr('live_aac.board_from_teacher', 'AAC Board from Teacher'),
+    "aria-label": preview ? tr('live_aac.preview_title', 'Student board preview') : tr('live_aac.board_from_teacher', 'AAC Board from Teacher'),
     lang: locale,
     dir: direction,
     ref: dialogRef,
@@ -1970,11 +2623,12 @@ const LiveAacBoardDialog = ({
     style: {
       fontSize: 12
     }
-  }, bt(tr('live_aac.shared_by_teacher', 'Shared by Teacher')))), /*#__PURE__*/React.createElement("div", {
+  }, preview ? tr('live_aac.preview_only', 'Preview only · No learner activity is recorded') : bt(tr('live_aac.shared_by_teacher', 'Shared by Teacher')))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       alignItems: 'center',
-      gap: 6
+      gap: 6,
+      flexShrink: 0
     }
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -1991,7 +2645,9 @@ const LiveAacBoardDialog = ({
     }
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "\uD83D\uDDA8\uFE0F "), tr('live_aac.print_html', 'HTML')), rsReady && /*#__PURE__*/React.createElement("button", {
+  }, "\uD83D\uDDA8\uFE0F"), /*#__PURE__*/React.createElement("span", {
+    "data-aac-print-label": "true"
+  }, " ", tr('live_aac.download_label', 'Download'))), rsReady && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-aac-reading-settings": "true",
     "aria-haspopup": "dialog",
@@ -2020,27 +2676,39 @@ const LiveAacBoardDialog = ({
     onClick: () => {
       if (typeof onDismiss === 'function') onDismiss();
     },
-    "aria-label": tr('live_aac.close_board', 'Close AAC Board'),
+    "aria-label": preview ? tr('live_aac.back_to_editor', 'Back to editor') : tr('live_aac.close_board', 'Close AAC Board'),
     className: "bg-slate-100 text-slate-800 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
     style: {
       border: 0,
       borderRadius: 10,
       minWidth: 44,
       minHeight: 44,
-      width: 44,
-      height: 44,
       cursor: 'pointer',
-      fontSize: 20
+      fontSize: 20,
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 5,
+      padding: '0 10px'
     }
-  }, /*#__PURE__*/React.createElement("span", {
+  }, preview && /*#__PURE__*/React.createElement("span", {
+    "data-aac-back-label": "true",
+    style: {
+      fontSize: 13,
+      fontWeight: 700
+    }
+  }, tr('live_aac.back_to_editor', 'Back to editor')), /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, "\xD7")))), /*#__PURE__*/React.createElement("div", {
     style: {
       padding: '14px 18px'
     }
   }, pages.length > 1 && /*#__PURE__*/React.createElement("div", {
+    ref: pageLinksRef,
+    "data-ss-page-links": "true",
+    tabIndex: -1,
     role: "group",
-    "aria-label": tr('live_aac.board_pages', 'AAC Board pages'),
+    "aria-label": tr('live_aac.board_pages', 'AAC Board pages') + ' · ' + (page.title || '') + ' (' + (safePageIndex + 1) + ' / ' + pages.length + ')',
     style: {
       display: 'flex',
       alignItems: 'center',
@@ -2050,6 +2718,7 @@ const LiveAacBoardDialog = ({
     }
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "aria-current": activeScanItem?.action === 'previous' || undefined,
     onClick: () => setPageIndex(current => Math.max(0, current - 1)),
     disabled: safePageIndex === 0,
     className: "rounded-lg border border-slate-300 bg-white text-slate-900 font-bold hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50",
@@ -2058,8 +2727,36 @@ const LiveAacBoardDialog = ({
       minWidth: 44,
       padding: '8px 12px'
     }
-  }, tr('live_aac.previous_page', 'Previous page')), /*#__PURE__*/React.createElement("strong", null, page.title, " (", safePageIndex + 1, " / ", pages.length, ")"), /*#__PURE__*/React.createElement("button", {
+  }, tr('live_aac.previous_page', 'Previous page')), /*#__PURE__*/React.createElement("strong", {
+    "aria-live": "polite",
+    "aria-atomic": "true",
+    style: pages.length > 2 ? {
+      position: 'absolute',
+      clipPath: 'inset(50%)',
+      width: 1,
+      height: 1,
+      overflow: 'hidden'
+    } : undefined
+  }, page.title, " (", safePageIndex + 1, " / ", pages.length, ")"), pages.length > 2 && /*#__PURE__*/React.createElement("select", {
+    "aria-label": tr('live_aac.board_pages', 'AAC Board pages'),
+    value: safePageIndex,
+    onChange: event => setPageIndex(Number(event.currentTarget.value))
+  }, pages.map((target, index) => /*#__PURE__*/React.createElement("option", {
+    key: index,
+    value: index
+  }, (target.title || tr('live_aac.page', 'Page')) + ' (' + (index + 1) + ' / ' + pages.length + ')'))), safePageIndex > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "aria-current": activeScanItem?.action === 'home' || undefined,
+    onClick: () => setPageIndex(0),
+    className: "rounded-lg border border-slate-300 bg-white text-slate-900 font-bold",
+    style: {
+      minHeight: 44,
+      minWidth: 44,
+      padding: '8px 12px'
+    }
+  }, tr('live_aac.home', 'Home')), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "aria-current": activeScanItem?.action === 'next' || undefined,
     onClick: () => setPageIndex(current => Math.min(pages.length - 1, current + 1)),
     disabled: safePageIndex === pages.length - 1,
     className: "rounded-lg border border-slate-300 bg-white text-slate-900 font-bold hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50",
@@ -2145,7 +2842,7 @@ const LiveAacBoardDialog = ({
     type: "button",
     "data-aac-scan-toggle": "true",
     "aria-pressed": scanning,
-    disabled: interactiveCells.length === 0,
+    disabled: scanItems.length === 0,
     onClick: () => {
       setScanning(current => {
         const next = !current;
@@ -2169,7 +2866,7 @@ const LiveAacBoardDialog = ({
     "data-testid": "live-aac-scan-speed",
     "aria-label": tr('live_aac.scan_speed', 'Scan speed'),
     value: String(scanIntervalMs),
-    disabled: interactiveCells.length === 0,
+    disabled: scanItems.length === 0,
     onChange: event => {
       const next = Number(event.target.value);
       if (Number.isFinite(next) && next >= 600 && next <= 4000) setScanIntervalMs(next);
@@ -2185,22 +2882,29 @@ const LiveAacBoardDialog = ({
   }, tr('live_aac.scan_medium', 'Medium (1.4s)')), /*#__PURE__*/React.createElement("option", {
     value: "900"
   }, tr('live_aac.scan_fast', 'Fast (0.9s)'))))), /*#__PURE__*/React.createElement("div", {
+    ref: gridScrollRef,
     style: {
       overflowX: 'auto',
       WebkitOverflowScrolling: 'touch',
       paddingBottom: 4
     }
-  }, (() => {
-    const colCount = Math.max(1, Math.min(12, page.cols || 4));
+  }, grids.map(({
+    cells,
+    colCount,
+    pinned
+  }) => {
     const rows = [];
     for (let i = 0; i < cells.length; i += colCount) rows.push(cells.slice(i, i + colCount));
     return /*#__PURE__*/React.createElement("div", {
+      key: pinned ? 'pinned' : 'page',
+      "data-pinned-core-row": pinned || undefined,
       "data-help-key": "live_aac_grid",
       role: "grid",
-      "aria-label": page.title || tr('live_aac.board_symbols', 'AAC Board symbols'),
+      "aria-label": pinned ? tr('live_aac.pinned', 'Pinned words') : page.title || tr('live_aac.board_symbols', 'AAC Board symbols'),
       style: {
         display: 'grid',
-        gridTemplateColumns: 'repeat(' + colCount + ', minmax(76px,1fr))',
+        marginBottom: pinned ? 9 : 0,
+        gridTemplateColumns: 'repeat(' + colCount + ', minmax(var(--allo-aac-slot,76px),1fr))',
         gap: 9
       }
     }, rows.map((rowCells, rowIndex) => /*#__PURE__*/React.createElement("div", {
@@ -2211,12 +2915,13 @@ const LiveAacBoardDialog = ({
       }
     }, rowCells.map((cell, colIndex) => {
       const index = rowIndex * colCount + colIndex;
-      const isScanning = scanning && cell === interactiveCells[scanIndex % Math.max(1, interactiveCells.length)];
+      const isScanning = scanning && cell === activeScanItem;
       const category = cell.category && cellClasses[cell.category] ? cell.category : 'other';
-      const isBlank = !(cell.displayLabel || cell.vocalLabel || cell.originalLabel || cell.image);
+      const isBlank = !isChoice(cell);
+      const folder = !isBlank && cell.linkToPageId && pages.find(pg => pg.id === cell.linkToPageId);
       const shortcutIndex = isBlank ? -1 : interactiveCells.indexOf(cell);
       return /*#__PURE__*/React.createElement("div", {
-        key: cell.id || index,
+        key: index,
         role: "gridcell",
         style: {
           display: 'flex'
@@ -2226,25 +2931,27 @@ const LiveAacBoardDialog = ({
         "data-aac-cell": "true",
         onClick: () => activateCell(cell),
         disabled: isBlank,
-        "aria-label": isBlank ? tr('live_aac.empty_slot', 'Empty AAC slot') : (cell.displayLabel || cell.vocalLabel || tr('live_aac.symbol', 'Symbol')) + (shortcutIndex >= 0 && shortcutIndex < 9 ? ', ' + tr('live_aac.shortcut', 'shortcut') + ' ' + (shortcutIndex + 1) : String()),
+        "aria-label": isBlank ? tr('live_aac.empty_slot', 'Empty AAC slot') : (cell.displayLabel || cell.vocalLabel || tr('live_aac.symbol', 'Symbol')) + (folder ? ', ' + tr('live_aac.open_page', 'Open page') + ' ' + folder.title : '') + (shortcutIndex >= 0 && shortcutIndex < 9 ? ', ' + tr('live_aac.shortcut', 'shortcut') + ' ' + (shortcutIndex + 1) : String()),
         "aria-current": isScanning ? 'true' : undefined,
         className: 'relative rounded-xl transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + cellClasses[category],
         style: {
           flex: 1,
           width: '100%',
           minHeight: 104,
-          border: isScanning ? '4px solid #7c3aed' : '2px solid rgba(15,23,42,0.2)',
+          border: isScanning ? '2px solid #7c3aed' : '2px solid rgba(15,23,42,0.2)',
           padding: 8,
-          cursor: 'pointer',
+          cursor: isBlank ? 'default' : 'pointer',
+          visibility: isBlank ? 'hidden' : 'visible',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 6,
-          boxShadow: isScanning ? '0 0 0 3px #ddd6fe' : 'none'
+          boxShadow: isScanning ? '0 0 0 2px #7c3aed, inset 0 0 0 1px #7c3aed' : 'none'
         }
       }, shortcutIndex >= 0 && shortcutIndex < 9 && /*#__PURE__*/React.createElement("span", {
         "aria-hidden": "true",
+        "data-aac-shortcut": "true",
         className: "rounded bg-white/90 border border-slate-300 px-1.5 py-0.5 text-xs font-extrabold text-slate-700",
         style: {
           position: 'absolute',
@@ -2252,7 +2959,15 @@ const LiveAacBoardDialog = ({
           insetInlineStart: 6,
           lineHeight: 1
         }
-      }, shortcutIndex + 1), cell.image ? /*#__PURE__*/React.createElement("img", {
+      }, shortcutIndex + 1), !isBlank && /*#__PURE__*/React.createElement(React.Fragment, null, folder && /*#__PURE__*/React.createElement("span", {
+        "aria-hidden": "true",
+        style: {
+          position: 'absolute',
+          top: 4,
+          insetInlineEnd: 4,
+          fontSize: 14
+        }
+      }, "\uD83D\uDCC2"), cell.image ? /*#__PURE__*/React.createElement("img", {
         src: cell.image,
         alt: String(),
         style: {
@@ -2266,14 +2981,41 @@ const LiveAacBoardDialog = ({
           fontSize: 28
         }
       }, "Aa"), /*#__PURE__*/React.createElement("span", {
+        dir: "auto",
+        "data-aac-word": "true",
         className: "font-extrabold text-slate-900",
         style: {
+          maxWidth: '100%',
           fontSize: 14,
           overflowWrap: 'anywhere'
         }
-      }, cell.displayLabel || cell.vocalLabel)));
+      }, cell.displayLabel || cell.vocalLabel), cell.originalLabel && cell.originalLabel !== cell.displayLabel && /*#__PURE__*/React.createElement("span", {
+        dir: "auto",
+        className: "text-xs font-semibold text-slate-700"
+      }, cell.originalLabel))));
     }))));
-  })()), scanning && /*#__PURE__*/React.createElement("p", {
+  })), credits.length > 0 && /*#__PURE__*/React.createElement("details", {
+    "data-aac-picture-credits": "true",
+    style: {
+      fontSize: 12,
+      marginTop: 6,
+      overflowWrap: 'anywhere'
+    }
+  }, /*#__PURE__*/React.createElement("summary", {
+    style: {
+      cursor: 'pointer',
+      padding: '9px 0',
+      fontWeight: 600
+    }
+  }, tr('live_aac.picture_credits', 'Picture credits')), /*#__PURE__*/React.createElement("ul", {
+    style: {
+      margin: '2px 0',
+      paddingInlineStart: 18
+    }
+  }, credits.map((line, index) => /*#__PURE__*/React.createElement("li", {
+    key: index,
+    dir: "auto"
+  }, line)))), scanning && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "text-violet-800 font-bold",
     style: {

@@ -960,7 +960,7 @@ describe('Wave 4D: Teacher Dashboard Review Cards & Additive CSV Columns', () =>
     expect(container.querySelector('[data-testid="teacher-concept-sort-review"]')).toBeTruthy();
     expect(container.querySelector('[data-testid="teacher-timeline-review"]')).toBeTruthy();
     expect(container.textContent).toContain('Checked Avg: 80%');
-    expect(container.textContent).toContain('Solution viewed');
+    expect(container.querySelector('[data-testid="teacher-math-review"]').textContent).toContain('Worked solution opened');
 
     const { blobs, downloads } = captureHtmlDownloads();
     const exportIds = [
@@ -1088,6 +1088,9 @@ describe('Wave 4D: Teacher Dashboard Review Cards & Additive CSV Columns', () =>
     expect(headers).toContain('Writing Supports Completion');
     expect(cellFor('Math Avg Score')).toBe('80%');
     expect(cellFor('Math Problems Checked')).toBe('2');
+    expect(cellFor('Math Problems Answered')).toBe('2');
+    expect(cellFor('Math Problems Checked in Practice')).toBe('0');
     expect(cellFor('Writing Supports Completion')).toBe('1/2 (50%)');
+    expect(cellFor('Writing Sets Without a Response')).toBe('0');
   });
 });

@@ -106,6 +106,44 @@
             "label": "I found ten things at home and split them two ways",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "mn-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "mn-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "mn-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "mn-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "mn-math",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "mn-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "mn-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "mn-faq",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "mn-challenge",
+            "instruction": 9
+          }
         ]
       },
       "meta": "1st Grade • 4 goals • find ten things at home"
@@ -153,7 +191,61 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. One square text-free first-grade Making Ten illustration in tactile felt applique and layered paper craft style on warm ivory. Exactly six teal square felt tiles in a separate LEFT group arranged two rows of three. Exactly four coral square felt tiles in a separate RIGHT group arranged two rows of two. All tiles same size, clear gaps, top-down, no overlapping. Ten tiles total. Very large plainly countable shapes. No other objects, no dots on tiles, no hands, letters, numbers, captions, arrows or decorative pieces.",
               "caption": "Six teal tiles and four coral tiles make ten tiles altogether. Moving tiles into new groups does not change the total.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-hgv-b76d67e2",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "six-squares",
+                  "label": "Six squares",
+                  "description": "Three squares are on top and three are below. Together they make six.",
+                  "x": 29,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "mn-quiz",
+                    "itemKey": "question-188424c379"
+                  },
+                  "reading": {
+                    "resourceRef": "mn-reading",
+                    "cue": "Six and four are partners",
+                    "glossaryRef": "mn-glossary",
+                    "term": "Partner"
+                  },
+                  "practice": {
+                    "question": "How many more squares will make ten with six?",
+                    "first": "Four",
+                    "second": "Three",
+                    "correctIndex": 0,
+                    "hint": "Start at six. Count each new square until you say ten."
+                  }
+                },
+                {
+                  "id": "four-more",
+                  "label": "Four more",
+                  "description": "Point to the four squares in the small group. Count all the squares in both groups.",
+                  "x": 80,
+                  "y": 51,
+                  "check": {
+                    "resourceRef": "mn-quiz",
+                    "itemKey": "question-188424c379"
+                  },
+                  "reading": {
+                    "resourceRef": "mn-reading",
+                    "cue": "a partner that makes ten",
+                    "glossaryRef": "mn-glossary",
+                    "term": "Ten"
+                  },
+                  "practice": {
+                    "question": "Do four and six still make ten if you count four first?",
+                    "first": "No, there are fewer squares.",
+                    "second": "Yes, the same squares are there.",
+                    "correctIndex": 1,
+                    "hint": "Try counting from the other side. Did a square go away?"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -289,7 +381,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: A two-row, five-column ten frame holds eight teal counters and has two empty spaces.",
               "caption": "Eight counters fill eight spaces. Two spaces are empty. Eight needs two more to make ten.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-f5f-cef3eca7",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-full-top-row",
+                  "label": "A full top row",
+                  "description": "The top row holds five dots. There are three more below.",
+                  "x": 46,
+                  "y": 42,
+                  "check": {
+                    "resourceRef": "mn-quiz",
+                    "itemKey": "question-3141b35b2c"
+                  },
+                  "reading": {
+                    "resourceRef": "mn-reading",
+                    "cue": "two rows of five spaces",
+                    "glossaryRef": "mn-glossary",
+                    "term": "Count"
+                  },
+                  "practice": {
+                    "question": "How many dots can you see in both rows?",
+                    "first": "Eight",
+                    "second": "Five",
+                    "correctIndex": 0,
+                    "hint": "Say five for the top row. Count on for each dot below."
+                  }
+                },
+                {
+                  "id": "two-empty-spots",
+                  "label": "Two empty spots",
+                  "description": "The bottom row has two empty spaces. Put one dot in each space in your mind.",
+                  "x": 72,
+                  "y": 58,
+                  "check": {
+                    "resourceRef": "mn-quiz",
+                    "itemKey": "question-3141b35b2c"
+                  },
+                  "reading": {
+                    "resourceRef": "mn-reading",
+                    "cue": "Eight needs two more",
+                    "glossaryRef": "mn-glossary",
+                    "term": "Add"
+                  },
+                  "practice": {
+                    "question": "How many dots will fill these gaps?",
+                    "first": "Three",
+                    "second": "Two",
+                    "correctIndex": 1,
+                    "hint": "Count only the empty spaces this time."
+                  }
+                }
+              ]
             },
             {
               "id": "mnx-lesson-4",
@@ -302,7 +448,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Five coral counters above branch to two counters at lower left and three at lower right.",
               "caption": "Start with five, shown at the top. Split them into two and three, shown below. The bottom shows the same five counters after the split; do not add the top and bottom pictures.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-f4n-e39eb5bd",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "break-five-apart",
+                  "label": "Break five apart",
+                  "description": "The top box has five dots. The arrows lead to two smaller groups.",
+                  "x": 48,
+                  "y": 15,
+                  "check": {
+                    "resourceRef": "mn-quiz",
+                    "itemKey": "question-56f5f4dd9f"
+                  },
+                  "reading": {
+                    "resourceRef": "mn-reading",
+                    "cue": "Break the five into two and three",
+                    "glossaryRef": "mn-glossary",
+                    "term": "Break"
+                  },
+                  "practice": {
+                    "question": "Which pair can you put back together to make five?",
+                    "first": "Two and three",
+                    "second": "Two and five",
+                    "correctIndex": 0,
+                    "hint": "Count both little groups once. Leave the top box out."
+                  }
+                },
+                {
+                  "id": "three-stay-here",
+                  "label": "Three stay here",
+                  "description": "Pretend the group of two goes to fill the frame of eight. Look at the other group.",
+                  "x": 67,
+                  "y": 65,
+                  "check": {
+                    "resourceRef": "mn-quiz",
+                    "itemKey": "question-56f5f4dd9f"
+                  },
+                  "reading": {
+                    "resourceRef": "mn-reading",
+                    "cue": "three left",
+                    "glossaryRef": "mn-glossary",
+                    "term": "Left"
+                  },
+                  "practice": {
+                    "question": "How many of the five dots stay behind?",
+                    "first": "Three",
+                    "second": "Two",
+                    "correctIndex": 0,
+                    "hint": "Cover the group that moved. Count the dots still showing below."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -396,7 +596,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: A full ten frame contains eight teal and two coral counters; three more coral counters sit below.",
               "caption": "For 8 + 5, split five into two and three. Move two to the eight. Now ten are in the frame and three are left outside. Ten and three make thirteen.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-ivr-04ba9107",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "fill-the-frame",
+                  "label": "Fill the frame",
+                  "description": "Two dots moved into the gaps. Now there is one full ten.",
+                  "x": 74,
+                  "y": 40,
+                  "check": {
+                    "resourceRef": "mn-quiz",
+                    "itemKey": "question-53588fef7f"
+                  },
+                  "reading": {
+                    "resourceRef": "mn-reading",
+                    "cue": "You moved counters between groups",
+                    "glossaryRef": "mn-glossary",
+                    "term": "Equal"
+                  },
+                  "practice": {
+                    "question": "Did moving two dots make any new dots?",
+                    "first": "Yes, there are two extra dots.",
+                    "second": "No, the dots changed places.",
+                    "correctIndex": 1,
+                    "hint": "Follow the two dots from the group of five to the empty spaces."
+                  }
+                },
+                {
+                  "id": "count-on-from-ten",
+                  "label": "Count on from ten",
+                  "description": "One full frame makes ten. Touch the three dots below and count on.",
+                  "x": 50,
+                  "y": 73,
+                  "check": {
+                    "resourceRef": "mn-quiz",
+                    "itemKey": "question-53588fef7f"
+                  },
+                  "reading": {
+                    "resourceRef": "mn-reading",
+                    "cue": "Ten and three make thirteen",
+                    "glossaryRef": "mn-glossary",
+                    "term": "Sum"
+                  },
+                  "practice": {
+                    "question": "What number do you reach after those three more dots?",
+                    "first": "Twelve",
+                    "second": "Thirteen",
+                    "correctIndex": 1,
+                    "hint": "Start at ten. Say eleven for the first dot and keep going."
+                  }
+                }
+              ]
             },
             {
               "id": "mnx-lesson-6",
@@ -669,10 +923,12 @@
             "answer": "13",
             "steps": [
               {
-                "explanation": "Look at the 8. It needs 2 more to make ten."
+                "explanation": "Look at the 8. It needs 2 more to make ten.",
+                "hint": "Show the first group in a ten frame. How many spots are empty?"
               },
               {
-                "explanation": "Break the 5 into 2 and 3. Give the 2 to the 8."
+                "explanation": "Break the 5 into 2 and 3. Give the 2 to the 8.",
+                "hint": "Move just enough dots from the other group to fill the frame. Count on from ten with the dots left over."
               },
               {
                 "explanation": "Now you have 10 and 3 left. 10 and 3 is 13."
@@ -684,10 +940,12 @@
             "answer": "15",
             "steps": [
               {
-                "explanation": "Look at the 9. It needs 1 more to make ten."
+                "explanation": "Look at the 9. It needs 1 more to make ten.",
+                "hint": "Draw nine dots in a ten frame. What do you notice about the open spots?"
               },
               {
-                "explanation": "Break the 6 into 1 and 5. Give the 1 to the 9."
+                "explanation": "Break the 6 into 1 and 5. Give the 1 to the 9.",
+                "hint": "Use some of the six dots to fill the frame. Start at ten and count the ones you have left."
               },
               {
                 "explanation": "Now you have 10 and 5 left. That is 15."
@@ -699,10 +957,12 @@
             "answer": "12",
             "steps": [
               {
-                "explanation": "Look at the 7. It needs 3 more to make ten."
+                "explanation": "Look at the 7. It needs 3 more to make ten.",
+                "hint": "Put seven counters in a ten frame. Can the other group fill the gaps?"
               },
               {
-                "explanation": "Break the 5 into 3 and 2. Give the 3 to the 7."
+                "explanation": "Break the 5 into 3 and 2. Give the 3 to the 7.",
+                "hint": "Split the five counters into two groups. Use one group to finish the ten. How many are still outside?"
               },
               {
                 "explanation": "Now you have 10 and 2 left. That is 12."
@@ -710,14 +970,16 @@
             ]
           },
           {
-            "question": "What is the partner of 6?",
+            "question": "What number goes with 6 to make 10?",
             "answer": "4",
             "steps": [
               {
-                "explanation": "Put six counters into a ten frame."
+                "explanation": "Put six counters into a ten frame.",
+                "hint": "Draw a ten frame. Fill six boxes."
               },
               {
-                "explanation": "Count the empty spaces. There are four."
+                "explanation": "Count the empty spaces. There are four.",
+                "hint": "Touch each empty space once. How many more counters would fill the frame?"
               },
               {
                 "explanation": "Fill those four spaces. Six and four make ten."
@@ -729,10 +991,12 @@
             "answer": "12",
             "steps": [
               {
-                "explanation": "This one is a double. You may already know it."
+                "explanation": "This one is a double. You may already know it.",
+                "hint": "Are the two groups the same size? Try drawing them in two rows."
               },
               {
-                "explanation": "If not, use the trick. The 6 needs 4 more to make ten."
+                "explanation": "If not, use the trick. The 6 needs 4 more to make ten.",
+                "hint": "Start with two groups of six. Move dots from the second group to fill the first ten frame. How many dots are left outside?"
               },
               {
                 "explanation": "Break the other 6 into 4 and 2. That gives 10 and 2, which is 12."
@@ -760,7 +1024,8 @@
               "5 and 4"
             ],
             "correctAnswer": "7 and 3",
-            "conceptLabel": "partners make ten"
+            "conceptLabel": "partners make ten",
+            "studyKey": "question-188424c379"
           },
           {
             "type": "mcq",
@@ -772,7 +1037,8 @@
               "It needs 5 more"
             ],
             "correctAnswer": "It needs 2 more",
-            "conceptLabel": "ask what it needs"
+            "conceptLabel": "ask what it needs",
+            "studyKey": "question-3141b35b2c"
           },
           {
             "type": "mcq",
@@ -784,7 +1050,8 @@
               "7"
             ],
             "correctAnswer": "3",
-            "conceptLabel": "break and give"
+            "conceptLabel": "break and give",
+            "studyKey": "question-56f5f4dd9f"
           },
           {
             "type": "mcq",
@@ -808,7 +1075,8 @@
               "It goes to ten"
             ],
             "correctAnswer": "It stays the same",
-            "conceptLabel": "the sum does not change"
+            "conceptLabel": "the sum does not change",
+            "studyKey": "question-53588fef7f"
           },
           {
             "type": "shortAnswer",

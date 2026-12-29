@@ -101,11 +101,13 @@ describe('Migration Study controls', () => {
     expect(document.activeElement).toBe(next); expect(ui.state).toEqual(before);
   });
 
-  it('places playback before flight conditions in the DOM and describes device-reduced motion truthfully', () => {
+  it('places playback beside the scene and describes device-reduced motion truthfully', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     const ui = view({ flightPaused: false });
     const html = ui.render();
-    expect(html.indexOf('migration-flight-actions')).toBeLessThan(html.indexOf('3D migration focus species'));
+    const host = document.createElement('div'); host.innerHTML = html;
+    expect(host.querySelectorAll('.migration-flight-actions')).toHaveLength(1);
+    expect(host.querySelector('.migration-flight-deck .migration-flight-actions')).not.toBeNull();
     expect(html).toContain('data-motion-reduced="true"');
     expect(html).toContain('Motion reduced');
     expect(html).toContain('Flight stays still; camera controls and Step wingbeat respond to your input.');

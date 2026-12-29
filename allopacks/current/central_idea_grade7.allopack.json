@@ -106,6 +106,35 @@
             "label": "I backed up a claim about something I read by quoting exact words from it",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ci-reading"
+          },
+          {
+            "resourceRef": "ci-glossary"
+          },
+          {
+            "resourceRef": "ci-anchor"
+          },
+          {
+            "resourceRef": "ci-sort"
+          },
+          {
+            "resourceRef": "ci-quiz"
+          },
+          {
+            "resourceRef": "ci-frames"
+          },
+          {
+            "resourceRef": "ci-faq"
+          },
+          {
+            "resourceRef": "ci-memory"
+          },
+          {
+            "resourceRef": "ci-challenge"
+          }
         ]
       },
       "meta": "7th Grade • 4 goals • citing evidence"
@@ -140,7 +169,61 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Asset type: square AlloPack lesson illustration. A small urban stream with grassy banks, a footbridge and a few collected litter bags standing securely on the bank, not in water. A clear sample jar sits upright on a flat stone in foreground, no markings. No people or fish. Soft linocut with watercolor washes, restrained blue-green and earth colors. Text-free: no writing, letters, numbers, logos or watermark. Focus on the stated lesson objects; do not add students, decorative badges, explanatory arrows or captions. Keep the subject complete and easy to identify at small size.",
               "caption": "This setting supports the invented River Project passage. The picture alone cannot establish water quality, explain causes or verify a reported result.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-42n3-e05a59d6",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "sample-jar",
+                  "x": 30,
+                  "y": 64,
+                  "label": "Water sample context",
+                  "description": "This jar sets the scene for the invented River Project, but a picture alone cannot verify water quality or prove causes.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "river-detail"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "omissions"
+                  },
+                  "practice": {
+                    "question": "What is missing if a claim about the river rests on this jar alone?",
+                    "first": "Evidence about when and how samples were taken",
+                    "second": "A more dramatic photograph of the same jar",
+                    "correctIndex": 0,
+                    "hint": "Imagine comparing this sample with another year’s results."
+                  }
+                },
+                {
+                  "id": "cleanup-bags",
+                  "x": 84,
+                  "y": 31,
+                  "label": "Visible cleanup work",
+                  "description": "Check the passage paragraphs for what the volunteers actually recorded versus what remained unmeasured.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "river-detail"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "accurate-citation"
+                  },
+                  "practice": {
+                    "question": "Which detail could show how much litter volunteers collected?",
+                    "first": "The color of the river on cleanup day",
+                    "second": "Their recorded count of filled bags",
+                    "correctIndex": 1,
+                    "hint": "Find the part of the passage that reports a measurement."
+                  },
+                  "reading": {
+                    "resourceRef": "ci-reading",
+                    "cue": "Neighbors began collecting litter"
+                  }
+                }
+              ]
             },
             {
               "id": "cix-lesson-2",
@@ -165,6 +248,62 @@
                   "position": "center-right",
                   "anchorX": 70,
                   "anchorY": 60
+                }
+              ],
+              "explore": {
+                "imageHash": "img-6zb-0a96eecc",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "first-thread",
+                  "x": 26,
+                  "y": 27,
+                  "label": "First central thread",
+                  "description": "Follow how one central idea weaves across paragraphs as the author adds details and qualifications.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "central-development"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "develop-sequence"
+                  },
+                  "practice": {
+                    "question": "How could you track one idea across the passage?",
+                    "first": "List every sentence that uses the same noun.",
+                    "second": "Note what each paragraph adds to it.",
+                    "correctIndex": 1,
+                    "hint": "An author can develop the same idea using different words."
+                  },
+                  "reading": {
+                    "resourceRef": "ci-reading",
+                    "cue": "A central idea is a main point",
+                    "glossaryRef": "ci-glossary",
+                    "term": "Central idea"
+                  }
+                },
+                {
+                  "id": "second-thread",
+                  "x": 74,
+                  "y": 27,
+                  "label": "Second central thread",
+                  "description": "Complex texts often develop more than one central idea; trace how the threads intersect across the passage.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "central-development"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "develop-sequence"
+                  },
+                  "practice": {
+                    "question": "Two ideas appear throughout a text. What should you trace?",
+                    "first": "Only the one mentioned first",
+                    "second": "How each grows and where they interact",
+                    "correctIndex": 1,
+                    "hint": "Notice where the two strands meet."
+                  }
                 }
               ]
             }
@@ -329,6 +468,62 @@
                   "anchorX": 42,
                   "anchorY": 50
                 }
+              ],
+              "explore": {
+                "imageHash": "img-30b-41b419d7",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "location-arrow",
+                  "x": 18,
+                  "y": 50,
+                  "label": "Point to the address",
+                  "description": "Evidence has an address: name the paragraph or section so a reader can check the exact passage.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "accurate-citation"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "accurate-citation"
+                  },
+                  "practice": {
+                    "question": "Which reference makes a quotation easier to verify?",
+                    "first": "A section name and paragraph number",
+                    "second": "The phrase “somewhere in the story”",
+                    "correctIndex": 0,
+                    "hint": "Imagine a reader with the full text open."
+                  },
+                  "reading": {
+                    "resourceRef": "ci-reading",
+                    "cue": "To cite, identify the source",
+                    "glossaryRef": "ci-glossary",
+                    "term": "Cite"
+                  }
+                },
+                {
+                  "id": "highlighted-line",
+                  "x": 54,
+                  "y": 50,
+                  "label": "Quote & explain",
+                  "description": "Quoting the exact line is step one; step two is explaining how it supports your point without overclaiming.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "accurate-citation"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "accurate-citation"
+                  },
+                  "practice": {
+                    "question": "After quoting the line, what connects it to your claim?",
+                    "first": "Copying the line a second time",
+                    "second": "Explaining what it helps establish",
+                    "correctIndex": 1,
+                    "hint": "Tell your reader why this line matters."
+                  }
+                }
               ]
             },
             {
@@ -354,6 +549,56 @@
                   "position": "top-right",
                   "anchorX": 73,
                   "anchorY": 50
+                }
+              ],
+              "explore": {
+                "imageHash": "img-4t3-ca945625",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "text-clues",
+                  "x": 24,
+                  "y": 35,
+                  "label": "Textual clues",
+                  "description": "Start from concrete details actually stated in the passage rather than assumptions imported from outside.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "claim-evidence"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "claim-evidence"
+                  },
+                  "practice": {
+                    "question": "Which is a useful starting point for a text-based inference?",
+                    "first": "A detail the text actually gives",
+                    "second": "A guess about the author’s childhood",
+                    "correctIndex": 0,
+                    "hint": "Find something another reader can point to on the page."
+                  }
+                },
+                {
+                  "id": "reasoned-inference",
+                  "x": 72,
+                  "y": 50,
+                  "label": "Sound inference",
+                  "description": "Join clues with reasoning to form an inference — and revise it if later paragraphs add qualifying evidence.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "central-development"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "develop-sequence"
+                  },
+                  "practice": {
+                    "question": "A later paragraph contradicts your first inference. What next?",
+                    "first": "Revise the inference to fit both passages.",
+                    "second": "Ignore the later clue.",
+                    "correctIndex": 0,
+                    "hint": "Test your idea against the whole text."
+                  }
                 }
               ]
             }
@@ -447,7 +692,57 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Asset type: square AlloPack lesson illustration. An organized community recycling work area with two open plain collection tubs, clean empty metal cans in one, flattened cardboard in the other. No logos, labels, arrows or recycling symbols. Linocut and watercolor on cream, three-quarter view, obvious material differences, no people. Text-free: no writing, letters, numbers, logos or watermark. Focus on the stated lesson objects; do not add students, decorative badges, explanatory arrows or captions. Keep the subject complete and easy to identify at small size.",
               "caption": "This scene introduces the fictional recycling-cost argument. The lesson’s invented accounts must be checked; the image does not show actual savings or local recycling rules.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-2zlf-901cc781",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "cans-bin",
+                  "x": 28,
+                  "y": 54,
+                  "label": "Setting, not data",
+                  "description": "Sorted recycling bins introduce the fictional cost argument, yet the picture itself cannot prove cost savings.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "claim-evidence"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "omissions"
+                  },
+                  "practice": {
+                    "question": "Can a photo of sorted cans prove the program saves money?",
+                    "first": "No, a cost comparison is missing.",
+                    "second": "Yes, full bins prove a saving.",
+                    "correctIndex": 0,
+                    "hint": "Identify what the photo shows and what would need to be measured."
+                  }
+                },
+                {
+                  "id": "cardboard-bin",
+                  "x": 72,
+                  "y": 44,
+                  "label": "Check stated accounts",
+                  "description": "Check who reported the recycling numbers, what costs were included, and what details were left out.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "claim-evidence"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "omissions"
+                  },
+                  "practice": {
+                    "question": "A report counts money earned from cardboard. What else could affect net savings?",
+                    "first": "The bin label’s font size",
+                    "second": "Collection and sorting costs",
+                    "correctIndex": 1,
+                    "hint": "Compare what the program earns with what it costs to run."
+                  }
+                }
+              ]
             },
             {
               "id": "cix-lesson-6",
@@ -466,6 +761,62 @@
                   "position": "top-center",
                   "anchorX": 50,
                   "anchorY": 77
+                }
+              ],
+              "explore": {
+                "imageHash": "img-2nn-850f40cb",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "connected-detail",
+                  "x": 29,
+                  "y": 32,
+                  "label": "Relevant to this claim",
+                  "description": "A detail supports a claim only when it directly tests or backs that specific claim.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "claim-evidence"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "claim-evidence"
+                  },
+                  "practice": {
+                    "question": "A claim concerns extra library visits. Which evidence tests it directly?",
+                    "first": "A description of the library entrance",
+                    "second": "Visit totals before and after the new session",
+                    "correctIndex": 1,
+                    "hint": "Match what is counted to the outcome in the claim."
+                  }
+                },
+                {
+                  "id": "unrelated-detail",
+                  "x": 71,
+                  "y": 32,
+                  "label": "True but irrelevant",
+                  "description": "A true fact about the same building or stream fails to support the claim if it does not bear on it.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "irrelevant-detail"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "irrelevant-detail"
+                  },
+                  "practice": {
+                    "question": "Why might a true fact about a building fail to support a claim about visits?",
+                    "first": "It says nothing about how often people came.",
+                    "second": "True facts can never support claims.",
+                    "correctIndex": 0,
+                    "hint": "Ask whether the fact could stay true even if visits fell."
+                  },
+                  "reading": {
+                    "resourceRef": "ci-reading",
+                    "cue": "without being relevant to a particular claim",
+                    "glossaryRef": "ci-glossary",
+                    "term": "Relevant"
+                  }
                 }
               ]
             }
@@ -793,7 +1144,15 @@
               "Copy each opening sentence without explaining it"
             ],
             "correctAnswer": "Explain how details build or qualify key ideas",
-            "conceptLabel": "central idea vs main idea"
+            "conceptLabel": "central idea vs main idea",
+            "studyKey": "central-development",
+            "optionFeedback": [
+              "Tracing central-idea development means showing how specific details across paragraphs build, refine, or qualify key ideas.",
+              "A text may develop one, two, or several central ideas — never assume a fixed number before reading the evidence.",
+              "Focusing on just one striking detail misses how the author develops or qualifies the idea across the whole passage.",
+              "Copying opening sentences without explaining how later details build on them skips the actual development."
+            ],
+            "transferPrompt": "An article opens by praising a town’s new bike lanes in paragraph 1, cites commuter counts in paragraph 2, and notes winter maintenance challenges in paragraph 3. Explain how paragraphs 2 and 3 develop and qualify the central idea."
           },
           {
             "type": "mcq",
@@ -805,7 +1164,15 @@
               "A claim needs numbers; other details cannot support it"
             ],
             "correctAnswer": "A claim states a position; evidence offers support",
-            "conceptLabel": "claim vs evidence"
+            "conceptLabel": "claim vs evidence",
+            "studyKey": "claim-evidence",
+            "optionFeedback": [
+              "A claim is a testable position an author advances — not something assumed false beforehand.",
+              "Adding evidence opens a claim to evaluation, yet evidence still has to be accurate, relevant, and sufficient rather than automatic proof.",
+              "A claim states a position, and evidence provides the details, records, or quotations offered to support it.",
+              "Quotations, observations, and records can all serve as evidence — not only numbers."
+            ],
+            "transferPrompt": "In a short school newspaper editorial arguing for later start times, give an example of a main claim and one concrete piece of evidence that supports it without automatically settling every question."
           },
           {
             "type": "mcq",
@@ -817,7 +1184,15 @@
               "The stream had banks where the project took place"
             ],
             "correctAnswer": "The organizer says a clear schedule helped share the work",
-            "conceptLabel": "identifying evidence"
+            "conceptLabel": "identifying evidence",
+            "studyKey": "river-detail",
+            "optionFeedback": [
+              "Naming the stream’s location gives background setting, not evidence about how organizing helped teamwork.",
+              "The organizer’s statement about a clear schedule directly connects planning to sharing the work.",
+              "Noting that living things were not yet measured qualifies claims about ecological results, not teamwork organization.",
+              "Mentioning stream banks describes the physical setting rather than how the volunteers coordinated their work."
+            ],
+            "transferPrompt": "Claim: \"Clear job checklists helped volunteers finish the park cleanup faster.\" Which detail supports it better — \"The park has two oak trees\" or \"Teams checked off each zone on a shared map\" — and why?"
           },
           {
             "type": "mcq",
@@ -829,7 +1204,15 @@
               "The building was repainted last spring"
             ],
             "correctAnswer": "The building was repainted last spring",
-            "conceptLabel": "relevance of evidence"
+            "conceptLabel": "relevance of evidence",
+            "studyKey": "irrelevant-detail",
+            "optionFeedback": [
+              "Twenty-four logged visits during the added session directly bear on whether the session attracted visits.",
+              "Eighteen visits after the former closing time directly measure attendance during the added hours.",
+              "A dated attendance sheet covering the trial session is directly relevant documentation of visits.",
+              "Repainting the building last spring may be a true fact about the library, yet it does not bear on whether the added session attracted visits."
+            ],
+            "transferPrompt": "Claim: \"Weekly math tutoring helped seventh-graders raise quiz scores.\" Invent one true-sounding detail about the tutoring room that is on-topic yet irrelevant to the claim, and explain why."
           },
           {
             "type": "mcq",
@@ -841,7 +1224,15 @@
               "“A clear schedule helped us share the work” shows that no further checks are needed"
             ],
             "correctAnswer": "“A clear schedule helped us share the work” links planning to teamwork (paragraph 2)",
-            "conceptLabel": "citing evidence"
+            "conceptLabel": "citing evidence",
+            "studyKey": "accurate-citation",
+            "optionFeedback": [
+              "Quoting a schedule comment overreaches if you claim it proves every goal of the project was met.",
+              "Giving the exact words, locating paragraph 2, and explaining how planning links to teamwork cites accurately without overclaiming.",
+              "A quotation about organizing volunteer shifts says nothing about laboratory water-safety testing.",
+              "Citing one participant’s statement about scheduling never eliminates the need to check other outcomes."
+            ],
+            "transferPrompt": "A passage states in paragraph 3: \"Sixteen students joined the garden club in April.\" Write a one-sentence citation that quotes accurately, names paragraph 3, and explains what it supports without overclaiming."
           },
           {
             "type": "shortAnswer",
@@ -876,22 +1267,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "One central idea of this text is ____."
+            "text": "One central idea of this text is ____.",
+            "studyKey": "central-development"
           },
           {
-            "text": "The author develops this idea by first ____, then ____."
+            "text": "The author develops this idea by first ____, then ____.",
+            "studyKey": "develop-sequence"
           },
           {
-            "text": "In paragraph ____, the text states '____,' which shows ____."
+            "text": "In paragraph ____, the text states '____,' which shows ____.",
+            "studyKey": "accurate-citation"
           },
           {
-            "text": "A second piece of evidence is '____,' and it supports the claim because ____."
+            "text": "A second piece of evidence is '____,' and it supports the claim because ____.",
+            "studyKey": "claim-evidence"
           },
           {
-            "text": "The detail about ____ is true but not relevant, because ____."
+            "text": "The detail about ____ is true but not relevant, because ____.",
+            "studyKey": "irrelevant-detail"
           },
           {
-            "text": "What the author leaves out is ____, which matters because ____."
+            "text": "What the author leaves out is ____, which matters because ____.",
+            "studyKey": "omissions"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Analyst |\n|---|---|---|---|\n| Central idea | Gives a topic word | A central-idea sentence | Identifies a central idea AND how it develops |\n| Evidence | No citation | Quotes once, no location | Cites 2+ times with location and exact words |\n| Reasoning | Restates the quote | Links evidence to claim once | Explains each link AND tests relevance |"
@@ -965,6 +1362,62 @@
                   "anchorX": 50,
                   "anchorY": 67
                 }
+              ],
+              "explore": {
+                "imageHash": "img-25j-106a1245",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "source-words",
+                  "x": 50,
+                  "y": 33,
+                  "label": "Original source text",
+                  "description": "Check the exact wording and context in the source before lifting a phrase.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "accurate-citation"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "accurate-citation"
+                  },
+                  "practice": {
+                    "question": "What should you read before quoting a short phrase?",
+                    "first": "Only the highlighted words",
+                    "second": "The surrounding sentences",
+                    "correctIndex": 1,
+                    "hint": "A nearby word like “never” can change a phrase’s meaning."
+                  }
+                },
+                {
+                  "id": "exact-quote",
+                  "x": 50,
+                  "y": 67,
+                  "label": "Faithful quotation",
+                  "description": "A quotation reproduces the source’s exact words inside quotation marks without distorting what the author claimed.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "accurate-citation"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "accurate-citation"
+                  },
+                  "practice": {
+                    "question": "You have rewritten a sentence in your own words. How should you use it?",
+                    "first": "As a paraphrase with a source",
+                    "second": "As a direct quote in quotation marks",
+                    "correctIndex": 0,
+                    "hint": "Compare your wording word for word with the original."
+                  },
+                  "reading": {
+                    "resourceRef": "ci-reading",
+                    "cue": "You may quote exact words",
+                    "glossaryRef": "ci-glossary",
+                    "term": "Quotation"
+                  }
+                }
               ]
             },
             {
@@ -984,6 +1437,62 @@
                   "position": "top-right",
                   "anchorX": 79,
                   "anchorY": 45
+                }
+              ],
+              "explore": {
+                "imageHash": "img-31j-d0cc3d9d",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "full-passage",
+                  "x": 28,
+                  "y": 36,
+                  "label": "Full passage",
+                  "description": "Read the whole text to spot which ideas carry across paragraphs and which details are minor.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "central-development"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "central-development"
+                  },
+                  "practice": {
+                    "question": "Which idea belongs at the center of a summary?",
+                    "first": "A striking detail with no later connection",
+                    "second": "An idea developed across several paragraphs",
+                    "correctIndex": 1,
+                    "hint": "Follow the thread that continues through the passage."
+                  }
+                },
+                {
+                  "id": "condensed-summary",
+                  "x": 79,
+                  "y": 46,
+                  "label": "Objective summary",
+                  "description": "A strong summary condenses the central ideas accurately while leaving out minor details and personal opinions.",
+                  "check": {
+                    "resourceRef": "ci-quiz",
+                    "itemKey": "central-development"
+                  },
+                  "explain": {
+                    "resourceRef": "ci-frames",
+                    "itemKey": "central-development"
+                  },
+                  "practice": {
+                    "question": "What can you usually leave out when shortening the passage?",
+                    "first": "A minor example of an idea already covered",
+                    "second": "A second central idea needed to understand the whole",
+                    "correctIndex": 0,
+                    "hint": "Ask what a reader would misunderstand without each part."
+                  },
+                  "reading": {
+                    "resourceRef": "ci-reading",
+                    "cue": "An objective summary presents",
+                    "glossaryRef": "ci-glossary",
+                    "term": "Objective"
+                  }
                 }
               ]
             }

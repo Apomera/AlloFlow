@@ -71,10 +71,71 @@ function adventureSetupLimit(state) {
   const bounded = (value) => Math.max(3, Math.min(50, Math.round(Number(value) || 20)));
   return Object.prototype.hasOwnProperty.call(state, "episodeTurnLimit") ? state.episodeTurnLimit == null ? null : bounded(state.episodeTurnLimit) : state.enableAutoClimax ? null : bounded(state.climaxMinTurns);
 }
+function _isAdventureSettingsRtl(node) {
+  try {
+    if (node && typeof window !== "undefined" && typeof window.getComputedStyle === "function") {
+      if (window.getComputedStyle(node).direction === "rtl") return true;
+    }
+    if (typeof document !== "undefined") {
+      if (document.documentElement?.dir === "rtl" || document.body?.dir === "rtl") return true;
+    }
+  } catch (_) {
+  }
+  return false;
+}
 function AdventureSettingsSurface({ theme, children, compact = false }) {
   const dark = theme === "dark" || theme === "contrast";
   const contrast = theme === "contrast";
-  return /* @__PURE__ */ React.createElement("div", { "data-adventure-settings": true, className: compact ? "as-compact" : "", style: {
+  const handleSurfaceKeyDown = (e) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "Escape" && !e.shiftKey) {
+      const activeEl = typeof document !== "undefined" ? document.activeElement : null;
+      if (activeEl && activeEl.tagName === "SELECT") {
+        try {
+          if (typeof activeEl.matches === "function" && activeEl.matches(":open")) {
+            e.stopPropagation();
+            return;
+          }
+        } catch (_) {
+        }
+      }
+      const openDetails = activeEl && typeof activeEl.closest === "function" && activeEl.closest("details[open]") || null;
+      if (openDetails && e.currentTarget.contains(openDetails)) {
+        openDetails.open = false;
+        const sum = openDetails.querySelector(":scope > summary") || openDetails.querySelector("summary");
+        if (sum && typeof sum.focus === "function") {
+          try {
+            sum.focus();
+          } catch (_) {
+          }
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      return;
+    }
+    if (e.target && e.target.tagName === "SUMMARY" && e.target.parentElement?.matches?.('details[data-help-key="adventure_setting_section"]')) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Home" || e.key === "End") {
+        const summaries = Array.from(e.currentTarget.querySelectorAll('details[data-help-key="adventure_setting_section"] > summary')).filter((el) => !el.closest('[hidden], [inert], [aria-hidden="true"]'));
+        const idx = summaries.indexOf(e.target);
+        if (idx >= 0 && summaries.length >= 2) {
+          let nextIdx = idx;
+          if (e.key === "ArrowDown") nextIdx = (idx + 1) % summaries.length;
+          else if (e.key === "ArrowUp") nextIdx = (idx - 1 + summaries.length) % summaries.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = summaries.length - 1;
+          e.preventDefault();
+          e.stopPropagation();
+          try {
+            summaries[nextIdx].focus();
+          } catch (_) {
+          }
+        }
+      }
+    }
+  };
+  return /* @__PURE__ */ React.createElement("div", { "data-adventure-settings": true, onKeyDown: handleSurfaceKeyDown, className: compact ? "as-compact" : "", style: {
     "--as-ink": dark ? "#f8fafc" : "#17233a",
     "--as-muted": dark ? "#cbd5e1" : "#475569",
     "--as-bg": contrast ? "#000" : dark ? "#0f172a" : "#fff",
@@ -84,6 +145,8 @@ function AdventureSettingsSurface({ theme, children, compact = false }) {
   } }, /* @__PURE__ */ React.createElement("style", null, `
       [data-adventure-settings]{color:var(--as-ink);background:var(--as-bg);font-size:14px;line-height:1.5;min-width:0}
       [data-adventure-settings] *{box-sizing:border-box}
+      [data-adventure-settings] :where(button,input,select,textarea,summary,label){touch-action:manipulation}
+      @media (prefers-reduced-motion: reduce){[data-adventure-settings],[data-adventure-settings] *{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
       [data-adventure-settings] [hidden]{display:none!important}
       [data-adventure-settings] .as-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
       [data-adventure-settings].as-compact .as-grid{grid-template-columns:1fr}
@@ -422,21 +485,52 @@ function AdventureSetupEditor(props) {
     }[rigor.conventionsPolicy];
     const stdPreview = rubricApi && typeof rubricApi.resolveWritingStandards === "function" ? rubricApi.resolveWritingStandards({ gradeLevel: props.gradeLevel, inputMode: props.adventureInputMode || "choice", isSocialStoryMode: !!props.isSocialStoryMode, conventionsPolicy: rigor.conventionsPolicy, standardsContext: props.standardsContext, standardsInput: props.standardsInput }) : null;
     const customRows = Array.isArray(rigor.customRubric) ? rigor.customRubric : [];
-    return /* @__PURE__ */ React.createElement(AdventureSettingSection, { title: label("writing_rigor_heading", "Writing rigor & rubric"), summary: rigorSummary }, /* @__PURE__ */ React.createElement("div", { className: "as-grid" }, /* @__PURE__ */ React.createElement("label", { className: "as-field", htmlFor: id + "-rigor-mode", "data-help-key": "adventure_setting_rigor_mode" }, label("rigor_mode_label", "Writing rigor profile"), /* @__PURE__ */ React.createElement("select", { id: id + "-rigor-mode", className: "as-control", value: rigor.rigorMode, disabled: !canEditRigor, onChange: (e) => updateRigor({ rigorMode: e.target.value }) }, /* @__PURE__ */ React.createElement("option", { value: "standards" }, label("rigor_standards_opt", "Standards-Aligned Workshop (Default)")), /* @__PURE__ */ React.createElement("option", { value: "mastery" }, label("rigor_mastery_opt", "Mastery Check (Revision required)")), /* @__PURE__ */ React.createElement("option", { value: "exploratory" }, label("rigor_exploratory_opt", "Casual / Exploratory Creative Play"))), /* @__PURE__ */ React.createElement("span", { className: "as-help" }, rigor.rigorMode === "exploratory" ? "Open creative writing with light guidance and no revision gate." : rigor.rigorMode === "mastery" ? "Close-ended evidence tasks with one required revision attempt before advancing on Developing/Not Yet answers." : "Close-ended writing tasks grounded in grade-level CCSS standards, source-evidence verification, and optional revision."), fixedHint("allowModeSwitch", "rigor-mode")), rigor.rigorMode !== "exploratory" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "as-field", htmlFor: id + "-rubric-preset", "data-help-key": "adventure_setting_rubric_preset" }, label("rubric_preset_label", "Rubric framework"), /* @__PURE__ */ React.createElement("select", { id: id + "-rubric-preset", className: "as-control", value: rigor.rubricPreset, disabled: !canEditRigor, onChange: (e) => updateRigor({ rubricPreset: e.target.value }) }, /* @__PURE__ */ React.createElement("option", { value: "auto" }, "Auto (Grade Level + CCSS)"), /* @__PURE__ */ React.createElement("option", { value: "cer" }, "CER (Claim\u2013Evidence\u2013Reasoning)"), /* @__PURE__ */ React.createElement("option", { value: "race" }, "RACE (Restate, Answer, Cite, Explain)"), /* @__PURE__ */ React.createElement("option", { value: "debate" }, "Argument & Counterclaim"), /* @__PURE__ */ React.createElement("option", { value: "systems" }, "Systems & Tradeoff Memo"), /* @__PURE__ */ React.createElement("option", { value: "custom" }, "Custom Teacher Rubric")), /* @__PURE__ */ React.createElement("span", { className: "as-help" }, "Adapts expectations automatically to ", props.gradeLevel || "the target grade", " and any assigned lesson standards.")), /* @__PURE__ */ React.createElement("label", { className: "as-field", htmlFor: id + "-conventions-policy", "data-help-key": "adventure_setting_conventions_policy" }, label("conventions_policy_label", "Grammar & conventions grading"), /* @__PURE__ */ React.createElement("select", { id: id + "-conventions-policy", className: "as-control", value: rigor.conventionsPolicy, disabled: !canEditRigor, onChange: (e) => updateRigor({ conventionsPolicy: e.target.value }) }, /* @__PURE__ */ React.createElement("option", { value: "coaching_0" }, "Coaching only (0% \u2014 UDL default)"), /* @__PURE__ */ React.createElement("option", { value: "balanced_15" }, "Balanced conventions (15%)"), /* @__PURE__ */ React.createElement("option", { value: "strict_35" }, "Strict grammar & mechanics (35%)"), /* @__PURE__ */ React.createElement("option", { value: "language_50" }, "Language & grammar focus (50%)")), /* @__PURE__ */ React.createElement("span", { className: "as-help" }, convHelp)), /* @__PURE__ */ React.createElement("label", { className: "as-field", htmlFor: id + "-exec-mode", "data-help-key": "adventure_setting_execution_mode" }, label("execution_mode_label", "AI grading pipeline"), /* @__PURE__ */ React.createElement("select", { id: id + "-exec-mode", className: "as-control", value: rigor.executionMode, disabled: !canEditRigor, onChange: (e) => updateRigor({ executionMode: e.target.value }) }, /* @__PURE__ */ React.createElement("option", { value: "two_pass" }, "2-Pass Rigorous Grading (Recommended)"), /* @__PURE__ */ React.createElement("option", { value: "single_pass" }, "Single-Pass Fast (Local / low-latency models)")), /* @__PURE__ */ React.createElement("span", { className: "as-help" }, "2-Pass runs a dedicated objective evaluator before storytelling so creative roleplay never inflates writing scores.")))), rigor.rigorMode !== "exploratory" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "as-check" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: rigor.showSourceDrawer !== false, disabled: !canEditRigor, onChange: (e) => updateRigor({ showSourceDrawer: e.target.checked }) }), /* @__PURE__ */ React.createElement("span", null, "Show numbered Source Reading drawer while writing", /* @__PURE__ */ React.createElement("span", { className: "as-help" }, "Lets students inspect paragraphs (\xB61, \xB62\u2026) and cite text evidence directly inside Adventure Mode."))), /* @__PURE__ */ React.createElement("label", { className: "as-check" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: rigor.allowRevision !== false, disabled: !canEditRigor || rigor.rigorMode === "mastery", onChange: (e) => updateRigor({ allowRevision: e.target.checked }) }), /* @__PURE__ */ React.createElement("span", null, "Offer formative revision when below Proficient", /* @__PURE__ */ React.createElement("span", { className: "as-help" }, "Shows criterion feedback and lets students strengthen Draft 1 into Draft 2 before continuing."))), stdPreview && stdPreview.allStandards && stdPreview.allStandards.length > 0 && /* @__PURE__ */ React.createElement("p", { className: "as-notice", style: { marginTop: 10 } }, /* @__PURE__ */ React.createElement("strong", null, "Active writing standards (", stdPreview.gradeLabel, "): "), stdPreview.allStandards.slice(0, 6).map((s) => s.code).join(" \xB7 ")), rigor.rubricPreset === "custom" && props.isTeacherMode && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 12 } }, /* @__PURE__ */ React.createElement("p", { className: "as-help" }, "Define up to 8 custom criteria (1\u20134 scale), or load a starter template below to customize. Leave weights blank for equal weighting."), rubricApi && rubricApi.CUSTOM_RUBRIC_TEMPLATES && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8, marginBottom: 8 } }, Object.values(rubricApi.CUSTOM_RUBRIC_TEMPLATES).map((tpl) => /* @__PURE__ */ React.createElement(
-      "button",
+    return /* @__PURE__ */ React.createElement(AdventureSettingSection, { title: label("writing_rigor_heading", "Writing rigor & rubric"), summary: rigorSummary }, /* @__PURE__ */ React.createElement("div", { className: "as-grid" }, /* @__PURE__ */ React.createElement("label", { className: "as-field", htmlFor: id + "-rigor-mode", "data-help-key": "adventure_setting_rigor_mode" }, label("rigor_mode_label", "Writing rigor profile"), /* @__PURE__ */ React.createElement("select", { id: id + "-rigor-mode", className: "as-control", value: rigor.rigorMode, disabled: !canEditRigor, onChange: (e) => updateRigor({ rigorMode: e.target.value }) }, /* @__PURE__ */ React.createElement("option", { value: "standards" }, label("rigor_standards_opt", "Standards-Aligned Workshop (Default)")), /* @__PURE__ */ React.createElement("option", { value: "mastery" }, label("rigor_mastery_opt", "Mastery Check (Revision required)")), /* @__PURE__ */ React.createElement("option", { value: "exploratory" }, label("rigor_exploratory_opt", "Casual / Exploratory Creative Play"))), /* @__PURE__ */ React.createElement("span", { className: "as-help" }, rigor.rigorMode === "exploratory" ? "Open creative writing with light guidance and no revision gate." : rigor.rigorMode === "mastery" ? "Close-ended evidence tasks with one required revision attempt before advancing on Developing/Not Yet answers." : "Close-ended writing tasks grounded in grade-level CCSS standards, source-evidence verification, and optional revision."), fixedHint("allowModeSwitch", "rigor-mode")), rigor.rigorMode !== "exploratory" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "as-field", htmlFor: id + "-rubric-preset", "data-help-key": "adventure_setting_rubric_preset" }, label("rubric_preset_label", "Rubric framework"), /* @__PURE__ */ React.createElement("select", { id: id + "-rubric-preset", className: "as-control", value: rigor.rubricPreset, disabled: !canEditRigor, onChange: (e) => updateRigor({ rubricPreset: e.target.value }) }, /* @__PURE__ */ React.createElement("option", { value: "auto" }, "Auto (Grade Level + CCSS)"), /* @__PURE__ */ React.createElement("option", { value: "cer" }, "CER (Claim\u2013Evidence\u2013Reasoning)"), /* @__PURE__ */ React.createElement("option", { value: "race" }, "RACE (Restate, Answer, Cite, Explain)"), /* @__PURE__ */ React.createElement("option", { value: "debate" }, "Argument & Counterclaim"), /* @__PURE__ */ React.createElement("option", { value: "systems" }, "Systems & Tradeoff Memo"), /* @__PURE__ */ React.createElement("option", { value: "custom" }, "Custom Teacher Rubric")), /* @__PURE__ */ React.createElement("span", { className: "as-help" }, "Adapts expectations automatically to ", props.gradeLevel || "the target grade", " and any assigned lesson standards.")), /* @__PURE__ */ React.createElement("label", { className: "as-field", htmlFor: id + "-conventions-policy", "data-help-key": "adventure_setting_conventions_policy" }, label("conventions_policy_label", "Grammar & conventions grading"), /* @__PURE__ */ React.createElement("select", { id: id + "-conventions-policy", className: "as-control", value: rigor.conventionsPolicy, disabled: !canEditRigor, onChange: (e) => updateRigor({ conventionsPolicy: e.target.value }) }, /* @__PURE__ */ React.createElement("option", { value: "coaching_0" }, "Coaching only (0% \u2014 UDL default)"), /* @__PURE__ */ React.createElement("option", { value: "balanced_15" }, "Balanced conventions (15%)"), /* @__PURE__ */ React.createElement("option", { value: "strict_35" }, "Strict grammar & mechanics (35%)"), /* @__PURE__ */ React.createElement("option", { value: "language_50" }, "Language & grammar focus (50%)")), /* @__PURE__ */ React.createElement("span", { className: "as-help" }, convHelp)), /* @__PURE__ */ React.createElement("label", { className: "as-field", htmlFor: id + "-exec-mode", "data-help-key": "adventure_setting_execution_mode" }, label("execution_mode_label", "AI grading pipeline"), /* @__PURE__ */ React.createElement("select", { id: id + "-exec-mode", className: "as-control", value: rigor.executionMode, disabled: !canEditRigor, onChange: (e) => updateRigor({ executionMode: e.target.value }) }, /* @__PURE__ */ React.createElement("option", { value: "two_pass" }, "2-Pass Rigorous Grading (Recommended)"), /* @__PURE__ */ React.createElement("option", { value: "single_pass" }, "Single-Pass Fast (Local / low-latency models)")), /* @__PURE__ */ React.createElement("span", { className: "as-help" }, "2-Pass runs a dedicated objective evaluator before storytelling so creative roleplay never inflates writing scores.")))), rigor.rigorMode !== "exploratory" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("label", { className: "as-check" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: rigor.showSourceDrawer !== false, disabled: !canEditRigor, onChange: (e) => updateRigor({ showSourceDrawer: e.target.checked }) }), /* @__PURE__ */ React.createElement("span", null, "Show numbered Source Reading drawer while writing", /* @__PURE__ */ React.createElement("span", { className: "as-help" }, "Lets students inspect paragraphs (\xB61, \xB62\u2026) and cite text evidence directly inside Adventure Mode."))), /* @__PURE__ */ React.createElement("label", { className: "as-check" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: rigor.allowRevision !== false, disabled: !canEditRigor || rigor.rigorMode === "mastery", onChange: (e) => updateRigor({ allowRevision: e.target.checked }) }), /* @__PURE__ */ React.createElement("span", null, "Offer formative revision when below Proficient", /* @__PURE__ */ React.createElement("span", { className: "as-help" }, "Shows criterion feedback and lets students strengthen Draft 1 into Draft 2 before continuing."))), stdPreview && stdPreview.allStandards && stdPreview.allStandards.length > 0 && /* @__PURE__ */ React.createElement("p", { className: "as-notice", style: { marginTop: 10 } }, /* @__PURE__ */ React.createElement("strong", null, "Active writing standards (", stdPreview.gradeLabel, "): "), stdPreview.allStandards.slice(0, 6).map((s) => s.code).join(" \xB7 ")), rigor.rubricPreset === "custom" && props.isTeacherMode && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 12 } }, /* @__PURE__ */ React.createElement("p", { className: "as-help" }, "Define up to 8 custom criteria (1\u20134 scale), or load a starter template below to customize. Leave weights blank for equal weighting."), rubricApi && rubricApi.CUSTOM_RUBRIC_TEMPLATES && /* @__PURE__ */ React.createElement(
+      "div",
       {
-        key: tpl.id,
-        type: "button",
-        className: "as-button",
-        disabled: !canEditRigor,
-        onClick: () => updateRigor({
-          customRubric: tpl.criteria.map((c) => ({ ...c, levels: { ...c.levels } })),
-          ...tpl.conventionsPolicy ? { conventionsPolicy: tpl.conventionsPolicy } : {}
-        })
+        "data-adventure-rubric-templates": "true",
+        role: "group",
+        "aria-label": label("rubric_preset_label", "Rubric framework"),
+        onKeyDown: (e) => {
+          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft" && e.key !== "Home" && e.key !== "End") return;
+          const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])"));
+          if (btns.length < 2) return;
+          const idx = btns.indexOf(e.target?.closest?.("button"));
+          if (idx < 0) return;
+          const rtl = _isAdventureSettingsRtl(e.currentTarget);
+          const nextKey = rtl ? "ArrowLeft" : "ArrowRight";
+          const prevKey = rtl ? "ArrowRight" : "ArrowLeft";
+          let nextIdx = idx;
+          if (e.key === nextKey) nextIdx = (idx + 1) % btns.length;
+          else if (e.key === prevKey) nextIdx = (idx - 1 + btns.length) % btns.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = btns.length - 1;
+          else return;
+          e.preventDefault();
+          try {
+            btns[nextIdx].focus();
+          } catch (_) {
+          }
+        },
+        style: { display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8, marginBottom: 8 }
       },
-      "Load ",
-      tpl.label
-    ))), (() => {
+      Object.values(rubricApi.CUSTOM_RUBRIC_TEMPLATES).map((tpl) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: tpl.id,
+          type: "button",
+          className: "as-button",
+          disabled: !canEditRigor,
+          onClick: () => updateRigor({
+            customRubric: tpl.criteria.map((c) => ({ ...c, levels: { ...c.levels } })),
+            ...tpl.conventionsPolicy ? { conventionsPolicy: tpl.conventionsPolicy } : {}
+          })
+        },
+        "Load ",
+        tpl.label
+      ))
+    ), (() => {
       const explicitWeights = customRows.map((r) => Number(r.weight)).filter((n) => Number.isFinite(n) && n > 0);
       const totalW = explicitWeights.reduce((a, b) => a + b, 0);
       if (!explicitWeights.length) return null;

@@ -113,6 +113,29 @@ describe('native AlloPack authoring coverage', () => {
     expect(report.value.history.map(i => i.data)).toEqual(history.map(i => i.data));
   });
 
+  it.each(['single', 'worksheet'])('preserves optional %s math hints separately from worked steps and bounds them', shape => {
+    const step = { explanation: 'Add one to two to get three.', hint: 'Start at two and count on.' };
+    const row = { answer: 3, steps: [step] };
+    const data = shape === 'single' ? { problem: '2 + 1', ...row } : { problems: [{ question: '2 + 1', ...row }] };
+    const item = { id: 'counting', type: 'math', title: 'Count on', data };
+    for (const hint of ['Start at two and count on.', 'x'.repeat(1000)]) {
+      step.hint = hint;
+      const result = pack(item);
+      expect(result.ok, JSON.stringify(result.errors)).toBe(true);
+      const restored = JSON.parse(service.exportPack(result.value, native).json);
+      expect(service.validatePack(restored, native).ok).toBe(true);
+      expect(restored.history[0].data).toEqual(data);
+    }
+    for (const hint of ['x'.repeat(1001), { text: 'Invalid' }, 42, null]) {
+      step.hint = hint;
+      const result = pack(item);
+      expect(result.ok).toBe(false);
+      expect(result.errors).toContainEqual(expect.objectContaining({
+        code: 'invalid-math-hint', path: expect.stringMatching(/\.steps\[0\]\.hint$/),
+      }));
+    }
+  });
+
   it('attaches native single/timeline images without mutating the input', () => {
     const image = JSON.parse(readFileSync('allopacks/current/water_cycle_grade6.allopack.json')).history.find(item => item.type === 'glossary').data[0].image;
     const timeline = pack(examples.find(item => item.type === 'timeline')).value;

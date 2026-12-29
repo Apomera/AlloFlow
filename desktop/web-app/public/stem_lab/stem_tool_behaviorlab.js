@@ -1871,6 +1871,34 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     });
   } catch (_) {}
 
+  function BehaviorLabSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#1e293b', color: '#e2e8f0', border: '1px solid #94a3b8', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#f8fafc', color: '#1e293b', border: '1px solid #475569', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-behaviorlab-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 12px', marginTop: 8, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-behaviorlab-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
   window.StemLab.registerTool('behaviorLab', {
     icon: "🐭",
     label: "Behavior Lab",
@@ -1939,7 +1967,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var canvasNarrate = ctx.canvasNarrate;
 
       // ── Tool body (behaviorLab) ──
-      return (function() {
+      var _blOut = (function() {
 var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToolData)) ? labToolData : {};
 // Live ref to `d` for the rAF chamber loop. The animation useEffect's
 // deps are [blPhase, blPaused, d.blSpeed] but the loop body reads
@@ -8849,6 +8877,72 @@ dataRef.current = d;
 
           );
       })();
+      var exportBehaviorLabSheetHtml = function() {
+        var esc = function(s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        };
+        var bd = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToolData)) ? labToolData : {};
+        var lvlNum = (typeof bd.blLevel === 'number' && isFinite(bd.blLevel)) ? bd.blLevel : 1;
+        var phaseStr = (typeof bd.blPhase === 'string' && bd.blPhase) ? bd.blPhase : 'intro';
+        var schedStr = (typeof bd.blSchedule === 'string' && bd.blSchedule) ? bd.blSchedule : 'Level-guided operant schedule';
+        var ticksNum = (typeof bd.blTick === 'number' && isFinite(bd.blTick)) ? bd.blTick : 0;
+        var cumPts = Array.isArray(bd.blCumRecord) ? bd.blCumRecord.length : 0;
+        var metaRows = [
+          ['Active Workspace', phaseStr],
+          ['Current Level', 'Level ' + String(lvlNum) + ' of 9'],
+          ['Reinforcement Schedule', schedStr],
+          ['Simulation Ticks Logged', String(ticksNum)],
+          ['Cumulative Record Data Points', String(cumPts)]
+        ].map(function(r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Behavior Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#1e293b;margin:0 0 6px;}h2{color:#334155;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f1f5f9;}.box{border:1.5px solid #475569;border-radius:8px;padding:12px;background:#f8fafc;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+          '<h1>AlloFlow Behavior Lab Sheet</h1>' +
+          '<p>Zero-PII printable offline behavioral science lab sheet \u00B7 Three-term contingency (ABC), reinforcement schedules, and supportive ethics.</p>' +
+          '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Operant Schedules &amp; ABC Framework</h2><table><thead><tr><th>Concept</th><th>Pattern &amp; Classroom Connection</th></tr></thead><tbody>' +
+          '<tr><td><strong>Three-Term Contingency</strong></td><td>Antecedent (what happens before) \u2192 Behavior (observable action) \u2192 Consequence (what follows).</td></tr>' +
+          '<tr><td><strong>FR / VR / FI / VI</strong></td><td>Ratio schedules depend on response count (high steady rate for VR); interval schedules depend on elapsed time (scallop for FI).</td></tr>' +
+          '<tr><td><strong>Four Functions &amp; Ethics</strong></td><td>Escape, Attention, Tangible, Sensory \u2014 prioritize dignity, assent, and neurodiversity-affirming environmental supports.</td></tr>' +
+          '</tbody></table>' +
+          '<div class="box"><strong>Student Data &amp; Ethics Reflection</strong>' +
+          '<p>1. Describe the shape of the cumulative response curve you observed and which schedule produced it:<br>________________________________________________________________________</p>' +
+          '<p>2. How can changing the antecedent environment support a learner respectfully before a challenge escalates?<br>________________________________________________________________________</p></div>' +
+          '</main></body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-behaviorlab-lab-sheet.html';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+          var srMsg = __alloT('stem.behaviorlab.sr_sheet_exported', 'Exported printable zero-PII Behavior Lab Sheet (.html).');
+          if (typeof announceToSR === 'function') announceToSR(srMsg);
+          if (typeof addToast === 'function') addToast(__alloT('stem.behaviorlab.toast_sheet_exported', 'Behavior Lab Sheet (.html) downloaded'), 'success');
+        } catch (_) {}
+      };
+      return h(
+        React.Fragment,
+        null,
+        _blOut,
+        h(BehaviorLabSheetExportBar, {
+          React: React,
+          isDark: !!ctx.isDark && !ctx.isContrast,
+          isContrast: !!ctx.isContrast,
+          onExport: exportBehaviorLabSheetHtml,
+          ariaLabel: __alloT('stem.behaviorlab.export_lab_sheet_aria', 'Export printable zero-PII Behavior Lab Sheet HTML'),
+          label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.behaviorlab.export_lab_sheet', 'Lab Sheet (.html)')
+        })
+      );
     }
   });
 

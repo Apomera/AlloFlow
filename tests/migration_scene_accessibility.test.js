@@ -95,7 +95,7 @@ describe('Migration 3D scene orientation and feedback', () => {
     expect(ui.stage.getAttribute('data-flight-ready')).not.toBe('true');
     expect(ui.stage.querySelector('.migration-flight-stage-status').textContent).toContain('Preparing');
     expect(ui.help.textContent).toMatch(/arrow/i); expect(ui.help.textContent).toMatch(/zoom/i);
-    expect(ui.help.textContent).toMatch(/Space/); expect(ui.help.textContent).toMatch(/focus/i);
+    expect(ui.help.textContent).toMatch(/Space/); expect(ui.help.textContent).toMatch(/Tab key/);
     expect(ui.writes).toEqual([]);
   });
 
@@ -119,7 +119,7 @@ describe('Migration 3D scene orientation and feedback', () => {
     expect(label).toMatch(/selected route/i); expect(label).not.toMatch(/traveling/i);
     expect(references(ui, 'aria-describedby').map(node => node.textContent).join(' ')).toMatch(/Selected camera:\s*Study/i);
     ui.set({ flightCamera: 'side', flightWind: 10 });
-    expect(ui.stage.getAttribute('aria-label')).toContain('Along-route wind: +22.4 mph');
+    expect(ui.stage.getAttribute('aria-label')).toContain('Wind: 22 mph from behind');
     expectSummary(ui, [/Side/]);
   });
 

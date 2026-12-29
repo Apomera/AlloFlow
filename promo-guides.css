@@ -93,9 +93,10 @@ body.briefing-deck { background:#111b39; page:briefing }
     *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important }
 }
 @media (forced-colors: active) {
-    main, header, .example, #teacher-note, .kit li { background:Canvas !important; color:CanvasText !important; border:1px solid CanvasText !important; box-shadow:none !important }
-    button { background:ButtonFace !important; color:ButtonText !important; border:1px solid ButtonText !important }
-    :focus-visible, main:focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important }
+    main,header,.example,#teacher-note,.kit li,.briefing-deck section { background:Canvas !important; color:CanvasText !important; border:1px solid CanvasText !important; box-shadow:none !important }
+    button,#teacher-note input { background:ButtonFace !important; color:ButtonText !important; border:1px solid ButtonText !important }
+    .briefing-deck button:disabled { color:GrayText !important; border-color:GrayText !important }
+    :focus-visible,main:focus-visible,.briefing-deck nav :focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important }
 }
 @media print {
     .jump, .no-print, button { display:none !important }

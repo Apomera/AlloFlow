@@ -117,22 +117,15 @@ describe('Symbol Studio Phase 1 — Reading-theme parity & IndexedDB media store
 });
 
 describe('Symbol Studio Phase 2 — 4-Pillar navigation, offline-first symbols & manual authoring', () => {
-  it('renders 4-pillar workspace switcher and switches between pillars cleanly', async () => {
+  it('keeps the four workspace groups and all nine tools in the compact selector', async () => {
     await mountStudio('symbols');
-    const nav = host.querySelector('nav[aria-label="Workspace groups"]');
-    expect(nav).toBeTruthy();
-    const pillarLabels = [...nav.querySelectorAll('button')].map((b) => b.textContent);
-    expect(pillarLabels).toEqual(['Create', 'Library', 'Practice', 'Progress']);
-
-    await act(async () => {
-      nav.querySelectorAll('button')[0].click(); // Create -> board
-    });
-    expect(host.querySelector('#ss-tab-board').getAttribute('aria-selected')).toBe('true');
-
-    await act(async () => {
-      nav.querySelectorAll('button')[3].click(); // Progress -> garden
-    });
-    expect(host.querySelector('#ss-tab-garden').getAttribute('aria-selected')).toBe('true');
+    const nav = control('All tools');
+    expect([...nav.querySelectorAll('optgroup')].map(group => group.label)).toEqual(['Create', 'Library', 'Practice', 'Progress']);
+    expect([...nav.options].map(item => item.value).sort()).toEqual(['board','books','garden','quest','quickboards','saved','schedule','search','stories','symbols']);
+    for (const id of ['board','garden']) {
+      await act(async()=>{nav.value=id;nav.dispatchEvent(new Event('change',{bubbles:true}));});
+      expect(host.querySelector('#ss-tab-'+id).getAttribute('aria-selected')).toBe('true');
+    }
   }, 15000);
 
   it('builds a board completely offline using manual "+ Add Cell", offline SymbolBank resolution, and Cell Inspector', async () => {
@@ -185,19 +178,25 @@ describe('Symbol Studio Phase 2 — 4-Pillar navigation, offline-first symbols &
     await mountStudio('stories', { onCallImagen: null, onCallGemini: null });
 
     await click('Start a blank social story manually');
-    expect(host.textContent).toContain('Page 1 of 3');
-
+    expect(host.textContent).toContain('Page 1 of 1');
+    expect(control('Story page text').value).toBe('');
+    await typeInto('Story page text','Today we can visit the park.');
+    await click('Save story page text');
     await click('Add story page');
-    expect(host.textContent).toContain('Page 4 of 4');
-
-    await click('Move story page 4 earlier');
-    expect(host.textContent).toContain('Page 3 of 4');
+    expect(host.textContent).toContain('Page 2 of 2');
+    expect(control('Story page text').value).toBe('');
+    await typeInto('Story page text','I like to swing.');
+    await click('Save story page text');
+    await click('Move story page 2 earlier');
+    expect(host.textContent).toContain('Page 1 of 2');
+    expect(host.querySelector('.ss-story-page p').textContent).toBe('I like to swing.');
   });
 
   it('collapses Communication Builder, saves/loads Quick Boards, and exposes HTML export for all modes', async () => {
     await mountStudio('quickboards', { onCallImagen: null, onCallGemini: null });
 
-    // Collapse Communication Builder
+    expect(control('Expand Communication Builder').getAttribute('aria-expanded')).toBe('false');
+    await click('Expand Communication Builder');
     await click('Collapse Communication Builder');
     expect(control('Expand Communication Builder').getAttribute('aria-expanded')).toBe('false');
 

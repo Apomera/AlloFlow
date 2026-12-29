@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // 2026-12-23: Comprehensive regression gate for Packets Polish Batches A, B, and C:
 //   A: IT verifier clean (result=closed, look=0, notExpected=0) + OWNER_PAGES routing + IT/format docs + smoke gate
-//   B: Unified 48-link canonical top menu across all 48 pages + dynamic hub search/filter bar on packets.html
+//   B: Canonical top-menu destinations and dynamic hub search/filter bar on packets.html
 //   C: Playlist/Drive/DI-script hooks on 6-12 makers + all 14 DI studios wired for lazy DI audio + SEL Vertex Kore narration
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -58,7 +58,7 @@ describe('Packets Polish Batch A — IT verifier, Change-this-file routing, docs
       'packets-grammar.html',
       'packets-my-progress.html',
       'packets_comp_audio_shards/',
-      'packets_gram_model_audio.js',
+      'packets_gram_audio_shards/',
       'packets_morph_context_audio.js',
       'packets_read_aloud_*.js',
       'Read-Back Mic',
@@ -80,8 +80,11 @@ describe('Packets Polish Batch A — IT verifier, Change-this-file routing, docs
   });
 });
 
-describe('Packets Polish Batch B — Unified 49-link navigation & packets.html dynamic search/filter bar', () => {
-  it('syncs all 49 top-menu pages to 49 canonical links including Guided Reading Pathway and Grades 6-12 pages', () => {
+describe('Packets Polish Batch B — Unified navigation & packets.html dynamic search/filter bar', () => {
+  it('includes every canonical tool on all menus including the new teacher workspace', () => {
+    const canonical = require('../dev-tools/check_packets_consistency.cjs').loadTopMenuGroups(ROOT)
+      .flatMap(group => group.links.map(([href]) => href));
+    expect(canonical).toHaveLength(54);
     const htmlPages = fs.readdirSync(ROOT).filter((f) => /^packets.*\.html$/.test(f)).sort();
     let withNav = 0;
     for (const f of htmlPages) {
@@ -90,14 +93,20 @@ describe('Packets Polish Batch B — Unified 49-link navigation & packets.html d
       if (!m) continue;
       withNav++;
       const links = m[0].match(/<a\b/g) || [];
-      expect(links.length, f + ' nav link count').toBe(49);
-      expect(m[0], f + ' includes pathway').toContain('packets-pathway.html');
+      const hrefs = [...m[0].matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+      // Supplemental local pages may include their own destination. The teacher
+      // workspace must have the same full menu as the published pages.
+      const extraSelf = !canonical.includes(f) && f !== 'packets-reading-plan.html' && hrefs.includes(f);
+      const expected = extraSelf ? canonical.concat(f) : canonical.slice();
+      expect(links.length, f + ' nav link count').toBe(expected.length);
+      expect(hrefs.sort(), f + ' tool destinations').toEqual(expected.sort());
       expect(m[0], f + ' includes comprehension').toContain('packets-comprehension.html');
       expect(m[0], f + ' includes morphology').toContain('packets-morphology.html');
       expect(m[0], f + ' includes grammar').toContain('packets-grammar.html');
       expect(m[0], f + ' includes my-progress').toContain('packets-my-progress.html');
     }
-    expect(withNav).toBe(49);
+    expect(read('packets-reading-plan.html')).toContain('aria-label="Other Packets tools"');
+    expect(withNav).toBe(54 + Number(htmlPages.includes('packets-math-pathway.html')));
   });
 
   it('injects the client-side search and grade/role filter bar into packets.html at runtime and filters tools accurately', () => {

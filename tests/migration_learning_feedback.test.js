@@ -4,8 +4,8 @@ import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helper
 const { act } = React;
 const roots = new Set();
 const clone = value => JSON.parse(JSON.stringify(value));
-const baselineMessage = 'Baseline captured. Change only your chosen flight variable, then record a trial.';
-const loadedMessage = 'Starting flight loaded. Change only the named control. Earlier attempts and other investigations are still saved.';
+const baselineMessage = 'Baseline saved. Change only the thing you chose, then record a trial.';
+const loadedMessage = 'The challenge is set up. Change only the control it names. Your earlier attempts are still saved.';
 let tool;
 function walk(node, predicate, found = []) {
   if (!node || typeof node !== 'object') return found;
@@ -140,7 +140,7 @@ describe('Owned local confirmations for migration learning activities', () => {
   it('announces baseline restoration without changing investigation evidence or the selected camera', () => {
     const ui = fixture(), before = clone(ui.state); ui.click(ui.action('investigation', 'baseline'));
     ui.set({ flightWind: 6 }); const button = ui.action('investigation', 'restore'); ui.click(button);
-    expect(ui.status('investigation').textContent).toBe('Baseline flight controls restored. Your investigation notes and trials are still saved.');
+    expect(ui.status('investigation').textContent).toBe('You are back at your baseline. Your notes and trials are still saved.');
     expect(ui.state.flightWind).toBe(0); expect(ui.state.flightCamera).toBe('study'); expect(document.activeElement).toBe(button); expectOtherWork(ui, before);
   });
 

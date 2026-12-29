@@ -168,8 +168,23 @@ function TeacherHistoryTab({
   const Layers = icon('Layers');
   const Plus = icon('Plus');
 
+  const handleRosterRovingKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const isRtl = typeof document !== 'undefined' && ((document.documentElement && document.documentElement.dir === 'rtl') || (event.currentTarget && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl'));
+    const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    if (event.key !== nextKey && event.key !== prevKey && event.key !== 'Home' && event.key !== 'End') return;
+    const items = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+    const idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === 'Home') items[0].focus();
+    else if (event.key === 'End') items[items.length - 1].focus();
+    else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+  };
+
   return (
-    <div id="ui-roster-strip" data-help-key="class_groups_strip" className="bg-white rounded-lg border border-slate-400 overflow-hidden shrink-0">
+    <div id="ui-roster-strip" data-help-key="class_groups_strip" className="bg-white rounded-lg border border-slate-400 overflow-hidden shrink-0 text-start">
       <div className="p-3 bg-indigo-50 border-b border-indigo-100 flex justify-between items-center">
         <div className="text-sm font-bold text-indigo-800 flex items-center gap-2">
           <ClipboardList size={16} aria-hidden="true" /> {t('roster.strip_title') || 'Class Groups'}
@@ -189,7 +204,7 @@ function TeacherHistoryTab({
       <div className="p-3">
         {hasGroups ? (
           <>
-            <div className="flex flex-wrap gap-1.5 mb-2">
+            <div data-roster-group-pills="true" onKeyDown={handleRosterRovingKeyDown} className="flex flex-wrap gap-1.5 mb-2">
               {groupEntries.map(([gid, g]) => {
                 const isApplied = String(appliedGroupId) === String(gid);
                 const gGrade = g.profile?.gradeLevel || g.grade || '';
@@ -231,7 +246,7 @@ function TeacherHistoryTab({
         {canQuickAdd && <button ref={quickToggleRef} type="button" onClick={toggleQuickGroup} disabled={quickSaving} aria-expanded={quickOpen} aria-controls="roster-quick-group-form" className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
           <Plus size={14} aria-hidden="true" /> {label('roster.quick_add', 'Add group')}
         </button>}
-        {quickOpen && canQuickAdd && <form id="roster-quick-group-form" onSubmit={submitQuickGroup} onKeyDown={(event) => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Escape' && !quickSaving) { event.preventDefault(); event.stopPropagation(); setQuickOpen(false); setQuickMessage(null); if (quickToggleRef.current?.isConnected) quickToggleRef.current.focus(); } }} className="mt-2 grid gap-2 border-t border-slate-200 pt-3" aria-busy={quickSaving} aria-label={label('roster.quick_add', 'Add group')}>
+        {quickOpen && canQuickAdd && <form id="roster-quick-group-form" onSubmit={submitQuickGroup} onKeyDown={(event) => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Escape' && !quickSaving) { try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {} event.preventDefault(); event.stopPropagation(); setQuickOpen(false); setQuickMessage(null); if (quickToggleRef.current?.isConnected) quickToggleRef.current.focus(); } }} className="mt-2 grid gap-2 border-t border-slate-200 pt-3" aria-busy={quickSaving} aria-label={label('roster.quick_add', 'Add group')}>
           <label className="grid gap-1 text-xs font-semibold text-slate-700">{label('roster.quick_name', 'Group name')}
             <input ref={quickNameRef} value={quickName} disabled={quickSaving} onChange={event => { setQuickName(event.target.value); setQuickMessage(null); }} maxLength={60} className="min-h-11 min-w-0 rounded-lg border border-slate-400 bg-white px-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" />
           </label>
@@ -247,7 +262,7 @@ function TeacherHistoryTab({
               </select>
             </label>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div data-roster-quick-actions="true" onKeyDown={handleRosterRovingKeyDown} className="flex flex-wrap gap-2">
             <button type="submit" disabled={quickSaving} className="min-h-11 rounded-lg bg-indigo-700 px-3 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{quickSaving ? label('common.saving', 'Saving...') : label('roster.quick_add', 'Add group')}</button>
             <button type="button" disabled={quickSaving} onClick={() => { setQuickOpen(false); setQuickMessage(null); if (quickToggleRef.current?.isConnected) quickToggleRef.current?.focus(); }} className="min-h-11 rounded-lg border border-slate-400 px-3 text-xs font-bold text-slate-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{label('common.cancel', 'Cancel')}</button>
           </div>

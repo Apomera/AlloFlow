@@ -3,6 +3,41 @@
   const kit = w.AlloPacketClass, build = w.AlloPacketClassBuild, service = w.AlloPacketClassMailbox;
   const levels = w.AlloPacketClassLevels;
   const returns = w.AlloPacketClassReturns;
+
+  // On-demand local script loader (strict CSP 'self' allowlist; supports http/https/file).
+  const OPTIONAL_CLASS_LOADS = Object.create(null);
+  const OPTIONAL_CLASS_SCRIPTS = {
+    'packets_results_reader.js': () => w.AlloPacketResults || null,
+    'packet_vocab_builder.js': () => w.AlloPacketVocab || null
+  };
+  function ensureClassOptionalScript(file) {
+    const getter = Object.prototype.hasOwnProperty.call(OPTIONAL_CLASS_SCRIPTS, file) ? OPTIONAL_CLASS_SCRIPTS[file] : null;
+    if (!getter) return Promise.resolve(null);
+    const ready = getter();
+    if (ready) return Promise.resolve(ready);
+    if (!doc || !doc.head) return Promise.resolve(null);
+    if (!OPTIONAL_CLASS_LOADS[file]) {
+      OPTIONAL_CLASS_LOADS[file] = new Promise(resolve => {
+        let settled = false;
+        const sc = doc.createElement('script');
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          sc.onload = sc.onerror = null;
+          sc.remove();
+          const val = getter();
+          if (!val) delete OPTIONAL_CLASS_LOADS[file];
+          resolve(val || null);
+        };
+        const timer = setTimeout(finish, 12000);
+        sc.src = file;
+        sc.onload = sc.onerror = finish;
+        try { doc.head.appendChild(sc); } catch (_) { finish(); }
+      });
+    }
+    return OPTIONAL_CLASS_LOADS[file];
+  }
   const studioHelpers = () => (w && w.AlloPacketStudioHelpers) ? w.AlloPacketStudioHelpers : null;
   const safeJsonReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
   const parseJsonSafe = (raw, fallback = null) => {
@@ -27,6 +62,74 @@
   const $ = id => doc.getElementById(id);
   const show = (id, on) => { $(id).hidden = !on; };
   const say = (id, text) => { $(id).textContent = text; };
+  function ensureSrStatus() {
+    let node = $('class-sr-status');
+    if (!node && doc && doc.body) {
+      node = doc.createElement('div');
+      node.id = 'class-sr-status';
+      node.className = 'sr-only';
+      ($('main') || doc.body).appendChild(node);
+    }
+    if (node) {
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    const notice = $('notice');
+    if (notice) {
+      notice.setAttribute('role', 'status');
+      notice.setAttribute('aria-live', 'polite');
+      notice.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+  function announce(msg) {
+    const sr = ensureSrStatus();
+    if (sr) sr.textContent = String(msg == null ? '' : msg);
+  }
+  function prefersReducedMotion() {
+    try { return !!(w && w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; }
+  }
+  function safeScrollIntoView(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    const merged = Object.assign({ block: 'nearest' }, opts || {});
+    if (prefersReducedMotion()) merged.behavior = 'auto';
+    try { node.scrollIntoView(merged); } catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+  }
+  let cvdOn = !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  function applyCvdPalette(on) {
+    cvdOn = !!on;
+    if (doc && doc.documentElement) {
+      if (cvdOn) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else doc.documentElement.removeAttribute('data-cvd-palette');
+    }
+    const btn = $('class-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+      btn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+  function toggleCvdPalette() {
+    applyCvdPalette(!cvdOn);
+    announce(cvdOn ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+  function wireRovingBar(container, selector) {
+    if (!container || container.getAttribute('data-class-roving') === '1') return;
+    container.setAttribute('data-class-roving', '1');
+    container.addEventListener('keydown', ev => {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      const k = ev.key;
+      if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+      const list = Array.from(container.querySelectorAll(selector)).filter(n => !n.hidden && !n.disabled && !(n.closest && n.closest('[hidden]')));
+      if (list.length < 2) return;
+      let idx = list.indexOf(doc.activeElement);
+      if (idx < 0 && ev.target) idx = list.indexOf(ev.target);
+      if (idx < 0) return;
+      ev.preventDefault();
+      const next = k === 'Home' ? 0 : k === 'End' ? list.length - 1 : (idx + (k === 'ArrowRight' ? 1 : -1) + list.length) % list.length;
+      if (list[next] && typeof list[next].focus === 'function') list[next].focus();
+    });
+  }
   const pages = ['class', 'materials', 'review', 'share-panel', 'dashboard', 'progress'];
   let sampleClass = false, startingWithNames = false;
   const previews = [];
@@ -89,6 +192,7 @@
     drafts.visit(name);
     show('resume', name === 'class' && !group);
     const making = name !== 'dashboard' && name !== 'progress';
+    if (!making && !w.AlloPacketResults) ensureClassOptionalScript('packets_results_reader.js');
     show('local', name === 'class' || name === 'share-panel');
     doc.querySelector('.steps').hidden = !making;
     doc.querySelector('.class-head p').hidden = name !== 'class' || !!group;
@@ -97,15 +201,20 @@
       if (i === step) li.setAttribute('aria-current', 'step');
       else li.removeAttribute('aria-current');
       li.classList.toggle('done', i < step);
+      li.setAttribute('data-cvd-cue', i === step ? 'step-active' : i < step ? 'step-done' : 'step-pending');
       const btn = li.querySelector('.step-btn');
-      if (btn) btn.disabled = !(i < step);
+      if (btn) {
+        btn.disabled = !(i < step);
+        btn.setAttribute('data-cvd-cue', i === step ? 'step-active' : i < step ? 'step-done' : 'step-pending');
+      }
     });
     const title = $(name).querySelector('h2');
     // A file picker can replace the contents of the same busy panel. Wait
     // for the task to release it before returning keyboard focus inside.
     if ($(name).inert) pendingTitle = title;
     else title.focus({ preventScroll: true });
-    title.scrollIntoView({ block: 'nearest' });
+    safeScrollIntoView(title, { block: 'nearest' });
+    if (title && title.textContent) announce('Opened ' + title.textContent.trim() + '.');
   }
   async function task(job) {
     if (busy) return;
@@ -130,6 +239,7 @@
     const sh = studioHelpers();
     if (sh && typeof sh.downloadBlob === 'function' && w && w.URL && typeof w.URL.createObjectURL === 'function') {
       sh.downloadBlob(doc, w, name, contents, mime, { revokeMs: 30000 });
+      announce('Saved ' + name + '.');
       return;
     }
     const blob = contents instanceof Blob ? contents : new Blob([contents], { type: mime });
@@ -145,6 +255,7 @@
       if (a.parentNode) a.parentNode.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(href); } catch (_) {} }, ok ? 30000 : 0);
     }
+    if (ok) announce('Saved ' + name + '.');
   }
   function openFile(source, handle) {
     const el = $(source);
@@ -294,15 +405,20 @@
     for (const student of group.students) {
       const row = add(host, 'details'), label = add(row, 'summary');
       row.setAttribute('name','student-editor');
+      row.setAttribute('data-cvd-cue', Object.keys(student.profile || {}).length ? 'student-custom' : 'student-default');
       const r = { code:student.code, row, label };
       rows.push(r);
       add(label, 'strong', student.code);
       const info = add(label, 'span', '', 'small');
-      const update = () => { info.textContent = brief(kit.resolve(group, student)); refreshRoll(); };
+      const update = () => {
+        info.textContent = brief(kit.resolve(group, student));
+        row.setAttribute('data-cvd-cue', Object.keys(student.profile || {}).length ? 'student-custom' : 'student-default');
+        refreshRoll();
+      };
       info.textContent = brief(kit.resolve(group, student));
       row.ontoggle = () => {
         if (!row.open || !row.isConnected) return;
-        if (label.getBoundingClientRect().top < 0) label.scrollIntoView({block:'start'});
+        if (label.getBoundingClientRect().top < 0) safeScrollIntoView(label, { block: 'start' });
         if (row.childElementCount > 1) return;
         fields(row, student.profile, base, update);
         const tools = add(row, 'div', '', 'class-tools');
@@ -313,7 +429,7 @@
           row.open = false;
           next.row.open = true;
           next.label.focus({preventScroll:true});
-          next.label.scrollIntoView({block:'start'});
+          safeScrollIntoView(next.label, { block: 'start' });
         });
         r.next.hidden = matches.indexOf(r) === matches.length - 1;
         button(tools, 'Done', () => {
@@ -326,7 +442,7 @@
     filter();
   }
   for (const panel of doc.querySelectorAll('details[name="class-settings"]')) panel.ontoggle = () => {
-    if (panel.open && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({block:'start'});
+    if (panel.open && panel.getBoundingClientRect().top < 0) safeScrollIntoView(panel, { block: 'start' });
   };
   function refreshRoll() {
     const plans = kit.plan(group);
@@ -1257,6 +1373,9 @@
     w.AlloPacketClassActiveCodes = () => (group && Array.isArray(group.students)) ? group.students.map(s => s.code) : [];
     w.AlloPacketClassPathwayRoster = domain => getPathwayRoster(domain);
     if (!same) {
+      missingAudio = new Map();
+      missingAudioLang = '';
+      sharedDraft?.resetSession();
       drafts.reset();
       edits.reset(group);
       materials.clear();
@@ -1273,6 +1392,49 @@
     for (const el of $('class').querySelectorAll('details')) el.open = false;
     $('common').replaceChildren();
     $('individuals').replaceChildren();
+    let kioskBar = $('class-kiosk-bar');
+    if (kioskBar) kioskBar.remove();
+    if (next && Array.isArray(next.students) && next.students.length && $('students')) {
+      const codesParam = next.students.slice(0, 40).map(s => encodeURIComponent(String(s.code || '').trim()) + ':1').filter(Boolean).join(',');
+      if (codesParam) {
+        kioskBar = doc.createElement('div');
+        kioskBar.id = 'class-kiosk-bar';
+        kioskBar.className = 'class-kiosk-bar no-print';
+        kioskBar.setAttribute('data-class-kiosk-bar', '1');
+        kioskBar.setAttribute('data-cvd-cue', 'kiosk-bar');
+        add(kioskBar, 'strong', 'Chromebook Pathway Kiosk (' + next.students.length + ' code names)');
+        const rLink = add(kioskBar, 'a', 'Open Guided Reading Kiosk');
+        rLink.className = 'btn btn-small';
+        rLink.href = 'packets-pathway.html#zen=1&roster=' + codesParam;
+        rLink.target = '_blank';
+        rLink.rel = 'noopener noreferrer';
+        rLink.setAttribute('data-class-reading-kiosk', '1');
+        const mLink = add(kioskBar, 'a', 'Open Guided Math Kiosk');
+        mLink.className = 'btn btn-small';
+        mLink.href = 'packets-math-pathway.html#zen=1&roster=' + codesParam;
+        mLink.target = '_blank';
+        mLink.rel = 'noopener noreferrer';
+        mLink.setAttribute('data-class-math-kiosk', '1');
+        const stLink = add(kioskBar, 'a', 'Open Story Trail');
+        stLink.className = 'btn btn-small';
+        stLink.href = 'packets-story-trail.html#roster=' + codesParam;
+        stLink.target = '_blank';
+        stLink.rel = 'noopener noreferrer';
+        stLink.setAttribute('data-class-story-trail-kiosk', '1');
+        const learnersCsv = next.students.slice(0, 40).map(s => String(s.code || '').trim()).filter(Boolean).join(',');
+        if (learnersCsv) {
+          const wkLink = add(kioskBar, 'a', 'Weekly Rotation Planner');
+          wkLink.className = 'btn btn-small';
+          wkLink.href = 'packets-week-planner.html#learners=' + encodeURIComponent(learnersCsv)
+            + '&title=' + encodeURIComponent((next.name ? (next.name + ' — ') : '') + 'Weekly Small-Group Rotation');
+          wkLink.target = '_blank';
+          wkLink.rel = 'noopener noreferrer';
+          wkLink.setAttribute('data-class-week-planner', '1');
+        }
+        $('students').insertBefore(kioskBar, $('students').firstChild);
+        wireRovingBar(kioskBar, 'a');
+      }
+    }
     if (next) {
       rebuildSettings();
       if ($('kiosk-launcher-status')) say('kiosk-launcher-status', '');
@@ -1323,6 +1485,10 @@
     button(box, 'Edit this lesson', () => materials.editStudent(select.value));
   }
   async function make(lesson) {
+    if (!w.AlloPacketVocab && lesson && Array.isArray(lesson.variants) &&
+        lesson.variants.some(v => v && v.profile && (v.profile.focus === 'vocab_meaning' || v.profile.focus === 'read_along'))) {
+      await ensureClassOptionalScript('packet_vocab_builder.js');
+    }
     const data = { recording: reading.recording };
     for (const id of ['words', 'facts', 'passage', 'lang', 'manip']) { if ($(id)) data[id] = $(id).value; }
     if ($('manip-label-mode')) data.manipLabelMode = $('manip-label-mode').value || 'auto';
@@ -1381,7 +1547,8 @@
       if (lesson.mixed) {
         const recipients = add(heading, 'span', '', 'version-students');
         names = add(recipients, 'strong', v.codes.join(', '));
-        add(recipients, 'span', v.targeted ? 'Retry list' : 'Regular practice', v.targeted ? 'retry-kind' : 'regular-kind');
+        const kindBadge = add(recipients, 'span', v.targeted ? 'Retry list' : 'Regular practice', v.targeted ? 'retry-kind' : 'regular-kind');
+        kindBadge.setAttribute('data-cvd-cue', v.targeted ? 'version-retry' : 'version-regular');
         title = add(heading, 'span', description.join(' · '), 'small');
       } else {
         title = add(heading, 'strong', description.join(' · '));
@@ -1394,6 +1561,7 @@
           vExtras.length ? { extraActivities: vExtras } : null);
         if (!v.ready) v.ready = await build.make(p, buildInput, returns.packetId(), v.targeted, lesson.trial);
         const r = v.ready;
+        row.setAttribute('data-cvd-cue', v.targeted ? 'version-retry' : 'version-ready');
         ready += v.codes.length;
         title.textContent = description.concat(p.focus === 'read_along' ? r.sample :
           many(r.total, (kit.isManipFocus && kit.isManipFocus(p.focus)) ? 'problem' : ((kit.isMathFocus ? kit.isMathFocus(p.focus) : (p.focus === 'math_ccc' || p.focus === 'math_rehearsal')) ? 'fact' : 'word'))).join(' · ');
@@ -1462,6 +1630,7 @@
       } catch (e) {
         const reason = e.message || 'Change the material or choose a different activity.';
         issue(v, reason, true);
+        row.setAttribute('data-cvd-cue', 'version-fix');
         title.textContent += ' · Needs a fix';
         add(row, 'p', reason);
       }
@@ -1476,6 +1645,7 @@
     const labels = {words:'Edit words', facts:'Edit math facts', passage:'Edit passage', manip:'Edit visual math problems'};
     for (const item of [...issues.values()].sort((a,b) => Number(b.blocked) - Number(a.blocked))) {
       const notice = add(checks, 'div', '', 'warning');
+      notice.setAttribute('data-cvd-cue', item.blocked ? 'issue-blocked' : 'issue-warning');
       add(notice, 'strong', (item.blocked ? 'Needs a fix' : item.type === 'passage' ? 'Check the recording' : 'Words left out') + ' · ' + item.codes.join(', '));
       add(notice, 'p', item.message);
       button(notice, labels[item.type], () => materials.editMaterial(item.type, item.codes[0])).className = 'bare';
@@ -1906,7 +2076,7 @@
           lastJumpIdx = nextIdx;
           const target = rowControls[nextIdx];
           if (target) {
-            if (typeof target.li.scrollIntoView === 'function') { try { target.li.scrollIntoView({ block: 'center' }); } catch (_) {} }
+            if (typeof target.li.scrollIntoView === 'function') safeScrollIntoView(target.li, { block: 'center' });
             if (target.missBtn && typeof target.missBtn.focus === 'function') target.missBtn.focus();
           }
         });
@@ -2502,7 +2672,88 @@
     $, add, button, say, show, save, task, problem, reading, materials, edits,
     getClass: () => group, setClass, isSample: () => sampleClass
   });
+  // A reusable materials file is separate from the private roster and the individual lesson draft.
+  const draftHelper = w.AlloPacketTeacherDrafts;
+  let missingAudio = new Map(), missingAudioLang = '';
+  const sharedDraft = draftHelper?.mount({
+    editor: 'class', host: 'materials', fields: 'today guided-di-warmups draft-name', clear: [],
+    note: 'Only shared lesson materials and selected recordings travel with this copy. Use Save for later below for a private draft with your class and individual settings.',
+    capture(media) {
+      const words = !$('word-box').hidden, hasPassage = !$('passage-box').hidden;
+      const passage = hasPassage ? $('passage').value : '';
+      const lang = hasPassage ? $('lang').value : 'en';
+      const data = {
+        words: words ? $('words').value : '',
+        choices: words && !$('class-choice-tools').hidden ? $('class-choices').value : '',
+        facts: $('fact-box').hidden ? '' : $('facts').value,
+        passage, lang, voice: '', audio: []
+      };
+      const recording = reading.recording;
+      const hasLive = !!(passage && recording?.lang === lang);
+      const hasMissing = !!(passage && missingAudio.size && missingAudioLang === lang);
+      if (hasLive || hasMissing) {
+        const keys = new Set();
+        for (const [index, row] of w.AlloPacketReadAlong.splitPassage(passage).entries()) {
+          const key = w.AlloPacketReadAlong.clipKey(row.text);
+          if (keys.has(key)) continue;
+          const liveClip = hasLive && recording.clips[key];
+          if (liveClip) {
+            keys.add(key);
+            data.audio.push({ key, ref: media.add('recording','Passage sentence ' + (index + 1), liveClip),
+              source: recording.clipSources[key] || 'teacher', times: recording.timings?.[key] || [] });
+          } else if (hasMissing && missingAudio.has(key)) {
+            const omitted = missingAudio.get(key);
+            keys.add(key);
+            data.audio.push({ key, ref: media.add('recording','Passage sentence ' + (index + 1), ''),
+              source: omitted.source || 'teacher', times: omitted.times || [] });
+          }
+        }
+        if (hasLive && data.audio.length) data.voice = recording.voice || '';
+      }
+      return data;
+    },
+    validate(data, media) {
+      if (!draftHelper.exact(data,'words choices facts passage lang voice audio') || !Array.isArray(data.audio)
+          || !Object.prototype.hasOwnProperty.call(languages, data.lang)
+          || !['words','choices','facts','passage','lang','voice'].every(key => typeof data[key] === 'string')) return false;
+      sharedRecording(data, media);
+      return true;
+    },
+    apply(data, media) {
+      const nextMissing = new Map();
+      const recording = sharedRecording(data, media, nextMissing);
+      missingAudio = nextMissing;
+      missingAudioLang = nextMissing.size ? data.lang : '';
+      $('words').value = data.words;
+      $('class-choices').value = data.choices;
+      $('facts').value = data.facts;
+      reading.restore(data.passage, data.lang, recording);
+      clearVersions();
+      materials.open();
+      drafts.changed();
+    }
+  });
+  function sharedRecording(data, media, omitted) {
+    const clips = Object.create(null), clipSources = Object.create(null), timings = Object.create(null);
+    const keys = new Set(w.AlloPacketReadAlong.splitPassage(data.passage).map(row => w.AlloPacketReadAlong.clipKey(row.text)));
+    for (const entry of data.audio) {
+      draftHelper.check(draftHelper.exact(entry,'key ref source times') && keys.has(entry.key));
+      const uri = media.get(entry.ref, 'recording');
+      if (!uri) {
+        if (omitted) omitted.set(entry.key, { source: entry.source, times: entry.times });
+        continue;
+      }
+      clips[entry.key] = uri;
+      clipSources[entry.key] = entry.source;
+      timings[entry.key] = entry.times;
+    }
+    return Object.keys(clips).length ? w.AlloPacketClassRecordings.clean({
+      text: data.passage, lang: data.lang, voice: data.voice, clips, clipSources, timings
+    }, languages) : null;
+  }
   for (const name of ['input','change','click']) $('materials').addEventListener(name,event => {
+    if (event.target.closest('#teacher-draft')) return;
+    if (name !== 'click') sharedDraft?.changed();
     if (!group || event.composedPath().includes($('draft-tools'))) return;
     if (name === 'click' && (!event.target.closest('button') ||
         ['make','back','recording-open','recording-make','pick-done','personal-more'].includes(event.target.id))) return;
@@ -2552,6 +2803,7 @@
     if (!files || !files.length) return;
     task(async () => {
       say('notice', 'Checking the selected files…');
+      await ensureClassOptionalScript('packets_results_reader.js');
       const opened = await w.AlloPacketClassImport.openSelection(files, kit, w.AlloPacketResults, { unlockVault: unlockClassVaultFile });
       if (opened.draft) return drafts.resume(opened.draft);
       setClass(opened.group);
@@ -3726,13 +3978,23 @@
         $('backup-close').focus();
       } catch (e) { say('backup-status',e.message); }
     };
+    const restoreTriggerFocus = () => {
+      if (trigger && trigger.isConnected && typeof trigger.focus === 'function') {
+        try { trigger.focus({ preventScroll: true }); } catch (_) { try { trigger.focus(); } catch (__) {} }
+      }
+    };
     const close = () => {
       saveButton.onclick = null;
       if (dialog.open && dialog.close) dialog.close();
-      else { dialog.removeAttribute('open'); trigger?.focus(); }
+      else { dialog.removeAttribute('open'); restoreTriggerFocus(); }
     };
     $('backup-close').onclick = close;
-    dialog.onclose = () => { if (!dialog.open) saveButton.onclick = null; };
+    dialog.onclose = () => {
+      if (!dialog.open) {
+        saveButton.onclick = null;
+        restoreTriggerFocus();
+      }
+    };
     if (dialog.showModal) dialog.showModal();
     else {
       dialog.setAttribute('open','');
@@ -3856,6 +4118,8 @@
     try {
       const rows = await active.collect(tracking.rows.map(r => r.packId), Array.from(submissions.keys()));
       if (active !== client) return;
+      if (rows && rows.length) await ensureClassOptionalScript('packets_results_reader.js');
+      if (active !== client) return;
       const accepted = [];
       let rejected = false;
       for (const item of rows) {
@@ -3913,6 +4177,7 @@
         type: 'application/zip',
         arrayBuffer: () => Promise.resolve(got.bytes)
       };
+      await ensureClassOptionalScript('packets_results_reader.js');
       const work = await w.AlloPacketClassImport.readFiles([fakeZip], w.AlloPacketResults);
       if (!work.sessions.length) {
         problem('No usable student results were found in the QR handoff. Save the ZIP from Collect by sealed QR and open it with your class file.');
@@ -3947,7 +4212,74 @@
       const target = btn.getAttribute('data-step');
       if (target && pages.includes(target) && target !== page) go(target);
     });
+    wireRovingBar(stepsNav, '.step-btn');
+    stepsNav.querySelectorAll('li').forEach((li, i) => {
+      const cue = i === 0 ? 'step-active' : 'step-pending';
+      li.setAttribute('data-cvd-cue', cue);
+      const b = li.querySelector('.step-btn');
+      if (b) b.setAttribute('data-cvd-cue', cue);
+    });
   }
+  ensureSrStatus();
+  const classHead = doc.querySelector('.class-head');
+  if (classHead && !$('class-cvd-toggle')) {
+    const cvdBtn = doc.createElement('button');
+    cvdBtn.type = 'button';
+    cvdBtn.className = 'btn btn-small';
+    cvdBtn.id = 'class-cvd-toggle';
+    cvdBtn.setAttribute('data-cvd-toggle', '1');
+    cvdBtn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+    cvdBtn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+    cvdBtn.addEventListener('click', toggleCvdPalette);
+    classHead.appendChild(cvdBtn);
+  }
+  const returnFilters = $('return-filters');
+  if (returnFilters) {
+    returnFilters.querySelectorAll('button').forEach(b => {
+      if (b.id) b.setAttribute('data-cvd-cue', 'filter-' + b.id.replace(/^view-/, ''));
+    });
+    wireRovingBar(returnFilters, 'button');
+  }
+  const scriptActions = $('class-script-panel') && $('class-script-panel').querySelector('.actions');
+  if (scriptActions) wireRovingBar(scriptActions, 'button');
+  doc.addEventListener('keydown', ev => {
+    if (!ev || ev.defaultPrevented || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const t = ev.target;
+    const tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+    const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!(t && t.isContentEditable);
+    if (inField) return;
+    if (t && t.closest && t.closest('dialog[open], [role="dialog"]')) return;
+    const k = String(ev.key || '');
+    if (k === 'c' || k === 'C') {
+      ev.preventDefault();
+      toggleCvdPalette();
+      return;
+    }
+    if (k === 'Escape') {
+      if ($('class-script-panel') && !$('class-script-panel').hidden) {
+        ev.preventDefault();
+        closeClassScript();
+        announce('Closed teacher script.');
+        return;
+      }
+      if ($('class-log-panel') && !$('class-log-panel').hidden) {
+        ev.preventDefault();
+        $('class-log-panel').hidden = true;
+        if ($('class-log-toggle') && typeof $('class-log-toggle').focus === 'function') $('class-log-toggle').focus();
+        announce('Closed class log panel.');
+        return;
+      }
+      const activeSection = $(page);
+      const openFold = activeSection && activeSection.querySelector('details[open]');
+      if (openFold) {
+        ev.preventDefault();
+        openFold.open = false;
+        const sum = openFold.querySelector('summary');
+        if (sum && typeof sum.focus === 'function') sum.focus();
+        announce('Closed expanded panel.');
+      }
+    }
+  });
   if (typeof w.addEventListener === 'function') {
     w.addEventListener('pagehide', () => { stopClassTimer(); clearInterval(timer); });
   }

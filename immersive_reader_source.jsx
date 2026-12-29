@@ -618,6 +618,7 @@ const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, r
     useEffect(() => {
         const handler = (e) => {
             if (!isOpen || !isTopOverlayTrap(dialogRef.current)) return;
+            if (e.target?.closest?.('[data-allo-reading-settings]')) return;
             if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return;
             if (e.key !== 'Escape' && isInteractiveShortcutTarget(e.target)) return;
             if (e.code === 'Space') { e.preventDefault(); handlePlayToggle(); }
@@ -627,7 +628,17 @@ const FocusReaderOverlay = React.memo(({ text, language, fontFamily, wideText, r
             else if (e.code === 'PageUp') { e.preventDefault(); moveChunk(-5); }
             else if (e.code === 'Home') { e.preventDefault(); jumpToChunk(0, readerCue('immersive.returned_start', "Returned to start")); }
             else if (e.code === 'End') { e.preventDefault(); jumpToChunk(chunks.length - 1, readerCue('immersive.jumped_end', "Jumped to end")); }
-            else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); }
+            else if (e.key === 'Escape') {
+                try { if (e.target?.matches?.('select:open')) return; } catch (_) {}
+                const openDetails = e.target?.closest?.('details[open]');
+                if (openDetails && dialogRef.current?.contains(openDetails)) {
+                    e.preventDefault(); e.stopPropagation();
+                    openDetails.open = false;
+                    openDetails.querySelector(':scope > summary')?.focus({ preventScroll: true });
+                    return;
+                }
+                e.preventDefault(); e.stopPropagation(); onClose();
+            }
             else {
                 if (!focusSingleKeys) return;
                 // +/- tweak WPM in 25-wpm steps (matching the slider step).
@@ -2020,10 +2031,21 @@ const PerspectiveCrawlOverlay = React.memo(({ text, language, fontFamily, wideTe
         if (!isOpen) return;
         const handler = (e) => {
             if (!isTopOverlayTrap(dialogRef.current)) return;
+            if (e.target?.closest?.('[data-allo-reading-settings]')) return;
             if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return;
             if (e.key !== 'Escape' && isInteractiveShortcutTarget(e.target)) return;
             if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
-            else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); }
+            else if (e.key === 'Escape') {
+                try { if (e.target?.matches?.('select:open')) return; } catch (_) {}
+                const openDetails = e.target?.closest?.('details[open]');
+                if (openDetails && dialogRef.current?.contains(openDetails)) {
+                    e.preventDefault(); e.stopPropagation();
+                    openDetails.open = false;
+                    openDetails.querySelector(':scope > summary')?.focus({ preventScroll: true });
+                    return;
+                }
+                e.preventDefault(); e.stopPropagation(); onClose();
+            }
             else if (['r', 'R', 'm', 'M', 'f', 'F', '[', ']', '0'].includes(e.key) && !crawlSingleKeys) return;
             else if (e.key === 'r' || e.key === 'R') { resetCrawl(); setIsPlaying(true); announceCrawl(readerCue('immersive.crawl_restarted', "Teleprompter restarted")); }
             else if (e.key === 'm' || e.key === 'M') setAmbientOn(a => { const next = !a; announceCrawl(next ? readerCue('immersive.pad_on', "Ambient pad on") : readerCue('immersive.pad_muted', "Ambient pad muted")); return next; });
@@ -3784,6 +3806,7 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, sentenceBlocks,
         if (!isOpen) return;
         const handler = (e) => {
             if (!isTopOverlayTrap(dialogRef.current)) return;
+            if (e.target?.closest?.('[data-allo-reading-settings]')) return;
             if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || isImeComposing(e)) return;
             if (e.key !== 'Escape' && isInteractiveShortcutTarget(e.target)) return;
             if (e.code === 'Space') { e.preventDefault(); togglePlayback(); }
@@ -3797,6 +3820,15 @@ const KaraokePlaybackOverlay = React.memo(({ text, sentenceList, sentenceBlocks,
             else if (e.key === '-' || e.key === '_') { e.preventDefault(); updateKaraokeSize(s => s - 10); }
             else if (karaokeSingleKeys && e.key === '0') { e.preventDefault(); updateKaraokeSize(100); }
             else if (e.key === 'Escape') {
+                try { if (e.target?.matches?.('select:open')) return; } catch (_) {}
+                const openDetails = e.target?.closest?.('details[open]');
+                if (openDetails && dialogRef.current?.contains(openDetails)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openDetails.open = false;
+                    openDetails.querySelector(':scope > summary')?.focus({ preventScroll: true });
+                    return;
+                }
                 e.preventDefault();
                 e.stopPropagation();
                 requestRecordingClose();
@@ -4360,12 +4392,27 @@ function ReadAlongWithPlace({ listeningPlace, ...props }) {
             ? 'min-h-11 rounded-lg border border-slate-500 px-4 text-slate-100'
             : 'min-h-11 rounded-lg border border-slate-400 px-4';
     return <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="listening-place-title" tabIndex={-1} data-immersive-reader="true" data-listening-place-theme={placeTone}
-        onKeyDown={event => { if (!isTopOverlayTrap(dialog.current) || event.ctrlKey || event.metaKey || event.altKey || isImeComposing(event)) return; if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); props.onClose(); } }}
+        onKeyDown={event => { if (event.target?.closest?.('[data-allo-reading-settings]')) return; if (!isTopOverlayTrap(dialog.current) || event.ctrlKey || event.metaKey || event.altKey || isImeComposing(event)) return; if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); props.onClose(); } }}
         className="fixed inset-0 z-[300] grid place-items-center overflow-y-auto bg-slate-950/75 p-4">
         <section className={cardClass}>
             <h2 id="listening-place-title" className="text-xl font-bold">{safeT(t, 'immersive.listening_place', 'Your listening place')}</h2>
             <p className="my-3 line-clamp-3" dir="auto">{props.sentenceList[saved]}</p>
-            <div className="flex flex-wrap gap-2">
+            <div data-listening-place-actions="true" onKeyDown={e => {
+                if (e.defaultPrevented || isImeComposing(e) || e.altKey || e.ctrlKey || e.metaKey) return;
+                if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+                const cur = btns.indexOf(e.target);
+                if (cur < 0 || btns.length < 2) return;
+                let rtl = false;
+                try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                let next = cur;
+                if (e.key === 'Home') next = 0;
+                else if (e.key === 'End') next = btns.length - 1;
+                else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+                else next = (cur - 1 + btns.length) % btns.length;
+                e.preventDefault();
+                btns[next]?.focus();
+            }} className="flex flex-wrap gap-2">
                 <button type="button" className={primaryBtnClass} onClick={() => setStart(saved)}>{safeT(t, 'immersive.continue_sentence', 'Continue at sentence {number}', { number: saved + 1 })}</button>
                 <button type="button" className={secondaryBtnClass} onClick={() => { remember(0); setStart(0); }}>{safeT(t, 'immersive.start_over', 'Start over')}</button>
                 <button type="button" className={secondaryBtnClass} onClick={props.onClose}>{safeT(t, 'common.close', 'Close')}</button>

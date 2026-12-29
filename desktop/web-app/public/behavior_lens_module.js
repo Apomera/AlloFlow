@@ -38740,6 +38740,7 @@ Use professional language. Refer to "the student" (not the codename).`;
         return h(api.Boundary, {
             React,
             feature: 'behavior-lens',
+            setupDialog: true,
             onClose: props.onClose,
             practiceDoor: {
                 title: tt('behavior_lens.practice.door_title', 'Just learning or practicing?'),

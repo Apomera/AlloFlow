@@ -4352,6 +4352,7 @@
     render: function (ctx) {
       var React = ctx.React;
       var h = React.createElement;
+      var _magCvdState = React.useState(false), magCvdSafe = _magCvdState[0], setMagCvdSafe = _magCvdState[1];
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       // Fills {value1}-style placeholders, so a translation can reorder them.
       var __alloFill = function (template, values) { return String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; }); };
@@ -13431,8 +13432,8 @@
       // ── shared UI atoms ───────────────────────────────────────────────
       function poleLegend(northLabel, southLabel) {
         return h('div', { className: 'mag-pole-key', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_magnetic_pole_key', 'Magnetic pole key') },
-          h('span', null, h('i', { className: 'mag-pole-chip', 'aria-hidden': 'true', style: { background: ACTIVE } }, 'N'), northLabel || 'North pole'),
-          h('span', null, h('i', { className: 'mag-pole-chip', 'aria-hidden': 'true', style: { background: '#1d4ed8' } }, 'S'), southLabel || 'South pole'));
+          h('span', null, h('i', { className: 'mag-pole-chip', 'aria-hidden': 'true', style: { background: magCvdSafe ? '#D55E00' : ACTIVE, border: magCvdSafe ? '1.5px solid #ffffff' : undefined } }, magCvdSafe ? '\u25B2N' : 'N'), northLabel || 'North pole'),
+          h('span', null, h('i', { className: 'mag-pole-chip', 'aria-hidden': 'true', style: { background: magCvdSafe ? '#0072B2' : '#1d4ed8', border: magCvdSafe ? '1.5px dashed #ffffff' : undefined } }, magCvdSafe ? '\u25BCS' : 'S'), southLabel || 'South pole'));
       }
       function sceneTextAlternative(id, text) {
         return h('div', null,
@@ -13690,8 +13691,8 @@
               h('svg', { viewBox: '0 0 64 64', focusable: 'false' },
                 h('path', { className: 'mag-shell-orbit orbit-a', d: 'M13 32c7-20 31-20 38 0-7 20-31 20-38 0Z' }),
                 h('path', { className: 'mag-shell-orbit orbit-b', d: 'M32 13c20 7 20 31 0 38-20-7-20-31 0-38Z' }),
-                h('rect', { className: 'mag-shell-pole n', x: 21, y: 24, width: 12, height: 16, rx: 3 }),
-                h('rect', { className: 'mag-shell-pole s', x: 32, y: 24, width: 12, height: 16, rx: 3 }),
+                h('rect', { className: 'mag-shell-pole n', x: 21, y: 24, width: 12, height: 16, rx: 3, style: magCvdSafe ? { fill: '#D55E00' } : undefined }),
+                h('rect', { className: 'mag-shell-pole s', x: 32, y: 24, width: 12, height: 16, rx: 3, style: magCvdSafe ? { fill: '#0072B2' } : undefined }),
                 h('circle', { className: 'mag-shell-spark', cx: 51, cy: 32, r: 2.2 }))),
             h('div', { className: 'mag-shell-copy' },
               h('h2', { id: 'mag-shell-title' }, station.label),
@@ -13709,9 +13710,43 @@
                 onClick: function () { selectPanel(evidenceId, evidenceAvailable ? 'Evidence Studio' : 'Field notes', 'evidence'); }, style: btn(evidenceOpen) },
               h('b', null, evidenceAvailable ? __alloT('stem.magnetism.evidence_button', 'Evidence') : __alloT('stem.magnetism.notes_button', 'Notes')),
               evidenceAvailable && studio.trialCount ? h('span', null, ' (' + studio.trialCount + ')') : null),
+            h('button', {
+              type: 'button',
+              'data-cvd-toggle': '1',
+              'aria-pressed': magCvdSafe ? 'true' : 'false',
+              onClick: function () {
+                var nextCvd = !magCvdSafe;
+                setMagCvdSafe(nextCvd);
+                upd({ _cvdPalette: nextCvd });
+                announceToSR(nextCvd
+                  ? 'Okabe-Ito colorblind-safe North and South polarity palette with field-line arrow and symbol cues enabled.'
+                  : 'Standard magnetism polarity palette restored.');
+              },
+              style: Object.assign({}, btn(magCvdSafe), magCvdSafe
+                ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9' }
+                : {})
+            }, (magCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette'),
             h('button', { id: 'mag-shell-menu-button', type: 'button', className: 'mag-shell-menu-button',
                 'aria-expanded': menuOpen, 'aria-controls': menuOpen ? 'mag-shell-menu' : undefined, onClick: toggleMenu, style: btn(menuOpen) },
               h('span', { 'aria-hidden': 'true' }, menuOpen ? '×' : '☰'), h('b', null, __alloT('stem.magnetism.lab_menu', 'Lab menu')))),
+          magCvdSafe ? h('div', {
+            'data-magnetism-cvd-legend': '1',
+            role: 'note',
+            'aria-label': 'Okabe-Ito magnetic polarity and field-line key with arrow and symbol cues',
+            style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8, padding: '6px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+          },
+            [
+              { k: 'north', txt: '\u25B2 North Pole [N+] \u2014 Field Outward (\u2192)', bg: '#D55E00', fg: '#ffffff' },
+              { k: 'south', txt: '\u25BC South Pole [S\u2212] \u2014 Field Inward (\u2190)', bg: '#0072B2', fg: '#ffffff' },
+              { k: 'field', txt: '\u2192 Field Lines B \u2014 Dashed Arrows (N \u2192 S)', bg: '#E69F00', fg: '#0f172a' },
+              { k: 'emf', txt: '\u25C6 Current / EMF \u2014 Dot-Cross (\u2299/\u2297)', bg: '#009E73', fg: '#ffffff' }
+            ].map(function (item) {
+              return h('span', {
+                key: item.k,
+                style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.45)' }
+              }, item.txt);
+            })
+          ) : null,
           menuOpen ? h('div', { id: 'mag-shell-menu', className: 'mag-shell-menu', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_choose_a_lab_support_panel', 'Choose a lab support panel') },
             menuItems.map(function (item) {
               var active = d.labShellPanel === item.id;
@@ -14723,7 +14758,7 @@
         : d.tab === 'earth' ? earthTab()
         : quizTab();
 
-      return h('div', { onKeyDown: onLabEscape, className: 'mag-root' + (d.labFocus ? ' is-focus' : ''), 'data-learning-mode': d.learningMode,
+      return h('div', { onKeyDown: onLabEscape, className: 'mag-root' + (d.labFocus ? ' is-focus' : ''), 'data-magnetism-tool': 'true', 'data-cvd-palette': magCvdSafe ? 'okabe-ito' : 'standard', 'data-learning-mode': d.learningMode,
           role: 'region', 'aria-label': __alloT('stem.magnetism.a11y_lab_title', 'Magnetism & Electromagnetism'),
           'data-shell-panel': d.labShellPanel || 'experiment', style: { maxWidth: d.labFocus ? 1180 : 1080, margin: '0 auto', color: TEXT,
         // Own the ground (2026-08-23): every ink here is themed through the

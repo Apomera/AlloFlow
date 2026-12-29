@@ -166,6 +166,26 @@ function EndSessionPreview({
       if (!dialog.isConnected || !isTopTrap()) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
+        const activeEl = document.activeElement;
+        try {
+          if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return;
+        } catch (_) {}
+        const openDetails = activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]') || event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]');
+        if (openDetails && dialog.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+          openDetails.open = false;
+          const summary = openDetails.querySelector(':scope > summary');
+          if (summary && typeof summary.focus === 'function') {
+            try {
+              summary.focus({
+                preventScroll: true
+              });
+            } catch (_) {}
+          }
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         const latest = endPreviewStateRef.current;
@@ -333,14 +353,68 @@ function EndSessionPreview({
     label: tx('end_session.note_chip_vocab', '+ Revisit key terms'),
     snippet: tx('end_session.note_snippet_vocab', 'Revisit key vocabulary with: ')
   }];
+  const noteSelectionRef = React.useRef({
+    start: null,
+    end: null
+  });
+  const captureNoteSelection = el => {
+    if (!el || typeof el.selectionStart !== 'number' || typeof el.selectionEnd !== 'number') return;
+    noteSelectionRef.current = {
+      start: el.selectionStart,
+      end: el.selectionEnd
+    };
+  };
   const appendNoteStarter = snippet => {
     if (typeof setEndSessionNote !== 'function') return;
     const base = String(endSessionNote || '');
-    const joined = base.trim() ? base.trimEnd() + '\n' + snippet : snippet;
-    setEndSessionNote(joined.slice(0, 500));
+    const saved = noteSelectionRef.current || {};
+    let nextValue;
+    let nextCaret;
+    const hasMidSelection = typeof saved.start === 'number' && typeof saved.end === 'number' && saved.start >= 0 && saved.end <= base.length && (saved.start !== saved.end || saved.start > 0 && saved.start < base.length);
+    if (hasMidSelection) {
+      const before = base.slice(0, saved.start);
+      const after = base.slice(saved.end);
+      const needsLeadSpace = before.length > 0 && !/\s$/.test(before) && !/^\s/.test(snippet);
+      const insertText = (needsLeadSpace ? ' ' : '') + snippet;
+      nextValue = (before + insertText + after).slice(0, 500);
+      nextCaret = Math.min(nextValue.length, before.length + insertText.length);
+    } else {
+      const prefix = base.trim() ? base.trimEnd() + '\n' : '';
+      nextValue = (prefix + snippet).slice(0, 500);
+      nextCaret = Math.min(nextValue.length, prefix.length + snippet.length);
+    }
+    setEndSessionNote(nextValue);
+    noteSelectionRef.current = {
+      start: nextCaret,
+      end: nextCaret
+    };
+    Promise.resolve().then(() => {
+      try {
+        const box = effectiveDialogRef.current?.querySelector('#end-session-note');
+        if (box && typeof box.focus === 'function') {
+          box.focus();
+          if (typeof box.setSelectionRange === 'function') box.setSelectionRange(nextCaret, nextCaret);
+        }
+      } catch (_) {}
+    });
+  };
+  const handleNoteChipsKeyDown = event => {
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key;
+    if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+    const group = event.currentTarget;
+    if (!group) return;
+    const buttons = Array.from(group.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true');
+    if (buttons.length < 2) return;
+    const idx = buttons.indexOf(document.activeElement);
+    if (idx === -1) return;
+    const isRtl = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(group).direction === 'rtl' || typeof document !== 'undefined' && document.documentElement?.dir === 'rtl';
+    let nextIdx = idx;
+    if (key === 'Home') nextIdx = 0;else if (key === 'End') nextIdx = buttons.length - 1;else if (key === 'ArrowRight') nextIdx = isRtl ? (idx - 1 + buttons.length) % buttons.length : (idx + 1) % buttons.length;else if (key === 'ArrowLeft') nextIdx = isRtl ? (idx + 1) % buttons.length : (idx - 1 + buttons.length) % buttons.length;
+    event.preventDefault();
+    event.stopPropagation();
     try {
-      const box = effectiveDialogRef.current?.querySelector('#end-session-note');
-      if (box && typeof box.focus === 'function') box.focus();
+      buttons[nextIdx].focus();
     } catch (_) {}
   };
   const bionicOn = typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic() : false;
@@ -552,21 +626,21 @@ function EndSessionPreview({
   }, /*#__PURE__*/React.createElement("div", {
     className: "rounded-xl bg-emerald-50 p-3 text-center"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-2xl font-black text-emerald-700"
+    className: "text-2xl font-black text-emerald-900"
   }, formatCount(Object.keys(summary.participants || {}).length)), /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold text-emerald-800"
+    className: "text-xs font-bold text-emerald-900"
   }, tx('end_session.roster_matched', 'Roster matched'))), /*#__PURE__*/React.createElement("div", {
     className: "rounded-xl bg-amber-50 p-3 text-center"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-2xl font-black text-amber-700"
+    className: "text-2xl font-black text-amber-900"
   }, formatCount((summary.absentCodenames || []).length)), /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold text-amber-800"
+    className: "text-xs font-bold text-amber-900"
   }, tx('end_session.not_present', 'Not present'))), /*#__PURE__*/React.createElement("div", {
     className: "rounded-xl bg-rose-50 p-3 text-center"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-2xl font-black text-rose-700"
+    className: "text-2xl font-black text-rose-900"
   }, formatCount((summary.unmatchedCodenames || []).length)), /*#__PURE__*/React.createElement("div", {
-    className: "text-xs font-bold text-rose-800"
+    className: "text-xs font-bold text-rose-900"
   }, tx('end_session.unmatched', 'Unmatched')))), summary.organizerActivity && (() => {
     const organizer = summary.organizerActivity;
     const counts = organizer.statusCounts || {};
@@ -800,6 +874,7 @@ function EndSessionPreview({
     htmlFor: "end-session-note"
   }, tx('end_session.optional_codename_note', 'Optional codename-only teacher note')), typeof setEndSessionNote === 'function' && /*#__PURE__*/React.createElement("div", {
     "data-end-session-note-chips": "true",
+    onKeyDown: handleNoteChipsKeyDown,
     className: "mb-2 flex flex-wrap gap-1.5",
     role: "group",
     "aria-label": tx('end_session.note_starters_aria', 'Quick codename-only note starters')
@@ -808,15 +883,20 @@ function EndSessionPreview({
     type: "button",
     "data-end-session-note-chip": starter.id,
     onClick: () => appendNoteStarter(starter.snippet),
-    className: "min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-900 focus-visible:ring-2 focus-visible:ring-indigo-600"
+    className: "min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-900 focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none"
   }, starter.label))), /*#__PURE__*/React.createElement("textarea", {
     id: "end-session-note",
     "aria-describedby": "end-session-note-privacy",
     value: endSessionNote,
     maxLength: 500,
     onChange: event => {
+      captureNoteSelection(event.target);
       if (typeof setEndSessionNote === 'function') setEndSessionNote(event.target.value.slice(0, 500));
     },
+    onSelect: event => captureNoteSelection(event.target),
+    onKeyUp: event => captureNoteSelection(event.target),
+    onClick: event => captureNoteSelection(event.target),
+    onBlur: event => captureNoteSelection(event.target),
     rows: 3,
     placeholder: tx('end_session.teacher_note_placeholder', 'Example: Azure Fox may benefit from a fractions review'),
     className: "w-full rounded-xl border border-slate-300 p-3 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none"
@@ -827,7 +907,7 @@ function EndSessionPreview({
   }, tx('end_session.note_privacy_guidance', 'Use codenames only. This note is stored with the roster summary and included in roster backups.')), /*#__PURE__*/React.createElement("span", {
     className: "shrink-0"
   }, endSessionNote.length, "/500")), !rosterKey && /*#__PURE__*/React.createElement("p", {
-    className: "mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2"
+    className: "mt-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2"
   }, tx('end_session.roster_required_notice', 'Create or import a class roster to save longitudinal summaries. You can still end this session normally.')), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-col sm:flex-row gap-2 mt-5 justify-end"
   }, /*#__PURE__*/React.createElement("button", {

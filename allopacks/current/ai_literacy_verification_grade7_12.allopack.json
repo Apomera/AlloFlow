@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "ail-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ail-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "ail-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "ail-visual-mechanics",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ail-visual-workflow",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ail-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "ail-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "ail-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "ail-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "ail-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ail-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ail-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -221,6 +267,90 @@
                   "anchorX": 86,
                   "anchorY": 58
                 }
+              ],
+              "explore": {
+                "imageHash": "img-chj-60700935",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "training-net",
+                  "x": 22,
+                  "y": 50,
+                  "label": "Training data & neural prediction",
+                  "description": "LLMs learn statistical patterns from training data—meaning skewed data can introduce algorithmic bias.",
+                  "check": {
+                    "resourceRef": "ail-quiz",
+                    "itemKey": "algorithmic-bias"
+                  },
+                  "explain": {
+                    "resourceRef": "ail-frames",
+                    "itemKey": "algorithmic-bias"
+                  },
+                  "practice": {
+                    "question": "What could happen if a dataset rarely includes one community’s speech?",
+                    "first": "Using more of the same examples guarantees equal performance.",
+                    "second": "The model may handle that group’s language poorly.",
+                    "correctIndex": 1,
+                    "hint": "Ask whose patterns the model had fewer chances to learn."
+                  },
+                  "reading": {
+                    "resourceRef": "ail-reading",
+                    "cue": "huge collections of text called training data",
+                    "glossaryRef": "ail-glossary",
+                    "term": "Training Data"
+                  }
+                },
+                {
+                  "id": "predicted-text",
+                  "x": 58,
+                  "y": 48,
+                  "label": "Plausible predicted output",
+                  "description": "The model selects high-probability word sequences, which can look polished yet still hallucinate fake citations.",
+                  "check": {
+                    "resourceRef": "ail-quiz",
+                    "itemKey": "llm-hallucination"
+                  },
+                  "explain": {
+                    "resourceRef": "ail-frames",
+                    "itemKey": "llm-hallucination"
+                  },
+                  "practice": {
+                    "question": "A citation looks perfectly formatted. What still needs checking?",
+                    "first": "Whether the title sounds scholarly",
+                    "second": "Whether the work exists and supports the claim",
+                    "correctIndex": 1,
+                    "hint": "Formatting can follow a familiar pattern even if the details are invented."
+                  },
+                  "reading": {
+                    "resourceRef": "ail-reading",
+                    "cue": "smooth, likely wording",
+                    "glossaryRef": "ail-glossary",
+                    "term": "Hallucination"
+                  }
+                },
+                {
+                  "id": "human-verify",
+                  "x": 86,
+                  "y": 52,
+                  "label": "Human source verification",
+                  "description": "Because fluency is not truth, humans must verify claims, quotes, and citations against real primary sources.",
+                  "check": {
+                    "resourceRef": "ail-quiz",
+                    "itemKey": "human-in-the-loop"
+                  },
+                  "explain": {
+                    "resourceRef": "ail-frames",
+                    "itemKey": "llm-hallucination"
+                  },
+                  "practice": {
+                    "question": "What would verify a quotation in an AI summary?",
+                    "first": "Asking the same tool to repeat them",
+                    "second": "Finding the exact words in the cited work",
+                    "correctIndex": 1,
+                    "hint": "Look for evidence independent of the generated answer."
+                  }
+                }
               ]
             },
             {
@@ -252,6 +382,66 @@
                   "position": "bottom-right",
                   "anchorX": 74,
                   "anchorY": 74
+                }
+              ],
+              "explore": {
+                "imageHash": "img-h8n-5d5545d2",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "vertical-scroll",
+                  "x": 26,
+                  "y": 48,
+                  "label": "Vertical reading (one site)",
+                  "description": "Scrolling up and down an unfamiliar site’s own pages only tells you what the site claims about itself.",
+                  "check": {
+                    "resourceRef": "ail-quiz",
+                    "itemKey": "lateral-reading"
+                  },
+                  "explain": {
+                    "resourceRef": "ail-frames",
+                    "itemKey": "lateral-reading"
+                  },
+                  "practice": {
+                    "question": "What is a limit of reading only a site’s own About page?",
+                    "first": "It gives the publisher’s account of itself.",
+                    "second": "It automatically confirms the publisher’s independence.",
+                    "correctIndex": 0,
+                    "hint": "Consider who wrote the page."
+                  },
+                  "reading": {
+                    "resourceRef": "ail-reading",
+                    "cue": "they read vertically."
+                  }
+                },
+                {
+                  "id": "lateral-tabs",
+                  "x": 74,
+                  "y": 52,
+                  "label": "Lateral reading (new tabs)",
+                  "description": "Fact-checkers open new tabs immediately to check what independent authoritative sources say about the publisher.",
+                  "check": {
+                    "resourceRef": "ail-quiz",
+                    "itemKey": "lateral-reading"
+                  },
+                  "explain": {
+                    "resourceRef": "ail-frames",
+                    "itemKey": "lateral-reading"
+                  },
+                  "practice": {
+                    "question": "Which new tab would add an independent perspective?",
+                    "first": "A different organization’s assessment of this publisher",
+                    "second": "The publisher’s second promotional page",
+                    "correctIndex": 0,
+                    "hint": "Compare the owners of the two sources."
+                  },
+                  "reading": {
+                    "resourceRef": "ail-reading",
+                    "cue": "Trained fact-checkers use lateral reading",
+                    "glossaryRef": "ail-glossary",
+                    "term": "Lateral Reading"
+                  }
                 }
               ]
             }
@@ -368,6 +558,104 @@
                   "anchorX": 86,
                   "anchorY": 62
                 }
+              ],
+              "explore": {
+                "imageHash": "img-cj3-d5255496",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "sift-stop",
+                  "x": 12,
+                  "y": 54,
+                  "label": "S — Stop & pause",
+                  "description": "Pause before reacting to dramatic or emotional posts so urgency does not override verification.",
+                  "check": {
+                    "resourceRef": "ail-quiz",
+                    "itemKey": "out-of-context-photo"
+                  },
+                  "explain": {
+                    "resourceRef": "ail-frames",
+                    "itemKey": "out-of-context-photo"
+                  },
+                  "practice": {
+                    "question": "Why pause when an image makes you want to share it immediately?",
+                    "first": "Strong feelings can rush you past verification.",
+                    "second": "Feeling surprised is proof the image is false.",
+                    "correctIndex": 0,
+                    "hint": "Notice the difference between a reaction and evidence."
+                  },
+                  "reading": {
+                    "resourceRef": "ail-reading",
+                    "cue": "Pause before you share or copy"
+                  }
+                },
+                {
+                  "id": "sift-investigate",
+                  "x": 37,
+                  "y": 46,
+                  "label": "I — Investigate the source",
+                  "description": "Check who published the claim, what expertise they hold, and whether they have an agenda.",
+                  "check": {
+                    "resourceRef": "ail-quiz",
+                    "itemKey": "lateral-reading"
+                  },
+                  "explain": {
+                    "resourceRef": "ail-frames",
+                    "itemKey": "lateral-reading"
+                  },
+                  "practice": {
+                    "question": "What would help establish a source’s expertise on the topic?",
+                    "first": "A polished logo and a confident slogan",
+                    "second": "Relevant work confirmed by independent records",
+                    "correctIndex": 1,
+                    "hint": "Look for evidence of experience you can check elsewhere."
+                  }
+                },
+                {
+                  "id": "sift-find",
+                  "x": 63,
+                  "y": 54,
+                  "label": "F — Find better coverage",
+                  "description": "Look for independent, trusted reporting or peer-reviewed studies covering the same claim.",
+                  "check": {
+                    "resourceRef": "ail-quiz",
+                    "itemKey": "lateral-reading"
+                  },
+                  "explain": {
+                    "resourceRef": "ail-frames",
+                    "itemKey": "lateral-reading"
+                  },
+                  "practice": {
+                    "question": "Which result gives the claim additional support?",
+                    "first": "A separate investigation with its own data",
+                    "second": "Five sites reposting the same press release",
+                    "correctIndex": 0,
+                    "hint": "Trace each copy back to its source of evidence."
+                  }
+                },
+                {
+                  "id": "sift-trace",
+                  "x": 88,
+                  "y": 46,
+                  "label": "T — Trace original context",
+                  "description": "Trace photos, quotes, and statistics back to their original date, place, and primary source.",
+                  "check": {
+                    "resourceRef": "ail-quiz",
+                    "itemKey": "sift-trace"
+                  },
+                  "explain": {
+                    "resourceRef": "ail-frames",
+                    "itemKey": "sift-trace"
+                  },
+                  "practice": {
+                    "question": "An old chart is labeled “this year.” What would resolve the date?",
+                    "first": "The original chart and collection period",
+                    "second": "The date of the newest repost",
+                    "correctIndex": 0,
+                    "hint": "Publication and measurement can happen years apart."
+                  }
+                }
               ]
             },
             {
@@ -399,6 +687,62 @@
                   "position": "bottom-right",
                   "anchorX": 74,
                   "anchorY": 60
+                }
+              ],
+              "explore": {
+                "imageHash": "img-tmv-5b32d063",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "ai-offload",
+                  "x": 26,
+                  "y": 52,
+                  "label": "Unchecked AI offloading",
+                  "description": "Letting AI generate unverified pages while scrolling passively risks hallucinations and skips real learning.",
+                  "check": {
+                    "resourceRef": "ail-quiz",
+                    "itemKey": "human-in-the-loop"
+                  },
+                  "explain": {
+                    "resourceRef": "ail-frames",
+                    "itemKey": "human-in-the-loop"
+                  },
+                  "practice": {
+                    "question": "What is lost if a writer accepts an entire generated draft unexamined?",
+                    "first": "The ability to recognize complete sentences",
+                    "second": "A chance to evaluate evidence and make choices",
+                    "correctIndex": 1,
+                    "hint": "Ask who decided which claims deserved space."
+                  }
+                },
+                {
+                  "id": "human-loop",
+                  "x": 74,
+                  "y": 52,
+                  "label": "Human-in-the-loop work",
+                  "description": "Using AI selectively to test ideas while outlining, checking real books/sources, and disclosing tool use keeps you in charge.",
+                  "check": {
+                    "resourceRef": "ail-quiz",
+                    "itemKey": "human-in-the-loop"
+                  },
+                  "explain": {
+                    "resourceRef": "ail-frames",
+                    "itemKey": "human-in-the-loop"
+                  },
+                  "practice": {
+                    "question": "Which action keeps the writer responsible for the argument?",
+                    "first": "Keep every suggestion because it sounds polished.",
+                    "second": "Check sources and choose which suggestions to revise.",
+                    "correctIndex": 1,
+                    "hint": "Imagine having to defend the final choices to a reader."
+                  },
+                  "reading": {
+                    "resourceRef": "ail-reading",
+                    "cue": "Ethical AI use keeps you human-in-the-loop",
+                    "glossaryRef": "ail-glossary",
+                    "term": "Human-in-the-Loop"
+                  }
                 }
               ]
             }
@@ -660,7 +1004,15 @@
               "Because citations are only accurate when the prompt uses formal vocabulary"
             ],
             "correctAnswer": "Because LLMs predict plausible text patterns rather than checking a live truth database",
-            "conceptLabel": "why hallucinations occur"
+            "conceptLabel": "why hallucinations occur",
+            "studyKey": "llm-hallucination",
+            "optionFeedback": [
+              "LLMs do not have human intent to deceive—they generate statistically likely words even when those facts do not exist.",
+              "Real journal publication dates are widely indexed; fabricated citations come from how next-token prediction works.",
+              "Spot on! LLMs predict plausible patterns (author + journal + year format) without verifying against a live source database.",
+              "Even a formal, detailed prompt can trigger fluent-sounding hallucinations if you do not verify the source independently."
+            ],
+            "transferPrompt": "An AI assistant quotes a crisp statistic from \"Dr. Elena Vance, 2023 Journal of Urban Forestry.\" Describe two fast steps to confirm whether that study actually exists."
           },
           {
             "type": "mcq",
@@ -672,7 +1024,15 @@
               "Check whether the page uses polished fonts, high-resolution photos, and zero typos"
             ],
             "correctAnswer": "Open a new tab to search what independent authoritative sources say about the site",
-            "conceptLabel": "lateral vs vertical reading"
+            "conceptLabel": "lateral vs vertical reading",
+            "studyKey": "lateral-reading",
+            "optionFeedback": [
+              "Exactly! Lateral reading means leaving the unfamiliar site immediately to see what independent authoritative sources say about it.",
+              "Reading the site’s own About page is vertical reading—an untrustworthy site can describe itself however it likes.",
+              "Anyone can register a \".org\" domain; the domain ending alone does not guarantee scientific peer review.",
+              "Polished typography and clean graphics cost almost nothing to create and say nothing about factual accuracy."
+            ],
+            "transferPrompt": "You encounter a sleek site called \"CleanAirChoices.org\" attacking electric buses. What exact search query would you type in a new tab to read laterally?"
           },
           {
             "type": "mcq",
@@ -684,7 +1044,15 @@
               "Trace quotes, data, or images back to their original primary source and context"
             ],
             "correctAnswer": "Trace quotes, data, or images back to their original primary source and context",
-            "conceptLabel": "sift tracing to original context"
+            "conceptLabel": "sift tracing to original context",
+            "studyKey": "sift-trace",
+            "optionFeedback": [
+              "High engagement (likes and reposts) measures emotional virality, not accuracy.",
+              "Asking a second chatbot can still repeat the same viral rumor or generate another hallucination.",
+              "SIFT uses smart web verification moves—it does not ask you to abandon research tools.",
+              "Yes! \"Trace\" means following quotes, numbers, and media back to their original primary source and context."
+            ],
+            "transferPrompt": "A short social post claims \"A new study says teenagers need only 5 hours of sleep!\" How would you apply the Trace (T) step before believing or sharing it?"
           },
           {
             "type": "mcq",
@@ -696,7 +1064,15 @@
               "Because computers always randomize answers evenly across every possible group"
             ],
             "correctAnswer": "When imbalanced or skewed training data teaches the model unequal statistical patterns",
-            "conceptLabel": "sources of algorithmic bias"
+            "conceptLabel": "sources of algorithmic bias",
+            "studyKey": "algorithmic-bias",
+            "optionFeedback": [
+              "Bias happens routinely through training data patterns without any computer virus.",
+              "Spot on! When training data over-represents some groups or reflects historical skews, models learn and amplify those patterns.",
+              "Algorithmic bias stems from training data and design choices, not just typos in a user’s prompt.",
+              "Models mirror statistical patterns in their training datasets—they do not automatically equalize outcomes."
+            ],
+            "transferPrompt": "Suppose a voice-recognition tool was trained mostly on adult voices from one region. Who might experience higher error rates, and how could engineers fix that bias?"
           },
           {
             "type": "mcq",
@@ -708,7 +1084,15 @@
               "No—every photograph shared on social media today is automatically AI-generated"
             ],
             "correctAnswer": "No—real photos from past years or other countries are frequently recycled out of context",
-            "conceptLabel": "out-of-context vs synthetic media"
+            "conceptLabel": "out-of-context vs synthetic media",
+            "studyKey": "out-of-context-photo",
+            "optionFeedback": [
+              "Exactly! A real photograph with zero AI artifacts can still mislead if it was taken years ago or in a completely different place.",
+              "Checking for AI glitches only tests whether an image was synthesized—it never verifies date or location.",
+              "Out-of-context real photos and cropped videos are among the most common forms of online misinformation.",
+              "Many online photos are genuine—the key check is verifying original source, date, and location via reverse image search."
+            ],
+            "transferPrompt": "How does reverse-image searching a dramatic storm photo help you apply SIFT even when the photo itself is 100% real?"
           },
           {
             "type": "mcq",
@@ -720,7 +1104,15 @@
               "Skipping outside source checks because the AI summary already sounded smooth and sure"
             ],
             "correctAnswer": "Testing counterarguments with AI, checking real sources yourself, and noting tool use",
-            "conceptLabel": "responsible human-in-the-loop practice"
+            "conceptLabel": "responsible human-in-the-loop practice",
+            "studyKey": "human-in-the-loop",
+            "optionFeedback": [
+              "Copying an AI-written essay word for word removes your own thinking, verification, and academic integrity.",
+              "Never copy unread AI citations—models frequently invent convincing-looking references that do not exist.",
+              "Yes! Staying human-in-the-loop means using AI as a thinking partner while independently verifying real sources and disclosing tool use.",
+              "Fluency is not truth—smooth prose can still hide invented data or missing context."
+            ],
+            "transferPrompt": "Draft a one-sentence transparency note explaining how a student responsibly used an AI tool to brainstorm counterarguments while keeping human judgment in charge."
           },
           {
             "type": "shortAnswer",
@@ -755,22 +1147,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "Although this claim sounds fluent and confident, reading laterally across ____ reveals ____."
+            "text": "Although this claim sounds fluent and confident, reading laterally across ____ reveals ____.",
+            "studyKey": "lateral-reading"
           },
           {
-            "text": "When I traced this statistic back to its primary source (____), I discovered that ____."
+            "text": "When I traced this statistic back to its primary source (____), I discovered that ____.",
+            "studyKey": "sift-trace"
           },
           {
-            "text": "This AI-generated output shows a likely hallucination because ____ cannot be confirmed in ____."
+            "text": "This AI-generated output shows a likely hallucination because ____ cannot be confirmed in ____.",
+            "studyKey": "llm-hallucination"
           },
           {
-            "text": "Because the training data over-represents ____, the model’s output may reflect bias toward ____."
+            "text": "Because the training data over-represents ____, the model’s output may reflect bias toward ____.",
+            "studyKey": "algorithmic-bias"
           },
           {
-            "text": "Before sharing this image/video, I paused (SIFT: Stop) and verified its original context by ____."
+            "text": "Before sharing this image/video, I paused (SIFT: Stop) and verified its original context by ____.",
+            "studyKey": "out-of-context-photo"
           },
           {
-            "text": "To stay human-in-the-loop, I used AI only to ____, while I independently verified ____ using ____."
+            "text": "To stay human-in-the-loop, I used AI only to ____, while I independently verified ____ using ____.",
+            "studyKey": "human-in-the-loop"
           }
         ],
         "rubric": "| Criteria | 1 — Surface Check | 3 — Developing Verifier | 5 — Independent Fact-Checker |\n|---|---|---|---|\n| Source Strategy | Evaluates only appearance, domain (.org), or the site’s own About page | Checks 1 outside source or questions tone | Reads laterally across independent authoritative sources and examines funding/expertise |\n| Primary Tracing | Accepts summaries, screenshots, or AI citations at face value | Flags suspicious quotes or numbers | Traces claims, citations, and media back to original primary evidence and context |\n| Responsible AI Use | Treats confident AI prose as verified truth | Edits phrasing lightly without checking facts | Explains probabilistic limits, catches hallucinations/bias, and documents human verification |"

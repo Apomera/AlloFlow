@@ -106,6 +106,44 @@
             "label": "I measured a real box and worked out its volume",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "vl-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "vl-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "vl-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "vl-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "vl-math",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "vl-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "vl-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "vl-faq",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "vl-challenge",
+            "instruction": 9
+          }
         ]
       },
       "meta": "5th Grade • 4 goals • measure a real box"
@@ -140,7 +178,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: One cube has three visible faces shaded in teal; its hidden faces complete the solid.",
               "caption": "Choose one length unit for every edge of this cube. Its volume is one cubic unit. If each edge is 1 cm, the volume is 1 cubic cm.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-8bj-483a363e",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-square-face",
+                  "label": "A square face",
+                  "description": "The top is one square face. A whole unit cube also has depth below that face.",
+                  "x": 50,
+                  "y": 37,
+                  "check": {
+                    "resourceRef": "vl-quiz",
+                    "itemKey": "question-7b3c8857d7"
+                  },
+                  "reading": {
+                    "resourceRef": "vl-reading",
+                    "cue": "square units",
+                    "glossaryRef": "vl-glossary",
+                    "term": "Area"
+                  },
+                  "practice": {
+                    "question": "Which measure describes just the top of this unit cube?",
+                    "first": "One cubic unit",
+                    "second": "One square unit",
+                    "correctIndex": 1,
+                    "hint": "Imagine covering just the top with paper instead of filling a solid."
+                  }
+                },
+                {
+                  "id": "one-cubic-unit",
+                  "label": "One cubic unit",
+                  "description": "The solid measures one unit in each of three directions. The whole cube counts once.",
+                  "x": 66,
+                  "y": 57,
+                  "check": {
+                    "resourceRef": "vl-quiz",
+                    "itemKey": "question-7b3c8857d7"
+                  },
+                  "reading": {
+                    "resourceRef": "vl-reading",
+                    "cue": "one centimetre on every edge",
+                    "glossaryRef": "vl-glossary",
+                    "term": "Cubic"
+                  },
+                  "practice": {
+                    "question": "How much volume does one cube with 1 cm edges take up?",
+                    "first": "1 cubic centimeter",
+                    "second": "6 cubic centimeters",
+                    "correctIndex": 0,
+                    "hint": "Count the solid itself. Counting its faces answers a different question."
+                  }
+                }
+              ]
             },
             {
               "id": "vo-lesson-2",
@@ -153,7 +245,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: A single layer of cubes has a top grid four units long and three units wide.",
               "caption": "Four cubes in each of three rows gives 12 unit cubes in one layer. The base area is 12 square units; the one-unit-thick layer has volume 12 cubic units.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-gmv-e12e1c60",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "start-with-a-row",
+                  "label": "Start with a row",
+                  "description": "The front runs four cubes from one corner to the other. Three matching rows fill this layer.",
+                  "x": 31,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "vl-quiz",
+                    "itemKey": "question-0bbf60b53a"
+                  },
+                  "reading": {
+                    "resourceRef": "vl-reading",
+                    "cue": "four cubes long",
+                    "glossaryRef": "vl-glossary",
+                    "term": "Unit"
+                  },
+                  "practice": {
+                    "question": "How many cubes are in two of those rows?",
+                    "first": "8",
+                    "second": "7",
+                    "correctIndex": 0,
+                    "hint": "Trace four cubes in one row, then count another four beside it."
+                  }
+                },
+                {
+                  "id": "cover-the-base",
+                  "label": "Cover the base",
+                  "description": "Four times three gives twelve squares on top. With a height of one unit, this layer contains twelve cubes.",
+                  "x": 53,
+                  "y": 45,
+                  "check": {
+                    "resourceRef": "vl-quiz",
+                    "itemKey": "question-5ba0824a32"
+                  },
+                  "reading": {
+                    "resourceRef": "vl-reading",
+                    "cue": "that layer holds 12",
+                    "glossaryRef": "vl-glossary",
+                    "term": "Layer"
+                  },
+                  "practice": {
+                    "question": "What is the volume of two layers like this?",
+                    "first": "24 cubic units",
+                    "second": "14 cubic units",
+                    "correctIndex": 0,
+                    "hint": "Count twelve cubes in each layer before you combine them."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -289,7 +435,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: A rectangular block has four by three squares across its top and five rows of cubes on its sides.",
               "caption": "This solid is 4 by 3 by 5 units. Each of five layers contains 12 unit cubes, so its volume is 60 cubic units. Count hidden cubes too, not just visible faces.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-tjz-3830c224",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-layer-you-can-see",
+                  "label": "A layer you can see",
+                  "description": "The top shows a four-by-three grid. Each lower layer is just as full, even where cubes are hidden.",
+                  "x": 53,
+                  "y": 35,
+                  "check": {
+                    "resourceRef": "vl-quiz",
+                    "itemKey": "question-0bbf60b53a"
+                  },
+                  "reading": {
+                    "resourceRef": "vl-reading",
+                    "cue": "5 layers of 12",
+                    "glossaryRef": "vl-glossary",
+                    "term": "Prism"
+                  },
+                  "practice": {
+                    "question": "How many cubes hide below the top layer of this five-layer prism?",
+                    "first": "60",
+                    "second": "48",
+                    "correctIndex": 1,
+                    "hint": "Set aside the top twelve cubes. Count only the four layers under them."
+                  }
+                },
+                {
+                  "id": "read-the-height",
+                  "label": "Read the height",
+                  "description": "Five cubes stack from the base to the top. Each step up adds another complete layer.",
+                  "x": 68,
+                  "y": 60,
+                  "check": {
+                    "resourceRef": "vl-quiz",
+                    "itemKey": "question-5ba0824a32"
+                  },
+                  "reading": {
+                    "resourceRef": "vl-reading",
+                    "cue": "height counts the layers",
+                    "glossaryRef": "vl-glossary",
+                    "term": "Height"
+                  },
+                  "practice": {
+                    "question": "What does the 5 multiply to give the full volume?",
+                    "first": "The 12 cubes in a complete layer",
+                    "second": "The sum of the base lengths",
+                    "correctIndex": 0,
+                    "hint": "Count the rows and columns in one floor before stacking floors."
+                  }
+                }
+              ]
             },
             {
               "id": "vo-lesson-4",
@@ -407,7 +607,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: An L-shaped cube solid joins a teal four-by-two-by-two block to an ochre two-by-three-by-two block without overlapping.",
               "caption": "The teal block holds 4 × 2 × 2 = 16 cubes. The ochre block holds 2 × 3 × 2 = 12 cubes. They share a boundary face but no space, so add: 28 cubic units.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-mv3-d9d3a744",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-useful-split",
+                  "label": "A useful split",
+                  "description": "The color change marks where two prisms meet. The gold block has two rows of three cubes in each of two layers.",
+                  "x": 32,
+                  "y": 55,
+                  "check": {
+                    "resourceRef": "vl-quiz",
+                    "itemKey": "question-5a40744822"
+                  },
+                  "reading": {
+                    "resourceRef": "vl-reading",
+                    "cue": "non-overlapping rectangular prisms",
+                    "glossaryRef": "vl-glossary",
+                    "term": "Decompose"
+                  },
+                  "practice": {
+                    "question": "What volume does the gold part contribute?",
+                    "first": "6 cubic units",
+                    "second": "12 cubic units",
+                    "correctIndex": 1,
+                    "hint": "Use the second layer as well as the six cubes on top."
+                  }
+                },
+                {
+                  "id": "join-the-pieces",
+                  "label": "Join the pieces",
+                  "description": "The teal part has four by two cubes in each of two layers. Its 16 cubes meet the 12 gold cubes along a face.",
+                  "x": 72,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "vl-quiz",
+                    "itemKey": "question-5a40744822"
+                  },
+                  "reading": {
+                    "resourceRef": "vl-reading",
+                    "cue": "call this decomposing",
+                    "glossaryRef": "vl-glossary",
+                    "term": "Decompose"
+                  },
+                  "practice": {
+                    "question": "How many cubes make up the whole L-shaped solid?",
+                    "first": "32",
+                    "second": "28",
+                    "correctIndex": 1,
+                    "hint": "Add the two parts once each. Leave the empty corner empty."
+                  }
+                }
+              ]
             },
             {
               "id": "vo-lesson-6",
@@ -693,10 +947,12 @@
             "answer": "72 cubic cm",
             "steps": [
               {
-                "explanation": "Find one layer first. The base is 6 by 4, so one layer holds 6 x 4 = 24 cubes."
+                "explanation": "Find one layer first. The base is 6 by 4, so one layer holds 6 x 4 = 24 cubes.",
+                "hint": "Sketch just the bottom layer of cubes. Count its rows and columns."
               },
               {
-                "explanation": "The box is 3 cubes tall, so there are 3 identical layers."
+                "explanation": "The box is 3 cubes tall, so there are 3 identical layers.",
+                "hint": "Multiply the cubes in a layer by the number of layers. What kind of unit counts cubes?"
               },
               {
                 "explanation": "3 layers of 24 cubes is 72. The answer is 72 cubic cm, because you counted cubes."
@@ -708,10 +964,12 @@
             "answer": "60 cubic inches",
             "steps": [
               {
-                "explanation": "The base area is 15 square inches. A slice one inch thick has volume 15 cubic inches, even when the base cannot be tiled by whole one-inch cubes."
+                "explanation": "The base area is 15 square inches. A slice one inch thick has volume 15 cubic inches, even when the base cannot be tiled by whole one-inch cubes.",
+                "hint": "Imagine a slice of the prism one inch thick. What does the base area tell you about that slice?"
               },
               {
-                "explanation": "There are 4 layers, one for each inch of height."
+                "explanation": "There are 4 layers, one for each inch of height.",
+                "hint": "How many slices fit the height? Use the base area and the height together, and label the volume."
               },
               {
                 "explanation": "4 x 15 = 60 cubic inches."
@@ -723,10 +981,12 @@
             "answer": "4 cm",
             "steps": [
               {
-                "explanation": "One layer is 5 x 6 = 30 cubes."
+                "explanation": "One layer is 5 x 6 = 30 cubes.",
+                "hint": "Draw the bottom of the box. How much space does one layer of cubes take up?"
               },
               {
-                "explanation": "The question is really: how many layers of 30 make 120?"
+                "explanation": "The question is really: how many layers of 30 make 120?",
+                "hint": "Divide the total volume by the area of the base. Which length has that given you?"
               },
               {
                 "explanation": "120 divided by 30 is 4, so the box is 4 cm tall."
@@ -738,10 +998,12 @@
             "answer": "28 cubic units",
             "steps": [
               {
-                "explanation": "Decompose it. Handle each rectangular prism on its own."
+                "explanation": "Decompose it. Handle each rectangular prism on its own.",
+                "hint": "Draw a dividing line where the two blocks meet. Check for overlap."
               },
               {
-                "explanation": "First block: 4 x 2 x 2 = 16 cubic units."
+                "explanation": "First block: 4 x 2 x 2 = 16 cubic units.",
+                "hint": "For each block, multiply the three edge lengths. How can you combine the two volumes without counting the join twice?"
               },
               {
                 "explanation": "Second block: 3 x 2 x 2 = 12 cubic units."
@@ -756,10 +1018,12 @@
             "answer": "No, they are different shapes with the same volume",
             "steps": [
               {
-                "explanation": "Check the first: 6 x 3 x 2 = 36 cubic cm."
+                "explanation": "Check the first: 6 x 3 x 2 = 36 cubic cm.",
+                "hint": "Sketch both boxes. Label the length, width and height of each."
               },
               {
-                "explanation": "Check the second: 9 x 2 x 2 = 36 cubic cm. The volumes match."
+                "explanation": "Check the second: 9 x 2 x 2 = 36 cubic cm. The volumes match.",
+                "hint": "Try turning one box to match the other. Can you pair every edge length with an equal one?"
               },
               {
                 "explanation": "But the edge lengths differ, so the boxes look nothing alike. Equal volume does not mean equal shape."
@@ -787,7 +1051,8 @@
               "Because the three edges of a box are always equal to each other"
             ],
             "correctAnswer": "Because length times width is one layer, and height counts the layers",
-            "conceptLabel": "the formula counts layers"
+            "conceptLabel": "the formula counts layers",
+            "studyKey": "question-0bbf60b53a"
           },
           {
             "type": "mcq",
@@ -799,7 +1064,8 @@
               "120 cubic cm"
             ],
             "correctAnswer": "60 cubic cm",
-            "conceptLabel": "base area times height"
+            "conceptLabel": "base area times height",
+            "studyKey": "question-5ba0824a32"
           },
           {
             "type": "mcq",
@@ -811,7 +1077,8 @@
               "Because it stops people confusing it with weight"
             ],
             "correctAnswer": "Because you are counting cubes that fit inside",
-            "conceptLabel": "units come from what you count"
+            "conceptLabel": "units come from what you count",
+            "studyKey": "question-7b3c8857d7"
           },
           {
             "type": "mcq",
@@ -823,7 +1090,8 @@
               "Round the shape to the nearest box and estimate"
             ],
             "correctAnswer": "Cut it into rectangular prisms and add their volumes",
-            "conceptLabel": "decompose awkward shapes"
+            "conceptLabel": "decompose awkward shapes",
+            "studyKey": "question-5a40744822"
           },
           {
             "type": "mcq",

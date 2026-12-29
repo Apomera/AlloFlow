@@ -1,0 +1,25 @@
+[
+  {
+    "toplevel_name": "Portland Public Schools — AlloFlow"
+  },
+  {
+    "name": "PPS Toolkit Launcher",
+    "url": "https://YOUR-ALLOFLOW-HOST/app/pps-launch.html"
+  },
+  {
+    "name": "PAE Learning Lab (Adult Ed)",
+    "url": "https://YOUR-ALLOFLOW-HOST/pae-study.html"
+  },
+  {
+    "name": "AlloPedia K–3 Visual Explorer",
+    "url": "https://YOUR-ALLOFLOW-HOST/allopedia-k3.html"
+  },
+  {
+    "name": "ADA Title II & Title VI Workbench",
+    "url": "https://YOUR-ALLOFLOW-HOST/ada-title2-workbench.html"
+  },
+  {
+    "name": "2-Min Self-Guided Demo Tour",
+    "url": "https://YOUR-ALLOFLOW-HOST/app/pps-launch.html?tour=1"
+  }
+]

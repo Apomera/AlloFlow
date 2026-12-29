@@ -2854,11 +2854,26 @@ function WalkthroughCopilotPanel(props) {
     const onKeyDown = (event) => {
       if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
       if (!isTopTrap()) return;
-      if (event.isComposing || event.keyCode === 229) return;
+      if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229) return;
       if (event.key === "Escape") {
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        try {
+          if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+        } catch (_) {
+        }
         event.preventDefault();
         event.stopPropagation();
+        if (dialog.querySelector('[data-wcop-listen="true"][aria-pressed="true"]')) {
+          if (typeof stopWcopSpeechRef.current === "function") stopWcopSpeechRef.current();
+          return;
+        }
+        const openDetails = event.target && typeof event.target.closest === "function" ? event.target.closest("details[open]") : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(":scope > summary");
+          if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+          return;
+        }
         if (typeof stopWcopSpeechRef.current === "function") stopWcopSpeechRef.current();
         if (typeof closeRef.current === "function") closeRef.current();
         return;
@@ -3878,7 +3893,30 @@ function WalkthroughCopilotPanel(props) {
         React.createElement("h2", { id: "wcop-dialog-title", className: "text-base font-bold text-slate-900" }, _alloF2T("walkthrough_copilot.ui.walkthrough_copilot", "Walkthrough Copilot")),
         React.createElement(
           "div",
-          { className: "flex items-center gap-1.5 shrink-0" },
+          {
+            "data-wcop-header-actions": "true",
+            onKeyDown: (e) => {
+              if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+              if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+              const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((el) => !el.hidden && el.getAttribute("aria-hidden") !== "true");
+              const cur = btns.indexOf(e.target);
+              if (cur < 0 || btns.length < 2) return;
+              let rtl = false;
+              try {
+                rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+              } catch (_) {
+                rtl = false;
+              }
+              let next = cur;
+              if (e.key === "Home") next = 0;
+              else if (e.key === "End") next = btns.length - 1;
+              else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+              else next = (cur - 1 + btns.length) % btns.length;
+              e.preventDefault();
+              btns[next]?.focus();
+            },
+            className: "flex items-center gap-1.5 shrink-0"
+          },
           canOpenWcopReadingSettings ? React.createElement("button", {
             type: "button",
             "data-wcop-reading-settings": "true",
@@ -3893,6 +3931,7 @@ function WalkthroughCopilotPanel(props) {
             type: "button",
             "data-wcop-listen": "true",
             "data-help-key": "wcop_listen",
+            "aria-pressed": isSpeaking,
             className: "min-h-11 px-3 py-2 rounded-lg border text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (isSpeaking ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"),
             onClick: toggleWcopSpeech
           }, isSpeaking ? t("common.stop", "Stop") : t("common.listen", "Listen")),

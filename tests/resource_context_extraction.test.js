@@ -73,6 +73,8 @@ it('names the visible page when Back and Home leave the resource mounted', () =>
     render({ lessonMapSurface: 'map', hasSelectedRole: false });
     expect(document.title).toBe('AlloFlow | Adaptive UDL Platform');
     expect(announce).toHaveBeenLastCalledWith('View loaded: My Learning Progress', 'polite');
+    render({ ...original, isTeacherMode: false, lessonMapMode: false });
+    expect(announce).toHaveBeenLastCalledWith('View loaded: Original reading', 'polite');
     render({ ...original, isCompareMode: true });
     expect(announce).toHaveBeenLastCalledWith('View loaded: Adapted Reading', 'polite');
     render({ activeView: 'glossary' });
@@ -110,6 +112,8 @@ it('keeps navigation available on failure, honors synchronization and shows teac
     isTeacherMode: false, aiCapability: { text: true }, isProcessing: false, seedFactCheckId: null,
     filteredHistory: [resource, { id: 'b', title: 'Next' }], currentResourceIndex: 0,
     isSyncMode: false, hasPrevResource: false, hasNextResource: true, handleNavigateResource: vi.fn(),
+    studentActivityFocus: false,
+    lessonStudy: null, lessonNavigation:null, allowStudy: false, studyReady: false, setStudyReady: vi.fn(),
     lessonMapMode: false, lessonMapSurface: 'viewer', error: null,
   };
   for (const key of ['handleRestoreView', 'AlloAiSetupNotice', 'setSourceTopic', 'setActiveSidebarTab',
@@ -119,7 +123,8 @@ it('keeps navigation available on failure, honors synchronization and shows teac
     'onUpdateResource', 'getArtifactInstanceId']) props[key] = vi.fn();
   props.leveledTextLanguage = 'English';
   props._alloAiSetupDoorway = () => ({});
-  const code = gate + '\nfunction Surface({' + Object.keys(props).join(',') + '}) { ' + mapCondition + ' return <>' +
+  const singleResource = host.match(/^  const singleStudentResource = .+;$/m)[0];
+  const code = gate + '\nfunction Surface({' + Object.keys(props).join(',') + '}) { ' + mapCondition + singleResource + ' return <>' +
     section('ResourceSeedNotice') + section('ResourceClarityFooter') + '</>; }';
   const Surface = new Function('React', compile(code) + '\nreturn Surface;')(React);
   const el = document.createElement('div');
@@ -143,6 +148,12 @@ it('keeps navigation available on failure, honors synchronization and shows teac
     act(() => window.dispatchEvent(new Event('alloflow:module-registry-changed')));
     expect(el.querySelector('[data-resource-clarity-footer]')).toBeTruthy();
     expect(el.querySelector('[data-seed-check]')).toBeNull();
+    render({ studentActivityFocus: true, filteredHistory: [resource], hasNextResource: false });
+    expect(el.textContent).toContain('Resource 1 of 1');
+    expect(el.querySelectorAll('[data-resource-nav-row] button')).toHaveLength(1);
+    expect(el.querySelector('[data-resource-nav-hide]')).toBeTruthy();
+    render({ studentActivityFocus: true });
+    expect(el.querySelectorAll('[data-resource-nav-row] button')).toHaveLength(3);
     render({ isTeacherMode: true, lessonMapMode: true, lessonMapSurface: 'map' });
     expect(el.querySelector('[data-resource-clarity-footer]')).toBeNull();
     render({ isTeacherMode: true, lessonMapMode: true, lessonMapSurface: 'viewer' });

@@ -1,0 +1,68 @@
+# AlloFlow — Portland Public Schools Chromebook URL Allowlist Reference
+# Compatible with: Securly, GoGuardian, and Google Admin Console URL Filtering
+#
+# SETUP: Replace YOUR-ALLOFLOW-HOST below with your district's static hosting
+# origin (for example: alloflow.YOUR-DISTRICT.org or a district-owned Cloudflare
+# Pages, Google Cloud Storage, Firebase Hosting, or on-premise HTTPS host).
+#
+# ARCHITECTURE SUMMARY FOR DISTRICT IT & SECURITY REVIEW:
+# - Zero student accounts, zero logins, zero cookies, zero student PII egress.
+# - Zero third-party CDNs, analytics, trackers, ad networks, web fonts, or
+#   external audio/media APIs are required on student Chromebooks.
+# - All 757 studio MP3 audio clips (237 PAE Adult Ed + 520 AlloPedia K-3),
+#   104 K-3 multilingual articles, 660 assessment items, and 56 NGSS STEM labs
+#   are served strictly from your single static origin.
+
+================================================================================
+1. REQUIRED — STUDENT & STAFF CHROMEBOOK OUs (SINGLE STATIC ORIGIN)
+================================================================================
+https://YOUR-ALLOFLOW-HOST/*
+
+# Key Managed Bookmark Entry Paths (all covered by the single origin above):
+# - https://YOUR-ALLOFLOW-HOST/app/pps-launch.html
+# - https://YOUR-ALLOFLOW-HOST/pae-study.html
+# - https://YOUR-ALLOFLOW-HOST/allopedia-k3.html
+# - https://YOUR-ALLOFLOW-HOST/ada-title2-workbench.html
+# - https://YOUR-ALLOFLOW-HOST/app/pps-launch.html?tour=1
+
+# Zero Third-Party Dependencies Required:
+# - No Google Analytics / Tag Manager / telemetry endpoints
+# - No external JavaScript CDNs (jsdelivr, unpkg, cloudflare cdnjs)
+# - No external font hosts (fonts.googleapis.com / fonts.gstatic.com)
+# - No external TTS / audio streaming hosts (all 757 MP3s are self-hosted)
+
+================================================================================
+2. OPTIONAL — STAFF-ONLY AI ENDPOINTS (KEEP BLOCKED ON STUDENT CHROMEBOOKS!)
+================================================================================
+# Student Chromebooks NEVER need AI API access and operate 100% offline/static.
+# Keep ALL AI provider endpoints BLOCKED on Student Organizational Units (OUs).
+#
+# Only if district leadership authorizes Staff OUs to use optional teacher-side
+# Bring-Your-Own-Key (BYOK) lesson drafting, allowlist the chosen provider on
+# the STAFF OU ONLY (never Student OUs):
+#
+# [STAFF OU ONLY — BLOCK ON STUDENT OUs]
+# https://generativelanguage.googleapis.com/*   # Optional Google Gemini API (Staff BYOK)
+# https://api.openai.com/*                      # Optional OpenAI API (Staff BYOK)
+# https://api.anthropic.com/*                   # Optional Anthropic API (Staff BYOK)
+#
+# Alternative Zero-Cloud Staff Option:
+# - Self-hosted local LLM on staff workstations (http://127.0.0.1:11434 or
+#   http://localhost:1234) requires zero outbound internet allowlist entries.
+
+================================================================================
+3. OPTIONAL — BYO GOOGLE WORKSPACE MODES (NOT REQUIRED FOR OFFLINE MODE A)
+================================================================================
+# Mode A (Zero-Google Offline — Recommended Default):
+#   Requires ZERO Google endpoints. Keep everything below blocked unless IT
+#   explicitly deploys Mode B or Mode C from docs/google_byo_district_playbook.md.
+#
+# Mode B (Optional Teacher-Owned Apps Script Class Mailbox — E2EE):
+#   https://script.google.com/*
+#   https://script.googleusercontent.com/*
+#
+# Mode C (Optional Staff-Only Internal Google Classroom Roster Import):
+#   [STAFF OU ONLY — NOT NEEDED FOR STUDENTS]
+#   https://accounts.google.com/*
+#   https://classroom.googleapis.com/*
+#   https://oauth2.googleapis.com/*

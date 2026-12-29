@@ -4980,6 +4980,31 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return records;
   }
 
+  function _frEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _FirstResponsePrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('div', {
+      style: { display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8, padding: '8px 12px 0' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-firstresponse-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: { minHeight: 44, padding: '8px 14px', borderRadius: 10, border: '1px solid #fbbf24', background: '#0f172a', color: '#fef3c7', fontSize: 12, fontWeight: 700, cursor: 'pointer', maxWidth: '100%' }
+      }, p.label)
+    );
+  }
+
   window.StemLab.registerTool('firstResponse', {
     name: 'First Response Lab',
     label: 'First Response Lab',
@@ -9154,10 +9179,70 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         );
       }
 
+      var firstResponsePrintSheetEl = React.createElement(_FirstResponsePrintSheetBtn, {
+        React: React,
+        label: __alloT('stem.firstresponse.print_sheet_btn', '\uD83D\uDDA8\uFE0F Printable Lab Sheet'),
+        ariaLabel: __alloT('stem.firstresponse.print_sheet_aria', 'Download printable First Response Lab sheet (.html)'),
+        onExport: function () {
+          var visitedCount = Object.keys(modulesVisited || {}).length;
+          var badgeCount = Object.keys(badges || {}).length;
+          var masteryCount = Object.keys(faMastery || {}).length;
+          var rows = [
+            ['Active Module View', String(view || 'menu')],
+            ['Grade Band Depth', String(gradeBand || 'g68').toUpperCase()],
+            ['Modules Explored', String(visitedCount) + ' module(s) visited'],
+            ['First-Action Mastery Cases', String(masteryCount) + '/' + String(FA_CASES.length) + ' cases reviewed'],
+            ['Badges & Quiz Record', String(badgeCount) + ' badge(s) \u00B7 Quiz score: ' + String((quizState && quizState.score) || 0)],
+            ['Safety Reminder', 'Educational training only \u2014 in a real emergency, call or text 911 immediately.']
+          ];
+          var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+            + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+            + '<meta name="referrer" content="no-referrer">\n'
+            + '<title>First Response Lab \u2014 Printable Lab Sheet</title>\n<style>'
+            + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'
+            + '.sheet{max-width:820px;margin:0 auto}.hdr{border-bottom:3px solid #dc2626;padding-bottom:12px;margin-bottom:16px}'
+            + '.badge{display:inline-block;font-size:12px;font-weight:700;background:#fef2f2;color:#991b1b;border:1px solid #fca5a5;padding:2px 8px;border-radius:999px}'
+            + '.pii{margin-top:10px;font-size:13px;color:#334155}table{width:100%;border-collapse:collapse;margin:14px 0}'
+            + 'th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:14px}th{background:#f8fafc;width:36%}'
+            + '.prompt{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:10px 0}.line{border-bottom:1px solid #94a3b8;height:24px}'
+            + ':focus-visible{outline:3px solid #dc2626;outline-offset:2px}'
+            + '@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}'
+            + '@media (forced-colors: active){body,.badge,th,td,.prompt{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}'
+            + '@media print{body{padding:0}.sheet{max-width:none}}'
+            + '</style>\n</head>\n<body><main class="sheet">\n'
+            + '<header class="hdr"><span class="badge">Zero-PII Offline Printable Lab Sheet</span>'
+            + '<h1>First Response Lab \u2014 Printable Lab Sheet</h1>'
+            + '<p class="pii">Student: ________________________ &nbsp; Name: ________________________ &nbsp; Date: ____________ &nbsp; Class: ________</p></header>\n'
+            + '<section><h2>Emergency Recognition &amp; Training Snapshot</h2><table><tbody>'
+            + rows.map(function (r) { return '<tr><th scope="row">' + _frEscHtml(r[0]) + '</th><td>' + _frEscHtml(r[1]) + '</td></tr>'; }).join('')
+            + '</tbody></table></section>\n'
+            + '<section><h2>Response Readiness &amp; Reflection Prompts</h2>'
+            + '<div class="prompt"><strong>1. Scene Safety &amp; First Action:</strong> Before approaching an unresponsive person, list the first three checks you perform (scene safety, responsiveness/breathing, calling 911/AED).<div class="line"></div><div class="line"></div></div>'
+            + '<div class="prompt"><strong>2. Matching the Cue to the Action:</strong> How do you distinguish when to start hands-only CPR versus placing someone in the recovery position?<div class="line"></div><div class="line"></div></div>'
+            + '<div class="prompt"><strong>3. Disability-Affirming Communication:</strong> Name two ways to communicate calmly and respectfully with a deaf/hard-of-hearing or autistic peer during an emergency.<div class="line"></div><div class="line"></div></div>'
+            + '</section>\n</main></body>\n</html>\n';
+          try {
+            if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+              var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'alloflow-firstresponse-lab-sheet.html';
+              a.rel = 'noopener noreferrer';
+              if (document.body) document.body.appendChild(a);
+              a.click();
+              if (a.parentNode) a.parentNode.removeChild(a);
+              setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+              if (typeof ctx.announceToSR === 'function') ctx.announceToSR(__alloT('stem.firstresponse.print_sheet_sr', 'Downloaded printable First Response Lab sheet.'));
+            }
+          } catch (_) {}
+        }
+      });
+
       // Consent gate blocks every view EXCEPT 'resources' (emergencies always
       // need access to phone numbers, even from a fresh install).
       if (!consentAccepted && view !== 'resources') {
-        return renderConsent();
+        return React.createElement(React.Fragment, null, firstResponsePrintSheetEl, renderConsent());
       }
       // ─────────────────────────────────────────
       // BODY 3D — hand placement, depth/recoil, recovery position
@@ -11008,7 +11093,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         React.createElement('div', {
           'data-fr-substrate': 'true',
           style: { background: T.bg, color: T.text, borderRadius: 12 }
-        }, viewBody));
+        },
+          firstResponsePrintSheetEl,
+          viewBody));
       } catch(e) {
         console.error('[FirstResponse] render error', e);
         return ctx.React.createElement('div', { style: { padding: 16, color: '#fde2e2', background: '#7f1d1d', borderRadius: 8 } },

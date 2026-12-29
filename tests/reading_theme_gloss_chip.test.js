@@ -20,6 +20,15 @@ const rule = (source, selector) => {
 const THEMED = '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"])';
 
 describe('word supports in reading themes', () => {
+  it('resets inherited emphasis only on explanations and lets the learner choose typography', () => {
+    for (const source of [CSS, BUILT]) {
+      const chip = rule(source, 'span[data-reading-gloss]');
+      expect(chip).toMatch(/font-weight:\s*400/);
+      expect(chip).toMatch(/font-style:\s*normal/);
+      expect(chip).toContain('box-decoration-break: clone');
+      expect(chip).not.toMatch(/font-family|font-size|letter-spacing|line-height/);
+    }
+  });
   it('a gloss is a chip in the theme surface with the theme text colour and border', () => {
     const gloss = rule(CSS, THEMED + ' span[data-reading-gloss]');
     expect(gloss).toBeTruthy();

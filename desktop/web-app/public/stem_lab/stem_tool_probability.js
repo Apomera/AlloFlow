@@ -2528,6 +2528,25 @@ window.StemLab = window.StemLab || {
     );
   }
 
+  function ProbabilityPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-probability-export': 'sheet',
+      className: p.className,
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      style: p.style
+    }, p.label);
+  }
+
   window.StemLab.registerTool('probability', {
     icon: '\uD83C\uDFB2',
     label: 'Probability Lab',
@@ -5148,7 +5167,64 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                     title: d.muted ? t('stem.probability.a11y_unmute_title', 'Unmute (sounds are off)') : t('stem.probability.a11y_mute_title', 'Mute (sounds are on)'),
                     className: 'p-1.5 rounded-lg text-base transition-colors',
                     style: { color: '#ffffff', background: isContrast ? '#000000' : 'rgba(255,255,255,0.12)', border: isContrast ? '2px solid #ffff00' : '1px solid rgba(255,255,255,0.22)' }
-                  }, d.muted ? '🔇' : '🔊')
+                  }, d.muted ? '🔇' : '🔊'),
+                  React.createElement(ProbabilityPrintSheetBtn, {
+                    React: React,
+                    className: 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors',
+                    ariaLabel: t('stem.probability.export_lab_sheet_aria', 'Export printable zero-PII Probability Lab Sheet HTML'),
+                    label: '\uD83D\uDDA8\uFE0F ' + t('stem.probability.export_lab_sheet', 'Lab Sheet (.html)'),
+                    style: { minHeight: 44, cursor: 'pointer', color: '#ffffff', background: isContrast ? '#000000' : 'rgba(255,255,255,0.14)', border: isContrast ? '2px solid #ffff00' : '1px solid rgba(255,255,255,0.28)' },
+                    onExport: function() {
+                      var esc = function(s) {
+                        return String(s == null ? '' : s)
+                          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                      };
+                      var trials = Number(d.trials || 0);
+                      var totalTrials = Number(d.totalTrials || trials || 0);
+                      var countsObj = (d.counts && typeof d.counts === 'object' && !Array.isArray(d.counts)) ? d.counts : {};
+                      var outcomeSummary = Object.keys(countsObj).slice(0, 12).map(function(k) {
+                        var n = Number(countsObj[k]) || 0;
+                        var pct = trials > 0 ? Math.round((n / trials) * 1000) / 10 : 0;
+                        return k + ': ' + n + (trials > 0 ? (' (' + pct + '%)') : '');
+                      }).join(' \u00B7 ') || 'No trials recorded yet';
+                      var metaRows = [
+                        ['Active Experiment Mode', String(d.mode || 'coin')],
+                        ['Current Experiment Trials', String(trials)],
+                        ['Cumulative Session Trials', String(totalTrials)],
+                        ['Best Prediction Streak', String(d._bestStreak || 0)],
+                        ['Experiments Explored', String(Object.keys(d.experimentsUsed || {}).length) + ' modes'],
+                        ['Empirical Outcome Frequencies', outcomeSummary]
+                      ].map(function(r) {
+                        return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                      }).join('');
+                      var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                        '<meta name="referrer" content="no-referrer"><title>Probability Lab Sheet</title>' +
+                        '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#6d28d9;margin:0 0 6px;}h2{color:#5b21b6;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f5f3ff;width:36%;}.box{border:1.5px solid #7c3aed;border-radius:8px;padding:12px;background:#f5f3ff;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+                        '<h1>AlloFlow Probability Lab — Printable Lab Sheet</h1>' +
+                        '<p>Zero-PII offline printable mathematics worksheet \u00B7 Theoretical vs. empirical probability, sample spaces, and the Law of Large Numbers.</p>' +
+                        '<div class="hdr"><span>Student: ________________________</span><span>Date: ______________</span><span>Class / Period: ____________</span></div>' +
+                        '<table><tbody>' + metaRows + '</tbody></table>' +
+                        '<div class="box"><strong>Student Probability Reflection</strong>' +
+                        '<p>1. Compare your experimental frequencies from ' + esc(String(d.mode || 'coin')) + ' to the theoretical probability. How did increasing the number of trials change the gap?<br>________________________________________________________________________<br>________________________________________________________________________</p>' +
+                        '<p>2. Describe the sample space for this experiment and explain whether outcomes are equally likely:<br>________________________________________________________________________<br>________________________________________________________________________</p></div>' +
+                        '<p class="note">Zero-PII printable worksheet. Offline strict-CSP HTML (no scripts, no external links, no student personal data).</p></body></html>';
+                      try {
+                        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                        var url = URL.createObjectURL(blob);
+                        var a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'alloflow-probability-lab-sheet.html';
+                        a.rel = 'noopener noreferrer';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                        if (typeof announceToSR === 'function') announceToSR(t('stem.probability.sr_sheet_exported', 'Exported printable zero-PII Probability Lab Sheet (.html).'));
+                        if (typeof addToast === 'function') addToast(t('stem.probability.toast_sheet_exported', 'Probability Lab Sheet (.html) downloaded'), 'success');
+                      } catch (_) {}
+                    }
+                  })
                 )
               ),
 

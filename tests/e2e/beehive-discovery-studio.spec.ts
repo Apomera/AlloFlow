@@ -28,6 +28,15 @@ async function expectApiaryPainted(page: any) {
     return colors.size;
   })).toBeGreaterThan(10);
 }
+// The worker route is drawn in the canvas; count the pixels in its outbound gold.
+async function routePixels(page: any) {
+  return page.locator('[data-beehive-canvas]').evaluate((canvas: HTMLCanvasElement) => {
+    const x = Math.floor(canvas.width * .36), y = Math.floor(canvas.height * .7), data = canvas.getContext('2d')!.getImageData(x, y, Math.floor(canvas.width * .3), Math.floor(canvas.height * .28)).data;
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) if (Math.abs(data[i] - 255) < 6 && Math.abs(data[i + 1] - 224) < 6 && Math.abs(data[i + 2] - 138) < 8) count++;
+    return count;
+  });
+}
 async function auditDiscovery(page: any) {
   const violations = await page.evaluate(async () => {
     const result = await (window as any).axe.run(document.querySelector('[data-beehive-discovery]'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } });
@@ -42,12 +51,15 @@ test('opens with an unobstructed scene and keyboard-operable learning annotation
   const scene = page.locator('#beehive-canvas-wrap');
   expect((await scene.boundingBox())!.y).toBeLessThan(500);
   expect((await page.locator('[data-beehive-beekeeper-paused-overlay]').boundingBox())!.height).toBeLessThan(60);
-  await expect(page.locator('.bee-discovery-routes')).toBeVisible();
-  await page.getByRole('button', { name: 'Worker routes', exact: true }).focus();
+  const routes = page.getByRole('button', { name: 'Worker routes', exact: true });
+  await expect(routes).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => routePixels(page)).toBeGreaterThan(150);
+  await routes.focus();
   await page.keyboard.press('Space');
-  await expect(page.locator('.bee-discovery-routes')).toHaveCount(0);
+  await expect(routes).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(() => routePixels(page)).toBeLessThan(75);
   await page.keyboard.press('Space');
-  await expect(page.locator('.bee-discovery-routes')).toBeVisible();
+  await expect.poll(() => routePixels(page)).toBeGreaterThan(150);
   await page.getByRole('button', { name: 'Colony demand', exact: true }).click();
   await expect(page.locator('#bee-discovery-mechanism')).toContainText('More activity does not automatically mean a surplus');
   await expect.poll(async () => page.locator('[data-beehive-canvas]').evaluate((canvas: HTMLCanvasElement) => {
@@ -68,7 +80,7 @@ test('captures immutable evidence, accepts revision, and includes the saved expl
   await mount(page);
   const card = page.locator('[data-beehive-discovery]');
   await expect(card.getByRole('button', { name: 'Check my thinking' })).toBeDisabled();
-  await card.getByRole('radio', { name: 'They grow because bees are busy' }).check();
+  await card.getByRole('radio', { name: 'They grow whenever bees are active' }).check();
   await card.getByRole('button', { name: 'Check my thinking' }).click();
   // Evidence before the answer: the verdict stays locked until an observation and a change.
   await expect(card.locator('[data-discovery-feedback]')).toHaveAttribute('data-discovery-feedback', 'pending');
@@ -137,7 +149,9 @@ test('preserves readability and access at 320px, dark theme, and forced colors',
   await page.screenshot({ path: 'scratch/beehive-discovery/mobile-dark-discovery.png' });
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(page.getByRole('button', { name: 'Check my thinking', exact: true })).toBeVisible();
-  expect(await page.locator('.bee-discovery-route-travel').evaluate(n => getComputedStyle(n).animationName)).toBe('none');
+  const canvas = page.locator('[data-beehive-canvas]'), still = await canvas.evaluate((n: HTMLCanvasElement) => n.toDataURL());
+  await page.waitForTimeout(400);
+  expect(await canvas.evaluate((n: HTMLCanvasElement) => n.toDataURL())).toBe(still);
 });
 
 test('supports active network and flight evidence, including real flight altitude', async ({ page }) => {

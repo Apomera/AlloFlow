@@ -258,14 +258,22 @@
       for (var delay of [5000, 10000, 15000, 20000, 25000, 30000]) {
         await new Promise(function (resolve) { setTimeout(resolve, delay); });
         if (Date.parse(expiresAt) <= Date.now()) return;
-        var reply = await post(url, { a: 'recv', c: code, uid: uid, pt: pt, box: 'down', since: String(cursor) });
-        var down = reply.b && reply.b.down;
-        if (!down || !Array.isArray(down.m)) return;
-        for (var pair of down.m) {
-          var ack = parse(await liteUnseal(key, pair[1].v, 'packets-lite:received:' + code + ':' + id));
-          if (ack && ack.sid === sid && ack.packId === id) { onCollected(); return; }
+        var reply;
+        try {
+          reply = await post(url, { a: 'recv', c: code, uid: uid, pt: pt, box: 'down', since: String(cursor) });
+        } catch (_) {
+          continue;
         }
-        cursor = down.n;
+        var down = reply && reply.b && reply.b.down;
+        if (!down || !Array.isArray(down.m)) continue;
+        for (var pair of down.m) {
+          if (!pair || !pair[1] || typeof pair[1].v !== 'string') continue;
+          try {
+            var ack = parse(await liteUnseal(key, pair[1].v, 'packets-lite:received:' + code + ':' + id));
+            if (ack && ack.sid === sid && ack.packId === id) { onCollected(); return; }
+          } catch (_) { /* skip unrelated or malformed down-channel frames */ }
+        }
+        if (Number.isSafeInteger(down.n) && down.n > cursor) cursor = down.n;
       }
     }
 

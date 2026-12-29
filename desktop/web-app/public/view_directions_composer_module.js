@@ -10,14 +10,17 @@ function DirectionsComposerView({
   Sparkles = () => null,
   X = () => null,
   _alloDirectionsGoalResources = [],
+  directionsOrderIds = null,
   _alloGoalOptionsForResource = () => [],
   _alloStationStyle = () => ({ icon: "\u2022", label: "" }),
   _mbDirectionsChoiceDraftChoices = [],
   _mbDirectionsChoicePreviewItems = [],
   _mbDirectionsChoiceReady,
   _mbDirectionsChoiceStaleCount,
+  _alloPreviewChoiceBoard,
   addDirectionsToPack = () => {
   },
+  onRehearseDirections,
   deriveDirectionsDraft = () => {
   },
   directionsDeriving,
@@ -73,6 +76,91 @@ function DirectionsComposerView({
   }
   const boardTitleDefault = tr("directions.choice_board_title", "Choose an activity");
   const boardPromptDefault = tr("directions.choice_board_prompt", "Pick one activity to work on first. You can return here and choose another later.");
+  const board = mbDirectionsDraft?.choiceBoard;
+  const grouped = board?.enabled === true && ["one", "count", "all"].includes(board.rule);
+  const [saveCopy, chooseCopy] = React.useState(false);
+  const updating = !!mbDirectionsDraft?.editingGuide && !saveCopy;
+  const sequence = directionsSequence(safeGoalResources, mbDirectionsDraft?.resourceOrder, directionsOrderIds);
+  const sequenceUnavailable = !board?.enabled && sequence.missing;
+  const threshold = board?.rule === "all" ? _mbDirectionsChoiceDraftChoices.length : board?.rule === "count" ? Number(board.requiredCount) : 1;
+  const impossible = grouped && (!Number.isInteger(threshold) || threshold < 1 || threshold > safeChoicePreviewItems.length);
+  const [confirmClear, setConfirmClear] = React.useState(false);
+  const [simulation, setSimulation] = React.useState({});
+  const trial = grouped && showDirectionsChoicePreview && typeof _alloPreviewChoiceBoard === "function" ? _alloPreviewChoiceBoard(mbDirectionsDraft, simulation, safeGoalResources) : null;
+  const pathCards = grouped ? safeChoicePreviewItems.slice(0, 6).map((row) => row.choice) : [];
+  const linkedGoals = (Array.isArray(mbDirectionsDraft?.objectives) ? mbDirectionsDraft.objectives : []).flatMap((goal, index) => {
+    if (!goal?.label || !goal.id || !["responded", "completed", "time", "game"].includes(goal.kind) || goal.kind === "game" && !goal.gameType) return [];
+    const card = pathCards.find((c) => c.resourceRef === goal.resourceRef);
+    return card ? [{ card, goal, index }] : [];
+  });
+  const extraFields = React.useRef([]);
+  const [samplePrompt, setSamplePrompt] = React.useState("");
+  const [replacedPrompt, setReplacedPrompt] = React.useState(null);
+  const examplePrompts = [
+    tr("directions.show_detail", "Which detail helped you decide? Show where you found it and explain how it supports your idea."),
+    tr("directions.compare_ideas", "Show one way the two examples are alike and one way they differ. How do you know?"),
+    tr("directions.show_step", "Show one step you took. Why did it work? Use a model, words or an example."),
+    tr("directions.another_example", "Try the same idea in a new example. What stayed the same? What changed?")
+  ];
+  const editExplanation = (explanation) => {
+    setMbDirectionsDraft((prev) => ({
+      ...prev,
+      choiceBoard: { ...prev.choiceBoard, explanation },
+      ...Array.isArray(prev.objectives) && prev.objectives.some((o) => o?.id === "allo-board-explanation" && o.boardGoal) ? { objectives: prev.objectives.filter((o) => !(o?.id === "allo-board-explanation" && o.boardGoal)) } : {}
+    }));
+  };
+  const paths = React.useMemo(() => {
+    if (!trial || impossible || !_mbDirectionsChoiceReady || _mbDirectionsChoiceStaleCount || safeChoicePreviewItems.length > 6 || pathCards.length < 2) return [];
+    const sets = [];
+    const visit = (start, chosen) => {
+      if (chosen.length === threshold) {
+        const ids = chosen.map((c) => c.resourceRef);
+        const counts = (key) => {
+          const result = _alloPreviewChoiceBoard(mbDirectionsDraft, { [key]: ids }, safeGoalResources);
+          const access = result.goals.find((g) => g.kind === "choice");
+          return !!access?.done && access.required === threshold && !access.unavailable && result.goals.some((g) => g.response && !g.done);
+        };
+        sets.push({ ids, cards: chosen, opened: counts("choiceAccess"), paper: counts("paperChoices") });
+        return;
+      }
+      for (let i = start; i <= pathCards.length - (threshold - chosen.length); i++) visit(i + 1, chosen.concat(pathCards[i]));
+    };
+    visit(0, []);
+    return sets;
+  }, [!!trial, mbDirectionsDraft, _alloDirectionsGoalResources, _mbDirectionsChoicePreviewItems, _mbDirectionsChoiceReady, _mbDirectionsChoiceStaleCount, impossible, threshold, _alloPreviewChoiceBoard]);
+  const [pathIndex, setPathIndex] = React.useState(0);
+  const path = paths[pathIndex] || paths[0];
+  const chosenPathExtras = path ? linkedGoals.filter(({ card }) => !path.ids.includes(card.resourceRef)) : [];
+  const tryPath = (field) => setSimulation((prev) => ({ ...prev, choiceAccess: [], paperChoices: [], [field]: path.ids }));
+  const practiceChoice = (field, id) => setSimulation((prev) => {
+    const chosen = prev[field] || [];
+    return { ...prev, [field]: chosen.includes(id) ? chosen.filter((ref) => ref !== id) : chosen.concat(id) };
+  });
+  const explanationDefault = tr("directions.explain_learning", "Show or explain what you learned and how you know.");
+  const ruleLabel = (rule, count) => rule === "all" ? tr("directions.complete_all", "Complete all activities") : rule === "count" ? tr("directions.choose_count", "Choose any {n} activities", { n: count }) : tr("directions.choose_one", "Choose one activity");
+  const rulePrompt = (rule, count) => !rule || rule === "one" ? boardPromptDefault : ruleLabel(rule, count) + ". " + tr("directions.show_learning", "Then show what you learned.");
+  const changeRule = (rule, count) => setMbDirectionsDraft((prev) => {
+    const current = prev.choiceBoard;
+    const autoPrompt = !current.prompt || current.prompt === rulePrompt(current.rule, current.requiredCount);
+    return {
+      ...prev,
+      ...Array.isArray(prev.objectives) && prev.objectives.some((o) => o?.id === "allo-board-access" && o.boardGoal) ? { objectives: prev.objectives.filter((o) => !(o?.id === "allo-board-access" && o.boardGoal)) } : {},
+      choiceBoard: {
+        ...current,
+        rule,
+        requiredCount: count,
+        accessLabel: ruleLabel(rule, count),
+        prompt: autoPrompt ? rulePrompt(rule, count) : current.prompt,
+        explanation: current.explanation ?? explanationDefault
+      }
+    };
+  });
+  const applyFollowUp = (action) => setMbDirectionsDraft((prev) => {
+    const { incomingFollowUp, ...current } = prev;
+    if (!incomingFollowUp || action === "keep") return current;
+    if (action === "separate") return { ...incomingFollowUp, parkedDraft: current };
+    return { ...current, body: [current.body, incomingFollowUp.body].filter(Boolean).join("\n\n") };
+  });
   const composerDialogRef = React.useRef(null);
   const previewDialogRef = React.useRef(null);
   const previewBackdropDownRef = React.useRef(null);
@@ -155,8 +243,23 @@ function DirectionsComposerView({
       if (!isTrapActive(stack, trap, dialog)) return;
       if (previewOpenRef.current) return;
       if (e.key === "Escape") {
+        try {
+          if (e.target && typeof e.target.matches === "function" && e.target.matches("select:open")) return;
+        } catch (_) {
+        }
         e.preventDefault();
         e.stopPropagation();
+        if (dialog.querySelector('[data-directions-listen="true"][aria-pressed="true"]')) {
+          if (typeof stopDirSpeechRef.current === "function") stopDirSpeechRef.current();
+          return;
+        }
+        const openDetails = e.target && typeof e.target.closest === "function" ? e.target.closest("details[open]") : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(":scope > summary");
+          if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+          return;
+        }
         if (typeof stopDirSpeechRef.current === "function") stopDirSpeechRef.current();
         setShowDirectionsComposer(false);
         return;
@@ -233,8 +336,19 @@ function DirectionsComposerView({
       if (e.defaultPrevented || e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (!isTrapActive(stack, trap, dialog)) return;
       if (e.key === "Escape") {
+        try {
+          if (e.target && typeof e.target.matches === "function" && e.target.matches("select:open")) return;
+        } catch (_) {
+        }
         e.preventDefault();
         e.stopPropagation();
+        const openDetails = e.target && typeof e.target.closest === "function" ? e.target.closest("details[open]") : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(":scope > summary");
+          if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+          return;
+        }
         setShowDirectionsChoicePreview(false);
         return;
       }
@@ -497,22 +611,76 @@ function DirectionsComposerView({
     stopDirSpeech();
     setShowDirectionsComposer(false);
   };
-  return /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "no-print print:hidden fixed inset-0 z-[395] bg-black/40 flex items-center justify-center p-4", onKeyDown: (e) => {
+  return /* @__PURE__ */ React.createElement("div", { role: "presentation", "data-directions-overlay": "", className: "no-print print:hidden fixed inset-0 z-[395] bg-black/40 flex items-center justify-center p-4", onKeyDown: (e) => {
     if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
     if (e.defaultPrevented || e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     const stack = typeof window !== "undefined" ? window.__alloFocusTrapStack : null;
     const expectedRoot = showDirectionsChoicePreview ? previewDialogRef.current : composerDialogRef.current;
     if (Array.isArray(stack) && stack.length > 0 && expectedRoot && stack[stack.length - 1]?.root !== expectedRoot) return;
     if (e.key === "Escape") {
+      try {
+        if (e.target && typeof e.target.matches === "function" && e.target.matches("select:open")) return;
+      } catch (_) {
+      }
       e.preventDefault();
       e.stopPropagation();
+      const openDetails = e.target && typeof e.target.closest === "function" ? e.target.closest("details[open]") : null;
+      if (openDetails && expectedRoot && expectedRoot.contains(openDetails)) {
+        openDetails.open = false;
+        const sum = openDetails.querySelector(":scope > summary");
+        if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+        return;
+      }
       if (showDirectionsChoicePreview) {
         setShowDirectionsChoicePreview(false);
+      } else if (composerDialogRef.current?.querySelector('[data-directions-listen="true"][aria-pressed="true"]')) {
+        stopDirSpeech();
       } else {
         handleDirClose();
       }
     }
-  } }, /* @__PURE__ */ React.createElement("div", { ref: composerDialogRef, tabIndex: -1, "data-directions-composer": "true", "data-help-key": "directions_composer", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, role: "dialog", "aria-modal": "true", "aria-label": t("directions.title") || "Lesson Directions", "aria-describedby": "directions-composer-subtitle", className: "allo-docsuite bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-4 flex flex-col overflow-hidden", style: { maxHeight: "calc(100dvh - 2rem)" } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5 mb-1" }, /* @__PURE__ */ React.createElement(ClipboardList, { size: 18, className: "text-amber-600 shrink-0", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("h2", { className: "text-sm font-bold text-slate-800 flex-1 min-w-0 truncate" }, t("directions.title") || "Lesson Directions"), canOpenDirReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-directions-reading-settings": "true", "data-help-key": "directions_composer_reading_settings", "aria-haspopup": "dialog", onClick: openDirReadingSettings, "aria-label": tr("reading_settings.title", "Reading settings"), title: tr("reading_settings.title", "Reading settings"), className: "min-w-11 min-h-11 px-2 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-directions-listen": "true", "data-help-key": "directions_composer_listen", "aria-pressed": isSpeaking, onClick: toggleDirSpeech, className: "min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border text-xs font-bold " + (isSpeaking ? "border-indigo-700 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100") }, isSpeaking ? tr("common.stop", "Stop") : tr("common.listen", "Listen")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleDirClose, "aria-label": t("common.close") || "Close", className: "min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 p-1 rounded-lg transition-all motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement(X, { size: 16, "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("p", { id: "directions-composer-subtitle", className: "text-xs text-slate-600 mb-2" }, bt(t("directions.subtitle") || "Student-facing. Students see this first \u2014 in class, on homework QRs, and on the take-home shelf.")), /* @__PURE__ */ React.createElement("div", { className: "space-y-2 min-h-0 flex-1 overflow-y-auto pe-1", "data-directions-scroll": true }, /* @__PURE__ */ React.createElement("input", { "data-help-key": "directions_title", autoFocus: true, value: mbDirectionsDraft?.title || "", onChange: (e) => setMbDirectionsDraft((p) => ({ ...p || {}, title: e.target.value })), placeholder: t("directions.title_placeholder") || "Title (e.g. Tonight's homework)", "aria-label": t("directions.title_aria") || "Directions title", className: "w-full min-h-11 text-xs border border-slate-300 rounded-lg p-2 bg-white text-slate-800" }), /* @__PURE__ */ React.createElement("textarea", { "data-help-key": "directions_body", value: mbDirectionsDraft?.body || "", onChange: (e) => setMbDirectionsDraft((p) => ({ ...p || {}, body: e.target.value })), placeholder: t("directions.body_placeholder") || "Directions for students: the steps, and what finished work looks like.", "aria-label": t("directions.body_aria") || "Directions for students", rows: 6, className: "w-full text-xs border border-slate-300 rounded-lg p-2 bg-white text-slate-800" }), /* @__PURE__ */ React.createElement("div", { "data-directions-format-bar": "true", className: "flex flex-wrap items-center justify-between gap-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5", role: "group", "aria-label": tr("directions.format_tools_aria", "Quick formatting helpers") }, /* @__PURE__ */ React.createElement(
+  } }, /* @__PURE__ */ React.createElement("div", { ref: composerDialogRef, tabIndex: -1, "data-directions-composer": "true", "data-help-key": "directions_composer", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, role: "dialog", "aria-modal": "true", "aria-label": t("directions.title") || "Lesson Directions", "aria-describedby": "directions-composer-subtitle", className: "allo-docsuite bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-4 flex flex-col overflow-hidden", style: { maxHeight: "calc(100dvh - 2rem)" } }, /* @__PURE__ */ React.createElement("div", { "data-directions-top": "", className: "flex items-center gap-1.5 mb-1" }, /* @__PURE__ */ React.createElement(ClipboardList, { size: 18, className: "text-amber-600 shrink-0", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("h2", { className: "text-sm font-bold text-slate-800 flex-1 min-w-0 truncate" }, t("directions.title") || "Lesson Directions"), /* @__PURE__ */ React.createElement("div", { "data-directions-header-actions": "true", onKeyDown: (e) => {
+    if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+    const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((el) => !el.hidden && el.getAttribute("aria-hidden") !== "true");
+    const cur = btns.indexOf(e.target);
+    if (cur < 0 || btns.length < 2) return;
+    let rtl = false;
+    try {
+      rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    } catch (_) {
+      rtl = false;
+    }
+    let next = cur;
+    if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = btns.length - 1;
+    else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+    else next = (cur - 1 + btns.length) % btns.length;
+    e.preventDefault();
+    btns[next]?.focus();
+  }, className: "flex items-center gap-1.5 shrink-0" }, canOpenDirReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-directions-reading-settings": "true", "data-help-key": "directions_composer_reading_settings", "aria-haspopup": "dialog", onClick: openDirReadingSettings, "aria-label": tr("reading_settings.title", "Reading settings"), title: tr("reading_settings.title", "Reading settings"), className: "min-w-11 min-h-11 px-2 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-directions-listen": "true", "data-help-key": "directions_composer_listen", "aria-pressed": isSpeaking, onClick: toggleDirSpeech, className: "min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg border text-xs font-bold " + (isSpeaking ? "border-indigo-700 bg-indigo-600 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100") }, isSpeaking ? tr("common.stop", "Stop") : tr("common.listen", "Listen")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleDirClose, "aria-label": t("common.close") || "Close", className: "min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 p-1 rounded-lg transition-all motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement(X, { size: 16, "aria-hidden": "true" })))), /* @__PURE__ */ React.createElement("p", { id: "directions-composer-subtitle", className: "text-xs text-slate-600 mb-2" }, bt(t("directions.subtitle") || "Student-facing. Students see this first \u2014 in class, on homework QRs, and on the take-home shelf.")), /* @__PURE__ */ React.createElement("div", { className: "space-y-2 min-h-0 flex-1 overflow-y-auto pe-1", "data-directions-scroll": true }, mbDirectionsDraft?.editingGuide && /* @__PURE__ */ React.createElement("label", { "data-edit-guide": "", className: "flex min-h-11 items-center gap-2 rounded-lg bg-indigo-50 p-2 text-sm font-semibold text-indigo-900" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: saveCopy, onChange: (e) => chooseCopy(e.target.checked), className: "shrink-0" }), tr("directions.order_copy", "Save as a new guide")), mbDirectionsDraft?.incomingFollowUp && /* @__PURE__ */ React.createElement("section", { "data-directions-follow-up": true, className: "rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-950" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold" }, tr("directions.practice_from_dashboard", "Practice from Teacher Dashboard")), /* @__PURE__ */ React.createElement("p", { className: "my-2 whitespace-pre-wrap break-words" }, mbDirectionsDraft.incomingFollowUp.body), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white", onClick: () => applyFollowUp("append") }, tr("directions.append_practice", "Append to this draft")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded-lg border border-indigo-400 bg-white px-3 font-bold text-indigo-800", onClick: () => applyFollowUp("separate") }, tr("directions.separate_practice", "Start a separate draft")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 px-2 underline", onClick: () => applyFollowUp("keep") }, tr("directions.keep_current", "Keep current draft only")))), mbDirectionsDraft?.parkedDraft && /* @__PURE__ */ React.createElement("p", { role: "status", className: "rounded-lg bg-indigo-50 px-3 py-2 text-xs text-indigo-900" }, tr("directions.parked", "Your earlier draft will be available again after you add this one to the pack."), /* @__PURE__ */ React.createElement("button", { type: "button", className: "ms-2 min-h-11 font-bold underline", onClick: () => setMbDirectionsDraft((prev) => {
+    const { parkedDraft, ...practice } = prev;
+    return { ...parkedDraft, incomingFollowUp: practice };
+  }) }, tr("directions.back_to_earlier", "Return to earlier draft"))), /* @__PURE__ */ React.createElement("input", { "data-help-key": "directions_title", autoFocus: true, value: mbDirectionsDraft?.title || "", onChange: (e) => setMbDirectionsDraft((p) => ({ ...p || {}, title: e.target.value })), placeholder: t("directions.title_placeholder") || "Title (e.g. Tonight's homework)", "aria-label": t("directions.title_aria") || "Directions title", className: "w-full min-h-11 text-xs border border-slate-300 rounded-lg p-2 bg-white text-slate-800" }), /* @__PURE__ */ React.createElement("textarea", { "data-help-key": "directions_body", value: mbDirectionsDraft?.body || "", onChange: (e) => setMbDirectionsDraft((p) => ({ ...p || {}, body: e.target.value })), placeholder: t("directions.body_placeholder") || "Directions for students: the steps, and what finished work looks like.", "aria-label": t("directions.body_aria") || "Directions for students", rows: 6, className: "w-full text-xs border border-slate-300 rounded-lg p-2 bg-white text-slate-800" }), /* @__PURE__ */ React.createElement("div", { "data-directions-format-bar": "true", className: "flex flex-wrap items-center justify-between gap-1.5" }, /* @__PURE__ */ React.createElement("div", { "data-directions-format-tools": "true", onKeyDown: (e) => {
+    if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+    const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((el) => !el.hidden && el.getAttribute("aria-hidden") !== "true");
+    const cur = btns.indexOf(e.target);
+    if (cur < 0 || btns.length < 2) return;
+    let rtl = false;
+    try {
+      rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    } catch (_) {
+      rtl = false;
+    }
+    let next = cur;
+    if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = btns.length - 1;
+    else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+    else next = (cur - 1 + btns.length) % btns.length;
+    e.preventDefault();
+    btns[next]?.focus();
+  }, className: "flex flex-wrap items-center gap-1.5", role: "group", "aria-label": tr("directions.format_tools_aria", "Quick formatting helpers") }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -542,29 +710,47 @@ function DirectionsComposerView({
     },
     "\u2728 ",
     tr("directions.insert_starter", "3-Step Starter")
-  )), bodyWordCount > 0 && /* @__PURE__ */ React.createElement("span", { "data-directions-body-stats": "true", className: "text-xs font-semibold text-slate-600" }, bodyStepCount > 0 ? tr("directions.body_stats_steps", "{words} words \xB7 {steps} steps", { words: bodyWordCount, steps: bodyStepCount }) : tr("directions.body_stats_words", "{words} words", { words: bodyWordCount }))), /* @__PURE__ */ React.createElement("input", { "data-help-key": "directions_due", value: mbDirectionsDraft?.due || "", onChange: (e) => setMbDirectionsDraft((p) => ({ ...p || {}, due: e.target.value })), placeholder: t("directions.due_placeholder") || "Due (optional, e.g. Friday)", "aria-label": t("directions.due_aria") || "Due date", className: "w-full min-h-11 text-xs border border-slate-300 rounded-lg p-2 bg-white text-slate-800" }), /* @__PURE__ */ React.createElement("details", { className: "rounded-lg border border-slate-200 bg-slate-50 p-2", "data-directions-preview": true }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 inline-flex items-center cursor-pointer text-xs font-bold text-indigo-800" }, previewLabel && previewLabel !== "common.preview" ? previewLabel : "Preview"), directionsPreviewHtml ? /* @__PURE__ */ React.createElement("div", { className: "mt-3 text-sm text-slate-800 break-words", dangerouslySetInnerHTML: { __html: typeof window !== "undefined" && typeof window.sanitizeHtml === "function" ? window.sanitizeHtml(directionsPreviewHtml) : "" } }) : /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-slate-600" }, t("directions.body_placeholder") || "Write directions to preview them here.")), /* @__PURE__ */ React.createElement("div", { className: "border-t border-indigo-100 pt-2" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-start gap-2 cursor-pointer select-none" }, /* @__PURE__ */ React.createElement(
+  )), bodyWordCount > 0 && /* @__PURE__ */ React.createElement("span", { "data-directions-body-stats": "true", className: "text-xs font-semibold text-slate-600" }, bodyStepCount > 0 ? tr("directions.body_stats_steps", "{words} words \xB7 {steps} steps", { words: bodyWordCount, steps: bodyStepCount }) : tr("directions.body_stats_words", "{words} words", { words: bodyWordCount }))), /* @__PURE__ */ React.createElement("input", { "data-help-key": "directions_due", value: mbDirectionsDraft?.due || "", onChange: (e) => setMbDirectionsDraft((p) => ({ ...p || {}, due: e.target.value })), placeholder: t("directions.due_placeholder") || "Due (optional, e.g. Friday)", "aria-label": t("directions.due_aria") || "Due date", className: "w-full min-h-11 text-xs border border-slate-300 rounded-lg p-2 bg-white text-slate-800" }), /* @__PURE__ */ React.createElement("details", { className: "rounded-lg border border-slate-200 bg-slate-50 p-2", "data-directions-preview": true }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 inline-flex items-center cursor-pointer text-xs font-bold text-indigo-800" }, previewLabel && previewLabel !== "common.preview" ? previewLabel : "Preview"), directionsPreviewHtml ? /* @__PURE__ */ React.createElement("div", { className: "mt-3 text-sm text-slate-800 break-words", dangerouslySetInnerHTML: { __html: typeof window !== "undefined" && typeof window.sanitizeHtml === "function" ? window.sanitizeHtml(directionsPreviewHtml) : "" } }) : /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-slate-600" }, t("directions.body_placeholder") || "Write directions to preview them here.")), (sequence.items.length > 1 || sequence.steps.length > 0) && /* @__PURE__ */ React.createElement(
+    DirectionsSequenceEditor,
+    {
+      sequence,
+      tr,
+      paused: !!board?.enabled,
+      onOrder: (order) => setMbDirectionsDraft((prev) => {
+        const { resourceOrder, ...rest } = prev || {};
+        return order.length ? { ...rest, resourceOrder: order.map((resourceRef) => ({ resourceRef })) } : rest;
+      })
+    }
+  ), /* @__PURE__ */ React.createElement("div", { className: "border-t border-indigo-100 pt-2" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-start gap-2 cursor-pointer select-none" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "checkbox",
       checked: mbDirectionsDraft?.choiceBoard?.enabled === true,
-      onChange: (e) => setMbDirectionsDraft((p) => {
-        const next = { ...p || {} };
-        if (!e.target.checked) {
-          delete next.choiceBoard;
+      onChange: (e) => {
+        const enabled = e.target.checked;
+        setConfirmClear(false);
+        setMbDirectionsDraft((p) => {
+          const next = { ...p || {} };
+          next.choiceBoard = {
+            ...!next.choiceBoard ? { rule: "one", accessLabel: ruleLabel("one", 1), explanation: explanationDefault } : next.choiceBoard,
+            enabled,
+            title: next.choiceBoard?.title ?? boardTitleDefault,
+            prompt: next.choiceBoard?.prompt ?? boardPromptDefault,
+            choices: Array.isArray(next.choiceBoard?.choices) ? next.choiceBoard.choices : []
+          };
           return next;
-        }
-        next.choiceBoard = {
-          enabled: true,
-          title: next.choiceBoard?.title || boardTitleDefault,
-          prompt: next.choiceBoard?.prompt || boardPromptDefault,
-          choices: Array.isArray(next.choiceBoard?.choices) ? next.choiceBoard.choices : []
-        };
-        return next;
-      }),
+        });
+      },
       "aria-label": tr("directions.choice_board_enable", "Offer an activity choice board"),
       className: "mt-0.5 w-4 h-4 accent-indigo-600 flex-shrink-0"
     }
-  ), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-indigo-900" }, tr("directions.choice_board_enable", "Offer an activity choice board"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1 ms-6" }, tr("directions.choice_board_hint", "Students will see these pack activities as large, selectable cards on the directions page.")), mbDirectionsDraft?.choiceBoard?.enabled === true && /* @__PURE__ */ React.createElement("div", { className: "mt-2 ms-6 space-y-2" }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-indigo-900" }, tr("directions.choice_board_enable", "Offer an activity choice board"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1 ms-6" }, tr("directions.choice_board_hint", "Students will see these pack activities as large, selectable cards on the directions page.")), board && !board.enabled && /* @__PURE__ */ React.createElement("div", { className: "ms-6 mt-1 flex flex-wrap items-center gap-2 text-xs", "data-directions-hidden-board": true }, /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-slate-700" }, tr("directions.hidden_board", "Hidden from the pack. {n} cards are kept in this draft.", { n: _mbDirectionsChoiceDraftChoices.length })), !confirmClear ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 font-bold text-rose-800 underline", onClick: () => setConfirmClear(true) }, tr("directions.clear_board", "Clear board")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded-lg bg-rose-800 px-2 text-white", onClick: () => {
+    setMbDirectionsDraft((prev) => {
+      const { choiceBoard, ...remaining } = prev;
+      return remaining;
+    });
+    setConfirmClear(false);
+  } }, tr("directions.clear_confirm", "Remove cards and wording")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 px-2 font-bold underline", onClick: () => setConfirmClear(false) }, tr("common.cancel", "Cancel")))), mbDirectionsDraft?.choiceBoard?.enabled === true && /* @__PURE__ */ React.createElement("div", { className: "mt-2 ms-6 space-y-2" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       value: mbDirectionsDraft.choiceBoard.title || "",
@@ -579,11 +765,50 @@ function DirectionsComposerView({
       value: mbDirectionsDraft.choiceBoard.prompt || "",
       onChange: (e) => setMbDirectionsDraft((p) => ({ ...p || {}, choiceBoard: { ...p?.choiceBoard || {}, enabled: true, prompt: e.target.value } })),
       "aria-label": tr("directions.choice_board_prompt_aria", "Activity choice board instructions"),
-      placeholder: boardPromptDefault,
+      placeholder: rulePrompt(board.rule, board.requiredCount),
       rows: 2,
       className: "w-full text-xs border border-indigo-200 rounded p-1.5 bg-white text-slate-800"
     }
-  ), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": tr("directions.choice_board_activities_group", "Activities to include in the choice board"), className: "grid grid-cols-1 sm:grid-cols-2 gap-1.5" }, _alloDirectionsGoalResources.map((it) => {
+  ), /* @__PURE__ */ React.createElement("fieldset", { className: "min-w-0 space-y-2 rounded-lg border border-indigo-200 bg-indigo-50 p-2 text-xs text-indigo-950", "data-directions-rule": true }, /* @__PURE__ */ React.createElement("legend", { className: "px-1 font-bold" }, tr("directions.what_counts", "What counts as finished?")), /* @__PURE__ */ React.createElement("label", { className: "block font-semibold" }, tr("directions.completion_rule", "Activity rule"), /* @__PURE__ */ React.createElement("select", { value: board.rule || "", className: "mt-1 block min-h-11 w-full rounded border border-indigo-300 bg-white px-2 text-slate-800", onChange: (e) => changeRule(e.target.value, Number(board.requiredCount) || 2) }, /* @__PURE__ */ React.createElement("option", { value: "one" }, tr("directions.choose_one_short", "Choose one")), /* @__PURE__ */ React.createElement("option", { value: "count" }, tr("directions.choose_any_count", "Choose a set number")), /* @__PURE__ */ React.createElement("option", { value: "all" }, tr("directions.all_short", "Complete all")), /* @__PURE__ */ React.createElement("option", { value: "" }, tr("directions.cards_only", "Cards only \xB7 keep separate goals")))), board.rule === "count" && /* @__PURE__ */ React.createElement("label", { className: "flex flex-wrap items-center gap-2 font-semibold" }, tr("directions.required_number", "Number to choose"), /* @__PURE__ */ React.createElement("select", { value: board.requiredCount || 2, className: "min-h-11 rounded border border-indigo-300 bg-white px-3 text-slate-800", onChange: (e) => changeRule("count", Number(e.target.value)) }, [2, 3, 4, 5, 6].map((n) => /* @__PURE__ */ React.createElement("option", { key: n, value: n }, n)))), grouped && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, tr("directions.two_checks", "One goal tracks access to the activities. A second goal asks learners to show their thinking. Opening a card counts only from this assignment.")), /* @__PURE__ */ React.createElement("label", { className: "block font-semibold" }, tr("directions.learning_prompt", "What should students show or explain?"), /* @__PURE__ */ React.createElement("textarea", { maxLength: 240, rows: 2, value: board.explanation ?? explanationDefault, onChange: (e) => {
+    editExplanation(e.target.value);
+    setReplacedPrompt(null);
+  }, className: "mt-1 w-full rounded border border-indigo-300 bg-white p-2 font-normal text-slate-800" })), /* @__PURE__ */ React.createElement("details", { className: "min-w-0 rounded-lg border border-indigo-200 bg-white p-2 text-slate-800", "data-directions-prompt-ideas": true }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer py-3 font-bold text-indigo-800" }, tr("directions.try_prompt", "Try a thinking prompt")), /* @__PURE__ */ React.createElement("label", { className: "block font-semibold" }, tr("directions.pick_prompt", "Choose a starting point"), /* @__PURE__ */ React.createElement("select", { value: samplePrompt, "data-directions-sample": true, className: "mt-1 block min-h-11 w-full rounded border border-indigo-300 bg-white px-2 font-normal", onChange: (e) => setSamplePrompt(e.target.value) }, /* @__PURE__ */ React.createElement("option", { value: "" }, tr("directions.select_prompt", "Select an example")), /* @__PURE__ */ React.createElement("option", { value: "1" }, tr("directions.explain_clue", "Use a detail")), /* @__PURE__ */ React.createElement("option", { value: "2" }, tr("directions.explain_compare", "Compare examples")), /* @__PURE__ */ React.createElement("option", { value: "3" }, tr("directions.explain_process", "Explain a step")), /* @__PURE__ */ React.createElement("option", { value: "4" }, tr("directions.explain_new", "Apply an idea")))), samplePrompt && /* @__PURE__ */ React.createElement("p", { className: "my-2 leading-relaxed", "data-directions-sample-text": true }, examplePrompts[Number(samplePrompt) - 1]), samplePrompt && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: "mt-1 min-h-11 rounded-lg border border-indigo-400 px-2 font-bold text-indigo-900 disabled:opacity-50",
+      "data-directions-use-prompt": true,
+      disabled: board.explanation === examplePrompts[Number(samplePrompt) - 1],
+      onClick: () => {
+        const next = examplePrompts[Number(samplePrompt) - 1];
+        setReplacedPrompt({ previous: board.explanation ?? explanationDefault, next });
+        editExplanation(next);
+      }
+    },
+    tr("directions.replace_prompt", "Use this prompt")
+  ), replacedPrompt && board.explanation === replacedPrompt.next && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: "min-h-11 px-2 font-bold text-indigo-800 underline",
+      "data-directions-undo-prompt": true,
+      onClick: () => {
+        editExplanation(replacedPrompt.previous);
+        setReplacedPrompt(null);
+      }
+    },
+    tr("directions.undo_prompt", "Restore my previous prompt")
+  )), !!linkedGoals.length && /* @__PURE__ */ React.createElement("div", { className: "min-w-0 rounded-lg border border-amber-400 bg-amber-50 p-2 text-amber-950", "data-board-extra-goals": true }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, tr("directions.extra_heading", "These activities also have separate goals")), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, tr("directions.extra_hint", "Marking an activity on paper or choosing a different card will leave its separate goal open. Keep the goal if everyone needs it, or review it below.")), linkedGoals.map(({ card, goal, index }) => /* @__PURE__ */ React.createElement("div", { key: index, className: "mt-2 border-t border-amber-300 pt-1" }, /* @__PURE__ */ React.createElement("p", { className: "break-words" }, /* @__PURE__ */ React.createElement("bdi", { className: "font-bold" }, card.label), " \xB7 ", /* @__PURE__ */ React.createElement("bdi", null, goal.label)), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      className: "min-h-11 font-bold underline",
+      "data-directions-review-extra": index,
+      onClick: () => extraFields.current[index]?.focus()
+    },
+    tr("directions.review_extra", "Review goal"),
+    /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, " \xB7 ", goal.label)
+  )))), /* @__PURE__ */ React.createElement("p", null, tr("directions.options_equal", "Students can write, speak, draw or use paper. They can mark a paper activity without opening a digital resource.")), (mbDirectionsDraft.objectives || []).some((o) => o.kind === "visited" && board.choices.some((c) => c.resourceRef === o.resourceRef)) && /* @__PURE__ */ React.createElement("p", { role: "status", className: "font-bold" }, tr("directions.combine_open", "Open goals for these cards count together. Other goals below remain separate requirements.")), impossible && threshold > 1 && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "font-bold text-rose-800" }, tr("directions.unreachable", "This rule needs {required} activities. Only {available} are available. Add cards or lower the number.", { required: threshold, available: safeChoicePreviewItems.length })))), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": tr("directions.choice_board_activities_group", "Activities to include in the choice board"), className: "grid grid-cols-1 sm:grid-cols-2 gap-1.5" }, _alloDirectionsGoalResources.map((it) => {
     const choices = Array.isArray(mbDirectionsDraft.choiceBoard.choices) ? mbDirectionsDraft.choiceBoard.choices : [];
     const included = choices.some((choice) => choice.resourceRef === it.id);
     const full = choices.length >= 6 && !included;
@@ -596,10 +821,10 @@ function DirectionsComposerView({
         disabled: full,
         onChange: () => setMbDirectionsDraft((p) => {
           const next = { ...p || {} };
-          const board = { ...next.choiceBoard || {}, enabled: true };
-          const current = Array.isArray(board.choices) ? board.choices : [];
-          board.choices = current.some((choice) => choice.resourceRef === it.id) ? current.filter((choice) => choice.resourceRef !== it.id) : current.length >= 6 ? current : [...current, { resourceRef: it.id, label: it.title || station.label, icon: station.icon || "", description: "" }];
-          next.choiceBoard = board;
+          const board2 = { ...next.choiceBoard || {}, enabled: true };
+          const current = Array.isArray(board2.choices) ? board2.choices : [];
+          board2.choices = current.some((choice) => choice.resourceRef === it.id) ? current.filter((choice) => choice.resourceRef !== it.id) : current.length >= 6 ? current : [...current, { resourceRef: it.id, label: it.title || station.label, icon: station.icon || "", description: "" }];
+          next.choiceBoard = board2;
           return next;
         }),
         "aria-label": tr("directions.choice_board_include_aria", "Include {title} in activity choice board", { title: it.title || station.label }),
@@ -610,7 +835,11 @@ function DirectionsComposerView({
     "button",
     {
       type: "button",
-      onClick: () => setShowDirectionsChoicePreview(true),
+      onClick: () => {
+        setPathIndex(0);
+        setSimulation({});
+        setShowDirectionsChoicePreview(true);
+      },
       disabled: !_mbDirectionsChoiceReady,
       "aria-label": tr("directions.choice_board_preview_aria", "Preview student choice board"),
       className: "min-h-11 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none " + (_mbDirectionsChoiceReady ? "border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100" : "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-600")
@@ -692,16 +921,66 @@ function DirectionsComposerView({
         const stack = typeof window !== "undefined" ? window.__alloFocusTrapStack : null;
         if (Array.isArray(stack) && stack.length > 0 && previewDialogRef.current && stack[stack.length - 1]?.root !== previewDialogRef.current) return;
         if (e.key === "Escape") {
+          try {
+            if (e.target && typeof e.target.matches === "function" && e.target.matches("select:open")) return;
+          } catch (_) {
+          }
           e.preventDefault();
           e.stopPropagation();
+          const openDetails = e.target && typeof e.target.closest === "function" ? e.target.closest("details[open]") : null;
+          if (openDetails && previewDialogRef.current && previewDialogRef.current.contains(openDetails)) {
+            openDetails.open = false;
+            const sum = openDetails.querySelector(":scope > summary");
+            if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+            return;
+          }
           setShowDirectionsChoicePreview(false);
         }
       }
     },
-    /* @__PURE__ */ React.createElement("div", { ref: previewDialogRef, tabIndex: -1, "data-directions-composer": "true", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, role: "dialog", "aria-modal": "true", "aria-labelledby": "directions-choice-preview-title", className: "allo-docsuite max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-slate-50 p-4 shadow-2xl", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "mb-3 flex items-start gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold uppercase tracking-wide text-indigo-700" }, tr("directions.student_preview_badge", "Student preview")), /* @__PURE__ */ React.createElement("h3", { id: "directions-choice-preview-title", className: "text-base font-black text-slate-900" }, mbDirectionsDraft.choiceBoard.title || boardTitleDefault), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-slate-600" }, mbDirectionsDraft.choiceBoard.prompt || boardPromptDefault)), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowDirectionsChoicePreview(false), "aria-label": tr("directions.close_preview_aria", "Close student choice board preview"), className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white p-2 text-slate-600 hover:bg-slate-100" }, /* @__PURE__ */ React.createElement(X, { size: 16, "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2" }, safeChoicePreviewItems.map(({ choice, resource }) => {
+    /* @__PURE__ */ React.createElement("div", { ref: previewDialogRef, tabIndex: -1, "data-directions-composer": "true", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, role: "dialog", "aria-modal": "true", "aria-labelledby": "directions-choice-preview-title", className: "allo-docsuite max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-slate-50 p-4 shadow-2xl", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "mb-3 flex items-start gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold uppercase tracking-wide text-indigo-700" }, tr("directions.student_preview_badge", "Student preview")), /* @__PURE__ */ React.createElement("h3", { id: "directions-choice-preview-title", className: "text-base font-black text-slate-900" }, mbDirectionsDraft.choiceBoard.title || boardTitleDefault), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-slate-600" }, mbDirectionsDraft.choiceBoard.prompt?.trim() || rulePrompt(board.rule, board.requiredCount))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowDirectionsChoicePreview(false), "aria-label": tr("directions.close_preview_aria", "Close student choice board preview"), className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white p-2 text-slate-600 hover:bg-slate-100" }, /* @__PURE__ */ React.createElement(X, { size: 16, "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2" }, safeChoicePreviewItems.map(({ choice, resource }) => {
       const station = _alloStationStyle(resource.type) || { icon: "\u2022", label: "" };
-      return /* @__PURE__ */ React.createElement("article", { key: "preview-" + choice.resourceRef, className: "flex min-h-24 items-start gap-3 rounded-xl border-2 border-indigo-100 bg-white p-3 shadow-sm" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-xl text-white shadow-sm" }, choice.icon || station.icon || "\u2022"), /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-black text-slate-800" }, choice.label), /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-xs font-bold uppercase tracking-wide text-indigo-700" }, station.label), choice.description && /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-xs leading-5 text-slate-600" }, choice.description), /* @__PURE__ */ React.createElement("span", { className: "mt-2 block text-xs font-bold text-indigo-700" }, tr("directions.open_activity", "Open activity"), " ", /* @__PURE__ */ React.createElement(ArrowRight, { size: 12, className: "inline", "aria-hidden": "true" }))));
-    })), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-xs text-slate-600" }, tr("directions.preview_footer_note", "This preview shows the cards students will see on the directions page.")))
+      return /* @__PURE__ */ React.createElement("article", { key: "preview-" + choice.resourceRef, className: "flex min-h-24 items-start gap-3 rounded-xl border-2 border-indigo-100 bg-white p-3 shadow-sm" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-xl text-white shadow-sm" }, choice.icon || station.icon || "\u2022"), /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-black text-slate-800" }, choice.label), /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-xs font-bold uppercase tracking-wide text-indigo-700" }, station.label), choice.description && /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-xs leading-5 text-slate-600" }, choice.description), trial ? /* @__PURE__ */ React.createElement("span", { className: "mt-2 flex flex-wrap gap-1" }, /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-preview-visit": choice.resourceRef,
+          "aria-label": tr("directions.try_open", "Try opening {name}", { name: choice.label }),
+          className: "min-h-11 rounded border border-indigo-300 px-2 text-xs font-bold text-indigo-800",
+          "aria-pressed": !!simulation.choiceAccess?.includes(choice.resourceRef),
+          onClick: () => practiceChoice("choiceAccess", choice.resourceRef)
+        },
+        simulation.choiceAccess?.includes(choice.resourceRef) ? tr("directions.preview_opened", "Opened \u2713") : tr("directions.open_activity", "Open activity")
+      ), /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-preview-paper": choice.resourceRef,
+          "aria-label": tr("directions.try_paper", "Try {name} on paper", { name: choice.label }),
+          className: "min-h-11 rounded border border-slate-300 px-2 text-xs font-bold text-slate-800",
+          "aria-pressed": !!simulation.paperChoices?.includes(choice.resourceRef),
+          onClick: () => practiceChoice("paperChoices", choice.resourceRef)
+        },
+        tr("directions.paper", "On paper"),
+        simulation.paperChoices?.includes(choice.resourceRef) ? " \u2713" : ""
+      )) : /* @__PURE__ */ React.createElement("span", { className: "mt-2 block text-xs font-bold text-indigo-700" }, tr("directions.open_activity", "Open activity"), " ", /* @__PURE__ */ React.createElement(ArrowRight, { size: 12, className: "inline", "aria-hidden": "true" }))));
+    })), trial ? /* @__PURE__ */ React.createElement("div", { className: "mt-3 space-y-2 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-950" }, /* @__PURE__ */ React.createElement("p", { role: "status", "aria-atomic": "true", className: "font-bold", "data-preview-total": true }, tr("directions.trial_goals", "Goals complete \xB7 {done}/{total}", { done: trial.done, total: trial.total })), impossible && /* @__PURE__ */ React.createElement("p", { role: "alert" }, tr("directions.preview_impossible", "This path cannot be completed. Close the preview and lower the required number or restore a missing card.")), path && /* @__PURE__ */ React.createElement("details", { className: "min-w-0 rounded-lg border border-indigo-300 bg-white p-2 text-slate-800", "data-directions-paths": true }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer py-3 font-bold text-indigo-800" }, tr("directions.path_summary", "Activity combinations checked on screen and paper \xB7 {ready}/{total}", { ready: paths.filter((p) => p.opened && p.paper).length, total: paths.length })), /* @__PURE__ */ React.createElement("p", { className: "leading-relaxed" }, tr("directions.path_hint", "Each set has just enough cards for the activity rule. Try it below, then add an explanation. Separate goals still apply.")), /* @__PURE__ */ React.createElement("label", { className: "mt-2 block font-bold" }, tr("directions.pick_set", "Activity combination"), /* @__PURE__ */ React.createElement("select", { className: "mt-1 block min-h-11 w-full rounded border border-indigo-300 bg-white px-2 text-slate-800", "data-path-picker": true, value: paths.indexOf(path), onChange: (e) => setPathIndex(Number(e.target.value)) }, paths.map((p, index) => /* @__PURE__ */ React.createElement("option", { value: index, key: index }, index + 1, " \xB7 ", p.cards.map((c) => c.label).join(" + "))))), /* @__PURE__ */ React.createElement("div", { "aria-live": "polite", "data-path-detail": true, className: "mt-2 space-y-2" }, /* @__PURE__ */ React.createElement("ul", { className: "list-disc space-y-1 break-words ps-5" }, path.cards.map((c, i) => /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("bdi", null, c.label)))), (!path.opened || !path.paper) && /* @__PURE__ */ React.createElement("p", { className: "font-bold text-rose-800" }, tr("directions.path_problem", "This set did not meet the activity rule. Check the selected cards before sharing.")), !!chosenPathExtras.length && /* @__PURE__ */ React.createElement("p", { className: "rounded bg-amber-50 p-2 text-amber-950", "data-path-extra": true }, tr("directions.outside_set", "These goals require another card."), " ", chosenPathExtras.map(({ card, goal }) => card.label + " \xB7 " + goal.label).join(" / ")), !!linkedGoals.length && /* @__PURE__ */ React.createElement("p", null, tr("directions.separate_on_paper", "A paper check cannot complete a separate digital goal."))), /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded-lg bg-indigo-700 px-2 font-bold text-white", "data-path-open": true, onClick: () => tryPath("choiceAccess") }, tr("directions.try_set", "Try opening this set")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded-lg border border-indigo-400 px-2 font-bold text-indigo-800", "data-path-paper": true, onClick: () => tryPath("paperChoices") }, tr("directions.try_set_paper", "Try this set on paper")))), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, trial.goals.map((goal) => /* @__PURE__ */ React.createElement("li", { key: goal.id }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, goal.done ? "\u2713 " : "\u25CB ", goal.label), goal.progressText && /* @__PURE__ */ React.createElement("span", null, " \xB7 ", goal.progressText), goal.response && /* @__PURE__ */ React.createElement("label", { className: "mt-1 block" }, tr("directions.try_answer", "Try sharing an explanation"), /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        "data-preview-response": true,
+        className: "mt-1 block min-h-11 w-full rounded border border-indigo-300 bg-white px-2 text-slate-800",
+        value: simulation.boardResponse?.mode || "",
+        onChange: (e) => {
+          const mode = e.target.value;
+          setSimulation((p) => ({ ...p, boardResponse: { mode, answer: mode === "written" ? "Sample explanation" : "", shared: !!mode } }));
+        }
+      },
+      /* @__PURE__ */ React.createElement("option", { value: "" }, tr("directions.not_yet", "Not yet")),
+      /* @__PURE__ */ React.createElement("option", { value: "written" }, tr("directions.written", "Written explanation")),
+      /* @__PURE__ */ React.createElement("option", { value: "spoken" }, tr("directions.spoken", "Spoken explanation")),
+      /* @__PURE__ */ React.createElement("option", { value: "visual" }, tr("directions.visual", "Drawing or model")),
+      /* @__PURE__ */ React.createElement("option", { value: "paper" }, tr("directions.paper", "On paper"))
+    )), goal.kind === "manual" && !goal.response && /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": goal.done, className: "ms-2 min-h-11 underline", onClick: () => setSimulation((p) => ({ ...p, manual: { ...p.manual, [goal.id]: !goal.done } })) }, tr("directions.try_check", "Try self-check"))))), /* @__PURE__ */ React.createElement("p", null, tr("directions.practice_no_save", "Try each path. This preview leaves student progress unchanged. Other automatic goals need activity in the pack.")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 font-bold underline", onClick: () => setSimulation({}) }, tr("directions.reset_trial", "Reset preview"))) : /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-xs text-slate-600" }, tr("directions.preview_footer_note", "This preview shows the cards students will see on the directions page.")))
   ))), /* @__PURE__ */ React.createElement("div", { className: "border-t border-slate-100 pt-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-600 mb-1" }, t("directions.objectives") || "Goals (auto-check where possible)"), (mbDirectionsDraft?.objectives || []).map((o, oi) => {
     if (!o || typeof o !== "object") return null;
     const xpRaw = Object.prototype.hasOwnProperty.call(numDrafts, o.id + ":xp") ? numDrafts[o.id + ":xp"] : null;
@@ -710,7 +989,9 @@ function DirectionsComposerView({
     const timeRaw = Object.prototype.hasOwnProperty.call(numDrafts, o.id + ":time") ? numDrafts[o.id + ":time"] : null;
     const timeNum = timeRaw === null ? null : Number(timeRaw);
     const timeInvalid = o.kind === "time" && timeRaw !== null && timeRaw !== "" && (!Number.isFinite(timeNum) || timeNum < 1 || timeNum > 240);
-    return /* @__PURE__ */ React.createElement("div", { key: o.id, className: "mb-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase rounded px-1 py-0.5 flex-shrink-0 " + (o.kind === "xp" ? "bg-indigo-50 text-indigo-700" : o.kind === "game" ? "bg-emerald-50 text-emerald-700" : o.kind === "manual" ? "bg-slate-100 text-slate-600" : "bg-sky-50 text-sky-700") }, o.kind === "manual" ? t("directions.kind_manual") || "self-check" : o.kind === "visited" ? t("directions.kind_visited") || "opened" : o.kind === "responded" ? t("directions.kind_responded") || "answered" : o.kind === "completed" ? t("directions.kind_completed") || "finished" : o.kind === "time" ? t("directions.kind_time") || "time" : o.kind), /* @__PURE__ */ React.createElement("input", { value: o.label, onChange: (e) => setMbDirectionsDraft((p) => {
+    return /* @__PURE__ */ React.createElement("div", { key: o.id, className: "mb-1" }, /* @__PURE__ */ React.createElement("div", { "data-directions-goal-row": "", className: "flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase rounded px-1 py-0.5 flex-shrink-0 " + (o.kind === "xp" ? "bg-indigo-50 text-indigo-700" : o.kind === "game" ? "bg-emerald-50 text-emerald-700" : o.kind === "manual" ? "bg-slate-100 text-slate-600" : "bg-sky-50 text-sky-700") }, o.kind === "manual" ? t("directions.kind_manual") || "self-check" : o.kind === "visited" ? t("directions.kind_visited") || "opened" : o.kind === "responded" ? t("directions.kind_responded") || "answered" : o.kind === "completed" ? t("directions.kind_completed") || "finished" : o.kind === "time" ? t("directions.kind_time") || "time" : o.kind), /* @__PURE__ */ React.createElement("input", { ref: (el) => {
+      extraFields.current[oi] = el;
+    }, value: o.label, onChange: (e) => setMbDirectionsDraft((p) => {
       const list = [...p && p.objectives || []];
       list[oi] = { ...list[oi], label: e.target.value };
       return { ...p || {}, objectives: list };
@@ -834,7 +1115,164 @@ function DirectionsComposerView({
       "+ ",
       opt.label
     )));
-  })()), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1 mt-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setMbDirectionsDraft((p) => ({ ...p || {}, objectives: [...p && p.objectives || [], { id: generateUUID(), kind: "xp", amount: 25, label: tr("directions.earn_xp_default", "Earn {n} XP", { n: 25 }) }] })), className: "min-h-11 inline-flex items-center text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:border-indigo-400 rounded-full px-2 py-0.5 transition-all motion-reduce:transition-none" }, tr("directions.add_xp_btn", "+ XP"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, t("directions.objectives_note") || "Goals check off on the student's device \u2014 a formative guide, not a grade, and nothing is ever locked."), (mbDirectionsDraft?.objectives || []).length > 0 && /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-1.5 mt-1 cursor-pointer select-none" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: mbDirectionsDraft?.softGate === true, onChange: (e) => setMbDirectionsDraft((p) => ({ ...p || {}, softGate: e.target.checked })), className: "w-3.5 h-3.5 accent-amber-600" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, t("directions.soft_gate_label") || "Gently suggest finishing goals before the rest of the pack (a friendly tip \u2014 never a lock)"))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "directions_draft", onClick: deriveDirectionsDraft, disabled: directionsDeriving || !!draftAiDoor?.disabled, title: draftAiDoor?.title || void 0, className: "min-h-11 w-full flex items-center justify-center gap-2 text-xs font-bold text-indigo-800 hover:text-indigo-900 bg-indigo-50 border border-indigo-300 hover:border-indigo-400 rounded-lg p-2 transition-all motion-reduce:transition-none disabled:opacity-60" }, /* @__PURE__ */ React.createElement(Sparkles, { size: 13, "aria-hidden": "true" }), " ", directionsDeriving ? t("directions.drafting") || "Drafting\u2026" : t("directions.draft_for_me") || "Draft for me (from lesson plan + pack)")), /* @__PURE__ */ React.createElement("div", { className: "pt-3 shrink-0 bg-white" }, /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "directions_add_pack", onClick: addDirectionsToPack, className: "min-h-11 flex-1 text-xs font-bold text-emerald-800 hover:text-emerald-900 bg-emerald-50 border border-emerald-300 hover:border-emerald-400 rounded-lg p-2 transition-all motion-reduce:transition-none" }, t("directions.add") || "Add to pack"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowDirectionsComposer(false), className: "min-h-11 text-xs text-slate-600 hover:text-slate-700 border border-slate-200 rounded-lg px-3 transition-all motion-reduce:transition-none" }, t("common.cancel") || "Cancel")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 text-center" }, t("directions.review_note") || "AI drafts are a starting point \u2014 review before adding. You know your students; the AI does not."))));
+  })()), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1 mt-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setMbDirectionsDraft((p) => ({ ...p || {}, objectives: [...p && p.objectives || [], { id: generateUUID(), kind: "xp", amount: 25, label: tr("directions.earn_xp_default", "Earn {n} XP", { n: 25 }) }] })), className: "min-h-11 inline-flex items-center text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:border-indigo-400 rounded-full px-2 py-0.5 transition-all motion-reduce:transition-none" }, tr("directions.add_xp_btn", "+ XP"))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, t("directions.objectives_note") || "Goals check off on the student's device \u2014 a formative guide, not a grade, and nothing is ever locked."), ((mbDirectionsDraft?.objectives || []).length > 0 || grouped) && /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-1.5 mt-1 cursor-pointer select-none" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: mbDirectionsDraft?.softGate === true, onChange: (e) => setMbDirectionsDraft((p) => ({ ...p || {}, softGate: e.target.checked })), className: "w-3.5 h-3.5 accent-amber-600" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, t("directions.soft_gate_label") || "Gently suggest finishing goals before the rest of the pack (a friendly tip \u2014 never a lock)"))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "directions_draft", onClick: deriveDirectionsDraft, disabled: sequenceUnavailable || directionsDeriving || !!draftAiDoor?.disabled, title: draftAiDoor?.title || void 0, className: "min-h-11 w-full flex items-center justify-center gap-2 text-xs font-bold text-indigo-800 hover:text-indigo-900 bg-indigo-50 border border-indigo-300 hover:border-indigo-400 rounded-lg p-2 transition-all motion-reduce:transition-none disabled:opacity-60" }, /* @__PURE__ */ React.createElement(Sparkles, { size: 13, "aria-hidden": "true" }), " ", directionsDeriving ? t("directions.drafting") || "Drafting\u2026" : t("directions.draft_for_me") || "Draft for me (from lesson plan + pack)")), /* @__PURE__ */ React.createElement("div", { "data-directions-actions": "", className: "pt-3 shrink-0 bg-white" }, typeof onRehearseDirections === "function" && bodyText.trim() && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-directions-rehearse": "",
+      className: "min-h-11 w-full mb-2 text-xs font-bold text-indigo-800 hover:text-indigo-900 bg-indigo-50 border border-indigo-300 hover:border-indigo-400 rounded-lg p-2 disabled:opacity-50",
+      disabled: sequenceUnavailable || directionsDeriving || !!mbDirectionsDraft?.incomingFollowUp || board?.enabled && (!_mbDirectionsChoiceReady || impossible),
+      onClick: onRehearseDirections
+    },
+    tr("directions.rehearse_draft", "Rehearse these directions")
+  ), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "directions_add_pack", disabled: sequenceUnavailable || !!mbDirectionsDraft?.incomingFollowUp || board?.enabled && (!_mbDirectionsChoiceReady || impossible), onClick: () => updating ? addDirectionsToPack("update-guide") : addDirectionsToPack(), className: "min-h-11 flex-1 text-xs font-bold text-emerald-800 hover:text-emerald-900 bg-emerald-50 border border-emerald-300 hover:border-emerald-400 rounded-lg p-2 disabled:opacity-50 transition-all motion-reduce:transition-none" }, updating ? tr("directions.order_save", "Save changes") : t("directions.add") || "Add to pack"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowDirectionsComposer(false), className: "min-h-11 text-xs text-slate-600 hover:text-slate-700 border border-slate-200 rounded-lg px-3 transition-all motion-reduce:transition-none" }, t("common.cancel") || "Cancel")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 text-center" }, t("directions.review_note") || "AI drafts are a starting point \u2014 review before adding. You know your students; the AI does not."))));
+}
+function directionsSequence(resources, order, allowed) {
+  const byId = /* @__PURE__ */ new Map();
+  for (const row of resources) {
+    if (!row?.id || row.type === "directions") continue;
+    const id = String(row.id);
+    if (!id.trim() || id.length > 200 || ["__proto__", "prototype", "constructor"].includes(id)) continue;
+    byId.set(id, byId.has(id) || allowed && !allowed.has(id) ? null : { id, title: String(row.title || row.data?.title || row.type) });
+  }
+  const items = [...byId.values()].filter(Boolean);
+  const steps = Array.isArray(order) ? order.map((entry) => String(entry?.resourceRef || "")) : [];
+  const chosen = new Set(steps);
+  return {
+    items,
+    byId,
+    steps,
+    available: items.filter((item) => !chosen.has(item.id)),
+    missing: steps.some((id) => !byId.get(id)) || chosen.size !== steps.length || steps.length > 250
+  };
+}
+function DirectionsSequenceEditor({ sequence, tr, paused, onOrder }) {
+  const { steps, byId, items, available, missing } = sequence;
+  const [search, setSearch] = React.useState("");
+  const [announcement, announce] = React.useState("");
+  const [undo, remember] = React.useState(null);
+  const root = React.useRef(null);
+  const focusAfter = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (!paused && missing && root.current) root.current.open = true;
+  }, [paused, missing]);
+  const label = (key, fallback, vars) => tr("directions.order_" + key, fallback, vars);
+  const title = label("title", "Lesson order");
+  const summary = steps.length ? label("count", "Steps selected \xB7 {count}", { count: steps.length }) : label("default", "Collection order");
+  const searchKey = search.trim().toLocaleLowerCase();
+  const filtered = !searchKey ? available : available.filter((row) => row.title.toLocaleLowerCase().includes(searchKey));
+  React.useLayoutEffect(() => {
+    if (!focusAfter.current || !root.current) return;
+    const { index, selector } = focusAfter.current;
+    focusAfter.current = null;
+    const target = root.current.querySelectorAll(selector)[index] || root.current.querySelector("summary");
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView?.({ block: "nearest" });
+  }, [steps]);
+  const change = (ids, message, selector, index = 0) => {
+    announce(message);
+    focusAfter.current = { selector, index };
+    onOrder(ids);
+  };
+  const put = (ids, index, selector) => {
+    change(ids, label(
+      "position",
+      "Step {step} of {count} \xB7 {name}",
+      { step: index + 1, count: ids.length, name: byId.get(ids[index])?.title || "" }
+    ), selector, index);
+  };
+  const move = (index, distance) => {
+    const destination = index + distance;
+    if (destination < 0 || destination >= steps.length) return;
+    const ids = steps.slice();
+    [ids[index], ids[destination]] = [ids[destination], ids[index]];
+    remember(null);
+    put(ids, destination, distance < 0 ? "[data-order-up]" : "[data-order-down]");
+  };
+  const button = "min-h-11 rounded-lg border border-indigo-200 bg-white px-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50";
+  if (paused) return steps.length ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, label("paused", "The choice board sets the route. Turn it off to use your selected lesson order.")) : null;
+  return /* @__PURE__ */ React.createElement("details", { ref: root, "data-directions-order": "", className: "min-w-0 rounded-lg border border-indigo-200 bg-slate-50 p-2" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer rounded-lg py-2 text-sm font-bold text-indigo-900" }, title, " ", /* @__PURE__ */ React.createElement("span", { className: "ms-1 inline-block rounded-lg bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-800" }, summary)), /* @__PURE__ */ React.createElement("p", { className: "mb-2 text-sm text-slate-700" }, label("hint", "Choose the steps for Continue lesson. Everything else stays available in Explore resources. Your written directions stay as you wrote them.")), /* @__PURE__ */ React.createElement("p", { role: "status", "aria-atomic": "true", className: "sr-only" }, announcement), steps.length > 0 && /* @__PURE__ */ React.createElement("ol", { "data-order-list": "", className: "m-0 list-none space-y-1 p-0" }, steps.map((id, index) => {
+    const name = byId.get(id)?.title || label("unknown", "Unavailable activity");
+    const up = label("up", "Move {name} earlier", { name });
+    const down = label("down", "Move {name} later", { name });
+    const remove = label("remove", "Remove {name} from the lesson order", { name });
+    return /* @__PURE__ */ React.createElement("li", { key: missing ? index : id, className: "flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-white p-1" }, /* @__PURE__ */ React.createElement("span", { className: "flex min-w-0 items-baseline gap-2 p-1 text-sm font-semibold text-slate-800", style: { flex: "1 1 11rem" } }, /* @__PURE__ */ React.createElement("span", { className: "rounded-md bg-indigo-50 px-2 py-1 font-bold text-indigo-800" }, index + 1), /* @__PURE__ */ React.createElement("bdi", null, name)), /* @__PURE__ */ React.createElement("div", { className: "ms-auto flex flex-wrap gap-1" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-order-up": "",
+        "aria-label": up,
+        title: up,
+        "aria-disabled": !index,
+        className: button,
+        onClick: () => move(index, -1)
+      },
+      /* @__PURE__ */ React.createElement("svg", { width: "18", height: "18", viewBox: "0 0 20 20", stroke: "currentColor", strokeWidth: "2", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M4 9l6-6 6 6M10 3v14" }))
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-order-down": "",
+        "aria-label": down,
+        title: down,
+        "aria-disabled": index === steps.length - 1,
+        className: button,
+        onClick: () => move(index, 1)
+      },
+      /* @__PURE__ */ React.createElement("svg", { width: "18", height: "18", viewBox: "0 0 20 20", stroke: "currentColor", strokeWidth: "2", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M4 11l6 6 6-6M10 17V3" }))
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-order-remove": "",
+        "aria-label": remove,
+        title: remove,
+        className: button,
+        onClick: () => {
+          const ids = steps.filter((_, i) => i !== index);
+          remember(steps);
+          change(ids, label("removed", "Removed {name} from this order.", { name }), ids.length ? "[data-order-remove]" : "[data-order-undo]", Math.max(0, Math.min(index, ids.length - 1)));
+        }
+      },
+      /* @__PURE__ */ React.createElement("svg", { width: "18", height: "18", viewBox: "0 0 20 20", stroke: "currentColor", strokeWidth: "2", fill: "none", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("path", { d: "M4 4l12 12M4 16L16 4" }))
+    )));
+  })), missing && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "mt-2 text-sm font-bold text-amber-900" }, label("missing", "Remove unavailable or repeated steps, or use collection order before saving.")), /* @__PURE__ */ React.createElement("div", { className: "my-2 flex flex-wrap gap-2" }, steps.length ? /* @__PURE__ */ React.createElement("button", { type: "button", className: button, "data-order-default": "", onClick: () => {
+    remember(steps);
+    change([], label("default", "Collection order"), "[data-order-undo]");
+  } }, label("reset", "Use collection order")) : items.length > 0 && items.length <= 250 && /* @__PURE__ */ React.createElement("button", { type: "button", className: button, "data-order-all": "", onClick: () => {
+    remember(null);
+    put(items.map((row) => row.id), 0, "[data-order-down]");
+  } }, label("all", "Start with all activities")), undo && /* @__PURE__ */ React.createElement("button", { type: "button", className: button, "data-order-undo": "", onClick: () => {
+    change(undo, label("restored", "Previous order restored."), "summary");
+    remember(null);
+  } }, tr("common.undo", "Undo"))), available.length > 0 && steps.length < 250 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { className: "mb-1 text-sm font-bold text-slate-800" }, label("add", "Add a step")), items.length > 8 && /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "search",
+      autoComplete: "off",
+      className: "mb-2 block min-h-11 w-full rounded-lg border border-slate-400 bg-white px-2 text-slate-900",
+      value: search,
+      onChange: (e) => setSearch(e.target.value),
+      "aria-label": tr("resource_nav.find_resource", "Find a resource"),
+      placeholder: tr("resource_nav.find_resource", "Find a resource")
+    }
+  ), filtered.length === 0 && /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-sm" }, tr("resource_nav.no_results", "No matching resources")), filtered.map((row) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: row.id,
+      type: "button",
+      "data-order-add": "",
+      className: button + " mb-1 flex w-full items-center gap-2 text-start",
+      "aria-label": label("add_named", "Add {name} to the lesson order", { name: row.title }),
+      onClick: () => {
+        remember(null);
+        setSearch("");
+        put([...steps, row.id], steps.length, "[data-order-up]");
+      }
+    },
+    /* @__PURE__ */ React.createElement("span", { className: "text-lg", "aria-hidden": "true" }, "+"),
+    /* @__PURE__ */ React.createElement("bdi", null, row.title)
+  ))));
 }
 function _ensureDirectionsComposerA11yCss() {
   if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
@@ -842,6 +1280,38 @@ function _ensureDirectionsComposerA11yCss() {
   const st = document.createElement("style");
   st.id = "allo-directions-composer-a11y-css";
   st.textContent = [
+    "[data-directions-overlay] { container:directions-space / size; padding:min(1rem,16px); }",
+    "[data-directions-composer] [data-directions-top] { flex-wrap:wrap; }",
+    "[data-directions-top] h2 { min-inline-size:6em; white-space:normal; overflow-wrap:anywhere; }",
+    "[data-directions-actions] > div { flex-wrap:wrap; }",
+    "[data-directions-goal-row] { flex-wrap:wrap; }",
+    "[data-directions-goal-row] > span { max-inline-size:100%; overflow-wrap:anywhere; }",
+    "[data-directions-goal-row] > button { margin-inline-start:auto; }",
+    "@container directions-space (max-width:28rem) {",
+    "  [data-directions-goal-row] { margin-block:0.75rem; }",
+    "  [data-directions-goal-row] > input:not([type=number]) { flex:1 0 100%; }",
+    "}",
+    // In short windows or with enlarged text, fixed rows can squeeze the editor
+    // to zero. Let the entire dialog scroll, including its top and bottom rows.
+    "@container directions-space (max-height:36rem) or (max-width:17rem) {",
+    '  [data-directions-composer][role="dialog"] { display:block; overflow:auto; overscroll-behavior:contain; max-height:100% !important; padding:10px; overflow-wrap:anywhere; }',
+    "  [data-directions-composer] [data-directions-scroll] { overflow:visible; padding-inline-end:0; }",
+    "  [data-directions-composer] :is(button,input,textarea,select) { max-inline-size:100%; min-inline-size:min(44px,100%); white-space:normal; overflow-wrap:anywhere; }",
+    "  [data-directions-composer] [data-directions-actions] button { flex:1 1 8em; }",
+    "  [data-directions-composer] [data-directions-top] h2 { flex:1 1 60%; }",
+    "}",
+    "[data-directions-order] :is(button,summary,p,bdi) { overflow-wrap:anywhere; white-space:normal; }",
+    "[data-directions-order] :is(button,summary) { min-height:44px; min-width:44px; }",
+    "[data-directions-order] summary:focus-visible { outline:3px solid var(--allo-rt-focus,#4338ca); outline-offset:1px; }",
+    "[data-directions-order] button[aria-disabled=true] { border-style:dashed; cursor:default; color:var(--allo-rt-fg,#64748b); }",
+    "[data-directions-order] [data-order-list] button { display:inline-grid; place-items:center; padding:4px; }",
+    "@container directions-space (max-width:16rem) {",
+    "  [data-order-list] li { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px; }",
+    "  [data-order-list] li > span { display:contents; }",
+    "  [data-order-list] li bdi { grid-column:1/-1; grid-row:1; padding:4px; }",
+    "  [data-order-list] li > span > span { grid-row:2; }",
+    "  [data-order-list] li > div { grid-column:2; grid-row:2; }",
+    "}",
     '[data-directions-composer="true"] button,[data-directions-composer="true"] a,[data-directions-composer="true"] input,[data-directions-composer="true"] select,[data-directions-composer="true"] textarea,[data-directions-composer="true"] summary{touch-action:manipulation;}',
     '[data-directions-composer="true"] button:focus-visible,[data-directions-composer="true"] a:focus-visible,[data-directions-composer="true"] input:focus-visible,[data-directions-composer="true"] select:focus-visible,[data-directions-composer="true"] textarea:focus-visible,[data-directions-composer="true"] summary:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}',
     '@media (forced-colors: active){[data-directions-composer="true"][role="dialog"]{border:2px solid CanvasText !important;}[data-directions-composer="true"] button:focus-visible,[data-directions-composer="true"] a:focus-visible,[data-directions-composer="true"] input:focus-visible,[data-directions-composer="true"] select:focus-visible,[data-directions-composer="true"] textarea:focus-visible,[data-directions-composer="true"] summary:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}',

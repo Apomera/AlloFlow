@@ -226,10 +226,14 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
   syncingRef.current = syncing;
   const handleEndDialogKeyDown = event => {
     if (event.defaultPrevented) return;
+    if (event.target?.closest?.('[data-allo-reading-settings]')) return;
     if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
     const stack = typeof window !== 'undefined' ? window.__alloFocusTrapStack : null;
     if (Array.isArray(stack) && stack.length > 0 && endTrapRef.current && stack[stack.length - 1] !== endTrapRef.current) return;
     if (event.key === 'Escape' && !syncingRef.current) {
+      try {
+        if (event.target?.matches?.('select:open')) return;
+      } catch (_) {}
       event.preventDefault();
       event.stopPropagation();
       setEndConfirm(false);
@@ -695,10 +699,42 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     done: phaseSubmissions,
     total: participantCount
   }) : '';
+  const handleCqRovingButtons = e => {
+    if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+    const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true');
+    const cur = btns.indexOf(e.target);
+    if (cur < 0 || btns.length < 2) return;
+    let rtl = false;
+    try {
+      rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    } catch (_) {
+      rtl = false;
+    }
+    let next = cur;
+    if (e.key === 'Home') next = 0;else if (e.key === 'End') next = btns.length - 1;else if (e.key === 'ArrowRight' && !rtl || e.key === 'ArrowLeft' && rtl) next = (cur + 1) % btns.length;else next = (cur - 1 + btns.length) % btns.length;
+    e.preventDefault();
+    btns[next]?.focus();
+  };
   return /*#__PURE__*/React.createElement("div", {
     "data-concept-quest-teacher": "true",
     "aria-busy": syncing || busy,
-    className: "mb-4 rounded-2xl border-2 border-indigo-300 bg-gradient-to-br from-indigo-50 to-purple-50 p-4 shadow-lg"
+    onKeyDown: e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      try {
+        if (e.target?.matches?.('select:open')) return;
+      } catch (_) {}
+      const openDetails = e.target?.closest?.('details[open]');
+      if (openDetails && e.currentTarget.contains(openDetails)) {
+        e.preventDefault();
+        e.stopPropagation();
+        openDetails.open = false;
+        openDetails.querySelector(':scope > summary')?.focus({
+          preventScroll: true
+        });
+      }
+    },
+    className: "mb-4 rounded-2xl border-2 border-indigo-300 bg-gradient-to-br from-indigo-50 to-purple-50 p-4 shadow-lg text-start"
   }, (syncing || busy) && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "mb-3 text-sm font-bold text-indigo-900"
@@ -723,6 +759,8 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     room: currentRoom?.name || '',
     phase: phaseLabel
   }))), /*#__PURE__*/React.createElement("div", {
+    "data-cq-teacher-header-actions": "true",
+    onKeyDown: handleCqRovingButtons,
     className: "flex flex-wrap gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -1439,7 +1477,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     key: entry.concept,
     className: "rounded-lg bg-white p-2"
   }, /*#__PURE__*/React.createElement("strong", null, entry.concept), /*#__PURE__*/React.createElement("span", {
-    className: "float-right"
+    className: "float-end"
   }, entry.accuracy, "%"), /*#__PURE__*/React.createElement("span", {
     className: "mt-1 block text-slate-600"
   }, tr('checks_rounds', '{correct}/{total} checks · {rounds} rounds', {
@@ -1509,6 +1547,8 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     role: "alert",
     className: "mt-2 text-sm text-red-800"
   }, syncError), /*#__PURE__*/React.createElement("div", {
+    "data-cq-end-actions": "true",
+    onKeyDown: handleCqRovingButtons,
     className: "mt-4 flex gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",

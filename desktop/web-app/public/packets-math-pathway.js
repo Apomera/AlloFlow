@@ -6887,4 +6887,1282 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  /* === Merged Staging Gemini Math Audio, UDL 9.3 Reflection & HS Math RTI SVG Plotter === */
+  var _mpwOptionalScripts = Object.create(null);
+  var _mpwNarrationShards = Object.create(null);
+  var MATH_AUDIO_SHARDS = {
+      common: 'packets_math_pathway_audio/common.js',
+      steps_01_05: 'packets_math_pathway_audio/steps_01_05.js',
+      steps_06_10: 'packets_math_pathway_audio/steps_06_10.js',
+      steps_11_14: 'packets_math_pathway_audio/steps_11_14.js',
+      steps_15_18: 'packets_math_pathway_audio/steps_15_18.js',
+      steps_19_20: 'packets_math_pathway_audio/steps_19_20.js',
+    };
+  var MATH_NARRATION_SHARD_FILES = [
+    'packets_math_pathway_audio/common.js',
+    'packets_math_pathway_audio/steps_01_05.js',
+    'packets_math_pathway_audio/steps_06_10.js',
+    'packets_math_pathway_audio/steps_11_14.js',
+    'packets_math_pathway_audio/steps_15_18.js',
+    'packets_math_pathway_audio/steps_19_20.js'
+  ];
+  var MATH_OPTIONAL_SCRIPTS = ['word_sounds_take_home_loader.js', 'packets_results_reader.js'];
+  function getAllowedMailboxDomain() {
+    var doc = typeof document !== 'undefined' ? document : null;
+    if (!doc || typeof doc.querySelector !== 'function') return '';
+    var meta = doc.querySelector('meta[name="alloflow-mailbox-domain"]');
+    var val = meta ? String(meta.getAttribute('content') || '').trim().toLowerCase() : '';
+    return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(val) ? val : '';
+  }
+
+  function ensureOptionalScript(file) {
+    var getter = Object.prototype.hasOwnProperty.call(ALLOWED_OPTIONAL_SCRIPTS, file) ? ALLOWED_OPTIONAL_SCRIPTS[file] : null;
+    if (!getter) return Promise.resolve(null);
+    var ready = getter();
+    if (ready) return Promise.resolve(ready);
+    if (typeof document === 'undefined' || !document.head) return Promise.resolve(null);
+    if (!OPTIONAL_SCRIPT_LOADS[file]) {
+      OPTIONAL_SCRIPT_LOADS[file] = new Promise(function (resolve) {
+        var settled = false;
+        var sc = document.createElement('script');
+        var finish = function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          sc.onload = sc.onerror = null;
+          if (sc.parentNode) sc.parentNode.removeChild(sc);
+          var val = getter();
+          if (!val) delete OPTIONAL_SCRIPT_LOADS[file];
+          resolve(val || null);
+        };
+        var timer = setTimeout(finish, 8000);
+        sc.src = file;
+        sc.onload = sc.onerror = finish;
+        try {
+          document.head.appendChild(sc);
+        } catch (_) {
+          finish();
+        }
+      });
+    }
+    return OPTIONAL_SCRIPT_LOADS[file];
+  }
+
+    function mathShardForContext(stepNum, mode) {
+      if (mode === 'placement' || mode === 'strategy') return 'common';
+      var s = Number(stepNum) || 0;
+      if (s >= 1 && s <= 5) return 'steps_01_05';
+      if (s >= 6 && s <= 10) return 'steps_06_10';
+      if (s >= 11 && s <= 14) return 'steps_11_14';
+      if (s >= 15 && s <= 18) return 'steps_15_18';
+      if (s >= 19 && s <= 20) return 'steps_19_20';
+      return 'common';
+    }
+
+    function isNarrationShardReady(stepNum, mode) {
+      var shardName = mathShardForContext(stepNum, mode);
+      var audioBank = window.AlloPathwayNarrationAudio;
+      return Boolean((audioBank && audioBank.shards && audioBank.shards[shardName]) || (audioBank && audioBank.clips && !audioBank.shards));
+    }
+
+    function ensureNarrationAudio(stepNum, mode) {
+      var shardName = mathShardForContext(stepNum, mode);
+      var shardFile = MATH_AUDIO_SHARDS[shardName] || MATH_AUDIO_SHARDS.common;
+      var audioBank = window.AlloPathwayNarrationAudio;
+      if (audioBank && audioBank.shards && audioBank.shards[shardName]) return Promise.resolve(audioBank);
+      if (audioBank && audioBank.clips && !audioBank.shards) return Promise.resolve(audioBank);
+      if (!narrationShardLoads[shardName]) {
+        narrationShardLoads[shardName] = new Promise(function (resolve) {
+          try {
+            var sc = document.createElement('script');
+            var done = function () {
+              clearTimeout(tm);
+              sc.onload = sc.onerror = null;
+              if (sc.parentNode) sc.parentNode.removeChild(sc);
+              resolve(window.AlloPathwayNarrationAudio || null);
+            };
+            var tm = setTimeout(done, 6000);
+            sc.src = shardFile;
+            sc.onload = sc.onerror = done;
+            document.head.appendChild(sc);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      }
+      return narrationShardLoads[shardName];
+    }
+
+    function preloadNarrationAudio(stepNum, mode) {
+      if (typeof document === 'undefined' || !document.head) return;
+      if (isNarrationShardReady(stepNum, mode)) return;
+      var shardName = mathShardForContext(stepNum, mode);
+      if (narrationShardLoads[shardName]) return;
+      var fire = function () {
+        if (!isNarrationShardReady(stepNum, mode)) ensureNarrationAudio(stepNum, mode);
+      };
+      if (typeof window.requestIdleCallback === 'function') {
+        try { window.requestIdleCallback(fire, { timeout: 400 }); return; } catch (_) {}
+      }
+      var tid = window.setTimeout(fire, 140);
+      preloadTimers.push(tid);
+    }
+
+    function buildUdl93ReflectionStrip(contextTag) {
+      if (state.udl93DismissedContext === contextTag) return null;
+      var strip = el('div', 'pw-udl93-strip pw-no-print');
+      strip.setAttribute('data-udl93-strip', '1');
+      strip.setAttribute('role', 'region');
+      strip.setAttribute('aria-label', 'Optional reflection and focus goal');
+
+      var head = el('div', 'pw-udl93-head');
+      head.appendChild(el('strong', '', 'How did that feel?'));
+      head.appendChild(el('span', 'hint', ' Optional check-in (not graded)'));
+      var skipBtn = el('button', 'pw-btn pw-btn-quiet', 'Skip');
+      skipBtn.type = 'button';
+      skipBtn.setAttribute('data-udl93-skip', '1');
+      skipBtn.addEventListener('click', function () {
+        state.udl93DismissedContext = contextTag;
+        if (strip.parentNode) strip.parentNode.removeChild(strip);
+      });
+      head.appendChild(skipBtn);
+      strip.appendChild(head);
+
+      var curFeeling = (profile.udlReflection && profile.udlReflection.feeling) || '';
+      var curGoal = profile.focusGoal || (profile.udlReflection && profile.udlReflection.focusGoal) || '';
+      var statusNote = el('p', 'hint', '');
+      statusNote.setAttribute('role', 'status');
+      statusNote.setAttribute('aria-live', 'polite');
+
+      var feelRow = el('div', 'pw-alert-actions');
+      feelRow.setAttribute('role', 'group');
+      feelRow.setAttribute('aria-label', 'How did that feel?');
+      var feelBtns = [];
+      UDL93_FEELINGS.forEach(function (opt) {
+        var b = el('button', 'pw-btn pw-btn-quiet', opt.label);
+        b.type = 'button';
+        b.setAttribute('data-udl93-feeling', opt.id);
+        b.setAttribute('aria-pressed', curFeeling === opt.id ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          curFeeling = curFeeling === opt.id ? '' : opt.id;
+          profile.udlReflection = {
+            feeling: curFeeling,
+            focusGoal: curGoal,
+            context: contextTag,
+            updatedAt: new Date().toISOString().slice(0, 10),
+          };
+          feelBtns.forEach(function (btn) {
+            btn.setAttribute('aria-pressed', btn.getAttribute('data-udl93-feeling') === curFeeling ? 'true' : 'false');
+          });
+          statusNote.textContent = curFeeling ? ('Check-in noted: ' + opt.label + '.') : 'Check-in cleared.';
+          persistIfEnabled();
+        });
+        feelBtns.push(b);
+        feelRow.appendChild(b);
+      });
+      strip.appendChild(feelRow);
+
+      var goalWrap = el('div', 'pw-alert-actions');
+      goalWrap.setAttribute('role', 'group');
+      goalWrap.setAttribute('aria-label', 'Pick a focus goal');
+      goalWrap.appendChild(el('span', 'hint', 'Pick a focus goal:'));
+      var goalBtns = [];
+      UDL93_FOCUS_GOALS.forEach(function (g) {
+        var gb = el('button', 'pw-btn pw-btn-quiet', g.label);
+        gb.type = 'button';
+        gb.setAttribute('data-udl93-goal', g.id);
+        gb.setAttribute('aria-pressed', curGoal === g.label ? 'true' : 'false');
+        gb.addEventListener('click', function () {
+          curGoal = curGoal === g.label ? '' : g.label;
+          profile.focusGoal = curGoal;
+          profile.udlReflection = {
+            feeling: curFeeling,
+            focusGoal: curGoal,
+            context: contextTag,
+            updatedAt: new Date().toISOString().slice(0, 10),
+          };
+          goalBtns.forEach(function (btn) {
+            btn.setAttribute('aria-pressed', btn.textContent === curGoal ? 'true' : 'false');
+          });
+          statusNote.textContent = curGoal ? ('Focus goal set: ' + curGoal + '.') : 'Focus goal cleared.';
+          persistIfEnabled();
+        });
+        goalBtns.push(gb);
+        goalWrap.appendChild(gb);
+      });
+      strip.appendChild(goalWrap);
+      strip.appendChild(statusNote);
+      return strip;
+    }
+
+    function loadHsRtiProblem(domainIdOrStep, opts) {
+      if (typeof engine.getHsRtiProblem !== 'function') return;
+      var hs = engine.ensureHsRtiState(profile);
+      if (domainIdOrStep != null) engine.setHsRtiMode(profile, true, domainIdOrStep);
+      else hs.enabled = true;
+      var prob = engine.getHsRtiProblem(profile, opts || {});
+      if (!prob) return;
+      state.mode = 'practice';
+      state.placement = null;
+      state.warmup = null;
+      state.capstone = null;
+      state.activeStep = prob.step;
+      state.activeItem = prob;
+      state.branchState = engine.createBranchState(prob, prob.step);
+      state.supportsUsed = [];
+      state.hsRti = {
+        activeProblem: prob,
+        hintsShown: 0,
+        workedShown: false,
+        attemptNo: 0,
+        firstSeq: 0,
+        startedAtMs: Date.now(),
+        lastMisconception: null,
+        resolved: false,
+      };
+      preloadNarrationAudio(state.activeStep, 'practice');
+      renderAll();
+      if (state.autoRead && prob.prompt) speakText(prob.prompt);
+    }
+
+    function renderHsRtiPanel() {
+      var panel = $('mpw-hs-rti-panel');
+      var toggleBtn = $('mpw-toggle-hs-rti');
+      if (!panel || typeof engine.getHsRtiSkillTreeSummary !== 'function') return;
+      var summary = engine.getHsRtiSkillTreeSummary(profile);
+      var showPanel = Boolean(summary.enabled || (state.activeStep >= 14));
+      panel.hidden = !showPanel;
+      if (toggleBtn) toggleBtn.setAttribute('aria-pressed', showPanel ? 'true' : 'false');
+      if ($('mpw-zen-hs-track')) $('mpw-zen-hs-track').setAttribute('aria-pressed', showPanel ? 'true' : 'false');
+
+      if ($('mpw-hs-mastery-text')) {
+        $('mpw-hs-mastery-text').textContent = summary.overallMasteryPct + '% (' + summary.masteredCount + ' of ' + summary.totalDomains + ' domains mastered)';
+      }
+      if ($('mpw-hs-mastery-bar')) {
+        $('mpw-hs-mastery-bar').setAttribute('aria-valuenow', String(summary.overallMasteryPct));
+      }
+      if ($('mpw-hs-mastery-fill')) {
+        $('mpw-hs-mastery-fill').style.width = summary.overallMasteryPct + '%';
+      }
+      if ($('mpw-hs-weekly-text')) {
+        $('mpw-hs-weekly-text').textContent = summary.weeklyMinutes + ' of ' + summary.weeklyGoalMin + ' min (' + summary.weeklyGoalPct + '%)';
+      }
+      if ($('mpw-hs-weekly-bar')) {
+        $('mpw-hs-weekly-bar').setAttribute('aria-valuenow', String(summary.weeklyGoalPct));
+      }
+      if ($('mpw-hs-weekly-fill')) {
+        $('mpw-hs-weekly-fill').style.width = summary.weeklyGoalPct + '%';
+      }
+
+      var rBanner = $('mpw-hs-routing-banner');
+      if (rBanner) {
+        clear(rBanner);
+        if (summary.routingActive && summary.activeRoute) {
+          var ar = summary.activeRoute;
+          rBanner.hidden = false;
+          rBanner.appendChild(el('strong', '', 'Prerequisite Auto-Route Active (Depth ' + ar.depth + '): Remediating ' + ar.prereqLabel + ' to unblock ' + ar.targetLabel));
+          rBanner.appendChild(el('p', '', ar.reason + ' · Progress: ' + ar.prereqCorrect + ' of ' + ar.masteryTarget + ' correct to verify mastery and return to re-test ' + ar.targetLabel + '.'));
+          var rActs = el('div', 'pw-alert-actions');
+          var retBtn = el('button', 'pw-btn pw-btn-quiet', 'Return to ' + ar.targetLabel + ' now');
+          retBtn.type = 'button';
+          retBtn.setAttribute('data-mpw-hs-return', 'true');
+          retBtn.addEventListener('click', function () {
+            var targetDom = engine.returnFromPrerequisiteRoute(profile);
+            persistIfEnabled();
+            if (targetDom) {
+              setFeedback('Returned to ' + targetDom.label + '.', '');
+              loadHsRtiProblem(targetDom.domainId);
+            }
+          });
+          rActs.appendChild(retBtn);
+          rBanner.appendChild(rActs);
+        } else {
+          rBanner.hidden = true;
+        }
+      }
+
+      var treeHost = $('mpw-hs-skill-tree');
+      if (treeHost) {
+        clear(treeHost);
+        var statusText = {
+          mastered: 'Mastered ✓',
+          remediating: 'Remediating (3 to return)',
+          blocked: 'Blocked → Prereq active',
+          in_progress: 'In progress',
+          not_started: 'Ready',
+        };
+        summary.domains.forEach(function (d) {
+          var isAct = summary.activeDomainId === d.domainId;
+          var cls = 'mpw-hs-node' + (isAct ? ' is-active' : '') + (d.status !== 'not_started' ? (' is-' + d.status) : '');
+          var btn = el('button', cls);
+          btn.type = 'button';
+          btn.setAttribute('data-hs-domain', d.domainId);
+          btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+          btn.appendChild(el('strong', '', 'Step ' + d.step + ' · ' + d.shortLabel));
+          btn.appendChild(el('span', 'mpw-hs-node-meta', d.standards.join(' · ')));
+          var preNames = d.prerequisites.map(function (pid) {
+            return bank.getHsRtiDomain ? bank.getHsRtiDomain(pid).shortLabel : pid;
+          });
+          btn.appendChild(el('span', 'mpw-hs-node-meta', preNames.length ? ('Prereq: ' + preNames.join(', ')) : 'Foundational HS RTI rung'));
+          btn.appendChild(el('span', 'mpw-hs-node-meta', (statusText[d.status] || d.status) + (d.attempted ? (' · ' + d.masteryPct + '% (' + d.correct + '/' + d.attempted + ')') : '')));
+          btn.addEventListener('click', function () {
+            markActive();
+            setFeedback('Switched HS Math RTI to ' + d.label + ' (' + d.standards.join(', ') + ').', '');
+            loadHsRtiProblem(d.domainId);
+          });
+          treeHost.appendChild(btn);
+        });
+      }
+
+      var qHost = $('mpw-hs-queue-host');
+      if (qHost) {
+        clear(qHost);
+        var queue = summary.interventionQueue || [];
+        if (!queue.length) {
+          qHost.appendChild(el('p', 'hint', 'No active HS Math RTI intervention flags right now. Misconceptions and prerequisite blocks appear here automatically.'));
+        } else {
+          queue.forEach(function (q) {
+            var card = el('div', 'pw-diag-card');
+            card.setAttribute('data-hs-queue-domain', q.domainId);
+            card.appendChild(el('strong', '', profile.learnerCode + ' · Step ' + q.step + ': ' + q.domainLabel + ' (' + (q.standards || []).join(', ') + ')'));
+            if (q.topMisconceptionLabel) {
+              card.appendChild(el('p', '', 'Diagnosed pattern: ' + q.topMisconceptionLabel));
+            }
+            card.appendChild(el('p', 'hint', q.recommendedAction));
+            qHost.appendChild(card);
+          });
+        }
+      }
+    }
+
+    function clipLineToBox(a, b, c, minV, maxV) {
+      var pts = [];
+      function addIfValid(x, y) {
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+        if (x < minV - 1e-6 || x > maxV + 1e-6 || y < minV - 1e-6 || y > maxV + 1e-6) return;
+        for (var i = 0; i < pts.length; i++) {
+          if (Math.abs(pts[i][0] - x) < 1e-5 && Math.abs(pts[i][1] - y) < 1e-5) return;
+        }
+        pts.push([x, y]);
+      }
+      if (Math.abs(b) > 1e-9) {
+        addIfValid(minV, (c - a * minV) / b);
+        addIfValid(maxV, (c - a * maxV) / b);
+      }
+      if (Math.abs(a) > 1e-9) {
+        addIfValid((c - b * minV) / a, minV);
+        addIfValid((c - b * maxV) / a, maxV);
+      }
+      return pts.length >= 2 ? [pts[0], pts[1]] : null;
+    }
+
+    function fmtCoordNum(v) {
+      var r = Math.round(Number(v) * 2) / 2;
+      return Math.abs(r - Math.round(r)) < 1e-9 ? String(Math.round(r)) : String(r);
+    }
+
+    function buildInteractiveSvgPlotter(item, hsState, submitFromPlotter) {
+      var spec = item && item.plotSpec;
+      if (!spec || typeof document.createElementNS !== 'function') return null;
+      var isNumberLine = spec.kind === 'number_line_inequality';
+      var minVal = Number.isFinite(Number(spec.min)) ? Number(spec.min) : (isNumberLine ? -10 : -8);
+      var maxVal = Number.isFinite(Number(spec.max)) ? Number(spec.max) : (isNumberLine ? 10 : 8);
+      var maxPts = spec.kind === 'coordinate_line' || spec.kind === 'quadratic_roots'
+        ? 2
+        : (spec.kind === 'quadratic_features' ? 3 : 1);
+
+      if (!hsState.plot || hsState.plot.itemId !== item.id) {
+        hsState.plot = {
+          itemId: item.id,
+          cursorX: 0,
+          cursorY: 0,
+          stepInc: 1,
+          points: [],
+          boundary: null,
+          inclusive: true,
+          direction: 'right',
+          showTarget: false,
+          status: '',
+          readout: isNumberLine
+            ? 'Cursor at 0. Use Left/Right arrows + Enter/Space to place boundary, or click the number line.'
+            : 'Cursor at (0, 0). Use Arrow keys + Enter/Space to plot, or click the grid.',
+        };
+      }
+      var pState = hsState.plot;
+      var SVG_NS = 'http://www.w3.org/2000/svg';
+
+      function svgEl(tag, attrs, text) {
+        var node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            if (attrs[k] != null) node.setAttribute(k, String(attrs[k]));
+          });
+        }
+        if (text != null) node.textContent = String(text);
+        return node;
+      }
+
+      var card = el('div', 'mpw-plotter-card');
+      card.id = 'mpw-svg-plotter';
+      card.setAttribute('data-mpw-plotter', spec.kind);
+
+      var head = el('div', 'mpw-plotter-head');
+      head.appendChild(el('p', 'mpw-plotter-prompt', spec.plotPrompt || 'Interactive Vector Graph'));
+      var incBtn = el('button', 'pw-btn pw-btn-quiet', 'Grid snap: ' + (pState.stepInc === 0.5 ? '0.5 unit' : '1 unit'));
+      incBtn.type = 'button';
+      incBtn.setAttribute('data-mpw-plot-step-toggle', 'true');
+      incBtn.setAttribute('aria-pressed', pState.stepInc === 0.5 ? 'true' : 'false');
+      head.appendChild(incBtn);
+      card.appendChild(head);
+
+      var canvasWrap = el('div', 'mpw-plotter-canvas-wrap');
+      var W = isNumberLine ? 460 : 400;
+      var H = isNumberLine ? 128 : 400;
+      var PAD = isNumberLine ? 30 : 32;
+      var svg = svgEl('svg', {
+        viewBox: '0 0 ' + W + ' ' + H,
+        class: 'mpw-plotter-svg' + (isNumberLine ? ' is-number-line' : ''),
+        tabindex: '0',
+        role: 'application',
+        'aria-label': isNumberLine
+          ? ('Interactive inequality number line from ' + minVal + ' to ' + maxVal + '. Use Left and Right arrows to move, Enter or Space to set boundary, Backspace to clear.')
+          : ('Interactive coordinate plane from ' + minVal + ' to ' + maxVal + ' on x and y axes. Use Arrow keys to move cursor, Enter or Space to place or toggle point, Backspace to remove last point.'),
+        'data-mpw-plotter-svg': isNumberLine ? 'number_line' : 'coordinate',
+      });
+      canvasWrap.appendChild(svg);
+      card.appendChild(canvasWrap);
+
+      var readout = el('p', 'mpw-plotter-readout' + (pState.status === 'correct' ? ' is-good' : (pState.status === 'wrong' ? ' is-warn' : '')), pState.readout);
+      readout.id = 'mpw-plotter-live';
+      readout.setAttribute('role', 'status');
+      readout.setAttribute('aria-live', 'polite');
+      card.appendChild(readout);
+
+      var toolbar = el('div', 'mpw-plotter-toolbar');
+      var openBtn = null, closedBtn = null, leftBtn = null, rightBtn = null;
+      if (isNumberLine) {
+        openBtn = el('button', 'pw-btn pw-btn-quiet', 'Open circle (○)');
+        openBtn.type = 'button';
+        openBtn.setAttribute('data-mpw-plot-circle', 'open');
+        openBtn.setAttribute('aria-pressed', pState.inclusive ? 'false' : 'true');
+        closedBtn = el('button', 'pw-btn pw-btn-quiet', 'Closed circle (●)');
+        closedBtn.type = 'button';
+        closedBtn.setAttribute('data-mpw-plot-circle', 'closed');
+        closedBtn.setAttribute('aria-pressed', pState.inclusive ? 'true' : 'false');
+        leftBtn = el('button', 'pw-btn pw-btn-quiet', 'Shade left (←)');
+        leftBtn.type = 'button';
+        leftBtn.setAttribute('data-mpw-plot-dir', 'left');
+        leftBtn.setAttribute('aria-pressed', pState.direction === 'left' ? 'true' : 'false');
+        rightBtn = el('button', 'pw-btn pw-btn-quiet', 'Shade right (→)');
+        rightBtn.type = 'button';
+        rightBtn.setAttribute('data-mpw-plot-dir', 'right');
+        rightBtn.setAttribute('aria-pressed', pState.direction === 'right' ? 'true' : 'false');
+        toolbar.appendChild(openBtn);
+        toolbar.appendChild(closedBtn);
+        toolbar.appendChild(leftBtn);
+        toolbar.appendChild(rightBtn);
+      }
+
+      var checkPlotBtn = el('button', 'pw-btn pw-btn-primary', 'Check Graph');
+      checkPlotBtn.type = 'button';
+      checkPlotBtn.setAttribute('data-mpw-plot-check', 'true');
+      var clearPlotBtn = el('button', 'pw-btn pw-btn-quiet', 'Clear');
+      clearPlotBtn.type = 'button';
+      clearPlotBtn.setAttribute('data-mpw-plot-clear', 'true');
+      var revealBtn = el('button', 'pw-btn pw-btn-quiet', pState.showTarget ? 'Hide Target Overlay' : 'Show Target Overlay');
+      revealBtn.type = 'button';
+      revealBtn.setAttribute('data-mpw-plot-reveal', 'true');
+      revealBtn.setAttribute('aria-pressed', pState.showTarget ? 'true' : 'false');
+      toolbar.appendChild(checkPlotBtn);
+      toolbar.appendChild(clearPlotBtn);
+      toolbar.appendChild(revealBtn);
+      card.appendChild(toolbar);
+
+      card.appendChild(el('p', 'mpw-plotter-kbd-tip', isNumberLine
+        ? 'Keyboard: ←/→ move cursor (Shift for 0.5) · Enter/Space set boundary · Backspace clear · Click/tap anywhere on the line.'
+        : 'Keyboard: Arrow keys move cursor (Shift for 0.5) · Enter/Space place/toggle point · Backspace remove point · Click/tap grid to plot.'));
+
+      function toSvgX(v) {
+        return PAD + ((v - minVal) / (maxVal - minVal)) * (W - PAD * 2);
+      }
+      function toSvgY(v) {
+        return PAD + ((maxVal - v) / (maxVal - minVal)) * (H - PAD * 2);
+      }
+      function snapCoord(raw, step) {
+        var inc = step || pState.stepInc || 1;
+        var snapped = Math.round(raw / inc) * inc;
+        snapped = Math.round(snapped * 2) / 2;
+        return Math.max(minVal, Math.min(maxVal, snapped));
+      }
+
+      function announceReadout(msg, tone) {
+        pState.readout = msg;
+        pState.status = tone || '';
+        readout.textContent = msg;
+        readout.className = 'mpw-plotter-readout' + (tone === 'correct' ? ' is-good' : (tone === 'wrong' ? ' is-warn' : ''));
+      }
+
+      function syncControlButtons() {
+        incBtn.textContent = 'Grid snap: ' + (pState.stepInc === 0.5 ? '0.5 unit' : '1 unit');
+        incBtn.setAttribute('aria-pressed', pState.stepInc === 0.5 ? 'true' : 'false');
+        revealBtn.textContent = pState.showTarget ? 'Hide Target Overlay' : 'Show Target Overlay';
+        revealBtn.setAttribute('aria-pressed', pState.showTarget ? 'true' : 'false');
+        if (openBtn) openBtn.setAttribute('aria-pressed', pState.inclusive ? 'false' : 'true');
+        if (closedBtn) closedBtn.setAttribute('aria-pressed', pState.inclusive ? 'true' : 'false');
+        if (leftBtn) leftBtn.setAttribute('aria-pressed', pState.direction === 'left' ? 'true' : 'false');
+        if (rightBtn) rightBtn.setAttribute('aria-pressed', pState.direction === 'right' ? 'true' : 'false');
+      }
+
+      function drawSvgContents() {
+        clear(svg);
+        if (isNumberLine) {
+          var axisY = 76;
+          // Axis line + arrowheads
+          svg.appendChild(svgEl('line', { x1: PAD - 12, y1: axisY, x2: W - PAD + 12, y2: axisY, class: 'mpw-plot-axis' }));
+          svg.appendChild(svgEl('polygon', { points: (PAD - 16) + ',' + axisY + ' ' + (PAD - 8) + ',' + (axisY - 5) + ' ' + (PAD - 8) + ',' + (axisY + 5), fill: 'currentColor' }));
+          svg.appendChild(svgEl('polygon', { points: (W - PAD + 16) + ',' + axisY + ' ' + (W - PAD + 8) + ',' + (axisY - 5) + ' ' + (W - PAD + 8) + ',' + (axisY + 5), fill: 'currentColor' }));
+          // Integer ticks + labels
+          for (var t = minVal; t <= maxVal; t += 1) {
+            var tx = toSvgX(t);
+            var isMajor = t % 2 === 0;
+            svg.appendChild(svgEl('line', {
+              x1: tx, y1: axisY - (isMajor ? 8 : 5), x2: tx, y2: axisY + (isMajor ? 8 : 5),
+              class: t === 0 ? 'mpw-plot-axis' : 'mpw-plot-grid-line',
+            }));
+            if (isMajor) {
+              svg.appendChild(svgEl('text', { x: tx, y: axisY + 24, 'text-anchor': 'middle', class: 'mpw-plot-tick-label' }, String(t)));
+            }
+          }
+          // Target overlay (drawn cleanly above axis when revealed)
+          if (pState.showTarget && Number.isFinite(Number(spec.boundary))) {
+            var targetY = 38;
+            var tbX = toSvgX(Number(spec.boundary));
+            var tEnd = spec.direction === 'left' ? (PAD - 10) : (W - PAD + 10);
+            svg.appendChild(svgEl('line', { x1: tbX, y1: targetY, x2: tEnd, y2: targetY, class: 'mpw-plot-target-line', 'data-mpw-target-overlay': 'true' }));
+            var arrowPts = spec.direction === 'left'
+              ? (tEnd - 6) + ',' + targetY + ' ' + (tEnd + 3) + ',' + (targetY - 5) + ' ' + (tEnd + 3) + ',' + (targetY + 5)
+              : (tEnd + 6) + ',' + targetY + ' ' + (tEnd - 3) + ',' + (targetY - 5) + ' ' + (tEnd - 3) + ',' + (targetY + 5);
+            svg.appendChild(svgEl('polygon', { points: arrowPts, fill: '#15803d', 'data-mpw-target-overlay': 'true' }));
+            svg.appendChild(svgEl('circle', {
+              cx: tbX, cy: targetY, r: 6.5,
+              class: spec.inclusive ? 'mpw-plot-target-point-filled' : 'mpw-plot-target-point-open',
+              'data-mpw-target-overlay': 'true',
+            }));
+            svg.appendChild(svgEl('text', {
+              x: W / 2, y: 18, 'text-anchor': 'middle', fill: '#15803d', 'font-size': '12', 'font-weight': '800',
+              'data-mpw-target-overlay': 'true',
+            }, 'Target: ' + (spec.solutionLabel || ('x ' + (spec.direction === 'left' ? (spec.inclusive ? '≤' : '<') : (spec.inclusive ? '≥' : '>')) + ' ' + spec.boundary))));
+          }
+          // Student boundary + ray
+          if (pState.boundary != null && Number.isFinite(Number(pState.boundary))) {
+            var bx = toSvgX(pState.boundary);
+            var rayEnd = pState.direction === 'left' ? (PAD - 10) : (W - PAD + 10);
+            svg.appendChild(svgEl('line', { x1: bx, y1: axisY, x2: rayEnd, y2: axisY, class: 'mpw-plot-student-line', 'data-mpw-student-ray': pState.direction }));
+            var sArrow = pState.direction === 'left'
+              ? (rayEnd - 6) + ',' + axisY + ' ' + (rayEnd + 3) + ',' + (axisY - 5) + ' ' + (rayEnd + 3) + ',' + (axisY + 5)
+              : (rayEnd + 6) + ',' + axisY + ' ' + (rayEnd - 3) + ',' + (axisY - 5) + ' ' + (rayEnd - 3) + ',' + (axisY + 5);
+            svg.appendChild(svgEl('polygon', { points: sArrow, fill: 'var(--accent)' }));
+            svg.appendChild(svgEl('circle', {
+              cx: bx, cy: axisY, r: 7,
+              class: pState.inclusive ? 'mpw-plot-point' : 'mpw-plot-point-open',
+              'data-mpw-student-boundary': String(pState.boundary),
+            }));
+          }
+          // Cursor ring
+          var curX = toSvgX(pState.cursorX);
+          svg.appendChild(svgEl('circle', { cx: curX, cy: axisY, r: 12, class: 'mpw-plot-cursor', 'data-mpw-plot-cursor': fmtCoordNum(pState.cursorX) }));
+          return;
+        }
+
+        // Coordinate plane (-8..8 x -8..8)
+        for (var g = minVal; g <= maxVal; g += 1) {
+          var gx = toSvgX(g);
+          var gy = toSvgY(g);
+          svg.appendChild(svgEl('line', { x1: gx, y1: PAD, x2: gx, y2: H - PAD, class: g === 0 ? 'mpw-plot-axis' : 'mpw-plot-grid-line' }));
+          svg.appendChild(svgEl('line', { x1: PAD, y1: gy, x2: W - PAD, y2: gy, class: g === 0 ? 'mpw-plot-axis' : 'mpw-plot-grid-line' }));
+          if (g !== 0 && g % 2 === 0) {
+            svg.appendChild(svgEl('text', { x: gx, y: toSvgY(0) + 14, 'text-anchor': 'middle', class: 'mpw-plot-tick-label' }, String(g)));
+            svg.appendChild(svgEl('text', { x: toSvgX(0) - 8, y: gy + 4, 'text-anchor': 'end', class: 'mpw-plot-tick-label' }, String(g)));
+          }
+        }
+        svg.appendChild(svgEl('text', { x: W - PAD + 12, y: toSvgY(0) + 4, class: 'mpw-plot-axis-label' }, 'x'));
+        svg.appendChild(svgEl('text', { x: toSvgX(0) + 8, y: PAD - 10, class: 'mpw-plot-axis-label' }, 'y'));
+
+        // Target overlay when revealed
+        if (pState.showTarget) {
+          if (spec.kind === 'coordinate_line') {
+            var seg = clipLineToBox(spec.a, spec.b, spec.c, minVal, maxVal);
+            if (seg) {
+              svg.appendChild(svgEl('line', {
+                x1: toSvgX(seg[0][0]), y1: toSvgY(seg[0][1]),
+                x2: toSvgX(seg[1][0]), y2: toSvgY(seg[1][1]),
+                class: 'mpw-plot-target-line',
+                'data-mpw-target-overlay': 'true',
+              }));
+            }
+          }
+          if (Array.isArray(spec.referenceLines)) {
+            spec.referenceLines.forEach(function (rl) {
+              var rSeg = clipLineToBox(rl.a, rl.b, rl.c, minVal, maxVal);
+              if (rSeg) {
+                svg.appendChild(svgEl('line', {
+                  x1: toSvgX(rSeg[0][0]), y1: toSvgY(rSeg[0][1]),
+                  x2: toSvgX(rSeg[1][0]), y2: toSvgY(rSeg[1][1]),
+                  class: 'mpw-plot-ref-line',
+                  'data-mpw-target-overlay': 'true',
+                }));
+              }
+            });
+          }
+          if (spec.parabola) {
+            var pa = Number(spec.parabola.a), pb = Number(spec.parabola.b), pc = Number(spec.parabola.c);
+            var curvePts = [];
+            for (var px = minVal; px <= maxVal + 1e-6; px += 0.25) {
+              var py = pa * px * px + pb * px + pc;
+              if (py >= minVal - 0.5 && py <= maxVal + 0.5) {
+                curvePts.push(toSvgX(px).toFixed(1) + ',' + toSvgY(Math.max(minVal, Math.min(maxVal, py))).toFixed(1));
+              }
+            }
+            if (curvePts.length >= 2) {
+              svg.appendChild(svgEl('polyline', {
+                points: curvePts.join(' '),
+                class: 'mpw-plot-target-curve',
+                'data-mpw-target-overlay': 'true',
+              }));
+            }
+            if (Array.isArray(spec.vertex) && spec.vertex[0] >= minVal && spec.vertex[0] <= maxVal) {
+              var vx = toSvgX(spec.vertex[0]);
+              svg.appendChild(svgEl('line', { x1: vx, y1: PAD, x2: vx, y2: H - PAD, class: 'mpw-plot-ref-line', 'data-mpw-target-overlay': 'true' }));
+              if (spec.vertex[1] >= minVal && spec.vertex[1] <= maxVal) {
+                svg.appendChild(svgEl('circle', { cx: vx, cy: toSvgY(spec.vertex[1]), r: 7.5, class: 'mpw-plot-target-point', 'data-mpw-target-overlay': 'true' }));
+              }
+            }
+          }
+          if (Array.isArray(spec.targetPoints)) {
+            spec.targetPoints.forEach(function (tp) {
+              if (tp[0] >= minVal && tp[0] <= maxVal && tp[1] >= minVal && tp[1] <= maxVal) {
+                svg.appendChild(svgEl('circle', {
+                  cx: toSvgX(tp[0]), cy: toSvgY(tp[1]), r: 8.5,
+                  class: 'mpw-plot-target-point',
+                  'data-mpw-target-overlay': 'true',
+                }));
+              }
+            });
+          }
+        }
+
+        // Student connecting line for coordinate_line once 2 points are plotted
+        if (spec.kind === 'coordinate_line' && pState.points.length >= 2) {
+          var sp1 = pState.points[0], sp2 = pState.points[1];
+          var sA = sp2.y - sp1.y;
+          var sB = sp1.x - sp2.x;
+          var sC = sA * sp1.x + sB * sp1.y;
+          var sSeg = clipLineToBox(sA, sB, sC, minVal, maxVal);
+          if (sSeg) {
+            svg.appendChild(svgEl('line', {
+              x1: toSvgX(sSeg[0][0]), y1: toSvgY(sSeg[0][1]),
+              x2: toSvgX(sSeg[1][0]), y2: toSvgY(sSeg[1][1]),
+              class: 'mpw-plot-student-line',
+              'data-mpw-student-line': 'true',
+            }));
+          }
+        }
+
+        // Student plotted points
+        pState.points.forEach(function (pt, idx) {
+          var sx = toSvgX(pt.x), sy = toSvgY(pt.y);
+          svg.appendChild(svgEl('circle', {
+            cx: sx, cy: sy, r: 6.5,
+            class: 'mpw-plot-point',
+            'data-mpw-student-point': fmtCoordNum(pt.x) + ',' + fmtCoordNum(pt.y),
+          }));
+          svg.appendChild(svgEl('text', {
+            x: sx + (pt.x > maxVal - 2 ? -42 : 9),
+            y: sy + (pt.y > maxVal - 1 ? 15 : -8),
+            class: 'mpw-plot-point-label',
+          }, '(' + fmtCoordNum(pt.x) + ', ' + fmtCoordNum(pt.y) + ')'));
+        });
+
+        // Keyboard/pointer cursor ring
+        svg.appendChild(svgEl('circle', {
+          cx: toSvgX(pState.cursorX), cy: toSvgY(pState.cursorY), r: 10,
+          class: 'mpw-plot-cursor',
+          'data-mpw-plot-cursor': fmtCoordNum(pState.cursorX) + ',' + fmtCoordNum(pState.cursorY),
+        }));
+      }
+
+      function toggleOrPlaceAtCursor() {
+        markActive();
+        if (isNumberLine) {
+          pState.boundary = pState.cursorX;
+          announceReadout('Boundary set at ' + fmtCoordNum(pState.boundary) + ', ' + (pState.inclusive ? 'closed circle (●)' : 'open circle (○)') + ', shaded ' + pState.direction + '.', '');
+          drawSvgContents();
+          return;
+        }
+        var existingIdx = -1;
+        for (var i = 0; i < pState.points.length; i++) {
+          if (Math.abs(pState.points[i].x - pState.cursorX) < 1e-6 && Math.abs(pState.points[i].y - pState.cursorY) < 1e-6) {
+            existingIdx = i;
+            break;
+          }
+        }
+        if (existingIdx >= 0) {
+          pState.points.splice(existingIdx, 1);
+          announceReadout('Removed point (' + fmtCoordNum(pState.cursorX) + ', ' + fmtCoordNum(pState.cursorY) + '). ' + pState.points.length + ' of ' + maxPts + ' points plotted.', '');
+        } else {
+          if (pState.points.length >= maxPts) pState.points.shift();
+          pState.points.push({ x: pState.cursorX, y: pState.cursorY });
+          announceReadout('Plotted (' + fmtCoordNum(pState.cursorX) + ', ' + fmtCoordNum(pState.cursorY) + '). ' + pState.points.length + ' of ' + maxPts + ' points plotted.', '');
+        }
+        drawSvgContents();
+      }
+
+      svg.addEventListener('keydown', function (ev) {
+        if (!ev) return;
+        var inc = ev.shiftKey ? 0.5 : (pState.stepInc || 1);
+        if (ev.key === 'ArrowLeft') {
+          ev.preventDefault(); ev.stopPropagation();
+          pState.cursorX = snapCoord(pState.cursorX - inc, inc);
+          announceReadout(isNumberLine ? ('Cursor at ' + fmtCoordNum(pState.cursorX)) : ('Cursor at (' + fmtCoordNum(pState.cursorX) + ', ' + fmtCoordNum(pState.cursorY) + ')'), '');
+          drawSvgContents();
+        } else if (ev.key === 'ArrowRight') {
+          ev.preventDefault(); ev.stopPropagation();
+          pState.cursorX = snapCoord(pState.cursorX + inc, inc);
+          announceReadout(isNumberLine ? ('Cursor at ' + fmtCoordNum(pState.cursorX)) : ('Cursor at (' + fmtCoordNum(pState.cursorX) + ', ' + fmtCoordNum(pState.cursorY) + ')'), '');
+          drawSvgContents();
+        } else if (!isNumberLine && ev.key === 'ArrowUp') {
+          ev.preventDefault(); ev.stopPropagation();
+          pState.cursorY = snapCoord(pState.cursorY + inc, inc);
+          announceReadout('Cursor at (' + fmtCoordNum(pState.cursorX) + ', ' + fmtCoordNum(pState.cursorY) + ')', '');
+          drawSvgContents();
+        } else if (!isNumberLine && ev.key === 'ArrowDown') {
+          ev.preventDefault(); ev.stopPropagation();
+          pState.cursorY = snapCoord(pState.cursorY - inc, inc);
+          announceReadout('Cursor at (' + fmtCoordNum(pState.cursorX) + ', ' + fmtCoordNum(pState.cursorY) + ')', '');
+          drawSvgContents();
+        } else if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault(); ev.stopPropagation();
+          toggleOrPlaceAtCursor();
+        } else if (ev.key === 'Backspace' || ev.key === 'Delete') {
+          ev.preventDefault(); ev.stopPropagation();
+          if (isNumberLine) {
+            pState.boundary = null;
+            announceReadout('Cleared number-line boundary.', '');
+          } else if (pState.points.length) {
+            var rm = pState.points.pop();
+            announceReadout('Cleared point (' + fmtCoordNum(rm.x) + ', ' + fmtCoordNum(rm.y) + ').', '');
+          } else {
+            announceReadout('Graph is already clear.', '');
+          }
+          drawSvgContents();
+        }
+      });
+
+      svg.addEventListener('click', function (ev) {
+        if (!ev) return;
+        markActive();
+        var rect = typeof svg.getBoundingClientRect === 'function' ? svg.getBoundingClientRect() : null;
+        var rw = (rect && rect.width > 0) ? rect.width : W;
+        var rh = (rect && rect.height > 0) ? rect.height : H;
+        var rl = (rect && rect.width > 0) ? rect.left : 0;
+        var rt = (rect && rect.height > 0) ? rect.top : 0;
+        var vx = ((ev.clientX - rl) / rw) * W;
+        var vy = ((ev.clientY - rt) / rh) * H;
+        var mathX = minVal + ((vx - PAD) / (W - PAD * 2)) * (maxVal - minVal);
+        pState.cursorX = snapCoord(mathX, pState.stepInc);
+        if (!isNumberLine) {
+          var mathY = maxVal - ((vy - PAD) / (H - PAD * 2)) * (maxVal - minVal);
+          pState.cursorY = snapCoord(mathY, pState.stepInc);
+        }
+        toggleOrPlaceAtCursor();
+      });
+
+      incBtn.addEventListener('click', function () {
+        pState.stepInc = pState.stepInc === 1 ? 0.5 : 1;
+        syncControlButtons();
+        announceReadout('Grid increment set to ' + (pState.stepInc === 0.5 ? 'half-unit (0.5)' : 'integer (1)') + '.', '');
+      });
+
+      if (openBtn) {
+        openBtn.addEventListener('click', function () {
+          pState.inclusive = false;
+          syncControlButtons();
+          announceReadout('Boundary circle set to OPEN (○) for strict < or >.', '');
+          drawSvgContents();
+        });
+      }
+      if (closedBtn) {
+        closedBtn.addEventListener('click', function () {
+          pState.inclusive = true;
+          syncControlButtons();
+          announceReadout('Boundary circle set to CLOSED (●) for inclusive ≤ or ≥.', '');
+          drawSvgContents();
+        });
+      }
+      if (leftBtn) {
+        leftBtn.addEventListener('click', function () {
+          pState.direction = 'left';
+          syncControlButtons();
+          announceReadout('Ray shading set to LEFT (←).', '');
+          drawSvgContents();
+        });
+      }
+      if (rightBtn) {
+        rightBtn.addEventListener('click', function () {
+          pState.direction = 'right';
+          syncControlButtons();
+          announceReadout('Ray shading set to RIGHT (→).', '');
+          drawSvgContents();
+        });
+      }
+
+      clearPlotBtn.addEventListener('click', function () {
+        pState.points = [];
+        pState.boundary = null;
+        pState.status = '';
+        announceReadout('Cleared plotted graph.', '');
+        drawSvgContents();
+      });
+
+      revealBtn.addEventListener('click', function () {
+        pState.showTarget = !pState.showTarget;
+        syncControlButtons();
+        announceReadout(pState.showTarget ? 'Showing green target overlay.' : 'Target overlay hidden.', '');
+        drawSvgContents();
+      });
+
+      checkPlotBtn.addEventListener('click', function () {
+        markActive();
+        if (typeof engine.evaluatePlotAnswer !== 'function') return;
+        var submission = isNumberLine
+          ? { boundary: pState.boundary, inclusive: pState.inclusive, direction: pState.direction }
+          : { points: pState.points.slice() };
+        var res = engine.evaluatePlotAnswer(spec, submission);
+        if (res.correct) {
+          pState.showTarget = true;
+          syncControlButtons();
+          announceReadout(res.feedback, 'correct');
+          drawSvgContents();
+          if (typeof submitFromPlotter === 'function') submitFromPlotter(res);
+        } else {
+          announceReadout(res.feedback, 'wrong');
+          drawSvgContents();
+        }
+      });
+
+      syncControlButtons();
+      drawSvgContents();
+      return card;
+    }
+
+    function renderHsRtiProblemStage(host, item, pill) {
+      var hsState = state.hsRti;
+      if (!hsState || hsState.activeProblem !== item) {
+        state.hsRti = hsState = {
+          activeProblem: item,
+          hintsShown: 0,
+          hintOpenStages: {},
+          workedShown: false,
+          attemptNo: 0,
+          firstSeq: 0,
+          startedAtMs: Date.now(),
+          lastMisconception: null,
+          resolved: false,
+          plot: null,
+        };
+      }
+      if (!hsState.hintOpenStages) hsState.hintOpenStages = {};
+      var summary = engine.getHsRtiSkillTreeSummary(profile);
+      if (pill) {
+        var routeSuffix = summary.routingActive && summary.activeRoute && summary.activeRoute.prereqDomainId === item.domainId
+          ? (' · Prereq Check ' + summary.activeRoute.prereqCorrect + '/' + summary.activeRoute.masteryTarget)
+          : '';
+        pill.textContent = 'Step ' + item.step + ' · HS RTI · ' + (item.standard || '') + routeSuffix;
+      }
+
+      var box = el('div', 'mpw-hs-stage');
+      box.setAttribute('data-mpw-activity', 'hs_rti_problem');
+      box.setAttribute('data-hs-domain-stage', item.domainId || '');
+      box.setAttribute('data-hs-standard', item.standard || '');
+
+      var metaRow = el('div', 'mpw-hs-stage-meta');
+      var tags = el('div', 'mpw-warmup-metrics');
+      tags.appendChild(el('span', 'mpw-metric-chip', item.domainLabel || 'HS Math RTI'));
+      if (item.standard) tags.appendChild(el('span', 'mpw-metric-chip', 'std:' + item.standard));
+      if (item.seed) tags.appendChild(el('span', 'mpw-metric-chip', 'Seed #' + item.seed));
+      metaRow.appendChild(tags);
+
+      var freshBtn = el('button', 'pw-btn pw-btn-quiet', 'New infinite problem');
+      freshBtn.type = 'button';
+      freshBtn.setAttribute('data-mpw-hs-new', 'true');
+      freshBtn.addEventListener('click', function () {
+        markActive();
+        setFeedback('', '');
+        loadHsRtiProblem(item.domainId);
+      });
+      metaRow.appendChild(freshBtn);
+      box.appendChild(metaRow);
+
+      var promptEl = el('p', 'mn-prompt', item.prompt);
+      promptEl.setAttribute('data-mn-prompt', 'true');
+      box.appendChild(promptEl);
+
+      if (item.expression) {
+        box.appendChild(el('p', 'mpw-hs-expr', item.expression));
+      }
+
+      var coachingBox = el('div', 'mpw-hs-coaching-box');
+      coachingBox.id = 'mpw-hs-coaching-box';
+      coachingBox.setAttribute('role', 'status');
+      coachingBox.setAttribute('aria-live', 'polite');
+      if (hsState.lastMisconception) {
+        coachingBox.appendChild(el('strong', '', 'Misconception Check: ' + hsState.lastMisconception.label));
+        coachingBox.appendChild(el('p', '', hsState.lastMisconception.coaching));
+      } else {
+        coachingBox.hidden = true;
+      }
+      box.appendChild(coachingBox);
+
+      var stages = typeof engine.buildProgressiveHintStages === 'function'
+        ? engine.buildProgressiveHintStages(item)
+        : [];
+      var totalHints = stages.length || (Array.isArray(item.hints) ? item.hints.length : 3);
+
+      // DeltaMath-Style 3-Stage Progressive Click-to-Reveal Worked Hint Drawer
+      var hintDrawer = el('div', 'mpw-hint-drawer');
+      hintDrawer.id = 'mpw-hs-hint-drawer';
+      hintDrawer.setAttribute('data-mpw-hint-drawer', 'true');
+      var drawerHead = el('div', 'mpw-hint-drawer-head');
+      drawerHead.appendChild(el('strong', '', 'Step-by-Step Progressive Hint Drawer'));
+      drawerHead.appendChild(el('span', 'hint', hsState.hintsShown + ' of ' + totalHints + ' stages revealed'));
+      hintDrawer.appendChild(drawerHead);
+
+      stages.forEach(function (stObj) {
+        var stNum = stObj.stage;
+        var isRevealed = hsState.hintsShown >= stNum;
+        var isOpen = isRevealed && hsState.hintOpenStages[stNum] !== false;
+        var stageWrap = el('div', 'mpw-hint-stage' + (isRevealed ? ' is-revealed' : ''));
+        stageWrap.setAttribute('data-hs-hint-stage-wrap', String(stNum));
+        var trig = el('button', 'mpw-hint-trigger');
+        trig.type = 'button';
+        trig.id = 'mpw-hs-hint-stage-' + stNum;
+        trig.setAttribute('data-hs-hint-stage', String(stNum));
+        trig.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        trig.setAttribute('aria-controls', 'mpw-hs-hint-panel-' + stNum);
+        trig.appendChild(el('span', '', stObj.title));
+        trig.appendChild(el('span', 'mpw-hint-badge', isOpen ? 'Shown' : (isRevealed ? 'Show' : 'Reveal')));
+        trig.addEventListener('click', function () {
+          markActive();
+          if (hsState.hintsShown < stNum) {
+            hsState.hintsShown = stNum;
+            for (var sIdx = 1; sIdx <= stNum; sIdx++) hsState.hintOpenStages[sIdx] = true;
+          } else {
+            hsState.hintOpenStages[stNum] = !isOpen;
+          }
+          renderStage();
+        });
+        var panel = el('div', 'mpw-hint-panel', stObj.text);
+        panel.id = 'mpw-hs-hint-panel-' + stNum;
+        panel.hidden = !isOpen;
+        stageWrap.appendChild(trig);
+        stageWrap.appendChild(panel);
+        hintDrawer.appendChild(stageWrap);
+      });
+      box.appendChild(hintDrawer);
+
+      var hintsBox = el('div', 'mpw-hs-hints-box');
+      hintsBox.id = 'mpw-hs-hints-box';
+      if (hsState.hintsShown > 0 && Array.isArray(item.hints)) {
+        hintsBox.appendChild(el('strong', '', 'Progressive Hints (' + hsState.hintsShown + ' of ' + item.hints.length + ')'));
+        var hol = el('ol');
+        for (var hi = 0; hi < Math.min(hsState.hintsShown, item.hints.length); hi++) {
+          hol.appendChild(el('li', '', stages[hi] ? (stages[hi].title + ' — ' + stages[hi].text) : item.hints[hi]));
+        }
+        hintsBox.appendChild(hol);
+      } else {
+        hintsBox.hidden = true;
+      }
+      box.appendChild(hintsBox);
+
+      var workedBox = el('div', 'mpw-hs-worked-box');
+      workedBox.id = 'mpw-hs-worked-box';
+      if (hsState.workedShown) {
+        workedBox.appendChild(el('strong', '', 'Step-by-Step Worked Example'));
+        if (hsState.workedAutoExpanded) {
+          var cueEl = el('p', 'hint', 'Let\'s walk through a worked model together — review each step at your own pace, then try again when ready.');
+          cueEl.setAttribute('data-mpw-hs-worked-cue', '1');
+          workedBox.appendChild(cueEl);
+        }
+        var wol = el('ol');
+        (item.workedExampleSteps || [item.workedExample]).forEach(function (stLine) {
+          if (stLine) wol.appendChild(el('li', '', stLine));
+        });
+        workedBox.appendChild(wol);
+      } else {
+        workedBox.hidden = true;
+      }
+      box.appendChild(workedBox);
+
+      function submitHsAnswer(rawVal, extraOpts) {
+        if (hsState.resolved) return;
+        var val = String(rawVal == null ? '' : rawVal).trim();
+        if (!val) {
+          setFeedback('Enter an answer or choose one of the options below.', 'warn');
+          return;
+        }
+        markActive();
+        hsState.attemptNo += 1;
+        var out = engine.evaluateHsRtiAttempt(profile, item, val, {
+          hintsUsed: hsState.hintsShown,
+          workedExampleShown: hsState.workedShown,
+          attemptNo: hsState.attemptNo,
+          firstSeq: hsState.firstSeq || undefined,
+          supports: extraOpts && Array.isArray(extraOpts.extraSupports) ? extraOpts.extraSupports : undefined,
+          ms: Math.max(0, Date.now() - (hsState.startedAtMs || Date.now())),
+        });
+        if (!out) return;
+        hsState.firstSeq = out.firstSeq;
+        persistIfEnabled();
+
+        if (out.correct) {
+          hsState.resolved = true;
+          hsState.lastMisconception = null;
+          if (hsState.plot) hsState.plot.showTarget = true;
+          playChime((out.prereqMastered || out.domainMastered) ? 'milestone' : 'ok');
+          if (out.prereqMastered && out.returnedToDomainId) {
+            var retDom = bank.getHsRtiDomain(out.returnedToDomainId);
+            setFeedback('Prerequisite mastered (3/3)! Routing back to re-test ' + retDom.label + '.', 'good');
+            loadHsRtiProblem(out.returnedToDomainId);
+            return;
+          }
+          var msg = 'Correct! ' + item.answer;
+          if (out.prereqProgress) {
+            msg += ' · Prerequisite check: ' + out.prereqProgress.correct + '/' + out.prereqProgress.target + ' verified.';
+          } else if (out.domainMastered) {
+            hsState.domainMastered = true;
+            msg += ' · Domain mastered!';
+          }
+          setFeedback(msg, 'good');
+          renderAll();
+        } else {
+          hsState.lastMisconception = out.misconception || null;
+          if (out.nextHintLevel > hsState.hintsShown) {
+            hsState.hintsShown = out.nextHintLevel;
+            hsState.hintOpenStages[out.nextHintLevel] = true;
+          }
+          if (out.autoRouted && out.routedToDomainId) {
+            var preDom = bank.getHsRtiDomain(out.routedToDomainId);
+            setFeedback('2 misses in a row — auto-routing down to blocking prerequisite: ' + preDom.label + ' (get 3 correct to verify & return).', 'warn');
+            loadHsRtiProblem(out.routedToDomainId);
+            return;
+          }
+          var hasWorkedSteps = (Array.isArray(item.workedExampleSteps) && item.workedExampleSteps.length > 0) || !!item.workedExample;
+          var autoExpandedWorked = false;
+          if (hsState.attemptNo >= 2 && hasWorkedSteps && !hsState.workedShown) {
+            hsState.workedShown = true;
+            hsState.workedAutoExpanded = true;
+            autoExpandedWorked = true;
+          }
+          var coachMsg = out.misconception
+            ? (out.misconception.label + ': ' + out.misconception.coaching)
+            : ('Not quite yet. Review Hint ' + hsState.hintsShown + ' and try again.');
+          if (autoExpandedWorked) {
+            coachMsg += ' Step-by-Step Worked Example opened below — walk through the model and try again when ready.';
+          }
+          if (out.teacherAlerted) coachMsg += ' Flagged for a 5-minute Teacher Check-In.';
+          setFeedback(coachMsg, 'warn');
+          renderAll();
+        }
+      }
+
+      if (item.plotSpec) {
+        var plotterNode = buildInteractiveSvgPlotter(item, hsState, function (plotRes) {
+          if (plotRes && plotRes.correct && !hsState.resolved && item.plotSpec.kind !== 'number_line_inequality') {
+            submitHsAnswer(item.answer, { extraSupports: ['svg_plotter'] });
+          } else if (plotRes && plotRes.correct) {
+            setFeedback(plotRes.feedback, 'good');
+          }
+        });
+        if (plotterNode) box.appendChild(plotterNode);
+      }
+
+      // Free-response answer row + symbol helpers
+      var inputRow = el('div', 'mpw-hs-input-row');
+      var lbl = el('label', 'pw-sr-input', 'Type your math answer');
+      lbl.setAttribute('for', 'mpw-hs-answer-input');
+      var inp = el('input', 'mpw-hs-input');
+      inp.type = 'text';
+      inp.id = 'mpw-hs-answer-input';
+      inp.autocomplete = 'off';
+      inp.spellcheck = false;
+      inp.disabled = hsState.resolved;
+      inp.placeholder = item.inputKind === 'ordered_pair' ? 'e.g., (2, -5)'
+        : (item.inputKind === 'roots' ? 'e.g., -3, 5'
+          : (item.inputKind === 'expression' ? 'e.g., -6x + 12'
+            : (item.inputKind === 'radical' ? 'e.g., 6√2 or 6sqrt(2)'
+              : (item.inputKind === 'scinot' ? 'e.g., 1.2 × 10^8 or 1.2e8' : 'Type simplified answer…'))));
+      inp.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); submitHsAnswer(inp.value); }
+      });
+      var checkBtn = el('button', 'pw-btn pw-btn-primary', 'Check answer');
+      checkBtn.type = 'button';
+      checkBtn.id = 'mpw-hs-check-btn';
+      checkBtn.disabled = hsState.resolved;
+      checkBtn.addEventListener('click', function () { submitHsAnswer(inp.value); });
+      inputRow.appendChild(lbl);
+      inputRow.appendChild(inp);
+      inputRow.appendChild(checkBtn);
+      box.appendChild(inputRow);
+
+      var symRow = el('div', 'mpw-symbol-row');
+      symRow.setAttribute('role', 'group');
+      symRow.setAttribute('aria-label', 'Insert algebra symbols');
+      ['-', '/', '√', '^', '(', ')', '×'].forEach(function (sym) {
+        var sb = el('button', 'pw-btn pw-btn-quiet', sym);
+        sb.type = 'button';
+        sb.disabled = hsState.resolved;
+        sb.addEventListener('click', function () {
+          inp.value = String(inp.value || '') + sym;
+          try { inp.focus(); } catch (_) {}
+        });
+        symRow.appendChild(sb);
+      });
+      box.appendChild(symRow);
+
+      // 4 accessible choices (works with mouse, touch, and keyboard 1-4)
+      if (Array.isArray(item.choices) && item.choices.length) {
+        var cGrid = el('div', 'mpw-placement-choices');
+        item.choices.forEach(function (ch, idx) {
+          var cb = el('button', '', (idx + 1) + '. ' + ch);
+          cb.type = 'button';
+          cb.disabled = hsState.resolved;
+          cb.setAttribute('data-mpw-choice-idx', String(idx + 1));
+          cb.setAttribute('data-hs-choice-val', String(ch));
+          cb.addEventListener('click', function () { submitHsAnswer(ch); });
+          cGrid.appendChild(cb);
+        });
+        box.appendChild(cGrid);
+      }
+
+      // Scaffold & Action bar: 3-Step Progressive Hint + Worked Example Toggle + Read Aloud + Next
+      var actRow = el('div', 'pw-alert-actions');
+      var hintBtn = el('button', 'pw-btn', hsState.hintsShown >= totalHints
+        ? ('All ' + totalHints + ' hints shown')
+        : ('Show Hint (' + (hsState.hintsShown + 1) + '/' + totalHints + ')'));
+      hintBtn.type = 'button';
+      hintBtn.id = 'mpw-hs-hint-btn';
+      hintBtn.disabled = hsState.hintsShown >= totalHints;
+      hintBtn.addEventListener('click', function () {
+        markActive();
+        hsState.hintsShown = Math.min(totalHints, hsState.hintsShown + 1);
+        hsState.hintOpenStages[hsState.hintsShown] = true;
+        renderStage();
+      });
+      var workedBtn = el('button', 'pw-btn pw-btn-quiet', hsState.workedShown ? 'Hide Worked Example' : 'Show Worked Example');
+      workedBtn.type = 'button';
+      workedBtn.id = 'mpw-hs-worked-toggle';
+      workedBtn.setAttribute('aria-expanded', hsState.workedShown ? 'true' : 'false');
+      workedBtn.addEventListener('click', function () {
+        markActive();
+        hsState.workedShown = !hsState.workedShown;
+        renderStage();
+      });
+      var readBtn = el('button', 'pw-btn pw-btn-quiet', 'Read aloud');
+      readBtn.type = 'button';
+      readBtn.addEventListener('click', function () { speakText(item.prompt); });
+      actRow.appendChild(hintBtn);
+      actRow.appendChild(workedBtn);
+      actRow.appendChild(readBtn);
+
+      if (hsState.resolved) {
+        var nextBtn = el('button', 'pw-btn pw-btn-primary', 'Next infinite problem');
+        nextBtn.type = 'button';
+        nextBtn.setAttribute('data-mpw-next', 'true');
+        nextBtn.addEventListener('click', function () {
+          setFeedback('', '');
+          loadHsRtiProblem(engine.ensureHsRtiState(profile).activeDomainId || item.domainId);
+        });
+        actRow.appendChild(nextBtn);
+      }
+      box.appendChild(actRow);
+      if (hsState.resolved && hsState.domainMastered) {
+        var hsRef = buildUdl93ReflectionStrip('hs-domain-' + (item.domainId || 'mastered'));
+        if (hsRef) box.appendChild(hsRef);
+      }
+      host.appendChild(box);
+    }
+
+      function submitHsAnswer(rawVal, extraOpts) {
+        if (hsState.resolved) return;
+        var val = String(rawVal == null ? '' : rawVal).trim();
+        if (!val) {
+          setFeedback('Enter an answer or choose one of the options below.', 'warn');
+          return;
+        }
+        markActive();
+        hsState.attemptNo += 1;
+        var out = engine.evaluateHsRtiAttempt(profile, item, val, {
+          hintsUsed: hsState.hintsShown,
+          workedExampleShown: hsState.workedShown,
+          attemptNo: hsState.attemptNo,
+          firstSeq: hsState.firstSeq || undefined,
+          supports: extraOpts && Array.isArray(extraOpts.extraSupports) ? extraOpts.extraSupports : undefined,
+          ms: Math.max(0, Date.now() - (hsState.startedAtMs || Date.now())),
+        });
+        if (!out) return;
+        hsState.firstSeq = out.firstSeq;
+        persistIfEnabled();
+
+        if (out.correct) {
+          hsState.resolved = true;
+          hsState.lastMisconception = null;
+          if (hsState.plot) hsState.plot.showTarget = true;
+          playChime((out.prereqMastered || out.domainMastered) ? 'milestone' : 'ok');
+          if (out.prereqMastered && out.returnedToDomainId) {
+            var retDom = bank.getHsRtiDomain(out.returnedToDomainId);
+            setFeedback('Prerequisite mastered (3/3)! Routing back to re-test ' + retDom.label + '.', 'good');
+            loadHsRtiProblem(out.returnedToDomainId);
+            return;
+          }
+          var msg = 'Correct! ' + item.answer;
+          if (out.prereqProgress) {
+            msg += ' · Prerequisite check: ' + out.prereqProgress.correct + '/' + out.prereqProgress.target + ' verified.';
+          } else if (out.domainMastered) {
+            hsState.domainMastered = true;
+            msg += ' · Domain mastered!';
+          }
+          setFeedback(msg, 'good');
+          renderAll();
+        } else {
+          hsState.lastMisconception = out.misconception || null;
+          if (out.nextHintLevel > hsState.hintsShown) {
+            hsState.hintsShown = out.nextHintLevel;
+            hsState.hintOpenStages[out.nextHintLevel] = true;
+          }
+          if (out.autoRouted && out.routedToDomainId) {
+            var preDom = bank.getHsRtiDomain(out.routedToDomainId);
+            setFeedback('2 misses in a row — auto-routing down to blocking prerequisite: ' + preDom.label + ' (get 3 correct to verify & return).', 'warn');
+            loadHsRtiProblem(out.routedToDomainId);
+            return;
+          }
+          var hasWorkedSteps = (Array.isArray(item.workedExampleSteps) && item.workedExampleSteps.length > 0) || !!item.workedExample;
+          var autoExpandedWorked = false;
+          if (hsState.attemptNo >= 2 && hasWorkedSteps && !hsState.workedShown) {
+            hsState.workedShown = true;
+            hsState.workedAutoExpanded = true;
+            autoExpandedWorked = true;
+          }
+          var coachMsg = out.misconception
+            ? (out.misconception.label + ': ' + out.misconception.coaching)
+            : ('Not quite yet. Review Hint ' + hsState.hintsShown + ' and try again.');
+          if (autoExpandedWorked) {
+            coachMsg += ' Step-by-Step Worked Example opened below — walk through the model and try again when ready.';
+          }
+          if (out.teacherAlerted) coachMsg += ' Flagged for a 5-minute Teacher Check-In.';
+          setFeedback(coachMsg, 'warn');
+          renderAll();
+        }
+      }
+  try { var _hsBtn = document.getElementById('mpw-toggle-hs-rti'); if (_hsBtn && typeof renderHsRtiPanel === 'function') { _hsBtn.addEventListener('click', function () { var p = document.getElementById('mpw-hs-rti-panel'); if (p) { p.hidden = !p.hidden; if (!p.hidden) renderHsRtiPanel(); } }); } } catch (_) {}
 })();

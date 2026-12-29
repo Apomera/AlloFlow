@@ -102,6 +102,34 @@ describe('Check My Work instant pass respects the requested form', () => {
   });
 
   it.each([
+    ['Give the distance as a fraction or decimal in kilometers.', '0.375', '3/8'],
+    ['Write the distance as either a decimal or a fraction.', '3/8', '0,375'],
+    ['Enter it as a percentage or a decimal.', '0.375', '37.5%'],
+    ['Give the distance as a fraction or a decimal.', '0.375', '٣⁄٨'],
+    ['Use the map. Give your answer as a fraction or decimal.', '0.375', '6/16'],
+  ])('honors the alternatives in "%s" in both guided and self-grade modes', async (question, key, work) => {
+    const H = loadHelpers();
+    const { result, callGemini } = await check(H, question, key, work);
+    expect(result).toMatchObject({ verdict: 'correct', score: 100, fastPath: true });
+    expect(callGemini).not.toHaveBeenCalled();
+    expect(H.gradeMathSelfAssessment([{ id: 'p', question, answer: key }], { p: work }).score).toBe(1);
+  });
+
+  it.each([
+    ['Write the stop as a fraction or a decimal.', '0.375', '37.5%'],
+    ['A map can label a distance as a fraction or decimal. Write this distance as a decimal.', '0.375', '3/8'],
+    ['Do not enter a fraction or a decimal. Convert to a percent.', '37.5%', '3/8'],
+    ['Simplify and write as a fraction or decimal.', '3/8', '6/16'],
+    ['Write the decimal as a fraction.', '3/8', '٠٫٣٧٥'],
+    ['Give your answer as a fraction or decimal.', '0.375', '0.38'],
+  ])('keeps distinct form and value restrictions for "%s"', async (question, key, work) => {
+    const H = loadHelpers();
+    const { result } = await check(H, question, key, work);
+    expect(result.verdict).not.toBe('correct');
+    expect(H.gradeMathSelfAssessment([{ id: 'p', question, answer: key }], { p: work }).score).toBe(0);
+  });
+
+  it.each([
     ['Simplify: 4/6', '2/3', '2/3'],
     ['Simplify: 4/6', '2/3', '\\frac{2}{3}'],
     ['Simplify: 4/6', '2/3', '2 / 3'],
@@ -114,6 +142,43 @@ describe('Check My Work instant pass respects the requested form', () => {
     expect(result).toMatchObject({ verdict: 'correct', score: 100, fastPath: true });
     expect(callGemini).not.toHaveBeenCalled();
     expect(handleScoreUpdate).toHaveBeenCalledOnce();
+  });
+});
+
+describe('fraction form and lowest terms are separate instructions', () => {
+  it.each([
+    ['Give just the number of miles as a fraction.', '4/3', '8/6'],
+    ['Write 0.5 as a fraction.', '1/2', '50/100'],
+    ['Give your answer in fraction form.', '1/2', '٢⁄٤'],
+    ['Give the distance as an improper fraction.', '4/3', '8/6'],
+    ['Write the distance as a fraction with a denominator of 6.', '8/6', '٨ / ٦'],
+    ['Simplify the fraction.', '4/3', '4/3'],
+  ])('accepts %s when %s is shown as %s', async (question, key, work) => {
+    const H = loadHelpers();
+    const { result, callGemini } = await check(H, question, key, work);
+    expect(result).toMatchObject({ verdict: 'correct', score: 100, fastPath: true });
+    expect(callGemini).not.toHaveBeenCalled();
+    expect(H.restoresExactMathPractice(work, key, question)).toBe(true);
+    expect(H.gradeMathSelfAssessment([{ id: 'p', question, answer: key }], { p: work }).score).toBe(1);
+  });
+
+  it.each([
+    ['Give the distance as a fraction in simplest form.', '4/3', '8/6'],
+    ['Give the distance as a fraction in lowest terms.', '4/3', '8/6'],
+    ['Give the distance as a reduced fraction.', '4/3', '8/6'],
+    ['Write the number as a fraction in simplest terms.', '4/3', '8/6'],
+    ['Write the distance as a fraction with denominator 6.', '8/6', '4/3'],
+    ['Write the distance as a fraction with a denominator of 6.', '8/6', '16/12'],
+    ['Give the distance as an improper fraction.', '4/3', '1 1/3'],
+    ['Give the distance as a fraction.', '4/3', '8/12'],
+    ['Give the distance as a fraction.', '1/2', '0.5'],
+    ['Give the distance as a fraction.', '1/2', '1.5/3'],
+    ['Give the distance as a fraction.', '1/2', '0 2/4'],
+  ])('preserves the constraint in %s, keyed %s, for %s', async (question, key, work) => {
+    const H = loadHelpers();
+    expect((await check(H, question, key, work)).result.verdict).not.toBe('correct');
+    expect(H.restoresExactMathPractice(work, key, question)).toBe(false);
+    expect(H.gradeMathSelfAssessment([{ id: 'p', question, answer: key }], { p: work }).score).toBe(0);
   });
 });
 

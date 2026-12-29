@@ -71,8 +71,10 @@
   var timerAccumMs = 0;
   var timerRunFrom = 0;
   var SC_PREFS_KEY = 'alloflow_sound_check_prefs_v1';
+  var SC_CVD_KEY = 'alloflow_sound_check_cvd_v1';
   var autoPlayVoice = true;
   var slowAudio = false;
+  var cvdPalette = false;
   var slowAudioUsed = false;
   var itemSlowAudio = false;
   var currentMode = 'adult';
@@ -121,6 +123,104 @@
     } catch (_) {
       return null;
     }
+  }
+
+  function ensureSrStatus() {
+    var node = $('sc-sr-status');
+    if (!node && typeof document !== 'undefined' && document.body) {
+      node = document.createElement('div');
+      node.id = 'sc-sr-status';
+      node.className = 'sr-only';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      document.body.appendChild(node);
+    }
+    return node;
+  }
+
+  function announce(msg) {
+    var text = msg == null ? '' : String(msg);
+    var sr = ensureSrStatus();
+    if (sr) sr.textContent = text;
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return !!(typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+  }
+
+  function applyCvdPalette(on) {
+    cvdPalette = !!on;
+    if (typeof document !== 'undefined' && document.documentElement) {
+      if (cvdPalette) document.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else document.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('sc-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+
+  function readScCvdPref() {
+    try {
+      var ls = window.localStorage;
+      return !!(ls && typeof ls.getItem === 'function' && ls.getItem(SC_CVD_KEY) === '1');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function writeScCvdPref(on) {
+    try {
+      var ls = window.localStorage;
+      if (!ls) return;
+      if (on && typeof ls.setItem === 'function') ls.setItem(SC_CVD_KEY, '1');
+      else if (!on && typeof ls.removeItem === 'function') ls.removeItem(SC_CVD_KEY);
+    } catch (_) {}
+  }
+
+  function toggleCvdPalette() {
+    applyCvdPalette(!cvdPalette);
+    writeScCvdPref(cvdPalette);
+    announce(cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+
+  function mountCvdPaletteToggle() {
+    if ($('sc-cvd-toggle') || typeof document === 'undefined') return $('sc-cvd-toggle');
+    var anchor = ($('sc-begin') && $('sc-begin').parentNode) || $('sc-setup');
+    if (!anchor) return null;
+    var btn = el('button', 'btn btn-small', cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette');
+    btn.type = 'button';
+    btn.id = 'sc-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+    btn.addEventListener('click', toggleCvdPalette);
+    anchor.appendChild(btn);
+    applyCvdPalette(cvdPalette);
+    return btn;
   }
 
   function writeScPrefs() {
@@ -611,6 +711,8 @@
       var node = $(k);
       if (node) node.hidden = (k !== id);
     });
+    var active = $(id);
+    if (active) scrollIntoViewRespectingMotion(active, { behavior: 'smooth', block: 'start' });
   }
 
   function renderItem() {
@@ -679,6 +781,12 @@
     if (currentMode === 'student' || (currentMode === 'adult' && autoPlayVoice)) sayPrompt(cur.item.prompt);
   }
 
+  var SC_STATUS_SYMBOLS = {
+    solid: '\u2713',
+    accurate_slow: '\u25D0',
+    teach_next: '\u25B8',
+  };
+
   function statusLabel(st) {
     if (st === 'solid') return 'Solid and quick';
     if (st === 'accurate_slow') return 'Accurate, building speed';
@@ -721,11 +829,19 @@
     list.textContent = '';
     sum.levelsChecked.forEach(function (row) {
       var card = el('div', 'sc-level-row sc-status-' + row.status);
+      card.setAttribute('data-sc-mastery-cue', String(row.status || 'teach_next'));
       card.appendChild(el('strong', '', 'Level ' + row.level + ': ' + row.info.name));
-      card.appendChild(el('span', 'sc-badge', statusLabel(row.status)));
+      var badge = el('span', 'sc-badge');
+      badge.setAttribute('data-sc-mastery-cue', String(row.status || 'teach_next'));
+      var sym = el('span', 'sc-cue', (SC_STATUS_SYMBOLS[row.status] || '\u25B8') + ' ');
+      sym.setAttribute('aria-hidden', 'true');
+      badge.appendChild(sym);
+      badge.appendChild(document.createTextNode(statusLabel(row.status)));
+      card.appendChild(badge);
       card.appendChild(el('span', 'hint', row.right + '/' + row.given + ' right · ' + row.automatic + ' quick'));
       list.appendChild(card);
     });
+    announce('Sound Skills Check summary ready: ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right.');
 
     var nextBox = $('sc-next-box');
     nextBox.textContent = '';
@@ -941,7 +1057,7 @@
   function downloadBlob(name, blob) {
     var h = studioHelpers();
     if (h && typeof h.downloadBlob === 'function') {
-      return h.downloadBlob(document, window, name, blob, undefined, { revokeMs: 5000 });
+      return h.downloadBlob(document, window, name, blob, undefined, { revokeMs: 15000 });
     }
     if (!window.URL || typeof window.URL.createObjectURL !== 'function') return false;
     var url = '';
@@ -953,7 +1069,7 @@
       a.hidden = true;
       document.body.appendChild(a);
       try { a.click(); } finally { a.remove(); }
-      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
+      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
       return true;
     } catch (_) {
       if (url) { try { URL.revokeObjectURL(url); } catch (__) {} }
@@ -1151,8 +1267,25 @@
     }
   }
 
+  function setupSoundDraft() {
+    var h = window.AlloPacketTeacherDrafts;
+    if (!h) return;
+    h.mount({ editor: 'sound-check', host: 'sc-setup',
+      fields: 'sc-form sc-start sc-lang sc-station-mode sc-include-attribution sc-batch-rotate sc-autoplay-setup',
+      clear: 'sc-adj sc-animal sc-batch-names',
+      capture: function () {
+        var radio = document.querySelector('input[name="sc-mode"]:checked');
+        return { mode: radio && radio.value === 'adult' ? 'adult' : 'student', slowAudio: !!slowAudio };
+      },
+      validate: function (s) { return h.shape(s, { mode: '', slowAudio: false }) && /^(student|adult)$/.test(s.mode); },
+      apply: function (s) {
+        applySetup({ mode: s.mode, slowAudio: s.slowAudio, homeLang: selectedHomeLang(), autoPlayVoice: !!$('sc-autoplay-setup').checked });
+      },
+      note: 'This saves the selected form and setup. Use the prompt recordings included with the tool. Live scores and student codes stay separate.' });
+  }
   function wire() {
     fillCodeNames();
+    setupSoundDraft();
     // Asked for once here, so the list of voices is ready by the first question (Chrome fills it a moment after the first ask).
     try { if (window.speechSynthesis && window.speechSynthesis.getVoices) window.speechSynthesis.getVoices(); } catch (_) {}
     var handoff = window.AlloPacketHandoff;
@@ -1166,7 +1299,11 @@
       $('sc-batch-zip').addEventListener('click', runBatchZip);
     }
     ['sc-form', 'sc-start', 'sc-station-mode'].forEach(function (id) {
-      if ($(id)) $(id).addEventListener('change', function () { syncReadinessBar(); });
+      if ($(id)) $(id).addEventListener('change', function () {
+        syncReadinessBar();
+        if (id === 'sc-form') announce('Selected Form ' + ($(id).value || 'A') + '.');
+        else if (id === 'sc-start') announce('Selected starting level ' + ($(id).value || '3') + '.');
+      });
     });
     function syncSetupAutoplayVisibility() {
       var modeRadio = document.querySelector('input[name="sc-mode"]:checked');
@@ -1174,13 +1311,18 @@
       if ($('sc-autoplay-setup-wrap')) $('sc-autoplay-setup-wrap').hidden = isStudent;
     }
     Array.prototype.forEach.call(document.querySelectorAll('input[name="sc-mode"]'), function (r) {
-      r.addEventListener('change', function () { syncSetupAutoplayVisibility(); syncReadinessBar(); });
+      r.addEventListener('change', function () {
+        syncSetupAutoplayVisibility();
+        syncReadinessBar();
+        announce(r.value === 'student' ? 'Switched to Student 4-choice mode.' : 'Switched to Adult-led mode.');
+      });
     });
     var savedPrefs = readScPrefs();
     if (savedPrefs) {
       if (typeof savedPrefs.autoPlayVoice === 'boolean') autoPlayVoice = savedPrefs.autoPlayVoice;
       if (typeof savedPrefs.slowAudio === 'boolean') slowAudio = savedPrefs.slowAudio;
     }
+    cvdPalette = readScCvdPref();
     if ($('sc-autoplay-setup')) {
       if (savedPrefs && typeof savedPrefs.autoPlayVoice === 'boolean') {
         $('sc-autoplay-setup').checked = autoPlayVoice;
@@ -1318,6 +1460,7 @@
           if (qrPub && autoQr) extras.push('sealed QR key ' + autoQr.getFingerprint());
           if (!qrPub && autoQr && typeof autoQr.isWaiting === 'function' && autoQr.isWaiting()) extras.push('no QR code, because the QR password is not set yet');
           $('sc-setup-said').textContent = 'Saved ' + built.filename + ' (' + Math.max(1, Math.round(built.bytes / 1024)) + ' KB' + (extras.length ? ', ' + extras.join(' + ') : '') + '). It runs offline in any browser.';
+          announce('Saved offline check file ' + built.filename + '.');
         };
         if ((window.AlloSoundCheckAudio && window.AlloSoundCheckAudio.clips) || (typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || '')))) {
           saveOfflineNow();
@@ -1425,12 +1568,14 @@
       downloadFile(lastFiles.csvName, lastFiles.csvText, 'text/csv;charset=utf-8');
       markSaved();
       $('sc-done-said').textContent = 'Saved ' + lastFiles.csvName + '. You can drop it into Add up results.';
+      announce('Saved ' + lastFiles.csvName + '.');
     });
     $('sc-save-json').addEventListener('click', function () {
       if (!lastFiles) return;
       downloadFile(lastFiles.jsonName, lastFiles.jsonText, 'application/json;charset=utf-8');
       markSaved();
       $('sc-done-said').textContent = 'Saved ' + lastFiles.jsonName + '. You can drop it into Add up results.';
+      announce('Saved ' + lastFiles.jsonName + '.');
     });
     if ($('sc-print-summary')) {
       $('sc-print-summary').addEventListener('click', function () {
@@ -1512,14 +1657,56 @@
         try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
       });
     }
+    var promptTools = document.querySelector('.sc-prompt-tools');
+    if (promptTools) {
+      promptTools.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End') return;
+        var btns = Array.prototype.filter.call(promptTools.querySelectorAll('button'), function (b) { return !b.hidden && !b.disabled; });
+        if (!btns.length) return;
+        var cur = btns.indexOf(document.activeElement);
+        if (cur < 0) return;
+        ev.preventDefault();
+        var nextIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? btns.length - 1 : (cur + (ev.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+        if (btns[nextIdx] && typeof btns[nextIdx].focus === 'function') btns[nextIdx].focus();
+      });
+    }
     document.addEventListener('keydown', function (ev) {
-      if (!engine || ($('sc-run') && $('sc-run').hidden)) return;
       if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
       var ltp = $('lt-panel');
       if (ltp && !ltp.hidden) return;
       if (ev.target && ev.target.closest && ev.target.closest('#lt-panel,[role="dialog"]')) return;
-      var tg = ev.target && ev.target.tagName;
-      if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
+      if (ev.key === 'Escape') {
+        if (stopArmed) {
+          ev.preventDefault();
+          disarmStop();
+          announce('Cancelled early stop.');
+          return;
+        }
+        var batchBox = $('sc-batch-box');
+        if (batchBox && batchBox.open && document.activeElement && batchBox.contains(document.activeElement)) {
+          ev.preventDefault();
+          batchBox.open = false;
+          var bSum = batchBox.querySelector('summary');
+          if (bSum && typeof bSum.focus === 'function') bSum.focus();
+          announce('Collapsed class batch section.');
+          return;
+        }
+        if ($('sc-run-note') && !$('sc-run-note').hidden) {
+          ev.preventDefault();
+          $('sc-run-note').hidden = true;
+          $('sc-run-note').textContent = '';
+          announce('Dismissed notice.');
+          return;
+        }
+        return;
+      }
+      if (isEditableTarget(ev.target)) return;
+      if (ev.key === 'c' || ev.key === 'C') {
+        ev.preventDefault();
+        toggleCvdPalette();
+        return;
+      }
+      if (!engine || ($('sc-run') && $('sc-run').hidden)) return;
       if (ev.key === 'r' || ev.key === 'R') {
         ev.preventDefault();
         $('sc-speak').click();
@@ -1571,6 +1758,8 @@
         if (adultRadio) adultRadio.checked = true;
         autoPlayVoice = true;
         slowAudio = false;
+        applyCvdPalette(false);
+        writeScCvdPref(false);
         clearScPrefs();
         if ($('sc-autoplay-setup')) $('sc-autoplay-setup').checked = true;
         syncSlowUi();
@@ -1578,6 +1767,7 @@
         syncBiUi();
         showScreen('sc-setup');
         if ($('forget-said')) $('forget-said').textContent = 'Page choices reset.';
+        announce('Page choices reset.');
       });
     }
     function formatScExaminerDirections() {
@@ -1722,7 +1912,8 @@
       function buildScConferenceDocxModel(sum) {
         if (!sum) return null;
         var who = selectedCodeName() || 'Student';
-        var todayIso = new Date().toISOString().slice(0, 10);
+        var nowD = new Date();
+        var todayIso = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
         var familyLang = ($('sc-lang') && $('sc-lang').value) ? String($('sc-lang').value).trim().toLowerCase() : '';
         var rows = (Array.isArray(sum.levelsChecked) ? sum.levelsChecked : []).map(function (row) {
           return {
@@ -1879,6 +2070,8 @@
         refBtn.parentNode.insertBefore(docxBtn, refBtn.nextSibling);
       }
     }
+    ensureSrStatus();
+    mountCvdPaletteToggle();
     mountScDirectionsCopy();
     mountScScoreCopy();
     checkHandoff();

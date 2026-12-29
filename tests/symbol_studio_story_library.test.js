@@ -16,7 +16,7 @@ async function settle(fn = () => {}) { await act(async () => { fn(); for (let i 
 function control(label) { const found = [...host.querySelectorAll('[aria-label]')].find(el => el.getAttribute('aria-label') === label); expect(found, label).toBeTruthy(); return found; }
 function change(label, value) { const el = control(label); const proto = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype; act(() => { Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })); }); }
 async function click(label) { await settle(() => control(label).click()); }
-async function decision(text) { const button = [...document.querySelectorAll('[role="alertdialog"] button, [role="dialog"] button')].find(b => b.textContent === text); expect(button, text).toBeTruthy(); await settle(() => button.click()); }
+async function decision(text) { const button = [...document.querySelectorAll('[data-symbol-studio-dialog] button')].find(b => b.textContent === text); expect(button, text).toBeTruthy(); await settle(() => button.click()); }
 function rows(pid = 'a') { return JSON.parse(localStorage.getItem('alloSavedStories__' + pid)); }
 async function mount(overrides = {}, stories = [saved]) {
   localStorage.setItem('alloStudentProfiles', JSON.stringify([{ id: 'a', name: 'Learner A' }, { id: 'b', name: 'Learner B' }]));
@@ -29,6 +29,29 @@ async function mount(overrides = {}, stories = [saved]) {
 function deferred() { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; }
 
 describe('Completed social story library', () => {
+  it.each(['Use new words','Keep recording'])('protects a recorded page and its language when editing · %s', async (choice) => {
+    const src='data:audio/wav;base64,AQ==', clips=[], onCallTTS=vi.fn(async()=>src);
+    vi.stubGlobal('Audio',class {constructor() {this.play=vi.fn(async()=>{});this.pause=vi.fn();clips.push(this);}});
+    try {
+      const page = {...saved.pages[0], text:'Necesito una pausa',language:'es-MX',label:'Pausa',audioData:src};
+      await mount({onCallTTS},[{...saved,pages:[page]}]); await click('Open saved story: Quiet break');
+      expect(host.querySelector('.ss-story-page p').lang).toBe('es-MX');
+      await click('Read this page aloud'); expect(clips[0].play).toHaveBeenCalled();
+      await click('Stop reading aloud'); expect(clips[0].pause).toHaveBeenCalled();
+      await click('Edit text for story page 1'); change('Story page text','Una pausa, por favor.');
+      await click('Save story page text'); await decision('Cancel');
+      expect(control('Story page text').value).toBe('Una pausa, por favor.');
+      await click('Save story page text'); await decision(choice);
+      change('Name for saved story','Otra copia'); await click('Save new story to library');
+      expect(rows()[1].pages[0]).toEqual(page);
+      expect(rows()[0].pages[0]).toMatchObject({language:'es-MX',label:'Pausa',text:'Una pausa, por favor.'});
+      expect(rows()[0].pages[0].audioData).toBe(choice==='Keep recording'?src:undefined);
+      await click('Read this page aloud');
+      if (choice==='Keep recording') expect(onCallTTS).not.toHaveBeenCalled();
+      else expect(onCallTTS.mock.calls[0][3].language).toBe('es-MX');
+    } finally {vi.unstubAllGlobals();}
+  });
+
   it('opens ordered text and illustrations, then saves an independent revised copy that survives remount', async () => {
     await mount(); await click('Open saved story: Quiet break');
     expect(control('Student name for social story').value).toBe('A');
@@ -95,7 +118,8 @@ describe('Completed social story library', () => {
     await mount({ onCallGemini: generate });
     change('Social story situation or goal', 'In progress'); await click('Generate social story');
     await click('Open saved story: Quiet break'); await decision('Replace draft');
-    await click('Generate social story'); expect(generate).toHaveBeenCalledTimes(2);
+    await click('Generate social story'); expect(generate).toHaveBeenCalledTimes(1);
+    await decision('Replace draft'); expect(generate).toHaveBeenCalledTimes(2);
     await settle(() => pending.resolve(JSON.stringify([{ text: 'Too late' }])));
     expect(host.querySelector('.ss-story-page p').textContent).toBe(saved.pages[0].text);
     expect(control('Generate social story').disabled).toBe(true);

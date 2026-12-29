@@ -632,7 +632,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
               if (Array.isArray(r.reviewReasons) && r.reviewReasons.length) {
                 detailItems.push(`Review Notes: ${r.reviewReasons.slice(0, 3).map((x) => String(x).slice(0, 120)).join('; ')}`);
               }
-              return `<tr id="${escHtml(docAnchorId)}" data-doc-anchor="${escHtml(docAnchorId)}" data-q="${escHtml(`${r.title || r.id} ${r.category || ''} ${featureTags.join(' ')}`.toLowerCase())}" data-cat="${escHtml(String(r.category || '').toLowerCase())}" data-facets="${escHtml(facets.join(' '))}" data-title="${escHtml(String(r.title || r.id || '').toLowerCase())}" data-orig-fails="${hasOrigFail ? origFailNum : ''}" data-after-fails="${hasAfterFail ? afterFailNum : ''}" data-after-passed="${hasAfterPass ? afterPassNum : ''}" data-pages="${pagesNum !== null ? pagesNum : ''}" data-impact="${impactScore}" data-features="${featureScore}" data-needs-review="${needsReviewFlag}" data-human-reviewed="${r.humanReviewed ? 'yes' : 'no'}" data-pdf-profile="${escHtml(r.relPdf ? pdfLabel : '')}" data-axe="${axeNum !== null ? axeNum : ''}" data-overflow320="${overflowNum !== null ? overflowNum : ''}" data-fidelity="${escHtml(fidelityStatus)}" data-fmt-count="${fmtCount}">
+              return `<tr id="${escHtml(docAnchorId)}" data-doc-id="${escHtml(String(r.id || r.relHtml || r.title || ''))}" data-doc-anchor="${escHtml(docAnchorId)}" data-q="${escHtml(`${r.title || r.id} ${r.category || ''} ${featureTags.join(' ')}`.toLowerCase())}" data-cat="${escHtml(String(r.category || '').toLowerCase())}" data-facets="${escHtml(facets.join(' '))}" data-title="${escHtml(String(r.title || r.id || '').toLowerCase())}" data-orig-fails="${hasOrigFail ? origFailNum : ''}" data-after-fails="${hasAfterFail ? afterFailNum : ''}" data-after-passed="${hasAfterPass ? afterPassNum : ''}" data-pages="${pagesNum !== null ? pagesNum : ''}" data-impact="${impactScore}" data-features="${featureScore}" data-needs-review="${needsReviewFlag}" data-human-reviewed="${r.humanReviewed ? 'yes' : 'no'}" data-pdf-profile="${escHtml(r.relPdf ? pdfLabel : '')}" data-axe="${axeNum !== null ? axeNum : ''}" data-overflow320="${overflowNum !== null ? overflowNum : ''}" data-fidelity="${escHtml(fidelityStatus)}" data-fmt-count="${fmtCount}">
         <th scope="row"><strong>${docLabel}</strong>${r.category ? `<br><span style="color:#475569;font-size:0.82rem">${escHtml(r.category)}</span>` : ''}${featureTags.length ? `<div class="meta-tags">${featureTags.map((t) => `<span class="meta-tag">${escHtml(t)}</span>`).join('')}</div>` : ''}<details class="doc-details"><summary>Details &amp; QA${srSuffix}</summary><div class="doc-details-body"><ul class="doc-details-list">${detailItems.map((line) => `<li>${escHtml(line)}</li>`).join('')}</ul></div></details></th>
         <td><span class="pill ${hasOrigFail ? 'fail' : 'unverified'}">${hasOrigFail ? `${origFailNum.toLocaleString()} fails` : 'Baseline unavailable'}</span></td>
         <td><span class="pill ${afterCls}">${afterText}</span><br>${r.humanReviewed ? 'Human review recorded' : 'Human review pending'}${r.humanReviewed && r.needsReview ? ' · Further review needed' : ''}${qaTags.length ? `<div class="meta-tags">${qaTags.map(([cls, txt]) => `<span class="meta-tag ${cls}">${escHtml(txt)}</span>`).join('')}</div>` : ''}</td>
@@ -1096,7 +1096,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
   <h1>Request an Accessible Copy (28 CFR &sect; 35.160)</h1>
   <p>Generate a self-contained request summary for any ${escHtml(orgName)} document in Braille (.brf), PDF/UA-2, EPUB 3, Large Print, Audio, or translated HTML. Everything stays in your browser; nothing is transmitted by this page.</p>
   <noscript><p style="padding:0.75rem 1rem;border:1px solid #b45309;background:#fffbeb;color:#78350f;border-radius:8px"><strong>JavaScript required for local ticket generation:</strong> This offline page blocks form network submission (<code>form-action 'none'</code>). Enable JavaScript or send your request directly to ${contactEmail ? `<code>${escHtml(contactEmail)}</code>` : 'your organization&rsquo;s accessibility office'}.</p></noscript>
-  <form id="reqForm">
+  <form id="reqForm" data-local-only>
     <label for="docTitle">Document Title or URL</label>
     <input id="docTitle" type="text" autocomplete="off" required>
     <label for="reqFmt">Preferred Format</label>
@@ -1113,7 +1113,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
     <input id="reqContact" type="text" autocomplete="off" aria-describedby="reqContactHint" required>
     <label for="reqNotes">Additional Needs or Language (optional)</label>
     <input id="reqNotes" type="text" autocomplete="off" placeholder="e.g., Spanish, Grade 2 Braille, fillable form">
-    <button type="submit">Generate Request Summary</button>
+    <button type="submit" disabled>Generate Request Summary</button>
   </form>
   <section id="summaryBox" class="summary-box" hidden aria-labelledby="summaryHeading">
     <h2 id="summaryHeading" style="margin:0 0 0.35rem;font-size:1.1rem">Ready-to-Send Request Summary</h2>
@@ -1123,7 +1123,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
     <div>
       <button type="button" id="copyReqBtn" class="secondary">Copy Summary</button>
       <button type="button" id="dlReqBtn" class="secondary">Download (.txt)</button>
-      ${contactEmail ? `<a id="mailtoReqLink" class="action-link" href="mailto:${escHtml(contactEmail)}">Open Email Draft</a>` : ''}
+      ${contactEmail ? `<a id="mailtoReqLink" class="action-link" href="mailto:${escHtml(contactEmail)}">Open blank email</a>` : ''}
     </div>
   </section>
 </main>
@@ -1168,15 +1168,14 @@ function buildOrganizationShowcasePortal(opts = {}) {
       out.value = text;
       box.hidden = false;
       confirm.textContent = contactEmail
-        ? 'Request summary generated locally. Copy, download, or open an email draft to ' + contactEmail + '.'
+        ? 'Request summary generated locally. Copy the text you want to share, then open a blank email to ' + contactEmail + '.'
         : 'Request summary generated locally. Copy or download this summary and send it to your organization\\'s accessibility inbox.';
-      if (mailLink && contactEmail) {
-        mailLink.href = 'mailto:' + encodeURIComponent(contactEmail)
-          + '?subject=' + encodeURIComponent('Accessible Format Request: ' + docTitle)
-          + '&body=' + encodeURIComponent(text);
-      }
+      // Keep optional contact details in the local summary. A copied link
+      // or navigation record should only have the fixed subject.
+      if (mailLink && contactEmail) mailLink.href = 'mailto:' + encodeURIComponent(contactEmail) + '?subject=Accessible%20format%20request';
       out.focus();
     });
+    form.querySelector('button[type="submit"]').disabled = false;
   }
   if (copyBtn && out && confirm) {
     copyBtn.addEventListener('click', function () {

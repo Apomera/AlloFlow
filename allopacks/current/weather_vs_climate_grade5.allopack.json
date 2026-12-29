@@ -90,6 +90,32 @@
             "label": "I caught someone mixing up weather and climate (and explained it kindly)",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "wx-reading"
+          },
+          {
+            "resourceRef": "wx-glossary"
+          },
+          {
+            "resourceRef": "wx-anchor"
+          },
+          {
+            "resourceRef": "wx-sort"
+          },
+          {
+            "resourceRef": "wx-quiz"
+          },
+          {
+            "resourceRef": "wx-notes"
+          },
+          {
+            "resourceRef": "wx-memory"
+          },
+          {
+            "resourceRef": "wx-challenge"
+          }
         ]
       },
       "meta": "5th-6th Grade • 3 goals • misconception-led"
@@ -124,7 +150,57 @@
               "decorative": false,
               "imagenPrompt": "Generate one landscape 3:2 educational image for an AlloFlow Weather vs. Climate lesson for grades 5–6. Text-free artwork only: absolutely no words, letters, digits, captions, labels, logos, signatures, decorative corner symbols or watermarks. All captions and labels will be supplied separately in the app. Clear editorial illustration with naturalistic materials, coherent lighting, uncluttered layout and sufficient margins. Three views of the same small house and garden during one season: sunny morning, overcast sky, then rainfall wetting the same path. Same building and tree layout each time. No time labels or clocks.",
               "caption": "Weather describes conditions over a short time. This illustration shows changing conditions at one place.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1l4z-2033883e",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "sunny-moment",
+                  "x": 18,
+                  "y": 24,
+                  "label": "Sunny moment",
+                  "description": "Bright sunshine at this house captures one short-term weather condition, like a single mood.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "time-scale"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "time-scale"
+                  },
+                  "practice": {
+                    "question": "What does the sunshine at the house tell us directly?",
+                    "first": "It is sunny there most years.",
+                    "second": "It is sunny there now.",
+                    "correctIndex": 1,
+                    "hint": "Consider how long a single view lasts."
+                  }
+                },
+                {
+                  "id": "rainy-shift",
+                  "x": 82,
+                  "y": 42,
+                  "label": "Quick weather shift",
+                  "description": "Clouds and rain can move in hours later at the same house without changing the area’s climate.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "time-scale"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "explain-younger"
+                  },
+                  "practice": {
+                    "question": "Clouds replace sunshine in one afternoon. What changed in these hours?",
+                    "first": "The climate",
+                    "second": "The weather",
+                    "correctIndex": 1,
+                    "hint": "The house is the same. Check the time between views."
+                  }
+                }
+              ]
             },
             {
               "id": "wx-img-observation-series",
@@ -137,7 +213,63 @@
               "decorative": false,
               "imagenPrompt": "Generate one landscape 3:2 educational image for an AlloFlow Weather vs. Climate lesson for grades 5–6. Text-free artwork only: absolutely no words, letters, digits, captions, labels, logos, signatures, decorative corner symbols or watermarks. All captions and labels will be supplied separately in the app. Clear editorial illustration with naturalistic materials, coherent lighting, uncluttered layout and sufficient margins. Three equal wide panels show the same simple outdoor weather station in the same meadow under sunny, rainy, and overcast skies. Same instrument shelter and grassy landscape. Instruments should not show any digits or text. This is repeated observation, not a claim that three observations establish climate.",
               "caption": "Repeated measurements build a record. Three observations alone cannot describe a climate; scientists examine patterns over much longer periods.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-w7b-3acd1fbf",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "one-station-day",
+                  "x": 18,
+                  "y": 58,
+                  "label": "Repeated readings",
+                  "description": "Measuring conditions at the same station builds a record, but three days alone cannot define climate.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "time-scale"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "climate-records"
+                  },
+                  "practice": {
+                    "question": "What can today’s station measurement tell us by itself?",
+                    "first": "Today’s conditions at that site",
+                    "second": "A typical year across the region",
+                    "correctIndex": 0,
+                    "hint": "Count how many days are represented."
+                  }
+                },
+                {
+                  "id": "multi-day-record",
+                  "x": 82,
+                  "y": 58,
+                  "label": "Need decades of data",
+                  "description": "Scientists combine thousands of daily observations across decades to describe long-term climate patterns.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "climate-statement"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "climate-records"
+                  },
+                  "practice": {
+                    "question": "Which record would help identify a climate pattern?",
+                    "first": "Hourly readings during one storm",
+                    "second": "Daily readings over many decades",
+                    "correctIndex": 1,
+                    "hint": "Think about how many seasons each record covers."
+                  },
+                  "reading": {
+                    "resourceRef": "wx-reading",
+                    "cue": "Climate is the pattern of weather",
+                    "glossaryRef": "wx-glossary",
+                    "term": "Climate"
+                  }
+                }
+              ]
             },
             {
               "id": "wx-img-desert-rain",
@@ -150,7 +282,57 @@
               "decorative": false,
               "imagenPrompt": "Generate one landscape 3:2 educational image for an AlloFlow Weather vs. Climate lesson for grades 5–6. Text-free artwork only: absolutely no words, letters, digits, captions, labels, logos, signatures, decorative corner symbols or watermarks. All captions and labels will be supplied separately in the app. Clear editorial illustration with naturalistic materials, coherent lighting, uncluttered layout and sufficient margins. A broad arid rocky desert with sparse cacti and shrubs during a brief rain shower. Dark raincloud above, falling rain and small fresh puddles; distant dry mountains remain. No lush vegetation appearing suddenly.",
               "caption": "A rainy day can occur in a dry region. One event does not establish or overturn its long-term climate.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-15n3-31413f53",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "storm-clouds",
+                  "x": 35,
+                  "y": 20,
+                  "label": "Short-term storm",
+                  "description": "Dark rain clouds bring a wet day — a real weather event even in an arid landscape.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "time-scale"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "tell-apart"
+                  },
+                  "practice": {
+                    "question": "Does this storm alone establish a wet climate?",
+                    "first": "No, even a dry area can have rain.",
+                    "second": "Yes, any rainy day establishes it.",
+                    "correctIndex": 0,
+                    "hint": "Ask how often it rains over many years."
+                  }
+                },
+                {
+                  "id": "desert-cactus",
+                  "x": 82,
+                  "y": 56,
+                  "label": "Dry regional climate",
+                  "description": "Cacti and dry-adapted shrubs reflect a dry long-term climate that one rainy afternoon does not overturn.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "climate-statement"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "tell-apart"
+                  },
+                  "practice": {
+                    "question": "What would help test whether the cactus habitat is usually dry?",
+                    "first": "A long record of rainfall",
+                    "second": "One photo after a storm",
+                    "correctIndex": 0,
+                    "hint": "A plant offers a clue. Which record could confirm it?"
+                  }
+                }
+              ]
             },
             {
               "id": "wx-img-same-weather",
@@ -175,6 +357,56 @@
                   "position": "bottom-right",
                   "anchorX": 77,
                   "anchorY": 62
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1oiv-8e6b057f",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "sunny-desert",
+                  "x": 25,
+                  "y": 46,
+                  "label": "Sunny desert day",
+                  "description": "This desert is sunny today — matching the sky on the right, even though its yearly rainfall pattern is very different.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "time-scale"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "local-example"
+                  },
+                  "practice": {
+                    "question": "“The sky over the desert is clear today.” What is this describing?",
+                    "first": "Weather",
+                    "second": "Climate",
+                    "correctIndex": 0,
+                    "hint": "Find the word that tells how long the observation lasts."
+                  }
+                },
+                {
+                  "id": "sunny-forest",
+                  "x": 76,
+                  "y": 54,
+                  "label": "Sunny forest river",
+                  "description": "Two places can share the same daily weather while belonging to very different long-term climates.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "climate-statement"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "tell-apart"
+                  },
+                  "practice": {
+                    "question": "Both skies are clear. Must the two places have similar climates?",
+                    "first": "Yes, the skies match today.",
+                    "second": "No, their usual rainfall can differ.",
+                    "correctIndex": 1,
+                    "hint": "Compare the plants as well as the sky."
+                  }
                 }
               ]
             }
@@ -312,7 +544,67 @@
               "decorative": false,
               "imagenPrompt": "Generate one landscape 3:2 educational image for an AlloFlow Weather vs. Climate lesson for grades 5–6. Text-free artwork only: absolutely no words, letters, digits, captions, labels, logos, signatures, decorative corner symbols or watermarks. All captions and labels will be supplied separately in the app. Clear editorial illustration with naturalistic materials, coherent lighting, uncluttered layout and sufficient margins. A family resting together in deep tree shade on a bright summer afternoon, drinking from plain reusable water bottles, hats resting nearby. Comfortable safe ordinary scene, no distress, no thermometer or medical imagery. No branded clothes or writing.",
               "caption": "This scene represents a hot day. A single image cannot establish a heat wave or a long-term warming trend.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1i6n-8e0698b8",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "hot-day-shade",
+                  "x": 34,
+                  "y": 54,
+                  "label": "One hot afternoon",
+                  "description": "Seeking shade and water reflects warm daily weather — a single snapshot cannot prove a climate trend.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "single-heat-wave"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "local-example"
+                  },
+                  "practice": {
+                    "question": "People look for shade this afternoon. Which claim does this support best?",
+                    "first": "Each year is hotter than the last.",
+                    "second": "They feel hot today.",
+                    "correctIndex": 1,
+                    "hint": "How many summers can you observe in one afternoon?"
+                  },
+                  "reading": {
+                    "resourceRef": "wx-reading",
+                    "cue": "A single scorching heat wave"
+                  }
+                },
+                {
+                  "id": "bright-meadow",
+                  "x": 82,
+                  "y": 58,
+                  "label": "Compare over decades",
+                  "description": "To judge whether heat waves are becoming more common, scientists compare many decades of temperature records.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "single-heat-wave"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "climate-records"
+                  },
+                  "practice": {
+                    "question": "How could you test whether heat waves happen more often now?",
+                    "first": "Compare counts across many years.",
+                    "second": "Study only the hottest afternoon.",
+                    "correctIndex": 0,
+                    "hint": "Use the same definition of a heat wave in every year."
+                  },
+                  "reading": {
+                    "resourceRef": "wx-reading",
+                    "cue": "listen for the time scale",
+                    "glossaryRef": "wx-glossary",
+                    "term": "Trend"
+                  }
+                }
+              ]
             },
             {
               "id": "wx-img-cold-day",
@@ -325,7 +617,63 @@
               "decorative": false,
               "imagenPrompt": "Generate one landscape 3:2 educational image for an AlloFlow Weather vs. Climate lesson for grades 5–6. Text-free artwork only: absolutely no words, letters, digits, captions, labels, logos, signatures, decorative corner symbols or watermarks. All captions and labels will be supplied separately in the app. Clear editorial illustration with naturalistic materials, coherent lighting, uncluttered layout and sufficient margins. A child in a winter coat and hat walking with an adult beside a frost-covered grassy field, visible small breath mist and bare trees. A clear cool morning, ordinary safe scene. No dramatic blizzard, text, logos or temperature readings.",
               "caption": "A cold day is one weather observation. Climate describes the broader pattern across many observations.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1con-e8ac3de3",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "bundled-walkers",
+                  "x": 24,
+                  "y": 48,
+                  "label": "One freezing morning",
+                  "description": "Winter coats and frost show cold daily weather — a single cold morning does not disprove a warming climate.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "single-cold-day"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "single-cold-day"
+                  },
+                  "practice": {
+                    "question": "Can a frosty walk settle a question about a long warming trend?",
+                    "first": "No, it shows one cold period.",
+                    "second": "Yes, frost rules out warming.",
+                    "correctIndex": 0,
+                    "hint": "Compare the length of a walk with the length of a trend."
+                  },
+                  "reading": {
+                    "resourceRef": "wx-reading",
+                    "cue": "a cold day does not disprove",
+                    "glossaryRef": "wx-glossary",
+                    "term": "Temperature"
+                  }
+                },
+                {
+                  "id": "frosty-field",
+                  "x": 78,
+                  "y": 66,
+                  "label": "Short-term observation",
+                  "description": "Climate averages many seasons and years, so individual frosty days still occur within a warming trend.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "single-cold-day"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "single-cold-day"
+                  },
+                  "practice": {
+                    "question": "Could this field still get frost if its average winter became warmer?",
+                    "first": "Yes, individual days can be colder.",
+                    "second": "No, every day must get warmer.",
+                    "correctIndex": 0,
+                    "hint": "An average includes many different temperatures."
+                  }
+                }
+              ]
             },
             {
               "id": "wx-img-climate-regions",
@@ -338,7 +686,57 @@
               "decorative": false,
               "imagenPrompt": "Generate one landscape 3:2 educational image for an AlloFlow Weather vs. Climate lesson for grades 5–6. Text-free artwork only: absolutely no words, letters, digits, captions, labels, logos, signatures, decorative corner symbols or watermarks. All captions and labels will be supplied separately in the app. Clear editorial illustration with naturalistic materials, coherent lighting, uncluttered layout and sufficient margins. Side-by-side panoramic representative landscapes: sparse vegetation in an arid rocky basin versus a lush humid tropical forest beside a river. Natural non-cartoon vegetation, no specific country map or flags. This is representative landscape imagery, not a record of measured climate.",
               "caption": "These representative landscapes illustrate contrasting environments. Climate descriptions require records, not a single view.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-22q3-c66d0d15",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "arid-valley",
+                  "x": 24,
+                  "y": 62,
+                  "label": "Arid environment",
+                  "description": "Sparse desert scrub suggests a dry region, though real climate descriptions rely on long-term measurements.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "climate-statement"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "local-example"
+                  },
+                  "practice": {
+                    "question": "Which record would support the idea that this valley is arid?",
+                    "first": "One afternoon with no rain",
+                    "second": "Little rain over many years",
+                    "correctIndex": 1,
+                    "hint": "Look for evidence of repeated dry conditions."
+                  }
+                },
+                {
+                  "id": "lush-rainforest",
+                  "x": 76,
+                  "y": 52,
+                  "label": "Humid forest",
+                  "description": "Dense green canopy and flowing water contrast sharply with the dry valley, illustrating differing climate regions.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "climate-statement"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "time-scale"
+                  },
+                  "practice": {
+                    "question": "What would best explain the contrast in vegetation over time?",
+                    "first": "Different long-term water supplies",
+                    "second": "A different sky on this one day",
+                    "correctIndex": 0,
+                    "hint": "How long does a tree need to grow?"
+                  }
+                }
+              ]
             },
             {
               "id": "wx-img-valley-shade",
@@ -351,7 +749,49 @@
               "decorative": false,
               "imagenPrompt": "Generate one landscape 3:2 educational image for an AlloFlow Weather vs. Climate lesson for grades 5–6. Text-free artwork only: absolutely no words, letters, digits, captions, labels, logos, signatures, decorative corner symbols or watermarks. All captions and labels will be supplied separately in the app. Clear editorial illustration with naturalistic materials, coherent lighting, uncluttered layout and sufficient margins. A single mountain valley with one grassy slope brightly lit by sunlight and the opposite slope in cool mountain shadow. Both slopes visible in the same continuous landscape, river at bottom, plausible sun direction. No temperature colors or measurements; show only visible sunlight and shade.",
               "caption": "Sunlight and shade can contribute to local differences in conditions. Temperature differences need measurements.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1o9z-2fd37f2c",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "sunlit-slope",
+                  "x": 24,
+                  "y": 52,
+                  "label": "Sunlit slope",
+                  "description": "Direct sunlight warms one valley slope while nearby terrain remains shaded — local conditions vary quickly.",
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "local-example"
+                  },
+                  "practice": {
+                    "question": "At the same hour, which slope receives more direct sunlight?",
+                    "first": "The slope behind the ridge",
+                    "second": "The bright slope",
+                    "correctIndex": 1,
+                    "hint": "Trace where the shadow ends."
+                  }
+                },
+                {
+                  "id": "shaded-slope",
+                  "x": 80,
+                  "y": 44,
+                  "label": "Shaded slope",
+                  "description": "Terrain and shade create local weather differences; comparing them accurately requires real thermometers.",
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "climate-records"
+                  },
+                  "practice": {
+                    "question": "How could you tell whether the temperature gap repeats?",
+                    "first": "Compare one warm afternoon with one cool morning.",
+                    "second": "Compare both slopes at matching times over many days.",
+                    "correctIndex": 1,
+                    "hint": "Keep the hour alike and change the location."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -749,7 +1189,49 @@
               "decorative": false,
               "imagenPrompt": "Generate one landscape 3:2 educational image for an AlloFlow Weather vs. Climate lesson for grades 5–6. Text-free artwork only: absolutely no words, letters, digits, captions, labels, logos, signatures, decorative corner symbols or watermarks. All captions and labels will be supplied separately in the app. Clear editorial illustration with naturalistic materials, coherent lighting, uncluttered layout and sufficient margins. Two equal scenes in the same sunny season: a small city block with asphalt and rooftops on the left, fields with trees and grassy soil on the right. No people necessary, no signs or building letters. No red heat overlays or numerical temperature claims.",
               "caption": "Paved and vegetated surfaces interact differently with sunlight and water. A temperature comparison requires measurements under comparable conditions.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1bob-de417f43",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "paved-city",
+                  "x": 25,
+                  "y": 60,
+                  "label": "Paved surfaces",
+                  "description": "Roads and buildings absorb and hold sunlight differently than soil and plants under the same sky.",
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "local-example"
+                  },
+                  "practice": {
+                    "question": "Which feature could help explain a warm city reading after sunset?",
+                    "first": "Heat stored in pavement",
+                    "second": "The name on the city map",
+                    "correctIndex": 0,
+                    "hint": "Consider what absorbed sunlight during the day."
+                  }
+                },
+                {
+                  "id": "vegetated-farm",
+                  "x": 76,
+                  "y": 60,
+                  "label": "Vegetated fields",
+                  "description": "Comparing city and farm temperatures fairly requires consistent instruments taken under comparable conditions.",
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "climate-records"
+                  },
+                  "practice": {
+                    "question": "Which comparison is fairer for city and farm air temperatures?",
+                    "first": "Same hour and similar instruments",
+                    "second": "Noon in town and dawn on the farm",
+                    "correctIndex": 0,
+                    "hint": "Time of day can change the reading too."
+                  }
+                }
+              ]
             },
             {
               "id": "wx-img-tree-rings",
@@ -762,7 +1244,49 @@
               "decorative": false,
               "imagenPrompt": "Generate one landscape 3:2 educational image for an AlloFlow Weather vs. Climate lesson for grades 5–6. Text-free artwork only: absolutely no words, letters, digits, captions, labels, logos, signatures, decorative corner symbols or watermarks. All captions and labels will be supplied separately in the app. Clear editorial illustration with naturalistic materials, coherent lighting, uncluttered layout and sufficient margins. Close-up educational naturalistic illustration of a clean tree-trunk cross section, with many irregular concentric growth rings surrounding an off-center pith and rough bark at outer edge. A plain magnifying glass enlarges a few rings. No cut marks, text or hands. Ring widths vary naturally; no numbered rings.",
               "caption": "Tree growth rings can preserve clues about past environmental conditions. Scientists interpret them alongside other evidence.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-22dn-71edf026",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "ring-center",
+                  "x": 35,
+                  "y": 48,
+                  "label": "Multi-year record",
+                  "description": "Each growth ring marks a year of growth, preserving multi-decade clues about past wet and dry periods.",
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "climate-records"
+                  },
+                  "practice": {
+                    "question": "If each ring represents a year, what do 30 rings record?",
+                    "first": "About 30 days of growth",
+                    "second": "About 30 years of growth",
+                    "correctIndex": 1,
+                    "hint": "Follow the rings outward one year at a time."
+                  }
+                },
+                {
+                  "id": "magnified-rings",
+                  "x": 74,
+                  "y": 46,
+                  "label": "Comparing ring widths",
+                  "description": "Scientists compare ring patterns across many trees and check them alongside other climate records.",
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "climate-records"
+                  },
+                  "practice": {
+                    "question": "Why compare rings from many trees?",
+                    "first": "To see which patterns repeat across trees",
+                    "second": "To find out which tree looks tallest",
+                    "correctIndex": 0,
+                    "hint": "One tree may have been shaded or damaged."
+                  }
+                }
+              ]
             },
             {
               "id": "wx-img-ice-core",
@@ -775,7 +1299,49 @@
               "decorative": false,
               "imagenPrompt": "Generate one landscape 3:2 educational image for an AlloFlow Weather vs. Climate lesson for grades 5–6. Text-free artwork only: absolutely no words, letters, digits, captions, labels, logos, signatures, decorative corner symbols or watermarks. All captions and labels will be supplied separately in the app. Clear editorial illustration with naturalistic materials, coherent lighting, uncluttered layout and sufficient margins. A scientist in warm unbranded field clothing and gloves carefully examining a long cylindrical ice core lying horizontally in a plain open support tray at a snowy research site. Subtle visible internal layering and tiny bubbles, no writing or markings on tray or clothing. No claim that each visible layer is exactly a year.",
               "caption": "Ice cores can preserve layers, trapped air, and other clues about past conditions. Scientists date and analyze the samples.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-uuv-6828a51a",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "ice-layers",
+                  "x": 36,
+                  "y": 74,
+                  "label": "Annual ice layers",
+                  "description": "Compressed snow layers preserve tiny trapped air bubbles and chemical clues from past centuries.",
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "climate-records"
+                  },
+                  "practice": {
+                    "question": "What can trapped bubbles preserve for later study?",
+                    "first": "Forecasts for next week",
+                    "second": "Samples of older air",
+                    "correctIndex": 1,
+                    "hint": "Think about when air became sealed in the ice."
+                  }
+                },
+                {
+                  "id": "field-station",
+                  "x": 76,
+                  "y": 34,
+                  "label": "Polar measurements",
+                  "description": "Field stations and ice-core samples work together to build long-term climate timelines.",
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "climate-records"
+                  },
+                  "practice": {
+                    "question": "Why use both a station and ice samples?",
+                    "first": "Both can predict tomorrow exactly.",
+                    "second": "They can cover different spans of time.",
+                    "correctIndex": 1,
+                    "hint": "Which record reaches farther back than the instruments?"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -798,7 +1364,15 @@
               "Climate is about temperature and weather is about rain"
             ],
             "correctAnswer": "The length of time being described",
-            "conceptLabel": "weather climate difference"
+            "conceptLabel": "weather climate difference",
+            "studyKey": "time-scale",
+            "optionFeedback": [
+              "Weather covers minutes to days at a place, while climate describes typical patterns across decades.",
+              "Both weather and climate can be described locally or globally — the key distinction is time scale.",
+              "Scientists measure both weather and climate using real observations from stations, satellites, and long-term records.",
+              "Both weather and climate include temperature, precipitation, wind, and humidity — just over different time spans."
+            ],
+            "transferPrompt": "A travel brochure says \"Bring an umbrella — June afternoons here are usually rainy,\" while your phone app says \"Sunny and 78°F at 2 PM today.\" Explain which statement describes weather and which describes climate."
           },
           {
             "type": "mcq",
@@ -810,7 +1384,15 @@
               "There is a blizzard warning for the weekend"
             ],
             "correctAnswer": "Winters in northern Maine are usually long and snowy",
-            "conceptLabel": "weather climate difference"
+            "conceptLabel": "weather climate difference",
+            "studyKey": "climate-statement",
+            "optionFeedback": [
+              "Eleven inches of snow on one specific Tuesday is a single short-term weather event.",
+              "Describing what winters are usually like in northern Maine summarizes a long-term pattern — that is climate.",
+              "Tonight’s freezing-rain forecast describes conditions over the next few hours, which is weather.",
+              "A weekend blizzard warning covers a single upcoming storm, not a decades-long pattern."
+            ],
+            "transferPrompt": "Write one statement about your town that describes today’s weather and a second statement that describes your town’s climate, and explain how a reader can tell them apart."
           },
           {
             "type": "mcq",
@@ -822,7 +1404,15 @@
               "Computers are not fast enough to calculate further"
             ],
             "correctAnswer": "The atmosphere is chaotic, so tiny differences grow quickly",
-            "conceptLabel": "prediction limits"
+            "conceptLabel": "prediction limits",
+            "studyKey": "forecast-chaos",
+            "optionFeedback": [
+              "Satellites observe current clouds and temperatures continuously; the limit is how fast small atmospheric differences grow.",
+              "The atmosphere follows physical laws of heat, moisture, and air motion, even though small changes amplify quickly.",
+              "Because the atmosphere is chaotic, tiny unmeasured differences grow over days, making detailed forecasts less certain farther out.",
+              "Even with faster computers, tiny measurement gaps in a chaotic atmosphere limit day-by-day forecast certainty weeks ahead."
+            ],
+            "transferPrompt": "Why can a meteorologist reliably say \"August in Phoenix will probably be hot\" six months ahead, yet struggle to say whether it will rain at 3 PM on August 14?"
           },
           {
             "type": "mcq",
@@ -834,7 +1424,15 @@
               "One day of weather cannot describe a decades-long climate pattern"
             ],
             "correctAnswer": "One day of weather cannot describe a decades-long climate pattern",
-            "conceptLabel": "single event vs pattern"
+            "conceptLabel": "single event vs pattern",
+            "studyKey": "single-cold-day",
+            "optionFeedback": [
+              "A cold morning is a single short-term observation; it cannot overturn decades of measurements across many seasons and places.",
+              "Even a record-cold whole afternoon or week is still a short-term weather event rather than a long-term climate record.",
+              "A warming climate shifts long-term averages across all seasons, yet individual cold days still happen.",
+              "One freezing morning is weather, not a decades-long record — just like one grumpy morning does not change a person’s personality."
+            ],
+            "transferPrompt": "Suppose a desert town gets a heavy rainstorm one afternoon and someone says, \"This place isn’t a desert anymore!\" Explain what is wrong with that conclusion using weather and climate."
           },
           {
             "type": "mcq",
@@ -846,7 +1444,15 @@
               "It proves nothing about the weather that week either"
             ],
             "correctAnswer": "Very little — scientists look for changes in frequency and intensity over decades",
-            "conceptLabel": "single event vs pattern"
+            "conceptLabel": "single event vs pattern",
+            "studyKey": "single-heat-wave",
+            "optionFeedback": [
+              "A single event — hot or cold — is still short-term weather until scientists examine decades of frequency and intensity records.",
+              "One heat wave alone proves little about climate; scientists look at how often and how intensely such events occur over decades.",
+              "One unusual event does not disprove long-term climate science either; trends require many years of consistent records.",
+              "A record-breaking heat wave clearly tells us about extreme weather that week, even though climate requires longer records."
+            ],
+            "transferPrompt": "A city breaks its all-time daily high temperature record on July 12. What additional evidence would scientists need before concluding that the city’s summer climate is warming?"
           },
           {
             "type": "shortAnswer",
@@ -881,22 +1487,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "Weather describes ____, while climate describes ____."
+            "text": "Weather describes ____, while climate describes ____.",
+            "studyKey": "time-scale"
           },
           {
-            "text": "One way to tell them apart is to ask ____."
+            "text": "One way to tell them apart is to ask ____.",
+            "studyKey": "tell-apart"
           },
           {
-            "text": "An example of weather where I live is ____; an example of climate is ____."
+            "text": "An example of weather where I live is ____; an example of climate is ____.",
+            "studyKey": "local-example"
           },
           {
-            "text": "A single cold day does not disprove a warming climate because ____."
+            "text": "A single cold day does not disprove a warming climate because ____.",
+            "studyKey": "single-cold-day"
           },
           {
-            "text": "Scientists study climate by looking at ____ instead of ____."
+            "text": "Scientists study climate by looking at ____ instead of ____.",
+            "studyKey": "climate-records"
           },
           {
-            "text": "If I had to explain this to a younger kid, I would say ____."
+            "text": "If I had to explain this to a younger kid, I would say ____.",
+            "studyKey": "explain-younger"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Scientist |\n|---|---|---|---|\n| Time scale | Time is not mentioned | Mentions short vs long | Names a specific scale (a day vs ~30 years) |\n| Examples | Vague or missing | One clear example | Both examples clear and correctly sorted |\n| Reasoning | Restates the definition | Explains one why | Explains why a single event cannot show a pattern |"
@@ -957,7 +1569,53 @@
               "decorative": false,
               "imagenPrompt": "Generate one landscape 3:2 educational image for an AlloFlow Weather vs. Climate lesson for grades 5–6. Text-free artwork only: absolutely no words, letters, digits, captions, labels, logos, signatures, decorative corner symbols or watermarks. All captions and labels will be supplied separately in the app. Clear editorial illustration with naturalistic materials, coherent lighting, uncluttered layout and sufficient margins. An outdoor weather station in an open grassy field: a small white louvered instrument shelter raised on four legs, a nearby pole with a recognizable three-cup anemometer, and a plain cylindrical rain collector with open top. No readable instrument scales, compass letters, text or logos. Uncluttered correct equipment.",
               "caption": "Weather instruments collect observations. Keeping measurements consistent helps scientists compare conditions over time.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-vgj-5478476d",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "instrument-shelter",
+                  "x": 24,
+                  "y": 44,
+                  "label": "Thermometer shelter",
+                  "description": "A shaded, vented box keeps thermometers out of direct sun so measurements stay consistent year after year.",
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "climate-records"
+                  },
+                  "practice": {
+                    "question": "Why shade a thermometer when measuring air temperature?",
+                    "first": "To keep all outdoor air away",
+                    "second": "To reduce heating by direct sunlight",
+                    "correctIndex": 1,
+                    "hint": "The vents let air move through the box."
+                  }
+                },
+                {
+                  "id": "anemometer-gauge",
+                  "x": 74,
+                  "y": 76,
+                  "label": "Rain & wind gauges",
+                  "description": "Wind cups and rain gauges record daily weather; decades of consistent readings reveal climate.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "time-scale"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "climate-records"
+                  },
+                  "practice": {
+                    "question": "A gauge collects rain during one storm. What turns such readings into climate evidence?",
+                    "first": "Repeated measurements over decades",
+                    "second": "Using a larger gauge for that storm",
+                    "correctIndex": 0,
+                    "hint": "A long pattern takes many observations."
+                  }
+                }
+              ]
             },
             {
               "id": "wx-img-forecast-observations",
@@ -970,7 +1628,63 @@
               "decorative": false,
               "imagenPrompt": "Generate one landscape 3:2 educational image for an AlloFlow Weather vs. Climate lesson for grades 5–6. Text-free artwork only: absolutely no words, letters, digits, captions, labels, logos, signatures, decorative corner symbols or watermarks. All captions and labels will be supplied separately in the app. Clear editorial illustration with naturalistic materials, coherent lighting, uncluttered layout and sufficient margins. An adult looking out at approaching gray clouds while preparing a plain rain jacket and closed umbrella near a window. On the table a tablet shows only a simple cloud-and-raindrop pictogram with no interface text, numbers or map claims. Safe everyday planning.",
               "caption": "A forecast helps people plan for possible conditions ahead. Forecasts describe expectations and uncertainty.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-mkr-97c2afe9",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "forecast-screen",
+                  "x": 30,
+                  "y": 78,
+                  "label": "Short-term forecast",
+                  "description": "A weather forecast predicts likely conditions ahead — helpful for grabbing an umbrella, with growing uncertainty further out.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "forecast-chaos"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "tell-apart"
+                  },
+                  "practice": {
+                    "question": "Which question is a short-term forecast meant to answer?",
+                    "first": "Might it rain tomorrow?",
+                    "second": "How wet were the last 30 winters?",
+                    "correctIndex": 0,
+                    "hint": "Look for a prediction about a particular day."
+                  }
+                },
+                {
+                  "id": "stormy-window",
+                  "x": 46,
+                  "y": 32,
+                  "label": "Current sky outside",
+                  "description": "Small changes in real atmospheric motion can shift when and where rain arrives over the coming days.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "forecast-chaos"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "explain-younger"
+                  },
+                  "practice": {
+                    "question": "Why might a storm arrive later than predicted?",
+                    "first": "Small changes can shift its path.",
+                    "second": "A forecast fixes the time exactly.",
+                    "correctIndex": 0,
+                    "hint": "A moving storm can speed up or turn."
+                  },
+                  "reading": {
+                    "resourceRef": "wx-reading",
+                    "cue": "Weather is what the air is doing",
+                    "glossaryRef": "wx-glossary",
+                    "term": "Weather"
+                  }
+                }
+              ]
             },
             {
               "id": "wx-img-many-records",
@@ -983,7 +1697,53 @@
               "decorative": false,
               "imagenPrompt": "Generate one landscape 3:2 educational image for an AlloFlow Weather vs. Climate lesson for grades 5–6. Text-free artwork only: absolutely no words, letters, digits, captions, labels, logos, signatures, decorative corner symbols or watermarks. All captions and labels will be supplied separately in the app. Clear editorial illustration with naturalistic materials, coherent lighting, uncluttered layout and sufficient margins. A scientist at a desk comparing a neat row of plain clear ice-core sample cylinders with a tree cross-section and an outdoor weather-station photograph pinned on a board. No papers with fabricated writing, no graphs, no text on any object. Naturalistic educational illustration about combining different kinds of environmental observations.",
               "caption": "Scientists combine multiple kinds of observations to investigate long-term environmental patterns.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-ugf-8180f07f",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "station-photo",
+                  "x": 54,
+                  "y": 34,
+                  "label": "Station observations",
+                  "description": "Modern weather stations track temperature, wind, and rain across regions day after day.",
+                  "check": {
+                    "resourceRef": "wx-quiz",
+                    "itemKey": "time-scale"
+                  },
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "climate-records"
+                  },
+                  "practice": {
+                    "question": "What could a station report directly at noon?",
+                    "first": "The average for the next 50 years",
+                    "second": "The current air temperature",
+                    "correctIndex": 1,
+                    "hint": "Separate a reading from a prediction."
+                  }
+                },
+                {
+                  "id": "proxy-samples",
+                  "x": 64,
+                  "y": 74,
+                  "label": "Combining evidence lines",
+                  "description": "Comparing ice cores, tree rings, and station records together gives stronger climate evidence than any single day.",
+                  "explain": {
+                    "resourceRef": "wx-frames",
+                    "itemKey": "climate-records"
+                  },
+                  "practice": {
+                    "question": "Why check tree rings against ice and station records?",
+                    "first": "One sample explains every climate.",
+                    "second": "Agreement can strengthen an inference.",
+                    "correctIndex": 1,
+                    "hint": "Different records give independent clues."
+                  }
+                }
+              ]
             }
           ]
         }

@@ -6015,6 +6015,55 @@
         ? { padding: '5px 10px', borderRadius: '999px', border: '1px solid #fbbf24', background: '#000000', color: '#ffff00', fontWeight: 800, fontSize: '0.78rem', fontVariantNumeric: 'tabular-nums' }
         : { padding: '5px 10px', borderRadius: '999px', border: '1px solid rgba(204,251,241,0.35)', background: 'rgba(15,23,42,0.42)', color: '#f0fdfa', fontWeight: 800, fontSize: '0.78rem', fontVariantNumeric: 'tabular-nums' };
 
+      var exportAreaPerimeterSheetHtml = function() {
+        var esc = function(s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        };
+        var rectW = Number(state && state.rectW) || Number(state && state.w) || 6;
+        var rectH = Number(state && state.rectH) || Number(state && state.h) || 4;
+        var solvedCount = challengeProgressCount(state.solvedChallenges);
+        var metaRows = [
+          ['Active Lab Mode', String(mode || 'explore')],
+          ['Grade Band', String(bandLabel(band))],
+          ['Reference Rectangle', String(rectW) + ' units \u00D7 ' + String(rectH) + ' units'],
+          ['Area (A = l \u00D7 w)', String(rectW * rectH) + ' square units'],
+          ['Perimeter (P = 2l + 2w)', String(2 * (rectW + rectH)) + ' linear units'],
+          ['Challenges Solved', String(solvedCount) + ' (Best streak: ' + String(state.bestStreak || 0) + ')']
+        ].map(function(r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Area &amp; Perimeter Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0f766e;margin:0 0 6px;}h2{color:#115e59;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0fdfa;}.box{border:1.5px solid #0f766e;border-radius:8px;padding:12px;background:#f0fdfa;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+          '<h1>AlloFlow Area &amp; Perimeter Lab Sheet</h1><p>Zero-PII printable offline geometry lab sheet \u00B7 Comparing interior coverage (square units) with boundary distance (linear units).</p>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Core Formulas Reference</h2><table><thead><tr><th>Shape</th><th>Area Formula</th><th>Perimeter Formula</th></tr></thead><tbody>' +
+          '<tr><td><strong>Rectangle</strong></td><td>A = l \u00D7 w</td><td>P = 2(l + w)</td></tr>' +
+          '<tr><td><strong>Triangle</strong></td><td>A = \u00BD \u00D7 b \u00D7 h</td><td>P = s\u2081 + s\u2082 + s\u2083</td></tr>' +
+          '<tr><td><strong>Parallelogram</strong></td><td>A = b \u00D7 h</td><td>P = 2(b + side)</td></tr>' +
+          '</tbody></table>' +
+          '<div class="box"><strong>Student Geometry Reflection</strong>' +
+          '<p>1. Sketch or list two rectangles that have the SAME area (24 sq units) but DIFFERENT perimeters:<br>________________________________________________________________________</p>' +
+          '<p>2. Why does area use square units while perimeter uses linear units?<br>________________________________________________________________________</p></div>' +
+          '</body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-areaperimeter-lab-sheet.html';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+          announce(t('stem.areaperimeter.sr_sheet_exported', 'Exported printable zero-PII Area and Perimeter Lab Sheet (.html).'));
+          if (ctx && typeof ctx.addToast === 'function') ctx.addToast(t('stem.areaperimeter.toast_sheet_exported', 'Area & Perimeter Lab Sheet (.html) downloaded'), 'success');
+        } catch (_) {}
+      };
+
       return h('div', {
         className: 'area-perimeter-lab',
         style: { background: COLORS.page, color: COLORS.text, borderRadius: '18px', padding: 'clamp(12px, 2.5vw, 24px)', minHeight: '620px', fontFamily: 'inherit', minWidth: 0 }
@@ -6047,9 +6096,17 @@
                 h('p', { key: 'p', style: { margin: '4px 0 0', color: isContrast ? '#ffffff' : '#ccfbf1', lineHeight: 1.4, fontSize: '0.88rem' } }, t('stem.areaperimeter.measure_space_inside_distance_around_a', "Measure space inside, distance around, and the shapes between."))
               ])
             ]),
-            h('div', { key: 'quick', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', minWidth: 0 } }, [
+            h('div', { key: 'quick', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', minWidth: 0 } }, [
               h('span', { key: 'solved', style: Object.assign({}, heroPill, { color: isContrast ? '#00ff66' : '#a7f3d0', borderColor: isContrast ? '#00ff66' : 'rgba(110,231,183,0.45)' }) }, fill(t('stem.areaperimeter.n_solved', '{n} solved'), { n: challengeProgressCount(state.solvedChallenges) })),
-              h('span', { key: 'best', style: Object.assign({}, heroPill, { color: isContrast ? '#ffff00' : '#fde68a', borderColor: isContrast ? '#ffff00' : 'rgba(253,230,138,0.45)' }) }, fill(t('stem.areaperimeter.best_streak_n', 'Best streak: {n}'), { n: state.bestStreak || 0 }))
+              h('span', { key: 'best', style: Object.assign({}, heroPill, { color: isContrast ? '#ffff00' : '#fde68a', borderColor: isContrast ? '#ffff00' : 'rgba(253,230,138,0.45)' }) }, fill(t('stem.areaperimeter.best_streak_n', 'Best streak: {n}'), { n: state.bestStreak || 0 })),
+              h('button', {
+                key: 'export-sheet',
+                type: 'button',
+                'data-areaperimeter-export': 'sheet',
+                onClick: exportAreaPerimeterSheetHtml,
+                'aria-label': t('stem.areaperimeter.export_lab_sheet_aria', 'Export printable zero-PII Area and Perimeter Lab Sheet HTML'),
+                style: Object.assign({}, heroPill, { minHeight: '44px', padding: '6px 12px', cursor: 'pointer', color: isContrast ? '#ffff00' : '#ffffff', borderColor: isContrast ? '#ffff00' : 'rgba(204,251,241,0.65)', background: isContrast ? '#000000' : 'rgba(15,23,42,0.55)' })
+              }, '\uD83D\uDDA8\uFE0F ' + t('stem.areaperimeter.export_lab_sheet', 'Lab Sheet (.html)'))
             ])
           ]),
           teacherPanel(),

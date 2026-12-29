@@ -118,6 +118,7 @@ function _ensureDirectionsResultA11yCss() {
     '[data-directions-heading] h1, [data-directions-station-links] { overflow-wrap: anywhere; }',
     '[data-directions-actions] button { flex: 1 1 5.25rem; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }',
     '[data-directions-station-links] :where(li, button, [data-station-title]) { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }',
+    '[data-directions-station-links] button > svg:dir(rtl), [data-directions-goal-jump] > span:dir(rtl) { transform:scaleX(-1); }',
     '[data-directions-station-links] button :where(svg, [aria-hidden="true"]) { flex-shrink: 0; }',
     '[data-directions-result="true"] :where(button, a, summary, input, select, textarea, label, [role="button"]) { touch-action: manipulation; box-sizing: border-box; }',
     '[data-directions-result="true"] :where(button, a, summary, input, select, textarea, [role="button"], [tabindex]):focus-visible { outline: 3px solid #4338ca; outline-offset: 2px; }',
@@ -236,7 +237,14 @@ function directionsBuildChecklistHtml(opts) {
   const choicesHtml = audit.choices.length
     ? '<section class="card"><h2>' + esc((cfg.choiceBoard && cfg.choiceBoard.title) || 'Activity Choices') + '</h2>'
       + (cfg.choiceBoard && cfg.choiceBoard.prompt ? '<p class="prompt">' + esc(cfg.choiceBoard.prompt) + '</p>' : '')
-      + '<ul>' + audit.choices.map(c => '<li><strong>' + esc(c.label || '') + '</strong>' + (c.typeLabel ? ' (' + esc(c.typeLabel) + ')' : '') + (c.description ? ' &mdash; ' + esc(c.description) : '') + '</li>').join('') + '</ul></section>'
+      + (cfg.choiceBoard?.rule ? '<p><strong>' + esc(cfg.choiceBoard.accessLabel) + '</strong> · ' + esc(cfg.choiceBoard.accessProgress)
+          + '</p><p>' + esc(cfg.choiceBoard.paperNote || 'Mark the activities you used. Write, speak, draw or use paper to show your thinking.') + '</p>' : '')
+      + '<ul>' + audit.choices.map(c => '<li>' + (cfg.choiceBoard?.rule ? (c.observed || c.paper || c.reported ? '&#9745; ' : '&#9744; ') : '')
+        + '<strong>' + esc(c.label || '') + '</strong>' + (c.typeLabel ? ' (' + esc(c.typeLabel) + ')' : '') + (c.description ? ' &mdash; ' + esc(c.description) : '')
+        + (c.observed ? ' · Opened' : '') + (c.paper ? ' · Paper self-check' : '') + (c.reported ? ' · Self-reported' : '') + '</li>').join('') + '</ul>'
+      + (cfg.choiceBoard?.rule ? '<p><strong>' + esc(cfg.choiceBoard.answerTitle || 'My explanation') + '</strong></p>'
+          + (cfg.choiceBoard.answerSupport ? '<p>' + esc(cfg.choiceBoard.answerSupport) + '</p>' : '')
+          + '<hr><br><hr><p>' + esc(cfg.choiceBoard.reviewTitle || 'Teacher review') + ' ____________________________</p>' : '') + '</section>'
     : '';
   const stationsHtml = audit.stations.length
     ? '<section class="card"><h2>Stations (' + audit.visitedStations + '/' + audit.stationCount + ' visited)</h2><ul>'
@@ -352,18 +360,219 @@ function directionsBuildChecklistText(opts) {
   return lines.join('\n').trim();
 }
 
+// A learner chooses how to demonstrate the same learning goal. Only the
+// explicit save action places an answer in the teacher check-in.
+function directionsBoardSupport(text, mode) {
+  if (mode === 'visual') return text('directions.draw_start', 'Point to the part that matters. Show how it connects to your idea.');
+  if (mode === 'spoken') return text('directions.talk_start', 'You can say or point to your answer. Start with “I think …” and share a detail that helped you decide.');
+  if (mode === 'paper') return text('directions.paper_start', 'Draw or write your idea. Circle a detail and show how it helped you decide.');
+  return text('directions.word_start', 'My idea is … One detail I noticed was … This helps me know because …');
+}
+
+function DirectionsBoardCheck({ board, goal, text }) {
+  const rows = [
+    ['observed', text('directions.observed', 'Opened on this device')],
+    ['paper', text('directions.paper_evidence', 'Marked on paper')],
+    ['reported', text('directions.reported', 'Self-reported in your file')],
+  ].map(([key, label]) => ({ key, label, values: board.items.filter(item => item[key]) })).filter(row => row.values.length);
+  const methods = {
+    written: text('directions.written', 'Written explanation'),
+    spoken: text('directions.spoken', 'Spoken explanation'),
+    paper: text('directions.paper', 'On paper'),
+    visual: text('directions.visual', 'Drawing or model')
+  };
+  const response = goal?.done ? goal.response : null;
+  return <details data-board-check-in className="mt-2 min-w-0 rounded-lg border border-indigo-200 bg-white px-3 text-xs leading-relaxed text-slate-800">
+    <summary className="min-h-11 cursor-pointer py-3 font-bold text-indigo-800">{text('directions.check_preview', 'What goes into my next activity check-in?')}</summary>
+    <div className="mb-3 space-y-2 break-words" style={{ overflowWrap: 'anywhere' }}>
+      <p>{text('directions.check_scope', 'Your teacher can review the activities you used and any explanation you save. This preview does not send anything.')}</p>
+      {rows.length ? <dl className="space-y-1">
+        {rows.map(({ key, label, values }) => <div key={key} data-check-method={key}>
+          <dt className="font-bold">{label}</dt>
+          <dd>{values.map((item, i) => <React.Fragment key={item.resourceId}>{i ? ' · ' : ''}<bdi>{item.label}</bdi></React.Fragment>)}</dd>
+        </div>)}
+      </dl> : <p>{text('directions.empty_path', 'No activities recorded yet.')}</p>}
+      {response && Object.prototype.hasOwnProperty.call(methods, response.mode)
+        ? <div data-check-answer><strong>{methods[response.mode]}</strong>
+          <p dir="auto" className="whitespace-pre-wrap">{response.mode === 'written' ? response.answer : text('directions.only_method', 'Only the way you responded is included.')}</p></div>
+        : <p data-check-pending>{text('directions.pending_response', 'No saved explanation. Your unfinished writing stays out of this check-in.')}</p>}
+    </div>
+  </details>;
+}
+
+function DirectionsBoardResponse({ goal, text, onUpdate, onFinish }) {
+  const response = goal.response;
+  const [mode, setMode] = React.useState(response.mode || '');
+  const [answer, setAnswer] = React.useState(response.answer || '');
+  const options = [
+    ['written', text('directions.write_here', 'Write here')],
+    ['spoken', text('directions.spoken', 'Spoken explanation')],
+    ['visual', text('directions.visual', 'Drawing or model')],
+    ['paper', text('directions.paper', 'On paper')],
+  ];
+  const chosen = options.find(([key]) => key === response.mode);
+  const prompt = mode === 'spoken' ? text('directions.talk_instruction', 'Tell your teacher or partner how you know.')
+    : mode === 'visual' ? text('directions.draw_instruction', 'Show a drawing or point to parts of your model to explain.')
+    : text('directions.paper_instruction', 'Show your work on paper and keep it for your teacher.');
+  return (
+    <fieldset className="w-full min-w-0 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-slate-800" data-board-explanation>
+      <legend className="max-w-full break-words px-1 font-bold">{goal.label}</legend>
+      {goal.done ? <>
+        <p role="status" className="font-bold text-emerald-800">{chosen?.[1]} · {text('directions.self_report', 'Self-checked. Your teacher can review it with you.')}</p>
+        {response.answer && <p className="mt-1 whitespace-pre-wrap break-words" dir="auto">{response.answer}</p>}
+        <p className="mt-2 text-xs leading-relaxed">{text('directions.reopen_hint', 'If you change your response, it stays out of new check-ins until you save again. Earlier copies may still include it.')}</p>
+      </> : <>
+        <label className="block text-xs font-bold">{text('directions.response_mode', 'How will you show your thinking?')}
+          <select data-board-mode className="mt-1 block min-h-11 w-full rounded-lg border border-indigo-300 bg-white px-2 text-sm font-normal" value={mode}
+            onChange={e => {
+              const value = e.target.value;
+              setMode(value);
+              onUpdate({ type: 'draft', mode: value, answer: value === 'written' ? answer : '' });
+            }}>
+            <option value="" disabled>{text('directions.pick_mode', 'Choose a way to respond')}</option>
+            {options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        {mode && <details className="mt-2 rounded-lg border border-indigo-200 bg-white px-3 text-xs text-slate-800" data-board-thinking>
+          <summary className="min-h-11 cursor-pointer py-3 font-bold text-indigo-800">{text('directions.explanation_help', 'Need a way to start?')}</summary>
+          <p key={mode} className="mb-2 leading-relaxed" dir="auto">{directionsBoardSupport(text, mode)}</p>
+          <p className="mb-3 font-semibold">{text('directions.check_reason', 'Can someone tell what you think and why?')}</p>
+        </details>}
+        {mode === 'written' ? <label className="mt-2 block text-xs font-bold">{text('directions.my_answer', 'My explanation')}
+          <textarea data-board-answer className="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2 text-sm font-normal" dir="auto"
+            rows={3} maxLength={1000} value={answer} onChange={e => setAnswer(e.target.value.slice(0, 1000))}
+            onBlur={e => onUpdate({ type: 'draft', mode, answer: e.target.value })} />
+        </label> : mode ? <p className="mt-2">{prompt}</p> : null}
+        {mode === 'written' && <p className="text-end text-xs tabular-nums text-slate-700" data-board-length>{answer.length}/1000</p>}
+        {mode === 'written' && answer.length >= 1000 && <p role="status" className="text-xs font-bold text-amber-900">{text('directions.answer_limit', 'You reached the writing limit. Check the end of your answer before saving.')}</p>}
+        {mode && <p className="mt-2 text-xs text-slate-700">{mode === 'written'
+          ? text('directions.share_answer_hint', 'Saving includes this text in the next teacher check-in. Leave out private details.')
+          : text('directions.share_mode_hint', 'Self-check after you show your work. Only your response method is recorded.')}</p>}
+      </>}
+      <button type="button" data-board-share className="mt-2 min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-xs font-bold text-white disabled:opacity-50"
+        disabled={!goal.done && (!mode || (mode === 'written' && !answer.trim()))}
+        onClick={event => {
+          if (goal.done) onUpdate({ type: 'reopen' });
+          else onFinish(event.currentTarget, { type: 'share', mode, answer: mode === 'written' ? answer : '' });
+        }}>
+        {goal.done ? text('directions.edit_answer', 'Review or change my response') : (mode === 'written'
+          ? text('directions.share_answer', 'Save for teacher check-in') : text('directions.mark_shared', 'I showed my thinking'))}
+      </button>
+    </fieldset>
+  );
+}
+
+// The focus card is a reading aid. Paging through it never marks a goal
+// complete, changes a choice, or moves the original numbered link targets.
+function DirectionsStepGuide({ html, guide, tr }) {
+  const steps = React.useMemo(() => {
+    if (typeof document === 'undefined' || typeof window.sanitizeHtml !== 'function') return [];
+    const template = document.createElement('template');
+    template.innerHTML = window.sanitizeHtml(html);
+    const body = template.content;
+    const list = Array.from(body.querySelectorAll('ol > li, ul > li')).filter(el => !el.parentElement?.closest('li'));
+    const compact = s => (s || '').replace(/\s+/g, ' ').trim();
+    if (list.length) return list.map(item => {
+      const value = compact(item.textContent);
+      const first = item.querySelector('strong, b');
+      const lead = compact(first?.textContent);
+      return { value, lead: lead && value.startsWith(lead) ? lead : '' };
+    }).filter(item => item.value);
+    body.querySelectorAll('br,p,h1,h2,h3,h4,div').forEach(n => n.append('\n'));
+    return body.textContent.split(/\n/).flatMap(line => line.split(/(?<=[.!?؟。])\s+(?=\p{Lu}|[\u0600-\u06ff])/u))
+      .map(compact).filter(Boolean).map(value => ({ value, lead: '' }));
+  }, [html]);
+  const [index, setIndex] = React.useState(0);
+  const prevRef = React.useRef(null), nextRef = React.useRef(null);
+  React.useEffect(() => setIndex(0), [html, guide.pace]);
+  if (!steps.length) return null;
+  const size = guide.pace === 2 ? 2 : 1;
+  const start = Math.min(index, Math.floor((steps.length - 1) / size) * size);
+  const end = Math.min(start + size, steps.length);
+  const caption = end === start + 1
+    ? tr('resource_nav.adjust.step_progress', 'Step {current} of {total}', { current: start + 1, total: steps.length })
+    : tr('resource_nav.adjust.step_range', 'Steps {current} of {total}', {
+        current: '\u2066' + (start + 1) + '–' + end + '\u2069', total: steps.length
+      });
+  const button = 'min-h-11 flex-1 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-sm font-semibold text-indigo-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-default disabled:text-slate-500';
+  const goPrev = () => {
+    const nextStart = Math.max(0, start - size);
+    setIndex(nextStart);
+    if (nextStart === 0) requestAnimationFrame(() => nextRef.current?.focus({ preventScroll: true }));
+  };
+  const goNext = () => {
+    setIndex(end);
+    if (end + size >= steps.length) requestAnimationFrame(() => prevRef.current?.focus({ preventScroll: true }));
+  };
+  return <div className="no-print mb-4 min-w-0 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-start text-slate-900" data-directions-guide="">
+    <div aria-live="polite" aria-atomic="true">
+      <h2 className="text-sm font-bold text-indigo-900">{caption}</h2>
+      {steps.slice(start, end).map(({value, lead}, i) => <p className="mt-2 text-base font-medium" dir="auto" key={start+i}>
+        {lead && <strong>{lead}</strong>}{value.slice(lead.length)}
+      </p>)}
+    </div>
+    {guide.checkpoints === true && <p className="mt-2 border-t border-indigo-200 pt-2 text-sm text-indigo-900">
+      {tr('resource_nav.adjust.step_pause', 'Pause and check. What have you finished? What comes next?')}
+    </p>}
+    {steps.length > size && <div className="mt-3 flex flex-wrap gap-2" onKeyDown={e => {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const rtl = typeof getComputedStyle === 'function' && getComputedStyle(e.currentTarget).direction === 'rtl';
+      const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+      if (e.key === forward && end < steps.length) { e.preventDefault(); goNext(); }
+      else if (e.key !== forward && start > 0) { e.preventDefault(); goPrev(); }
+    }}>
+      <button ref={prevRef} type="button" className={button} disabled={!start} data-step-prev onClick={goPrev}>
+        {tr('resource_nav.adjust.step_back', 'Previous')}
+      </button>
+      <button ref={nextRef} type="button" className={button} disabled={end === steps.length} data-step-next onClick={goNext}>
+        {tr('resource_nav.adjust.step_next', 'Next')}
+      </button>
+    </div>}
+    <p className="mt-2 text-xs text-slate-600">{tr('resource_nav.adjust.step_all', 'The full directions and links are below.')}</p>
+  </div>;
+}
+
+function directionsHandleGroupNavKey(event, selector, allowVertical) {
+  if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+  const keys = allowVertical
+    ? ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End']
+    : ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+  if (!keys.includes(event.key)) return;
+  const items = Array.from(event.currentTarget.querySelectorAll(selector)).filter(el => !el.disabled);
+  const idx = items.indexOf(event.target);
+  if (idx < 0 || items.length < 2) return;
+  let rtl = false;
+  try { rtl = getComputedStyle(event.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+  let nextIdx = idx;
+  if (event.key === 'Home') nextIdx = 0;
+  else if (event.key === 'End') nextIdx = items.length - 1;
+  else if (allowVertical && event.key === 'ArrowDown') nextIdx = (idx + 1) % items.length;
+  else if (allowVertical && event.key === 'ArrowUp') nextIdx = (idx - 1 + items.length) % items.length;
+  else {
+    const delta = (event.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1);
+    nextIdx = (idx + delta + items.length) % items.length;
+  }
+  event.preventDefault();
+  items[nextIdx]?.focus();
+}
+
 function DirectionsResultView({
+  adjustmentPanel, directionGuide,
   t,
   title,
   bodyHtml,
   showQuestMap = false,
   stationViews = [],
+  orderedIds = null,
   goalViews = [],
   choiceBoardView = null,
   recommendationView = null,
   onToggleMap = directionsResultNoop,
   onTravel = directionsResultNoop,
   onChoose = directionsResultNoop,
+  onPaperChoice = directionsResultNoop,
+  onBoardResponse = directionsResultNoop,
   onToggleManual = directionsResultNoop,
   addToast = directionsResultNoop,
   announceToSR = directionsResultNoop,
@@ -379,7 +588,6 @@ function DirectionsResultView({
     mapStart: 'directions.map_start',
     mapNextPin: 'directions.map_next_pin',
     mapNextLabel: 'directions.map_next_label',
-    mapNextGoal: 'directions.map_next_goal',
     mapAlsoReady: 'directions.map_also_ready',
     mapAllVisited: 'directions.map_all_visited',
     mapJumpAny: 'directions.map_jump_any',
@@ -442,6 +650,12 @@ function DirectionsResultView({
       kind: directionsResultText(goal.kind, '', 24),
       done: goal.done === true,
       progressText: directionsResultText(goal.progressText, '', 80),
+      unavailable: goal.unavailable === true,
+      confirmed: goal.confirmed === true,
+      response: goal.response && typeof goal.response === 'object' ? {
+        mode: directionsResultText(goal.response.mode, '', 16),
+        answer: directionsResultText(goal.response.answer, '', 1000),
+      } : null,
       resourceRef: typeof goal.resourceRef === 'string' ? goal.resourceRef.slice(0, 200) : '',
       missing: goal.missing === true && goal.done !== true,
     }));
@@ -473,6 +687,9 @@ function DirectionsResultView({
         icon: directionsResultText(item.icon, '', 8),
         typeIcon: directionsResultText(item.typeIcon, '•', 8),
         typeLabel: directionsResultText(item.typeLabel, 'Resource', 80),
+        observed: item.observed === true,
+        paper: item.paper === true,
+        reported: item.reported === true,
       }))
     : [];
   const selectedRef = choiceValue && typeof choiceValue.selectedRef === 'string'
@@ -482,13 +699,39 @@ function DirectionsResultView({
   const missingChoiceCount = choiceValue
     ? Math.max(0, Math.min(6, Number(choiceValue.missingCount) || 0))
     : 0;
-  const choiceBoard = choiceValue && choiceItems.length >= 1
+  const grouped = choiceValue && ['one', 'count', 'all'].includes(choiceValue.rule);
+  const choiceBoard = choiceValue && (choiceItems.length >= 1 || grouped)
     ? {
+      rule: grouped ? choiceValue.rule : '',
+      accessLabel: directionsResultText(choiceValue.accessLabel, '', 240),
+      accessProgress: directionsResultText(choiceValue.accessProgress, '', 20),
+      unavailable: choiceValue.unavailable === true,
+      answerTitle: text('directions.my_answer', 'My explanation'),
+      answerSupport: grouped ? directionsBoardSupport(text, 'paper') : '',
+      reviewTitle: text('directions.review_space', 'Teacher review'),
+      paperNote: text('directions.paper_print', 'Mark the activities you used. Write, speak, draw or use paper to show your thinking.'),
       title: directionsResultText(choiceValue.title, text('directions.choice_board_title', 'Choose an activity', 120), 120),
       prompt: directionsResultText(choiceValue.prompt, text('directions.choice_board_prompt', 'Pick one activity to work on first. You can return here and choose another later.', 240), 240),
       items: choiceItems,
     }
     : null;
+
+  const explanationGoal = grouped ? goals.find(goal => goal.response) : null;
+  const accessGoal = grouped ? goals.find(goal => goal.kind === 'choice') : null;
+  const counted = grouped ? choiceItems.filter(item => item.observed || item.reported || item.paper) : [];
+  const boardLeft = grouped && Number.isInteger(choiceValue.required) ? Math.max(0, choiceValue.required - counted.length) : null;
+  const boardNext = !grouped || choiceBoard.unavailable ? ''
+    : accessGoal?.done && explanationGoal?.done ? text('directions.both_ready', 'Activity and explanation checked. See below for any other goals.')
+    : accessGoal?.done ? text('directions.explain_next', 'You have enough activities. Show how you know.')
+    : boardLeft === 1 ? text('directions.one_more', 'Choose one more activity.')
+    : boardLeft > 1 ? tr('directions.more_activities', 'Choose {n} more activities.', { n: boardLeft })
+    : text('directions.choose_next', 'Choose an activity to continue.');
+  const separateGoals = item => goals.filter(goal => goal.resourceRef === item.resourceId && !goal.missing && !goal.done && ['time', 'game', 'responded', 'completed'].includes(goal.kind));
+  const focusResponse = event => {
+    const root = event.currentTarget.closest('[data-directions-result]');
+    const control = root?.querySelector('[data-board-answer]') || root?.querySelector('[data-board-mode]');
+    control?.focus();
+  };
 
   const visitedCount = stations.filter(station => station.visited).length;
   const doneCount = goals.filter(goal => goal.done).length;
@@ -526,12 +769,32 @@ function DirectionsResultView({
   const copyTimerRef = typeof React.useRef === 'function' ? React.useRef(null) : { current: null };
   const openGoals = goals.filter(goal => !goal.missing && !goal.done);
   const openGoalCount = openGoals.length;
+  // A shortcut to a goal can point past an earlier resource. Keep the order
+  // visible and never promise that navigation earned a game, time or response.
+  const linkedGoals = nextStation ? openGoals.filter(goal => goal.resourceRef === nextStation.id) : [];
+  const activeCard = grouped && choiceItems.find(item => item.resourceId === nextStation?.id);
+  const goalLink = !!(nextStation && (linkedGoals.length || (nextGoalLabel && !activeCard)));
+  const lessonOrder = !grouped && Array.isArray(orderedIds) ? new Set(orderedIds) : null;
+  const firstUnopened = !grouped && goalLink ? stations.find(station => !station.visited && (!lessonOrder || lessonOrder.has(station.id))) : null;
+  const orderStation = firstUnopened && firstUnopened.id !== nextStation.id ? firstUnopened : null;
+  const answerNext = grouped && accessGoal?.done && !explanationGoal?.done && !goalLink;
+  const optionNext = !goalLink && activeCard && !accessGoal?.done;
+  const routeLabel = goalLink ? text('directions.map_work_goal', 'Work on a goal')
+    : optionNext ? text('directions.map_pick_option', 'One option') : lessonOrder
+    ? text('resource_nav.continue_lesson', 'Continue lesson') : text('mapNextLabel', 'Go here next');
+  const orderLabel = text('directions.map_order_action', 'First unopened in lesson order');
+  const routeReason = linkedGoals.some(goal => goal.kind === 'game')
+    ? text('directions.map_game_reason', 'Play the game to meet its goal. Opening it records a visit.')
+    : linkedGoals.some(goal => ['time', 'responded', 'completed'].includes(goal.kind))
+      ? text('directions.map_task_reason', 'Open the activity, then do the work for this goal.') : '';
+  const routeGoals = linkedGoals.length ? linkedGoals.map(goal => goal.label) : nextGoalLabel ? [nextGoalLabel] : [];
+  const routeNoteId = typeof React.useId === 'function' ? React.useId() : 'directions-route-note';
   const goalProgressPct = goalTotal > 0 ? Math.round((doneCount / goalTotal) * 100) : 0;
   const stationProgressPct = stations.length > 0 ? Math.round((visitedCount / stations.length) * 100) : 0;
   const canFilterGoals = goals.length >= 3 && openGoalCount > 0 && doneCount > 0;
   const effectiveGoalFilter = canFilterGoals && goalFilter === 'open' ? 'open' : 'all';
   const displayedGoals = effectiveGoalFilter === 'open' ? openGoals : goals;
-  const hasManualGoals = displayedGoals.some(goal => !goal.missing && goal.kind === 'manual');
+  const hasManualGoals = displayedGoals.some(goal => !goal.missing && goal.kind === 'manual' && !goal.response);
   const hasAutomaticGoals = displayedGoals.some(goal => !goal.missing && goal.kind !== 'manual');
   let goalNote = '';
   if (hasManualGoals && hasAutomaticGoals) {
@@ -542,12 +805,16 @@ function DirectionsResultView({
     goalNote = text('directions.goals_automatic_note', 'These goals update on this device as you work.', 500);
   }
   const pendingGoalFocus = typeof React.useRef === 'function' ? React.useRef(null) : { current: null };
-  const goalControls = 'li input[type="checkbox"], [data-directions-goal-jump]';
-  const toggleGoal = (goal, box) => {
-    if (effectiveGoalFilter === 'open' && box && box.checked && box.ownerDocument.activeElement === box) {
+  if (grouped) goalNote = text('directions.access_note', 'Activity progress records what you opened or marked on paper. Your explanation is a self-check for your teacher to review.');
+  const goalControls = 'li input[type="checkbox"], [data-directions-goal-jump], [data-board-share]';
+  const keepGoalFocus = box => {
+    if (effectiveGoalFilter === 'open' && box && box.ownerDocument.activeElement === box) {
       const group = box.closest('[data-help-key="directions_goals"]');
       if (group) pendingGoalFocus.current = { group, box, index: Array.from(group.querySelectorAll(goalControls)).indexOf(box) };
     }
+  };
+  const toggleGoal = (goal, box) => {
+    if (box?.checked) keepGoalFocus(box);
     onToggleManual(goal.id);
   };
   const mountedRef = typeof React.useRef === 'function' ? React.useRef(true) : { current: true };
@@ -652,7 +919,15 @@ function DirectionsResultView({
     const goalLines = goals.filter(g => !g.missing && g.label).map(g => g.label);
     const parts = [resolvedTitle];
     if (plainBody) parts.push(plainBody);
+    if (orderStation) parts.push(orderLabel + '. ' + (orderStation.title || orderStation.typeLabel));
+    if (goalLink) parts.push([routeLabel, nextStation.title || nextStation.typeLabel, routeReason].filter(Boolean).join('. '));
     if (choiceBoard && choiceBoard.prompt) parts.push(choiceBoard.title + '. ' + choiceBoard.prompt);
+    if (grouped) {
+      if (boardNext) parts.push(boardNext);
+      choiceItems.forEach(item => {
+        parts.push([item.label, item.description, ...separateGoals(item).map(goal => goal.label)].filter(Boolean).join('. '));
+      });
+    }
     if (goalLines.length) parts.push(text('yourGoals', 'Your goals') + ': ' + goalLines.join('. '));
     const speechText = parts.join('. ').trim();
     if (!speechText || typeof window === 'undefined') return;
@@ -811,6 +1086,7 @@ function DirectionsResultView({
           <ClipboardList size={20} className="text-amber-700 shrink-0 mt-1" aria-hidden="true" />
           <h1 className="text-lg font-bold text-slate-800 flex-1 min-w-0">{resolvedTitle}</h1>
         </div>
+        {adjustmentPanel}
         <div data-directions-actions="true" className="flex flex-wrap items-stretch gap-2 mb-3">
           <button
             type="button"
@@ -885,6 +1161,7 @@ function DirectionsResultView({
               viewBox={'0 0 ' + mapWidth + ' ' + (goals.length ? 186 : 126)}
               style={{ minWidth: mapWidth * 0.75 + 'px' }}
               className="w-full h-auto"
+              onKeyDown={event => directionsHandleGroupNavKey(event, '[data-quest-station]', false)}
             >
               <line
                 x1="34"
@@ -932,7 +1209,7 @@ function DirectionsResultView({
               {stations.map((station, index) => {
                 const x = nodeX(index);
                 const y = nodeY(index);
-                const isNext = nextStation && nextStation.id === station.id;
+                const isNext = !answerNext && nextStation && nextStation.id === station.id;
                 const shape = directionsResultShape(station.shape, x, y, 13);
                 const skin = {
                   fill: station.visited ? '#d1fae5' : station.fill,
@@ -940,14 +1217,14 @@ function DirectionsResultView({
                   strokeWidth: 2.5,
                 };
                 return (
-                  <g key={station.id} role="button" tabIndex={0} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-700" aria-label={(station.title || station.typeLabel) + (station.visited ? ", " + text('mapVisitedSr', 'already visited') : "")} onClick={() => travelTo(station)} onKeyDown={event => { if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return; if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); travelTo(station); } }} style={{ cursor: 'pointer' }}>
+                  <g key={station.id} role="button" tabIndex={0} data-quest-station={index} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-700" aria-label={(station.title || station.typeLabel) + (station.visited ? ", " + text('mapVisitedSr', 'already visited') : "")} onClick={() => travelTo(station)} onKeyDown={event => { if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return; if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); travelTo(station); } }} style={{ cursor: 'pointer' }}>
                     <circle cx={x} cy={y} r={22} fill="transparent" />
                     <title>{station.title || station.typeLabel}</title>
                     {isNext && <circle cx={x} cy={y} r="20" fill="none" stroke="#f59e0b" strokeWidth="2" strokeDasharray="3 3" opacity="0.9" />}
                     {React.createElement(shape.tag, { ...shape.attrs, ...skin })}
                     <text x={x} y={y + 4} textAnchor="middle" fontSize="11" fill={station.visited ? '#065f46' : '#1e293b'} fontWeight={station.visited ? 'bold' : 'normal'} aria-hidden="true">{station.visited ? '✓' : station.icon}</text>
                     <text x={x} y={y + 27} textAnchor="middle" fontSize="8.5" fill="currentColor" className="text-slate-600">{(station.title || station.typeLabel).slice(0, 14)}</text>
-                    <text x={x} y={y + 37} textAnchor="middle" fontSize="7.5" fill="currentColor" className={isNext ? 'text-amber-800' : 'text-slate-600'} fontWeight={isNext ? 'bold' : 'normal'}>{isNext ? text('mapNextPin', 'NEXT') : station.typeLabel.slice(0, 16)}</text>
+                    <text x={x} y={y + 37} textAnchor="middle" fontSize="7.5" fill="currentColor" className={isNext ? 'text-amber-800' : 'text-slate-600'} fontWeight={isNext ? 'bold' : 'normal'}>{isNext ? (goalLink ? text('directions.map_goal_pin', 'GOAL') : optionNext ? text('directions.map_option_pin', 'OPTION') : text('mapNextPin', 'NEXT')) : station.typeLabel.slice(0, 16)}</text>
                   </g>
                 );
               })}
@@ -987,23 +1264,54 @@ function DirectionsResultView({
                 </div>
               </div>
             )}
-            {nextStation ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => travelTo(nextStation)}
-                  className="min-h-11 flex items-center gap-2 px-3 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-sm shadow-sm transition-all motion-reduce:transition-none"
-                >
-                  <span aria-hidden="true">{nextStation.icon}</span>
-                  <span data-station-title="next">{text('mapNextLabel', 'Go here next') + ': '}<bdi>{nextStation.title || nextStation.typeLabel}</bdi></span>
-                  <ArrowRight size={15} aria-hidden="true" />
-                </button>
-                {nextGoalLabel && (
-                  <span className="text-xs text-amber-700 font-semibold">
-                    {text('mapNextGoal', 'finishes your goal: ' + nextGoalLabel, 300, { goal: nextGoalLabel })}
-                  </span>
+            {!!lessonOrder?.size && !stations.some(station => lessonOrder.has(station.id) && !station.visited) && (
+              <p data-lesson-order-opened="" className="mb-2 text-sm font-semibold text-slate-700">
+                {text('resource_nav.steps_opened', 'You’ve opened every step in this lesson.')}
+              </p>
+            )}
+            {answerNext ? (
+              <button type="button" data-map-explain onClick={focusResponse}
+                className="min-h-11 px-3 py-2 bg-indigo-700 text-white rounded-xl text-sm font-bold">
+                {text('directions.jump_response', 'Go to my explanation')}
+              </button>
+            ) : nextStation ? (
+              <div className="flex flex-wrap items-start gap-2">
+                {orderStation && (
+                  <button type="button" onClick={() => travelTo(orderStation)}
+                    className="min-h-11 flex flex-1 items-center gap-2 px-3 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-sm shadow-sm"
+                    style={{ flexBasis: '14rem' }}>
+                    <span aria-hidden="true">{orderStation.icon}</span>
+                    <span data-station-title="order" className="text-start">
+                      {lessonOrder && <span className="block">{text('resource_nav.continue_lesson', 'Continue lesson')}</span>}
+                      <span className="block text-xs">{orderLabel}</span>
+                      <bdi>{orderStation.title || orderStation.typeLabel}</bdi>
+                    </span>
+                    <ArrowRight size={15} data-rtl-flip="true" aria-hidden="true" />
+                  </button>
                 )}
-                {alternateStations.map(station => (
+                <div className="min-w-0" style={orderStation ? { flex: '1 1 14rem' } : { maxWidth: '100%' }}>
+                  <button
+                    type="button"
+                    onClick={() => travelTo(nextStation)}
+                    aria-describedby={goalLink && routeGoals.length ? routeNoteId : undefined}
+                    className={'min-h-11 flex items-center gap-2 px-3 py-2 font-bold rounded-xl text-sm shadow-sm transition-all motion-reduce:transition-none ' +
+                      (orderStation ? 'w-full border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50' : 'bg-amber-500 hover:bg-amber-600 text-slate-950')}
+                  >
+                    <span aria-hidden="true">{nextStation.icon}</span>
+                    <span data-station-title="next" className="text-start">
+                      <span className="block text-xs">{routeLabel}</span>
+                      <bdi>{nextStation.title || nextStation.typeLabel}</bdi>
+                    </span>
+                    <ArrowRight size={15} data-rtl-flip="true" aria-hidden="true" />
+                  </button>
+                  {goalLink && routeGoals.length > 0 && (
+                    <div data-goal-route id={routeNoteId} className="mt-2 text-xs leading-relaxed text-slate-700">
+                      {routeGoals.slice(0, 2).map((label, i) => <p key={i} className="font-semibold" dir="auto">{label}</p>)}
+                      {routeReason && <p>{routeReason}</p>}
+                    </div>
+                  )}
+                </div>
+                {!orderStation && !lessonOrder && alternateStations.map(station => (
                   <button
                     type="button"
                     key={'alt' + station.id}
@@ -1015,6 +1323,8 @@ function DirectionsResultView({
                   </button>
                 ))}
               </div>
+            ) : lessonOrder ? !lessonOrder.size && (
+              <p className="text-sm font-semibold text-slate-700">{text('resource_nav.steps_unavailable', 'The lesson steps are unavailable. Explore the items below.')}</p>
             ) : (
               <p className="text-xs font-bold text-emerald-700">{visitedCount === stations.length ? text('mapAllVisited', '🎉 You have been to every station on this map.') : text('directions.map_choose_station', 'Choose a station from the map or the list below to continue.')}</p>
             )}
@@ -1039,9 +1349,11 @@ function DirectionsResultView({
           </div>
         )}
 
+        {trustedBodyHtml && [1, 2].includes(directionGuide?.pace) && <DirectionsStepGuide
+          html={trustedBodyHtml} guide={directionGuide} tr={tr} />}
         {trustedBodyHtml && (
           <div
-            className="prose prose-sm max-w-none text-slate-700 mb-4 break-words"
+            data-directions-body="" dir="auto" className="prose prose-sm max-w-none text-slate-700 mb-4 break-words text-start"
             dangerouslySetInnerHTML={{ __html: (() => { const clean = (typeof window !== 'undefined' && typeof window.sanitizeHtml === 'function') ? window.sanitizeHtml(trustedBodyHtml) : ''; return (bionicOn && clean && typeof window !== 'undefined' && typeof window.__alloBionicHtml === 'function') ? window.__alloBionicHtml(clean) : clean; })() }}
           />
         )}
@@ -1061,19 +1373,34 @@ function DirectionsResultView({
               </div>
               <span className="text-xs font-bold uppercase tracking-wide rounded-full px-2 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200">{choiceBoard.items.length} {choiceBoard.items.length === 1 ? text('directions.choice', 'choice') : text('choices', 'choices')}</span>
             </div>
-            {selectedChoice && (
+            {grouped && <div className="mb-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm text-indigo-950">
+              <p className="font-bold" role="status" data-board-progress>{choiceBoard.accessLabel} · {choiceBoard.accessProgress}</p>
+              <p className="mt-1 text-xs">{text('directions.open_from_board', 'Open activities from this board or its map. If you worked on paper, mark the card here. Then explain your thinking below.')}</p>
+              {boardNext && <p data-board-next className="mt-1 font-bold">{boardNext}</p>}
+              {accessGoal?.done && explanationGoal && !explanationGoal.done && <button type="button" data-board-jump
+                onClick={focusResponse} className="mt-2 min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-800 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
+                {text('directions.jump_response', 'Go to my explanation')}
+              </button>}
+              {choiceBoard.unavailable && <p role="alert" className="mt-1 text-xs font-bold text-rose-800">{text('directions.rule_unavailable', 'There are too few available cards for this goal. Ask your teacher to update the pack.')}</p>}
+            </div>}
+            {selectedChoice && !grouped && (
               <p role="status" className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900">
                 {text('selectedPrefix', 'Selected') + ': ' + selectedChoice.label + '. ' + (choiceBoard.items.length > 1 ? text('selectedSuffix', 'You can choose another activity below.') : text('directions.single_choice_selected', 'You can return to this activity at any time.'))}
               </p>
             )}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div
+              data-directions-choice-grid="true"
+              className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+              onKeyDown={event => directionsHandleGroupNavKey(event, 'button[data-choice-card]', true)}
+            >
               {choiceBoard.items.map(item => (
+                <div key={item.resourceId} className="flex min-w-0 flex-col">
                 <button
                   type="button"
-                  key={item.resourceId}
+                  data-choice-card={item.resourceId}
                   onClick={() => onChoose(item.resourceId)}
                   aria-label={text('chooseActivity', 'Choose activity') + ': ' + item.label}
-                  aria-pressed={selectedRef === item.resourceId}
+                  aria-pressed={grouped ? undefined : selectedRef === item.resourceId}
                   data-choice-selected={selectedRef === item.resourceId ? 'true' : undefined}
                   className={'group flex min-h-24 items-start gap-3 rounded-xl border-2 p-3 text-start shadow-sm transition-all motion-reduce:transition-none motion-safe:hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 ' + (selectedRef === item.resourceId ? 'border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200' : 'border-indigo-100 bg-gradient-to-br from-indigo-50 to-white')}
                 >
@@ -1085,9 +1412,20 @@ function DirectionsResultView({
                     <span className="mt-2 block text-xs font-bold text-indigo-700 group-hover:text-indigo-900">{text('openActivity', 'Open activity')} <ArrowRight size={12} data-rtl-flip="true" className="inline" aria-hidden="true" /></span>
                   </span>
                 </button>
+                {grouped && <div className="px-1 text-xs text-slate-800">
+                  {separateGoals(item).map(goal => <p className="mt-2 break-words rounded-lg bg-amber-50 px-2 py-2 text-amber-950" data-board-separate key={goal.id}><strong>{text('directions.also_needed', 'Separate goal')}</strong> · <bdi>{goal.label}</bdi></p>)}
+                  {(item.observed || item.reported) && <p className="mt-2 font-bold text-emerald-800">{item.observed
+                    ? text('directions.observed', 'Opened on this device') : text('directions.reported', 'Self-reported in your file')}</p>}
+                  <label className="flex min-h-11 cursor-pointer items-center gap-2">
+                    <input type="checkbox" className="h-4 w-4 shrink-0" checked={item.paper} onChange={() => onPaperChoice(item.resourceId)} data-board-paper={item.resourceId} />
+                    <span>{text('directions.paper_done', 'I used this activity on paper')}<span className="sr-only"> · {item.label}</span></span>
+                  </label>
+                </div>}
+                </div>
               ))}
             </div>
-            <p className="mt-2 text-xs text-slate-600">{bt(choiceBoard.items.length > 1 ? text('choiceHint', 'Choose one activity to begin. You can return here and choose another card later.', 300) : text('directions.single_choice_hint', 'Open the remaining activity, or ask your teacher for an updated board.', 300))}</p>
+            {grouped && <DirectionsBoardCheck board={choiceBoard} goal={explanationGoal} text={text} />}
+            {!grouped && <p className="mt-2 text-xs text-slate-600">{bt(choiceBoard.items.length > 1 ? text('choiceHint', 'Choose one activity to begin. You can return here and choose another card later.', 300) : text('directions.single_choice_hint', 'Open the remaining activity, or ask your teacher for an updated board.', 300))}</p>}
           </section>
         )}
 
@@ -1101,7 +1439,12 @@ function DirectionsResultView({
                 </span>
               )}
               {canFilterGoals && (
-                <div className="no-print print:hidden flex items-center gap-1" role="group" aria-label={text('directions.goal_filter_group', 'Filter goals')}>
+                <div
+                  className="no-print print:hidden flex items-center gap-1"
+                  role="group"
+                  aria-label={text('directions.goal_filter_group', 'Filter goals')}
+                  onKeyDown={event => directionsHandleGroupNavKey(event, 'button[data-directions-goal-filter]', false)}
+                >
                   <button
                     type="button"
                     data-directions-goal-filter="all"
@@ -1153,8 +1496,10 @@ function DirectionsResultView({
                   <span className="text-xs text-slate-600 font-semibold ms-auto flex-shrink-0">{text('goalMissing', 'Not in this pack')}</span>
                 </li>
               ) : (
-                <li key={goal.id} className={goal.kind === 'manual' ? 'min-h-11 flex items-center gap-2' : 'flex items-center gap-2'}>
-                  {goal.kind === 'manual' ? (
+                <li key={goal.id} data-lesson-objective={goal.id} className={goal.kind === 'manual' ? 'min-h-11 flex items-center gap-2' : 'flex items-center gap-2'}>
+                  {goal.response ? (
+                    <DirectionsBoardResponse goal={goal} text={text} onUpdate={onBoardResponse} onFinish={(button, response) => { keepGoalFocus(button); onBoardResponse(response); }} />
+                  ) : goal.kind === 'manual' ? (
                     <label className="min-h-11 flex items-center gap-2 cursor-pointer flex-1">
                       <input
                         type="checkbox"
@@ -1162,7 +1507,7 @@ function DirectionsResultView({
                         onChange={event => toggleGoal(goal, event.currentTarget)}
                         className="w-4 h-4 accent-emerald-600 flex-shrink-0"
                       />
-                      <span className={'text-sm ' + (goal.done ? 'text-emerald-700 line-through decoration-emerald-300' : 'text-slate-700')}>
+                    <span dir="auto" className={'text-sm ' + (goal.done ? 'text-emerald-700 line-through decoration-emerald-300' : 'text-slate-700')}>
                         {bt(goal.label)}
                       </span>
                     </label>
@@ -1171,7 +1516,7 @@ function DirectionsResultView({
                       {goal.done
                         ? <CheckCircle2 size={16} className="text-emerald-700 flex-shrink-0" aria-hidden="true" />
                         : <span className="w-4 h-4 rounded-full border-2 border-slate-300 inline-block flex-shrink-0" aria-hidden="true" />}
-                      <span className={'text-sm ' + (goal.done ? 'text-emerald-700 line-through decoration-emerald-300' : 'text-slate-700')}>
+                    <span dir="auto" className={'text-sm ' + (goal.done ? 'text-emerald-700 line-through decoration-emerald-300' : 'text-slate-700')}>
                         {bt(goal.label)}
                         <span className="sr-only">{goal.done ? ', ' + text('goalDone', 'complete') : ', ' + text('goalOpen', 'not yet complete')}</span>
                       </span>
@@ -1186,7 +1531,7 @@ function DirectionsResultView({
                       aria-label={text('openActivity', 'Open activity') + ': ' + (linkedStation.title || linkedStation.typeLabel)}
                       className={(goal.progressText ? 'ms-1 ' : 'ms-auto ') + 'min-h-11 flex-shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 hover:border-indigo-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700'}
                     >
-                      {text('directions.goal_go', 'Go')} →
+                      {text('directions.goal_go', 'Go')} <span aria-hidden="true" data-rtl-flip="true" className="inline-block">→</span>
                     </button>
                   )}
                   {goal.done && <span className="text-xs text-emerald-700 font-bold ms-auto flex-shrink-0" aria-hidden="true">✓</span>}

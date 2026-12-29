@@ -222,6 +222,40 @@
       // The replay control ("Play word") scales whole, icon and label together.
       '@media (min-width: 900px) and (min-height: 700px) { .word-sounds-root .ws-stu-task button.flex-col.mx-auto.p-4.rounded-2xl { zoom: 1.15; } }',
       '@media (min-width: 900px) and (min-height: 900px) { .word-sounds-root .ws-stu-task button.flex-col.mx-auto.p-4.rounded-2xl { zoom: 1.3; } }',
+      // On phones the square drop target clipped its own instruction and
+      // placed the last choices below the fold. Keep both tap and drag.
+      // Keep progress under the activity name on a narrow screen. The
+      // header grows with reading settings, and More follows its edge.
+      '@media (max-width: 479px) {',
+      '.word-sounds-root .ws-stu-header { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-rows: auto auto; align-content: center; gap: 0 6px; height: auto; min-height: calc(var(--ws-stu-header-h, 56px) + env(safe-area-inset-top, 0px)); }',
+      '.word-sounds-root .ws-stu-title { grid-area: 1 / 1 / 2 / 3; min-width: 0; white-space: normal; line-height: 1.2; overflow-wrap: anywhere; }',
+      '.word-sounds-root .ws-stu-progress { grid-area: 2 / 1; max-width: 100%; font-size: .75rem; gap: 1px; }',
+      '.word-sounds-root .ws-stu-streak { grid-area: 2 / 2; font-size: .75rem; }',
+      '.word-sounds-root .ws-stu-more-wrap { grid-area: 1 / 3 / 3 / 4; }',
+      '.word-sounds-root .ws-stu-header > .ws-stu-btn { grid-area: 1 / 4 / 3 / 5; }',
+      '.word-sounds-root .ws-stu-more { top: calc(100% + 4px); max-height: calc(100vh - 100% - 12px); max-height: calc(100dvh - 100% - env(safe-area-inset-bottom, 0px) - 12px); }',
+      '}',
+      '@media (max-width: 540px), (max-height: 720px) {',
+      '.word-sounds-root .ws-stu-task [data-ws-counting-task] { --ws-stu-gap: clamp(8px, 1.6vh, 14px); }',
+      '.word-sounds-root .ws-stu-task [data-ws-counting-task] [data-ws-count-dropzone] { width: min(100%, 22rem); height: auto; min-height: 60px; border-width: 2px; border-radius: 1rem; }',
+      '.word-sounds-root .ws-stu-task [data-ws-count-dropzone] > div:last-child { display: flex; align-items: center; gap: 8px; padding: 8px; max-width: 100%; }',
+      '.word-sounds-root .ws-stu-task [data-ws-count-dropzone] > div:last-child > div:first-child { flex: none; margin-bottom: 0; }',
+      '.word-sounds-root .ws-stu-task [data-ws-count-dropzone] svg { width: 26px; height: 26px; }',
+      '.word-sounds-root .ws-stu-task [data-ws-count-dropzone] > div:last-child > div:last-child { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }',
+      '.word-sounds-root .ws-stu-task [data-ws-isolation-task] { --ws-stu-gap: 8px; --ws-stu-gap-sm: 6px; }',
+      '.word-sounds-root .ws-stu-task [data-ws-isolation-task] h3 { font-size: 1.125rem; }',
+      '.word-sounds-root .ws-stu-task [data-ws-isolation-task] [data-ws-word-replay] { width: 64px; height: 64px; margin-bottom: 0; }',
+      '.word-sounds-root .ws-stu-task [data-ws-isolation-task] [data-ws-word-replay] > svg { width: 36px; height: 36px; }',
+      '.word-sounds-root .ws-stu-task [data-ws-isolation-task] [data-ws-word-replay] > div { display: none; }',
+      '.word-sounds-root .ws-stu-task [data-ws-isolation-task] [data-ws-sequence] { right: 0; }',
+      '.word-sounds-root .ws-stu-task [data-ws-isolation-task] .gap-4 { gap: 8px; }',
+      '.word-sounds-root .ws-stu-task [data-ws-isolation-task="listen"] [data-ws-cards]:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }',
+      '.word-sounds-root .ws-stu-task [data-ws-isolation-task="listen"] [data-ws-card] { min-height: 56px; height: auto; padding: 6px; overflow-wrap: anywhere; }',
+      '.word-sounds-root .ws-stu-task [data-ws-isolation-task] [data-ws-card-check] { min-height: 48px; padding-block: 6px; }',
+      '.word-sounds-root .ws-stu-task [data-ws-counting-task] [data-ws-cards] { gap: 10px 8px; }',
+      '.word-sounds-root .ws-stu-task [data-ws-counting-task] [data-ws-card] { width: clamp(44px, calc((100% - 32px) / 5), 64px); min-height: 48px; height: auto; aspect-ratio: 1; }',
+      '}',
+      '@media (max-height: 620px) { .word-sounds-root .ws-stu-task [data-ws-counting-task] [data-ws-play-prompt] { padding: 8px 12px; gap: 4px; flex-direction: row; flex-wrap: wrap; max-width: 100%; min-height: 48px; } .word-sounds-root .ws-stu-task [data-ws-counting-task] [data-ws-play-prompt] svg { width: 36px; height: 36px; } }',
       // WCAG 2.2 AA: Scoped touch-action, explicit focus-visible rings, and forced-colors focus parity (never anchored to shared .fixed.inset-0).
       '.word-sounds-root button, .word-sounds-root input, .word-sounds-root select, .word-sounds-root textarea, .word-sounds-root [role="button"], .word-sounds-root [role="tab"], .word-sounds-minimized button { touch-action: manipulation; }',
       '.word-sounds-root button:focus-visible, .word-sounds-root input:focus-visible, .word-sounds-root select:focus-visible, .word-sounds-root textarea:focus-visible, .word-sounds-root [role="button"]:focus-visible, .word-sounds-root [role="tab"]:focus-visible, .word-sounds-root [tabindex]:focus-visible, .word-sounds-minimized button:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
@@ -11740,6 +11774,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       setWordSoundsAudioLibrary,
       fetchTTSBytes,
       onScoreUpdate,
+      onRecapVisibilityChange,
       speakWord,
       callGemini: providedCallGemini,
       callTTS: providedCallTTS,
@@ -11780,7 +11815,9 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       onPreparedAudioRetry,
       onPreparedAudioStatus,
       preparedAudioDeliveryAt = 0,
-      initialShowReviewPanel = false,
+      initialShowReviewPanel: requestedReview = false,
+      studentToolsRef,
+      onRequestStudentHelp,
       initialActivitySequence = [],
       lessonPlanConfig = null,
       isProbeMode = false,
@@ -11809,6 +11846,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       wordSoundsLivePace = null,
       onUpdateWordSoundsLivePace = null,
     }) => {
+      const initialShowReviewPanel = isTeacherMode && requestedReview;
       // Present mode parks this component's own timers (wsPresentTimeout).
       const wsPresentHoldRef = React.useRef(null);
       if (!wsPresentHoldRef.current) wsPresentHoldRef.current = { on: false, session: 0, held: new Map() };
@@ -12220,10 +12258,22 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       // startActivity can outlive a restore; its delayed reset must read today's state.
       const isMinimizedRef = React.useRef(isMinimized);
       isMinimizedRef.current = isMinimized;
-      // The first read of each bank is what starts its download. Start both when
-      // the player opens, so the first instruction is not the read that misses.
+      // A lesson can open before the deferred AudioBanks script. Use the
+      // host's category loader during that gap, then prefer the live bank
+      // so an applied teacher recording wins over the default clip.
+      const readPromptClip = (category, key, alternate) => {
+        if (!key) return null;
+        const bank = category === "isolation" ? window.__ALLO_ISOLATION_AUDIO : window.__ALLO_INSTRUCTION_AUDIO;
+        if (bank) return bank[key] || (alternate && bank[alternate]) || null;
+        if (typeof window.getAudio !== "function") return null;
+        return window.getAudio(category, key) || (alternate && window.getAudio(category, alternate)) || null;
+      };
       React.useEffect(() => {
-        try { void window.__ALLO_INSTRUCTION_AUDIO?.inst_warm; void window.__ALLO_ISOLATION_AUDIO?.inst_warm; } catch (_) {}
+        if (!window.__ALLO_INSTRUCTION_AUDIO || !window.__ALLO_ISOLATION_AUDIO) {
+          try { window.__alloPromoteModule?.("AudioBanks"); } catch (_) {}
+        }
+        try { readPromptClip("instructions", "inst_counting"); } catch (_) {}
+        try { readPromptClip("isolation", "1st"); } catch (_) {}
       }, []);
       // Waking Kokoro takes 20-45 s on a school laptop, and the first
       // instruction used to be the request that waited for it. Wake it as soon
@@ -12604,6 +12654,8 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
             })
           : [];
       const handleDialogKeyDown = (event, onEscape) => {
+        // A host overlay such as Help handles Escape during capture.
+        if (event.defaultPrevented || event.nativeEvent?.defaultPrevented) return;
         if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
         if (event.key === "Escape" && typeof onEscape === "function") {
@@ -13065,9 +13117,10 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         }
       }, [isProbeMode, preloadedWords, firstWordReady]);
       const preloadedWordCache = React.useRef(new Map());
-      const [showReviewPanel, setShowReviewPanel] = React.useState(
-        initialShowReviewPanel || false,
-      );
+      // A teacher can switch roles with Review Words still open. A saved
+      // flag or state from the preceding render cannot authorize review.
+      const [reviewRequested, setShowReviewPanel] = React.useState(initialShowReviewPanel);
+      const showReviewPanel = isTeacherMode && reviewRequested;
       React.useEffect(() => {
         if (!showReviewPanel || (wordSoundsActivity !== 'syllable_counting' && !activitySequence.includes('syllable_counting'))) return;
         let active = true;
@@ -13716,18 +13769,15 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         wsAnnounce(ts("word_sounds.word_n_of_m", { n: n, m: progress.total }) || ("Word " + n + " of " + progress.total));
       }, [itemPresentation]);
       React.useEffect(() => {
-        debugLog(
-          `initialShowReviewPanel changed to: ${initialShowReviewPanel}`,
-        );
+        if (!isTeacherMode) {
+          setShowReviewPanel(false);
+          return;
+        }
         if (initialShowReviewPanel) {
           hasStartedFromReview.current = false;
-          debugLog(
-            "📋 initialShowReviewPanel is true - forcing Review Panel open. current showReviewPanel state:",
-            showReviewPanel,
-          );
           setShowReviewPanel(true);
         }
-      }, [initialShowReviewPanel]);
+      }, [initialShowReviewPanel, isTeacherMode]);
       React.useEffect(() => {
         if (preloadedWords.length > 0) {
           const firstWord =
@@ -15073,6 +15123,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
             return /*#__PURE__*/ React.createElement(
               "div",
               {
+                "data-ws-isolation-task": cards?.selectMode && !optionImages && !showLetterHints ? "listen" : "standard",
                 className:
                   "flex flex-col items-center justify-center gap-8 animate-in zoom-in-50 duration-500",
               },
@@ -15085,6 +15136,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
                   /*#__PURE__*/ React.createElement(
                     "button",
                     { type: "button",
+                      "data-ws-word-replay": "true",
                       "aria-label": ts("word_sounds.hear_word_again") || "Play word audio",
                       onClick: () => playSingle(data.word),
                       className: `w-32 h-32 rounded-full flex items-center justify-center transition-all shadow-lg hover:scale-105 active:scale-95 group relative mb-4 mx-auto overflow-hidden ${playingIndex === -1 ? "bg-violet-600 text-white ring-4 ring-violet-200 scale-110 shadow-violet-300/50" : "bg-violet-100 hover:bg-violet-200 text-violet-600"}`,
@@ -15116,6 +15168,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
                     /*#__PURE__*/ React.createElement(
                     "button",
                     { type: "button",
+                      "data-ws-sequence": "true",
                       "aria-label": t("common.play_all_sounds"),
                       onClick: playFullSequence,
                       disabled: isSequencing,
@@ -16401,6 +16454,14 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       // Two seconds of backgrounding is a glance at a notification, not a
       // fire drill. Below that, saying "interrupted" would be noise.
       const PROBE_INTERRUPTION_MS = 2000;
+      // The workspace can wait for the actual recap even when the lesson
+      // changes activity, extends a round or schedules another practice item.
+      React.useEffect(() => {
+        if (typeof onRecapVisibilityChange !== "function" || !showSessionComplete || isMinimized ||
+            isProbeMode || showProbeResults || studentPreparedAudioBlocked || diScript) return;
+        onRecapVisibilityChange(true);
+        return () => onRecapVisibilityChange(false);
+      }, [onRecapVisibilityChange, showSessionComplete, isMinimized, isProbeMode, showProbeResults, studentPreparedAudioBlocked, diScript]);
       React.useEffect(() => {
         if (typeof document === "undefined" || isMinimized) return undefined;
         const dialog = diScript
@@ -19715,7 +19776,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
       }, [preloadedWords, canSaveHeardClips]);
       React.useEffect(() => {
         if (
-          preloadedWords.length > 0 &&
+          isTeacherMode && preloadedWords.length > 0 &&
           !showReviewPanel &&
           !currentWordSoundsWord &&
           !hasStartedFromReview.current
@@ -19733,7 +19794,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
           }, 300);
           return () => clearTimeout(timer);
         }
-      }, [preloadedWords, showReviewPanel, currentWordSoundsWord]);
+      }, [preloadedWords, showReviewPanel, currentWordSoundsWord, isTeacherMode]);
       const handleReorderPreloadedWords = React.useCallback(
         (newOrder) => {
           if (setWsPreloadedWords) {
@@ -22076,7 +22137,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
               !showReviewPanel &&
               !hasStartedFromReview.current &&
               !isProbeMode &&
-              !mountPresetActivityRef.current
+              isTeacherMode && !mountPresetActivityRef.current
             ) {
               setShowReviewPanel(true);
             }
@@ -22088,6 +22149,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
         currentWordSoundsWord,
         isLoadingPhonemes,
         showReviewPanel,
+        isTeacherMode,
         isProbeMode,
         wordSoundsActivity,
         startActivity,
@@ -22101,7 +22163,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
           (preloadedWords && preloadedWords.length > 0);
         if (hasWords && !currentWordSoundsWord && !isLoadingPhonemes) {
           if (preloadedWords.length > 0 && !hasStartedFromReview.current && !isProbeMode) {
-            if (!mountPresetActivityRef.current) {
+            if (isTeacherMode && !mountPresetActivityRef.current) {
               setShowReviewPanel(true);
               return;
             }
@@ -22111,7 +22173,10 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
             // teacher pushes a DIFFERENT word set while the modal is mounted
             // (the new-first-word effect resets hasStartedFromReview).
             hasStartedFromReview.current = true;
-            startActivity(wordSoundsActivity || "counting");
+            const firstActivity = wordSoundsActivity && wordSoundsActivity !== "word-sounds"
+              ? wordSoundsActivity
+              : activitySequence?.[0] || "counting";
+            startActivity(firstActivity);
             return;
           }
           // Guard: if user already started from review and we have preloaded words,
@@ -22136,6 +22201,8 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
         isLoadingPhonemes,
         prefetchNextWords,
         showReviewPanel,
+        isTeacherMode,
+        activitySequence,
         preloadedWords.length,
       ]);
       React.useEffect(() => {
@@ -22302,10 +22369,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
             // whenever another audio-bank category finishes loading.
             const usesGenericInstruction = !!INST_KEY_MAP[wordSoundsActivity] &&
               !["rhyming", "letter_tracing", "sound_sort", "word_families"].includes(wordSoundsActivity);
-            const readInstructionAudio = () => {
-              const bank = window.__ALLO_INSTRUCTION_AUDIO;
-              return bank && (bank[instKey] || bank[wordSoundsActivity]);
-            };
+            const readInstructionAudio = () => readPromptClip("instructions", instKey, wordSoundsActivity);
             const waitForBankClip = (read) => new Promise((resolve) => {
               let finished = false;
               let timeout;
@@ -22371,14 +22435,13 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                 typeof posRaw === "number"
                   ? __wsIsoPosition(posRaw, isoWaitState.soundCount).clip
                   : posKeyMap[posRaw] || posRaw;
-              const isolationBank = window.__ALLO_ISOLATION_AUDIO;
-              const readIsolationClip = () => (isolationBank ? isolationBank[posKey] : null);
+              const readIsolationClip = () => readPromptClip("isolation", posKey);
               let isolationClip = readIsolationClip();
               // No ordinals means the recordings are still downloading; the bank
               // lists every key from the start, and a separate gap bank can fill
               // "middle" and "last" sooner. A loaded bank without this position
               // will not gain it, so that must not delay every item.
-              if (!isolationClip && isolationBank && typeof window.getAudio === "function" && !["1st", "2nd", "3rd"].some((key) => isolationBank[key])) {
+              if (!isolationClip && typeof window.getAudio === "function" && !["1st", "2nd", "3rd"].some((key) => readPromptClip("isolation", key))) {
                 isolationClip = await waitForBankClip(readIsolationClip);
                 if (seqStale()) return;
               }
@@ -24829,45 +24892,13 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                 };
                 const rptKey =
                   instKeyMap[wordSoundsActivity] || wordSoundsActivity;
-                if (
-                  wordSoundsActivity === "isolation" &&
-                  typeof window.__ALLO_ISOLATION_AUDIO !== "undefined"
-                ) {
-                  const ordinals = [
-                    "1st",
-                    "2nd",
-                    "3rd",
-                    "4th",
-                    "5th",
-                    "6th",
-                    "7th",
-                    "8th",
-                    "9th",
-                    "10th",
-                  ];
-                  const posKey =
-                    __wsIsoPosition(isolationState?.currentPosition || 0, isolationState?.soundCount).clip ||
-                    "fallback";
-                  if (window.__ALLO_ISOLATION_AUDIO[posKey]) {
-                    handleAudio(window.__ALLO_ISOLATION_AUDIO[posKey]);
-                  } else {
-                    handleAudio(
-                      ts("word_sounds.isolation_prompt") ||
-                        "What sound is in this word?",
-                    );
-                  }
-                } else if (
-                  typeof window.__ALLO_INSTRUCTION_AUDIO !== "undefined" &&
-                  (window.__ALLO_INSTRUCTION_AUDIO[rptKey] ||
-                    window.__ALLO_INSTRUCTION_AUDIO[wordSoundsActivity])
-                ) {
-                  handleAudio(
-                    window.__ALLO_INSTRUCTION_AUDIO[rptKey] ||
-                    window.__ALLO_INSTRUCTION_AUDIO[wordSoundsActivity],
-                  );
+                if (wordSoundsActivity === "isolation") {
+                  const posKey = __wsIsoPosition(isolationState?.currentPosition || 0, isolationState?.soundCount).clip;
+                  handleAudio(readPromptClip("isolation", posKey) || ts("word_sounds.isolation_prompt") || "What sound is in this word?");
                 } else {
+                  const promptClip = readPromptClip("instructions", rptKey, wordSoundsActivity);
                   handleAudio(
-                    ts(`word_sounds.${wordSoundsActivity}_prompt`) ||
+                    promptClip || ts(`word_sounds.${wordSoundsActivity}_prompt`) ||
                       (wordSoundsActivity === "syllable_counting"
                         ? "How many syllables do you hear? Clap for each one"
                         : wordSoundsActivity === "syllable_blending"
@@ -27103,7 +27134,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
             };
             return /*#__PURE__*/ React.createElement(
               "div",
-              { className: "space-y-6" },
+              { className: "space-y-6", "data-ws-counting-task": "true" },
               /*#__PURE__*/ React.createElement(
                 "div",
                 {
@@ -29074,6 +29105,19 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
       // The compact student screen. Teachers and parents keep the full header
       // (they need its controls); a probe keeps its own bar.
       const studentScreen = !isTeacherMode && !isParentMode && !isProbeMode && !showReviewPanel;
+      const studentHeaderFocusRing = " focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700";
+      // Keep the same host handoff on the recap. A learner reviewing a
+      // correction still needs their tools and an uninterrupted screen.
+      const studentPracticeTools = studentScreen && (studentToolsRef || onRequestStudentHelp) && React.createElement(
+        "div", { className: "flex items-center flex-wrap gap-2", "data-ws-practice-tools": "true" },
+        studentToolsRef && React.createElement("div", { ref: studentToolsRef }),
+        onRequestStudentHelp && React.createElement("button", {
+          type: "button", "data-help-ignore": "true", "data-ws-practice-help": "true",
+          title: t("help_mode.activate"), "aria-label": t("help_mode.activate"),
+          className: "ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold hover:bg-white/30" + studentHeaderFocusRing,
+          onClick: () => { closeStudentMore(true); onRequestStudentHelp(); },
+        }, "?", React.createElement("span", null, ts("word_sounds.help") || "Help")),
+      );
       const lessonRunning = !!lessonPlanConfig && Array.isArray(activitySequence) && activitySequence.length > 0;
       // Where the learner is, as a count and never a percentage. In a lesson
       // it is the activity's own item goal (the minimum, then the hard stop).
@@ -29225,7 +29269,8 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
               { className: "p-8 text-center" },
               /*#__PURE__*/ React.createElement(
                 "div",
-                { className: "flex justify-end mb-1" },
+                { className: "flex flex-wrap items-center justify-end gap-2 mb-1" },
+                studentPracticeTools,
                 React.createElement(WsReadingSettingsButton, {
                   ts,
                   container: () => sessionCompleteDialogRef.current,
@@ -30645,7 +30690,6 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
       })();
       const studentStreak = Number(wordSoundsScore.streak) || 0;
       const studentTabsShown = !isStudentLocked && !isProbeMode && (!lessonRunning || lessonFreeRoaming || wsImagesUsable || hasPreparedImages);
-      const studentHeaderFocusRing = " focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700";
       const studentHeader = !studentScreen ? null : React.createElement(
         "div",
         {
@@ -30745,6 +30789,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
               hidden: !studentMoreOpen,
               className: "ws-stu-more bg-gradient-to-r from-violet-700 to-purple-700 text-white shadow-2xl border border-white/30",
             },
+            studentPracticeTools,
             studentLessonNext && React.createElement("p", { className: "text-sm font-bold text-white", "data-ws-lesson-next": "true" }, studentLessonNext),
             React.createElement("div", { className: "text-sm" }, headerStatsChips),
             React.createElement("div", { className: "text-sm" }, headerSettingsRow),
@@ -30869,6 +30914,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
           // Same path as the X button: the unsaved-syllable guard and the
           // session reset run before the modal closes.
           onKeyDown: (event) => {
+            if (event.defaultPrevented || event.nativeEvent?.defaultPrevented) return;
             // Escape closes the More panel first, and hands focus back to its button.
             if (event.key === "Escape" && studentScreen && studentMoreOpen) { event.preventDefault(); event.stopPropagation(); closeStudentMore(true); return; }
             handleDialogKeyDown(event, closeSessionDialog);

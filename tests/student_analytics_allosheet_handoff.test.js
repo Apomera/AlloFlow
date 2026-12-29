@@ -140,6 +140,7 @@ describe('Student Analytics -> AlloSheet privacy boundary', () => {
       'grade_level',
       'form_code',
       'source_type',
+      'goal_relation',
     ]);
     expect(intervention.columns.map(column => column.key)).toEqual([
       'learner_code',
@@ -163,6 +164,15 @@ describe('Student Analytics -> AlloSheet privacy boundary', () => {
       'difference_from_aimline',
       'weekly_growth_target',
       'measurement_count',
+      'score_unit',
+      'period_status',
+      'excluded_count',
+      'rule_method',
+      'minimum_readings',
+      'support_days',
+      'support_variation_days',
+      'review_date',
+      'next_check_date',
     ]);
     const learnerCode = probe.rows[0].values.learner_code;
     expect(learnerCode).toBe('L-CODE0000');
@@ -178,6 +188,7 @@ describe('Student Analytics -> AlloSheet privacy boundary', () => {
       grade_level: '3',
       form_code: 'A',
       source_type: 'live_session',
+      goal_relation: 'included',
     });
     expect(intervention.rows[0].values).toMatchObject({
       intervention_code: 'I-CODE0000',
@@ -191,6 +202,11 @@ describe('Student Analytics -> AlloSheet privacy boundary', () => {
       target_value: 100,
       latest_value: 82,
       measurement_count: 1,
+      score_unit: 'wcpm',
+      period_status: 'confirmed',
+      excluded_count: 0,
+      rule_method: 'four_point',
+      minimum_readings: 4,
     });
 
     const serialized = JSON.stringify(artifact);

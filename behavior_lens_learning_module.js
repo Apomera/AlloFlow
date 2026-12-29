@@ -90,6 +90,28 @@
     };
     try { _ensureBehaviorLensLearningCss(); } catch (_) {}
 
+    const _announceBehaviorLensLearningStatus = (message) => {
+        const text = typeof message === 'string' ? message.trim() : '';
+        if (!text) return;
+        try {
+            if (typeof document !== 'undefined' && document.body) {
+                let region = document.getElementById('allo-behavior-lens-learning-status');
+                if (!region) {
+                    region = document.createElement('div');
+                    region.id = 'allo-behavior-lens-learning-status';
+                    region.setAttribute('role', 'status');
+                    region.setAttribute('aria-live', 'polite');
+                    region.setAttribute('aria-atomic', 'true');
+                    region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+                    document.body.appendChild(region);
+                }
+                region.textContent = '';
+                region.textContent = text;
+            }
+            if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') window.announceToSR(text);
+        } catch (_) {}
+    };
+
     const getLearningHelpers = () => (window.AlloModules && window.AlloModules.BehaviorLensLearningHelpers) || {};
     const tt = (key, fallback, params) => {
         const fn = getLearningHelpers().tt;
@@ -862,7 +884,7 @@ Rules:
                     h('span', { key: k, className: `text-xs px-2 py-1 rounded-full font-bold ${catColors[v.color]}` }, v.label)
                 )
             ),
-            h('div', { className: 'text-xs text-slate-600' }, `${filtered.length} terms`),
+            h('div', { className: 'text-xs text-slate-600', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, `${filtered.length} terms`),
             // Terms list
             h('div', { className: 'space-y-2' },
                 filtered.map(term => {
@@ -1838,9 +1860,11 @@ Remember: Stay in character for STUDENT_RESPONSE. Be a realistic student — sho
             if (showExplanation) return;
             setSelectedAnswer(option);
             setShowExplanation(true);
-            if (option === questions[currentQuestion].answer) {
+            const correct = option === questions[currentQuestion].answer;
+            if (correct) {
                 setScore(prev => prev + 1);
             }
+            _announceBehaviorLensLearningStatus(correct ? `Correct! ${questions[currentQuestion].explanation}` : `Incorrect. The answer is ${questions[currentQuestion].answer}.`);
         };
 
         const nextQuestion = () => {
@@ -1848,8 +1872,11 @@ Remember: Stay in character for STUDENT_RESPONSE. Be a realistic student — sho
             setSelectedAnswer(null);
             if (currentQuestion + 1 >= questions.length) {
                 setQuizFinished(true);
+                _announceBehaviorLensLearningStatus(`Quiz complete. You scored ${score} out of ${questions.length}.`);
             } else {
-                setCurrentQuestion(prev => prev + 1);
+                const nextIdx = currentQuestion + 1;
+                setCurrentQuestion(nextIdx);
+                _announceBehaviorLensLearningStatus(`Question ${nextIdx + 1} of ${questions.length}.`);
             }
         };
 
@@ -1859,6 +1886,7 @@ Remember: Stay in character for STUDENT_RESPONSE. Be a realistic student — sho
             setShowExplanation(false);
             setSelectedAnswer(null);
             setQuizFinished(false);
+            _announceBehaviorLensLearningStatus('Function quiz restarted.');
         };
 
         if (quizFinished) {
@@ -1911,7 +1939,7 @@ Remember: Stay in character for STUDENT_RESPONSE. Be a realistic student — sho
                     }, opt);
                 })
             ),
-            showExplanation && h('div', { className: `p-6 rounded-xl border ${selectedAnswer === q.answer ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'} animate-fade-in-up` },
+            showExplanation && h('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: `p-6 rounded-xl border ${selectedAnswer === q.answer ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'} animate-fade-in-up` },
                 h('div', { className: 'flex justify-between items-start gap-4' },
                     h('div', null,
                         h('h4', { className: `font-black mb-2 ${selectedAnswer === q.answer ? 'text-emerald-800' : 'text-amber-800'}` }, 
@@ -1947,6 +1975,8 @@ Remember: Stay in character for STUDENT_RESPONSE. Be a realistic student — sho
             const newAnswers = [...answers];
             newAnswers[currentQ] = idx;
             setAnswers(newAnswers);
+            const isCorrect = idx === QUESTIONS[currentQ].answer;
+            _announceBehaviorLensLearningStatus(isCorrect ? `Question ${currentQ + 1}: Correct.` : `Question ${currentQ + 1}: Incorrect.`);
             if (currentQ < QUESTIONS.length - 1) {
                 setTimeout(() => setCurrentQ(currentQ + 1), 500);
             } else {
@@ -1960,7 +1990,7 @@ Remember: Stay in character for STUDENT_RESPONSE. Be a realistic student — sho
 
         if (showResults) {
             return h('div', { 'data-behavior-lens-learning': 'true', className: 'max-w-2xl mx-auto space-y-4' },
-                h('div', { className: `text-center py-6 rounded-xl border-2 ${passed ? 'bg-gradient-to-br from-green-50 to-emerald-50 border-green-300' : 'bg-amber-50 border-amber-200'}` },
+                h('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: `text-center py-6 rounded-xl border-2 ${passed ? 'bg-gradient-to-br from-green-50 to-emerald-50 border-green-300' : 'bg-amber-50 border-amber-200'}` },
                     h('div', { className: 'text-5xl mb-3' }, passed ? '🏆' : '📚'),
                     h('h2', { className: `text-xl font-black ${passed ? 'text-green-800' : 'text-amber-800'}` }, passed ? 'Competency Badge Earned!' : 'Keep Learning!'),
                     h('p', { className: 'text-lg font-bold mt-2' }, `${score}/${QUESTIONS.length} correct (${pct}%)`),

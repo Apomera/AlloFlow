@@ -234,6 +234,29 @@ try {
   _ensureMiscPanelsA11yCss();
 } catch (_) {
 }
+function _miscGroupArrowNav(event, itemSelector = "button:not([disabled])") {
+  if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+  const key = event.key;
+  if (key !== "ArrowRight" && key !== "ArrowLeft" && key !== "Home" && key !== "End") return;
+  const container = event.currentTarget;
+  if (!container) return;
+  const items = Array.from(container.querySelectorAll(itemSelector)).filter((el) => !el.disabled && !el.hidden && el.getAttribute("aria-hidden") !== "true" && !el.closest("[hidden], [inert]"));
+  if (items.length < 2) return;
+  const idx = items.indexOf(document.activeElement);
+  if (idx === -1) return;
+  const isRtl = typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(container).direction === "rtl" || typeof document !== "undefined" && document.documentElement?.dir === "rtl";
+  let nextIdx = idx;
+  if (key === "Home") nextIdx = 0;
+  else if (key === "End") nextIdx = items.length - 1;
+  else if (key === "ArrowRight") nextIdx = isRtl ? (idx - 1 + items.length) % items.length : (idx + 1) % items.length;
+  else if (key === "ArrowLeft") nextIdx = isRtl ? (idx + 1) % items.length : (idx - 1 + items.length) % items.length;
+  event.preventDefault();
+  event.stopPropagation();
+  try {
+    items[nextIdx].focus();
+  } catch (_) {
+  }
+}
 function PdfDiffViewer(props) {
   if (props && typeof props.t === "function") _alloS2PropT = props.t;
   React.useEffect(() => {
@@ -355,13 +378,29 @@ function PdfDiffViewer(props) {
     const stack = typeof window !== "undefined" ? window.__alloFocusTrapStack : null;
     if (Array.isArray(stack) && stack.length > 0 && diffTrapRef.current && container === diffDialogRef.current && stack[stack.length - 1] !== diffTrapRef.current) return;
     if (event.key === "Escape") {
-      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      const activeEl = document.activeElement;
+      try {
+        if (activeEl && activeEl.tagName === "SELECT" && typeof activeEl.matches === "function" && activeEl.matches(":open")) return;
+      } catch (_) {
+      }
+      const openDetails = activeEl && typeof activeEl.closest === "function" && activeEl.closest("details[open]") || event.target && typeof event.target.closest === "function" && event.target.closest("details[open]");
+      if (openDetails && container.contains(openDetails)) {
+        event.preventDefault();
+        event.stopPropagation();
+        openDetails.open = false;
+        try {
+          openDetails.querySelector(":scope > summary")?.focus();
+        } catch (_) {
+        }
+        return;
+      }
       event.preventDefault();
       if (typeof onEscape === "function") onEscape();
       return;
     }
     if (event.key !== "Tab") return;
-    const focusable = Array.from(container.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')).filter((el) => {
+    const focusable = Array.from(container.querySelectorAll('button:not([disabled]), summary, input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')).filter((el) => {
       if (el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
       for (let node = el; node && node !== container; node = node.parentElement) {
         const s = typeof window.getComputedStyle === "function" ? window.getComputedStyle(node) : null;
@@ -834,12 +873,12 @@ ${_mpFence("APPROVED_TEXT", _effectiveText)}`;
       "div",
       {
         ref: diffDialogRef,
-        role: "dialog",
-        "aria-modal": "true",
         "aria-labelledby": "allo-diff-title",
         "data-misc-panel": "true",
         tabIndex: -1,
         onKeyDown: (event) => containDiffFocus(event, diffDialogRef.current, _closeDiff),
+        role: "dialog",
+        "aria-modal": "true",
         className: `fixed inset-0 z-[300] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 theme-${theme}`,
         onMouseDown: (e) => {
           diffBackdropDownRef.current = e.target === e.currentTarget;
@@ -860,13 +899,13 @@ ${_mpFence("APPROVED_TEXT", _effectiveText)}`;
           "aria-label": t("diff_view.close_aria") || "Close diff view"
         },
         "\u2715"
-      )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 px-4 py-2 border-b border-slate-200 bg-white flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "inline-flex rounded-lg border border-slate-400 overflow-hidden text-xs" }, ["words", "sentences", "chars"].map((g) => /* @__PURE__ */ React.createElement(
+      )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 px-4 py-2 border-b border-slate-200 bg-white flex-wrap" }, /* @__PURE__ */ React.createElement("div", { "data-diff-granularity-group": "true", role: "group", "aria-label": t("diff_view.granularity_aria") || "Diff granularity", onKeyDown: _miscGroupArrowNav, className: "inline-flex rounded-lg border border-slate-400 overflow-hidden text-xs" }, ["words", "sentences", "chars"].map((g) => /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
           key: g,
           onClick: () => _onTryGranularityChange(g),
-          className: `min-h-11 px-3 py-1 font-bold transition-colors ${diffGranularity === g ? "bg-indigo-600 text-white" : "bg-white text-slate-600 hover:bg-slate-50"}`,
+          className: `min-h-11 px-3 py-1 font-bold transition-colors motion-reduce:transition-none ${diffGranularity === g ? "bg-indigo-600 text-white" : "bg-white text-slate-600 hover:bg-slate-50"}`,
           "aria-pressed": diffGranularity === g
         },
         g.charAt(0).toUpperCase() + g.slice(1)
@@ -1119,7 +1158,32 @@ function GroupSessionModal(props) {
   };
   const containGroupFocus = (event) => {
     if (!event || !groupDialogRef.current) return;
-    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+    if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+    if (event.key === "Escape" && (event.ctrlKey || event.metaKey || event.altKey)) return;
+    if (event.key === "Escape") {
+      const activeEl = document.activeElement;
+      try {
+        if (activeEl && activeEl.tagName === "SELECT" && typeof activeEl.matches === "function" && activeEl.matches(":open")) return;
+      } catch (_) {
+      }
+      const openDetails = activeEl && typeof activeEl.closest === "function" && activeEl.closest("details[open]") || event.target && typeof event.target.closest === "function" && event.target.closest("details[open]");
+      if (openDetails && groupDialogRef.current.contains(openDetails)) {
+        event.preventDefault();
+        event.stopPropagation();
+        openDetails.open = false;
+        try {
+          openDetails.querySelector(":scope > summary")?.focus();
+        } catch (_) {
+        }
+        return;
+      }
+      if (confirmDeleteGroupId) {
+        event.preventDefault();
+        event.stopPropagation();
+        setConfirmDeleteGroupId("");
+        return;
+      }
+    }
     if (event.key === "Escape") {
       event.preventDefault();
       handleSetShowGroupModalToFalse();
@@ -1844,7 +1908,7 @@ function FluencyModePanel(props) {
       /* @__PURE__ */ React.createElement(Download, { size: 15, "aria-hidden": "true" }),
       " ",
       t("common.export_fluency_csv") || "Export Fluency CSV"
-    ))) : /* @__PURE__ */ React.createElement("div", { className: "max-w-2xl w-full" }, recordingAvailable && fluencyStatus === "idle" && partnerPhase === "setup" && /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("fluency.tool_label") || "Reading Fluency Check", className: "flex flex-wrap justify-center gap-2 mb-6" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": !partnerMode, onClick: () => setFluencyMethod("record"), className: `min-h-11 inline-flex items-center gap-2 rounded-xl border-2 px-4 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 ${!partnerMode ? "border-indigo-600 bg-indigo-50 text-indigo-900" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}` }, /* @__PURE__ */ React.createElement(Mic, { size: 16, "aria-hidden": "true" }), " ", flText("mic_check", "Mic check")), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": partnerMode, onClick: () => setFluencyMethod("partner"), className: `min-h-11 inline-flex items-center gap-2 rounded-xl border-2 px-4 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 ${partnerMode ? "border-indigo-600 bg-indigo-50 text-indigo-900" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}` }, /* @__PURE__ */ React.createElement(Users, { size: 16, "aria-hidden": "true" }), " ", flText("partner_check", "Partner check"))), partnerMode && partnerPhase === "setup" && fluencyStatus !== "complete" && /* @__PURE__ */ React.createElement("div", { className: "mb-6 rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-start", "data-fluency-partner-setup": true }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-indigo-950" }, flText("partner_intro", "Read aloud while a partner follows along. No recording is made.")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 mt-1" }, flText("partner_practice_note", "Practice score from a partner check. Benchmark scoring belongs to your teacher.")), /* @__PURE__ */ React.createElement("label", { className: "mt-3 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-700" }, t("fluency.time_limit"), /* @__PURE__ */ React.createElement("select", { value: partnerSeconds, onChange: (e) => setPartnerSeconds(parseInt(e.target.value, 10) || 0), className: "min-h-11 text-sm font-bold border border-slate-400 rounded-lg px-2 py-1 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-300" }, [30, 60, 90, 120].map((sec) => /* @__PURE__ */ React.createElement("option", { key: sec, value: sec }, flText("time_limit_seconds", "{seconds} sec", { seconds: sec }))), /* @__PURE__ */ React.createElement("option", { value: 0 }, flText("partner_whole_passage", "Whole passage"))))), partnerMode && (partnerPhase === "reading" || partnerPhase === "marking") ? /* @__PURE__ */ React.createElement("div", { "data-fluency-partner-words": true }, /* @__PURE__ */ React.createElement("p", { "aria-live": "polite", className: "mb-4 text-center text-sm font-bold text-slate-700" }, partnerPhase === "marking" && partnerTool === "last" ? flText("partner_mark_last", "Tap the last word read.") : flText("partner_tap_errors", "Partner: tap any word that is misread or skipped. Tap it again to undo.")), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": flText("partner_check", "Partner check"), className: "flex flex-wrap justify-center gap-1 text-xl md:text-2xl font-serif leading-relaxed" }, partnerWords.map((word, i) => {
+    ))) : /* @__PURE__ */ React.createElement("div", { className: "max-w-2xl w-full" }, recordingAvailable && fluencyStatus === "idle" && partnerPhase === "setup" && /* @__PURE__ */ React.createElement("div", { "data-fluency-method-group": "true", role: "group", "aria-label": t("fluency.tool_label") || "Reading Fluency Check", onKeyDown: _miscGroupArrowNav, className: "flex flex-wrap justify-center gap-2 mb-6" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": !partnerMode, onClick: () => setFluencyMethod("record"), className: `min-h-11 inline-flex items-center gap-2 rounded-xl border-2 px-4 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 ${!partnerMode ? "border-indigo-600 bg-indigo-50 text-indigo-900" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}` }, /* @__PURE__ */ React.createElement(Mic, { size: 16, "aria-hidden": "true" }), " ", flText("mic_check", "Mic check")), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-pressed": partnerMode, onClick: () => setFluencyMethod("partner"), className: `min-h-11 inline-flex items-center gap-2 rounded-xl border-2 px-4 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 ${partnerMode ? "border-indigo-600 bg-indigo-50 text-indigo-900" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"}` }, /* @__PURE__ */ React.createElement(Users, { size: 16, "aria-hidden": "true" }), " ", flText("partner_check", "Partner check"))), partnerMode && partnerPhase === "setup" && fluencyStatus !== "complete" && /* @__PURE__ */ React.createElement("div", { className: "mb-6 rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-start", "data-fluency-partner-setup": true }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-indigo-950" }, flText("partner_intro", "Read aloud while a partner follows along. No recording is made.")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700 mt-1" }, flText("partner_practice_note", "Practice score from a partner check. Benchmark scoring belongs to your teacher.")), /* @__PURE__ */ React.createElement("label", { className: "mt-3 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-700" }, t("fluency.time_limit"), /* @__PURE__ */ React.createElement("select", { value: partnerSeconds, onChange: (e) => setPartnerSeconds(parseInt(e.target.value, 10) || 0), className: "min-h-11 text-sm font-bold border border-slate-400 rounded-lg px-2 py-1 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-300" }, [30, 60, 90, 120].map((sec) => /* @__PURE__ */ React.createElement("option", { key: sec, value: sec }, flText("time_limit_seconds", "{seconds} sec", { seconds: sec }))), /* @__PURE__ */ React.createElement("option", { value: 0 }, flText("partner_whole_passage", "Whole passage"))))), partnerMode && (partnerPhase === "reading" || partnerPhase === "marking") ? /* @__PURE__ */ React.createElement("div", { "data-fluency-partner-words": true }, /* @__PURE__ */ React.createElement("p", { "aria-live": "polite", className: "mb-4 text-center text-sm font-bold text-slate-700" }, partnerPhase === "marking" && partnerTool === "last" ? flText("partner_mark_last", "Tap the last word read.") : flText("partner_tap_errors", "Partner: tap any word that is misread or skipped. Tap it again to undo.")), /* @__PURE__ */ React.createElement("div", { "data-fluency-word-grid": "true", role: "group", "aria-label": flText("partner_check", "Partner check"), onKeyDown: _miscGroupArrowNav, className: "flex flex-wrap justify-center gap-1 text-xl md:text-2xl font-serif leading-relaxed" }, partnerWords.map((word, i) => {
       const isError = partnerErrors.includes(i);
       const isLast = i === partnerLastIndex;
       const beyond = partnerLastIndex != null && i > partnerLastIndex;
@@ -1882,7 +1946,7 @@ function FluencyModePanel(props) {
       /* @__PURE__ */ React.createElement(StopCircle, { size: 20, "aria-hidden": "true" }),
       " ",
       flText("partner_stop", "Stop reading")
-    ), partnerPhase === "marking" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": flText("partner_check", "Partner check"), className: "flex gap-1 rounded-xl bg-slate-100 p-1" }, [["last", flText("partner_tool_last", "Last word read")], ["error", flText("partner_tool_error", "Misread or skipped")]].map(([tool, label]) => /* @__PURE__ */ React.createElement(
+    ), partnerPhase === "marking" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "data-fluency-tool-group": "true", role: "group", "aria-label": flText("partner_check", "Partner check"), onKeyDown: _miscGroupArrowNav, className: "flex gap-1 rounded-xl bg-slate-100 p-1" }, [["last", flText("partner_tool_last", "Last word read")], ["error", flText("partner_tool_error", "Misread or skipped")]].map(([tool, label]) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: tool,
@@ -2305,7 +2369,23 @@ function SourceResearchDialog({ title, onClose, children, sourceText, busy, scro
     const trapStack = window.__alloFocusTrapStack;
     if (Array.isArray(trapStack) && trapStack.length > 0 && trapRef.current && trapStack[trapStack.length - 1] !== trapRef.current) return;
     if (event.key === "Escape") {
-      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      const activeEl = document.activeElement;
+      try {
+        if (activeEl && activeEl.tagName === "SELECT" && typeof activeEl.matches === "function" && activeEl.matches(":open")) return;
+      } catch (_) {
+      }
+      const openDetails = activeEl && typeof activeEl.closest === "function" && activeEl.closest("details[open]") || event.target && typeof event.target.closest === "function" && event.target.closest("details[open]");
+      if (openDetails && ref.current && ref.current.contains(openDetails)) {
+        event.preventDefault();
+        event.stopPropagation();
+        openDetails.open = false;
+        try {
+          openDetails.querySelector(":scope > summary")?.focus();
+        } catch (_) {
+        }
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       if (!busy) onClose();

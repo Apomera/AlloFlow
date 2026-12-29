@@ -34,7 +34,7 @@ function fakeEngine() {
     blocks: {}, npcs: [], _particles: [], _dimLines: [], _selectionGlows: [], _layerGhosts: [], moveState: {}, lookState: {}, euler: { x: 0, y: 0, z: 0, setFromQuaternion() {} },
     isLocked: false, isInputActive: () => false, blockUnderCrosshair: () => null, loadLesson() {}, placeBlock() {}, removeBlock() {}, releaseInput() {}, getBlocksArr: () => [],
     clock: { getElapsedTime: () => 0, getDelta: () => 0.016 }, logEvent() {}, sessionLog: [], geometryHomeLessons: [],
-    useRuler: vi.fn(), useAngleTool: vi.fn(), useNetTool: vi.fn() };
+    useRuler: vi.fn(), useAngleTool: vi.fn(), useNetTool: vi.fn(), useViewsTool: vi.fn() };
 }
 let cfg;
 beforeAll(() => { resetStemLab(); window.THREE = makeThreeStub(); cfg = loadTool(FILE, 'geometryWorld'); }, 120000);
@@ -103,28 +103,34 @@ describe('building history stays reachable', () => {
 });
 
 describe('measuring tools reach pointer users', () => {
-  it('the action bar offers Ruler, Angle and Net, each calling the same engine action as its key', () => {
+  it('the action bar offers Ruler, Angle, Net and Views, each calling the same engine action as its key', () => {
     const eng = fakeEngine(); window[ENGINE_KEY] = eng;
     const m = mount(base);
     const btn = (id) => m.container.querySelector('.gw-action-bar [data-gw-utility="' + id + '"]');
     expect(btn('ruler').getAttribute('aria-keyshortcuts')).toBe('T');
     expect(btn('angle').getAttribute('aria-keyshortcuts')).toBe('V');
     expect(btn('net').getAttribute('aria-keyshortcuts')).toBe('N');
+    expect(btn('views').getAttribute('aria-keyshortcuts')).toBe('P');
     React.act(() => btn('ruler').click());
     React.act(() => btn('angle').click());
     React.act(() => btn('net').click());
+    React.act(() => btn('views').click());
     expect(eng.useRuler).toHaveBeenCalledTimes(1);
     expect(eng.useAngleTool).toHaveBeenCalledTimes(1);
     expect(eng.useNetTool).toHaveBeenCalledTimes(1);
+    expect(eng.useViewsTool).toHaveBeenCalledTimes(1);
     m.unmount();
   });
   it('the keys call those actions, and the actions hold what the keys used to do', () => {
     ["case 'KeyT': // Point-to-point ruler: set point A, then point B\n              engine.useRuler();\n              break;",
      "case 'KeyV': // 3-point angle tool: click 3 blocks (A, vertex B, C), get the angle at B\n              engine.useAngleTool();\n              break;",
+     "case 'KeyP': // Front, right and top views of the aimed structure\n              engine.useViewsTool();\n              break;",
      "case 'KeyN': // Net unfolding for prisms; exposed-face analysis for composite structures\n              engine.useNetTool();\n              break;"].forEach((c) => expect(SOURCE).toContain(c));
     const body = (name) => SOURCE.slice(SOURCE.indexOf('engine.' + name + ' = function() {'), SOURCE.indexOf('        };\n', SOURCE.indexOf('engine.' + name + ' = function() {')));
-    expect(body('useRuler')).toContain('engine._rulerA');
-    expect(body('useAngleTool')).toContain("engine.logEvent('angle_measure'");
+    // It aims, then measures; what comes out is checked in geometry_world_ruler.test.js.
+    expect(body('useRuler')).toContain('p = rulerAim('); expect(SOURCE.slice(SOURCE.indexOf('function rulerAim('), SOURCE.indexOf('function rulerTape('))).toContain('return geometryRulerSnap(hit.point');
+    // The size is logged when it is shown, after the guess (geometry_world_angles.test.js).
+    expect(body('useAngleTool')).toContain('geometryAngleMeasure(');
     expect(body('useNetTool')).toContain("engine.performMeasurement('surface')");
     expect(body('useNetTool')).not.toMatch(/\bbreak;/);
   });

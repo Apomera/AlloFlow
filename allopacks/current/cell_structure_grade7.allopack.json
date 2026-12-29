@@ -106,6 +106,44 @@
             "label": "I filled in my Cornell Notes without copying the reading word-for-word",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "cl-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "cl-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "cl-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "cl-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "cl-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "cl-notes",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "cl-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "cl-challenge",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "cl-outline",
+            "instruction": 9
+          }
         ]
       },
       "meta": "7th Grade • 4 goals • study-skills finish"
@@ -140,7 +178,61 @@
               "decorative": false,
               "imagenPrompt": "Square educational image for a middle-school AlloPack. Ink-and-watercolor microscopy studies. A close magnified view of a thin slice of cork, a honeycomb of irregular polygonal EMPTY plant-cell compartments bounded by brown walls. No green chloroplasts, no nuclei, no living tissue filling. Historical microscopy teaching illustration, not a photograph or a claim of exact magnification. Generous margins and clear focal subject. Warm ivory background unless habitat is specified. No text, letters, numbers, labels, watermark, diagrams with annotations, arrows, logos or people. Avoid photographic realism, glossy 3D and anthropomorphic expressions.",
               "caption": "An illustration of empty compartments bounded by dead cork cell walls, inspired by early microscopy. These are not typical living cell interiors; nuclei and chloroplasts are absent.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1uwb-c07f4edd",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "an-outline-in-cork",
+                  "label": "An outline in cork",
+                  "description": "The dividing lines in this model show what remained of the walls of dead plant cells. Hooke described compartments like these.",
+                  "x": 37,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "cl-quiz",
+                    "itemKey": "question-809c67aaf0"
+                  },
+                  "reading": {
+                    "resourceRef": "cl-reading",
+                    "cue": "He saw walls left by dead plant cells",
+                    "glossaryRef": "cl-glossary",
+                    "term": "Structure"
+                  },
+                  "practice": {
+                    "question": "Why would the same pattern appear in a dead cork sample?",
+                    "first": "Its cells were still dividing.",
+                    "second": "Its cell walls remained.",
+                    "correctIndex": 1,
+                    "hint": "Look at the outlines of the spaces. Their shape can remain after the living contents are gone."
+                  }
+                },
+                {
+                  "id": "limits-of-a-view",
+                  "label": "Limits of a view",
+                  "description": "A pale space suggests an empty compartment. A drawing of cork cannot show how all living cells work.",
+                  "x": 64,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "cl-quiz",
+                    "itemKey": "question-809c67aaf0"
+                  },
+                  "reading": {
+                    "resourceRef": "cl-reading",
+                    "cue": "boxlike compartments in cork",
+                    "glossaryRef": "cl-glossary",
+                    "term": "Microscope"
+                  },
+                  "practice": {
+                    "question": "Which claim goes beyond what this view can show?",
+                    "first": "All living cells are empty.",
+                    "second": "Cork has boxlike spaces.",
+                    "correctIndex": 0,
+                    "hint": "Decide whether a single type of dead tissue can stand for every living tissue."
+                  }
+                }
+              ]
             },
             {
               "id": "clx-lesson-2",
@@ -153,7 +245,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: A rectangular plant-cell model has a brown wall, teal inner membrane, large blue vacuole, purple nucleus, green chloroplasts and orange mitochondria.",
               "caption": "Typical photosynthetic plant-cell model. The outer brown wall supports a separate teal membrane; the blue central vacuole is large. Green chloroplasts and orange mitochondria have different jobs. Many plant cells, including onion bulb epidermis, lack chloroplasts. Colors and scale are schematic.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-5rf-029c8685",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "two-energy-roles",
+                  "label": "Two energy roles",
+                  "description": "The green chloroplasts use light in photosynthesis. The same cell has mitochondria that help transfer energy from food molecules into ATP.",
+                  "x": 33,
+                  "y": 26,
+                  "check": {
+                    "resourceRef": "cl-quiz",
+                    "itemKey": "question-fc18a1e2b4"
+                  },
+                  "reading": {
+                    "resourceRef": "cl-reading",
+                    "cue": "chloroplasts use light energy",
+                    "glossaryRef": "cl-glossary",
+                    "term": "Chloroplast"
+                  },
+                  "practice": {
+                    "question": "Which structure does this leaf cell share with an animal cell?",
+                    "first": "Chloroplast",
+                    "second": "Mitochondrion",
+                    "correctIndex": 1,
+                    "hint": "Think about the need for ATP even when a cell makes sugars using light."
+                  }
+                },
+                {
+                  "id": "folded-interior",
+                  "label": "Folded interior",
+                  "description": "Look for the orange structure with inner folds. In this model it represents a mitochondrion, where major stages of aerobic respiration take place.",
+                  "x": 69,
+                  "y": 73,
+                  "check": {
+                    "resourceRef": "cl-quiz",
+                    "itemKey": "question-6484165d54"
+                  },
+                  "reading": {
+                    "resourceRef": "cl-reading",
+                    "cue": "Mitochondria carry out major stages",
+                    "glossaryRef": "cl-glossary",
+                    "term": "Mitochondria"
+                  },
+                  "practice": {
+                    "question": "Why might a cell doing a lot of work contain many of these orange structures?",
+                    "first": "Its work requires a steady supply of ATP.",
+                    "second": "It must capture more light for photosynthesis.",
+                    "correctIndex": 0,
+                    "hint": "Match the orange structure to respiration. The green structures have a different energy role."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -322,7 +468,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Small gold particles and arrows pass through a central membrane channel; a larger purple particle remains on one side.",
               "caption": "Selective transport: a channel allows a particular substance through. The larger particle is not shown crossing. Real selectivity depends on charge, chemistry, size and transport proteins, not size alone. This is not a literal two-wall membrane section.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-30n-396fffc4",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "channel-through-a-boundary",
+                  "label": "Channel through a boundary",
+                  "description": "The gold particles use a path through the membrane. The shape and properties of a transport protein help determine what can pass.",
+                  "x": 50,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "cl-quiz",
+                    "itemKey": "question-9ff8d6a1f4"
+                  },
+                  "reading": {
+                    "resourceRef": "cl-reading",
+                    "cue": "concentration differences and transport proteins",
+                    "glossaryRef": "cl-glossary",
+                    "term": "Membrane"
+                  },
+                  "practice": {
+                    "question": "If this channel closed, which route would immediately be affected?",
+                    "first": "The path of the gold particles through it",
+                    "second": "Every route through the entire cell membrane",
+                    "correctIndex": 0,
+                    "hint": "Trace the specific path that crosses the protein. Other routes may still be open."
+                  }
+                },
+                {
+                  "id": "a-particle-left-outside",
+                  "label": "A particle left outside",
+                  "description": "The purple particle stays on one side in this model. Other proteins or other conditions might allow it to move.",
+                  "x": 18,
+                  "y": 29,
+                  "check": {
+                    "resourceRef": "cl-quiz",
+                    "itemKey": "question-9ff8d6a1f4"
+                  },
+                  "reading": {
+                    "resourceRef": "cl-reading",
+                    "cue": "its lipids and proteins affect what crosses",
+                    "glossaryRef": "cl-glossary",
+                    "term": "Function"
+                  },
+                  "practice": {
+                    "question": "What is the narrowest claim the picture supports?",
+                    "first": "No cell can take in a purple particle.",
+                    "second": "This channel shows no purple particle.",
+                    "correctIndex": 1,
+                    "hint": "Test each claim against one channel at one moment. A different cell might have a different channel."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -833,7 +1033,8 @@
               "Muscle cells need much more usable energy to contract"
             ],
             "correctAnswer": "Muscle cells need much more usable energy to contract",
-            "conceptLabel": "mitochondria function"
+            "conceptLabel": "mitochondria function",
+            "studyKey": "question-6484165d54"
           },
           {
             "type": "mcq",
@@ -845,7 +1046,8 @@
               "Only in the roots, where there is no sunlight for chloroplasts to use"
             ],
             "correctAnswer": "Yes — they need to release energy from sugar just like animal cells",
-            "conceptLabel": "plant vs animal cells"
+            "conceptLabel": "plant vs animal cells",
+            "studyKey": "question-fc18a1e2b4"
           },
           {
             "type": "mcq",
@@ -857,7 +1059,8 @@
               "The nucleus shut down to save energy until water returned"
             ],
             "correctAnswer": "Water loss reduced vacuole volume and turgor pressure",
-            "conceptLabel": "vacuole function"
+            "conceptLabel": "vacuole function",
+            "studyKey": "question-2918d3fbd3"
           },
           {
             "type": "mcq",
@@ -869,7 +1072,8 @@
               "It permits everything in but nothing out"
             ],
             "correctAnswer": "It lets some substances through while blocking others",
-            "conceptLabel": "membrane function"
+            "conceptLabel": "membrane function",
+            "studyKey": "question-9ff8d6a1f4"
           },
           {
             "type": "mcq",
@@ -881,7 +1085,8 @@
               "Air bubbles trapped in the wood"
             ],
             "correctAnswer": "The cell walls left behind by dead plant cells",
-            "conceptLabel": "history of cell discovery"
+            "conceptLabel": "history of cell discovery",
+            "studyKey": "question-809c67aaf0"
           },
           {
             "type": "shortAnswer",
@@ -1040,7 +1245,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Two equally sized brown cell walls contain a large blue water-filled compartment at left and a smaller one at right.",
               "caption": "Qualitative water-loss comparison: a hydrated cell has turgor; water loss reduces vacuole volume and pressure against the wall. Severe water loss can pull the membrane inward, as exaggerated at right. Wilting has other possible causes too.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-32v-23dc1f96",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "water-and-support",
+                  "label": "Water and support",
+                  "description": "Water in the large central vacuole helps press the cell contents against the wall. That pressure helps support a leaf.",
+                  "x": 26,
+                  "y": 51,
+                  "check": {
+                    "resourceRef": "cl-quiz",
+                    "itemKey": "question-2918d3fbd3"
+                  },
+                  "reading": {
+                    "resourceRef": "cl-reading",
+                    "cue": "Water entering plant cells",
+                    "glossaryRef": "cl-glossary",
+                    "term": "Vacuole"
+                  },
+                  "practice": {
+                    "question": "Which feature best suggests greater water pressure against the wall?",
+                    "first": "A large, water-filled vacuole",
+                    "second": "An equally thick brown outline",
+                    "correctIndex": 0,
+                    "hint": "The two walls look alike. Compare how much space the blue part occupies inside them."
+                  }
+                },
+                {
+                  "id": "pressure-can-fall",
+                  "label": "Pressure can fall",
+                  "description": "The smaller blue compartment still holds water. Pressure can fall enough for a leaf to droop before all the water is gone.",
+                  "x": 74,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "cl-quiz",
+                    "itemKey": "question-2918d3fbd3"
+                  },
+                  "reading": {
+                    "resourceRef": "cl-reading",
+                    "cue": "Water loss can reduce this pressure",
+                    "glossaryRef": "cl-glossary",
+                    "term": "Cell"
+                  },
+                  "practice": {
+                    "question": "Must every vacuole be empty for a leaf to wilt?",
+                    "first": "Yes, any water prevents wilting.",
+                    "second": "No, a drop in pressure can be enough.",
+                    "correctIndex": 1,
+                    "hint": "Compare how full the two compartments look. Think about degrees of pressure."
+                  }
+                }
+              ]
             },
             {
               "id": "clx-lesson-8",

@@ -107,6 +107,18 @@ function _useColdPathDialogLock(dialogRef, onEscape) {
       if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       if (event.key === 'Escape') {
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const activeEl = document.activeElement;
+        try { if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return; } catch (_) {}
+        const openDetails = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]'))
+          || (event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]'));
+        if (openDetails && dialog.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+          openDetails.open = false;
+          try { openDetails.querySelector(':scope > summary')?.focus(); } catch (_) {}
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         if (typeof onEscapeRef.current === 'function') onEscapeRef.current();
@@ -796,7 +808,18 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
     if (e.target === e.currentTarget && allowClose) setShowSessionStartOptions(false);
   }}
 >
-          <div ref={sessionStartOptionsRef} data-cold-path-screen="true" data-session-start-dialog="true" data-help-key="session_start_options_panel" tabIndex={-1} role="dialog" aria-modal="true" aria-label={_alloS2T('session.start_dialog_aria', 'Teach live')} aria-describedby="session-start-options-desc" className="allo-docsuite bg-white rounded-2xl shadow-2xl p-4 sm:p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto relative" onClick={e => e.stopPropagation()}>
+          <div ref={sessionStartOptionsRef} data-cold-path-screen="true" data-session-start-dialog="true" data-help-key="session_start_options_panel" tabIndex={-1} role="dialog" aria-modal="true" aria-label={_alloS2T('session.start_dialog_aria', 'Teach live')} aria-describedby="session-start-options-desc" className="allo-docsuite bg-white rounded-2xl shadow-2xl p-4 sm:p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto relative" onClick={e => e.stopPropagation()} onKeyDown={event => {
+            if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const openDetails = (document.activeElement && typeof document.activeElement.closest === 'function' && document.activeElement.closest('details[open]'))
+              || (event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]'));
+            if (openDetails && event.currentTarget.contains(openDetails)) {
+              event.preventDefault();
+              event.stopPropagation();
+              if (event.nativeEvent && typeof event.nativeEvent.stopImmediatePropagation === 'function') event.nativeEvent.stopImmediatePropagation();
+              openDetails.open = false;
+              try { openDetails.querySelector(':scope > summary')?.focus(); } catch (_) {}
+            }
+          }}>
             <button type="button" onClick={() => setShowSessionStartOptions(false)} data-cold-close="3" className="absolute top-3 end-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" aria-label={_alloS2T('common.close', 'Close')}><X size={20} aria-hidden="true"/></button>
             <div className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-black uppercase tracking-wider text-indigo-900 mb-1">
               {_alloS2T('session.how_to_share_badge', 'How do you want to share?')}
@@ -841,7 +864,7 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
                 </button>
               </section>
               <details data-session-connection-guide="true" className="rounded-xl border border-slate-300 px-3 text-slate-800">
-                <summary data-help-key="session_start_connection_guide" className="cursor-pointer py-3 text-sm font-bold focus-visible:ring-2 focus-visible:ring-indigo-600">{tx('session.guide.title', 'Compare connections and fix joining problems')}</summary>
+                <summary data-help-key="session_start_connection_guide" className="min-h-11 inline-flex items-center cursor-pointer py-2 text-sm font-bold rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{tx('session.guide.title', 'Compare connections and fix joining problems')}</summary>
                 <dl className="space-y-3 pb-3 text-xs leading-relaxed">
                   {[
                     [tx('session.guide.test_title', 'QR or link opens, but no one joins'), tx('session.guide.test', 'In Live Class Share, run Test my connection and try one student device on student Wi-Fi. Switching from QR to link alone will not fix a blocked network. Start a mailbox session and share its new invitation.')],
@@ -854,7 +877,7 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
                 </dl>
               </details>
               <details data-session-start-other-ways="true" className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-                <summary className="cursor-pointer select-none text-xs font-black text-slate-800 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 rounded">
+                <summary className="min-h-11 inline-flex items-center cursor-pointer select-none text-xs font-black text-slate-800 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 rounded">
                   {_alloS2T('session.other_ways_summary', 'Other ways to teach live or share')}
                 </summary>
                 <div className="mt-3 space-y-3">
@@ -943,6 +966,15 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
                                 value={safeLangInput}
                                 disabled={busy}
                                 onChange={(e) => setTargetTranslationLang(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                                    if (e.key === 'Escape' && safeLangInput && !busy) {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        if (e.nativeEvent && typeof e.nativeEvent.stopImmediatePropagation === 'function') e.nativeEvent.stopImmediatePropagation();
+                                        setTargetTranslationLang('');
+                                    }
+                                }}
                                 className="flex-1 min-w-0 min-h-11 text-sm border-2 border-indigo-600 rounded-xl p-2 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 transition-all motion-reduce:transition-none"
                                 placeholder={t('translate.placeholder') || 'e.g. Spanish, Arabic, Vietnamese'}
                                 data-autofocus="true"
@@ -953,7 +985,10 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
                                     data-translate-clear-lang="true"
                                     data-help-key="translate_clear_language"
                                     disabled={busy}
-                                    onClick={() => setTargetTranslationLang('')}
+                                    onClick={() => {
+                                        setTargetTranslationLang('');
+                                        try { translateModalRef.current?.querySelector('#header-translate-target-language')?.focus(); } catch (_) {}
+                                    }}
                                     className="min-h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                 >
                                     {t('common.clear') || 'Clear'}

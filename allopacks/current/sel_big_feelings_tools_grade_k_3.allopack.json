@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "sbf-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "sbf-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "sbf-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "sbf-visual-clues",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "sbf-visual-tools",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "sbf-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "sbf-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "sbf-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "sbf-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "sbf-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "sbf-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "sbf-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -221,6 +267,68 @@
                   "anchorX": 85,
                   "anchorY": 25
                 }
+              ],
+              "explore": {
+                "imageHash": "img-y6v-10d24a05",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "rainy-feelings",
+                  "label": "Rainy feelings",
+                  "description": "The rain cloud can stand for a low feeling. A person can tell you what it means for them.",
+                  "x": 15,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "sbf-quiz",
+                    "itemKey": "question-1c233ed917"
+                  },
+                  "explain": {
+                    "resourceRef": "sbf-frames",
+                    "itemKey": "frame-f1c59e0390"
+                  },
+                  "reading": {
+                    "resourceRef": "sbf-reading",
+                    "cue": "Sad, tired, or shy",
+                    "glossaryRef": "sbf-glossary",
+                    "term": "Emotion"
+                  },
+                  "practice": {
+                    "question": "What could a rainy feeling mean here?",
+                    "first": "Rain must be falling.",
+                    "second": "I feel a little sad today.",
+                    "correctIndex": 1,
+                    "hint": "Look at the cloud as a way to name a feeling."
+                  }
+                },
+                {
+                  "id": "stormy-feelings",
+                  "label": "Stormy feelings",
+                  "description": "A storm cloud can mean a very big feeling. It is okay to name it.",
+                  "x": 86,
+                  "y": 32,
+                  "check": {
+                    "resourceRef": "sbf-quiz",
+                    "itemKey": "question-1c233ed917"
+                  },
+                  "explain": {
+                    "resourceRef": "sbf-frames",
+                    "itemKey": "frame-f1c59e0390"
+                  },
+                  "reading": {
+                    "resourceRef": "sbf-reading",
+                    "cue": "Feeling mad or sad",
+                    "glossaryRef": "sbf-glossary",
+                    "term": "Emotion"
+                  },
+                  "practice": {
+                    "question": "What can someone say on a stormy day inside?",
+                    "first": "I feel mad and I can ask for help.",
+                    "second": "I feel mad so I must be bad.",
+                    "correctIndex": 0,
+                    "hint": "Feelings can visit anyone. Think of a kind thing to say."
+                  }
+                }
               ]
             },
             {
@@ -258,6 +366,68 @@
                   "position": "bottom-right",
                   "anchorX": 61,
                   "anchorY": 50
+                }
+              ],
+              "explore": {
+                "imageHash": "img-a1b-05de8304",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "a-fast-beat",
+                  "label": "A fast beat",
+                  "description": "The bright spot on the shirt marks the heart. A fast beat can be a body clue.",
+                  "x": 49,
+                  "y": 45,
+                  "check": {
+                    "resourceRef": "sbf-quiz",
+                    "itemKey": "question-86a3229eff"
+                  },
+                  "explain": {
+                    "resourceRef": "sbf-frames",
+                    "itemKey": "frame-4f59966be3"
+                  },
+                  "reading": {
+                    "resourceRef": "sbf-reading",
+                    "cue": "fast heart",
+                    "glossaryRef": "sbf-glossary",
+                    "term": "Body Clues"
+                  },
+                  "practice": {
+                    "question": "What might you notice inside your chest?",
+                    "first": "My heart is thumping.",
+                    "second": "My shirt is green.",
+                    "correctIndex": 0,
+                    "hint": "Think of a change you might feel inside your body."
+                  }
+                },
+                {
+                  "id": "butterflies",
+                  "label": "Butterflies",
+                  "description": "The little butterflies stand for a fluttery feeling in the tummy.",
+                  "x": 63,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "sbf-quiz",
+                    "itemKey": "question-86a3229eff"
+                  },
+                  "explain": {
+                    "resourceRef": "sbf-frames",
+                    "itemKey": "frame-4f59966be3"
+                  },
+                  "reading": {
+                    "resourceRef": "sbf-reading",
+                    "cue": "butterflies",
+                    "glossaryRef": "sbf-glossary",
+                    "term": "Body Clues"
+                  },
+                  "practice": {
+                    "question": "Where might you notice that flutter?",
+                    "first": "In my shoe",
+                    "second": "In my belly",
+                    "correctIndex": 1,
+                    "hint": "Point to the place on the shirt near the butterflies."
+                  }
                 }
               ]
             }
@@ -382,6 +552,68 @@
                   "anchorX": 86,
                   "anchorY": 58
                 }
+              ],
+              "explore": {
+                "imageHash": "img-y6z-ed180703",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "a-pinwheel-breath",
+                  "label": "A pinwheel breath",
+                  "description": "Imagine blowing gently to turn the pinwheel. You can try this when you feel calm.",
+                  "x": 18,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "sbf-quiz",
+                    "itemKey": "question-cef6315000"
+                  },
+                  "explain": {
+                    "resourceRef": "sbf-frames",
+                    "itemKey": "frame-6f70396542"
+                  },
+                  "reading": {
+                    "resourceRef": "sbf-reading",
+                    "cue": "like you spin a pinwheel",
+                    "glossaryRef": "sbf-glossary",
+                    "term": "Breathing"
+                  },
+                  "practice": {
+                    "question": "What could you do as you breathe out?",
+                    "first": "Blow gently",
+                    "second": "Breathe in",
+                    "correctIndex": 0,
+                    "hint": "Picture air moving the little wheel."
+                  }
+                },
+                {
+                  "id": "a-quieter-choice",
+                  "label": "A quieter choice",
+                  "description": "The child wears ear pads. A quieter space or a tool can help when sounds feel too loud.",
+                  "x": 84,
+                  "y": 42,
+                  "check": {
+                    "resourceRef": "sbf-quiz",
+                    "itemKey": "question-9c21366241"
+                  },
+                  "explain": {
+                    "resourceRef": "sbf-frames",
+                    "itemKey": "frame-6f70396542"
+                  },
+                  "reading": {
+                    "resourceRef": "sbf-reading",
+                    "cue": "wear soft ear pads",
+                    "glossaryRef": "sbf-glossary",
+                    "term": "Sensory Tool"
+                  },
+                  "practice": {
+                    "question": "Which tool here can soften sound?",
+                    "first": "A pinwheel",
+                    "second": "Ear pads",
+                    "correctIndex": 1,
+                    "hint": "Look at what covers the child’s ears."
+                  }
+                }
               ]
             },
             {
@@ -413,6 +645,68 @@
                   "position": "top-right",
                   "anchorX": 82,
                   "anchorY": 73
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1883-6ee3bfa2",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "pause-the-puzzle",
+                  "label": "Pause the puzzle",
+                  "description": "The child sits on a cushion for a break. You can use kind words with yourself.",
+                  "x": 49,
+                  "y": 57,
+                  "check": {
+                    "resourceRef": "sbf-quiz",
+                    "itemKey": "question-013a926cab"
+                  },
+                  "explain": {
+                    "resourceRef": "sbf-frames",
+                    "itemKey": "frame-5c021650e5"
+                  },
+                  "reading": {
+                    "resourceRef": "sbf-reading",
+                    "cue": "I can take a breath",
+                    "glossaryRef": "sbf-glossary",
+                    "term": "Self-Talk"
+                  },
+                  "practice": {
+                    "question": "Which words could help on a hard day?",
+                    "first": "I must finish right now.",
+                    "second": "I can take a little break.",
+                    "correctIndex": 1,
+                    "hint": "Look for words that let you pause and try again."
+                  }
+                },
+                {
+                  "id": "check-in-together",
+                  "label": "Check in together",
+                  "description": "The child returns to the puzzle with an adult nearby. You can ask for support when you need it.",
+                  "x": 86,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "sbf-quiz",
+                    "itemKey": "question-9c21366241"
+                  },
+                  "explain": {
+                    "resourceRef": "sbf-frames",
+                    "itemKey": "frame-27e83c758d"
+                  },
+                  "reading": {
+                    "resourceRef": "sbf-reading",
+                    "cue": "check in with a trusted",
+                    "glossaryRef": "sbf-glossary",
+                    "term": "Trusted Adult"
+                  },
+                  "practice": {
+                    "question": "Who could help you try again?",
+                    "first": "A grown-up you trust",
+                    "second": "Only you, all alone",
+                    "correctIndex": 0,
+                    "hint": "Look at who came to sit beside the child."
+                  }
                 }
               ]
             }
@@ -674,7 +968,8 @@
               "Only younger children ever feel frustrated when things break"
             ],
             "correctAnswer": "Feeling angry is normal, and Leo can pause and choose a safe tool",
-            "conceptLabel": "feelings vs safe choices"
+            "conceptLabel": "feelings vs safe choices",
+            "studyKey": "question-1c233ed917"
           },
           {
             "type": "mcq",
@@ -686,7 +981,8 @@
               "Your pencil breaks while drawing a colorful rainbow"
             ],
             "correctAnswer": "Your cheeks feel warm, shoulders tighten, and your heart beats faster",
-            "conceptLabel": "identifying body clues"
+            "conceptLabel": "identifying body clues",
+            "studyKey": "question-86a3229eff"
           },
           {
             "type": "mcq",
@@ -698,7 +994,8 @@
               "It makes your voice louder so the whole room hears you sigh"
             ],
             "correctAnswer": "It tells your racing heart and brain that you are safe so your body slows down",
-            "conceptLabel": "how breathing helps"
+            "conceptLabel": "how breathing helps",
+            "studyKey": "question-cef6315000"
           },
           {
             "type": "mcq",
@@ -710,7 +1007,8 @@
               "Take a short calm-down break with 5-finger breathing, then try again"
             ],
             "correctAnswer": "Take a short calm-down break with 5-finger breathing, then try again",
-            "conceptLabel": "using calm-down tools"
+            "conceptLabel": "using calm-down tools",
+            "studyKey": "question-013a926cab"
           },
           {
             "type": "mcq",
@@ -734,7 +1032,8 @@
               "Only on Fridays right before the dismissal bell rings"
             ],
             "correctAnswer": "As soon as you notice big body clues and need a reset to stay safe",
-            "conceptLabel": "proactive use of support"
+            "conceptLabel": "proactive use of support",
+            "studyKey": "question-9c21366241"
           },
           {
             "type": "shortAnswer",
@@ -769,19 +1068,24 @@
         "mode": "list",
         "items": [
           {
-            "text": "Right now my inner weather feels ____ because ____."
+            "text": "Right now my inner weather feels ____ because ____.",
+            "studyKey": "frame-f1c59e0390"
           },
           {
-            "text": "My body clue is ____, which tells me I am starting to feel ____."
+            "text": "My body clue is ____, which tells me I am starting to feel ____.",
+            "studyKey": "frame-4f59966be3"
           },
           {
-            "text": "I need a short reset using ____ so my body can feel steady again."
+            "text": "I need a short reset using ____ so my body can feel steady again.",
+            "studyKey": "frame-6f70396542"
           },
           {
-            "text": "When I feel frustrated, my helpful self-talk says: \"____.\""
+            "text": "When I feel frustrated, my helpful self-talk says: \"____.\"",
+            "studyKey": "frame-5c021650e5"
           },
           {
-            "text": "Could I have a quick check-in with ____? My feeling feels big right now."
+            "text": "Could I have a quick check-in with ____? My feeling feels big right now.",
+            "studyKey": "frame-27e83c758d"
           },
           {
             "text": "After using ____, my body feels ____ and I am ready to ____."

@@ -698,7 +698,15 @@ function runPaeQa(spec) {
   // Cross-pack check against GED Complete & sibling PAE packs
   let crossOverlap = 0;
   const scannedPeers = [];
-  const peerCandidates = ['ged_complete_foundation_pilot.json', 'hiset_complete_foundation_pilot.json', 'casas_nrs_efl_foundation_pilot.json', 'uscis_citizenship_foundation_pilot.json'];
+  const peerCandidates = [
+    'ged_complete_foundation_pilot.json',
+    'hiset_complete_foundation_pilot.json',
+    'casas_nrs_efl_foundation_pilot.json',
+    'uscis_citizenship_foundation_pilot.json',
+    'maine_cna_medical_foundation_pilot.json',
+    'maine_driver_cdl_b_foundation_pilot.json',
+    'accuplacer_college_transitions_foundation_pilot.json',
+  ];
   peerCandidates.forEach((fname) => {
     if (fname === `${META.fileStem}.json`) return;
     const pp = path.join(ROOT, 'test_prep', fname);
@@ -757,10 +765,7 @@ function runPaeQa(spec) {
     findings,
   };
   writeGeneratedFile(reportPath, `${JSON.stringify(report, null, 2)}\n`);
-  const deployQaPath = path.join(ROOT, 'desktop', 'web-app', 'public', 'test_prep', `${META.fileStem}_qa.json`);
-  if (fs.existsSync(path.dirname(deployQaPath))) {
-    writeGeneratedFile(deployQaPath, `${JSON.stringify(report, null, 2)}\n`);
-  }
+  require('./mirror_deliverables.cjs').mirrorDeliverables([path.relative(ROOT, reportPath).split(path.sep).join('/')]);
   if (findings.length > 0) {
     console.error(`[PAE QA] FAIL for ${pack.id}:\n` + findings.map((f) => `  - [${f.check}] ${f.message}`).join('\n'));
     process.exit(1);

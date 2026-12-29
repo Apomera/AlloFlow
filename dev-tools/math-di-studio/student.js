@@ -16,8 +16,8 @@ function render(){
  el('live').textContent='';
  StudioBilingual.mount();
  const item=active();
- el('top').innerHTML='<small>Math practice</small><h1>'+data.title+'</h1><div class="trail">'+
-  order.map(i=>'<span '+(stage===i?'class="now" aria-current="step"':'')+'>'+labels[i]+'</span>').join('')+'</div>';
+ setSafeDom(el('top'),'<small>Math practice</small><h1>'+data.title+'</h1><div class="trail">'+
+  order.map(i=>'<span '+(stage===i?'class="now" aria-current="step"':'')+'>'+labels[i]+'</span>').join('')+'</div>');
  let body='',visual=item?'<div id="student-eq">'+equation(item.q)+'</div>':'';
  if(stage===0){
   visual+=workedPicture(item);
@@ -43,11 +43,11 @@ function render(){
     level<3?button(['Give me a hint','Help me start','Show the model'][level],'st-support'):button('Ask a partner','st-partner'))+
    StudioPad.html('answer');
  }
- el('view').innerHTML='<div class="grid"><article>'+visual+'</article><aside><h2 tabindex="-1">'+labels[stage]+'</h2>'+body+'</aside></div>';
+ setSafeDom(el('view'),'<div class="grid"><article>'+visual+'</article><aside><h2 tabindex="-1">'+labels[stage]+'</h2>'+body+'</aside></div>');
  if(el('answer'))el('answer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();respond()}};
 }
 function partner(){
- el('feedback').innerHTML='<div class="note">Ask a partner to read the question slowly. Point to your answer or show it with objects. Your partner can type it for you.</div>'+feedback;
+ setSafeDom(el('feedback'),'<div class="note">Ask a partner to read the question slowly. Point to your answer or show it with objects. Your partner can type it for you.</div>'+feedback);
  el('answer').focus();
 }
 function support(value){

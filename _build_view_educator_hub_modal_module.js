@@ -8,7 +8,8 @@ const OUTPUT = path.join(ROOT, 'view_educator_hub_modal_module.js');
 const PUBLIC_OUTPUT = path.join(ROOT, 'desktop/web-app', 'public', 'view_educator_hub_modal_module.js');
 const TMP = path.join(ROOT, '_tmp_educator_hub_modal_entry.jsx');
 if (!fs.existsSync(SOURCE)) { console.error('Source not found:', SOURCE); process.exit(1); }
-const source = fs.readFileSync(SOURCE, 'utf-8');
+const panels = fs.readFileSync(path.join(ROOT, 'educator_task_panels_source.jsx'), 'utf-8');
+const source = fs.readFileSync(SOURCE, 'utf-8') + '\n' + panels;
 const entry = `/* global React */\n\n${source}\n\nwindow.__educatorHubModalExports = { EducatorHubModal };\n`;
 writeBuildFile(TMP, entry, 'utf-8');
 console.log('Compiling view_educator_hub_modal_source.jsx...');
@@ -23,7 +24,7 @@ fs.unlinkSync(TMP);
 fs.unlinkSync(TMP + '.compiled.js');
 const outputCode = `/**
  * AlloFlow EducatorHubModal Module
- * Auto-generated. Source: view_educator_hub_modal_source.jsx
+ * Auto-generated from view_educator_hub_modal_source.jsx and educator_task_panels_source.jsx
  */
 (function() {
   'use strict';

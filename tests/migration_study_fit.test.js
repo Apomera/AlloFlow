@@ -65,7 +65,7 @@ describe('Fit the migration Study model without restarting the observation', () 
     expect(ui.strip().previousElementSibling).toBe(ui.stage); expect(button.tagName).toBe('BUTTON'); expect(button.type).toBe('button');
     expect(button.textContent).toBe('Fit whole model'); expect(button.disabled).toBe(false); expect(getComputedStyle(button).minHeight).toBe('44px');
     expect(button.getAttribute('aria-controls')).toBe(ui.host.querySelector('[data-migration-id="migration-flight-stage"]').id); expect(button.getAttribute('aria-describedby')).toBe(ui.host.querySelector('[data-migration-id="migration-study-fit-help"]').id);
-    expect(ui.host.querySelector("[data-migration-id=\"migration-study-fit-help\"]").textContent).toBe('100% fits the whole model at this angle. Fitted models do not share a physical size scale.');
+    expect(ui.host.querySelector("[data-migration-id=\"migration-study-fit-help\"]").textContent).toBe('100% shows the whole model from this angle. Each animal is made to fill the view, so you cannot compare their real size.');
     expect(ui.zoom().textContent).toBe('Zoom: 160% of fitted view'); expect(ui.writes).toEqual([]);
   });
   it.each([.65, 1.15, 1.6])('fits from zoom %s by changing only zoom while retaining cycle, geometry and work', async zoom => {

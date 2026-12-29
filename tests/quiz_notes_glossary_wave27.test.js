@@ -392,7 +392,8 @@ describe('Wave 27 — Quiz, Outline, Note-Taking & Glossary WCAG/Theme/Export QA
 
   it('Wave 27C: Glossary Health Check, Self-Test Study Bar, Phonics Popup & Flashcards pass >=4.5:1 & 0 axe violations across all 7 themes', async () => {
     loadModuleOnce(() => window.AlloModules?.GlossaryView, 'view_glossary_module.js');
-    ensureStyleFromMount(window.AlloModules.GlossaryView, { generatedContent: { id: 'g1', type: 'glossary', data: [] }, t: (k) => k });
+    const { glossaryMediaProps } = require('./helpers/glossary_media_fixture.cjs');
+    ensureStyleFromMount(window.AlloModules.GlossaryView, glossaryMediaProps());
     const glossaryCss = Array.from(document.head.querySelectorAll('style'))
       .map(s => s.textContent || '')
       .filter(txt => txt.includes('data-glossary-word-list') || txt.includes('data-glossary-flashcard-dialog'))

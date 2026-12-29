@@ -153,8 +153,11 @@ describe('dissection assessment cue integration', () => {
     expect(optionText).toHaveLength(3);
     const skin = specimens.sheepEye.organs.skin;
     const target = skin.find(organ => organ.id === 'optic_nerve');
+    // An authored cue on the structure wins; the others use the walkthrough's visual description.
+    const contentStart = source.indexOf('  var DISSECTION_GUIDE = {');
+    const guidePart = new Function(source.slice(contentStart, source.indexOf('  function dissectionStructureCue(', contentStart)) + '\nreturn dissectionGuidePart;')();
     expect(optionText.map(text => text.replace(/^\s*[1-3]\s*/, '').trim())).toEqual(
-      guidedChoices(target, skin, 'sheepEye|guided-observation|optic_nerve').map(organ => structureCue(organ, 'observation'))
+      guidedChoices(target, skin, 'sheepEye|guided-observation|optic_nerve').map(organ => organ.observationCue ? structureCue(organ, 'observation') : guidePart('sheepEye', organ.id).notice)
     );
   });
 

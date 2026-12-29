@@ -4610,6 +4610,12 @@ function MemoryAidView(props) {
                         e.stopPropagation();
                         if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
                         setTargetFilter('');
+                      } else if (e.key === 'ArrowDown') {
+                        const firstChip = e.currentTarget.closest('[data-memory-aid-target-pills]')?.querySelector('button[data-memory-aid-target-chip]');
+                        if (firstChip) { e.preventDefault(); firstChip.focus(); }
+                      } else if (e.key === 'Enter' && targetFilter.trim() && matchingCards.length === 1) {
+                        e.preventDefault();
+                        navigateStudy(matchingCards[0].card.id);
                       }
                     }}
                     placeholder={tr('target_filter_placeholder', 'Filter memory targets…')}
@@ -4628,7 +4634,33 @@ function MemoryAidView(props) {
                 </div>
               )}
               {matchingCards.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label={tr('target_stepper_group', 'Quick jump to memory targets')}>
+                <div
+                  className="flex flex-wrap gap-1.5"
+                  role="group"
+                  aria-label={tr('target_stepper_group', 'Quick jump to memory targets')}
+                  onKeyDown={(e) => {
+                    if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+                    if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+                    const btns = Array.from(e.currentTarget.querySelectorAll('button[data-memory-aid-target-chip]:not([disabled])'));
+                    const cur = btns.indexOf(e.target);
+                    if (cur < 0) return;
+                    if (e.key === 'ArrowUp' && cur === 0) {
+                      const filterInput = e.currentTarget.closest('[data-memory-aid-target-pills]')?.querySelector('[data-memory-aid-target-filter="true"]');
+                      if (filterInput) { e.preventDefault(); filterInput.focus(); return; }
+                    }
+                    if (btns.length < 2) return;
+                    let rtl = false;
+                    try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                    let nextIdx = cur;
+                    if (e.key === 'Home') nextIdx = 0;
+                    else if (e.key === 'End') nextIdx = btns.length - 1;
+                    else if (e.key === 'ArrowDown') nextIdx = (cur + 1) % btns.length;
+                    else if (e.key === 'ArrowUp') nextIdx = (cur - 1 + btns.length) % btns.length;
+                    else nextIdx = (cur + (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1) + btns.length) % btns.length;
+                    e.preventDefault();
+                    btns[nextIdx]?.focus();
+                  }}
+                >
                   {matchingCards.map(({ card, i }) => {
                     const isActive = card.id === selectedCardId;
                     const hasProgress = (!isTeacherMode && !previewMode && (privatePracticeByCard[card.id] || []).length > 0)
@@ -4661,7 +4693,12 @@ function MemoryAidView(props) {
                   <span>{tr('target_filter_empty', 'No memory targets match "{query}".', { query: targetFilter.trim() })}</span>
                   <button
                     type="button"
-                    onClick={() => setTargetFilter('')}
+                    data-memory-aid-target-empty-clear="true"
+                    onClick={(e) => {
+                      const filterInput = e.currentTarget.closest('[data-memory-aid-target-pills]')?.querySelector('[data-memory-aid-target-filter="true"]');
+                      setTargetFilter('');
+                      if (filterInput && typeof filterInput.focus === 'function') filterInput.focus();
+                    }}
                     className="min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-bold text-slate-800 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-teal-600"
                   >
                     {tr('target_filter_clear', 'Show all')}

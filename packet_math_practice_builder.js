@@ -879,6 +879,7 @@
     // are the same with the switch on or off. teachMissed: false leaves it out.
     if (o.teachMissed !== false) lesson.teachFacts = teachFactsFor(plan.cards, items, loader, plan.factFamily);
     if (o.readAloud === true) lesson.readAloud = true;
+    if (o.deviceVoice === true || o.readAloud === true) lesson.deviceVoice = true;
     if (o.includeWordProblems === true && o.mode !== 'probe') lesson.includeWordProblems = true;
     if (o.includeStrategyHints === true && o.mode !== 'probe') lesson.includeStrategyHints = true;
     return lesson;
@@ -972,6 +973,64 @@
     },
   });
 
+  // Opt-in local device-voice read-aloud wrapper for math_ccc / math_rehearsal.
+  // Serialized via Function.prototype.toString into standalone packets ONLY when deviceVoice / readAloud is opted in.
+  function mathPracticeReadAloudWrapper(origRender) {
+    return function (item, ctx) {
+      var handle = origRender(item, ctx) || {};
+      if (!ctx || typeof ctx.readAloud !== 'function') return handle;
+      var root = ctx.root;
+      var speakMath = function (raw) {
+        return String(raw == null ? '' : raw)
+          .replace(/->/g, ' becomes ')
+          .replace(/\u00D7/g, ' times ')
+          .replace(/\u00F7/g, ' divided by ')
+          .replace(/\u2212/g, ' minus ')
+          .replace(/(\d)\s*-\s*(\d)/g, '$1 minus $2')
+          .replace(/\+/g, ' plus ')
+          .replace(/=/g, ' equals ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      };
+      return ctx.readAloud({
+        handle: handle,
+        rowClass: 'mp-read-row',
+        anchorSelectors: ['[data-say]', '[data-fact]'],
+        getParts: function () {
+          var parts = [];
+          var add = function (s) {
+            var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+            if (t && parts.indexOf(t) < 0) parts.push(t);
+          };
+          var slotEl = root && root.querySelector('[data-slot]');
+          var factRaw = String((item && item.word) || '').trim();
+          var slotVal = slotEl ? String(slotEl.textContent || '').trim() : '';
+          var answerShown = !!(slotEl && slotEl.style && slotEl.style.borderStyle === 'solid' && slotVal && slotVal !== '?');
+          if (factRaw) {
+            add(speakMath(factRaw) + (answerShown ? (' equals ' + slotVal) : ' equals what?'));
+          }
+          var sayEl = root && root.querySelector('[data-say]');
+          if (sayEl && !sayEl.hidden && sayEl.textContent) add(speakMath(sayEl.textContent));
+          var fixEl = root && root.querySelector('[data-math-correction]');
+          if (fixEl && !fixEl.hidden && fixEl.textContent) add(speakMath(fixEl.textContent));
+          return parts;
+        },
+        getText: function () {
+          return this.getParts().map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
+        },
+      });
+    };
+  }
+
+  function wrapMathPracticeRender(origRender) {
+    var wrapped = function (item, ctx) {
+      return mathPracticeReadAloudWrapper(origRender)(item, ctx);
+    };
+    var src = '(' + mathPracticeReadAloudWrapper.toString() + ')(' + origRender.toString() + ')';
+    wrapped.toString = function () { return src; };
+    return wrapped;
+  }
+
   // The file. buildMathPracticePacket({ lesson, loader, title, labels, learner }) -> { html, manifest, sha256 }
   // labels: the file's words in another language (the loader's keys); the start screen's line is the
   // activity's own (<activity>_intro).
@@ -1038,8 +1097,17 @@
       });
     }
     var hasExtended = Array.isArray(firstBlock.items) && firstBlock.items.some(function (it) { return !!(it && it.allowExtended); });
-    var extraCss = PRINT_CSS;
+    var wantVoice = o.deviceVoice === true || o.readAloud === true || lesson.deviceVoice === true || lesson.readAloud === true;
+    var extraCss = wantVoice
+      ? ('.mp-read-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 10px}\n' + PRINT_CSS)
+      : PRINT_CSS;
     var extraAdapters = null;
+    var baseAdapter = loader.CHECK_ADAPTERS[activity];
+    var currentRender = baseAdapter && typeof baseAdapter.render === 'function' ? baseAdapter.render : null;
+    if (wantVoice && currentRender) {
+      lesson.deviceVoice = true;
+      currentRender = wrapMathPracticeRender(currentRender);
+    }
     if (wantStories || wantHints) {
       extraCss += '\n' + [
         '.mp-word-story{margin:0 0 12px;padding:10px 14px;border:1.5px solid var(--accent);border-radius:12px;background:var(--soft);color:var(--ink);text-align:start;line-height:1.45}',
@@ -1050,9 +1118,8 @@
         '.mp-strategy-steps{margin:6px 0 4px;padding-left:22px;display:grid;gap:6px;font-size:.96rem;line-height:1.45}',
         '@media (forced-colors:active){.mp-word-story,.mp-strategy-hint{forced-color-adjust:none;border:2px solid Highlight}}',
       ].join('\n');
-      var baseAdapter = loader.CHECK_ADAPTERS[activity];
-      if (baseAdapter && typeof baseAdapter.render === 'function') {
-        var origRender = baseAdapter.render;
+      if (currentRender) {
+        var origRender = currentRender;
         var wrappedRender = function (item, ctx) { return origRender(item, ctx); };
         var wrappedSrc = 'function(item,ctx){'
           + 'var ret=(' + origRender.toString() + ')(item,ctx);'
@@ -1076,13 +1143,19 @@
           + '}'
           + 'return ret;}';
         wrappedRender.toString = function () { return wrappedSrc; };
-        extraAdapters = {};
-        extraAdapters[activity] = Object.assign({}, baseAdapter, { render: wrappedRender });
+        currentRender = wrappedRender;
       }
+    }
+    if ((wantVoice || wantStories || wantHints) && baseAdapter && currentRender) {
+      extraAdapters = {};
+      extraAdapters[activity] = Object.assign({}, baseAdapter, {
+        id: baseAdapter.id || activity,
+        render: currentRender,
+      });
     }
     var buildOpts = { core: hasExtended ? EXTENDED_ANSWERS : WHOLE_NUMBER_ANSWERS, labels: labels, extraCss: extraCss };
     if (extraAdapters) buildOpts.extraAdapters = extraAdapters;
-    if (o.readAloud === true || lesson.readAloud === true) buildOpts.readAloud = true;
+    if (wantVoice) buildOpts.readAloud = true;
     if (o.stationMode === true) buildOpts.stationMode = true;
     if (Array.isArray(o.homeLanguages) && o.homeLanguages.length) buildOpts.homeLanguages = o.homeLanguages.slice();
     if (lesson.mode !== 'probe' && o.bilingualGlossary && typeof o.bilingualGlossary === 'object') buildOpts.bilingualGlossary = o.bilingualGlossary;

@@ -74,6 +74,24 @@
     return local[0];
   }
 
+  function udlPlaybackRate() {
+    try {
+      if (root && root.AlloPacketUdl && typeof root.AlloPacketUdl.getPlaybackRate === 'function') {
+        var r = Number(root.AlloPacketUdl.getPlaybackRate());
+        if (isFinite(r) && r > 0) return r;
+      }
+      var docEl = root && root.document && root.document.documentElement;
+      if (docEl && docEl.dataset && docEl.dataset.udlSlow === '1') return 0.85;
+    } catch (_) {}
+    return 1.0;
+  }
+
+  function effectiveAudioRate(requested) {
+    var base = Number(requested) > 0 ? Number(requested) : 1.0;
+    var cap = udlPlaybackRate();
+    return cap < 1 ? Math.min(base, cap) : base;
+  }
+
   function speakLocal(text, opts) {
     var s = String(text || '').trim();
     if (!s || !root || !root.speechSynthesis || typeof root.SpeechSynthesisUtterance !== 'function') return false;
@@ -85,7 +103,7 @@
       var u = new root.SpeechSynthesisUtterance(s);
       u.voice = voice;
       u.lang = voice.lang || o.lang || 'en-US';
-      u.rate = Number(o.rate) > 0 ? Number(o.rate) : 1.0;
+      u.rate = effectiveAudioRate(o.rate);
       if (typeof o.onend === 'function') u.onend = o.onend;
       root.speechSynthesis.speak(u);
       return true;
@@ -109,7 +127,10 @@
     try {
       stopAudio();
       var el = new root.Audio(uri);
-      el.playbackRate = Number(o.rate) > 0 ? Number(o.rate) : 1.0;
+      if ('preservesPitch' in el) el.preservesPitch = true;
+      else if ('mozPreservesPitch' in el) el.mozPreservesPitch = true;
+      else if ('webkitPreservesPitch' in el) el.webkitPreservesPitch = true;
+      el.playbackRate = effectiveAudioRate(o.rate);
       if (typeof o.onend === 'function') el.addEventListener('ended', o.onend, { once: true });
       activeAudioEl = el;
       var p = el.play();
@@ -328,7 +349,7 @@
       + '    try{\n'
       + '      if(activeClip){ activeClip.pause(); activeClip = null; }\n'
       + '      if(window.speechSynthesis) speechSynthesis.cancel();\n'
-      + '      var a = new Audio(uri); a.playbackRate = slow ? 0.75 : 1.0;\n'
+      + '      var a = new Audio(uri); var udlSlow = document.documentElement && document.documentElement.dataset && document.documentElement.dataset.udlSlow === "1"; if("preservesPitch" in a) a.preservesPitch = true; a.playbackRate = slow ? 0.75 : (udlSlow ? 0.85 : 1.0);\n'
       + '      if(cb) a.addEventListener("ended", cb, { once: true });\n'
       + '      activeClip = a; var p = a.play(); if(p && p.catch) p.catch(function(){});\n'
       + '      return true;\n'
@@ -340,7 +361,7 @@
       + '    var v = pickVoice(); if(!v || !txt){ if(cb) cb(); return; }\n'
       + '    if(activeClip){ activeClip.pause(); activeClip = null; }\n'
       + '    speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(String(txt));\n'
-      + '    u.voice = v; u.rate = slow ? 0.75 : 1.0; if(cb) u.onend = cb; speechSynthesis.speak(u);\n'
+      + '    var udlSlow2 = document.documentElement && document.documentElement.dataset && document.documentElement.dataset.udlSlow === "1"; u.voice = v; u.rate = slow ? 0.75 : (udlSlow2 ? 0.85 : 1.0); if(cb) u.onend = cb; speechSynthesis.speak(u);\n'
       + '  }\n'
       + '  window.addEventListener("pagehide", function(){ if(activeClip){ activeClip.pause(); activeClip = null; } if(window.speechSynthesis) speechSynthesis.cancel(); });\n'
       + '  function playTiles(tiles, container){\n'

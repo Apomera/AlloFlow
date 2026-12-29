@@ -16,7 +16,7 @@ const E = (() => {
       TAB_ORDER: typeof TAB_ORDER !== 'undefined' ? TAB_ORDER : null };`)({});
 })();
 
-const ALL_TABS = ['practice', 'visual', 'patterns', 'factors', 'words', 'fluency'];
+const ALL_TABS = ['practice', 'visual', 'patterns', 'factors', 'words', 'fluency', 'torn', 'game'];
 const firstTry = (keys) => Object.fromEntries(keys.map((k) => [k, { attempts: 1, correct: 1 }]));
 
 describe('band tab order', () => {

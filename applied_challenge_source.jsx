@@ -2963,9 +2963,27 @@ function AppliedChallengeView(props) {
           language: data.language || generatedContent?.config?.language,
           label: tx('applied_challenge.workspace.dictate', 'Dictate'),
           onTranscript: (spoken) => {
+            const clean = String(spoken || '').trim();
+            if (!clean) return;
             const cur = String(data.workspace[phase.id] || '');
-            const sep = cur && !/\s$/.test(cur) ? ' ' : '';
-            updateWorkspace(phase.id, (cur + sep + spoken).slice(0, limit));
+            const el = typeof document !== 'undefined' ? document.getElementById('applied-workspace-' + phase.id) : null;
+            const pos = (el && Number.isInteger(el.selectionEnd)) ? Math.max(0, Math.min(cur.length, el.selectionEnd)) : cur.length;
+            const before = cur.slice(0, pos);
+            const after = cur.slice(pos);
+            const lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
+            const trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : '';
+            const nextVal = (before + lead + clean + trail + after).slice(0, limit);
+            updateWorkspace(phase.id, nextVal);
+            if (el && el.isConnected && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+              const caretPos = Math.min(nextVal.length, before.length + lead.length + clean.length);
+              window.requestAnimationFrame(() => {
+                if (!el.isConnected) return;
+                try {
+                  el.focus();
+                  if (typeof el.setSelectionRange === 'function') el.setSelectionRange(caretPos, caretPos);
+                } catch (_) {}
+              });
+            }
           },
         })}
         {LocalReadAloud && !learnerReadOnly && <LocalReadAloud resource={props.referenceResource || generatedContent} text={data.workspace[phase.id]} t={t} voiceSpeed={props.voiceSpeed} voiceVolume={props.voiceVolume} stopPlayback={props.stopPlayback} />}
@@ -2995,12 +3013,12 @@ function AppliedChallengeView(props) {
             {entry.needsReview && <p className='mt-2 text-sm text-amber-900'>{tx('applied_challenge.self_check.changed', 'This requirement changed or was rated in an older version. Review it again; your previous note is kept below.')}</p>}
             <div className='mt-2 grid gap-3 md:grid-cols-2'>
               <label className='block text-xs font-black text-slate-700'>{tx('applied_challenge.self_check.rating', 'My rating')}
-                <select id={'aps-criterion-' + item.key} aria-label={_apsFill(tx('applied_challenge.aria.self_check_rating', '{row} rating'), { row: rowLabel })} value={entry.rating} onChange={(event) => updateCriteriaCheck(item.key, { rating: event.target.value })} className='mt-1 min-h-11 w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm font-medium text-slate-900'>
+                <select disabled={learnerReadOnly} id={'aps-criterion-' + item.key} aria-label={_apsFill(tx('applied_challenge.aria.self_check_rating', '{row} rating'), { row: rowLabel })} value={entry.rating} onChange={(event) => updateCriteriaCheck(item.key, { rating: event.target.value })} className='mt-1 min-h-11 w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm font-medium text-slate-900'>
                   {Object.keys(APPLIED_CHALLENGE_SELF_CHECK_RATINGS).map((id) => <option key={id} value={id}>{appliedChallengeLookupLabel(APPLIED_CHALLENGE_SELF_CHECK_RATINGS, 'self_check_rating', id, t)}</option>)}
                 </select>
               </label>
               <label className='block text-xs font-black text-slate-700'>{tx('applied_challenge.self_check.where', 'Where it shows, or what is missing')}
-                <AcTextarea id={'aps-criterion-note-' + item.key} aria-label={_apsFill(tx('applied_challenge.aria.self_check_note', '{row} evidence note'), { row: rowLabel })} value={entry.note} onChange={(event) => updateCriteriaCheck(item.key, { note: event.target.value })} rows={2} maxLength={1200} placeholder={tx('applied_challenge.self_check.where_placeholder', 'Quote or point to the part of your draft that shows this.')} className='mt-1 w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm text-slate-900' />
+                <AcTextarea readOnly={learnerReadOnly} id={'aps-criterion-note-' + item.key} aria-label={_apsFill(tx('applied_challenge.aria.self_check_note', '{row} evidence note'), { row: rowLabel })} value={entry.note} onChange={(event) => updateCriteriaCheck(item.key, { note: event.target.value })} rows={2} maxLength={1200} placeholder={tx('applied_challenge.self_check.where_placeholder', 'Quote or point to the part of your draft that shows this.')} className='mt-1 w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm text-slate-900' />
               </label>
             </div>
           </fieldset>;
@@ -3447,7 +3465,15 @@ function AppliedChallengeView(props) {
     }
   };
   const renderFactPicker = () => <ol className='list-decimal space-y-3 ps-5 text-sm'>{data.brief.factSources.map((fact, index) => <li key={fact.id}><p>{fact.text}</p>{fact.sourceLocation && <p className='mt-1 text-xs text-slate-600'>{fact.sourceLocation}</p>}<button type='button' className='aps-button mt-2' onClick={() => connectLessonFact(fact.id)} aria-label={_apsFill(tx('applied_challenge.ledger.connect_aria', 'Connect lesson fact {n} to my evidence'), { n: index + 1 })}>{tx('applied_challenge.ledger.connect', 'Connect to my evidence')}</button></li>)}</ol>;
-  const renderReference = () => <details data-help-key='applied_challenge_reference' className='aps-reference min-w-0 rounded-2xl bg-slate-50 p-3' aria-label={tx('applied_challenge.reference.heading', 'Challenge reference')}>
+  const renderReference = () => <details data-help-key='applied_challenge_reference' onKeyDown={event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || !event.currentTarget.open || event.isComposing || event.nativeEvent?.isComposing) return;
+    const inner = event.target?.closest?.('details[open]');
+    const targetDetails = (inner && event.currentTarget.contains(inner)) ? inner : event.currentTarget;
+    event.preventDefault();
+    event.stopPropagation();
+    targetDetails.open = false;
+    targetDetails.querySelector('summary')?.focus();
+  }} className='aps-reference min-w-0 rounded-2xl bg-slate-50 p-3' aria-label={tx('applied_challenge.reference.heading', 'Challenge reference')}>
     <summary className='min-h-11 cursor-pointer text-sm font-bold text-slate-900'>{tx('applied_challenge.reference.nearby', 'Lesson ideas and requirements')}</summary>
     <p className='mt-2 text-sm leading-relaxed text-slate-700'>{bt(data.brief.context)}</p>
     {data.plan.learningTarget && <p className='mt-2 text-sm text-slate-700'>{bt(data.plan.learningTarget)}</p>}
@@ -3519,7 +3545,13 @@ function AppliedChallengeView(props) {
       <div className='mt-3 flex flex-wrap items-start gap-3 applied-challenge-no-print'>
         {!isTeacherMode && <button type='button' className='aps-button aps-primary' onClick={goToCurrentWork}>{reviewOpen ? tx('applied_challenge.resume.review', 'Go to my review') : workspaceProgress.started ? _apsFill(tx('applied_challenge.resume.stage', 'Continue in {stage}'), { stage: stageLabel(currentStage) }) : tx('applied_challenge.resume.start', 'Start writing')}</button>}
         {_apsCanOpenReadingSettings() && <button type='button' data-applied-reading-settings='true' className='aps-button' onClick={e => _apsOpenReadingSettings(e.currentTarget, t)} aria-label={tx('settings.reading_settings', 'Reading settings')} title={tx('settings.reading_settings', 'Reading settings')}><span aria-hidden="true">Aa</span></button>}
-      {ReadAloud && <details className='aps-reading-options min-w-0 applied-challenge-no-print'><summary className='min-h-11 cursor-pointer text-sm font-semibold text-slate-700'>{tx('applied_challenge.reading.short', 'Read or listen')}</summary><ReadAloud resource={props.referenceResource || generatedContent} canPrepare={isTeacherMode && isEditing} allowRuntimeAi={allowRuntimeAi} t={t} voiceSpeed={props.voiceSpeed} voiceVolume={props.voiceVolume} stopPlayback={props.stopPlayback} onActiveSegment={segment => { if (segment.phaseId) goToPhase(segment.phaseId); }} /></details>}
+      {ReadAloud && <details className='aps-reading-options min-w-0 applied-challenge-no-print' onKeyDown={event => {
+        if (event.key !== 'Escape' || event.defaultPrevented || !event.currentTarget.open || event.isComposing || event.nativeEvent?.isComposing) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector('summary')?.focus();
+      }}><summary className='min-h-11 cursor-pointer text-sm font-semibold text-slate-700'>{tx('applied_challenge.reading.short', 'Read or listen')}</summary><ReadAloud resource={props.referenceResource || generatedContent} canPrepare={isTeacherMode && isEditing} allowRuntimeAi={allowRuntimeAi} t={t} voiceSpeed={props.voiceSpeed} voiceVolume={props.voiceVolume} stopPlayback={props.stopPlayback} onActiveSegment={segment => { if (segment.phaseId) goToPhase(segment.phaseId); }} /></details>}
       </div>
       {SharingCheck && isTeacherMode && <SharingCheck resource={generatedContent} t={t} />}
     </header>
@@ -3578,7 +3610,19 @@ function AppliedChallengeView(props) {
         {visualEditor && ImageEditor && <ImageEditor sourceDataUrl={visualEditor} onApply={result => { cancelVisualGeneration(); updateVisual({ image: result.dataUrl }); setVisualEditor(null); }} onCancel={() => setVisualEditor(null)} />}
       </>)}
     </> : <>
-      <nav data-help-key='applied_challenge_stages' className='aps-stage-nav applied-challenge-no-print' aria-label={tx('applied_challenge.navigation', 'Problem-solving stages')}>{APPLIED_CHALLENGE_STAGES.map((stage, index) => <button key={stage.id} type='button' className='aps-button' aria-label={(index + 1) + '. ' + stageLabel(stage)} aria-current={!reviewOpen && index === stageIndex ? 'step' : undefined} onClick={() => goToStage(index)}><span className='aps-stage-number' aria-hidden='true'>{index + 1}.</span> <span>{stageLabel(stage)}</span></button>)}</nav>
+      <nav data-help-key='applied_challenge_stages' className='aps-stage-nav applied-challenge-no-print' aria-label={tx('applied_challenge.navigation', 'Problem-solving stages')} onKeyDown={event => {
+        if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft' && event.key !== 'Home' && event.key !== 'End') return;
+        const btns = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+        const cur = btns.indexOf(event.target);
+        if (cur < 0 || btns.length < 2) return;
+        let rtl = false;
+        try { rtl = getComputedStyle(event.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+        const nextIdx = event.key === 'Home' ? 0 : event.key === 'End' ? btns.length - 1
+          : (cur + (event.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1) + btns.length) % btns.length;
+        event.preventDefault();
+        btns[nextIdx]?.focus();
+      }}>{APPLIED_CHALLENGE_STAGES.map((stage, index) => <button key={stage.id} type='button' className='aps-button' aria-label={(index + 1) + '. ' + stageLabel(stage)} aria-current={!reviewOpen && index === stageIndex ? 'step' : undefined} onClick={() => goToStage(index)}><span className='aps-stage-number' aria-hidden='true'>{index + 1}.</span> <span>{stageLabel(stage)}</span></button>)}</nav>
       <div className='my-3 flex flex-wrap items-center justify-between gap-2'><p className='text-sm text-slate-600' aria-live='polite'>{reviewOpen ? tx('applied_challenge.review.heading', 'Review my response') : _apsFill(tx('applied_challenge.workspace.stage_progress', '{stage} · Step {number} of 5'), { stage: stageLabel(currentStage), number: stageIndex + 1 })}</p><button type='button' className='aps-button applied-challenge-no-print' aria-pressed={!focusMode} onClick={() => { setFocusMode(!focusMode); setReviewOpen(false); }}>{focusMode ? tx('applied_challenge.focus.show_all', 'Show all steps') : tx('applied_challenge.focus.one_step', 'Focus on one step')}</button></div>
       {(recoveryEntries.length > 0 || recoveryMessage) && <aside className='my-3 rounded-xl border border-amber-300 bg-amber-50 p-3 applied-challenge-no-print' aria-label={tx('applied_challenge.undo.heading', 'Recover a recent change')}>
         <p role='status' className='text-sm text-amber-950'>{recoveryMessage || recoveryLabel}</p>

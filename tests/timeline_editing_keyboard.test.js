@@ -29,6 +29,79 @@ const items=()=>Array.isArray(api.current.data)?api.current.data:api.current.dat
 const moveButton=(index,direction)=>rows()[index].querySelector('[data-timeline-move="'+direction+'"]')||rows()[index].querySelectorAll('button')[direction==='up'?0:1];
 function key(node,key,props={}){const e=new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,...props});act(()=>node.dispatchEvent(e));return e;}
 function clickMove(index,direction){const button=moveButton(index,direction);act(()=>{button.focus();button.click();});}
+describe('Sequence Builder step navigation', () => {
+  it('keeps the seven targets, picker, keyboard shortcuts and Back to top separate from lesson navigation', () => {
+    const slot = document.createElement('div');
+    document.body.append(slot);
+    const { createPortal } = require(resolve('desktop/web-app/node_modules/react-dom'));
+    const calls = mount({ extra: { placeTimelineJump: nav => createPortal(nav, slot) } });
+    host.id = 'allo-resource';
+    host.tabIndex = -1;
+    host.style.overflowY = 'auto';
+    host.scrollTo = vi.fn();
+    expect(slot.children).toHaveLength(0);
+    const sequence = Array.from({ length: 7 }, (_, index) => ({ date: 'Day ' + (index + 1), event: 'Description ' + index }));
+    act(() => {
+      api.setCurrent(resource => ({ ...resource, data: { items: sequence } }));
+      api.setEditing(false);
+    });
+    const controls = [...slot.querySelectorAll('[data-timeline-jump-pill]')];
+    expect(controls).toHaveLength(7);
+    expect(host.querySelector('[data-timeline-jump]')).toBeNull();
+    const target = index => host.querySelector('[data-timeline-destination="' + index + '"]');
+    controls.forEach((control, index) => {
+      target(index).scrollIntoView = vi.fn();
+      act(() => control.click());
+      expect(document.activeElement).toBe(target(index));
+      expect(target(index).scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }));
+      expect(control.getAttribute('aria-current')).toBe('step');
+    });
+    const picker = slot.querySelector('[data-timeline-jump-picker]');
+    expect(picker.getAttribute('aria-label')).toBe('Jump to step');
+    expect(picker.options).toHaveLength(8);
+    act(() => { picker.value = '0'; picker.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(document.activeElement).toBe(target(0));
+    expect(key(document.activeElement, 'ArrowRight', { altKey: true }).defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(target(1));
+    expect(key(picker, 'ArrowRight', { altKey: true }).defaultPrevented).toBe(false);
+    expect(key(document.body, 'ArrowLeft', { altKey: true }).defaultPrevented).toBe(false);
+    act(() => slot.querySelector('[data-resource-scroll-top]').click());
+    expect(host.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
+    expect(document.activeElement).toBe(host);
+    host.style.overflowY = 'visible';
+    const editor = host.querySelector('[data-timeline-view]');
+    editor.scrollIntoView = vi.fn();
+    act(() => slot.querySelector('[data-resource-scroll-top]').click());
+    expect(editor.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }));
+    expect(slot.querySelector('[aria-current]')).toBeNull();
+    expect(api.current.id).toBe('sequence');
+    expect(items()).toEqual(sequence);
+    expect(calls.move).not.toHaveBeenCalled();
+    expect(calls.history).not.toHaveBeenCalled();
+    act(() => api.setEditing(true));
+    expect(slot.children).toHaveLength(0);
+  });
+
+  it('omits hidden answers from titles and announcements and keeps long sequences compact', () => {
+    mount();
+    act(() => api.setEditing(false));
+    act(() => host.querySelector('[data-timeline-mask-mode="events"]').click());
+    const first = host.querySelector('[data-timeline-jump-pill]');
+    expect(first.title).not.toContain('Plant the seed');
+    act(() => first.click());
+    expect(host.querySelector('[role="status"]').textContent).not.toContain('Plant the seed');
+    act(() => api.setCurrent(resource => ({ ...resource, id: 'long', data: Array.from({ length: 12 }, (_, n) => ({ event: String(n) })) })));
+    expect(host.querySelector('[data-timeline-jump-pill]')).toBeNull();
+    expect(host.querySelector('[data-timeline-jump-picker]').options).toHaveLength(13);
+  });
+
+  it.each([{isTeacherMode:false,isIndependentMode:false},{isTimelineGame:true}])('does not give away a student or game sequence %j', extra => {
+    mount({ extra });
+    act(() => api.setEditing(false));
+    expect(host.querySelector('[data-timeline-jump]')).toBeNull();
+  });
+});
+
 describe('Timeline teacher keyboard editing',()=>{
   it.each([false,true])('keeps repeated row shortcuts on the same moved item (array=%s)',array=>{
     const calls=mount({array});act(()=>rows()[3].focus());key(document.activeElement,'ArrowUp',{altKey:true});expect(document.activeElement).toBe(rows()[2]);expect(items()[2].event).toBe('Measure the plant');

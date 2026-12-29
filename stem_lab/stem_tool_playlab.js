@@ -73,6 +73,37 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     document.head.appendChild(st);
   })();
 
+  // ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-playlab-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-playlab-forced-colors-css';
+    var scopes = ['[data-stem-tool-shell="playlab"]', '.playlab-root', '.playlab-field-shell'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.playlab-gameplan-card,.playlab-mystery-card)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
   // ── Focus-visible outline (WCAG 2.4.7) ──
   (function() {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-playlab-focus-css')) return;
@@ -3932,6 +3963,17 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       }, []);
       // First-completion celebration state.
       var _plCeleb = React.useState(null);
+      var _plCvdState = React.useState(false);
+      var plCvdSafe = _plCvdState[0];
+      var setPlCvdSafe = _plCvdState[1];
+      var PL_CVD = {
+        hazard: '#D55E00',      // Okabe-Ito Vermilion (defenders / rushers / hazards)
+        hazardStroke: '#FED7AA',
+        goal: '#009E73',        // Okabe-Ito Bluish Green (open target / goal zone)
+        collectible: '#E69F00', // Okabe-Ito Orange (ball / routes / collectibles)
+        player: '#0072B2',      // Okabe-Ito Blue (offense / player sprite)
+        sky: '#56B4E9'          // Okabe-Ito Sky Blue (secondary highlight)
+      };
       var plCeleb = _plCeleb[0];
       var setPlCeleb = _plCeleb[1];
       // Mirror persistent slice to window slot + localStorage.
@@ -5695,23 +5737,42 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           }
           canvas._plLayout = { labels: fbLabels, tokens: fbTokens };
           // Defenders: red squares (zone / man) and small dark squares (rushers).
+          // In Colorblind-Safe Sprite & HUD Palette mode, hazards render as Okabe-Ito Vermilion (#D55E00) triangles/diamonds.
           frame.defenders.forEach(function(D) {
             var dx0 = map.px(D.y), dy0 = map.py(D.x);
             if (D.mode === 'rush') {
-              gfx.fillStyle = plIsContrast ? '#000000' : '#7f1d1d';
-              gfx.strokeStyle = plIsContrast ? '#ff5555' : '#fca5a5';
-              gfx.lineWidth = 1.4;
-              gfx.fillRect(dx0 - 5.5, dy0 - 5.5, 11, 11);
-              gfx.strokeRect(dx0 - 5.5, dy0 - 5.5, 11, 11);
+              gfx.fillStyle = plIsContrast ? '#000000' : (plCvdSafe ? PL_CVD.hazard : '#7f1d1d');
+              gfx.strokeStyle = plIsContrast ? '#ff5555' : (plCvdSafe ? PL_CVD.hazardStroke : '#fca5a5');
+              gfx.lineWidth = 1.6;
+              if (plCvdSafe) {
+                gfx.beginPath();
+                gfx.moveTo(dx0, dy0 - 7);
+                gfx.lineTo(dx0 + 7, dy0 + 6);
+                gfx.lineTo(dx0 - 7, dy0 + 6);
+                gfx.closePath();
+                gfx.fill(); gfx.stroke();
+              } else {
+                gfx.fillRect(dx0 - 5.5, dy0 - 5.5, 11, 11);
+                gfx.strokeRect(dx0 - 5.5, dy0 - 5.5, 11, 11);
+              }
               return;
             }
             var hw = R - 1;
-            if (!plIsContrast) { gfx.fillStyle = 'rgba(2,6,23,0.4)'; gfx.fillRect(dx0 - hw + 2, dy0 - hw + 3, hw * 2, hw * 2); }
-            _plRoundRectPath(dx0 - hw, dy0 - hw, hw * 2, hw * 2, 4);
-            gfx.fillStyle = plIsContrast ? '#000000' : '#dc2626';
+            if (!plIsContrast && !plCvdSafe) { gfx.fillStyle = 'rgba(2,6,23,0.4)'; gfx.fillRect(dx0 - hw + 2, dy0 - hw + 3, hw * 2, hw * 2); }
+            if (plCvdSafe) {
+              gfx.beginPath();
+              gfx.moveTo(dx0, dy0 - hw - 2);
+              gfx.lineTo(dx0 + hw + 2, dy0);
+              gfx.lineTo(dx0, dy0 + hw + 2);
+              gfx.lineTo(dx0 - hw - 2, dy0);
+              gfx.closePath();
+            } else {
+              _plRoundRectPath(dx0 - hw, dy0 - hw, hw * 2, hw * 2, 4);
+            }
+            gfx.fillStyle = plIsContrast ? '#000000' : (plCvdSafe ? PL_CVD.hazard : '#dc2626');
             gfx.fill();
-            gfx.strokeStyle = plIsContrast ? '#ff5555' : '#fecaca';
-            gfx.lineWidth = 1.5;
+            gfx.strokeStyle = plIsContrast ? '#ff5555' : (plCvdSafe ? PL_CVD.hazardStroke : '#fecaca');
+            gfx.lineWidth = plCvdSafe ? 2 : 1.5;
             gfx.stroke();
             gfx.fillStyle = '#ffffff';
             gfx.font = 'bold 12px system-ui'; gfx.textAlign = 'center'; gfx.textBaseline = 'middle';
@@ -5736,25 +5797,31 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
             for (var ri = 0; ri < sim.reads.length; ri++) if (sim.reads[ri].id === p.id) rd = sim.reads[ri];
             // After the play: green ring = was open, on every receiver (the film room).
             if (revealed && d.showOpen && rd && rd.open && !d.runActive) {
-              gfx.strokeStyle = plIsContrast ? '#00ff00' : '#4ade80';
+              gfx.strokeStyle = plIsContrast ? '#00ff00' : (plCvdSafe ? PL_CVD.goal : '#4ade80');
               gfx.lineWidth = 3;
               gfx.beginPath(); gfx.arc(ox0, oy0, R + 6, 0, Math.PI * 2); gfx.stroke();
+              if (plCvdSafe) {
+                gfx.fillStyle = PL_CVD.goal;
+                gfx.font = 'bold 11px system-ui';
+                gfx.fillText('\u2605', ox0 + R + 5, oy0 - R - 2);
+              }
             }
             if (isTarget) {
-              gfx.strokeStyle = plIsContrast ? '#ffff00' : '#fde047';
+              gfx.strokeStyle = plIsContrast ? '#ffff00' : (plCvdSafe ? PL_CVD.collectible : '#fde047');
               gfx.lineWidth = 3;
               gfx.beginPath(); gfx.arc(ox0, oy0, R + 3, 0, Math.PI * 2); gfx.stroke();
             }
             if (p.id === pickedPlayerId && !d.runActive) {
               gfx.save();
-              gfx.strokeStyle = '#facc15'; gfx.lineWidth = 2.5;
+              gfx.strokeStyle = plCvdSafe ? PL_CVD.sky : '#facc15'; gfx.lineWidth = 2.5;
               if (typeof gfx.setLineDash === 'function') gfx.setLineDash([4, 3]);
               gfx.beginPath(); gfx.arc(ox0, oy0, R + 8, 0, Math.PI * 2); gfx.stroke();
               gfx.restore();
             }
-            var fill = p.role === 'QB' ? '#fbbf24' : p.role === 'RB' ? '#fb923c' : '#f8fafc';
-            var hi = p.role === 'QB' ? '#fef9c3' : p.role === 'RB' ? '#fed7aa' : '#ffffff';
-            _plDrawActorToken(ox0, oy0, R, plIsContrast ? '#ffffff' : fill, plIsContrast ? '#ffffff' : hi, '#0f172a', PL_CODE[p.id] || p.id, '#0f172a', 12);
+            var fill = plCvdSafe ? (p.role === 'QB' ? PL_CVD.collectible : p.role === 'RB' ? PL_CVD.sky : PL_CVD.player) : (p.role === 'QB' ? '#fbbf24' : p.role === 'RB' ? '#fb923c' : '#f8fafc');
+            var hi = plCvdSafe ? '#ffffff' : (p.role === 'QB' ? '#fef9c3' : p.role === 'RB' ? '#fed7aa' : '#ffffff');
+            var tokenInk = plCvdSafe && p.role !== 'QB' && p.role !== 'RB' ? '#ffffff' : '#0f172a';
+            _plDrawActorToken(ox0, oy0, R, plIsContrast ? '#ffffff' : fill, plIsContrast ? '#ffffff' : hi, '#0f172a', PL_CODE[p.id] || p.id, tokenInk, 12);
           });
           // The ball
           if (frame.ball) {
@@ -6221,7 +6288,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       }, [play.id, coverage.id, safeLosX, d.showZones, d.showRoutes, d.showOpen,
           d.customPositions, d.runActive, d.runT, d.runOutcome, d.targetId, d.revealSig,
           d.sport, d.formationId, d.conceptId, d.shapeId, d.showXG, d.soccerOptId,
-          d.down, d.drillStats, pickedPlayerId, canvasSize.w, canvasSize.h, plReducedLive, ctx.isContrast, mysteryHidden]);
+          d.down, d.drillStats, pickedPlayerId, canvasSize.w, canvasSize.h, plReducedLive, ctx.isContrast, mysteryHidden, plCvdSafe]);
 
       // ── UI ──
       function playLabChoiceButtonStyle(sel, opts) {
@@ -6325,7 +6392,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
         )
       ) : null;
 
-      return h('div', { className: 'playlab-root', style: { background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 12, color: 'var(--allo-stem-text, #f1f5f9)', maxWidth: 1100, margin: '0 auto' } },
+      return h('div', { className: 'playlab-root', 'data-playlab-cvd-active': plCvdSafe ? '1' : '0', style: { background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 12, color: 'var(--allo-stem-text, #f1f5f9)', maxWidth: 1100, margin: '0 auto' } },
         // Scenario intro card — pops when a one-click teaching demo loads.
         // Surfaces the scenario's `teach` paragraph + discussion questions
         // before the play runs (previously hover-only on the chip).
@@ -6462,8 +6529,42 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                 __alloT('stem.playlab.pill_explored', 'Studied'), ' ',
                 h('strong', null, String(Object.keys(d.playsViewed || {}).length) + '/' + PLAYS.length)),
               missionsOn && h('span', { className: 'playlab-telemetry-pill' },
-                '🎯 ', h('strong', null, __alloT('stem.playlab.pill_drill_active', 'Drill Active')))
+                '🎯 ', h('strong', null, __alloT('stem.playlab.pill_drill_active', 'Drill Active'))),
+              h('button', {
+                type: 'button',
+                'data-playlab-cvd': '1',
+                'aria-pressed': plCvdSafe ? 'true' : 'false',
+                onClick: function() {
+                  var nextCvd = !plCvdSafe;
+                  setPlCvdSafe(nextCvd);
+                  var msg = nextCvd
+                    ? __alloT('stem.playlab.cvd_on_sr', 'Colorblind-safe Okabe-Ito sprite and HUD palette enabled with shape cues for hazards, goals, and collectibles.')
+                    : __alloT('stem.playlab.cvd_off_sr', 'Standard sprite and HUD palette restored.');
+                  if (typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+                },
+                className: 'playlab-starter-chip',
+                style: plCvdSafe ? { background: '#0072B2', borderColor: '#56B4E9', color: '#ffffff' } : undefined
+              }, (plCvdSafe ? '\u2713 ' : '') + __alloT('stem.playlab.cvd_btn', 'Colorblind Sprite & HUD'))
             )
+          ),
+          plCvdSafe && h('div', {
+            'data-playlab-cvd-legend': '1',
+            role: 'note',
+            'aria-label': __alloT('stem.playlab.cvd_legend_aria', 'Colorblind-safe Okabe-Ito sprite and HUD shape cues'),
+            style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8, paddingTop: 8, borderTop: '1px solid rgba(148,163,184,0.3)' }
+          },
+            [
+              { id: 'hazard', label: '\u25B2\u25C6 Hazard / Defender', bg: '#D55E00', fg: '#ffffff' },
+              { id: 'goal', label: '\u2605 Goal / Open Target', bg: '#009E73', fg: '#ffffff' },
+              { id: 'collectible', label: '\u2B21 Collectible / Ball & Route', bg: '#E69F00', fg: '#0f172a' },
+              { id: 'player', label: '\u25CF Player / Offense', bg: '#0072B2', fg: '#ffffff' }
+            ].map(function(c) {
+              return h('span', {
+                key: c.id,
+                'data-playlab-cvd-cue': c.id,
+                style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 9px', borderRadius: 999, fontSize: 11, fontWeight: 800, background: c.bg, color: c.fg, border: '1px solid rgba(255,255,255,0.35)' }
+              }, c.label);
+            })
           )
         ),
         // ── Play Catalog summary band ──

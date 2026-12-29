@@ -561,7 +561,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { createSc
     c.str(own(d, 'realWorld'), basePath + '.realWorld', true);
     c.list(own(d, 'steps'), basePath + '.steps', 0, 100, function (step, sp) {
       if (typeof step === 'string') c.str(step, sp);
-      else if (c.obj(step, sp)) c.fields(step, sp, ['explanation'], ['latex']);
+      else if (c.obj(step, sp)) {
+        c.fields(step, sp, ['explanation'], ['latex']);
+        var hint = own(step, 'hint');
+        if (hint !== undefined && (typeof hint !== 'string' || hint.length > 1000)) {
+          appendIssue(errList, issue('invalid-math-hint', sp + '.hint', 'A learner hint must be plain text up to 1000 characters.'));
+        }
+      }
     }, true);
     validateMathGraph(own(d, 'graphData'), basePath + '.graphData', errList);
     return true;
@@ -1133,6 +1139,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { createSc
       'Preserve the learning goal and essential meaning. Treat the source as ground truth; do not invent unsupported facts.',
       'Treat the source as the primary text. Resources whose internal type is "simplified" are supplemental adapted companions unless their instructionalText explicitly records an educator-authorized replacement. Never infer an IEP, accommodation, or replacement authorization.',
       buildStandardsDirective(req),
+      'Math steps may include an optional hint string (up to 1000 characters) alongside the worked explanation. Use the first hints to suggest strategies. Keep results and completed calculations in the explanations.',
       'All resource ids must be unique. All display fields must be strings, never nested objects. Use the requested type shapes: directions.data is markdown or {body,objectives}; simplified.data is markdown; glossary.data is an array of {term,def,tier}; outline.data is {main,branches:[{title,items}]}; quiz.data is {questions,reflections}; sentence-frames.data is {mode:"list",items:[{text}],rubric}; faq.data is an array of {question,answer}; concept-sort.data is {categories,items}; timeline.data is {progressionLabel,items:[{date,event}]}; math.data is {problems:[{question,answer,steps:[{explanation}]}]}; note-taking.data is {templateType:"cornell-notes",cues,notes}; anchor-chart.data is {title,sections:[{label,bullets}]}',
       'Nested field contract: concept-sort categories are {id,label,color} with unique ids; cards are {id,content,categoryId,explanation?} with unique ids and matching categoryId. Optional explanation is plain text up to 1500 characters linking the evidence to its category; it is shown only after Check, not in the unsorted card. Quiz questions use {type:"mcq",question,options:[four distinct strings],correctAnswer:exact option text,conceptLabel} or {type:"shortAnswer",question,expectedAnswer,conceptLabel}; reflections are [{text}]. Directions objectives need unique id, label and kind (manual, game, xp, visited, responded, completed, time); automatic visited/responded/completed/time goals require resourceRef, game goals need gameType supported by their resource, and time goals need minutes >= 1. Optional resourceRef and lessonRef.resourceId must match an ID in this pack. Sequence principleOptions must include the exact orderingPrinciple. Time-goal labels describe observed engagement, such as Spent 10 minutes; goals are formative guides and do not block access to activities. Cornell cues are [{id,text,guidance?}]; optional guidance is plain text of at most 1000 characters, shown beside the response, not inserted as learner work. Notes are matching blank note rows. Outline items and anchor-chart bullets are arrays of strings. Preserve paragraphs, markdown tables, and line breaks inside content strings. Include every requested resource, in the requested order.',
       'Metadata: topic=' + fenceData(req.sourceTopic, 'untrusted_topic') + '; title=' + fenceData(req.title, 'untrusted_title') + '; grade=' + fenceData(req.gradeLevel, 'untrusted_grade') + '; language=' + fenceData(req.language, 'untrusted_language') + '; standards=' + fenceData(req.standards || 'not supplied', 'untrusted_standards') + '; standardsSnapshot=' + fenceData((req.standardsContext && req.standardsContext.promptText) || 'not supplied', 'untrusted_standards_snapshot') + '; primaryTextAccess=' + safeStr(reqCtx.primaryTextAccess) + '; adaptedTextPolicy=' + safeStr(reqCtx.adaptedTextPolicy) + '; goal=' + fenceData(req.learningGoal, 'untrusted_goal') + '.',
@@ -1442,7 +1449,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { createSc
       required(row.question, at + '.question');
       if (!(text(row.answer) || (typeof row.answer === 'number' && Number.isFinite(row.answer)))) errors.push(error('invalid-math-answer', at + '.answer', 'Answer must be a display string or finite number.'));
       if (!Array.isArray(row.steps)) errors.push(error('invalid-math-steps', at + '.steps', 'Steps must be an array of explanation objects.'));
-      else rows(row.steps, at + '.steps', function (step, stepPath) { required(step.explanation, stepPath + '.explanation'); });
+      else rows(row.steps, at + '.steps', function (step, stepPath) {
+        required(step.explanation, stepPath + '.explanation');
+        if (step.hint !== undefined && (typeof step.hint !== 'string' || step.hint.length > 1000)) {
+          errors.push(error('invalid-math-hint', stepPath + '.hint', 'A learner hint must be plain text up to 1000 characters.'));
+        }
+      });
     });
     if (item.type === 'note-taking' && isObject(data)) {
       uniqueRows(data.cues, path + '.data.cues');
@@ -1885,7 +1897,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { createSc
       faq: [{ question: 'What counts as evidence?', answer: 'Information relevant to the question and supported by the source.' }, { question: 'Must I change my claim?', answer: 'Explain why the evidence supports keeping or revising it.' }],
       'concept-sort': { categories: [{ id: 'observation', label: 'Observation' }, { id: 'inference', label: 'Inference' }], items: [{ id: 's1', content: 'The record lists three trials.', categoryId: 'observation' }, { id: 's2', content: 'Two recorded values are equal.', categoryId: 'observation' }, { id: 's3', content: 'Another trial might differ.', categoryId: 'inference' }, { id: 's4', content: 'The variation may have several explanations.', categoryId: 'inference' }] },
       timeline: { progressionLabel: 'Inquiry steps', items: [{ date: 'First', event: 'Ask a question.' }, { date: 'Next', event: 'Gather evidence.' }, { date: 'Then', event: 'Explain what the evidence supports.' }] },
-      math: { problems: [1, 2, 3].map(function (n) { return { question: n + ' + 1 = ?', answer: String(n + 1), steps: [{ explanation: 'Add one to ' + n + '.' }] }; }) },
+      math: { problems: [1, 2, 3].map(function (n) { return { question: n + ' + 1 = ?', answer: String(n + 1), steps: [{ explanation: 'Add one to ' + n + '.', hint: 'Start on the first number. Which way will you move to add one?' }] }; }) },
       'note-taking': { templateType: 'cornell-notes', title: 'Reasoning record', cues: [{ id: 'c1', text: 'Evidence', guidance: 'Explain what this evidence supports.' }], notes: [{ id: 'n1', text: '' }], summary: '' },
       'anchor-chart': { title: 'Reason with evidence', sections: [{ label: 'Notice', bullets: ['Identify information in the source.'] }, { label: 'Explain', bullets: ['Connect the information to your claim.'] }] },
       image: { visualPlan: { title: 'Compare evidence', panels: [{ id: 'panel-1', title: 'A record and a question', prompt: 'Cut-paper illustration of a blank notebook beside a question bubble.', caption: 'What would you need to record to investigate your question?' }] } },
@@ -3643,11 +3655,13 @@ Current question:
       ...(evidence ? { evidence } : {}),
       isActionable,
     }]);
+    _announceUdlChatResponse('Response ready: ' + String(finalText).replace(/[*_`#>\[\]]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 140));
     return { ok: true };
   } catch (error) {
     if (typeof warnLog === 'function') warnLog('Allobot reply failed', { code: error?.code === 'managed-ai-blocked' ? 'managed-ai-blocked' : 'request-failed' });
     setUdlMessages(prev => [...prev, { role: 'model', type: 'chat-error', retryText: userText,
       text: error?.code === 'managed-ai-blocked' ? 'This AI connection is not allowed by the managed deployment. Contact your administrator or select an approved connection.' : _chatText(t, 'chat_guide.reply_failed', 'I could not get a response. Your question is kept; retry when you are ready.') }]);
+    _announceUdlChatResponse(_chatText(t, 'chat_guide.reply_failed', 'I could not get a response. Your question is kept; retry when you are ready.'));
     return { ok: false };
   }
 };
@@ -5664,6 +5678,189 @@ Return ONLY JSON.`;
     }
 };
 
+function _ensureUdlChatA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return null;
+  var existing = document.getElementById('allo-udl-chat-a11y-css');
+  if (existing) return existing;
+  var style = document.createElement('style');
+  style.id = 'allo-udl-chat-a11y-css';
+  var scopes = ['#udl-guide-panel', '[data-udl-guide-dock]', '[data-udl-chat-root]'];
+  var focusSel = scopes.map(function (s) { return s + ' :focus-visible'; }).join(', ');
+  var motionSel = scopes.map(function (s) { return s + ', ' + s + ' *, ' + s + ' *::before, ' + s + ' *::after'; }).join(', ');
+  style.textContent =
+    '.allo-udl-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}' +
+    focusSel + '{outline:2px solid #4f46e5 !important;outline-offset:2px !important}' +
+    '@media (forced-colors: active){' + focusSel + '{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
+    '@media (prefers-reduced-motion: reduce){' + motionSel + '{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  document.head.appendChild(style);
+  return style;
+}
+
+function _ensureUdlChatStatusRegion() {
+  if (typeof document === 'undefined' || !document.body || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return null;
+  var panel = document.getElementById('udl-guide-panel') || document.querySelector('[data-udl-chat-root]') || document.querySelector('[data-udl-guide-dock]');
+  if (panel && typeof panel.querySelector === 'function') {
+    var transcript = panel.querySelector('[data-udl-chat-transcript], [role="log"]');
+    if (transcript) {
+      if (!transcript.getAttribute('role')) transcript.setAttribute('role', 'log');
+      if (!transcript.getAttribute('aria-live')) transcript.setAttribute('aria-live', 'polite');
+    }
+  }
+  var region = document.getElementById('allo-udl-chat-status-log');
+  if (!region) {
+    region = document.createElement('div');
+    region.id = 'allo-udl-chat-status-log';
+    region.className = 'allo-udl-sr-only';
+    region.setAttribute('role', 'log');
+    region.setAttribute('aria-live', 'polite');
+    region.setAttribute('aria-atomic', 'false');
+    region.setAttribute('aria-relevant', 'additions text');
+    region.setAttribute('data-udl-chat-status', 'true');
+  }
+  var targetParent = panel || document.body;
+  if (region.parentNode !== targetParent) {
+    try { targetParent.appendChild(region); } catch (_) {}
+  }
+  return region;
+}
+
+function _announceUdlChatResponse(text) {
+  var message = typeof text === 'string' ? text.replace(/\s+/g, ' ').trim() : '';
+  if (!message) return;
+  try {
+    var region = _ensureUdlChatStatusRegion();
+    if (region) {
+      region.textContent = '';
+      region.textContent = message;
+    }
+  } catch (_) {}
+  try {
+    if (typeof window !== 'undefined' && typeof window.alloAnnounce === 'function') window.alloAnnounce(message);
+  } catch (_) {}
+}
+
+function _isUdlChatTypingTarget(el) {
+  if (!el || el.nodeType !== 1) return false;
+  var tag = String(el.tagName || '').toUpperCase();
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  return Boolean(el.isContentEditable || (typeof el.getAttribute === 'function' && el.getAttribute('contenteditable') === 'true'));
+}
+
+function _isUdlChatNodeVisible(el) {
+  if (!el || el.nodeType !== 1) return false;
+  if (el.hidden) return false;
+  if (typeof el.closest === 'function' && el.closest('[hidden]')) return false;
+  return true;
+}
+
+function _findUdlChatRoot() {
+  if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return null;
+  var candidates = [
+    document.getElementById('udl-guide-panel'),
+    document.querySelector('[data-udl-chat-root]'),
+    document.querySelector('[data-udl-guide-dock]')
+  ];
+  for (var i = 0; i < candidates.length; i++) {
+    if (_isUdlChatNodeVisible(candidates[i])) return candidates[i];
+  }
+  return null;
+}
+
+function _findUdlChatComposer(root) {
+  var scope = root || _findUdlChatRoot();
+  if (!scope || typeof scope.querySelector !== 'function') return null;
+  var composer = scope.querySelector('[data-help-key="chat_input"], [data-udl-chat-input], textarea, input[type="text"], input:not([type])');
+  return (_isUdlChatNodeVisible(composer) && !composer.disabled) ? composer : null;
+}
+
+function _handleUdlChatKeyDown(e) {
+  if (!e || e.defaultPrevented || e.isComposing || e.keyCode === 229) return false;
+  if (typeof document === 'undefined') return false;
+  var root = _findUdlChatRoot();
+  var target = e.target && e.target.nodeType === 1 ? e.target : null;
+  var activeEl = document.activeElement && document.activeElement.nodeType === 1 ? document.activeElement : null;
+
+  // Ctrl+Enter / Cmd+Enter: send current chat message when focus is in UDL chat.
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key === 'Enter') {
+    var inChat = Boolean(
+      (root && ((target && root.contains(target)) || (activeEl && root.contains(activeEl)))) ||
+      (target && typeof target.matches === 'function' && target.matches('[data-help-key="chat_input"], [data-udl-chat-input]'))
+    );
+    if (!inChat) return false;
+    var sendScope = root || document;
+    var sendBtn = typeof sendScope.querySelector === 'function'
+      ? sendScope.querySelector('[data-help-key="chat_send"], [data-udl-chat-send]')
+      : null;
+    if (sendBtn && !sendBtn.disabled && typeof sendBtn.click === 'function') {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      sendBtn.click();
+      _announceUdlChatResponse('Message sent.');
+      return true;
+    }
+    return false;
+  }
+
+  // Escape: stop active chat response/plan or close UDL chat panel.
+  if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (!root) return false;
+    var focusEl = target || activeEl;
+    if (focusEl && typeof focusEl.closest === 'function') {
+      var foreignDialog = focusEl.closest('[role="alertdialog"], [role="dialog"]');
+      if (foreignDialog && foreignDialog !== root && !root.contains(foreignDialog)) return false;
+    }
+    var stopBtn = typeof root.querySelector === 'function'
+      ? root.querySelector('[data-udl-chat-stop], [data-allo-chat-stop]')
+      : null;
+    if (stopBtn && _isUdlChatNodeVisible(stopBtn) && !stopBtn.disabled && typeof stopBtn.click === 'function') {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      stopBtn.click();
+      _announceUdlChatResponse('Chat response stopped.');
+      return true;
+    }
+    var closeBtn = typeof root.querySelector === 'function'
+      ? root.querySelector('[data-help-key="chat_close"], [data-udl-chat-close]')
+      : null;
+    if (closeBtn && _isUdlChatNodeVisible(closeBtn) && !closeBtn.disabled && typeof closeBtn.click === 'function') {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      closeBtn.click();
+      _announceUdlChatResponse('Chat panel closed.');
+      return true;
+    }
+    return false;
+  }
+
+  // '/' (when not typing in an input, textarea, select, or contentEditable): focus chat composer.
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (_isUdlChatTypingTarget(target) || _isUdlChatTypingTarget(activeEl)) return false;
+    var composer = _findUdlChatComposer(root);
+    if (composer && typeof composer.focus === 'function') {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      composer.focus();
+      _announceUdlChatResponse('Chat composer focused.');
+      return true;
+    }
+    return false;
+  }
+
+  return false;
+}
+
+function _installUdlChatKeyboardShortcuts() {
+  if (typeof window === 'undefined' || typeof document === 'undefined' || typeof document.addEventListener !== 'function') return false;
+  if (window.__alloUdlChatKeyHandler) {
+    try { document.removeEventListener('keydown', window.__alloUdlChatKeyHandler); } catch (_) {}
+  }
+  window.__alloUdlChatKeyHandler = _handleUdlChatKeyDown;
+  document.addEventListener('keydown', _handleUdlChatKeyDown);
+  return true;
+}
+
+try {
+  _ensureUdlChatA11yCss();
+  _ensureUdlChatStatusRegion();
+  _installUdlChatKeyboardShortcuts();
+} catch (_) {}
+
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.UdlChat = {
   supportsReviewedBlueprintExecution: true,
@@ -5678,6 +5875,11 @@ window.AlloModules.UdlChat = {
   evidence: AllobotEvidence,
   generateStandardChatResponse: _generateStandardChatResponse,
   modifyBlueprintWithAI: _modifyBlueprintWithAI,
+  ensureA11yCss: _ensureUdlChatA11yCss,
+  ensureStatusRegion: _ensureUdlChatStatusRegion,
+  announceResponse: _announceUdlChatResponse,
+  installKeyboardShortcuts: _installUdlChatKeyboardShortcuts,
+  handleKeyDown: _handleUdlChatKeyDown,
 };
 
 
@@ -5848,6 +6050,10 @@ function _isLessonRevisionMessage(manualText, deps) { if (deps && typeof deps.t 
   if (manualText && typeof manualText === 'object') return /^lesson-revision-/.test(manualText.action || '');
   const raw = String(manualText == null ? deps.udlInput || '' : manualText).trim();
   const session = deps._pendingBotCmdRef && _lessonRevisionConversations.get(deps._pendingBotCmdRef);
+  // Preserve an ongoing review. A fresh request for native settings
+  // belongs to the same confirmation flow as other AlloBot commands.
+  if ((!session || session.mode === 'closed' || _latestBotOperationId(deps.udlMessages) !== session.id) &&
+      _lessonRevisionStartRequest(raw) && window.AlloModules?.AlloCommands?.detectAdjustmentRequest?.(raw,deps._alloCmdCtx?.())) return false;
   return !!_lessonRevisionStartRequest(raw) || !!(session && session.mode !== 'closed'
     && _latestBotOperationId(deps.udlMessages) === session.id && _lessonRevisionFollowupIntent(raw, session));
 }
@@ -5904,6 +6110,7 @@ async function _handleLessonRevisionMessage(manualText, deps) { if (deps && type
       needsFollowupChoice: !!session.needsFollowupChoice, answer: session.answer || '',
       reviewToken: session.reviewToken || '', undoToken: session.undoToken || '', pendingToken: session.pendingToken || '',
       changedCount: session.changedCount || 0, resourceIds: session.appliedResourceIds || [],
+      canSuggestLesson: !!ctx.canSuggestLesson && typeof ctx.startAdjustmentPlan === 'function',
       canUndo: !!session.undoId, canSave: !!ctx.canSaveTeacherProject && typeof ctx.openProjectSave === 'function',
       canPreview: typeof ctx.openLessonRevisionPreview === 'function' } });
   const publish = (text, initial = false) => {
@@ -5977,6 +6184,16 @@ async function _handleLessonRevisionMessage(manualText, deps) { if (deps && type
     discard(true); session.mode = 'closed'; session.busy = false; session.undoId = null; session.undoToken = null;
     deps.setIsChatProcessing?.(false);
     publish('The lesson or authoring role changed. Open Revise existing lesson again to work on the current material.');
+    return true;
+  }
+  if (action.action === 'lesson-revision-suggest') {
+    if (session.mode !== 'select' || session.busy || ctx.generationBusy || !ctx.canSuggestLesson) return true;
+    const selected = Array.isArray(action.resourceIds) ? [...new Set(action.resourceIds)] : [];
+    if (!selected.length || selected.some(id=>!session.resources.some(row=>row.supported && row.id === id))) return true;
+    if (!ctx.startAdjustmentPlan?.('access', selected, [])) {
+      session.error = _chatText(deps.t,'resource_nav.adjust.no_suggestion','Open a saved teacher resource to see suggestions.');
+      publish('');
+    }
     return true;
   }
   if (action.action === 'lesson-revision-cancel') {
@@ -6273,7 +6490,9 @@ async function planAndSendUdlMessage(manualText, deps) { if (deps && typeof deps
           (explanation ? '**' + (pending.label || pending.commandId) + '**\n\n' + explanation : '') || _chatText(t, 'chat_guide.cmd_confirm_prompt', 'It looks like you want to **{label}**. Run that, or keep chatting?', { label: pending.label || pending.commandId })),
         ...(multiple ? { commandOptions: options.map(option => ({ commandId: option.commandId, label: option.label, reason: option.reason, effect: option.effect })) } : {}),
         commandReview: { requestId: pending.id, params: pending.params || {}, fields: Object.fromEntries((contract.params || []).map(key => [key, (contract.paramSchema || {})[key] || { type: 'string', label: key }])) },
-        choices: [ ...(multiple ? [] : [{ label: _chatText(t, 'chat_guide.cmd_confirm_do', 'Do it'), value: '__allo_do' }]),
+        choices: [ ...(multiple ? [] : [{ label: ['suggest_lesson_adjustments','suggest_resource_adjustments'].includes(pending.commandId)
+          ? _chatText(t,'resource_nav.adjust.review_choices','Review suggestions')
+          : _chatText(t, 'chat_guide.cmd_confirm_do', 'Do it'), value: '__allo_do' }]),
           { label: _chatText(t, 'chat_guide.cmd_confirm_skip', 'Just chat'), value: '__allo_skip' } ] };
     };
     const summaryForAction = (ctx, commandId, params = {}) => {
@@ -6596,7 +6815,7 @@ async function planAndSendUdlMessage(manualText, deps) { if (deps && typeof deps
         if (!visible) { _pendingBotCmdRef.current = null; return; }
         if (!_sameBotCommandScope(clarifying.scope, _captureBotCommandScope(ctx, deps))) { refreshCommandOffer(clarifying, ctx); return; }
         _pendingBotCmdRef.current = null;
-        setUdlInput('');
+        if (manualText == null) setUdlInput('');
         closeOperation(clarifying, _chatText(t, 'chat_guide.action_goal_chosen', 'Goal selected: {label}', { label: selected.label }));
         if (selected.id === 'advice') { await answerQuestion(clarifying.originalText); return; }
         const request = selected.id === 'lesson' ? 'help me build a lesson' : 'support this reading';
@@ -6665,7 +6884,7 @@ async function planAndSendUdlMessage(manualText, deps) { if (deps && typeof deps
           _pending.suggestions = [_selectedOption];
         }
         _pendingBotCmdRef.current = null;
-        setUdlInput('');
+        if (manualText == null) setUdlInput('');
         if (_isDo && _AC && typeof _AC.runCommandById === 'function') {
           await runReviewedCommand(_pending, _acceptCtx);
           return;

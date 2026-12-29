@@ -1623,7 +1623,7 @@ function FabStack(props) {
             data-help-key="fab_toggle"
           >
             <Wrench size={isFabDocked && !isFabExpanded ? 18 : 20} aria-hidden="true" />
-            {!(isFabDocked && !isFabExpanded) && <span className="text-sm font-black">{toolsTitle}</span>}
+            {(!isFabDocked || isFabExpanded || (props.placeLauncher && (activeView === 'sentence-frames' || activeView === 'concept-sort'))) && <span className="text-sm font-black">{toolsTitle}</span>}
             {!dictationIsActive && activeToolCount > 0 && (
               <span
                 data-active-tools-count={activeToolCount}

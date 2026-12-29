@@ -42,11 +42,11 @@ function printMix(key){
   return (i===base?'<h2>Optional returns after a different task</h2>':'')+
    '<div class="paper-item"><b>'+label+'. '+c.q+'</b><p>'+(key?c.proof+' · '+c.caption:'My answer ________________________________')+'</p></div>';
  }).join('');
- el('paper').innerHTML='<div class="mix-sheet'+(key?' teacher-key':'')+'"><small>AlloFlow Packets · '+heading+'</small><h1>Mixed review</h1>'+
+ setSafeDom(el('paper'),'<div class="mix-sheet'+(key?' teacher-key':'')+'"><small>AlloFlow Packets · '+heading+'</small><h1>Mixed review</h1>'+
   '<p>'+(key?'Wait for a first response. Model one difficult step, hide it, then ask for the whole problem again.':
     'Work in order. Write, point, draw or tell a partner. Take the time you need.')+'</p>'+content+
   '<p class="gap">'+(key?'If the second turn needed a model, try the related return after a break. Record help separately.':
-    'Choose one problem. How can you check your answer?')+'</p></div>';
+    'Choose one problem. How can you check your answer?')+'</p></div>');
  window.print();
 }
 function mixAdvice(summary){

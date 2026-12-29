@@ -180,7 +180,7 @@ describe('Submission Inbox UI localization', () => {
     });
     expect(closeCount).toBe(1);
   });
-  it('uses an accessible asynchronous alert dialog for destructive preset decisions', () => {
+  it('uses a labeled confirmation with a cancel option for each preset, rubric and grade decision', () => {
     const source = readFileSync(resolve(process.cwd(), 'view_submission_inbox_source.jsx'), 'utf8');
     expect(source).not.toMatch(/\bconfirm\s*\(/);
     expect(source).toContain("role: 'alertdialog'");
@@ -188,5 +188,14 @@ describe('Submission Inbox UI localization', () => {
     expect(source).toContain("'aria-describedby': 'submission-confirm-message'");
     expect(source).toContain('confirmationCancelRef.current?.focus()');
     expect(source).toMatch(/if \(event\.key === 'Escape'\) \{[^\n]*event\.preventDefault\(\);\s*finishConfirmation\(false\);/);
-    expect(source.match(/await requestConfirmation\(/g)).toHaveLength(2);
+    const decisions = [...source.matchAll(/await requestConfirmation\(\{([\s\S]*?)\}\)/g)].map(match => match[1]);
+    for (const decision of decisions) {
+      expect(decision).toMatch(/\bconfirmLabel:/);
+      expect(decision).toMatch(/\bcancelLabel:/);
+    }
+    // Saving over a named preset and importing a library are distinct actions.
+    expect(decisions.filter(d => d.includes("tr('Overwrite existing presets?')"))).toHaveLength(2);
+    for (const action of ["tr('Delete preset?')", 'educator_hub.export_examples', 'educator_hub.class_clear_title', 'educator_hub.book_remove']) {
+      expect(decisions.some(d => d.includes(action)), action).toBe(true);
+    }
   });});

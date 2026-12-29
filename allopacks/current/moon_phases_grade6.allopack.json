@@ -107,6 +107,40 @@
             "label": "I looked at the real Moon and named its phase before checking",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "mp-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "mp-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "mp-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "mp-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "mp-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "mp-frames",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "mp-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "mp-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -139,7 +173,67 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: Light arrows from a golden source at left point toward a sphere whose left half is pale and right half dark.",
               "caption": "A side view of illumination: approximately one hemisphere faces the Sun outside a lunar eclipse. The phase seen from Earth depends on our viewing direction. The dark side of this sphere is its own night side, not Earth’s shadow.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-9er-bfa9e1a2",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "sunlit-side",
+                  "label": "Sunlit side",
+                  "description": "Follow the rays to the half of the Moon facing the Sun. A different view from Earth can hide some of that light.",
+                  "x": 59,
+                  "y": 51,
+                  "check": {
+                    "resourceRef": "mp-quiz",
+                    "itemKey": "question-9577eb0921"
+                  },
+                  "explain": {
+                    "resourceRef": "mp-frames",
+                    "itemKey": "frame-e642389f7d"
+                  },
+                  "reading": {
+                    "resourceRef": "mp-reading",
+                    "cue": "Sun-facing hemisphere",
+                    "glossaryRef": "mp-glossary",
+                    "term": "Phase"
+                  },
+                  "practice": {
+                    "question": "At a crescent phase, how much of the entire Moon is sunlit?",
+                    "first": "Only the narrow crescent",
+                    "second": "About half of the Moon’s surface",
+                    "correctIndex": 1,
+                    "hint": "Imagine looking from near the Sun, along the arrows."
+                  }
+                },
+                {
+                  "id": "day-meets-night",
+                  "label": "Day meets night",
+                  "description": "The terminator separates lunar day from lunar night. The half facing away from the Sun is in darkness.",
+                  "x": 70,
+                  "y": 56,
+                  "check": {
+                    "resourceRef": "mp-quiz",
+                    "itemKey": "question-f3038b21ce"
+                  },
+                  "explain": {
+                    "resourceRef": "mp-frames",
+                    "itemKey": "frame-919a01e1da"
+                  },
+                  "reading": {
+                    "resourceRef": "mp-reading",
+                    "cue": "called the terminator"
+                  },
+                  "practice": {
+                    "question": "What creates the ordinary day-night boundary here?",
+                    "first": "The Moon’s own curved surface",
+                    "second": "Earth moving in front of the Sun",
+                    "correctIndex": 0,
+                    "hint": "Follow a ray toward the dark half. Which object is already in the way?"
+                  }
+                }
+              ]
             },
             {
               "id": "mn-lesson-2",
@@ -152,7 +246,69 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: Eight disks form two rows: dark, right crescent, right half, right gibbous; full, left gibbous, left half, left crescent.",
               "caption": "Read the top row left to right, then the bottom row left to right: new, waxing crescent, first quarter, waxing gibbous, full, waning gibbous, third quarter, waning crescent. The cycle averages 29.5 days. Orientation is a northern-up textbook convention; sky orientation varies.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-mfr-24d088ac",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-narrow-crescent",
+                  "label": "A narrow crescent",
+                  "description": "A sliver of the illuminated half faces us. The unlit part of the disk is still there.",
+                  "x": 40,
+                  "y": 32,
+                  "check": {
+                    "resourceRef": "mp-quiz",
+                    "itemKey": "question-f3038b21ce"
+                  },
+                  "explain": {
+                    "resourceRef": "mp-frames",
+                    "itemKey": "frame-37989d2abb"
+                  },
+                  "reading": {
+                    "resourceRef": "mp-reading",
+                    "cue": "less than half of its visible",
+                    "glossaryRef": "mp-glossary",
+                    "term": "Crescent"
+                  },
+                  "practice": {
+                    "question": "What changes as the crescent grows toward first quarter?",
+                    "first": "More of the Moon receives sunlight",
+                    "second": "More of the sunlit side faces Earth",
+                    "correctIndex": 1,
+                    "hint": "Separate the face you can see from the whole sphere."
+                  }
+                },
+                {
+                  "id": "first-quarter",
+                  "label": "First quarter",
+                  "description": "A half-lit disk appears about one quarter of the way through a cycle.",
+                  "x": 62,
+                  "y": 32,
+                  "check": {
+                    "resourceRef": "mp-quiz",
+                    "itemKey": "question-88b1a624af"
+                  },
+                  "explain": {
+                    "resourceRef": "mp-frames",
+                    "itemKey": "frame-37989d2abb"
+                  },
+                  "reading": {
+                    "resourceRef": "mp-reading",
+                    "cue": "roughly a week later",
+                    "glossaryRef": "mp-glossary",
+                    "term": "Phase"
+                  },
+                  "practice": {
+                    "question": "What does the word quarter tell you here?",
+                    "first": "The part of the cycle completed",
+                    "second": "The part of the visible disk lit",
+                    "correctIndex": 0,
+                    "hint": "Compare the half disk with its place between new and full."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -288,7 +444,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: Three Moon disks progress from a right-lit crescent to a right-lit half and a right-lit gibbous.",
               "caption": "Waxing means the sunlit portion of the visible disk is increasing. Read left to right. The Moon itself does not gain surface area or create more light.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-d1n-394089cd",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "growing-light",
+                  "label": "Growing light",
+                  "description": "The bright area increases from left to right through the sequence. The last disk is waxing gibbous.",
+                  "x": 80,
+                  "y": 52,
+                  "explain": {
+                    "resourceRef": "mp-frames",
+                    "itemKey": "frame-9e3f37bfd4"
+                  },
+                  "reading": {
+                    "resourceRef": "mp-reading",
+                    "cue": "visible illuminated fraction is growing",
+                    "glossaryRef": "mp-glossary",
+                    "term": "Waxing"
+                  },
+                  "practice": {
+                    "question": "Which evidence supports waxing if all three pictures are turned upside down?",
+                    "first": "The bright part sits on a particular side",
+                    "second": "The bright fraction increases over time",
+                    "correctIndex": 1,
+                    "hint": "Follow the arrows and compare the fractions, even when the pictures rotate."
+                  }
+                },
+                {
+                  "id": "record-the-view",
+                  "label": "Record the view",
+                  "description": "The first disk has a narrow bright strip. A single view can look different from another location.",
+                  "x": 20,
+                  "y": 51,
+                  "explain": {
+                    "resourceRef": "mp-frames",
+                    "itemKey": "frame-9e3f37bfd4"
+                  },
+                  "reading": {
+                    "resourceRef": "mp-reading",
+                    "cue": "appear rotated with viewing",
+                    "glossaryRef": "mp-glossary",
+                    "term": "Crescent"
+                  },
+                  "practice": {
+                    "question": "What extra evidence would settle whether a crescent is growing?",
+                    "first": "A dated view from the next clear night",
+                    "second": "A larger print of this same picture",
+                    "correctIndex": 0,
+                    "hint": "Look for a comparison across time with a known viewing orientation."
+                  }
+                }
+              ]
             },
             {
               "id": "mn-lesson-4",
@@ -407,7 +617,69 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free diagram: The Sun, Earth and a small copper Moon align from left to right; a narrowing dark region extends from Earth around the Moon.",
               "caption": "Lunar eclipse geometry: Sun–Earth–Moon. The Moon is near full and enters Earth’s shadow. Total lunar eclipses can look copper red; partial and penumbral eclipses look different. Only the central shadow is shown. Sizes and distances are not to scale.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-a6b-574e233f",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "moon-in-shadow",
+                  "label": "Moon in shadow",
+                  "description": "Here Earth is between the Sun and the Moon. The small Moon lies inside Earth’s shadow.",
+                  "x": 79,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "mp-quiz",
+                    "itemKey": "question-585bb4683d"
+                  },
+                  "explain": {
+                    "resourceRef": "mp-frames",
+                    "itemKey": "frame-1dfea195ef"
+                  },
+                  "reading": {
+                    "resourceRef": "mp-reading",
+                    "cue": "Moon enters Earth's shadow",
+                    "glossaryRef": "mp-glossary",
+                    "term": "Eclipse"
+                  },
+                  "practice": {
+                    "question": "Which change would prevent this lunar eclipse at full moon?",
+                    "first": "The Moon passes above the shadow",
+                    "second": "The Moon moves into the darker center",
+                    "correctIndex": 0,
+                    "hint": "Compare the Moon’s path with the cone behind Earth."
+                  }
+                },
+                {
+                  "id": "a-flat-view-of-alignment",
+                  "label": "A flat view of alignment",
+                  "description": "This side view shows an alignment that does not happen every orbit. The Moon can pass above or below it.",
+                  "x": 42,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "mp-quiz",
+                    "itemKey": "question-a7f11d468f"
+                  },
+                  "explain": {
+                    "resourceRef": "mp-frames",
+                    "itemKey": "frame-a6a7b8efa1"
+                  },
+                  "reading": {
+                    "resourceRef": "mp-reading",
+                    "cue": "flat diagrams omit",
+                    "glossaryRef": "mp-glossary",
+                    "term": "Orbit"
+                  },
+                  "practice": {
+                    "question": "Why can the diagram give the impression of a monthly eclipse?",
+                    "first": "It shows Earth between two bodies",
+                    "second": "It leaves out the tilt of the Moon’s orbit",
+                    "correctIndex": 1,
+                    "hint": "Imagine raising one edge of the Moon’s orbital path."
+                  }
+                }
+              ]
             },
             {
               "id": "mn-lesson-6",
@@ -746,7 +1018,8 @@
               "Only the side that faces Earth, since that side never changes"
             ],
             "correctAnswer": "Approximately half, the hemisphere facing the Sun",
-            "conceptLabel": "illuminated hemisphere"
+            "conceptLabel": "illuminated hemisphere",
+            "studyKey": "question-9577eb0921"
           },
           {
             "type": "mcq",
@@ -758,7 +1031,8 @@
               "The Moon moved along its orbit, so we see the lit half from a new angle"
             ],
             "correctAnswer": "The Moon moved along its orbit, so we see the lit half from a new angle",
-            "conceptLabel": "phases are angles"
+            "conceptLabel": "phases are angles",
+            "studyKey": "question-88b1a624af"
           },
           {
             "type": "mcq",
@@ -770,7 +1044,8 @@
               "The crescent is caused by the Sun's shadow, not Earth's"
             ],
             "correctAnswer": "Earth’s cast shadow causes lunar eclipses, not ordinary phases",
-            "conceptLabel": "phases are angles"
+            "conceptLabel": "phases are angles",
+            "studyKey": "question-f3038b21ce"
           },
           {
             "type": "mcq",
@@ -782,7 +1057,8 @@
               "Any phase, because eclipses depend on weather rather than position"
             ],
             "correctAnswer": "Full moon, because the Moon is on the far side of Earth from the Sun",
-            "conceptLabel": "eclipse geometry"
+            "conceptLabel": "eclipse geometry",
+            "studyKey": "question-585bb4683d"
           },
           {
             "type": "mcq",
@@ -794,7 +1070,8 @@
               "Eclipses only happen in years when the Moon is closest to Earth"
             ],
             "correctAnswer": "The Moon's orbit is tilted, so it usually passes above or below Earth's shadow",
-            "conceptLabel": "eclipse geometry"
+            "conceptLabel": "eclipse geometry",
+            "studyKey": "question-a7f11d468f"
           },
           {
             "type": "shortAnswer",
@@ -829,22 +1106,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "Outside a lunar eclipse, approximately ____ of the Moon receives sunlight because ____."
+            "text": "Outside a lunar eclipse, approximately ____ of the Moon receives sunlight because ____.",
+            "studyKey": "frame-e642389f7d"
           },
           {
-            "text": "We see different phases because the Moon ____ Earth, so we see the lit half from ____."
+            "text": "We see different phases because the Moon ____ Earth, so we see the lit half from ____.",
+            "studyKey": "frame-37989d2abb"
           },
           {
-            "text": "Phases are not caused by Earth's shadow because ____."
+            "text": "Phases are not caused by Earth's shadow because ____.",
+            "studyKey": "frame-919a01e1da"
           },
           {
-            "text": "A lunar eclipse happens at ____ moon when ____; a solar eclipse happens at ____ moon when ____."
+            "text": "A lunar eclipse happens at ____ moon when ____; a solar eclipse happens at ____ moon when ____.",
+            "studyKey": "frame-1dfea195ef"
           },
           {
-            "text": "Eclipses do not happen every month because ____."
+            "text": "Eclipses do not happen every month because ____.",
+            "studyKey": "frame-a6a7b8efa1"
           },
           {
-            "text": "Across successive observations, the illuminated fraction ____; that suggests ____ (waxing or waning). My viewing orientation was ____."
+            "text": "Across successive observations, the illuminated fraction ____; that suggests ____ (waxing or waning). My viewing orientation was ____.",
+            "studyKey": "frame-9e3f37bfd4"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Astronomer |\n|---|---|---|---|\n| The one fact | Does not mention half lit | States half lit | States half lit AND uses it to explain a phase |\n| Shadow trap | Blames Earth's shadow for phases | Avoids shadow for phases | Explains exactly when Earth's shadow does matter |\n| Vocabulary | Everyday words | 2-3 glossary words correct | Orbit, phase, eclipse, waxing or waning all used precisely |"

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Wave 70 (2026-12-02):
 // - Zero-pipe-syntax visual card editors across remaining Choice Board & SEL textareas
-// - 7 curated Unit Playlist starter arcs & 34 stage catalog entries (K-12 + Transition)
+// - 12 curated Unit Playlist starter arcs & 43 stage catalog entries (K-12 + Transition)
 // - Literacy CBM shared UDL print-default sync & 1-click ORF/NWF/LNF/RAN follow-up handoffs
 // - End-to-end closed-loop MTSS #import-draft + automatic #f-batch-names pre-fill across makers
 import { describe, expect, it } from 'vitest';
@@ -98,10 +98,16 @@ describe('Wave 70 — Visual Card Editors Across Remaining Choice Board & SEL Fi
   });
 });
 
-describe('Wave 70 — Expanded Unit Playlists (7 Curated Arcs & 34 Catalog Stages)', () => {
-  it('ships 34 catalog stages and 7 K-12/Transition starter arcs that verify closed and round-trip on reopen', () => {
-    expect(PL.STAGE_CATALOG).toHaveLength(34);
+describe('Wave 70 — Expanded Unit Playlists (12 Curated Arcs & 43 Catalog Stages)', () => {
+  it('ships 43 catalog stages and 12 K-12/Transition starter arcs that verify closed and round-trip on reopen', () => {
+    expect(PL.STAGE_CATALOG).toHaveLength(43);
     const catalogIds = PL.STAGE_CATALOG.map((s) => s.id);
+    expect(new Set(catalogIds).size).toBe(43);
+    expect(catalogIds.slice(34)).toEqual([
+      'st_morph_bridge_vccv', 'st_morph_builder_affix', 'st_morph_adv_roots',
+      'st_gram_bridge_complete', 'st_gram_builder_subord', 'st_gram_adv_parallel',
+      'st_comp_hilo_first_shift', 'st_comp_hs_urban_canopy', 'st_comp_arg_solar',
+    ]);
     for (const id of [
       'st_civic_branches_choice',
       'st_stem_circuit_parallel',

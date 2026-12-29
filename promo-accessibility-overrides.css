@@ -53,7 +53,31 @@
     .promo-home-lede { color: var(--site-muted, #000000); }
     .tool-card-category, .tool-access-label { color: var(--site-link, #0000ee); }
 }
+.btn-primary:focus-visible,
+.nav-links .cta-btn:focus-visible,
+.back-to-top:focus-visible,
+.tool-card-category:focus-visible,
+.tool-access-label:focus-visible {
+    outline: 3px solid var(--site-link, #4338ca);
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .btn-primary,
+    .nav-links .cta-btn,
+    .back-to-top {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
 @media (forced-colors: active) {
     .promo-home-heading, .promo-home-lede { color: CanvasText; }
     .tool-card-category, .tool-access-label { color: LinkText; }
+    .btn-primary:focus-visible,
+    .nav-links .cta-btn:focus-visible,
+    .back-to-top:focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 2px;
+    }
 }

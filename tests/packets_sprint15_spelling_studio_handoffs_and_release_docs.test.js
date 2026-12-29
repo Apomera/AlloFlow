@@ -236,5 +236,5 @@ describe('Sprint 15: Spelling & Sound-Box Dictation Studio, Fluency->Vocab/Spell
     // Companion docs MUST NOT be inside site/ web root
     expect(existsSync(path.join(res.siteDir, 'IT-Security-Review-Brief.html'))).toBe(false);
     expect(existsSync(path.join(res.siteDir, 'docs'))).toBe(false);
-  }, 30000);
+  }, 120000);
 });

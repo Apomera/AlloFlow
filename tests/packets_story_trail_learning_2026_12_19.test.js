@@ -913,7 +913,7 @@ describe('Story Trail reading and listening activities', () => {
     const ctx = lesson({ subject:'math', words:'8+7' },bank,{onListeningChange:id => attached.push(id)});
     const use = practice(ctx);
     ctx.act('listen-library');
-    expect(ctx.all('[data-st-listening-select] option')).toHaveLength(30);
+    expect(ctx.all('[data-st-listening-select] option')).toHaveLength(63);
     expect(ctx.q('dialog').dataset.stListening).toBe('math1');
     use('listen-assign');
     pick(ctx,'read2'); use('listen-assign'); use('listen-assign');

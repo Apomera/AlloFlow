@@ -98,12 +98,12 @@ exports[`math/logic graph cluster render goldens (default state) > renders + pin
 
 exports[`math/logic graph cluster render goldens (default state) > renders + pins a digest for inequality 1`] = `
 {
-  "buttons": 44,
+  "buttons": 45,
   "circles": 6,
   "inputs": 8,
-  "lengthBucket": 174,
+  "lengthBucket": 175,
   "paths": 1,
-  "sha": "14408ba1298e696b",
+  "sha": "64a9d0757b1642a1",
   "svgs": 2,
 }
 `;

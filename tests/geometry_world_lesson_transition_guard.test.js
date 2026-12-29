@@ -49,7 +49,7 @@ function makeEngine(records = [block(0, 'halfA', 3), block(7, 'quarter', 1, 'woo
     euler: { x: 0, y: 0, z: 0, setFromQuaternion: vi.fn() }, velocity: vector(),
     clock: { getElapsedTime: () => 0, getDelta: () => 0.016 }, sessionLog: [], geometryHomeLessons: [],
     endShowcase: vi.fn(), cancelDrawing: vi.fn(), clearBuildBatchPreview: vi.fn(), clearLayerFocus: vi.fn(),
-    releaseInput: vi.fn(), refreshAllAO: vi.fn(), fillBlocks: vi.fn(), createNPC: vi.fn(),
+    releaseInput: vi.fn(), refreshAllAO: vi.fn(), fillBlocks: vi.fn(), createNPC: vi.fn(), beginArrival: vi.fn(),
     placeBlock(x, y, z, type, shape, rotation) { put(engine, { x, y, z, type, shape, rotation }); return true; },
     loadLesson() {}, removeBlock() {}, getBlocksArr() { return Object.values(engine.blocks); }
   };
@@ -94,7 +94,7 @@ function snapshot(engine) {
 
 function expectPreserved(engine, before) {
   expect(snapshot(engine)).toEqual(before);
-  for (const name of ['clearWorld', 'endShowcase', 'cancelDrawing', 'clearBuildBatchPreview', 'clearLayerFocus'])
+  for (const name of ['clearWorld', 'endShowcase', 'cancelDrawing', 'clearBuildBatchPreview', 'clearLayerFocus', 'beginArrival'])
     expect(engine[name]).not.toHaveBeenCalled();
   expect(engine._previewReviewCamera.dispose).not.toHaveBeenCalled();
   expect(engine.logEvent).not.toHaveBeenCalled();
@@ -497,6 +497,7 @@ describe('mounted callers preserve the learner workspace and offer usable recove
     expect(view.engine.clearWorld).toHaveBeenCalledTimes(1); expect(view.bucket().showSaveRecovery).toBe(false);
     expect(view.bucket().showGeometryHome).toBe(false); expect(view.bucket().activeLesson).toBe('areaSurface');
     expect(view.engine.sessionLog.filter(event => event.type === 'lesson_load')).toHaveLength(1);
+    expect(view.engine.beginArrival).toHaveBeenCalledTimes(1);
   });
 
   it('requires a second named confirmation before leaving and keeps earlier saved bytes untouched', () => {

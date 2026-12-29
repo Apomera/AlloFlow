@@ -32,7 +32,7 @@
     return Object.assign({}, item, { drawing: drawing });
   }
 
-  // Zero-network built-in home-language glossary & family notes (6 curated languages matching Packets).
+  // Zero-network built-in home-language glossary & family notes (all 22 Packets home languages).
   var HOME_LANGS = {
     es: {
       code: 'es', voiceLang: 'es', name: 'Spanish', nativeName: 'Español', dir: 'ltr',
@@ -120,22 +120,22 @@
     },
     so: {
       code: 'so', voiceLang: 'so', name: 'Somali', nativeName: 'Soomaali', dir: 'ltr',
-      heading: 'Qoraal loogu talagalay qoyska', glossHeading: 'Erayada muhiimka ah',
+      heading: 'Fariin qoyska', glossHeading: 'Erayo muhiim ah',
       cuesHeading: 'Tallaabooyinka caawinta',
       cues: {
         promptCue: 'Kor u akhri su’aasha ama marka hore eeg sawirka.',
         stepA: 'Tallaabada A: Hel kooxda ama qaybta koowaad.',
-        stepB: 'Tallaabada B: Qaad tallaabadan xigta adigoo adeegsanaya qaabka.',
-        finishCue: 'Dhammaad: Sheeg wadarta oo sharax sidaad ku ogaatay.',
-        speechHint: 'Codka qalabka: riix Dhageyso (Alt+L) haddii cod offline ah jiro.'
+        stepB: 'Tallaabada B: Adeegso qaabka si aad u samayso tallaabada xigta.',
+        finishCue: 'Dhammaad: Sheeg wadarta oo sharax sida aad ku ogaatay.',
+        speechHint: 'Codka qalabka: riix Dhagayso (Alt+L) haddii cod offline ah jiro.'
       },
-      note: 'Tababarkan wuxuu shaqeeyaa internet la’aan, koonto la’aan, iyo AI la’aan. Ka codso ilmahaaga inuu erayadiisa ama sawir ku sharaxo hal su’aal.',
-      badge: 'Internet la’aan · Koonto la’aan · AI la’aan'
+      note: 'Tababarkan wuxuu shaqeeyaa internet la’aan, akoon la’aan, iyo AI la’aan. Ka codso ilmahaaga inuu ku sharaxo xalka hal su’aal erayadiisa ama sawir.',
+      badge: 'Internet la’aan · Akoon la’aan · AI la’aan'
     },
     ht: {
-      code: 'ht', voiceLang: 'ht', name: 'Haitian Creole', nativeName: 'Kreyòl Ayisyen', dir: 'ltr',
+      code: 'ht', voiceLang: 'ht', name: 'Haitian Creole', nativeName: 'Kreyòl ayisyen', dir: 'ltr',
       heading: 'Nòt pou fanmi an', glossHeading: 'Mo kle yo',
-      cuesHeading: 'Fraz èd etap pa etap',
+      cuesHeading: 'Etap pou ede',
       cues: {
         promptCue: 'Li pwoblèm nan awotvwa oswa gade desen an anvan.',
         stepA: 'Etap A: Jwenn premye gwoup la oswa premye pati a.',
@@ -143,118 +143,230 @@
         finishCue: 'Finisman: Bay total la epi eksplike kijan ou konnen.',
         speechHint: 'Vwa aparèy la: peze Koute (Alt+L) si gen yon vwa san entènèt.'
       },
-      note: 'Pratik sa a mache san entènèt, san kont, ak san AI. Mande pitit ou eksplike kijan li reflechi sou yon pwoblèm ak pwòp mo li oswa ak yon desen.',
-      badge: 'San entènèt · San kont · San AI'
+      note: 'Pratik sa a mache san entènèt, san kont, epi san IA. Mande pitit ou a eksplike kijan li rezoud youn nan pwoblèm yo ak pwòp mo li oswa ak yon desen.',
+      badge: 'San entènèt · San kont · San IA'
     },
     sw: {
       code: 'sw', voiceLang: 'sw', name: 'Swahili', nativeName: 'Kiswahili', dir: 'ltr',
       heading: 'Ujumbe kwa familia', glossHeading: 'Maneno muhimu',
       cuesHeading: 'Hatua za msaada',
       cues: {
-        promptCue: 'Soma swali kwa sauti au tazama mchoro kwanza.',
+        promptCue: 'Soma swali kwa sauti au angalia picha kwanza.',
         stepA: 'Hatua A: Tafuta kundi la kwanza au sehemu ya kwanza.',
-        stepB: 'Hatua B: Fanya hatua inayofuata kwa kutumia mfano.',
-        finishCue: 'Mwisho: Toa jumla na ueleze jinsi ulivyojua.',
-        speechHint: 'Sauti ya kifaa: bonyeza Sikiliza (Alt+L) ikiwa sauti ya nje ya mtandao ipo.'
+        stepB: 'Hatua B: Fanya hatua inayofuata ukitumia mfano.',
+        finishCue: 'Mwisho: Toa jumla na eleza jinsi unavyojua.',
+        speechHint: 'Sauti ya kifaa: bonyeza Sikiliza (Alt+L) kama sauti ya nje ya mtandao ipo.'
       },
-      note: 'Mazoezi haya hufanya kazi bila intaneti, bila akaunti na bila AI. Mwombe mtoto wako aeleze alivyofikiria swali moja kwa maneno yake au mchoro.',
+      note: 'Mazoezi haya hufanya kazi bila intaneti, bila akaunti, na bila AI. Mwombe mtoto wako aeleze alivyofikiria swali moja kwa maneno yake au mchoro.',
       badge: 'Bila intaneti · Bila akaunti · Bila AI'
     },
     fa: {
-      code: 'fa', voiceLang: 'fa', name: 'Farsi / Dari', nativeName: 'فارسی / دری', dir: 'rtl',
+      code: 'fa', voiceLang: 'fa', name: 'Dari / Farsi', nativeName: 'دری / فارسی', dir: 'rtl',
       heading: 'یادداشت برای خانواده', glossHeading: 'واژه‌های کلیدی',
-      cuesHeading: 'گام‌های کمکی',
+      cuesHeading: 'مراحل راهنما',
       cues: {
-        promptCue: 'ابتدا مسئله را با صدای بلند بخوانید یا به شکل نگاه کنید.',
-        stepA: 'گام A: گروه اول یا بخش اول را پیدا کنید.',
-        stepB: 'گام B: با کمک الگو گام بعدی را انجام دهید.',
-        finishCue: 'پایان: پاسخ نهایی را بگویید و توضیح دهید چگونه به آن رسیدید.',
-        speechHint: 'صدای دستگاه: اگر صدای آفلاین نصب است دکمه شنیدن (Alt+L) را بزنید.'
+        promptCue: 'مسئله را با صدای بلند بخوانید یا ابتدا به تصویر نگاه کنید.',
+        stepA: 'گام الف: اولین گروه یا بخش اول را پیدا کنید.',
+        stepB: 'گام ب: با کمک مدل مرحله بعدی را انجام دهید.',
+        finishCue: 'پایان: پاسخ کل را بگویید و توضیح دهید چگونه فهمیدید.',
+        speechHint: 'صدای دستگاه: اگر صدای آفلاین دارد، گزینه گوش دادن (Alt+L) را بزنید.'
       },
-      note: 'این تمرین کاملاً بدون اینترنت، بدون حساب کاربری و بدون هوش مصنوعی کار می‌کند. از فرزندتان بخواهید راه حل یک مسئله را با زبان خود یا نقاشی توضیح دهد.',
+      note: 'این تمرین بدون اینترنت، بدون حساب کاربری و بدون هوش مصنوعی کار می‌کند. از فرزندتان بخواهید روش حل یک مسئله را با کلمات خود یا با نقاشی توضیح دهد.',
       badge: 'بدون اینترنت · بدون حساب · بدون هوش مصنوعی'
     },
     ln: {
       code: 'ln', voiceLang: 'ln', name: 'Lingala', nativeName: 'Lingála', dir: 'ltr',
-      heading: 'Maloba mpo na libota', glossHeading: 'Maloba ya ntina',
-      cuesHeading: 'Matambe ya lisungi',
+      heading: 'Mokanda mpo na libota', glossHeading: 'Maloba ya ntina',
+      cuesHeading: 'Bitambe ya lisalisi',
       cues: {
         promptCue: 'Tángá motuna na mongongo makasi to talá elilingi liboso.',
         stepA: 'Etambe A: Luká etuluku ya liboso to eteni ya liboso.',
         stepB: 'Etambe B: Salá etambe elandi na lisalisi ya ndakisa.',
-        finishCue: 'Nsuka: Pesá motángo mobimba mpe limbolá ndenge oyebi.',
-        speechHint: 'Mongongo ya esaleli: finá Yoká (Alt+L) soki mongongo ya offline ezali.'
+        finishCue: 'Nsuka: Pesá motuya mobimba mpe limbolá ndenge oyebi.',
+        speechHint: 'Mongongo ya esaleli: finá Yoka (Alt+L) soki mongongo ya offline ezali.'
       },
-      note: 'Bomeki oyo esalaka kozanga intɛrnɛti, kozanga kɔ́ntɛ mpe kozanga AI. Sɛngá mwana alimbola ndenge asalaki motuna moko na maloba na ye to na mayemi.',
-      badge: 'Kozanga intɛrnɛti · Kozanga kɔ́ntɛ · Kozanga AI'
+      note: 'Momekano oyo esalaka kozanga internet, kozanga kɔnti, mpe kozanga AI. Sɛngá mwana na yo alimbola ndenge asali motuna moko na maloba na ye to elilingi.',
+      badge: 'Kozanga internet · Kozanga kɔnti · Kozanga AI'
     },
     rw: {
       code: 'rw', voiceLang: 'rw', name: 'Kinyarwanda', nativeName: 'Ikinyarwanda', dir: 'ltr',
-      heading: 'Ubutumwa bugenewe umuryango', glossHeading: 'Amagambo y’ingenzi',
+      heading: 'Ubutumwa ku muryango', glossHeading: 'Amagambo y’ingenzi',
       cuesHeading: 'Intambwe zifasha',
       cues: {
         promptCue: 'Soma ikibazo mu ijwi riranguruye cyangwa ubanze urebe ishusho.',
         stepA: 'Intambwe A: Shaka itsinda rya mbere cyangwa igice cya mbere.',
         stepB: 'Intambwe B: Kora intambwe ikurikira wifashishije icyitegererezo.',
-        finishCue: 'Gusoza: Tanga igiteranyo usobanure uko wabimenye.',
-        speechHint: 'Ijwi rya mudasobwa: kanda Umva (Alt+L) niba hari ijwi ridakenera interineti.'
+        finishCue: 'Isoza: Tanga igiteranyo kandi usobanure uko wabimenye.',
+        speechHint: 'Ijwi ry’igikoresho: kanda Umva (Alt+L) niba hari ijwi ridakenera interineti.'
       },
-      note: 'Iyi myitozo ikora nta interineti, nta konti kandi nta AI. Saba umwana gusobanura uko yatekereje ku kibazo kimwe akoresheje amagambo ye cyangwa ishusho.',
+      note: 'Uyu mwitozo ukora nta interineti, nta konti, kandi nta AI. Saba umwana wawe gusobanura uko yakoze ikibazo kimwe akoresheje amagambo ye cyangwa ishusho.',
       badge: 'Nta interineti · Nta konti · Nta AI'
     },
     rn: {
       code: 'rn', voiceLang: 'rn', name: 'Kirundi', nativeName: 'Ikirundi', dir: 'ltr',
-      heading: 'Ubutumwa bwagenewe umuryango', glossHeading: 'Amajambo nyamukuru',
-      cuesHeading: 'Intambwe zifasha',
+      heading: 'Ubutumwa ku muryango', glossHeading: 'Amajambo ngenderwako',
+      cuesHeading: 'Intambwe zo gufasha',
       cues: {
-        promptCue: 'Soma ikibazo n’ijwi rirenga canke ubanze urabe igishusho.',
+        promptCue: 'Soma ikibazo n’ijwi riranguruye canke ubanze urabe igicapo.',
         stepA: 'Intambwe A: Rondera umugwi wa mbere canke igice ca mbere.',
         stepB: 'Intambwe B: Kora intambwe ikurikira ukoresheje akarorero.',
-        finishCue: 'Gusoza: Tanga igitigiri cose usigure ingene wabimenye.',
-        speechHint: 'Ijwi ryo ku cuma: fyonda Umviriza (Alt+L) nimba hari ijwi rya offline.'
+        finishCue: 'Iherezo: Tanga igitigiri cose hanyuma usigure uko wabimenye.',
+        speechHint: 'Ijwi ry’icuma: fyonda Umviriza (Alt+L) nimba hari ijwi ryo hanze ya internet.'
       },
-      note: 'Iyi myimenyerezo ikora ata interineti, ata konte kandi ata AI. Saba umwana gusigura ingene yiyumviriye ku kibazo kimwe mu majambo yiwe canke igishusho.',
-      badge: 'Ata interineti · Ata konte · Ata AI'
+      note: 'Uyu mwimenyerezo ukora ata internet, ata konte, kandi ata AI. Saba umwana wawe asigure uko yatoye ikibazo kimwe mu majambo yiwe canke mu gicapo.',
+      badge: 'Ata internet · Ata konte · Ata AI'
     },
     ps: {
       code: 'ps', voiceLang: 'ps', name: 'Pashto', nativeName: 'پښتو', dir: 'rtl',
-      heading: 'کورنۍ ته یادښت', glossHeading: 'مهمې کلمې',
-      cuesHeading: 'مرستندویه ګامونه',
+      heading: 'د کورنۍ لپاره یادښت', glossHeading: 'مهمې کلمې',
+      cuesHeading: 'د مرستې ګامونه',
       cues: {
-        promptCue: 'لومړی پوښتنه په لوړ غږ ولولئ یا انځور وګورئ.',
-        stepA: 'ګام A: لومړۍ ډله یا لومړۍ برخه پیدا کړئ.',
-        stepB: 'ګام B: د بېلګې په مرسته بل ګام ترسره کړئ.',
-        finishCue: 'پای: ټولیز ځواب ووایاست او تشریح کړئ چې څنګه پوه شوئ.',
-        speechHint: 'د وسیلې غږ: که آفلاین غږ شته وي، واورئ (Alt+L) کښېکاږئ.'
+        promptCue: 'پوښتنه په لوړ غږ ولولئ یا لومړی انځور ته وګورئ.',
+        stepA: 'الف ګام: لومړۍ ډله یا لومړۍ برخه ومومئ.',
+        stepB: 'ب ګام: د بېلګې په مرسته بل ګام ترسره کړئ.',
+        finishCue: 'پای: ټولیزه پایله ووایئ او تشریح کړئ چې څنګه پوه شوئ.',
+        speechHint: 'د آلې غږ: که آفلاین غږ شته، واورئ (Alt+L) کېکاږئ.'
       },
-      note: 'دا تمرین بې انټرنېټه، بې حسابه او بې مصنوعي ځیرکتیا کار کوي. له خپل ماشوم وغواړئ چې د یوې پوښتنې حل په خپلو ټکو یا انځور کې تشریح کړي.',
-      badge: 'بې انټرنېټه · بې حسابه · بې مصنوعي ځیرکتیا'
+      note: 'دا تمرین بې انټرنټه، بې حسابه او بې مصنوعي ځیرکتیا کار کوي. له خپل ماشوم وغواړئ چې د یوې پوښتنې حل په خپلو خبرو یا انځور تشریح کړي.',
+      badge: 'بې انټرنټه · بې حسابه · بې AI'
+    },
+    uk: {
+      code: 'uk', voiceLang: 'uk', name: 'Ukrainian', nativeName: 'Українська', dir: 'ltr',
+      heading: 'Нотатка для родини', glossHeading: 'Ключові слова',
+      cuesHeading: 'Кроки підказки',
+      cues: {
+        promptCue: 'Прочитай задачу вголос або спершу подивись на малюнок.',
+        stepA: 'Крок A: Знайди першу групу або першу частину.',
+        stepB: 'Крок B: Зроби наступний крок за моделлю.',
+        finishCue: 'Фінал: Назви загальний результат і поясни, як ти дізнався.',
+        speechHint: 'Голос пристрою: натисніть Прослухати (Alt+L), якщо є офлайн-голос.'
+      },
+      note: 'Ця практика працює без інтернету, без облікового запису й без ШІ. Попросіть дитину пояснити розв’язання однієї задачі своїми словами або малюнком.',
+      badge: 'Без інтернету · Без акаунта · Без ШІ'
+    },
+    ru: {
+      code: 'ru', voiceLang: 'ru', name: 'Russian', nativeName: 'Русский', dir: 'ltr',
+      heading: 'Заметка для семьи', glossHeading: 'Ключевые слова',
+      cuesHeading: 'Подсказки по шагам',
+      cues: {
+        promptCue: 'Прочитай задачу вслух или сначала посмотри на рисунок.',
+        stepA: 'Шаг A: Найди первую группу или первую часть.',
+        stepB: 'Шаг B: Сделай следующий шаг по модели.',
+        finishCue: 'Итог: Назови общий ответ и объясни, как ты узнал.',
+        speechHint: 'Голос устройства: нажмите Слушать (Alt+L), если доступен офлайн-голос.'
+      },
+      note: 'Эта практика работает без интернета, без учётной записи и без ИИ. Попросите ребёнка объяснить ход решения одной задачи своими словами или рисунком.',
+      badge: 'Без интернета · Без аккаунта · Без ИИ'
+    },
+    hi: {
+      code: 'hi', voiceLang: 'hi', name: 'Hindi', nativeName: 'हिन्दी', dir: 'ltr',
+      heading: 'परिवार के लिए नोट', glossHeading: 'मुख्य शब्द',
+      cuesHeading: 'सहायता के चरण',
+      cues: {
+        promptCue: 'प्रश्न को ज़ोर से पढ़ें या पहले चित्र देखें।',
+        stepA: 'चरण A: पहला समूह या पहला भाग खोजें।',
+        stepB: 'चरण B: मॉडल की मदद से अगला चरण करें।',
+        finishCue: 'अंत: कुल उत्तर बताएं और समझाएं कि आपको कैसे पता चला।',
+        speechHint: 'डिवाइस की आवाज़: यदि ऑफ़लाइन आवाज़ उपलब्ध हो तो सुनें (Alt+L) दबाएँ।'
+      },
+      note: 'यह अभ्यास बिना इंटरनेट, बिना खाते और बिना AI के चलता है। अपने बच्चे से कहें कि वह किसी एक प्रश्न की सोच अपने शब्दों या चित्र से समझाए।',
+      badge: 'बिना इंटरनेट · बिना खाता · बिना AI'
+    },
+    bn: {
+      code: 'bn', voiceLang: 'bn', name: 'Bengali', nativeName: 'বাংলা', dir: 'ltr',
+      heading: 'পরিবারের জন্য নোট', glossHeading: 'মূল শব্দাবলি',
+      cuesHeading: 'সহায়ক ধাপ',
+      cues: {
+        promptCue: 'সমস্যাটি জোরে পড়ো বা আগে ছবিটি দেখো।',
+        stepA: 'ধাপ A: প্রথম দল বা প্রথম অংশটি খুঁজে বের করো।',
+        stepB: 'ধাপ B: মডেল ব্যবহার করে পরের ধাপটি করো।',
+        finishCue: 'শেষ: মোট উত্তর বলো এবং কীভাবে জানলে তা ব্যাখ্যা করো।',
+        speechHint: 'ডিভাইসের কণ্ঠস্বর: অফলাইন কণ্ঠ থাকলে শুনুন (Alt+L) চাপুন।'
+      },
+      note: 'এই অনুশীলনটি ইন্টারনেট, অ্যাকাউন্ট ও AI ছাড়াই কাজ করে। আপনার সন্তানকে নিজের ভাষায় বা ছবি এঁকে একটি সমস্যার সমাধান ব্যাখ্যা করতে বলুন।',
+      badge: 'ইন্টারনেট ছাড়া · অ্যাকাউন্ট ছাড়া · AI ছাড়া'
+    },
+    ur: {
+      code: 'ur', voiceLang: 'ur', name: 'Urdu', nativeName: 'اردو', dir: 'rtl',
+      heading: 'خاندان کے لیے نوٹ', glossHeading: 'اہم الفاظ',
+      cuesHeading: 'مددگار مراحل',
+      cues: {
+        promptCue: 'سوال بلند آواز سے پڑھیں یا پہلے تصویر دیکھیں۔',
+        stepA: 'مرحلہ الف: پہلا گروپ یا پہلا حصہ تلاش کریں۔',
+        stepB: 'مرحلہ ب: ماڈل کی مدد سے اگلا قدم اٹھائیں۔',
+        finishCue: 'اختتام: کل جواب بتائیں اور وضاحت کریں کہ آپ کو کیسے پتا چلا۔',
+        speechHint: 'ڈیوائس کی آواز: اگر آف لائن آواز موجود ہو تو سنیں (Alt+L) دبائیں۔'
+      },
+      note: 'یہ مشق بغیر انٹرنیٹ، بغیر اکاؤنٹ اور بغیر مصنوعی ذہانت کے کام کرتی ہے۔ اپنے بچے سے کہیں کہ وہ کسی ایک سوال کا طریقہ اپنے الفاظ یا تصویر سے بیان کرے۔',
+      badge: 'بغیر انٹرنیٹ · بغیر اکاؤنٹ · بغیر AI'
+    },
+    ne: {
+      code: 'ne', voiceLang: 'ne', name: 'Nepali', nativeName: 'नेपाली', dir: 'ltr',
+      heading: 'परिवारका लागि सन्देश', glossHeading: 'मुख्य शब्दहरू',
+      cuesHeading: 'सहयोगी चरणहरू',
+      cues: {
+        promptCue: 'प्रश्न ठूलो स्वरमा पढ्नुहोस् वा पहिले चित्र हेर्नुहोस्।',
+        stepA: 'चरण A: पहिलो समूह वा पहिलो भाग पत्ता लगाउनुहोस्।',
+        stepB: 'चरण B: नमुना प्रयोग गरेर अर्को चरण गर्नुहोस्।',
+        finishCue: 'अन्त्य: जम्मा उत्तर भन्नुहोस् र कसरी थाहा पाउनुभयो व्याख्या गर्नुहोस्।',
+        speechHint: 'उपकरणको आवाज: अफलाइन आवाज भएमा सुन्नुहोस् (Alt+L) थिच्नुहोस्।'
+      },
+      note: 'यो अभ्यास इन्टरनेट, खाता र AI बिना चल्छ। आफ्नो बच्चालाई एउटा प्रश्नको समाधान आफ्नै शब्द वा चित्रमा बुझाउन भन्नुहोस्।',
+      badge: 'इन्टरनेट बिना · खाता बिना · AI बिना'
+    },
+    ko: {
+      code: 'ko', voiceLang: 'ko', name: 'Korean', nativeName: '한국어', dir: 'ltr',
+      heading: '가정 안내', glossHeading: '핵심 단어',
+      cuesHeading: '단계별 도움말',
+      cues: {
+        promptCue: '문제를 소리 내어 읽거나 그림을 먼저 살펴보세요.',
+        stepA: '단계 A: 첫 번째 묶음이나 첫 부분을 찾으세요.',
+        stepB: '단계 B: 그림 모델을 이용해 다음 단계를 해 보세요.',
+        finishCue: '마무리: 전체 답을 말하고 어떻게 알았는지 설명해 보세요.',
+        speechHint: '기기 음성: 오프라인 음성이 있으면 듣기(Alt+L)를 누르세요.'
+      },
+      note: '이 연습은 인터넷, 계정, AI 없이 작동합니다. 아이가 문제 하나를 자신의 말이나 그림으로 어떻게 풀었는지 설명해 보게 해 주세요.',
+      badge: '오프라인 · 계정 없음 · AI 없음'
+    },
+    tl: {
+      code: 'tl', voiceLang: 'tl', name: 'Tagalog', nativeName: 'Tagalog', dir: 'ltr',
+      heading: 'Paalala para sa pamilya', glossHeading: 'Mahahalagang salita',
+      cuesHeading: 'Gabay na hakbang',
+      cues: {
+        promptCue: 'Basahin nang malakas ang tanong o tingnan muna ang larawan.',
+        stepA: 'Hakbang A: Hanapin ang unang pangkat o unang bahagi.',
+        stepB: 'Hakbang B: Gawin ang susunod na hakbang gamit ang modelo.',
+        finishCue: 'Wakas: Ibigay ang kabuuan at ipaliwanag kung paano mo nalaman.',
+        speechHint: 'Boses ng device: pindutin ang Makinig (Alt+L) kung may offline na boses.'
+      },
+      note: 'Gumagana ang pagsasanay na ito nang walang internet, walang account, at walang AI. Hilingin sa iyong anak na ipaliwanag ang solusyon sa isang tanong gamit ang sariling salita o guhit.',
+      badge: 'Walang internet · Walang account · Walang AI'
     }
   };
   var MATH_GLOSSARY = {
-    ones: { es: 'unidades', pt: 'unidades', fr: 'unités', ar: 'آحاد', vi: 'hàng đơn vị', zh: '个位', so: 'hal-halkii', ht: 'inite yo', sw: 'mamoja', fa: 'یکان', ln: 'boko moko', rw: 'ibinyabumwe', rn: 'ibinyabumwe', ps: 'یووالی' },
-    tens: { es: 'decenas', pt: 'dezenas', fr: 'dizaines', ar: 'عشرات', vi: 'hàng chục', zh: '十位', so: 'tobanleyda', ht: 'dizèn yo', sw: 'makumi', fa: 'دهگان', ln: 'zomi-zomi', rw: 'amacumi', rn: 'amacumi', ps: 'لسګوني' },
-    count: { es: 'contar', pt: 'contar', fr: 'compter', ar: 'عدّ', vi: 'đếm', zh: '数一数', so: 'tiri', ht: 'konte', sw: 'hesabu', fa: 'شمردن', ln: 'tángá', rw: 'kubara', rn: 'guharura', ps: 'شمېرل' },
-    sum: { es: 'suma', pt: 'soma', fr: 'somme', ar: 'مجموع', vi: 'tổng', zh: '和', so: 'wadarta', ht: 'sòm', sw: 'jumla', fa: 'مجموع', ln: 'lisangá', rw: 'igiteranyo', rn: 'igiteranyo', ps: 'مجموعه' },
-    difference: { es: 'diferencia', pt: 'diferença', fr: 'différence', ar: 'الفرق', vi: 'hiệu', zh: '差', so: 'farqiga', ht: 'diferans', sw: 'tofauti', fa: 'اختلاف', ln: 'bokeseni', rw: 'ikinyuranyo', rn: 'isumbane', ps: 'توپیر' },
-    total: { es: 'total', pt: 'total', fr: 'total', ar: 'المجموع الكلي', vi: 'tất cả', zh: '总数', so: 'wadar guud', ht: 'total', sw: 'jumla yote', fa: 'کل / جمع', ln: 'nyonso elongo', rw: 'igiteranyo cyose', rn: 'vyose hamwe', ps: 'ټولیز' },
-    equal: { es: 'igual', pt: 'igual', fr: 'égal', ar: 'متساوٍ', vi: 'bằng nhau', zh: '相等', so: 'siman', ht: 'egal', sw: 'sawa', fa: 'مساوی', ln: 'kokokana', rw: 'bingana', rn: 'bingana', ps: 'مساوي' },
-    group: { es: 'grupo', pt: 'grupo', fr: 'groupe', ar: 'مجموعة', vi: 'nhóm', zh: '组', so: 'koox', ht: 'gwoup', sw: 'kundi', fa: 'گروه', ln: 'etuluku', rw: 'itsinda', rn: 'umugwi', ps: 'ډله' },
-    share: { es: 'repartir', pt: 'repartir', fr: 'partager', ar: 'توزيع', vi: 'chia đều', zh: '平分', so: 'qaybi', ht: 'pataje', sw: 'gawanya sawa', fa: 'تقسیم مساوی', ln: 'kabola', rw: 'kugabanya', rn: 'kugabura', ps: 'برابر وېشل' },
-    remainder: { es: 'sobrante / resto', pt: 'resto', fr: 'reste', ar: 'الباقي', vi: 'phần dư', zh: '余数', so: 'haraaga', ht: 'rès la', sw: 'baki', fa: 'باقی‌مانده', ln: 'ndambo etikali', rw: 'igisigaye', rn: 'ibisigaye', ps: 'پاتې شونی' },
-    fraction: { es: 'fracción', pt: 'fração', fr: 'fraction', ar: 'كسر', vi: 'phân số', zh: '分数', so: 'jajab', ht: 'fraksyon', sw: 'sehemu', fa: 'کسر', ln: 'eteni', rw: 'imigabane', rn: 'igice', ps: 'کسر' },
-    numerator: { es: 'numerador (arriba)', pt: 'numerador (em cima)', fr: 'numérateur (en haut)', ar: 'البسط (الأعلى)', vi: 'tử số (trên)', zh: '分子', so: 'tiriyaha (sare)', ht: 'nimeratè (anwo)', sw: 'kiasi (juu)', fa: 'صورت کسر', ln: 'motángo ya likoló', rw: 'umubare wo hejuru', rn: 'igiharuro co hejuru', ps: 'صورت (پورته)' },
-    denominator: { es: 'denominador (abajo)', pt: 'denominador (em baixo)', fr: 'dénominateur (en bas)', ar: 'المقام (الأسفل)', vi: 'mẫu số (dưới)', zh: '分母', so: 'qaybiyaha (hoose)', ht: 'denominatè (anba)', sw: 'asili (chini)', fa: 'مخرج کسر', ln: 'motángo ya nsé', rw: 'umubare wo hasi', rn: 'igiharuro co hasi', ps: 'مخرج (لاندې)' },
-    half: { es: 'mitad (1/2)', pt: 'metade (1/2)', fr: 'moitié (1/2)', ar: 'نصف (1/2)', vi: 'một nửa (1/2)', zh: '一半 (1/2)', so: 'badh (1/2)', ht: 'mwatye (1/2)', sw: 'nusu (1/2)', fa: 'نصف (1/2)', ln: 'ndambo (1/2)', rw: 'igice (1/2)', rn: 'ica kabiri (1/2)', ps: 'نیم (1/2)' },
-    quarter: { es: 'cuarto (1/4)', pt: 'quarto (1/4)', fr: 'quart (1/4)', ar: 'ربع (1/4)', vi: 'một phần tư (1/4)', zh: '四分之一 (1/4)', so: 'rubuc (1/4)', ht: 'yon ka (1/4)', sw: 'robo (1/4)', fa: 'یک‌چهارم (1/4)', ln: 'moko na minei (1/4)', rw: 'kimwe cya kane (1/4)', rn: 'ica kane (1/4)', ps: 'څلورمه برخه (1/4)' },
-    decimal: { es: 'decimal', pt: 'decimal', fr: 'décimal', ar: 'عدد عشري', vi: 'số thập phân', zh: '小数', so: 'tobanle', ht: 'desimal', sw: 'desimali', fa: 'اعشاری', ln: 'motángo ya nsima ya virgule', rw: 'imibare y’ibice', rn: 'ibiharuro vy’ibice', ps: 'اعشاریه' },
-    percent: { es: 'porcentaje (%)', pt: 'porcentagem (%)', fr: 'pourcentage (%)', ar: 'نسبة مئوية (%)', vi: 'phần trăm (%)', zh: '百分数 (%)', so: 'boqolkiiba (%)', ht: 'pousantaj (%)', sw: 'asilimia (%)', fa: 'درصد (%)', ln: 'na nkama (%)', rw: 'ku ijana (%)', rn: 'kw’ijana (%)', ps: 'سلنه (%)' },
-    tenths: { es: 'décimos', pt: 'décimos', fr: 'dixièmes', ar: 'أعشار', vi: 'phần mười', zh: '十分位', so: 'toban-meelood', ht: 'dizyèm yo', sw: 'sehemu za kumi', fa: 'دهم', ln: 'biteni ya zomi', rw: 'iby’icumi', rn: 'ivy’icumi', ps: 'لسمه برخه' },
-    hundredths: { es: 'centésimos', pt: 'centésimos', fr: 'centièmes', ar: 'أجزاء من مئة', vi: 'phần trăm', zh: '百分位', so: 'boqol-meelood', ht: 'santyèm yo', sw: 'sehemu za mia', fa: 'صدم', ln: 'biteni ya nkama', rw: 'iby’ijana', rn: 'ivy’ijana', ps: 'سلمه برخه' },
-    start: { es: 'inicio', pt: 'início', fr: 'début', ar: 'البداية', vi: 'bắt đầu', zh: '开始', so: 'bilowga', ht: 'kòmansman', sw: 'mwanzo', fa: 'شروع', ln: 'ebandeli', rw: 'intangiriro', rn: 'intango', ps: 'پیل' },
-    end: { es: 'final', pt: 'final', fr: 'fin', ar: 'النهاية', vi: 'kết thúc', zh: '结束', so: 'dhammaadka', ht: 'fen', sw: 'mwisho', fa: 'پایان', ln: 'nsuka', rw: 'iherezo', rn: 'iherezo', ps: 'پای' },
-    hour: { es: 'hora', pt: 'hora', fr: 'heure', ar: 'ساعة', vi: 'giờ', zh: '小时', so: 'saacad', ht: 'èdtan', sw: 'saa', fa: 'ساعت', ln: 'ngonga', rw: 'isaha', rn: 'isaha', ps: 'ساعت' },
-    minute: { es: 'minuto', pt: 'minuto', fr: 'minute', ar: 'دقيقة', vi: 'phút', zh: '分钟', so: 'daqiiqo', ht: 'minit', sw: 'dakika', fa: 'دقیقه', ln: 'moniti', rw: 'umunota', rn: 'umunota', ps: 'دقیقه' }
+    ones: { es: 'unidades', pt: 'unidades', fr: 'unités', ar: 'آحاد', vi: 'hàng đơn vị', zh: '个位', so: 'hal-hal', ht: 'inite', sw: 'mamoja', fa: 'یکان', ln: 'mɔkɔ-mɔkɔ', rw: 'ibinyabumwe', rn: 'ibiharuro vy’ubumwe', ps: 'یووالی', uk: 'одиниці', ru: 'единицы', hi: 'इकाई', bn: 'একক', ur: 'اکائی', ne: 'एकाइ', ko: '일의 자리', tl: 'isahan' },
+    tens: { es: 'decenas', pt: 'dezenas', fr: 'dizaines', ar: 'عشرات', vi: 'hàng chục', zh: '十位', so: 'tobanley', ht: 'dizèn', sw: 'makumi', fa: 'دهگان', ln: 'zomi-zomi', rw: 'ibinyacumi', rn: 'ibiharuro vy’icumi', ps: 'لسګوني', uk: 'десятки', ru: 'десятки', hi: 'दहाई', bn: 'দশক', ur: 'دہائی', ne: 'दशक', ko: '십의 자리', tl: 'sampuan' },
+    count: { es: 'contar', pt: 'contar', fr: 'compter', ar: 'عدّ', vi: 'đếm', zh: '数一数', so: 'tiri', ht: 'konte', sw: 'hesabu', fa: 'شمردن', ln: 'tángá', rw: 'bara', rn: 'harura', ps: 'شمېرل', uk: 'лічити', ru: 'считать', hi: 'गिनना', bn: 'গোনা', ur: 'گننا', ne: 'गन्नु', ko: '세기', tl: 'bilangin' },
+    sum: { es: 'suma', pt: 'soma', fr: 'somme', ar: 'مجموع', vi: 'tổng', zh: '和', so: 'wadar', ht: 'sòm', sw: 'jumla', fa: 'مجموع', ln: 'bosangisi', rw: 'igiteranyo', rn: 'igiteranyo', ps: 'مجموعه', uk: 'сума', ru: 'сумма', hi: 'योग', bn: 'যোগফল', ur: 'مجموعہ', ne: 'योगफल', ko: '합', tl: 'kabuuan' },
+    difference: { es: 'diferencia', pt: 'diferença', fr: 'différence', ar: 'الفرق', vi: 'hiệu', zh: '差', so: 'farqi', ht: 'diferans', sw: 'tofauti', fa: 'تفاوت', ln: 'bokeseni', rw: 'ikinyuranyo', rn: 'itandukaniro', ps: 'توپیر', uk: 'різниця', ru: 'разность', hi: 'अंतर', bn: 'বিয়োগফল', ur: 'فرق', ne: 'अन्तर', ko: '차', tl: 'pagkakaiba' },
+    total: { es: 'total', pt: 'total', fr: 'total', ar: 'المجموع الكلي', vi: 'tất cả', zh: '总数', so: 'wadarta guud', ht: 'total', sw: 'jumla yote', fa: 'جمع کل', ln: 'mobimba', rw: 'igiteranyo cyose', rn: 'vyose hamwe', ps: 'ټولټال', uk: 'усього', ru: 'всего', hi: 'कुल', bn: 'মোট', ur: 'کل', ne: 'जम्मा', ko: '전체', tl: 'kabuuang bilang' },
+    equal: { es: 'igual', pt: 'igual', fr: 'égal', ar: 'متساوٍ', vi: 'bằng nhau', zh: '相等', so: 'isle’eg', ht: 'egal', sw: 'sawa', fa: 'مساوی', ln: 'kokokana', rw: 'bingana', rn: 'bingana', ps: 'مساوي', uk: 'рівний', ru: 'равный', hi: 'बराबर', bn: 'সমান', ur: 'برابر', ne: 'बराबर', ko: '같다', tl: 'pantay' },
+    group: { es: 'grupo', pt: 'grupo', fr: 'groupe', ar: 'مجموعة', vi: 'nhóm', zh: '组', so: 'koox', ht: 'gwoup', sw: 'kundi', fa: 'گروه', ln: 'etuluku', rw: 'itsinda', rn: 'umugwi', ps: 'ډله', uk: 'група', ru: 'группа', hi: 'समूह', bn: 'দল', ur: 'گروپ', ne: 'समूह', ko: '묶음', tl: 'pangkat' },
+    share: { es: 'repartir', pt: 'repartir', fr: 'partager', ar: 'توزيع', vi: 'chia đều', zh: '平分', so: 'wadaag', ht: 'pataje', sw: 'gawanya sawa', fa: 'تقسیم برابر', ln: 'kabola', rw: 'gusaranganya', rn: 'gusangira', ps: 'وېشل', uk: 'поділити порівну', ru: 'разделить поровну', hi: 'बराबर बाँटना', bn: 'সমান ভাগে ভাগ', ur: 'برابر بانٹنا', ne: 'बराबर बाँड्नु', ko: '똑같이 나누기', tl: 'hatiin nang pantay' },
+    remainder: { es: 'sobrante / resto', pt: 'resto', fr: 'reste', ar: 'الباقي', vi: 'phần dư', zh: '余数', so: 'haraaga', ht: 'rès', sw: 'baki', fa: 'باقیمانده', ln: 'ndambo etikali', rw: 'igisigara', rn: 'igisigaye', ps: 'پاتې شونی', uk: 'остача', ru: 'остаток', hi: 'शेषफल', bn: 'ভাগশেষ', ur: 'باقی', ne: 'शेष', ko: '나머지', tl: 'natira' },
+    fraction: { es: 'fracción', pt: 'fração', fr: 'fraction', ar: 'كسر', vi: 'phân số', zh: '分数', so: 'jajab', ht: 'fraksyon', sw: 'sehemu', fa: 'کسر', ln: 'eteni ya motuya', rw: 'imigabane', rn: 'igice', ps: 'کسر', uk: 'дріб', ru: 'дробь', hi: 'भिन्न', bn: 'ভগ্নাংশ', ur: 'کسر', ne: 'भिन्न', ko: '분수', tl: 'praksyon' },
+    numerator: { es: 'numerador (arriba)', pt: 'numerador (em cima)', fr: 'numérateur (en haut)', ar: 'البسط (الأعلى)', vi: 'tử số (trên)', zh: '分子', so: 'kor-tiro (sare)', ht: 'nimeratè (anwo)', sw: 'kiasi (juu)', fa: 'صورت کسر (بالا)', ln: 'motuya ya likolo', rw: 'igabanywa (hejuru)', rn: 'igiharuro co hejuru', ps: 'صورت (پورته)', uk: 'чисельник (зверху)', ru: 'числитель (сверху)', hi: 'अंश (ऊपर)', bn: 'লব (উপরে)', ur: 'شمار کنندہ (اوپر)', ne: 'अंश (माथि)', ko: '분자 (위)', tl: 'numerator (itaas)' },
+    denominator: { es: 'denominador (abajo)', pt: 'denominador (em baixo)', fr: 'dénominateur (en bas)', ar: 'المقام (الأسفل)', vi: 'mẫu số (dưới)', zh: '分母', so: 'hoos-tiro (hoose)', ht: 'denominatè (anba)', sw: 'asili (chini)', fa: 'مخرج کسر (پایین)', ln: 'motuya ya nse', rw: 'igabanya (hasi)', rn: 'igiharuro co hasi', ps: 'مخرج (لاندې)', uk: 'знаменник (знизу)', ru: 'знаменатель (снизу)', hi: 'हर (नीचे)', bn: 'হর (নিচে)', ur: 'نسب نما (نیچے)', ne: 'हर (तल)', ko: '분모 (아래)', tl: 'denominator (ibaba)' },
+    half: { es: 'mitad (1/2)', pt: 'metade (1/2)', fr: 'moitié (1/2)', ar: 'نصف (1/2)', vi: 'một nửa (1/2)', zh: '一半 (1/2)', so: 'badh (1/2)', ht: 'mwatye (1/2)', sw: 'nusu (1/2)', fa: 'نصف (1/2)', ln: 'ndambo (1/2)', rw: 'igice (1/2)', rn: 'igice (1/2)', ps: 'نیم (1/2)', uk: 'половина (1/2)', ru: 'половина (1/2)', hi: 'आधा (1/2)', bn: 'অর্ধেক (1/2)', ur: 'آدھا (1/2)', ne: 'आधा (1/2)', ko: '절반 (1/2)', tl: 'kalahati (1/2)' },
+    quarter: { es: 'cuarto (1/4)', pt: 'quarto (1/4)', fr: 'quart (1/4)', ar: 'ربع (1/4)', vi: 'một phần tư (1/4)', zh: '四分之一 (1/4)', so: 'rubuc (1/4)', ht: 'ka (1/4)', sw: 'robo (1/4)', fa: 'یک‌چهارم (1/4)', ln: 'eteni moko na minei (1/4)', rw: 'kimwe cya kane (1/4)', rn: 'ica kane (1/4)', ps: 'څلورمه برخه (1/4)', uk: 'чверть (1/4)', ru: 'четверть (1/4)', hi: 'चौथाई (1/4)', bn: 'এক চতুর্থাংশ (1/4)', ur: 'چوتھائی (1/4)', ne: 'चौथाइ (1/4)', ko: '사분의 일 (1/4)', tl: 'sangkapat (1/4)' },
+    decimal: { es: 'decimal', pt: 'decimal', fr: 'décimal', ar: 'عدد عشري', vi: 'số thập phân', zh: '小数', so: 'tobanle', ht: 'desimal', sw: 'desimali', fa: 'اعشاری', ln: 'motuya ya moke', rw: 'igice cy’icumi', rn: 'igiharuro c’ibice', ps: 'اعشاريه', uk: 'десятковий дріб', ru: 'десятичная дробь', hi: 'दशमलव', bn: 'দশমিক', ur: 'اعشاریہ', ne: 'दशमलव', ko: '소수', tl: 'desimal' },
+    percent: { es: 'porcentaje (%)', pt: 'porcentagem (%)', fr: 'pourcentage (%)', ar: 'نسبة مئوية (%)', vi: 'phần trăm (%)', zh: '百分数 (%)', so: 'boqolkiiba (%)', ht: 'pousantaj (%)', sw: 'asilimia (%)', fa: 'درصد (%)', ln: 'na mokama (%)', rw: 'ijanisha (%)', rn: 'ibice kw’ijana (%)', ps: 'سلنه (%)', uk: 'відсоток (%)', ru: 'процент (%)', hi: 'प्रतिशत (%)', bn: 'শতাংশ (%)', ur: 'فیصد (%)', ne: 'प्रतिशत (%)', ko: '백분율 (%)', tl: 'porsiyento (%)' },
+    tenths: { es: 'décimos', pt: 'décimos', fr: 'dixièmes', ar: 'أعشار', vi: 'phần mười', zh: '十分位', so: 'toban-qayb', ht: 'dizyèm', sw: 'sehemu ya kumi', fa: 'دهم', ln: 'eteni ya zomi', rw: 'icumi-gice', rn: 'ica cumi', ps: 'لسمه برخه', uk: 'десяті', ru: 'десятые', hi: 'दशांश', bn: 'দশমাংশ', ur: 'دسواں حصہ', ne: 'दशांश', ko: '소수 첫째 자리', tl: 'ikasampu' },
+    hundredths: { es: 'centésimos', pt: 'centésimos', fr: 'centièmes', ar: 'أجزاء من مئة', vi: 'phần trăm', zh: '百分位', so: 'boqol-qayb', ht: 'santyèm', sw: 'sehemu ya mia', fa: 'صدم', ln: 'eteni ya nkama', rw: 'ijana-gice', rn: 'ica ijana', ps: 'سلمه برخه', uk: 'соті', ru: 'сотые', hi: 'शतांश', bn: 'শতাংশ', ur: 'سواں حصہ', ne: 'शतांश', ko: '소수 둘째 자리', tl: 'ikasandaan' },
+    start: { es: 'inicio', pt: 'início', fr: 'début', ar: 'البداية', vi: 'bắt đầu', zh: '开始', so: 'bilow', ht: 'kòmansman', sw: 'mwanzo', fa: 'شروع', ln: 'ebandeli', rw: 'intangiriro', rn: 'intango', ps: 'پیل', uk: 'початок', ru: 'начало', hi: 'शुरुआत', bn: 'শুরু', ur: 'آغاز', ne: 'सुरु', ko: '시작', tl: 'simula' },
+    end: { es: 'final', pt: 'final', fr: 'fin', ar: 'النهاية', vi: 'kết thúc', zh: '结束', so: 'dhammaad', ht: 'fen', sw: 'mwisho', fa: 'پایان', ln: 'nsuka', rw: 'iherezo', rn: 'iherezo', ps: 'پای', uk: 'кінець', ru: 'конец', hi: 'अंत', bn: 'শেষ', ur: 'اختتام', ne: 'अन्त्य', ko: '끝', tl: 'wakas' },
+    hour: { es: 'hora', pt: 'hora', fr: 'heure', ar: 'ساعة', vi: 'giờ', zh: '小时', so: 'saacad', ht: 'èdtan', sw: 'saa', fa: 'ساعت', ln: 'ngonga', rw: 'isaha', rn: 'isaha', ps: 'ساعت', uk: 'година', ru: 'час', hi: 'घंटा', bn: 'ঘণ্টা', ur: 'گھنٹہ', ne: 'घण्टा', ko: '시간', tl: 'oras' },
+    minute: { es: 'minuto', pt: 'minuto', fr: 'minute', ar: 'دقيقة', vi: 'phút', zh: '分钟', so: 'daqiiqo', ht: 'minit', sw: 'dakika', fa: 'دقیقه', ln: 'miniti', rw: 'umunota', rn: 'umunota', ps: 'دقیقه', uk: 'хвилина', ru: 'минута', hi: 'मिनट', bn: 'মিনিট', ur: 'منٹ', ne: 'मिनेट', ko: '분', tl: 'minuto' }
   };
   var LESSON_TERMS = {
     'five-frame': ['count', 'group', 'equal', 'total'],
@@ -863,6 +975,78 @@
     var speakSeq = 0;
     var timer = null;
     var buttons = [];
+    var MATH_AUDIO_SHARDS = [
+      ['common', 'packets_math_pathway_audio/common.js'],
+      ['steps_01_05', 'packets_math_pathway_audio/steps_01_05.js'],
+      ['steps_06_10', 'packets_math_pathway_audio/steps_06_10.js'],
+      ['steps_11_14', 'packets_math_pathway_audio/steps_11_14.js'],
+      ['steps_15_18', 'packets_math_pathway_audio/steps_15_18.js'],
+      ['steps_19_20', 'packets_math_pathway_audio/steps_19_20.js']
+    ];
+
+    function canLazyLoadShards() {
+      try {
+        if (!doc || !doc.head || typeof doc.createElement !== 'function') return false;
+        if (!win || !win.location || !/^https?:$/i.test(String(win.location.protocol || ''))) return false;
+        if (doc.querySelector && doc.querySelector('meta[http-equiv="Content-Security-Policy"][content*="sha256-"]')) return false;
+        return true;
+      } catch (_) { return false; }
+    }
+
+    function loadMathAudioShard(shardName, shardUrl) {
+      if (!canLazyLoadShards()) return;
+      try {
+        var bank = win.AlloPathwayNarrationAudio;
+        if (bank && bank.shards && bank.shards[shardName]) return;
+        var state = win.__mrMathAudioShards || (win.__mrMathAudioShards = Object.create(null));
+        if (state[shardName]) return;
+        state[shardName] = 'loading';
+        var sc = doc.createElement('script');
+        var done = function (ok) {
+          if (tm && win && typeof win.clearTimeout === 'function') win.clearTimeout(tm);
+          sc.onload = sc.onerror = null;
+          state[shardName] = ok ? 'loaded' : 'error';
+          if (sc.parentNode) sc.parentNode.removeChild(sc);
+        };
+        var tm = win && typeof win.setTimeout === 'function' ? win.setTimeout(function () { done(false); }, 6000) : 0;
+        sc.src = shardUrl;
+        sc.async = true;
+        sc.onload = function () { done(true); };
+        sc.onerror = function () { done(false); };
+        doc.head.appendChild(sc);
+      } catch (_) {}
+    }
+
+    function preloadMathAudioShards(allShards) {
+      if (!canLazyLoadShards()) return;
+      loadMathAudioShard(MATH_AUDIO_SHARDS[0][0], MATH_AUDIO_SHARDS[0][1]);
+      if (allShards) {
+        for (var i = 1; i < MATH_AUDIO_SHARDS.length; i++) {
+          loadMathAudioShard(MATH_AUDIO_SHARDS[i][0], MATH_AUDIO_SHARDS[i][1]);
+        }
+      }
+    }
+
+    function lookupPrebakedAudio(text) {
+      try {
+        var bank = win && win.AlloPathwayNarrationAudio;
+        if (bank && bank.clips) {
+          var alias = (bank.aliases && Object.prototype.hasOwnProperty.call(bank.aliases, text)) ? bank.aliases[text] : '';
+          var hit = (Object.prototype.hasOwnProperty.call(bank.clips, text) && bank.clips[text]) ||
+            (alias && Object.prototype.hasOwnProperty.call(bank.clips, alias) && bank.clips[alias]) || null;
+          if (hit) {
+            var src = typeof hit === 'string' ? hit : (hit && hit.src);
+            if (typeof src === 'string' && /^data:audio\//i.test(src)) return src;
+          }
+        }
+        preloadMathAudioShards(true);
+        return null;
+      } catch (_) { return null; }
+    }
+
+    if (canLazyLoadShards()) {
+      preloadMathAudioShards(false);
+    }
 
     function status(msg) {
       var el = doc && doc.getElementById('mr-listen-status');
@@ -1133,7 +1317,7 @@
         if (!text) return;
         var homeLangNow = currentHomeLang(doc);
         var playAfterLookup = function () {
-          var clipUri = (!homeLangNow || homeLangNow === 'en') ? lookupClip(text) : '';
+          var clipUri = (!homeLangNow || homeLangNow === 'en') ? (lookupClip(text) || (typeof lookupPrebakedAudio === 'function' ? lookupPrebakedAudio(text) : '')) : '';
           var canFast = hasHeartFast();
           var voice = localVoice();
           if (!clipUri && !canFast && !voice) {
@@ -1375,7 +1559,32 @@
 
   function showDrawing(host, svg) {
     var paper = new DOMParser().parseFromString(svg, 'text/html');
-    host.replaceChildren(host.ownerDocument.importNode(paper.body.firstElementChild, true));
+    var node = host.ownerDocument.importNode(paper.body.firstElementChild, true);
+    var docEl = host.ownerDocument && host.ownerDocument.documentElement;
+    if (node && docEl && docEl.getAttribute('data-cvd-palette') === 'okabe-ito') {
+      node.setAttribute('data-cvd-palette', 'okabe-ito');
+      var map = {
+        '#3730a3': '#0072B2', '#1d4ed8': '#0072B2', '#2563eb': '#0072B2', '#4338ca': '#0072B2',
+        '#0f766e': '#009E73', '#15803d': '#009E73', '#16a34a': '#009E73', '#047857': '#009E73',
+        '#c2410c': '#D55E00', '#b45309': '#D55E00', '#dc2626': '#D55E00', '#ea580c': '#D55E00',
+        '#a16207': '#E69F00', '#d97706': '#E69F00', '#ca8a04': '#E69F00',
+        '#7c3aed': '#CC79A7', '#9333ea': '#CC79A7', '#6d28d9': '#CC79A7'
+      };
+      var elems = node.querySelectorAll ? node.querySelectorAll('[stroke],[fill]') : [];
+      for (var i = 0; i < elems.length; i++) {
+        var elNode = elems[i];
+        var st = String(elNode.getAttribute('stroke') || '').trim().toLowerCase();
+        var fl = String(elNode.getAttribute('fill') || '').trim().toLowerCase();
+        if (map[st]) {
+          elNode.setAttribute('stroke', map[st]);
+          if (map[st] === '#D55E00' || map[st] === '#E69F00') {
+            if (!elNode.getAttribute('stroke-dasharray')) elNode.setAttribute('stroke-dasharray', '6 3');
+          }
+        }
+        if (map[fl]) elNode.setAttribute('fill', map[fl]);
+      }
+    }
+    host.replaceChildren(node);
   }
 
   function gcdInt(a, b) {
@@ -2752,6 +2961,38 @@
         status.textContent = student ? 'Give the saved CSV file to your teacher.' :
           multiGroup ? 'Open the downloaded multi-learner CSV in Packets Results.' : 'Open the downloaded CSV in Packets Results.';
       }, true);
+      if (!student) {
+        var sendBtn = button(row, 'Send to Add Up Results', function () {
+          var suffix = prior ? '-lesson-and-practice' : lesson.compare ? '-compare' : lesson.review ? '-review' : lesson.extra ? '-practice' : '';
+          var fname = lesson.lessonId + (multiGroup ? '-group' : '') + suffix + '-results.csv';
+          var csv = multiGroup
+            ? makeGroupCsv(lesson, end, responses, prior)
+            : makeCsv(lesson, end, code.value, responses, student, prior);
+          var w = doc.defaultView;
+          var core = w && w.AlloPacketTeachCore;
+          if (core && typeof core.sendCsvToAddUpResults === 'function') {
+            core.sendCsvToAddUpResults(doc, w, { csv: csv, name: fname, statusEl: status });
+            return;
+          }
+          if (w && w.AlloPacketHandoff && typeof w.AlloPacketHandoff.redirect === 'function') {
+            try {
+              var Enc = (w && typeof w.TextEncoder === 'function' && w.TextEncoder) || (typeof TextEncoder === 'function' ? TextEncoder : null);
+              if (Enc) {
+                var bytes = new Enc().encode(csv);
+                w.AlloPacketHandoff.redirect(
+                  { name: fname, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+                  'packets-results.html', '#import-results'
+                ).catch(function () { download(doc, fname, csv, 'text/csv'); });
+                status.textContent = 'Sent ' + fname + ' to Add up results.';
+                return;
+              }
+            } catch (_) {}
+          }
+          download(doc, fname, csv, 'text/csv');
+          status.textContent = 'Open the downloaded CSV in Packets Results.';
+        });
+        sendBtn.setAttribute('data-studio-send-results', '1');
+      }
       if (nextLesson) {
         button(row, 'Try three new problems', function () {
           stopWait();
@@ -3397,6 +3638,8 @@
       '<title>' + escapeHtml(title) + '</title><style>' +
       '*{box-sizing:border-box}body{font:1.05rem/1.48 system-ui,sans-serif;margin:0 auto;padding:1rem;color:#18243b;max-width:50rem}' +
       'h1,h2,p{margin:0 0 .7rem}h1,h2{line-height:1.22}svg{display:block;width:100%;max-height:13rem;margin:.8rem 0}' +
+      ':focus-visible{outline:3px solid #000000;outline-offset:2px}' +
+      '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}' +
       style + '</style></head><body>' + content + '</body></html>';
   }
   function policy(script, allowDataImg, allowDataMedia) {
@@ -4218,6 +4461,12 @@
       '.mr-gloss-en{font-weight:650}.mr-lang-cues{list-style:none;margin:.35rem 0 0;padding:.4rem .55rem;background:#fff;border:1px solid #c8d4e1;border-inline-start:3px solid #3730a3;border-radius:.35rem;display:grid;gap:.2rem;font-size:.9rem}.mr-lang-note{margin:.35rem 0 0;font-size:.93rem}.mr-lang-badge{margin:.35rem 0 0;color:#475569;font-size:.85rem;font-weight:600}.mr-lang-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .65rem;margin:.5rem 0 0}.mr-copy-note{min-height:2.75rem;padding:.35rem .75rem;font-size:.9rem}' +
       '@media (max-width:33rem){.mr-lang-bar select{width:100%}}' +
       '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}' +
+      ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-purple:#CC79A7}' +
+      ':root[data-cvd-palette="okabe-ito"] .mr-track [aria-current]{border-color:var(--cvd-blue);color:var(--cvd-blue)}' +
+      ':root[data-cvd-palette="okabe-ito"] .mr-step{border-left:.3rem dashed var(--cvd-blue);background:#E6F4FA}' +
+      ':root[data-cvd-palette="okabe-ito"] .mr-compare>div{border:2px dashed var(--cvd-vermillion)}' +
+      ':root[data-cvd-palette="okabe-ito"] .mr-coach,:root[data-cvd-palette="okabe-ito"] .mr-answer{border:1.5px solid var(--cvd-green);background:#E3F7F0}' +
+      ':root[data-cvd-palette="okabe-ito"] .btn-primary{background:var(--cvd-blue);border-color:var(--cvd-blue)}' +
       '@media (prefers-contrast:more){body{background:#fff;color:#000}.mr-card,.mr-step,.mr-coach,.mr-answer,.mr-lang-bar,.mr-gloss,.mr-gloss-list li,.mr-math-pad,.mr-qr-wrap,.mr-station-bar,button,input,select{border-color:#000;border-width:2px}.mr-step,.mr-gloss{border-inline-start:4px solid #1e1b4b}.btn-primary,.mr-listen-btn[aria-pressed=true]{background:#1e1b4b;border-color:#1e1b4b;color:#fff}}' +
       '#mr-printout{display:none}@page{margin:13mm}@media print{' + paperStyle() +
       'body{padding:0}body.mr-printing>:not(#mr-printout){display:none!important}.mr-listen-bar,.mr-lang-bar,.mr-listen-status,.mr-gloss,.mr-math-pad,.mr-pad-toggle,.mr-station-bar,.mr-qr-wrap{display:none!important}#mr-printout{display:block}}',
@@ -4842,6 +5091,125 @@
     doc.__mrCopyText = copyPlainText;
     doc.__mrHeartFast = createLiveHeartFast(doc);
     function get(id) { return doc.getElementById('mr-' + id); }
+    function prefersReducedMotion() {
+      try {
+        return !!(view && typeof view.matchMedia === 'function' && view.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (_) {
+        return false;
+      }
+    }
+    function scrollIntoViewRespectingMotion(node, opts) {
+      if (!node || typeof node.scrollIntoView !== 'function') return;
+      var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+      var block = (opts && opts.block) || 'nearest';
+      try {
+        node.scrollIntoView({ behavior: behavior, block: block });
+      } catch (_) {
+        try { node.scrollIntoView(); } catch (__) {}
+      }
+    }
+    // Idempotent screen-reader live region (role="status" aria-live="polite" aria-atomic="true")
+    function ensureSrStatus() {
+      var sr = doc.getElementById('mr-sr-status');
+      if (!sr && doc && doc.body) {
+        sr = doc.createElement('div');
+        sr.id = 'mr-sr-status';
+        sr.className = 'sr-only';
+        doc.body.appendChild(sr);
+      }
+      if (sr) {
+        if (sr.classList && !sr.classList.contains('sr-only')) sr.classList.add('sr-only');
+        sr.setAttribute('role', 'status');
+        sr.setAttribute('aria-live', 'polite');
+        sr.setAttribute('aria-atomic', 'true');
+      }
+      return sr;
+    }
+    function announce(msg) {
+      var sr = ensureSrStatus();
+      if (sr) sr.textContent = msg == null ? '' : String(msg);
+    }
+    var cvdPalette = !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+    function applyCvdCuesToHost(on) {
+      var previewBox = get('preview');
+      if (previewBox) {
+        if (on) {
+          previewBox.setAttribute('data-cvd-palette', 'okabe-ito');
+          previewBox.setAttribute('data-cvd-cue', 'Okabe-Ito visual model');
+          previewBox.style.borderColor = '#0072B2';
+          previewBox.style.borderStyle = 'dashed';
+        } else {
+          previewBox.removeAttribute('data-cvd-palette');
+          previewBox.removeAttribute('data-cvd-cue');
+          previewBox.style.borderColor = '';
+          previewBox.style.borderStyle = '';
+        }
+      }
+      var boardBox = get('board');
+      if (boardBox) {
+        if (on) boardBox.setAttribute('data-cvd-palette', 'okabe-ito');
+        else boardBox.removeAttribute('data-cvd-palette');
+      }
+    }
+    function applyCvdPalette(on) {
+      cvdPalette = !!on;
+      if (doc && doc.documentElement) {
+        if (cvdPalette) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = doc.getElementById('mr-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+        btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      }
+      applyCvdCuesToHost(cvdPalette);
+      if (typeof preview === 'function' && chosen) {
+        try { preview(); } catch (_) {}
+      }
+    }
+    function mountCvdToggle() {
+      if (doc.getElementById('mr-cvd-toggle')) return doc.getElementById('mr-cvd-toggle');
+      var host = (doc.querySelector && doc.querySelector('.mr-lang-bar')) || (doc.querySelector && doc.querySelector('main .wrap')) || doc.body;
+      if (!host) return null;
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.id = 'mr-cvd-toggle';
+      btn.className = 'btn btn-small';
+      btn.setAttribute('data-cvd-toggle', '1');
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      btn.addEventListener('click', function () {
+        applyCvdPalette(!cvdPalette);
+        announce(cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+      });
+      host.appendChild(btn);
+      applyCvdPalette(cvdPalette);
+      return btn;
+    }
+    ensureSrStatus();
+    mountCvdToggle();
+    doc.addEventListener('keydown', function (event) {
+      if (!event || event.defaultPrevented || event.repeat || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      var tgt = event.target;
+      var tag = tgt && tgt.tagName ? String(tgt.tagName).toUpperCase() : '';
+      var k = String(event.key || '').toLowerCase();
+      if (k === 'escape') {
+        var openDetails = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || doc.querySelector('details[open]');
+        if (openDetails) {
+          event.preventDefault();
+          openDetails.open = false;
+          var sumEl = openDetails.querySelector('summary');
+          if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+          announce('Closed panel.');
+        }
+        return;
+      }
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+      if (k === 'c' && !event.shiftKey) {
+        var cvdBtn = doc.getElementById('mr-cvd-toggle');
+        if (cvdBtn) { event.preventDefault(); cvdBtn.click(); }
+      }
+    });
     var langSelect = get('home-lang');
     function selectedLang() { return langSelect ? normalizeHomeLang(langSelect.value) : ''; }
     function syncLangHash(code) {
@@ -5211,6 +5579,7 @@
       mrSpeaker(doc).stop();
       updatePreviewLang();
       preview();
+      announce('Selected lesson: ' + chosen.title + '.');
     }
     categories.forEach(function (name) {
       choice(get('topics'), name, function () {
@@ -5773,14 +6142,90 @@
       var current = get('board').dataset.set;
       return paperBody(chosen.id, 'paper', current === 'compare' || current === 'extra' || current === 'reason' ? current : current === 'review', selectedLang());
     });
+    var boardToolsEl = get('board-tools');
+    var boardToggleBtn = get('board-toggle');
+    var textSizeBtn = get('text-size');
+    var priorUdlLarge = false;
+    function setBoardMode(on) {
+      var active = !!on;
+      if (doc.body) doc.body.classList.toggle('mr-board-mode', active);
+      var boardEl = get('board');
+      if (boardEl) boardEl.setAttribute('data-projector-mode', active ? '1' : '0');
+      var topHeader = doc.querySelector('header.top');
+      var footEl = doc.querySelector('footer.foot');
+      if (topHeader) topHeader.hidden = active;
+      if (footEl) footEl.hidden = active;
+      if (boardToggleBtn) {
+        boardToggleBtn.setAttribute('aria-pressed', String(active));
+        boardToggleBtn.textContent = active ? 'Exit board mode (B)' : 'Board mode (B)';
+      }
+    }
+    function setTextScale(on) {
+      var active = !!on;
+      if (doc.body) doc.body.classList.toggle('mr-text-lg', active);
+      if (doc.documentElement) {
+        if (active) {
+          priorUdlLarge = doc.documentElement.getAttribute('data-udl-large') === '1';
+          doc.documentElement.setAttribute('data-udl-large', '1');
+        } else if (!priorUdlLarge) {
+          doc.documentElement.removeAttribute('data-udl-large');
+        }
+      }
+      if (textSizeBtn) {
+        textSizeBtn.setAttribute('aria-pressed', String(active));
+        textSizeBtn.textContent = active ? 'Normal text (A)' : 'Larger text (A+)';
+      }
+    }
+    if (boardToggleBtn) {
+      boardToggleBtn.addEventListener('click', function () {
+        var next = !(doc.body && doc.body.classList.contains('mr-board-mode'));
+        setBoardMode(next);
+        announce(next ? 'Projector board mode turned on. Press B or Escape to exit.' : 'Projector board mode turned off.');
+      });
+    }
+    if (textSizeBtn) {
+      textSizeBtn.addEventListener('click', function () {
+        var next = !(doc.body && doc.body.classList.contains('mr-text-lg'));
+        setTextScale(next);
+        announce(next ? 'Larger projector text turned on.' : 'Normal text size restored.');
+      });
+    }
+    doc.addEventListener('keydown', function (event) {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      var boardEl = get('board');
+      if (!boardEl || boardEl.hidden) return;
+      var tag = event.target && event.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (event.target && event.target.isContentEditable)) return;
+      if (event.key === 'Escape' && doc.body && doc.body.classList.contains('mr-board-mode')) {
+        event.preventDefault();
+        setBoardMode(false);
+        announce('Projector board mode turned off.');
+        if (boardToggleBtn && typeof boardToggleBtn.focus === 'function') boardToggleBtn.focus();
+        return;
+      }
+      var disableBox = doc.getElementById('mr-disable-shortcuts');
+      if (disableBox && disableBox.checked) return;
+      var k = String(event.key || '').toLowerCase();
+      if (k === 'b' && boardToggleBtn) {
+        event.preventDefault();
+        boardToggleBtn.click();
+      } else if (k === 'a' && textSizeBtn) {
+        event.preventDefault();
+        textSizeBtn.click();
+      }
+    });
     function enterBoard() {
       mrSpeaker(doc).stop();
       clearReturn();
       get('return').open = false;
       get('picker').hidden = true;
+      if (boardToolsEl) boardToolsEl.hidden = false;
     }
     function exitBoard(focus) {
       mrSpeaker(doc).stop();
+      setBoardMode(false);
+      setTextScale(false);
+      if (boardToolsEl) boardToolsEl.hidden = true;
       activeMix = null;
       get('board').replaceChildren();
       delete get('board').__mrLesson;
@@ -5812,6 +6257,8 @@
     });
     function start(set) {
       enterBoard();
+      scrollIntoViewRespectingMotion(get('board'), { block: 'start' });
+      announce('Started visual math lesson: ' + chosen.title + '.');
       board(doc, withPractice(compile(chosen.id, set)), false, function () {
         exitBoard(set === 'compare' ? 'compare' : set === 'extra' ? 'extra' : set ? 'review' : 'start');
       }, set ? null : compile(chosen.id, 'extra'), null, function () { printSheet(true); }, groupLearners, function () { printSheet('group-record'); });
@@ -6040,10 +6487,12 @@
             return;
           }
           download(doc, filename, content, 'text/html');
-          get('status').textContent = kind === 'offline' && set === 'focus' ?
+          var statusMsg = kind === 'offline' && set === 'focus' ?
             'Share the step practice file. It works offline and saves no answers.' :
             kind === 'offline' ? 'Give the practice file to the student. Ask them to save results before closing.'
             : 'Open ' + filename + ' and choose Print.' + (kind === 'guide' || kind === 'strips-key' ? ' Keep the answers with the teacher.' : '');
+          get('status').textContent = statusMsg;
+          if (typeof announce === 'function') announce('Saved ' + filename + '. ' + statusMsg);
         };
         if (kind === 'offline') withRoutineAudio(id, finishBuild);
         else finishBuild();
@@ -6125,6 +6574,29 @@
       }
     }
     applyDeepLink(new URLSearchParams(view.location.hash.slice(1)), true);
+    var drafts = view.AlloPacketTeacherDrafts;
+    if (drafts) drafts.mount({ editor: 'math-routines',
+      fields: 'mr-home-lang mr-mix-preset mr-mix-first mr-mix-second mr-mix-third mr-mix-round mr-mix-all mr-mix-large mr-mix-add-mat mr-when mr-save-lesson mr-save-reason mr-save-compare mr-save-focus mr-save-extra mr-save-review mr-focus-part mr-layout mr-large-toggle mr-range mr-add-mat',
+      clear: 'mr-group-codes',
+      capture: function () {
+        var all = chosen.items.concat(chosen.review, chosen.extra, chosen.compare.items, chosen.rounds);
+        return { id: chosen.id, slot: target ? all.indexOf(target) + 1 : 0, mix: get('mix').open };
+      },
+      validate: function (s) {
+        var row = routines.find(function (r) { return r.id === s.id; });
+        return drafts.shape(s, { id: '', slot: 0, mix: false }) && !!row &&
+          (s.slot === 0 || Number.isSafeInteger(s.slot) && !!problemAt(row, s.slot));
+      },
+      beforeOpen: function () { drafts.check(get('board').hidden, 'Close the live board before opening another lesson.'); },
+      apply: function (s) {
+        findInput.value = '';
+        mixEdited = true;
+        select(routines.find(function (r) { return r.id === s.id; }), s.slot, null, Number(get('focus-part').value));
+        get('mix').open = s.mix;
+        renderFind();
+        updateMix();
+        resourceLabels();
+      }, note: 'This saves the lesson and mixed practice choices. Group codes, returned results and live teaching records stay separate.' });
     view.addEventListener('hashchange', function () {
       applyDeepLink(new URLSearchParams(view.location.hash.slice(1)), false);
     });

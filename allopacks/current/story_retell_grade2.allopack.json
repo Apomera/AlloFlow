@@ -106,6 +106,44 @@
             "label": "I retold a book out loud at home, in order",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "st-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "st-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "st-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "st-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "st-frames",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "st-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "st-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "st-faq",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "st-challenge",
+            "instruction": 9
+          }
         ]
       },
       "meta": "2nd Grade • 4 goals • retell one book out loud"
@@ -140,7 +178,69 @@
               "decorative": false,
               "imagenPrompt": "Square text-free children story illustration in soft gouache and paper collage. A small golden puppy with floppy ears has just arrived at a home doorway, sitting beside a plain teal pet bed. Warm daytime entryway, clear puppy subject, no people, no text, no numbers. Stylized, not photorealistic; this is the beginning of a story.",
               "caption": "Beginning of Ada’s invented story: a new puppy arrives. Use the text to establish Ada and the setting; the illustration adds an imagined doorway and bed.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-227b-000d8148",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "meet-the-puppy",
+                  "label": "Meet the puppy",
+                  "description": "The puppy sits beside a bed near the door. This is a character we meet at the start.",
+                  "x": 40,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "st-quiz",
+                    "itemKey": "question-b5308e15c1"
+                  },
+                  "explain": {
+                    "resourceRef": "st-frames",
+                    "itemKey": "frame-2404047ce0"
+                  },
+                  "reading": {
+                    "resourceRef": "st-reading",
+                    "cue": "Ada gets a puppy",
+                    "glossaryRef": "st-glossary",
+                    "term": "Character"
+                  },
+                  "practice": {
+                    "question": "Which event starts Ada’s story?",
+                    "first": "Ada offers a toy.",
+                    "second": "Ada welcomes a new puppy.",
+                    "correctIndex": 1,
+                    "hint": "Think about what has to happen before the puppy can chew a shoe."
+                  }
+                },
+                {
+                  "id": "clues-to-the-setting",
+                  "label": "Clues to the setting",
+                  "description": "A door, boots and a pet bed give clues about the place in this picture.",
+                  "x": 71,
+                  "y": 30,
+                  "check": {
+                    "resourceRef": "st-quiz",
+                    "itemKey": "question-b5308e15c1"
+                  },
+                  "explain": {
+                    "resourceRef": "st-frames",
+                    "itemKey": "frame-f6df32a641"
+                  },
+                  "reading": {
+                    "resourceRef": "st-reading",
+                    "cue": "where and when",
+                    "glossaryRef": "st-glossary",
+                    "term": "Setting"
+                  },
+                  "practice": {
+                    "question": "Where does the puppy seem to be?",
+                    "first": "In a garden",
+                    "second": "Inside a home",
+                    "correctIndex": 1,
+                    "hint": "Look for things people keep by a front door."
+                  }
+                }
+              ]
             },
             {
               "id": "stx-lesson-2",
@@ -289,7 +389,41 @@
               "decorative": false,
               "imagenPrompt": "Text-free literacy diagram: A purple shoe has three bite-shaped gaps along its upper edge.",
               "caption": "In Ada’s story the puppy chews belongings. Explain the trouble and what Ada tries; the shoe represents one event, not every detail.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-8xb-2db88b90",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-mark-on-the-shoe",
+                  "label": "A mark on the shoe",
+                  "description": "The gap in the shoe gives us a clue. The puppy has chewed something Ada wants to keep safe.",
+                  "x": 68,
+                  "y": 61,
+                  "check": {
+                    "resourceRef": "st-quiz",
+                    "itemKey": "question-60a4ef5415"
+                  },
+                  "explain": {
+                    "resourceRef": "st-frames",
+                    "itemKey": "frame-ff26a67675"
+                  },
+                  "reading": {
+                    "resourceRef": "st-reading",
+                    "cue": "chews her shoe",
+                    "glossaryRef": "st-glossary",
+                    "term": "Problem"
+                  },
+                  "practice": {
+                    "question": "What is going wrong for Ada?",
+                    "first": "Her things get chewed.",
+                    "second": "Her puppy cannot find a toy.",
+                    "correctIndex": 0,
+                    "hint": "Find the mark near the toe of the shoe."
+                  }
+                }
+              ]
             },
             {
               "id": "stx-lesson-4",
@@ -302,7 +436,69 @@
               "decorative": false,
               "imagenPrompt": "Text-free literacy diagram: Three connected boxes run left to right; the middle box is gold.",
               "caption": "Use the boxes to retell a beginning, middle and end. This is a useful organizing frame for the practice stories, not a rule that every story resolves a problem.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-4wn-aac03a3b",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "the-middle",
+                  "label": "The middle",
+                  "description": "This middle box can hold Ada’s first plan. She puts her things out of sight.",
+                  "x": 50,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "st-quiz",
+                    "itemKey": "question-60a4ef5415"
+                  },
+                  "explain": {
+                    "resourceRef": "st-frames",
+                    "itemKey": "frame-f735eadb8a"
+                  },
+                  "reading": {
+                    "resourceRef": "st-reading",
+                    "cue": "The puppy finds them",
+                    "glossaryRef": "st-glossary",
+                    "term": "Middle"
+                  },
+                  "practice": {
+                    "question": "Why does hiding things fail?",
+                    "first": "The puppy falls asleep.",
+                    "second": "The puppy finds them.",
+                    "correctIndex": 1,
+                    "hint": "Find what the puppy does just after Ada hides her things."
+                  }
+                },
+                {
+                  "id": "keep-the-order",
+                  "label": "Keep the order",
+                  "description": "The arrow points from the first try to the next part of the story.",
+                  "x": 67,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "st-quiz",
+                    "itemKey": "question-471a110276"
+                  },
+                  "explain": {
+                    "resourceRef": "st-frames",
+                    "itemKey": "frame-f735eadb8a"
+                  },
+                  "reading": {
+                    "resourceRef": "st-reading",
+                    "cue": "Keep the events in order",
+                    "glossaryRef": "st-glossary",
+                    "term": "Order"
+                  },
+                  "practice": {
+                    "question": "Which comes right after the puppy finds the hidden things?",
+                    "first": "Ada gets her new puppy.",
+                    "second": "Ada gives it a rope toy.",
+                    "correctIndex": 1,
+                    "hint": "Find the word Then after the hiding plan fails."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -394,7 +590,69 @@
               "decorative": false,
               "imagenPrompt": "Square text-free children story illustration in soft gouache and paper collage. A small golden puppy with floppy ears lies on an ivory floor chewing its own sturdy teal knotted rope toy. A pair of purple shoes rests safely up on a shelf in the background. Clear toy and puppy as the main focus. No people, no text, no numbers. Stylized, not photorealistic; scene illustrates the ending of an invented puppy story.",
               "caption": "Ending of the invented story: the puppy chews its own rope toy. This solves the chewing problem within the story, not a promise about real puppy training.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1lj3-b8b033f7",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-rope-to-chew",
+                  "label": "A rope to chew",
+                  "description": "Now the puppy chews the rope. Ada has found a way to protect her things in this story.",
+                  "x": 69,
+                  "y": 68,
+                  "check": {
+                    "resourceRef": "st-quiz",
+                    "itemKey": "question-435adbb6f8"
+                  },
+                  "explain": {
+                    "resourceRef": "st-frames",
+                    "itemKey": "frame-dd18073232"
+                  },
+                  "reading": {
+                    "resourceRef": "st-reading",
+                    "cue": "Then Ada gives it",
+                    "glossaryRef": "st-glossary",
+                    "term": "Solution"
+                  },
+                  "practice": {
+                    "question": "Which object helps solve the problem?",
+                    "first": "The rope toy",
+                    "second": "The library book",
+                    "correctIndex": 0,
+                    "hint": "Look for what the puppy has between its paws."
+                  }
+                },
+                {
+                  "id": "safe-shoes",
+                  "label": "Safe shoes",
+                  "description": "The shoes are up on a shelf. Ada’s story tells us the puppy is chewing the toy instead.",
+                  "x": 83,
+                  "y": 15,
+                  "check": {
+                    "resourceRef": "st-quiz",
+                    "itemKey": "question-435adbb6f8"
+                  },
+                  "explain": {
+                    "resourceRef": "st-frames",
+                    "itemKey": "frame-dd18073232"
+                  },
+                  "reading": {
+                    "resourceRef": "st-reading",
+                    "cue": "her shoes are safe",
+                    "glossaryRef": "st-glossary",
+                    "term": "End"
+                  },
+                  "practice": {
+                    "question": "What detail belongs in a retelling of the ending?",
+                    "first": "Ada’s shoes stay safe.",
+                    "second": "Ada hides her shoes.",
+                    "correctIndex": 0,
+                    "hint": "Compare the shoe in the puppy’s first problem with what it chews now."
+                  }
+                }
+              ]
             },
             {
               "id": "stx-lesson-6",
@@ -407,7 +665,41 @@
               "decorative": false,
               "imagenPrompt": "Text-free literacy diagram: Three connected boxes run left to right; the last box is gold.",
               "caption": "Use the boxes to retell a beginning, middle and end. This is a useful organizing frame for the practice stories, not a rule that every story resolves a problem.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-4vn-8d0cee93",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "an-ending-to-share",
+                  "label": "An ending to share",
+                  "description": "The last box shows where to put the final event when you retell.",
+                  "x": 80,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "st-quiz",
+                    "itemKey": "question-471a110276"
+                  },
+                  "explain": {
+                    "resourceRef": "st-frames",
+                    "itemKey": "frame-dd254ede92"
+                  },
+                  "reading": {
+                    "resourceRef": "st-reading",
+                    "cue": "At the end, the toy helps",
+                    "glossaryRef": "st-glossary",
+                    "term": "Retell"
+                  },
+                  "practice": {
+                    "question": "Which sentence wraps up this story in your own words?",
+                    "first": "The new toy helped Ada save her shoes.",
+                    "second": "A puppy came to live with Ada one day.",
+                    "correctIndex": 0,
+                    "hint": "Choose what changed after Ada tried the toy."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -668,7 +960,8 @@
               "Any part; it does not really matter"
             ],
             "correctAnswer": "The beginning, before much happens",
-            "conceptLabel": "story parts"
+            "conceptLabel": "story parts",
+            "studyKey": "question-b5308e15c1"
           },
           {
             "type": "mcq",
@@ -680,7 +973,8 @@
               "the last thing that happens"
             ],
             "correctAnswer": "the trouble that gets in the way",
-            "conceptLabel": "problem and solution"
+            "conceptLabel": "problem and solution",
+            "studyKey": "question-60a4ef5415"
           },
           {
             "type": "mcq",
@@ -692,7 +986,8 @@
               "solution of the story"
             ],
             "correctAnswer": "solution of the story",
-            "conceptLabel": "problem and solution"
+            "conceptLabel": "problem and solution",
+            "studyKey": "question-435adbb6f8"
           },
           {
             "type": "mcq",
@@ -704,7 +999,8 @@
               "It makes the story much shorter to tell"
             ],
             "correctAnswer": "It helps listeners follow how one event leads to another",
-            "conceptLabel": "retelling in order"
+            "conceptLabel": "retelling in order",
+            "studyKey": "question-471a110276"
           },
           {
             "type": "mcq",
@@ -752,22 +1048,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "At the start, ____ was ____."
+            "text": "At the start, ____ was ____.",
+            "studyKey": "frame-2404047ce0"
           },
           {
-            "text": "The story takes place in ____."
+            "text": "The story takes place in ____.",
+            "studyKey": "frame-f6df32a641"
           },
           {
-            "text": "But then ____ happened, and that was the problem."
+            "text": "But then ____ happened, and that was the problem.",
+            "studyKey": "frame-ff26a67675"
           },
           {
-            "text": "____ tried ____, but it did not work because ____."
+            "text": "____ tried ____, but it did not work because ____.",
+            "studyKey": "frame-f735eadb8a"
           },
           {
-            "text": "At the end, ____. The problem was solved / partly addressed / left open because ____."
+            "text": "At the end, ____. The problem was solved / partly addressed / left open because ____.",
+            "studyKey": "frame-dd18073232"
           },
           {
-            "text": "The part I would tell a friend about is ____, because ____."
+            "text": "The part I would tell a friend about is ____, because ____.",
+            "studyKey": "frame-dd254ede92"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Storyteller |\n|---|---|---|---|\n| Order | Parts come out jumbled | Beginning and end are in order | All three parts in order, no backing up |\n| The middle | Skipped or one word | Names the problem | Names the key middle events and explains their connections |\n| Your own words | Copies whole sentences from the book | Mostly own words | All own words, and still true to the book |"

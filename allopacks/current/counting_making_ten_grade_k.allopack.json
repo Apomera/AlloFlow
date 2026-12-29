@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "km-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "km-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "km-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "km-visual-counting",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "km-visual-comparing",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "km-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "km-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "km-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "km-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "km-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "km-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "km-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,88 @@
                   "anchorX": 85,
                   "anchorY": 54
                 }
+              ],
+              "explore": {
+                "imageHash": "img-cmf-bd85b314",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "touch-first",
+                  "x": 17,
+                  "y": 56,
+                  "label": "Touch block 1 once",
+                  "description": "Start at one end and touch each block exactly one time as you say one number.",
+                  "check": {
+                    "resourceRef": "km-quiz",
+                    "itemKey": "last-number-total"
+                  },
+                  "explain": {
+                    "resourceRef": "km-frames",
+                    "itemKey": "last-number-total"
+                  },
+                  "practice": {
+                    "question": "You say “one.” How many blocks do you touch?",
+                    "first": "Two blocks",
+                    "second": "One block",
+                    "correctIndex": 1,
+                    "hint": "Put one finger on the first block."
+                  },
+                  "reading": {
+                    "resourceRef": "km-reading",
+                    "cue": "When we count a group of things",
+                    "glossaryRef": "km-glossary",
+                    "term": "Count"
+                  }
+                },
+                {
+                  "id": "count-hops",
+                  "x": 50,
+                  "y": 56,
+                  "label": "Keep steady order",
+                  "description": "Hop neatly from block to block without skipping any block or counting one twice.",
+                  "check": {
+                    "resourceRef": "km-quiz",
+                    "itemKey": "last-number-total"
+                  },
+                  "explain": {
+                    "resourceRef": "km-frames",
+                    "itemKey": "last-number-total"
+                  },
+                  "practice": {
+                    "question": "You counted the red block. Where do you hop next?",
+                    "first": "Back to the red block",
+                    "second": "To the orange block",
+                    "correctIndex": 1,
+                    "hint": "Follow the first dotted hop."
+                  }
+                },
+                {
+                  "id": "last-block-total",
+                  "x": 85,
+                  "y": 56,
+                  "label": "Last number = total (6)",
+                  "description": "The glowing 6th block shows the total count—there are 6 blocks in all!",
+                  "check": {
+                    "resourceRef": "km-quiz",
+                    "itemKey": "last-number-total"
+                  },
+                  "explain": {
+                    "resourceRef": "km-frames",
+                    "itemKey": "last-number-total"
+                  },
+                  "practice": {
+                    "question": "You stop on six. What does six tell you?",
+                    "first": "How many blocks in all",
+                    "second": "How many yellow blocks",
+                    "correctIndex": 0,
+                    "hint": "Think about every block you touched."
+                  },
+                  "reading": {
+                    "resourceRef": "km-reading",
+                    "cue": "last number you say tells how many"
+                  }
+                }
               ]
             },
             {
@@ -246,6 +374,88 @@
                   "position": "bottom-right",
                   "anchorX": 77,
                   "anchorY": 61
+                }
+              ],
+              "explore": {
+                "imageHash": "img-egb-ed345080",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "top-five",
+                  "x": 24,
+                  "y": 38,
+                  "label": "Full top row = 5",
+                  "description": "Whenever the whole top row is full, you know right away it holds 5 red counters.",
+                  "check": {
+                    "resourceRef": "km-quiz",
+                    "itemKey": "ten-frame-eight"
+                  },
+                  "explain": {
+                    "resourceRef": "km-frames",
+                    "itemKey": "eight-to-ten"
+                  },
+                  "practice": {
+                    "question": "A row is full. How many dots fit in one row?",
+                    "first": "5",
+                    "second": "10",
+                    "correctIndex": 0,
+                    "hint": "Cover the other row. Count only the top dots."
+                  },
+                  "reading": {
+                    "resourceRef": "km-reading",
+                    "cue": "ten-frame stacks two rows",
+                    "glossaryRef": "km-glossary",
+                    "term": "Ten-Frame"
+                  }
+                },
+                {
+                  "id": "bottom-three",
+                  "x": 49,
+                  "y": 62,
+                  "label": "3 more make 8",
+                  "description": "Start from 5 on top and count on 3 yellow counters: 6, 7, 8!",
+                  "check": {
+                    "resourceRef": "km-quiz",
+                    "itemKey": "ten-frame-eight"
+                  },
+                  "explain": {
+                    "resourceRef": "km-frames",
+                    "itemKey": "eight-to-ten"
+                  },
+                  "practice": {
+                    "question": "Five red dots. One more yellow dot. What number comes next after five?",
+                    "first": "8",
+                    "second": "6",
+                    "correctIndex": 1,
+                    "hint": "Tap just the first yellow dot."
+                  }
+                },
+                {
+                  "id": "two-empty",
+                  "x": 76,
+                  "y": 62,
+                  "label": "2 empty boxes to 10",
+                  "description": "Two open boxes show instantly that 8 and 2 are partners that make 10.",
+                  "check": {
+                    "resourceRef": "km-quiz",
+                    "itemKey": "eight-to-ten"
+                  },
+                  "explain": {
+                    "resourceRef": "km-frames",
+                    "itemKey": "eight-to-ten"
+                  },
+                  "practice": {
+                    "question": "Fill one of the two empty boxes. How many are still empty?",
+                    "first": "2",
+                    "second": "1",
+                    "correctIndex": 1,
+                    "hint": "Cover one empty box with your finger."
+                  },
+                  "reading": {
+                    "resourceRef": "km-reading",
+                    "cue": "There are 2 empty boxes left"
+                  }
                 }
               ]
             }
@@ -354,6 +564,66 @@
                   "anchorX": 28,
                   "anchorY": 76
                 }
+              ],
+              "explore": {
+                "imageHash": "img-gbj-5c15696b",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "matched-pairs",
+                  "x": 34,
+                  "y": 52,
+                  "label": "Matched 1-to-1 pairs",
+                  "description": "Dotted lines pair up 4 ladybugs with 4 bees so you can compare fairly without guessing.",
+                  "check": {
+                    "resourceRef": "km-quiz",
+                    "itemKey": "compare-more"
+                  },
+                  "explain": {
+                    "resourceRef": "km-frames",
+                    "itemKey": "ten-frame-eight"
+                  },
+                  "practice": {
+                    "question": "Give each bee a bug partner. Which row runs out first?",
+                    "first": "The bees",
+                    "second": "The ladybugs",
+                    "correctIndex": 0,
+                    "hint": "Slide down each dotted line."
+                  },
+                  "reading": {
+                    "resourceRef": "km-reading",
+                    "cue": "Line the two groups up in neat rows"
+                  }
+                },
+                {
+                  "id": "two-extra-bugs",
+                  "x": 79,
+                  "y": 28,
+                  "label": "2 extra ladybugs (MORE)",
+                  "description": "These 2 ladybugs have no bee partner underneath, proving 6 is MORE than 4.",
+                  "check": {
+                    "resourceRef": "km-quiz",
+                    "itemKey": "compare-more"
+                  },
+                  "explain": {
+                    "resourceRef": "km-frames",
+                    "itemKey": "compare-more"
+                  },
+                  "practice": {
+                    "question": "How many bugs need a bee partner?",
+                    "first": "4",
+                    "second": "2",
+                    "correctIndex": 1,
+                    "hint": "Count only the bugs with no bee below."
+                  },
+                  "reading": {
+                    "resourceRef": "km-reading",
+                    "cue": "2 ladybugs are left over",
+                    "glossaryRef": "km-glossary",
+                    "term": "More"
+                  }
+                }
               ]
             },
             {
@@ -391,6 +661,86 @@
                   "position": "bottom-right",
                   "anchorX": 85,
                   "anchorY": 58
+                }
+              ],
+              "explore": {
+                "imageHash": "img-gpb-d28970b1",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "seven-apples",
+                  "x": 36,
+                  "y": 44,
+                  "label": "7 red apples",
+                  "description": "Seven apples fill the left side of the 10-space shelf.",
+                  "check": {
+                    "resourceRef": "km-quiz",
+                    "itemKey": "seven-and-three"
+                  },
+                  "explain": {
+                    "resourceRef": "km-frames",
+                    "itemKey": "seven-and-three"
+                  },
+                  "practice": {
+                    "question": "Which fruit takes more spots on the shelf?",
+                    "first": "Pears",
+                    "second": "Apples",
+                    "correctIndex": 1,
+                    "hint": "Look at the long row of red fruit."
+                  },
+                  "reading": {
+                    "resourceRef": "km-reading",
+                    "cue": "7 red apples and 3 green pears"
+                  }
+                },
+                {
+                  "id": "three-pears",
+                  "x": 73,
+                  "y": 44,
+                  "label": "3 green pears (7 + 3 = 10)",
+                  "description": "Adding 3 green pears fills the rest of the row: 7 and 3 make 10!",
+                  "check": {
+                    "resourceRef": "km-quiz",
+                    "itemKey": "seven-and-three"
+                  },
+                  "explain": {
+                    "resourceRef": "km-frames",
+                    "itemKey": "seven-and-three"
+                  },
+                  "practice": {
+                    "question": "Seven apples and two pears. What is missing to make ten?",
+                    "first": "One more pear",
+                    "second": "Two more pears",
+                    "correctIndex": 0,
+                    "hint": "Cover the last pear. Count the gaps."
+                  }
+                },
+                {
+                  "id": "five-and-five",
+                  "x": 50,
+                  "y": 74,
+                  "label": "Equal 5 + 5 = 10",
+                  "description": "Five orange cubes and five blue cubes are equal groups that also make 10.",
+                  "check": {
+                    "resourceRef": "km-quiz",
+                    "itemKey": "equal-plates"
+                  },
+                  "explain": {
+                    "resourceRef": "km-frames",
+                    "itemKey": "equal-plates"
+                  },
+                  "practice": {
+                    "question": "Pair each orange cube with a blue cube. Any left over?",
+                    "first": "No cubes",
+                    "second": "One cube",
+                    "correctIndex": 0,
+                    "hint": "Match one orange to one blue."
+                  },
+                  "reading": {
+                    "resourceRef": "km-reading",
+                    "cue": "5 orange blocks and 5 blue blocks"
+                  }
                 }
               ]
             }
@@ -660,7 +1010,15 @@
               "1 block, because you started counting at one"
             ],
             "correctAnswer": "6 blocks, because the last number tells how many",
-            "conceptLabel": "cardinality"
+            "conceptLabel": "cardinality",
+            "studyKey": "last-number-total",
+            "optionFeedback": [
+              "Do not drop the last block! When you touch each block once, the final number you say tells the total.",
+              "Yes! Touching each block once and ending on \"6\" means there are 6 blocks in all.",
+              "Do not add an extra number after the last block—stop right on the final block you touch.",
+              "1 is only the very first block; keep counting all the way to the last block (6)."
+            ],
+            "transferPrompt": "You touch every crayon in a box once and say \"1, 2, 3, 4, 5, 6, 7, 8.\" How many crayons are in the box?"
           },
           {
             "type": "mcq",
@@ -672,7 +1030,15 @@
               "8 counters, because 5 on top plus 3 more is 8"
             ],
             "correctAnswer": "8 counters, because 5 on top plus 3 more is 8",
-            "conceptLabel": "reading a ten-frame"
+            "conceptLabel": "reading a ten-frame",
+            "studyKey": "ten-frame-eight",
+            "optionFeedback": [
+              "5 counts only the top red row—remember to count on the 3 yellow counters on the bottom row too!",
+              "3 counts only the yellow counters on bottom—add them to the full row of 5 on top.",
+              "A ten-frame has 10 boxes total, but 2 boxes are still empty here!",
+              "Spot on! A full top row of 5 plus 3 yellow counters underneath makes 8 in all."
+            ],
+            "transferPrompt": "Suppose a ten-frame has a full top row of 5 counters and 4 counters on the bottom row. How many counters are inside without recounting from 1?"
           },
           {
             "type": "mcq",
@@ -684,7 +1050,15 @@
               "8 more counters to match the ones inside"
             ],
             "correctAnswer": "2 more counters to fill the 2 empty boxes",
-            "conceptLabel": "making ten from 8"
+            "conceptLabel": "making ten from 8",
+            "studyKey": "eight-to-ten",
+            "optionFeedback": [
+              "Yes! Look at the 2 empty boxes on the bottom right: 8 counters + 2 more make 10.",
+              "3 more would give 11 counters—there are only 2 empty boxes left in the ten-frame.",
+              "5 more would fill a whole extra row—only 2 boxes are empty after 8.",
+              "8 + 8 makes 16, which is way more than 10! Count the empty spaces right next to the 8 counters."
+            ],
+            "transferPrompt": "Your ten-frame holds 6 red counters. How many empty boxes do you see, and what partner makes 10 with 6?"
           },
           {
             "type": "mcq",
@@ -696,7 +1070,15 @@
               "Both groups, because bugs are the same size"
             ],
             "correctAnswer": "The ladybugs, because 2 extra have no partner",
-            "conceptLabel": "comparing more and fewer"
+            "conceptLabel": "comparing more and fewer",
+            "studyKey": "compare-more",
+            "optionFeedback": [
+              "Look closely at the matched pairs: every bee has a ladybug partner, and 2 extra ladybugs sit on top!",
+              "Both rows line up at the left, so check which row stretches further to the right with extras.",
+              "Exactly! Matching one-to-one leaves 2 extra ladybugs with no bee partner, so 6 ladybugs is MORE.",
+              "Same bug size does not mean same count—count or match one-to-one to compare!"
+            ],
+            "transferPrompt": "You line up 5 stars on top and 8 hearts underneath. Which group has FEWER, and how many extra hearts have no partner?"
           },
           {
             "type": "mcq",
@@ -708,7 +1090,15 @@
               "Empty, because no extra berries are left over"
             ],
             "correctAnswer": "Equal, because both plates have the exact same amount",
-            "conceptLabel": "equal groups"
+            "conceptLabel": "equal groups",
+            "studyKey": "equal-plates",
+            "optionFeedback": [
+              "Both plates hold the exact same count (4 and 4), so neither plate has fewer.",
+              "Yes! When two groups have the exact same number (4 and 4), they are EQUAL.",
+              "Color or size does not make one plate have more—check the count on each plate.",
+              "Empty means 0! Both plates have 4 berries, which makes them equal."
+            ],
+            "transferPrompt": "One basket has 5 red apples and another basket has 5 green apples. Are the baskets equal even though the apples are different colors?"
           },
           {
             "type": "mcq",
@@ -720,7 +1110,15 @@
               "3 green pears, because 7 and 3 make ten"
             ],
             "correctAnswer": "3 green pears, because 7 and 3 make ten",
-            "conceptLabel": "partners of ten"
+            "conceptLabel": "partners of ten",
+            "studyKey": "seven-and-three",
+            "optionFeedback": [
+              "Check 7 + 2: that stops at 9, leaving 1 empty space on the shelf of 10!",
+              "5 and 5 make 10, so when you already have 7 apples you need fewer than 5 pears.",
+              "6 and 4 make 10—since there are 7 apples (one more than 6), you need one fewer pear (3).",
+              "Spot on! 7 red apples and 3 green pears fill the whole shelf of 10."
+            ],
+            "transferPrompt": "You want 10 snacks in a picnic box and already packed 4 pretzels. How many strawberries fill the rest of the box to make 10?"
           },
           {
             "type": "shortAnswer",
@@ -755,22 +1153,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "I touched each ____ one time, and the last number was ____, so there are ____ in all."
+            "text": "I touched each ____ one time, and the last number was ____, so there are ____ in all.",
+            "studyKey": "last-number-total"
           },
           {
-            "text": "There are more ____ than ____ because ____ are left over."
+            "text": "There are more ____ than ____ because ____ are left over.",
+            "studyKey": "compare-more"
           },
           {
-            "text": "There are fewer ____ than ____ because ____ is smaller than ____."
+            "text": "There are fewer ____ than ____ because ____ is smaller than ____.",
+            "studyKey": "ten-frame-eight"
           },
           {
-            "text": "Both groups are equal because each group has ____."
+            "text": "Both groups are equal because each group has ____.",
+            "studyKey": "equal-plates"
           },
           {
-            "text": "My ten-frame has ____ counters and ____ empty boxes, so ____ and ____ make 10."
+            "text": "My ten-frame has ____ counters and ____ empty boxes, so ____ and ____ make 10.",
+            "studyKey": "eight-to-ten"
           },
           {
-            "text": "I know ____ and ____ are partners of ten because ____."
+            "text": "I know ____ and ____ are partners of ten because ____.",
+            "studyKey": "seven-and-three"
           }
         ],
         "rubric": "| Skill | 1 — Getting Started | 3 — Growing Counter | 5 — Super Counter |\n|---|---|---|---|\n| One-to-One Counting | Counts fast and skips or repeats an object | Touches most items once with a small reminder | Touches each object once and states the last number as the total |\n| Comparing Groups | Guesses by size or spread | Lines up objects and names more, fewer, or equal | Matches pairs cleanly and explains how many extras or why groups are equal |\n| Making Ten | Counts from 1 every time | Uses a ten-frame or fingers to find a partner of 10 | Names partners of 10 clearly and explains using filled and empty boxes |"

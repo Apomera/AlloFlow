@@ -85,6 +85,8 @@ async function mount(page: Page, id: string, region: string, dark: boolean, redu
     flightStudyRegion: region, flightStudyObservationOpen: true, flightWingStep: 13,
     flightStudyYaw: 35, flightStudyPitch: 15, flightStudyZoom: 1, ...learnerSeed(id, region), ...extra } },
     'document.querySelector(".migration-flight-stage")?.getAttribute("data-flight-ready")==="true"');
+  // The notebook and the challenges sit in one closed fold under the scene.
+  await page.locator('[data-flight-lab]').evaluateAll(folds => folds.forEach(fold => { (fold as HTMLDetailsElement).open = true; }));
   await page.evaluate(() => {
     const w = window as any, record = w.__glCanvas()?.rec, original = record.scene.onBeforeRender;
     const updateMulti = w.__ctx.updateMulti, update = w.__ctx.update;
@@ -511,7 +513,7 @@ async function historicalEvidenceFlow(page: Page, touch: boolean, stem: string) 
   const trial = await saved(page);
   expect(trial).toMatchObject({ flightWind: 10, flightCamera: 'chase', flightPaused: true });
   expect(work(trial)).toEqual(work(original));
-  const wind = page.getByRole('slider', { name: /Along-route wind in meters per second/ });
+  const wind = page.getByRole('slider', { name: /Wind along the route/ });
   await wind.focus(); await wind.press('End'); await frames(page);
   await expect(pair(page)).toHaveAttribute('data-review-active', '');
   await expect(reminder(page)).toHaveCount(1);
@@ -532,7 +534,7 @@ async function historicalEvidenceFlow(page: Page, touch: boolean, stem: string) 
   await expect(reminder(page)).toContainText('My original recorded wind prediction.');
   await expect(reminder(page)).not.toContainText('My newer editable formation prediction.');
   await expect(inspect(page)).toHaveAccessibleName('Inspect saved trial comparison');
-  await expect(inspect(page)).toHaveAttribute('aria-controls', 'migration-flight-trial-review');
+  await expect(inspect(page)).toHaveAttribute('aria-controls', /^migration-flight-trial-review(-|$)/);
   const button = await inspect(page).boundingBox(); expect(button!.height).toBeGreaterThanOrEqual(44);
   const captureLayout = await captureEvidence(page, stem + '-historical-evidence');
   const accessibilityResult = await accessibility(page);
@@ -665,7 +667,8 @@ test('Motion-enabled wrapped keyboard orbit keeps actual camera-aligned lights a
   await activate(page, viewpoint(page, 'above'));
   const elevation = page.getByRole('slider', { name: 'Study elevation in degrees', exact: true });
   await elevation.focus(); await elevation.press('Home');
-  for (let index = 0; index < 5; index++) await elevation.press('ArrowRight');
+  // Home is 60 degrees below the bird; 15 steps of 5 degrees lead to 15 above it.
+  for (let index = 0; index < 15; index++) await elevation.press('ArrowRight');
   await frames(page); const finalSettled = await cameraSettled(page), final = await renderState(page), arrows = await arrowState(page);
   expect((await saved(page))).toMatchObject({ flightStudyYaw: 0, flightStudyPitch: 15 });
   expectStudy(final); expectSceneFixed(final, initial); expect(final.pose).toEqual(initial.pose); expectArrows(arrows, 2);

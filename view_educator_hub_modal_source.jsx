@@ -23,27 +23,59 @@ function EducatorIcon({ name, size = 20, fallback = '•' }) {
 }
 
 // Match task words in any order, including common names missing from the
-// card copy. Keep non-Latin scripts and their combining marks intact.
+// card copy. Ignore optional Arabic vowel marks without changing the displayed query.
 function _educatorSearchText(value) {
   return String(value || '').toLowerCase().normalize('NFD')
     .replace(/([a-z])[\u0300-\u036f]+/g, '$1').normalize('NFC')
+    .replace(/[\u0640\u064b-\u0652\u0670]/g, '')
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 }
+function _educatorSearchTerms(query) {
+  const original = _educatorSearchText(query).split(' ').filter(Boolean);
+  const trimmed = original.filter(word => !/^(a|an|the|me|my|please|can|you|to|i|how|do|could|make|create|build|give|run|find|crear|hacer|una|un|el|la|por|favor)$/.test(word));
+  return trimmed.length && trimmed.length < original.length ? [original, trimmed] : [original];
+}
+function _educatorMatches(text, terms) {
+  return terms.length > 0 && terms.every(term => /^(rti|abc|iep|pei|cbm|aac|mtss|fba|bip|pd|pdf|udl|qr)$/.test(term)
+    ? (' ' + text + ' ').includes(' ' + term + ' ') : text.includes(term));
+}
+// Only an explicit task changes a card's destination. A partial match can
+// surface the tool without changing the default for generic searches.
+const _educatorTasks = {
+  exit: ['exit ticket', 'exit slip', 'quick check', 'boleto de salida', 'ticket de salida', 'بطاقة خروج', 'بطاقة الخروج'],
+  schedule: ['visual schedule', 'picture schedule', 'horario visual', 'agenda visual', 'جدول مصور'],
+  quickboards: ['first then', 'first then board', 'firstthen', 'primero despues', 'primero luego', 'أولا ثم'],
+  board: ['communication board', 'aac board', 'tablero de comunicacion', 'لوحة تواصل'],
+};
+function _educatorTask(query) {
+  const choices = _educatorSearchTerms(query);
+  const phrase = choices[choices.length - 1].join(' ');
+  return Object.keys(_educatorTasks).find(key => _educatorTasks[key].includes(phrase));
+}
+const _educatorRoutineTerms = {
+  check: _educatorTasks.exit.join(' ') + ' check understanding',
+  visual: _educatorTasks.schedule.join(' '),
+};
 const _educatorKeywords = {
   lesson: 'lesson plan planning differentiation scaffold allobot objectives',
   lumen: 'find evidence research citations references sources analyze data',
   document: 'document builder create export download print handout slides worksheet pdf',
   whiteboard: 'draw drawing sketch diagram graphic organizer brainstorming concept map',
   throughline: 'unit planning curriculum lesson sequence map standards throughline',
+  'text-adaptation': 'adapt text simplify simplified level reading passage original supports adaptar texto simplificar nivelar lectura pasaje تبسيط النص تكييف النص',
   'page-designer': 'allostudio design flyers posters worksheet handout layout',
   'video-studio': 'screen recording video captions subtitles screencast',
-  'symbol-studio': 'picture cards visual schedule supports icons aac communication board',
+  'symbol-studio': ['picture cards supports icons aac', ..._educatorTasks.schedule, ..._educatorTasks.quickboards, ..._educatorTasks.board].join(' '),
   allosheet: 'spreadsheet table chart data analysis csv excel',
-  directions: 'lesson directions choice board instructions checklist steps response options',
-  'teaching-workspace': 'present teach live rehearse projector paper responses classroom routines exit ticket',
-  'polls-signups': 'quick poll exit ticket word cloud survey signups signup parent conference meeting qr',
-  'teacher-dashboard': 'student work class results submissions feedback review progress trends dashboard grades',
-  'assessment-center': 'progress monitoring rti mtss cbm intervention screening curriculum based measurement probes',
+  directions: 'lesson directions choice board instructions checklist steps response options student choice',
+  'teaching-workspace': 'present teach live rehearse projector paper responses classroom routines read aloud lesson notes vocabulary key terms ' + _educatorTasks.exit.join(' '),
+  'polls-signups': 'quick live poll exit ticket word cloud survey signups signup parent conference meeting qr',
+  rubrics: 'rubrics scoring guide assessment criteria levels descriptors give feedback checklist write design grade with use edit rubricas criterios de evaluacion construir escala retroalimentacion سلم تقدير معايير التقييم روبرك',
+  gradebook: 'gradebook grade book saved grades export csv scores marks submission inbox grade assignments class results libro de calificaciones calificador registro notas سجل الدرجات دفتر العلامات',
+  'reading-supports': 'dyslexia dyslexic reading supports help with for reader line letter spacing ruler text size fonts read aloud accommodations dislexia apoyo para con lectura espaciado leer voz alta عسر القراءة صعوبات القراءة تباعد الخط',
+  'iep-planning': 'iep help write writing draft goals meeting preparation individual education plan individualized education program team supports accommodations progress monitoring pei preparar escribir ayuda plan programa de educacion individualizado metas redactar خطة البرنامج التربوية الفردية أهداف كتابة ساعدني في إعداد برنامج تربوي فردي',
+  'teacher-dashboard': 'student work class quiz results submissions give feedback review progress trends dashboard grades small groups',
+  'assessment-center': 'progress monitoring rti mtss cbm intervention screening curriculum based measurement probes math fluency reading seguimiento del progreso متابعة التقدم',
   'dynamic-assessment': 'test teach retest graduated prompts learning potential iep goals',
   'behavior-lens': 'abc fba bip behavior behaviour observations intervention positive supports dbr',
   'report-writer': 'clinical report writing assessment narrative review',
@@ -52,9 +84,9 @@ const _educatorKeywords = {
   'community-catalog': 'shared resources open lessons templates library oer',
   'research-suite': 'studies study irb consent instruments survey fidelity',
   'professional-development': 'professional learning training pd course certificate',
-  'leadership-hub': 'admin principal walkthroughs meetings leadership school equity evaluation',
+  'leadership-hub': 'admin principal walkthroughs meetings leadership school equity teacher evaluation',
   'school-rewards': 'recognition points rewards prize shop pbis',
-  'communications-studio': 'letters family parent update email newsletter report card comments draft',
+  'communications-studio': 'letters family parent update email newsletter report card comments draft translate translation',
   'family-bridge': 'translation translate interpreter multilingual family parent conference languages',
 };
 
@@ -123,85 +155,127 @@ function _educatorRoutines(tr) {
   ];
 }
 
-function _educatorQuickTools(tr) {
+function _educatorQuickToolCategories(tr) {
+  return [
+    { id: 'all', label: tr('educator_hub.qt_cat_all', 'All') },
+    { id: 'plan', label: tr('educator_hub.qt_cat_plan', 'Plan & Differentiate') },
+    { id: 'assess', label: tr('educator_hub.qt_cat_assess', 'Assess & Feedback') },
+    { id: 'family', label: tr('educator_hub.qt_cat_family', 'Families & Multilingual') },
+    { id: 'sped', label: tr('educator_hub.qt_cat_sped', 'SpEd / IEP & Student Rooms') },
+  ];
+}
+
+const _EDUCATOR_START_HERE_DEFAULTS = [
+  { id: 'writing-feedback', key: 'educator_hub.qt_start_writing_feedback', fallback: 'Rubric Writing Feedback' },
+  { id: 'fast-rubric', key: 'educator_hub.qt_start_fast_rubric', fallback: 'Fast Rubric Builder' },
+  { id: 'family-email', key: 'educator_hub.qt_start_family_email', fallback: 'Parent / Family Email Composer' },
+  { id: 'lesson', key: 'educator_hub.qt_start_lesson_builder', fallback: 'Lesson Builder' },
+];
+
+function _educatorQuickToolDefs(tr) {
   return [
     {
-      id: 'quick-text-leveler', category: 'differentiate', targetId: 'lesson', icon: 'Wand2',
-      title: tr('educator_hub.quick_text_leveler_title', 'Text Leveler & UDL Lesson Builder'),
-      desc: tr('educator_hub.quick_text_leveler_desc', 'Adapt a reading or build a differentiated lesson with worked examples and scaffolds.'),
-      badge: tr('educator_hub.quick_cat_differentiate', 'Differentiate'),
+      id: 'family-email', kind: 'task', group: 'new', category: 'family', icon: 'Mail',
+      title: tr('educator_hub.qt_family_email_title', 'Parent / Family Email Composer'),
+      desc: tr('educator_hub.qt_family_email_desc', 'Draft de-identified family emails in 6 PPS languages with side-by-side English and Google Docs copy.'),
+      keywords: 'parent email family email multilingual caregiver message spanish arabic somali french portuguese',
     },
     {
-      id: 'quick-choice-directions', category: 'differentiate', targetId: 'directions', icon: 'ListOrdered',
-      title: tr('educator_hub.quick_choice_directions_title', 'Step-by-Step Directions & Choice Board'),
-      desc: tr('educator_hub.quick_choice_directions_desc', 'Turn multi-step tasks into clear student checklists with flexible response choices.'),
-      badge: tr('educator_hub.quick_cat_differentiate', 'Differentiate'),
+      id: 'accommodations-504', kind: 'task', group: 'new', category: 'sped', icon: 'ShieldCheck',
+      title: tr('educator_hub.qt_504_title', '504 & IEP Accommodation Suggester'),
+      desc: tr('educator_hub.qt_504_desc', 'Select access barriers to draft Presentation, Response, Setting, and Timing supports.'),
+      keywords: '504 accommodation accommodations suggester udl barrier supports classroom modifications',
     },
     {
-      id: 'quick-worksheet-designer', category: 'differentiate', targetId: 'page-designer', icon: 'Palette',
-      title: tr('educator_hub.quick_worksheet_designer_title', 'Accessible Worksheet & Poster Designer'),
-      desc: tr('educator_hub.quick_worksheet_designer_desc', 'Lay out clean handouts, graphic organizers, and slides with alt text and reading order.'),
-      badge: tr('educator_hub.quick_cat_differentiate', 'Differentiate'),
+      id: 'transcript-quiz', kind: 'task', group: 'new', category: 'assess', icon: 'ListChecks',
+      title: tr('educator_hub.qt_transcript_quiz_title', 'Video / Transcript → Quiz Builder'),
+      desc: tr('educator_hub.qt_transcript_quiz_desc', 'Paste a video transcript or captions to generate student questions, answer key, and UDL starters.'),
+      keywords: 'video quiz transcript quiz captions youtube quiz builder comprehension questions',
     },
     {
-      id: 'quick-exit-ticket', category: 'assess', targetId: 'teaching-workspace', action: 'exit', icon: 'Presentation',
-      title: tr('educator_hub.quick_exit_ticket_title', '3-Part Exit Ticket Generator'),
-      desc: tr('educator_hub.quick_exit_ticket_desc', 'Launch a ready-to-use Show, Explain, and Transfer exit ticket on paper or digital.'),
-      badge: tr('educator_hub.quick_cat_assess', 'Assess'),
+      id: 'real-world-hook', kind: 'task', group: 'new', category: 'plan', icon: 'Sparkles',
+      title: tr('educator_hub.qt_hook_title', 'Real-World Hook & Multiple Explanations'),
+      desc: tr('educator_hub.qt_hook_desc', 'Create a 3-minute lesson hook plus analogy, visual model, and plain-language explanations.'),
+      keywords: 'real world hook multiple explanations analogy misconception lesson opener engage',
     },
     {
-      id: 'quick-poll-qr', category: 'assess', targetId: 'polls-signups', icon: 'Calendar',
-      title: tr('educator_hub.quick_poll_qr_title', 'Instant QR Poll & Word Cloud'),
-      desc: tr('educator_hub.quick_poll_qr_desc', 'Run a 30-second check-in, survey, or live word cloud by QR code without student accounts.'),
-      badge: tr('educator_hub.quick_cat_assess', 'Assess'),
+      id: 'fast-rubric', kind: 'task', group: 'new', category: 'assess', icon: 'Scale',
+      title: tr('educator_hub.qt_fast_rubric_title', 'Fast Rubric Builder'),
+      desc: tr('educator_hub.qt_fast_rubric_desc', 'Generate a 3- or 4-level standards-aligned rubric table and copy formatted for Google Docs.'),
+      keywords: 'fast rubric rubric builder rubric generator 4 level rubric google docs table',
     },
     {
-      id: 'quick-cbm-rti', category: 'assess', targetId: 'assessment-center', icon: 'TrendingUp',
-      title: tr('educator_hub.quick_cbm_rti_title', 'CBM Probe & MTSS Progress Tracker'),
-      desc: tr('educator_hub.quick_cbm_rti_desc', 'Track screening benchmarks, fluency probes, and Tier 2/3 intervention logs.'),
-      badge: tr('educator_hub.quick_cat_assess', 'Assess'),
+      id: 'writing-feedback', kind: 'task', group: 'new', category: 'assess', icon: 'Edit',
+      title: tr('educator_hub.qt_writing_feedback_title', 'Writing Feedback ("Glow / Grow / Next Step")'),
+      desc: tr('educator_hub.qt_writing_feedback_desc', 'Paste de-identified student writing for rubric-aligned Glow, Grow, concrete Next Steps, and bilingual caregiver summary.'),
+      keywords: 'writing feedback glow grow next step rubric essay paragraph narrative argument informative lab report caregiver',
     },
     {
-      id: 'quick-iep-dynamic', category: 'iep', targetId: 'dynamic-assessment', icon: 'Target',
-      title: tr('educator_hub.quick_iep_dynamic_title', 'Dynamic Assessment & IEP Goal Probe'),
-      desc: tr('educator_hub.quick_iep_dynamic_desc', 'Run test-teach-retest with graduated prompts to see which scaffolds lift independence.'),
-      badge: tr('educator_hub.quick_cat_iep', 'IEP & Support'),
+      id: 'standards-unpacker', kind: 'task', group: 'new', category: 'plan', icon: 'Target',
+      title: tr('educator_hub.qt_standards_unpacker_title', 'Standards Unpacker & "I Can" Targets'),
+      desc: tr('educator_hub.qt_standards_unpacker_desc', 'Unpack any CCSS, NGSS, or Maine MLR standard into prerequisites, I Can targets, vocabulary, misconceptions, and a 2-min check.'),
+      keywords: 'standards unpacker ccss ngss maine mlr i can learning targets prerequisite skills misconceptions formative check',
     },
     {
-      id: 'quick-behavior-abc', category: 'iep', targetId: 'behavior-lens', icon: 'Eye',
-      title: tr('educator_hub.quick_behavior_abc_title', 'ABC Observation & Positive Support Plan'),
-      desc: tr('educator_hub.quick_behavior_abc_desc', 'Record de-identified ABC observations and build FBA/BIP positive supports.'),
-      badge: tr('educator_hub.quick_cat_iep', 'IEP & Support'),
+      id: 'dok-spiraler', kind: 'task', group: 'new', category: 'assess', icon: 'Layers',
+      title: tr('educator_hub.qt_dok_spiraler_title', 'DOK 1–4 Question Spiraler'),
+      desc: tr('educator_hub.qt_dok_spiraler_desc', 'Turn a topic or passage into balanced DOK 1–4 questions with sentence stems and teacher answer cues.'),
+      keywords: 'dok depth of knowledge question spiraler recall skill concept strategic extended thinking blooms stems',
     },
     {
-      id: 'quick-visual-aac', category: 'iep', targetId: 'symbol-studio', icon: 'Layout',
-      title: tr('educator_hub.quick_visual_aac_title', 'Visual Schedule & AAC Symbol Cards'),
-      desc: tr('educator_hub.quick_visual_aac_desc', 'Create picture cues, first-then boards, and accessible communication supports.'),
-      badge: tr('educator_hub.quick_cat_iep', 'IEP & Support'),
+      id: 'bell-ringer-review', kind: 'task', group: 'new', category: 'assess', icon: 'Sparkles',
+      title: tr('educator_hub.qt_bell_ringer_title', 'Bell-Ringer / Do-Now & Jeopardy Review Builder'),
+      desc: tr('educator_hub.qt_bell_ringer_desc', 'Build a 5-day Do-Now warm-up set or a 4×4 Jeopardy Classroom Review Board (100–400 pts) with answer key.'),
+      keywords: 'bell ringer do now warm up jeopardy review game board trivia 100 400 classroom review',
     },
     {
-      id: 'quick-family-update', category: 'family', targetId: 'communications-studio', icon: 'MessageSquare',
-      title: tr('educator_hub.quick_family_update_title', 'Family Update & Report Card Comments'),
-      desc: tr('educator_hub.quick_family_update_desc', 'Draft warm, plain-language family letters and comments from de-identified notes.'),
-      badge: tr('educator_hub.quick_cat_family', 'Family & Translate'),
+      id: 'math-spiral-local', kind: 'task', group: 'new', category: 'plan', icon: 'BarChart3',
+      title: tr('educator_hub.qt_math_spiral_title', 'Math Spiral & Portland/Maine Word Problems'),
+      desc: tr('educator_hub.qt_math_spiral_desc', 'Generate a 6-item tiered math spiral (2 review, 2 current skill, 2 Portland/Maine real-world problems) with worked key.'),
+      keywords: 'math spiral review word problems portland maine casco bay fractions ratios equations local real world',
+    },
+    { id: 'lesson', kind: 'card', group: 'core', category: 'plan', icon: 'Wand2', title: tr('educator_hub.lesson_builder_title', 'Help me build a lesson'), desc: tr('educator_hub.lesson_builder_desc', 'Plan a differentiated lesson step by step with AlloBot.') },
+    { id: 'text-adaptation', kind: 'card', group: 'core', category: 'plan', icon: 'BookOpen', title: tr('sidebar.tool_simplified', 'Text Adaptation'), desc: tr('educator_hub.qt_adapt_desc', 'Level reading passages and create accessible companions.') },
+    { id: 'directions', kind: 'card', group: 'core', category: 'plan', icon: 'ListOrdered', title: tr('educator_hub.directions_title', 'Lesson Directions'), desc: tr('educator_hub.directions_desc', 'Write step-by-step instructions and offer a choice of ways to respond.') },
+    { id: 'teaching-workspace', kind: 'card', group: 'core', category: 'plan', icon: 'Presentation', title: tr('educator_hub.workspace_title', 'Teaching Workspace'), desc: tr('educator_hub.workspace_desc', 'Rehearse a lesson, present prompts and prepare paper or digital responses.') },
+    { id: 'iep-planning', kind: 'card', group: 'core', category: 'sped', icon: 'UserCheck', title: tr('educator_hub.iep_title', 'IEP planning'), desc: tr('educator_hub.iep_desc', 'Practice writing a goal and plan how to check progress with the team.') },
+    { id: 'reading-supports', kind: 'card', group: 'core', category: 'sped', icon: 'Type', title: tr('educator_hub.reading_title', 'Reading supports'), desc: tr('educator_hub.reading_desc', 'Try text size, spacing and read-aloud on a sample passage.') },
+    { id: 'pdf-accessibility', kind: 'card', group: 'core', category: 'sped', icon: 'ShieldCheck', title: tr('educator_hub.document_accessibility_title', 'Document accessibility'), desc: tr('educator_hub.document_accessibility_desc', 'Check and improve PDFs, Word documents (.docx) and PowerPoint slides (.pptx).') },
+    { id: 'symbol-studio', kind: 'card', group: 'core', category: 'sped', icon: 'Layout', title: tr('educator_hub.symbol_studio_title', 'Symbol Studio'), desc: tr('educator_hub.symbol_studio_desc', 'Create and edit picture cues for AAC boards, schedules and visual supports.') },
+    { id: 'polls-signups', kind: 'card', group: 'core', category: 'family', icon: 'Calendar', title: tr('educator_hub.activities_title', 'Polls & Sign-ups'), desc: tr('educator_hub.activities_desc', 'Collect sign-ups, make a word cloud or run a quick poll by link or QR code.') },
+    { id: 'gradebook', kind: 'card', group: 'core', category: 'assess', icon: 'ListChecks', title: tr('educator_hub.book_title', 'Gradebook'), desc: tr('educator_hub.book_desc', 'Find saved grades, review submissions or check quiz results.') },
+    { id: 'assessment-center', kind: 'card', group: 'core', category: 'assess', icon: 'TrendingUp', title: tr('educator_hub.assessment_center_title', 'Assessment Center'), desc: tr('educator_hub.assessment_center_desc', 'Track progress with screening, CBM probes and RTI intervention logs.') },
+    { id: 'communications-studio', kind: 'card', group: 'core', category: 'family', icon: 'MessageSquare', title: tr('educator_hub.communications_studio_title', 'Communications Studio'), desc: tr('educator_hub.communications_studio_desc', 'Draft family updates, report card comments and replies from de-identified notes. Review before sharing.') },
+    { id: 'family-bridge', kind: 'card', group: 'core', category: 'family', icon: 'Languages', title: tr('educator_hub.bridge_title', 'Family Bridge'), desc: tr('educator_hub.bridge_desc', 'Translate a conversation with a family or learner and review the wording together.') },
+  ];
+}
+
+function _educatorStudentRoomPresetMeta(tr) {
+  return [
+    {
+      id: 'writing-coach', icon: 'Edit',
+      title: tr('educator_hub.room_writing_coach', 'Writing Coach'),
+      desc: tr('educator_hub.room_writing_coach_desc', 'Guides structure, evidence, and revision with questions — never writes the paragraph for the learner.'),
     },
     {
-      id: 'quick-multilingual-bridge', category: 'family', targetId: 'family-bridge', icon: 'Languages',
-      title: tr('educator_hub.quick_multilingual_bridge_title', 'Multilingual Family Conversation Bridge'),
-      desc: tr('educator_hub.quick_multilingual_bridge_desc', 'Translate family updates and conference dialogue across home languages.'),
-      badge: tr('educator_hub.quick_cat_family', 'Family & Translate'),
+      id: 'socratic-math', icon: 'BarChart3',
+      title: tr('educator_hub.room_socratic_math', 'Socratic Math Tutor'),
+      desc: tr('educator_hub.room_socratic_math_desc', 'Scaffolds strategy, models, and next-step hints without handing over the final answer.'),
     },
     {
-      id: 'quick-pdf-fixer', category: 'accessibility', targetId: 'pdf-accessibility', icon: 'ShieldCheck',
-      title: tr('educator_hub.quick_pdf_fixer_title', 'PDF / DOCX / PPTX Accessibility Fixer'),
-      desc: tr('educator_hub.quick_pdf_fixer_desc', 'Audit headings, reading order, contrast, and alt text locally on your device.'),
-      badge: tr('educator_hub.quick_cat_accessibility', 'Accessibility'),
+      id: 'debate-partner', icon: 'Scale',
+      title: tr('educator_hub.room_debate_partner', 'Debate & Evidence Partner'),
+      desc: tr('educator_hub.room_debate_partner_desc', 'Tests claims respectfully, asks for textual evidence, and prompts counterarguments.'),
     },
     {
-      id: 'quick-a11y-preview', category: 'accessibility', targetId: 'accessibility-lab', icon: 'MousePointerClick',
-      title: tr('educator_hub.quick_a11y_preview_title', 'Student Accessibility Simulator'),
-      desc: tr('educator_hub.quick_a11y_preview_desc', 'Preview keyboard focus, contrast themes, and screen reader announcements.'),
-      badge: tr('educator_hub.quick_cat_accessibility', 'Accessibility'),
+      id: 'study-quiz-bot', icon: 'ListChecks',
+      title: tr('educator_hub.room_study_quiz', 'Study Quiz Bot'),
+      desc: tr('educator_hub.room_study_quiz_desc', 'Runs one-question-at-a-time retrieval practice with hints and mastery checks.'),
+    },
+    {
+      id: 'character-chat', icon: 'BookOpen',
+      title: tr('educator_hub.room_character_chat', 'Historical / Book Character Chat'),
+      desc: tr('educator_hub.room_character_chat_desc', 'Stays in teacher-approved historical or literary context grounded in class readings.'),
     },
   ];
 }
@@ -217,6 +291,7 @@ function _educatorExitTicket(tr, topic, evidence) {
   return {
     title: topic ? tr('educator_hub.ticket_topic_title', 'Exit ticket · {topic}', { topic })
       : tr('educator_hub.ticket_title', 'Exit ticket · Show, explain, try again'),
+    lessonLanguage: (typeof document !== 'undefined' && document.documentElement.lang) || 'en',
     steps: [
       step('show', tr('educator_hub.ticket_show', 'Show an example'),
         topic ? tr('educator_hub.ticket_topic_prompt', 'Think about {topic}. Draw, write or describe one example.', { topic })
@@ -411,7 +486,7 @@ body:has([data-educator-hub-modal="true"]) [data-allobot-control-surface="true"]
   --eh-text:var(--allo-rt-fg,#432714);--eh-muted:var(--allo-rt-muted,#6b4423);--eh-brand:var(--allo-rt-link,#1d4ed8);
   --eh-edge:var(--allo-rt-border,#a85b2f);--eh-face:var(--allo-rt-surface-raised,#fffaf5);--eh-soft:var(--allo-rt-surface,#fff3e8);--eh-accent:var(--allo-rt-surface-muted,#f6dcc9);
 }
-.theme-contrast .eh-dialog,.eh-dialog[data-reading-theme="highContrast"]{
+.theme-contrast .eh-dialog,[data-reading-theme="highContrast"] .eh-dialog,.eh-dialog[data-reading-theme="highContrast"]{
   --eh-text:white;--eh-muted:white;--eh-brand:yellow;--eh-edge:white;--eh-face:black;--eh-accent:black;--eh-soft:black;
 }
 /* Reading palettes can make nested white panels transparent. This is the
@@ -507,7 +582,6 @@ body:has([data-educator-hub-modal="true"]) [data-allobot-control-surface="true"]
 .eh-dialog .eh-routines .eh-route>span:last-child{align-self:stretch;display:flex;flex-direction:column}
 .eh-dialog .eh-routines .eh-route-info{margin-top:auto;padding-top:.85rem}
 .eh-dialog .eh-route-info{display:flex;align-items:center;gap:.5rem;margin-top:.85rem;font-weight:700;color:var(--eh-brand);font-size:.85rem}
-.eh-dialog .eh-quick-badge{display:inline-flex;align-items:center;padding:.12rem .5rem;border-radius:999px;border:1px solid var(--eh-edge);background:var(--eh-soft);color:var(--eh-brand);font-size:.75rem;font-weight:700}
 .eh-dialog .eh-progress{margin:.9rem 0;font-size:.875rem;font-weight:700;color:var(--eh-brand)}
 .eh-dialog progress{accent-color:var(--eh-brand);height:.8rem;max-width:100%}
 .eh-dialog .eh-progress progress{width:9rem;flex:0 1 9rem;height:.55rem;border:0;border-radius:1rem;overflow:hidden;appearance:none;background:var(--eh-edge)}
@@ -534,6 +608,28 @@ body:has([data-educator-hub-modal="true"]) [data-allobot-control-surface="true"]
 .eh-dialog .eh-shortcut button:first-child{flex:1;text-align:start;padding:.4rem .65rem;border-radius:.45rem;color:var(--eh-brand);font-weight:650;font-size:.925rem}
 .eh-dialog .eh-recommendations{margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--eh-edge)}
 .eh-dialog #educator-personal label{color:var(--eh-muted);font-size:.85rem}
+.eh-dialog .eh-qt-card{position:relative;display:flex;min-width:0}
+.eh-dialog .eh-qt-card>.eh-route{padding-inline-end:min(3.5rem,60px);height:100%}
+.eh-dialog .eh-qt-card>.eh-star{position:absolute;top:.35rem;inset-inline-end:.35rem}
+.eh-dialog .eh-qt-box{border:1px solid var(--eh-edge);border-radius:.875rem;background:var(--eh-soft);padding:.85rem 1rem;margin:.85rem 0}
+.eh-dialog .eh-qt-box h4{margin:0 0 .45rem;font-size:.98rem;font-weight:780;color:var(--eh-text)}
+.eh-dialog .eh-qt-start-here{border:1px solid var(--eh-brand);border-radius:.875rem;background:var(--eh-soft);padding:.75rem .95rem;margin:.75rem 0}
+.eh-dialog .eh-qt-start-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.35rem .75rem;margin-bottom:.5rem}
+.eh-dialog .eh-qt-start-head h4{margin:0;font-size:.95rem;font-weight:800;color:var(--eh-text)}
+.eh-dialog .eh-qt-start-pills{display:flex;flex-wrap:wrap;gap:.45rem}
+.eh-dialog .eh-qt-start-pill{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .8rem;border:1px solid var(--eh-edge);border-radius:999px;background:var(--eh-face);color:var(--eh-brand);font-size:.86rem;font-weight:700;line-height:1.25;transition:background-color .14s,border-color .14s}
+.eh-dialog .eh-qt-start-pill:hover{background:var(--eh-accent);border-color:var(--eh-brand)}
+.eh-dialog .eh-qt-controls{display:flex;flex-direction:column;gap:.55rem;margin:.65rem 0 .85rem}
+.eh-dialog .eh-qt-pills{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;padding:.45rem 0;border-bottom:1px solid var(--eh-edge)}
+.eh-dialog .eh-qt-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.45rem .8rem;border:1px solid var(--eh-edge);border-radius:999px;background:var(--eh-face);color:var(--eh-muted);font-size:.85rem;font-weight:650;line-height:1.25;transition:background-color .14s,border-color .14s,color .14s}
+.eh-dialog .eh-qt-pill:hover{background:var(--eh-soft);border-color:var(--eh-brand);color:var(--eh-brand)}
+.eh-dialog .eh-qt-pill[aria-pressed="true"]{background:var(--eh-accent);border-color:var(--eh-brand);color:var(--eh-brand);font-weight:750}
+.eh-dialog .eh-qt-pill-count{font-size:.78rem;opacity:.9}
+.eh-dialog .eh-recent-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.5rem;margin-top:.5rem}
+.eh-dialog .eh-recent-item{text-align:start;border:1px solid var(--eh-edge);border-radius:.65rem;background:var(--eh-face);padding:.55rem .7rem;display:flex;flex-direction:column;gap:.2rem;color:var(--eh-text)}
+.eh-dialog .eh-recent-item:hover,.eh-dialog .eh-recent-item[aria-pressed="true"]{border-color:var(--eh-brand);background:var(--eh-accent)}
+.eh-dialog .eh-recent-item strong{font-size:.88rem;line-height:1.3}
+.eh-dialog .eh-recent-item span{font-size:.78rem;color:var(--eh-muted)}
 [dir="rtl"] .eh-dialog :is(.eh-route-info,.eh-steps button,[data-educator-routines-back]) svg{transform:scaleX(-1)}
 @media(min-width:960px){
   .eh-dialog .eh-routines{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -631,7 +727,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
     setIsAccessibilityLabOpen = (() => {}), setIsCommunityCatalogOpen = (() => {}), setIsSymbolStudioOpen = (() => {}),
     setPdfAuditResult = (() => {}), setPdfBatchMode = (() => {}), setPendingPdfBase64 = (() => {}), setPendingPdfFile = (() => {}),
     setShowBehaviorLens = (() => {}), openBehaviorLensPractice = null, setShowClassAnalytics = (() => {}), setIsResearchSuiteOpen = (() => {}), setShowEducatorHub = (() => {}), setShowMindMap = (() => {}), setShowReportWriter = (() => {}), setShowCinematicStudio = (() => {}), showEducatorHub, t = (() => ''),
-    userRole = '', openTeachingWorkspace, openTeacherDashboard, openDirectionsComposer,
+    userRole = '', openTeachingWorkspace, openTeacherDashboard, openSubmissionInbox, openDirectionsComposer, openSymbolStudioAt, openTextAdaptation, rehearsalGuides = [],
     // Role scoping (X7, 2026-08-17): family mode sets isTeacherMode true, so
     // without these the hub showed a parent every school-professional surface.
     // Defaults are false so an older host that passes neither behaves exactly
@@ -670,7 +766,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
     // Family Bridge launcher (2026-06-28): opens the live-translation panel so the
     // bridge feature is reachable from the hub, not only the History sidebar tab.
     // Optional default so a host that hasn't wired the setter still renders the hub.
-    setBridgeSendOpen,
+    setBridgeSendOpen, openFamilyConversation,
     // Leadership Hub launcher (2026-08-03): ONE card for the admin tool suite
     // (walkthrough, dispro analyzer, meeting docs) — the container pattern.
     // The per-tool setters below stay accepted (unused) so hosts that still
@@ -775,6 +871,71 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
   }, []);
   const hideSchoolProfessional = Boolean(isParentMode || isIndependentMode);
   const hideFromFamily = Boolean(isParentMode);
+  const staffTools = isTeacherMode === true && !hideSchoolProfessional;
+  const [taskPage, setTaskPage] = React.useState('');
+  const taskRef = React.useRef(null);
+  const returnToTool = React.useRef(null);
+  const _staffTaskPages = [
+    'rubrics', 'fast-rubric', 'iep-planning', 'family-email', 'accommodations-504',
+    'transcript-quiz', 'real-world-hook', 'writing-feedback', 'standards-unpacker',
+    'dok-spiraler', 'bell-ringer-review', 'math-spiral-local', 'student-room-presets',
+  ];
+  const activePage = taskPage === 'reading-supports'
+    || (staffTools && ((taskPage === 'gradebook' && typeof openSubmissionInbox === 'function') || _staffTaskPages.includes(taskPage)))
+    ? taskPage : '';
+  const [roomPresetInitial, setRoomPresetInitial] = React.useState('writing-coach');
+  const [quickToolPins, setQuickToolPins] = React.useState(() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('alloflow_hub_quick_tool_pins_v1') || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      return Array.isArray(parsed) ? parsed.filter((v) => typeof v === 'string' && v.trim()) : [];
+    } catch (_) { return []; }
+  });
+  const [quickToolsCategory, setQuickToolsCategory] = React.useState('all');
+  const quickToolsSearchRef = React.useRef(null);
+  const [recentOutputs, setRecentOutputs] = React.useState([]);
+  const [selectedRecentId, setSelectedRecentId] = React.useState('');
+  React.useLayoutEffect(() => {
+    if (taskPage && (!isOpen || !activePage)) setTaskPage('');
+  }, [isOpen, activePage, taskPage]);
+  React.useLayoutEffect(() => {
+    if (!staffTools) {
+      setRecentOutputs([]);
+      setSelectedRecentId('');
+      setQuickToolsCategory('all');
+    }
+  }, [staffTools]);
+  React.useEffect(() => {
+    try { localStorage.setItem('alloflow_hub_quick_tool_pins_v1', JSON.stringify(quickToolPins)); } catch (_) {}
+  }, [quickToolPins]);
+  const toggleQuickToolPin = (id) => {
+    if (typeof id !== 'string' || !id.trim()) return;
+    setQuickToolPins((current) => current.includes(id) ? current.filter((v) => v !== id) : [id, ...current]);
+  };
+  const recordRecentOutput = React.useCallback((entry) => {
+    if (!staffTools || !entry || !String(entry.text || '').trim()) return;
+    const cleanText = String(entry.text).trim();
+    const key = String(entry.toolId || 'draft') + '::' + String(entry.name || 'output');
+    setRecentOutputs((prev) => {
+      const existing = prev.find((item) => item.key === key);
+      if (existing && existing.text === cleanText && existing.title === entry.title) return prev;
+      const nextItem = {
+        id: existing ? existing.id : (key + '::' + Date.now()),
+        key,
+        toolId: String(entry.toolId || ''),
+        toolLabel: String(entry.toolLabel || entry.title || 'Quick Tool'),
+        name: String(entry.name || 'draft'),
+        title: String(entry.title || 'Draft'),
+        text: cleanText,
+        html: typeof entry.html === 'string' ? entry.html : '',
+        updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+      return [nextItem, ...prev.filter((item) => item.key !== key)].slice(0, 8);
+    });
+  }, [staffTools]);
+  const clearRecentOutputs = () => {
+    setRecentOutputs([]);
+    setSelectedRecentId('');
+  };
   const dialogRef = React.useRef(null);
   const backdropMouseDownRef = React.useRef(false);
   const pdfBatchIntakeRef = React.useRef(null);
@@ -813,14 +974,15 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
       if (pdfBatchIntakeRef.current === job) pdfBatchIntakeRef.current = null;
     };
   }, []);
-  const requestCloseHub = () => {
+  const finishCloseHub = () => {
     if (pdfBatchIntakeRef.current) {
       _cancelPdfBatchIntake(true);
     }
     if (typeof setShowEducatorHub === 'function') setShowEducatorHub(false);
   };
+  const requestCloseHub = () => taskRef.current ? taskRef.current.leave(finishCloseHub) : finishCloseHub();
   const closeHandlerRef = React.useRef(requestCloseHub);
-  closeHandlerRef.current = requestCloseHub;
+  closeHandlerRef.current = () => taskRef.current ? taskRef.current.back() : requestCloseHub();
   React.useEffect(function () {
     if (!isOpen) {
       if (pdfBatchIntakeRef.current) _cancelPdfBatchIntake(false);
@@ -897,6 +1059,8 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
       if (!dialog.isConnected) return;
       if (event.key === 'Escape') {
         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (typeof document !== 'undefined' && document.querySelector('[data-allo-reading-settings]')) return;
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
         event.preventDefault(); event.stopPropagation(); closeHandlerRef.current && closeHandlerRef.current(); return;
       }
       if (event.key !== 'Tab' || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -959,6 +1123,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
   // These optional details belong only to the new lesson. The hub never
   // writes them to progress, history, read-aloud text or the clipboard.
   const ticketTopicRef = React.useRef(null);
+  const rehearsalGuideRef = React.useRef(null);
   const ticketEvidenceRef = React.useRef(null);
   const routines = _educatorRoutines(tr);
   const routineKey = 'alloflow_hub_educator_routines_v1_' + (isParentMode ? 'family' : isIndependentMode ? 'independent' : 'staff');
@@ -997,6 +1162,23 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
     else clearRoutineFeedback();
     if (hubBodyRef.current) hubBodyRef.current.scrollTop = 0;
   };
+  const openTask = id => {
+    if (taskRef.current) return;
+    if (speakingHubRef.current) stopHubSpeech();
+    returnToTool.current = { focus: document.activeElement, scroll: hubBodyRef.current?.scrollTop || 0 };
+    setTaskPage(id);
+  };
+  React.useLayoutEffect(() => {
+    const state = returnToTool.current;
+    if (!activePage && state) {
+      returnToTool.current = null;
+      if (!isOpen) return;
+      if (hubBodyRef.current) hubBodyRef.current.scrollTop = state.scroll;
+      const el = state.focus;
+      const focus = dialogRef.current?.contains(el) && !el.closest('[hidden]') ? el : hubSearchRef.current;
+      focus?.focus({ preventScroll: true });
+    }
+  }, [isOpen, activePage]);
   const [hubQuery, setHubQuery] = React.useState('');
   const [hubCards, setHubCards] = React.useState([]);
   const hubCardMap = new Map(hubCards.map(card => [card.id, card]));
@@ -1058,7 +1240,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
   };
   const activateHubCard = (id) => {
     const grid = hubGridRef.current;
-    if (!grid) return false;
+    if (!grid || taskRef.current) return false;
     const shell = Array.from(grid.querySelectorAll('[data-hub-id]')).find((element) => element.dataset.hubId === id);
     const launch = shell && shell.querySelector('[data-hub-launch]');
     if (!launch || launch.disabled) return false;
@@ -1082,13 +1264,16 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
       const titleEl = launch && launch.querySelector('.font-bold');
       const liveTitle = titleEl && typeof titleEl.textContent === 'string' ? titleEl.textContent.trim() : '';
       const id = shell.dataset.hubId;
-      const text = (shell.textContent || '').toLowerCase();
+      // A contextual destination is temporary. Don't index its label on a
+      // subsequent re-render as part of the permanent tool description.
+      const destination = shell.querySelector('[data-hub-destination]');
+      const text = destination ? shell.textContent.replace(destination.textContent, '') : shell.textContent;
       const searchText = _educatorSearchText([text, shell.dataset.hubLabel, _educatorKeywords[id]].join(' '));
       return { id, label: liveTitle || shell.dataset.hubLabel, section: shell.dataset.hubSection, searchText };
     });
     setHubCards(prev => prev.length === cards.length && cards.every((c, i) =>
       c.id === prev[i].id && c.label === prev[i].label && c.searchText === prev[i].searchText) ? prev : cards);
-  }, [isOpen, hideSchoolProfessional, hideFromFamily, t, openTeachingWorkspace, openDirectionsComposer, openTeacherDashboard, setBridgeSendOpen]);
+  }, [isOpen, staffTools, hideSchoolProfessional, hideFromFamily, t, openTeachingWorkspace, openDirectionsComposer, openTextAdaptation, openTeacherDashboard, openSubmissionInbox, setBridgeSendOpen]);
   const hubFiltered = Boolean(hubQuery.trim() || hubFavoritesOnly || hubSectionFilter !== 'all');
   const toolCountText = hubVisibleCount === 1 ? tr('educator_hub.one_tool', '1 tool available')
     : hubVisibleCount + ' ' + tr('hub.tools_available', 'tools available');
@@ -1096,7 +1281,8 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
     const grid = hubGridRef.current;
     if (!grid) return;
     const query = hubQuery.trim();
-    const tokens = _educatorSearchText(query).split(' ').filter(Boolean);
+    const [exact, shorter] = _educatorSearchTerms(query);
+    const tokens = shorter && !hubCards.some(card => _educatorMatches(card.searchText, exact)) ? shorter : exact;
     const shells = Array.from(grid.querySelectorAll('[data-hub-id]'));
     const visibleSections = new Set();
     const filtered = Boolean(query || hubFavoritesOnly || hubSectionFilter !== 'all');
@@ -1104,7 +1290,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
     shells.forEach((shell) => {
       const id = shell.dataset.hubId;
       const text = hubCardMap.get(id)?.searchText || '';
-      const queryMatches = !query || (tokens.length > 0 && tokens.every(token => text.includes(token)));
+      const queryMatches = !query || _educatorMatches(text, tokens);
       const sectionCollapsed = hubCollapsedSections.includes(shell.dataset.hubSection);
       const sectionMatches = hubSectionFilter === 'all' || shell.dataset.hubSection === hubSectionFilter;
       const visible = sectionMatches && queryMatches && (!hubFavoritesOnly || hubFavoriteIds.includes(id)) && (!sectionCollapsed || filtered);
@@ -1171,51 +1357,122 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
   const recommendedCards = availableCards([...roleIds.slice(0, 2), ...hubUsageRankedIds, ...roleIds])
     .filter(card => !hubFavoriteIds.includes(card.id)).slice(0, 5);
   const availableRoutines = routines.filter(routine => routine.steps.every(([id]) => !id || hubCardMap.has(id)));
-  const quickTools = _educatorQuickTools(tr);
-  const availableQuickTools = quickTools.filter(item => hubCardMap.has(item.targetId));
-  const quickCategoryDefs = [
-    { id: 'all', label: tr('hub.section_all', 'All') },
-    { id: 'differentiate', label: tr('educator_hub.quick_cat_differentiate', 'Differentiate') },
-    { id: 'assess', label: tr('educator_hub.quick_cat_assess', 'Assess') },
-    { id: 'iep', label: tr('educator_hub.quick_cat_iep', 'IEP & Support') },
-    { id: 'family', label: tr('educator_hub.quick_cat_family', 'Family & Translate') },
-    { id: 'accessibility', label: tr('educator_hub.quick_cat_accessibility', 'Accessibility') },
-  ];
-  const quickCategories = quickCategoryDefs.filter(cat => cat.id === 'all' || availableQuickTools.some(item => item.category === cat.id));
-  const activeQuickCategory = quickCategories.some(cat => cat.id === hubQuickCategory) ? hubQuickCategory : 'all';
-  const visibleQuickTools = activeQuickCategory === 'all'
-    ? availableQuickTools
-    : availableQuickTools.filter(item => item.category === activeQuickCategory);
-  const openQuickTool = (item) => {
-    if (!item || !hubCardMap.has(item.targetId)) return;
-    if (item.action === 'exit') {
-      const ticket = _educatorExitTicket(tr, '', '');
-      rememberLaunch(item.targetId);
-      setShowEducatorHub(false);
-      openTeachingWorkspace({ sequence: ticket });
-    } else {
-      activateHubCard(item.targetId);
-    }
+  const quickToolDefs = _educatorQuickToolDefs(tr);
+  const quickToolCategories = _educatorQuickToolCategories(tr);
+  const quickToolCards = staffTools
+    ? quickToolDefs.filter(item => item.kind === 'task' || hubCardMap.has(item.id))
+    : [];
+  const quickToolMap = new Map(quickToolCards.map(item => [item.id, item]));
+  const studentRoomPresets = _educatorStudentRoomPresetMeta(tr);
+  const studentRoomEntry = {
+    id: 'student-room-presets', kind: 'task', group: 'student-rooms', category: 'sped', icon: 'ShieldCheck',
+    title: tr('educator_hub.student_rooms_title', 'Guardrailed Student Room Launcher'),
+    desc: tr('educator_hub.student_rooms_desc', 'Configure 1-click teacher-locked student AI rooms with Hint-Only, On-Topic, Reading-Cap, Zero-PII guardrails, and transcript receipts.'),
+    keywords: 'student room presets magicstudent writing coach socratic math tutor debate evidence partner study quiz bot historical book character chat guardrailed transcript receipt',
   };
+  const pinnedQuickTools = quickToolPins.map(id => quickToolMap.get(id)).filter(Boolean);
+  const startHereDefaultTools = _EDUCATOR_START_HERE_DEFAULTS
+    .map(def => {
+      const item = quickToolMap.get(def.id);
+      return item ? { item, label: tr(def.key, def.fallback) } : null;
+    })
+    .filter(Boolean);
+  const qtQuery = hubQuery.trim();
+  const [qtExact, qtShorter] = _educatorSearchTerms(qtQuery);
+  const qtSearchIndex = new Map(quickToolCards.map(item => [
+    item.id,
+    _educatorSearchText([
+      item.title,
+      item.desc,
+      item.keywords || '',
+      _educatorKeywords[item.id] || '',
+      hubCardMap.get(item.id)?.searchText || '',
+    ].join(' ')),
+  ]));
+  const qtTokens = qtShorter && !quickToolCards.some(item => _educatorMatches(qtSearchIndex.get(item.id) || '', qtExact))
+    ? qtShorter : qtExact;
+  const quickToolsMatchingQuery = qtQuery
+    ? quickToolCards.filter(item => _educatorMatches(qtSearchIndex.get(item.id) || '', qtTokens))
+    : quickToolCards;
+  const quickToolCategoryCounts = quickToolCategories.reduce((acc, cat) => {
+    acc[cat.id] = cat.id === 'all'
+      ? quickToolsMatchingQuery.length
+      : quickToolsMatchingQuery.filter(item => item.category === cat.id).length;
+    return acc;
+  }, {});
+  const filteredQuickToolCards = quickToolsCategory === 'all'
+    ? quickToolsMatchingQuery
+    : quickToolsMatchingQuery.filter(item => item.category === quickToolsCategory);
+  const filteredQuickGenerators = filteredQuickToolCards.filter(item => item.group === 'new');
+  const filteredQuickCore = filteredQuickToolCards.filter(item => item.group === 'core');
+  const showStudentRoomsCategory = quickToolsCategory === 'all' || quickToolsCategory === 'sped';
+  const studentRoomEntryMatchesQuery = !qtQuery || _educatorMatches(
+    _educatorSearchText([studentRoomEntry.title, studentRoomEntry.desc, studentRoomEntry.keywords].join(' ')),
+    qtTokens
+  );
+  const filteredStudentRoomPresets = showStudentRoomsCategory
+    ? (!qtQuery
+        ? studentRoomPresets
+        : (() => {
+            const matched = studentRoomPresets.filter(preset => _educatorMatches(
+              _educatorSearchText([preset.title, preset.desc, 'student room preset guardrailed'].join(' ')),
+              qtTokens
+            ));
+            return matched.length ? matched : (studentRoomEntryMatchesQuery ? studentRoomPresets : []);
+          })())
+    : [];
+  const showStudentRoomsBox = showStudentRoomsCategory && filteredStudentRoomPresets.length > 0;
+  const activeQuickToolsCategoryMeta = quickToolCategories.find(c => c.id === quickToolsCategory) || quickToolCategories[0];
+  const quickToolsFiltered = Boolean(qtQuery || quickToolsCategory !== 'all');
+  const quickToolsStatusText = quickToolsCategory === 'all'
+    ? tr('educator_hub.quick_tools_showing', 'Showing {count} of {total} Quick Tools', { count: filteredQuickToolCards.length, total: quickToolCards.length })
+    : tr('educator_hub.quick_tools_showing_cat', 'Showing {count} of {total} Quick Tools in {category}', { count: filteredQuickToolCards.length, total: quickToolCards.length, category: activeQuickToolsCategoryMeta.label });
+  const selectedRecentOutput = recentOutputs.find(item => item.id === selectedRecentId) || null;
   // A goal can be easier to name than its tool, e.g. "exit ticket".
   // Offer a single relevant routine without changing category or star filters.
   const routineQuery = _educatorSearchText(hubQuery);
   const matchingRoutines = !hubFavoritesOnly && hubSectionFilter === 'all' && routineQuery.length >= 3
-    ? availableRoutines.filter(routine => {
-        const text = _educatorSearchText(routine.title + ' ' + routine.outcome);
-        return routineQuery.split(' ').every(term => text.includes(term));
-      }) : [];
+    ? _educatorSearchTerms(routineQuery).reduce((found, terms) => found.length ? found : availableRoutines.filter(routine => {
+        const text = _educatorSearchText([routine.title, routine.outcome, _educatorRoutineTerms[routine.id]].join(' '));
+        return _educatorMatches(text, terms);
+      }), []) : [];
   const relatedRoutine = matchingRoutines.length === 1 ? matchingRoutines[0] : null;
+  const searchableQuickTasks = staffTools ? [...quickToolCards.filter(item => item.kind === 'task'), studentRoomEntry] : [];
+  const matchingQuickTools = staffTools && !hubFavoritesOnly && hubSectionFilter === 'all' && routineQuery.length >= 3
+    ? _educatorSearchTerms(routineQuery).reduce((found, terms) => found.length ? found : searchableQuickTasks.filter(item => {
+        const text = _educatorSearchText([item.title, item.desc, item.keywords].join(' '));
+        return _educatorMatches(text, terms);
+      }), []) : [];
+  const relatedQuickTool = matchingQuickTools.length === 1 ? matchingQuickTools[0] : null;
+  const launchQuickTool = item => {
+    if (!item || !staffTools) return;
+    if (item.kind === 'task') openTask(item.id);
+    else activateHubCard(item.id);
+  };
+  const openStudentRoomPreset = (presetId) => {
+    if (!staffTools) return;
+    if (presetId) setRoomPresetInitial(presetId);
+    openTask('student-room-presets');
+  };
   const relatedLabel = relatedRoutine && tr('educator_hub.routine_match', 'Guided routine · {title}', { title: relatedRoutine.title });
   const hubCountText = relatedLabel ? toolCountText + '. ' + relatedLabel : toolCountText;
   const activeRoutine = availableRoutines.find(routine => routine.id === routineProgress.active);
+  const task = hubView === 'browse' && hubQuery ? _educatorTask(hubQuery) : null;
+  const ticketLabel = tr('educator_hub.launch_ticket', 'Open a new exit ticket');
+  const studioTab = typeof openSymbolStudioAt === 'function' && task && task !== 'exit' ? task : null;
+  const studioTabLabel = tab => tab === 'schedule' ? tr('symbol_studio.nav_schedule', 'Sequences')
+    : tab === 'quickboards' ? tr('symbol_studio.nav_quickboards', 'Quick Boards')
+    : tr('symbol_studio.nav_board', 'Board Builder');
+  const visualStep = id => id === 'symbol-studio' && activeRoutine?.id === 'visual' && typeof openSymbolStudioAt === 'function';
   const completedSteps = (routine) => routineProgress.done[routine.id]?.filter(Boolean).length || 0;
   const routineSummary = (routine) => tr('educator_hub.routine_progress', '{done} of {total} steps complete', {
     done: completedSteps(routine), total: routine.steps.length,
   });
+  const isGuideStep = id => id === 'teaching-workspace' && activeRoutine?.id === 'lesson' && rehearsalGuides.length > 0;
   const stepLabel = ([id, , action]) => action === 'exit'
-    ? tr('educator_hub.launch_ticket', 'Open a new exit ticket')
-    : hubCardMap.get(id)?.label;
+    ? ticketLabel
+    : visualStep(id) ? hubCardMap.get(id)?.label + ' · ' + studioTabLabel('schedule')
+    : isGuideStep(id) ? tr('directions.rehearse_draft', 'Rehearse these directions') : hubCardMap.get(id)?.label;
   const routineText = activeRoutine ? [
     activeRoutine.title, activeRoutine.outcome, '',
     ...activeRoutine.steps.map((step, i) =>
@@ -1263,10 +1520,20 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
       rememberLaunch(id);
       setShowEducatorHub(false);
       openTeachingWorkspace({ sequence: ticket });
+    } else if (visualStep(id)) {
+      rememberLaunch(id);
+      setShowEducatorHub(false);
+      openSymbolStudioAt('schedule');
+    } else if (isGuideStep(id)) {
+      const guideId = rehearsalGuideRef.current?.value || rehearsalGuides[0].id;
+      if (!rehearsalGuides.some(guide => guide.id === guideId)) return;
+      rememberLaunch(id);
+      setShowEducatorHub(false);
+      openTeachingWorkspace({ guideId, source: 'educator-routine' });
     } else activateHubCard(id);
   };
   const speakableTools = () => {
-    if (hubView === 'quick') return visibleQuickTools.map(item => item.title).join(', ');
+    if (hubView === 'quick-tools') return filteredQuickToolCards.map(item => item.title).join(', ') || tr('hub.no_matching_tools', 'No tools match your current filters.');
     if (hubView === 'routines') return activeRoutine
       ? [activeRoutine.title, routineSummary(activeRoutine), ...activeRoutine.steps.map(step => [stepLabel(step), step[1]].filter(Boolean).join('. '))].join(' ')
       : availableRoutines.map(routine => routine.title).join(', ');
@@ -1275,20 +1542,27 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
       return Array.from(new Set(cards.map(c => c.label))).join(', ');
     }
     const ids = Array.from(hubGridRef.current?.querySelectorAll('[data-hub-id]:not([hidden])') || [], el => el.dataset.hubId);
-    return [relatedLabel, ...availableCards(ids).map(c => c.label)].filter(Boolean).join(', ') || tr('hub.no_matching_tools', 'No tools match your current filters.');
+    return [relatedLabel, ...availableCards(ids).map(c => {
+      if (c.id === 'symbol-studio' && studioTab) return c.label + ' · ' + studioTabLabel(studioTab);
+      if (c.id === 'teaching-workspace' && task === 'exit') return c.label + ' · ' + ticketLabel;
+      return c.label;
+    })].filter(Boolean).join(', ') || tr('hub.no_matching_tools', 'No tools match your current filters.');
   };
   React.useEffect(() => {
     if (speakingHubRef.current) stopHubSpeech();
-  }, [hubView, hubQuery, hubSectionFilter, hubFavoritesOnly, hubCollapsedSections, hubRoleKey, routineProgress, hideSchoolProfessional, hideFromFamily]);
-  const toggleHubSpeech = () => {
+  }, [hubView, hubQuery, hubSectionFilter, hubFavoritesOnly, hubCollapsedSections, hubRoleKey, routineProgress, hideSchoolProfessional, hideFromFamily, quickToolsCategory]);
+  const toggleHubSpeech = (sample, language) => {
     if (speakingHubRef.current) { stopHubSpeech(); return; }
     if (isHubGlobalMuted()) { stopHubSpeech(); return; }
-    const spoken = tr('educator_hub.title', 'Educator Tools') + '. ' + speakableTools();
+    const spoken = typeof sample === 'string' ? sample : tr('educator_hub.title', 'Educator Tools') + '. ' + speakableTools();
     try {
       if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
         speakingHubRef.current = true;
         setIsSpeakingHub(true);
-        Promise.resolve(window.AlloSpeechPlayer.speak(spoken)).catch(() => {
+        const playback = typeof language === 'string' && language
+          ? window.AlloSpeechPlayer.speak(spoken, { locale: language, language: language.startsWith('ar') ? 'Arabic' : language.startsWith('es') ? 'Spanish (Latin America)' : language })
+          : window.AlloSpeechPlayer.speak(spoken);
+        Promise.resolve(playback).catch(() => {
           if (speakingHubRef.current) { speakingHubRef.current = false; setIsSpeakingHub(false); }
         });
         return;
@@ -1296,6 +1570,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         const utter = new window.SpeechSynthesisUtterance(spoken);
+        if (typeof language === 'string' && language) utter.lang = language;
         speakingHubRef.current = true;
         spokeHubSynthRef.current = true;
         setIsSpeakingHub(true);
@@ -1326,15 +1601,22 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
   );
   const views = [
     ['browse', 'Layout', tr('educator_hub.browse', 'Browse tools'), hubCards.length],
-    ['quick', 'Wand2', tr('educator_hub.quick_tools', 'Quick tools'), availableQuickTools.length],
+    ...(staffTools ? [['quick-tools', 'Wand2', tr('educator_hub.quick_tools', 'Quick Tools'), quickToolCards.length]] : []),
     ['routines', 'ListChecks', tr('educator_hub.routines', 'Guided routines'), activeRoutine ? completedSteps(activeRoutine) + '/' + activeRoutine.steps.length : availableRoutines.length],
     ['personal', 'Star', tr('educator_hub.my_tools', 'My tools'), quickCards.length],
   ];
+  React.useLayoutEffect(() => {
+    if (!staffTools && hubView === 'quick-tools') setHubView('browse');
+  }, [staffTools, hubView]);
   // Expose only names and actions on this mounted dialog. AlloBot never
   // needs the search text, ticket inputs, checklist or response history.
   React.useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || !isOpen) return;
+    if (activePage) {
+      dialog.__alloEducatorTools = { actions: [], close: requestCloseHub };
+      return () => { delete dialog.__alloEducatorTools; };
+    }
     const actions = [
       ...views.map(([id, , label]) => ({ id: 'view-' + id, label, run: () => {
         showHubView(id);
@@ -1382,7 +1664,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                     else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
                   }}><span aria-hidden="true">Aa</span></button>
               )}
-              {canSpeakHub && (
+              {canSpeakHub && !activePage && (
                 <button type="button" data-educator-hub-listen="true" className="eh-action eh-listen"
                   aria-pressed={isSpeakingHub}
                   aria-label={isSpeakingHub ? tr('common.stop', 'Stop') : tr('common.listen', 'Listen')}
@@ -1397,12 +1679,27 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                 <EducatorIcon name="X" fallback="×" />
               </button>
             </div>
-            <div className="eh-nav" role="group" aria-labelledby="educator-hub-title">
+            <div className="eh-nav" role="group" hidden={!!activePage} aria-labelledby="educator-hub-title" onKeyDown={(e) => {
+              if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+              if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+              const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && !b.closest('[hidden], [inert]'));
+              const cur = btns.indexOf(e.target);
+              if (cur < 0 || btns.length < 2) return;
+              let rtl = false;
+              try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+              let nextIdx = cur;
+              if (e.key === 'Home') nextIdx = 0;
+              else if (e.key === 'End') nextIdx = btns.length - 1;
+              else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+              else nextIdx = (cur - 1 + btns.length) % btns.length;
+              e.preventDefault();
+              btns[nextIdx]?.focus();
+            }}>
               {views.map(([id, icon, label, count]) => (
                 <button key={id} type="button" data-educator-view={id} aria-pressed={hubView === id}
-                  data-help-key={id === 'routines' ? 'educator_hub_routines' : id === 'personal' ? 'educator_hub_quick_access' : id === 'quick' ? 'educator_hub_quick_tools' : 'educator_hub_search'}
+                  data-help-key={id === 'routines' ? 'educator_hub_routines' : id === 'personal' ? 'educator_hub_quick_access' : 'educator_hub_search'}
                   aria-controls={'educator-' + id} onClick={() => showHubView(id)}>
-                  <EducatorIcon name={icon} size={18} fallback={id === 'personal' ? '☆' : id === 'routines' ? '☑' : id === 'quick' ? '⚡' : '▦'} />
+                  <EducatorIcon name={icon} size={18} fallback={id === 'personal' ? '☆' : id === 'routines' ? '☑' : '▦'} />
                   {label}
                   {!!count && <span className="eh-count" aria-hidden="true">{count}</span>}
                 </button>
@@ -1421,46 +1718,267 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               </div>
             )}
             <div className="eh-scroll" data-voice-scroll-body="true" ref={hubBodyRef}>
-              <section id="educator-quick" hidden={hubView !== 'quick'} data-educator-quick-tools="true">
-                <h3 className="eh-title">{tr('educator_hub.quick_tools_heading', 'Teacher Quick Tools')}</h3>
-                <p className="eh-note">{bt(tr('educator_hub.quick_tools_intro', 'Launch common classroom workflows in one click—differentiation, checks for understanding, IEP supports, family outreach, and accessibility checks.'))}</p>
-                {quickCategories.length >= 2 && (
-                  <div className="eh-filters" role="group" aria-label={tr('educator_hub.quick_tools_filter', 'Filter quick tools by category')} data-quick-category-bar="true">
-                    {quickCategories.map(cat => (
-                      <button key={cat.id} type="button" data-quick-category={cat.id}
-                        aria-pressed={activeQuickCategory === cat.id}
-                        onClick={() => setHubQuickCategory(activeQuickCategory === cat.id ? 'all' : cat.id)}>
-                        {cat.label}
-                      </button>
-                    ))}
-                    <select aria-label={tr('educator_hub.quick_tools_filter', 'Filter quick tools by category')} value={activeQuickCategory}
-                      onChange={(event) => setHubQuickCategory(event.target.value)}>
-                      {quickCategories.map(cat => <option key={cat.id} value={cat.id}>{cat.label}</option>)}
-                    </select>
+              {activePage && <EducatorTaskPanel key={activePage} actionsRef={taskRef} page={activePage} tr={tr}
+                title={hubCardMap.get(activePage)?.label || quickToolMap.get(activePage)?.title || (activePage === 'student-room-presets' ? studentRoomEntry.title : activePage)}
+                onBack={() => setTaskPage('')} onClose={finishCloseHub}
+                onInbox={staffTools ? openSubmissionInbox : null} onDashboard={staffTools ? openTeacherDashboard : null}
+                onReports={staffTools && typeof props.setShowReportWriter === 'function' ? () => setShowReportWriter(true) : null}
+                onAdapt={staffTools ? openTextAdaptation : null}
+                onComms={staffTools && typeof openCommunicationsStudio === 'function' ? openCommunicationsStudio : null}
+                onBridge={staffTools && (typeof openFamilyConversation === 'function' || typeof setBridgeSendOpen === 'function')
+                  ? () => { if (typeof openFamilyConversation === 'function') openFamilyConversation(); else setBridgeSendOpen(true); } : null}
+                onOpenIep={staffTools ? () => setTaskPage('iep-planning') : null}
+                onRecordOutput={staffTools ? recordRecentOutput : null}
+                initialRoomPreset={roomPresetInitial}
+                settingsReady={rsReady} onListen={canSpeakHub ? toggleHubSpeech : null}
+                speaking={isSpeakingHub} onStop={() => { if (speakingHubRef.current) stopHubSpeech(); }} />}
+              {staffTools && (
+              <section id="educator-quick-tools" hidden={!!activePage || hubView !== 'quick-tools'} data-educator-quick-tools="true">
+                <h3 className="eh-title">{tr('educator_hub.quick_tools_title', 'Educator Quick Tools')}</h3>
+                <p className="eh-note">{bt(tr('educator_hub.quick_tools_intro', 'Fast, privacy-first teacher generators and daily classroom tools. Drafts stay temporary in this session and copy cleanly to Google Docs.'))}</p>
+                {(pinnedQuickTools.length > 0 || startHereDefaultTools.length > 0) && (
+                  <div className="eh-qt-start-here" data-quick-tools-start-here="true"
+                    data-quick-tools-pinned={pinnedQuickTools.length > 0 ? 'true' : undefined}
+                    data-quick-tools-default-favorites={pinnedQuickTools.length === 0 ? 'true' : undefined}>
+                    <div className="eh-qt-start-head">
+                      <h4>{pinnedQuickTools.length > 0
+                        ? tr('educator_hub.quick_tools_pinned', 'Start Here — Pinned Teacher Favorites')
+                        : tr('educator_hub.quick_tools_start_here', 'Start Here — Top 4 Teacher Favorites')}</h4>
+                      <span className="eh-note">{pinnedQuickTools.length > 0
+                        ? tr('educator_hub.quick_tools_pinned_hint', '1-click launch for your starred tools')
+                        : tr('educator_hub.quick_tools_start_here_hint', 'Most-used daily tools — star any card below to customize')}</span>
+                    </div>
+                    {pinnedQuickTools.length > 0 ? (
+                      <div className="eh-row">
+                        {pinnedQuickTools.map(item => (
+                          <div key={item.id} className="eh-shortcut" data-pinned-tool-id={item.id} data-start-here-tool-id={item.id}>
+                            <button type="button" onClick={() => launchQuickTool(item)}
+                              disabled={item.id === 'pdf-accessibility' && !!pdfBatchIntakeProgress}>
+                              {item.title}
+                            </button>
+                            <button type="button" className="eh-star" aria-pressed="true"
+                              aria-label={tr('hub.remove_favorite', 'Remove from favorites') + ' · ' + item.title}
+                              onClick={() => toggleQuickToolPin(item.id)}>
+                              <EducatorIcon name="Star" size={16} fallback="★" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="eh-qt-start-pills">
+                        {startHereDefaultTools.map(({ item, label }) => (
+                          <button type="button" key={item.id} className="eh-qt-start-pill"
+                            data-start-here-tool-id={item.id}
+                            title={item.title}
+                            disabled={item.id === 'pdf-accessibility' && !!pdfBatchIntakeProgress}
+                            onClick={() => launchQuickTool(item)}>
+                            <EducatorIcon name={item.icon} size={16} fallback="✦" />
+                            <span>{label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
-                <div className="eh-routines" data-quick-tools-grid="true">
-                  {visibleQuickTools.map(item => {
-                    const busy = item.targetId === 'pdf-accessibility' && !!pdfBatchIntakeProgress;
-                    return (
-                      <button key={item.id} type="button" className="eh-route" disabled={busy}
-                        data-quick-tool-id={item.id} data-quick-tool-target={item.targetId} data-quick-tool-category={item.category}
-                        onClick={() => openQuickTool(item)}>
-                        <span className="eh-tile-icon"><EducatorIcon name={item.icon} size={22} fallback="⚡" /></span>
-                        <span>
-                          <strong>{item.title}</strong>
-                          <span className="eh-note">{bt(item.desc)}</span>
-                          <span className="eh-route-info">
-                            <span className="eh-quick-badge">{item.badge}</span>
-                            <EducatorIcon name="ArrowRight" size={16} fallback="→" />
-                          </span>
-                        </span>
+                <div className="eh-qt-controls">
+                  <div role="search" aria-label={tr('educator_hub.quick_tools_search_label', 'Search quick tools')} className="eh-search">
+                    <div className="eh-field">
+                      <EducatorIcon name="Search" size={19} fallback="⌕" />
+                      <label htmlFor="educator-quick-tools-search" className="sr-only">{tr('educator_hub.quick_tools_search_label', 'Search quick tools')}</label>
+                      <input ref={quickToolsSearchRef} id="educator-quick-tools-search" data-quick-tools-search="true" dir="auto"
+                        type="search" value={hubQuery} autoComplete="off" maxLength={160} aria-controls="educator-quick-tools-results"
+                        onChange={(event) => setHubQuery(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+                          if (event.key === 'Escape' && hubQuery) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation();
+                            setHubQuery('');
+                          } else if (event.key === 'Enter' && filteredQuickToolCards.length === 1) {
+                            event.preventDefault();
+                            launchQuickTool(filteredQuickToolCards[0]);
+                          }
+                        }}
+                        placeholder={tr('educator_hub.quick_tools_search_placeholder', 'Filter Quick Tools by keyword (e.g., rubric, IEP, family email, quiz)')} />
+                      {hubQuery && <button type="button" data-quick-tools-search-clear="true"
+                        aria-label={tr('hub.clear_search', 'Clear')} className="eh-action eh-square"
+                        onClick={() => { setHubQuery(''); quickToolsSearchRef.current?.focus(); }}>
+                        <EducatorIcon name="X" size={17} fallback="×" />
+                      </button>}
+                    </div>
+                  </div>
+                  <div className="eh-qt-pills" role="group" data-quick-tools-category-bar="true"
+                    aria-label={tr('educator_hub.quick_tools_filter_aria', 'Filter Quick Tools by workflow category')}
+                    onKeyDown={(e) => {
+                      if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                      const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && !b.closest('[hidden], [inert]'));
+                      const cur = btns.indexOf(e.target);
+                      if (cur < 0 || btns.length < 2) return;
+                      let rtl = false;
+                      try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                      let nextIdx = cur;
+                      if (e.key === 'Home') nextIdx = 0;
+                      else if (e.key === 'End') nextIdx = btns.length - 1;
+                      else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+                      else nextIdx = (cur - 1 + btns.length) % btns.length;
+                      e.preventDefault();
+                      btns[nextIdx]?.focus();
+                    }}>
+                    {quickToolCategories.map(cat => {
+                      const count = quickToolCategoryCounts[cat.id] || 0;
+                      const active = quickToolsCategory === cat.id;
+                      return (
+                        <button key={cat.id} type="button" className="eh-qt-pill"
+                          data-quick-tools-category={cat.id}
+                          aria-pressed={active}
+                          onClick={() => setQuickToolsCategory(active && cat.id !== 'all' ? 'all' : cat.id)}>
+                          <span>{cat.label}</span>
+                          <span className="eh-qt-pill-count" data-quick-tools-category-count={cat.id}>({count})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-quick-tools-status="true">{quickToolsStatusText}</p>
+                </div>
+                {recentOutputs.length > 0 && (
+                  <div className="eh-qt-box" data-recent-outputs="true">
+                    <div className="eh-row eh-between">
+                      <h4>{tr('educator_hub.recent_outputs_title', 'Recent Session Outputs ({count}/8)', { count: recentOutputs.length })}</h4>
+                      <button type="button" className="eh-action" data-recent-outputs-clear="true" onClick={clearRecentOutputs}>
+                        {tr('educator_hub.clear_history', 'Clear History')}
                       </button>
-                    );
-                  })}
+                    </div>
+                    <p className="eh-note">{tr('educator_hub.recent_outputs_note', 'Kept only in local session memory (never saved to disk). Revisit or refine any recent draft below.')}</p>
+                    <div className="eh-recent-list">
+                      {recentOutputs.map(entry => (
+                        <button type="button" key={entry.id} className="eh-recent-item"
+                          data-recent-output-id={entry.id}
+                          aria-pressed={selectedRecentId === entry.id}
+                          onClick={() => setSelectedRecentId(prev => prev === entry.id ? '' : entry.id)}>
+                          <strong>{entry.title}</strong>
+                          <span>{entry.toolLabel} · {entry.updatedAt}</span>
+                        </button>
+                      ))}
+                    </div>
+                    {selectedRecentOutput && (
+                      <div style={{ marginTop: '.75rem' }} data-recent-output-preview="true">
+                        <EducatorOutput tr={tr} title={selectedRecentOutput.title}
+                          name={selectedRecentOutput.name} text={selectedRecentOutput.text}
+                          html={selectedRecentOutput.html} toolId={selectedRecentOutput.toolId}
+                          allowRefine={true} />
+                      </div>
+                    )}
+                  </div>
+                )}
+                <div id="educator-quick-tools-results">
+                  {filteredQuickToolCards.length === 0 && !showStudentRoomsBox && quickToolsFiltered && (
+                    <div className="eh-row eh-between eh-results" data-quick-tools-empty="true">
+                      <div>
+                        <strong>{tr('hub.no_matching_tools', 'No tools match your current filters.')}</strong>
+                        <p className="eh-note">{tr('educator_hub.quick_tools_empty_tip', 'Try a shorter keyword or switch back to All categories.')}</p>
+                      </div>
+                      <button type="button" className="eh-action" data-quick-tools-clear-filters="true"
+                        onClick={() => { setQuickToolsCategory('all'); setHubQuery(''); quickToolsSearchRef.current?.focus(); }}>
+                        {tr('hub.clear_filters', 'Clear filters')}
+                      </button>
+                    </div>
+                  )}
+                  {filteredQuickGenerators.length > 0 && (
+                    <>
+                      <h4 className="eh-label">{tr('educator_hub.quick_tools_drafts', 'Instant teacher generators')}</h4>
+                      <div className="eh-routines" data-quick-tools-group="generators">
+                        {filteredQuickGenerators.map(item => {
+                          const pinned = quickToolPins.includes(item.id);
+                          const pinLabel = (pinned ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')) + ' · ' + item.title;
+                          return (
+                            <div key={item.id} className="eh-qt-card" data-quick-tool-category={item.category}>
+                              <button type="button" data-quick-tool-id={item.id}
+                                onClick={() => launchQuickTool(item)} className="eh-route">
+                                <span className="eh-tile-icon"><EducatorIcon name={item.icon} size={22} fallback="✦" /></span>
+                                <span>
+                                  <strong>{item.title}</strong>
+                                  <span className="eh-note">{bt(item.desc)}</span>
+                                  <span className="eh-route-info"><bdi>{tr('educator_hub.quick_tool_open', 'Open quick draft')}</bdi>
+                                    <EducatorIcon name="ArrowRight" size={16} fallback="→" /></span>
+                                </span>
+                              </button>
+                              <button type="button" className="eh-star" data-quick-tool-pin={item.id}
+                                aria-pressed={pinned} aria-label={pinLabel} title={pinLabel}
+                                onClick={() => toggleQuickToolPin(item.id)}>
+                                <EducatorIcon name="Star" size={18} fallback={pinned ? '★' : '☆'} />
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+                  {showStudentRoomsBox && (
+                    <div className="eh-qt-box" data-quick-tools-group="student-rooms" data-quick-tool-category="sped">
+                      <div className="eh-row eh-between">
+                        <div>
+                          <h4>{tr('educator_hub.student_rooms_title', 'Guardrailed Student Room Launcher')}</h4>
+                          <p className="eh-note">{bt(tr('educator_hub.student_rooms_intro', '1-click MagicStudent-style presets with teacher-locked Hint-Only, On-Topic, Reading-Cap, and Zero-PII guardrails plus printable academic integrity receipts.'))}</p>
+                        </div>
+                        <button type="button" className="eh-action eh-primary bg-indigo-700" data-student-room-launcher="true"
+                          onClick={() => openStudentRoomPreset(roomPresetInitial)}>
+                          <EducatorIcon name="ShieldCheck" size={18} fallback="✓" />
+                          {tr('educator_hub.student_rooms_open', 'Configure Student Room')}
+                        </button>
+                      </div>
+                      <div className="eh-routines" style={{ marginTop: '.75rem' }}>
+                        {filteredStudentRoomPresets.map(preset => (
+                          <button type="button" key={preset.id} data-student-room-preset={preset.id}
+                            onClick={() => openStudentRoomPreset(preset.id)} className="eh-route">
+                            <span className="eh-tile-icon"><EducatorIcon name={preset.icon} size={20} fallback="✦" /></span>
+                            <span>
+                              <strong>{preset.title}</strong>
+                              <span className="eh-note">{bt(preset.desc)}</span>
+                              <span className="eh-route-info"><bdi>{tr('educator_hub.student_room_launch_preset', 'Open preset')}</bdi>
+                                <EducatorIcon name="ArrowRight" size={16} fallback="→" /></span>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {filteredQuickCore.length > 0 && (
+                    <>
+                      <h4 className="eh-label">{tr('educator_hub.quick_tools_core', 'Core classroom quick tools')}</h4>
+                      <div className="eh-routines" data-quick-tools-group="core">
+                        {filteredQuickCore.map(item => {
+                          const pinned = quickToolPins.includes(item.id);
+                          const pinLabel = (pinned ? tr('hub.remove_favorite', 'Remove from favorites') : tr('hub.add_favorite', 'Add to favorites')) + ' · ' + item.title;
+                          return (
+                            <div key={item.id} className="eh-qt-card" data-quick-tool-category={item.category}>
+                              <button type="button" data-quick-tool-id={item.id}
+                                disabled={item.id === 'pdf-accessibility' && !!pdfBatchIntakeProgress}
+                                onClick={() => launchQuickTool(item)} className="eh-route">
+                                <span className="eh-tile-icon"><EducatorIcon name={item.icon} size={22} fallback="•" /></span>
+                                <span>
+                                  <strong>{item.title}</strong>
+                                  <span className="eh-note">{bt(item.desc)}</span>
+                                  <span className="eh-route-info"><bdi>{tr('educator_hub.quick_tool_launch', 'Open tool')}</bdi>
+                                    <EducatorIcon name="ArrowRight" size={16} fallback="→" /></span>
+                                </span>
+                              </button>
+                              <button type="button" className="eh-star" data-quick-tool-pin={item.id}
+                                aria-pressed={pinned} aria-label={pinLabel} title={pinLabel}
+                                onClick={() => toggleQuickToolPin(item.id)}>
+                                <EducatorIcon name="Star" size={18} fallback={pinned ? '★' : '☆'} />
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
                 </div>
               </section>
-              <section id="educator-routines" hidden={hubView !== 'routines'} data-help-key="educator_hub_routines">
+              )}
+              <section id="educator-routines" hidden={!!activePage || hubView !== 'routines'} data-help-key="educator_hub_routines">
                 {!activeRoutine ? (
                   <>
                     <h3 ref={routineTitleRef} tabIndex={-1} className="eh-title">{tr('educator_hub.routine_choose', 'What do you want to do?')}</h3>
@@ -1514,8 +2032,24 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                                   <span className="eh-note">{bt(step[1])}</span>
                                 </span>
                               </label>
+                              {isGuideStep(step[0]) && (
+                                <label style={{ display:'grid', gap:4, marginTop:8, minWidth:0 }}>
+                                  {tr('educator_hub.rehearsal_material', 'Directions to rehearse')}
+                                  <select key={rehearsalGuides[0].id} ref={rehearsalGuideRef} data-rehearsal-guide="" dir="auto"
+                                    style={{ width:'100%', minWidth:0, maxWidth:'100%', background:'var(--eh-face)', color:'var(--eh-text)', border:'1px solid var(--eh-edge)', borderRadius:8, padding:'0 .5rem', minHeight:44 }}>
+                                    {rehearsalGuides.map((guide, index) => <option value={guide.id} key={guide.id}>{(index + 1) + '. ' + guide.title}</option>)}
+                                  </select>
+                                </label>
+                              )}
                               {step[2] === 'exit' && (
-                                <details className="eh-ticket">
+                                <details className="eh-ticket" onKeyDown={(e) => {
+                                  if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
+                                  e.currentTarget.open = false;
+                                  e.currentTarget.querySelector('summary')?.focus();
+                                }}>
                                   <summary>{tr('educator_hub.ticket_customize', 'Tailor the exit ticket (optional)')}</summary>
                                   <div className="eh-ticket-fields">
                                     <label>
@@ -1545,6 +2079,14 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                       <p className="eh-note">{bt(tr('educator_hub.routine_return', 'Reopen Educator Tools in this tab to continue. Only you mark steps complete.'))}</p>
                       {completedSteps(activeRoutine) > 0 && <button type="button" className="eh-action" data-educator-reset="true"
                         onClick={() => confirmReset ? saveRoutine(activeRoutine.id, { ...routineProgress.done, [activeRoutine.id]: [] }) : setConfirmReset(true)}
+                        onKeyDown={(e) => {
+                          if (confirmReset && e.key === 'Escape' && !e.defaultPrevented && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
+                            setConfirmReset(false);
+                          }
+                        }}
                         onBlur={() => setConfirmReset(false)}>
                         {confirmReset ? tr('educator_hub.routine_confirm', 'Confirm reset') : tr('educator_hub.routine_reset', 'Reset checklist')}
                       </button>}
@@ -1552,7 +2094,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                   </div>
                 )}
               </section>
-              <section id="educator-personal" hidden={hubView !== 'personal'}>
+              <section id="educator-personal" hidden={!!activePage || hubView !== 'personal'}>
                 <div className="eh-row eh-between">
                   <h3 className="eh-title">{tr('hub.quick_access', 'Quick access')}</h3>
                   <button type="button" data-help-key="educator_hub_manage_favorites" aria-expanded={hubManageFavorites}
@@ -1614,7 +2156,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                   )}
                 </div>
               </section>
-              <section id="educator-browse" hidden={hubView !== 'browse'}>
+              <section id="educator-browse" hidden={!!activePage || hubView !== 'browse'}>
                 <div role="search" aria-label={tr('hub.search_label', 'Search tools')} className="eh-search">
                   <div className="eh-field">
                     <EducatorIcon name="Search" size={19} fallback="⌕" />
@@ -1627,10 +2169,17 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                         if (event.key === 'Escape' && hubQuery) {
                           event.preventDefault();
                           event.stopPropagation();
+                          if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation();
                           setHubQuery('');
                         } else if (event.key === 'Enter') {
                           event.preventDefault();
                           launchSingleVisibleHubMatch();
+                        } else if (event.key === 'ArrowDown') {
+                          const firstMatch = dialogRef.current?.querySelector('#educator-browse [data-educator-match]:not([disabled]), #educator-browse [data-quick-tool-match]:not([disabled]), #educator-tool-results button:not([disabled])');
+                          if (firstMatch) {
+                            event.preventDefault();
+                            firstMatch.focus();
+                          }
                         }
                       }}
                       placeholder={tr('educator_hub.find', 'Search by tool or task')} />
@@ -1648,7 +2197,22 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                 </div>
                 {hubSections.length >= 2 && (
                   <div data-hub-section-filter-bar="true" data-help-key="educator_hub_category_filter" className="eh-filters"
-                    role="group" aria-label={tr('hub.filter_by_category', 'Filter tools by category')}>
+                    role="group" aria-label={tr('hub.filter_by_category', 'Filter tools by category')} onKeyDown={(e) => {
+                      if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                      const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && !b.closest('[hidden], [inert]'));
+                      const cur = btns.indexOf(e.target);
+                      if (cur < 0 || btns.length < 2) return;
+                      let rtl = false;
+                      try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                      let nextIdx = cur;
+                      if (e.key === 'Home') nextIdx = 0;
+                      else if (e.key === 'End') nextIdx = btns.length - 1;
+                      else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+                      else nextIdx = (cur - 1 + btns.length) % btns.length;
+                      e.preventDefault();
+                      btns[nextIdx]?.focus();
+                    }}>
                     {[{ id: 'all', label: tr('hub.section_all', 'All') }, ...hubSections].map(sec => (
                       <button key={sec.id} type="button" data-hub-section-filter={sec.id}
                         aria-pressed={hubSectionFilter === sec.id}
@@ -1675,7 +2239,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                         tr('educator_hub.search_tip', 'Try a shorter search or clear the category and favorites filters.')}</p>}
                       {hubVisibleCount === 1 && !!hubQuery.trim() && <span className="eh-enter"> · {tr('educator_hub.enter', 'Press Enter in search to open')}</span>}
                     </div>
-                    <button type="button" className="eh-action" onClick={clearHubFilters}>{tr('hub.clear_filters', 'Clear filters')}</button>
+                    <button type="button" className="eh-action" onClick={() => { clearHubFilters(); hubSearchRef.current?.focus(); }}>{tr('hub.clear_filters', 'Clear filters')}</button>
                   </div>
                 )}
                 {relatedRoutine && (
@@ -1683,6 +2247,14 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                     data-help-key="educator_hub_routines" onClick={openRelatedRoutine}>
                     <EducatorIcon name={relatedRoutine.icon} size={18} fallback="✓" />
                     {relatedLabel}<EducatorIcon name="ArrowRight" size={16} fallback="→" />
+                  </button>
+                )}
+                {relatedQuickTool && (
+                  <button type="button" className="eh-action eh-route-match" data-quick-tool-match={relatedQuickTool.id}
+                    onClick={() => launchQuickTool(relatedQuickTool)}>
+                    <EducatorIcon name={relatedQuickTool.icon} size={18} fallback="✦" />
+                    {tr('educator_hub.quick_tool_match', 'Quick Tool · {title}', { title: relatedQuickTool.title })}
+                    <EducatorIcon name="ArrowRight" size={16} fallback="→" />
                   </button>
                 )}
                 {!hubFiltered && hubCards.length > 0 && hubVisibleCount === 0 && (
@@ -1700,8 +2272,9 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                 )}
                 <div ref={hubGridRef} id="educator-tool-results" className="eh-grid"
                   onClickCapture={(event) => {
-                    const target = event.target.closest?.('[data-hub-launch], [data-hub-behavior-lens-practice]');
-                    if (target && !target.disabled && !event.defaultPrevented) rememberLaunch(target.closest('[data-hub-id]')?.dataset.hubId);
+                    const target = event.target.closest?.('[data-hub-launch], [data-hub-behavior-lens-practice], [data-hub-bridge-send]');
+                    const id = target?.closest('[data-hub-id]')?.dataset.hubId;
+                    if (target && !target.disabled && !event.defaultPrevented && id !== 'pdf-accessibility') rememberLaunch(id);
                   }}>
               <div className="col-span-full" data-hub-section-heading="start">
                 <div className="flex items-start justify-between gap-3">
@@ -1771,6 +2344,31 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                 </button>
                 <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" {...favoriteProps('throughline')} onClick={() => toggleHubFavorite('throughline')} />
               </div>
+              {!hideSchoolProfessional && typeof openTextAdaptation === 'function' && (
+              <div className="relative group" data-hub-id="text-adaptation" data-hub-label="Text Adaptation" data-hub-section="plan">
+                <button type="button" data-hub-launch="true" data-help-key="tool_simplified"
+                  onClick={() => { setShowEducatorHub(false); openTextAdaptation(); }}>
+                  <span className="eh-tile-icon"><EducatorIcon name="BookOpen" fallback="Aa" /></span>
+                  <span>
+                    <span className="block font-bold">{tr('sidebar.tool_simplified', 'Text Adaptation')}</span>
+                    <span className="eh-note">{bt(tr('sidebar.read_original_with_supports', 'Read original with supports'))} · {bt(tr('sidebar.create_adapted_companion', 'Create adapted companion'))}</span>
+                  </span>
+                </button>
+                <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" {...favoriteProps('text-adaptation')} onClick={() => toggleHubFavorite('text-adaptation')} />
+              </div>
+              )}
+              {staffTools && (
+              <div className="relative group" data-hub-id="rubrics" data-hub-label="Rubrics" data-hub-section="plan">
+                <button type="button" data-hub-launch="true" onClick={() => openTask('rubrics')}>
+                  <span className="eh-tile-icon"><EducatorIcon name="Scale" fallback="≣" /></span>
+                  <span>
+                    <span className="block font-bold">{tr('educator_hub.rubric_title', 'Rubrics')}</span>
+                    <span className="eh-note">{bt(tr('educator_hub.rubric_desc', 'Write criteria or give feedback using a rubric.'))}</span>
+                  </span>
+                </button>
+                <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" {...favoriteProps('rubrics')} onClick={() => toggleHubFavorite('rubrics')} />
+              </div>
+              )}
               <div className="relative group" data-hub-id="page-designer" data-hub-label="Page Designer" data-hub-section="plan">
                 <button type="button" data-hub-launch="true" data-help-key="educator_hub_allo_studio_card" onClick={() => { setShowEducatorHub(false); setIsAlloStudioOpen(true); }}>
                   <span className="eh-tile-icon"><EducatorIcon name="Palette" fallback="🎨" /></span>
@@ -1792,10 +2390,16 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                 <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" {...favoriteProps('video-studio')} onClick={() => toggleHubFavorite('video-studio')} />
               </div>
               <div className="relative group" data-hub-id="symbol-studio" data-hub-label="Symbol Studio" data-hub-section="plan">
-                <button type="button" data-hub-launch="true" data-help-key="educator_hub_symbol_studio_card" onClick={() => { setShowEducatorHub(false); setIsSymbolStudioOpen(true); }}>
+                <button type="button" data-hub-launch="true" data-help-key="educator_hub_symbol_studio_card"
+                  onClick={() => {
+                    setShowEducatorHub(false);
+                    if (studioTab) openSymbolStudioAt(studioTab);
+                    else setIsSymbolStudioOpen(true);
+                  }}>
                   <span className="eh-tile-icon"><EducatorIcon name="Layout" fallback={'\uD83E\uDEA7'} /></span>
                   <span>
                     <span className="block font-bold">{tr('educator_hub.symbol_studio_title', 'Symbol Studio')}</span>
+                    {studioTab && <strong className="block" data-hub-destination={studioTab}>{studioTabLabel(studioTab)}</strong>}
                     <span className="eh-note">{bt(tr('educator_hub.symbol_studio_desc', 'Create and edit picture cues for AAC boards, schedules and visual supports.'))}</span>
                   </span>
                 </button>
@@ -1836,10 +2440,16 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               {!hideSchoolProfessional && typeof openTeachingWorkspace === 'function' && (
               <div className="relative group" data-hub-id="teaching-workspace" data-hub-label="Teaching Workspace" data-hub-section="teach">
                 <button type="button" data-hub-launch="true" data-help-key="educator_hub_workspace_card"
-                  onClick={() => { setShowEducatorHub(false); openTeachingWorkspace(); }}>
+                  onClick={() => {
+                    setShowEducatorHub(false);
+                    // Inputs from a hidden routine belong to that routine only.
+                    if (task === 'exit') openTeachingWorkspace({ sequence: _educatorExitTicket(tr) });
+                    else openTeachingWorkspace();
+                  }}>
                   <span className="eh-tile-icon"><EducatorIcon name="Presentation" fallback="▣" /></span>
                   <span>
                     <span className="block font-bold">{tr('educator_hub.workspace_title', 'Teaching Workspace')}</span>
+                    {task === 'exit' && <strong className="block" data-hub-destination="exit">{ticketLabel}</strong>}
                     <span className="eh-note">{bt(tr('educator_hub.workspace_desc', 'Rehearse a lesson, present prompts and prepare paper or digital responses.'))}</span>
                   </span>
                 </button>
@@ -1867,6 +2477,18 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                   </span>
                 </button>
                 <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" {...favoriteProps('teacher-dashboard')} onClick={() => toggleHubFavorite('teacher-dashboard')} />
+              </div>
+              )}
+              {staffTools && typeof openSubmissionInbox === 'function' && (
+              <div className="relative group" data-hub-id="gradebook" data-hub-label="Gradebook" data-hub-section="teach">
+                <button type="button" data-hub-launch="true" onClick={() => openTask('gradebook')}>
+                  <span className="eh-tile-icon"><EducatorIcon name="ListChecks" fallback="✓≡" /></span>
+                  <span>
+                    <span className="block font-bold">{tr('educator_hub.book_title', 'Gradebook')}</span>
+                    <span className="eh-note">{bt(tr('educator_hub.book_desc', 'Find saved grades, review submissions or check quiz results.'))}</span>
+                  </span>
+                </button>
+                <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" {...favoriteProps('gradebook')} onClick={() => toggleHubFavorite('gradebook')} />
               </div>
               )}
               {!hideFromFamily && (
@@ -1910,6 +2532,18 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                 )}
               </div>
               )}
+              {staffTools && (
+              <div className="relative group" data-hub-id="iep-planning" data-hub-label="IEP planning" data-hub-section="teach">
+                <button type="button" data-hub-launch="true" onClick={() => openTask('iep-planning')}>
+                  <span className="eh-tile-icon"><EducatorIcon name="UserCheck" fallback="◉✓" /></span>
+                  <span>
+                    <span className="block font-bold">{tr('educator_hub.iep_title', 'IEP planning')}</span>
+                    <span className="eh-note">{bt(tr('educator_hub.iep_desc', 'Practice writing a goal and plan how to check progress with the team.'))}</span>
+                  </span>
+                </button>
+                <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" {...favoriteProps('iep-planning')} onClick={() => toggleHubFavorite('iep-planning')} />
+              </div>
+              )}
               {!hideSchoolProfessional && (
               <div className="relative group" data-hub-id="report-writer" data-hub-label="Report Writer" data-hub-section="teach">
                 <button type="button" data-hub-launch="true" data-help-key="educator_hub_report_writer_card" onClick={() => { setShowEducatorHub(false); setShowReportWriter(true); }}>
@@ -1930,6 +2564,16 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                   </div>
                   <button type="button" data-help-key="educator_hub_section_toggle" data-hub-section-toggle="access" aria-expanded={!hubCollapsedSections.includes('access')} aria-label={hubCollapsedSections.includes('access') ? tr('hub.expand_section', 'Expand section') : tr('hub.collapse_section', 'Collapse section')} onClick={() => toggleHubSection('access')} className="eh-action eh-square"><EducatorIcon name={hubCollapsedSections.includes('access') ? 'ChevronDown' : 'ChevronUp'} size={18} fallback={hubCollapsedSections.includes('access') ? '+' : '−'} /></button>
                 </div>
+              </div>
+              <div className="relative group" data-hub-id="reading-supports" data-hub-label="Reading supports" data-hub-section="access">
+                <button type="button" data-hub-launch="true" onClick={() => openTask('reading-supports')}>
+                  <span className="eh-tile-icon"><EducatorIcon name="Type" fallback="A↔" /></span>
+                  <span>
+                    <span className="block font-bold">{tr('educator_hub.reading_title', 'Reading supports')}</span>
+                    <span className="eh-note">{bt(tr('educator_hub.reading_desc', 'Try text size, spacing and read-aloud on a sample passage.'))}</span>
+                  </span>
+                </button>
+                <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" {...favoriteProps('reading-supports')} onClick={() => toggleHubFavorite('reading-supports')} />
               </div>
               <div className="relative group" data-hub-id="pdf-accessibility" data-hub-label="PDF Accessibility" data-hub-section="access">
                 <button type="button" data-hub-launch="true" disabled={!!pdfBatchIntakeProgress} data-help-key="educator_hub_pdf_accessibility_card" onClick={() => {
@@ -1966,6 +2610,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                               addToast(t('educator_hub.pdf_project_open_from_create') || 'To reopen saved PDF work, go to the Create tab, then Source Material, then Open PDF project.', 'info');
                               return;
                           }
+                          rememberLaunch('pdf-accessibility');
                           setShowEducatorHub(false);
                           openProject(files[0]);
                           return;
@@ -1974,6 +2619,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                       // Single-document intake must use the host handler. It owns the shared
                       // selection epoch, hard reset, type validation, and initial audit launch.
                       if (files.length === 1) {
+                          rememberLaunch('pdf-accessibility');
                           setShowEducatorHub(false);
                           const singleTarget = { files: [files[0]], value: '' };
                           try {
@@ -2145,6 +2791,7 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                       if (pdfBatchIntakeRef.current === intakeJob) pdfBatchIntakeRef.current = null;
                       _setPdfBatchIntakeProgressIfMounted(null);
                       setPdfBatchSummary(null);
+                      rememberLaunch('pdf-accessibility');
                       setPdfBatchQueue(readyFiles);
                       setPdfBatchMode(true);
                       setPdfAuditResult({
@@ -2270,7 +2917,11 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
               {!hideSchoolProfessional && typeof setBridgeSendOpen === 'function' && (
               <div className="relative group" data-hub-id="family-bridge" data-hub-label="Family Bridge" data-hub-section="extend">
                 <button type="button" data-hub-launch="true" data-help-key="educator_hub_bridge_card"
-                  onClick={() => { setShowEducatorHub(false); setBridgeSendOpen(true); }}>
+                  onClick={() => {
+                    setShowEducatorHub(false);
+                    if (typeof openFamilyConversation === 'function') openFamilyConversation();
+                    else setBridgeSendOpen(true);
+                  }}>
                   <span className="eh-tile-icon"><EducatorIcon name="Languages" fallback="◎" /></span>
                   <span>
                     <span className="block font-bold">{tr('educator_hub.bridge_title', 'Family Bridge')}</span>
@@ -2278,6 +2929,12 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                   </span>
                 </button>
                 <button type="button" data-hub-favorite="true" data-help-key="educator_hub_favorite" {...favoriteProps('family-bridge')} onClick={() => toggleHubFavorite('family-bridge')} />
+                {typeof openFamilyConversation === 'function' && (
+                  <button type="button" data-hub-bridge-send="" className="eh-action mt-1.5 w-full"
+                    onClick={() => { setShowEducatorHub(false); setBridgeSendOpen(true); }}>
+                    {tr('bridge.subtitle', 'Send bilingual content to student devices')}
+                  </button>
+                )}
               </div>
               )}
                 </div>

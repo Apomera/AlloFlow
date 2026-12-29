@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packId": "hiset-complete-foundation-pilot",
   "libraryId": "hiset-complete-foundation-pilot-learning-library",
-  "version": "1.0.0-internal-preview",
+  "version": "1.0.1-internal-preview",
   "status": "pass",
   "generatedAt": "2026-12-27",
   "metrics": {
@@ -39,7 +39,7 @@
   "blueprintCoverage": {
     "schemaVersion": 1,
     "packId": "hiset-complete-foundation-pilot",
-    "packVersion": "1.0.0-internal-preview",
+    "packVersion": "1.0.1-internal-preview",
     "blueprintLabel": "HiSET Five-Subtest High School Equivalency Public Assessment Domains (Maine HSE)",
     "itemCount": 100,
     "units": {

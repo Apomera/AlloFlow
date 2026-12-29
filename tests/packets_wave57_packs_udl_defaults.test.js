@@ -155,7 +155,7 @@ describe('Wave 57: Static invariants, Classroom UDL Defaults bar & Calm Hub Disc
     expect(packsHtml).not.toMatch(RAW_URLS);
     expect(packsHtml).not.toMatch(BRITISH);
     expect(packsHtml).toContain("style-src 'self'");
-    expect(packsHtml).toContain('<span id="file-count">twenty-two</span>');
+    expect(packsHtml).toContain('<span id="file-count">twelve</span>');
 
     expect(packsJs).not.toMatch(UNSAFE_SINKS);
     expect(packsJs).not.toMatch(RAW_URLS);

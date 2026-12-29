@@ -9,6 +9,10 @@ on:
         description: Exact 40-character SHA already passing verify and security-safeguards
         required: true
         type: string
+      previous_delivery_id:
+        description: Previous published 64-character browser delivery ID to retain for open lessons (blank for the first versioned release)
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -53,7 +57,7 @@ jobs:
       - name: Generate the synthetic remediation PDF fixture
         run: node dev-tools/make_remediation_e2e_fixture.cjs
       - name: Generate the candidate source modules
-        run: node build.js --mode=prod --force
+        run: node build.js --mode=prod --force --versioned-modules
       - name: Build the complete Cloudflare public tree including app
         env:
           GENERATE_SOURCEMAP: 'false'
@@ -77,6 +81,12 @@ jobs:
         run: npx --no-install vitest run tests/browser_delivery_integrity.test.js tests/browser_release_publication.test.js tests/browser_release_cache_security.test.js tests/service_worker_release_identity.test.js tests/security_release_candidate_20261101.test.js --maxWorkers=1
       - name: Check actual release transitions
         run: node dev-tools/check_app_update_browser.cjs
+      - name: Verify the selected Git pin and package content-addressed CDN modules
+        env:
+          ALLOFLOW_PREVIOUS_DELIVERY_ID: ${{ inputs.previous_delivery_id }}
+        run: node dev-tools/prepare_versioned_modules.cjs
+      - name: Verify classroom launch, recovery and keyboard access in the compiled release
+        run: node dev-tools/check_classroom_release.cjs
       - name: Package exhaustive Cloudflare Pages candidate and recheck CI provenance
         shell: pwsh
         env:

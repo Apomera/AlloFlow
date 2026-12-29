@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packId": "casas-nrs-efl-foundation-pilot",
   "libraryId": "casas-nrs-efl-foundation-pilot-learning-library",
-  "version": "1.0.0-internal-preview",
+  "version": "1.0.1-internal-preview",
   "status": "pass",
   "generatedAt": "2026-12-27",
   "metrics": {
@@ -39,7 +39,7 @@
   "blueprintCoverage": {
     "schemaVersion": 1,
     "packId": "casas-nrs-efl-foundation-pilot",
-    "packVersion": "1.0.0-internal-preview",
+    "packVersion": "1.0.1-internal-preview",
     "blueprintLabel": "CASAS STEPS & GOALS 2 Public Competencies Mapped to NRS EFL 1–6",
     "itemCount": 100,
     "units": {
@@ -101,7 +101,7 @@
       "keyedItemCount": 100,
       "keyCycleSharePercent": 19.2,
       "keyLongestSharePercent": 19,
-      "keyLongerByQuarterSharePercent": 0,
+      "keyLongerByQuarterSharePercent": 1,
       "distractorRationaleCount": 300,
       "distinctDistractorRationaleCount": 300,
       "repeatedDistractorRationaleSharePercent": 0.3,

@@ -14,7 +14,16 @@ async function settle(action = () => {}) { await act(async () => { action(); for
 async function advance(ms = 650) { await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); }
 function control(label) { const node = host.querySelector('[aria-label="' + label + '"]'); expect(node, label).toBeTruthy(); return node; }
 async function click(label) { await settle(() => control(label).click()); }
-async function language(value) { await settle(() => { const node = control('Board language'); Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set.call(node, value); node.dispatchEvent(new Event('change', { bubbles: true })); }); }
+function discardDraft() {
+  const button = [...document.querySelectorAll('[data-symbol-studio-dialog] button')].find(node => node.textContent === 'Discard and open');
+  expect(button, 'The teacher must confirm replacing the translated draft').toBeTruthy();
+  button.click();
+}
+async function chooseLanguage(value) { await settle(() => { const node = control('Board language'); Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set.call(node, value); node.dispatchEvent(new Event('change', { bubbles: true })); }); }
+async function language(value) {
+  await chooseLanguage(value);
+  if (value !== 'en') await click('Translate this page with AI');
+}
 const busy = () => host.querySelector('[aria-label="Translating board labels"]');
 function put(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
 beforeAll(() => { SymbolStudio = setupSymbolStudio().SymbolStudio; globalThis.IS_REACT_ACT_ENVIRONMENT = true; }, 60000);
@@ -39,6 +48,15 @@ async function mount(onCallGemini, extraBoard = {}) {
 }
 
 describe('Symbol Studio owned board translations', () => {
+  it('changes direction and voice without automatically sending words for translation', async () => {
+    const generate = vi.fn(async () => '["Ayuda","Bebida"]');
+    await mount(generate); await chooseLanguage('es');
+    expect(generate).not.toHaveBeenCalled();
+    expect(control('Remove Help from board')).toBeTruthy();
+    await click('Translate this page with AI'); await advance();
+    expect(generate).toHaveBeenCalledTimes(1);
+    expect(control('Remove Ayuda from board')).toBeTruthy();
+  });
   it('ignores a previous learner translation instead of autosaving their cells into the new learner', async () => {
     const pending = deferred(); const { rows } = await mount(vi.fn(() => pending.promise));
     await language('es'); expect(busy()).toBeTruthy();
@@ -51,7 +69,7 @@ describe('Symbol Studio owned board translations', () => {
     const old = deferred(), fresh = deferred(), generate = vi.fn().mockReturnValueOnce(old.promise).mockReturnValueOnce(fresh.promise);
     put('alloSymbolBoards__translation-a', [{ id: 'saved', title: 'Saved board', words: [cell('Help'), cell('Drink')], cols: 2, language: 'en' }]);
     await mount(generate); await language('es');
-    await click('Toggle saved boards gallery'); await click('Load'); expect(busy()).toBeNull();
+    await click('Toggle saved boards gallery'); await click('Load'); await settle(discardDraft); expect(busy()).toBeNull();
     await language('fr'); expect(generate).toHaveBeenCalledTimes(2); expect(busy()).toBeTruthy();
     await settle(() => old.resolve('["Ayuda","Bebida"]')); expect(busy()).toBeTruthy(); expect(control('Remove Help from board')).toBeTruthy();
     await settle(() => fresh.resolve('["Aide","Boire"]')); expect(busy()).toBeNull(); expect(control('Remove Aide from board')).toBeTruthy();
@@ -60,9 +78,9 @@ describe('Symbol Studio owned board translations', () => {
     const pending = deferred();
     put('alloSymbolBoards__translation-a', [{ id: 'saved', title: 'Saved board', words: [cell('Help'), cell('Drink')], cols: 2, language: 'en' }]);
     const { rows } = await mount(() => pending.promise);
-    await language('es'); await click('Toggle saved boards gallery');
+    await language('es'); await click('Toggle saved boards gallery'); await click('Load');
     // Both callbacks run before act lets React render the replacement context.
-    await settle(() => { control('Load').click(); pending.resolve('["Ayuda","Bebida"]'); });
+    await settle(() => { discardDraft(); pending.resolve('["Ayuda","Bebida"]'); });
     await advance();
     expect(control('Board title').value).toBe('Saved board');
     expect(control('Remove Help from board')).toBeTruthy();

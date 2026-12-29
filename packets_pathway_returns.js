@@ -33,7 +33,8 @@
     }
     var attempts = (p.attemptHistory || []).filter(included);
     var oral = (p.oralChecks || []).filter(included);
-    var rows = oral.length ? attempts.concat(oral).sort(function (a, b) { return a.seq - b.seq; }) : attempts;
+    var writing = (p.cerWrites || []).filter(included);
+    var rows = oral.length || writing.length ? attempts.concat(oral, writing).sort(function (a, b) { return a.seq - b.seq; }) : attempts;
     var count = held ? rows.length : boundary(rows, Math.min(rows.length, MAX_ROWS));
     var lite = options && options.mode === 'lite';
     var current = Math.max(win.activeBase, Number(p.activeSeconds) || 0);
@@ -50,7 +51,8 @@
         through: through, activeMs: count ? Math.max(0, seconds - win.activeBase) * 1000 : 0,
         finished: finished, first: rows[0],
         history: split ? attempts.filter(function (r) { return r.seq <= through; }) : attempts,
-        oral: split ? oral.filter(function (r) { return r.seq <= through; }) : oral
+        oral: split ? oral.filter(function (r) { return r.seq <= through; }) : oral,
+        writing: split ? writing.filter(function (r) { return r.seq <= through; }) : writing
       };
       var result = render(batch);
       if (through < last) result.moreToReturn = true;
@@ -103,7 +105,12 @@
     var win = data.resultWindow;
     var seq = data.returnSequence;
     var seen = new Set();
-    var all = (profile.attemptHistory || []).concat(profile.oralChecks || []);
+    // Older quick writes had no receipt number. Keep existing receipt
+    // boundaries intact and add the imported work to the next return.
+    var writing = profile.cerWrites || [];
+    var earlier = writing.filter(function (w) { return !w.seq; });
+    var all = (profile.attemptHistory || []).concat(profile.oralChecks || [],
+      writing.filter(function (w) { return !!w.seq; }));
     var valid = win && typeof win.id === 'string' && pattern.test(win.id) &&
       Number.isSafeInteger(seq) && seq >= 0 && seq < Number.MAX_SAFE_INTEGER &&
       Number.isSafeInteger(win.after) && win.after >= 0 && win.after <= seq &&
@@ -118,14 +125,16 @@
     if (valid) {
       profile.resultWindow = win;
       profile.returnSequence = seq;
+      earlier.forEach(function (w) { w.seq = ++profile.returnSequence; });
       profile.attemptHistory.sort(function (a, b) { return a.seq - b.seq; });
       sortOralChecks(profile.oralChecks);
       return true;
     }
     // Older files have no sequence numbers. Keep every valid response.
     sortOralChecks(profile.oralChecks);
-    all = (profile.attemptHistory || []).concat(profile.oralChecks || []);
-    all.forEach(function (row) { row.seq = ++profile.returnSequence; });
+    all = (profile.attemptHistory || []).concat(profile.oralChecks || [],
+      writing.filter(function (w) { return !!w.seq; }));
+    all.concat(earlier).forEach(function (row) { row.seq = ++profile.returnSequence; });
     return false;
   }
 

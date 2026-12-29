@@ -104,6 +104,44 @@
             "label": "I found a real map and named which parts it had",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "mk-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "mk-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "mk-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "mk-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "mk-frames",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "mk-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "mk-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "mk-faq",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "mk-challenge",
+            "instruction": 9
+          }
         ]
       },
       "meta": "3rd Grade • 4 goals • find a real map"
@@ -151,6 +189,62 @@
                   "anchorX": 85,
                   "anchorY": 21
                 }
+              ],
+              "explore": {
+                "imageHash": "img-5nv-4396331d",
+                "aspectRatio": 1.9313304721030042
+              },
+              "explorePoints": [
+                {
+                  "id": "a-map-can-turn",
+                  "label": "A map can turn",
+                  "description": "The two green shapes show the same land turned different ways. A direction mark can turn with a map.",
+                  "x": 84,
+                  "y": 22,
+                  "check": {
+                    "resourceRef": "mk-quiz",
+                    "itemKey": "question-bdd54f51fc"
+                  },
+                  "explain": {
+                    "resourceRef": "mk-frames",
+                    "itemKey": "frame-055ce90882"
+                  },
+                  "reading": {
+                    "resourceRef": "mk-reading",
+                    "cue": "which way is north",
+                    "glossaryRef": "mk-glossary",
+                    "term": "Compass"
+                  },
+                  "practice": {
+                    "question": "You rotate a map. Where should you look for north now?",
+                    "first": "At the map’s compass rose",
+                    "second": "At the top of the page",
+                    "correctIndex": 0,
+                    "hint": "Look for a direction mark that turns with the land."
+                  }
+                },
+                {
+                  "id": "follow-the-coast",
+                  "label": "Follow the coast",
+                  "description": "Find the little island beside each green shape. It moved on the page with the coast.",
+                  "x": 73,
+                  "y": 51,
+                  "check": {
+                    "resourceRef": "mk-quiz",
+                    "itemKey": "question-bdd54f51fc"
+                  },
+                  "reading": {
+                    "resourceRef": "mk-reading",
+                    "cue": "a habit, not a rule"
+                  },
+                  "practice": {
+                    "question": "When you turn the map, what stays the same?",
+                    "first": "The edge that faces the island",
+                    "second": "The gap from island to coast",
+                    "correctIndex": 1,
+                    "hint": "Turn your head and look at the two matching shorelines."
+                  }
+                }
               ]
             }
           ]
@@ -178,7 +272,69 @@
               "decorative": false,
               "imagenPrompt": "Authored text-free SVG diagram: A town drawing uses a tent, winding water line, school, bridge, tree and public-building shapes. A side box repeats the shapes with blank spaces beside them.",
               "caption": "Key, from top to bottom: tent = campground; blue winding line = river; house = school; arch = bridge; tree = park; columned building = hospital. Match each symbol in the key to the same symbol on the map. The words stay editable in this caption.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-bgv-323ddc75",
+                "aspectRatio": 2
+              },
+              "explorePoints": [
+                {
+                  "id": "a-tent-on-the-map",
+                  "label": "A tent on the map",
+                  "description": "The tiny triangle with an opening matches the tent in the key.",
+                  "x": 13,
+                  "y": 21,
+                  "check": {
+                    "resourceRef": "mk-quiz",
+                    "itemKey": "question-e1befceb81"
+                  },
+                  "explain": {
+                    "resourceRef": "mk-frames",
+                    "itemKey": "frame-a058c81940"
+                  },
+                  "reading": {
+                    "resourceRef": "mk-reading",
+                    "cue": "tiny tent means",
+                    "glossaryRef": "mk-glossary",
+                    "term": "Symbol"
+                  },
+                  "practice": {
+                    "question": "Where should you look for a campground?",
+                    "first": "By the tree below the road",
+                    "second": "By the tent above the road",
+                    "correctIndex": 1,
+                    "hint": "Match the small opening in the tent with the first symbol in the key."
+                  }
+                },
+                {
+                  "id": "a-crossing",
+                  "label": "A crossing",
+                  "description": "The arched symbol sits where the straight road crosses the curving river.",
+                  "x": 36,
+                  "y": 71,
+                  "check": {
+                    "resourceRef": "mk-quiz",
+                    "itemKey": "question-e1befceb81"
+                  },
+                  "explain": {
+                    "resourceRef": "mk-frames",
+                    "itemKey": "frame-a058c81940"
+                  },
+                  "reading": {
+                    "resourceRef": "mk-reading",
+                    "cue": "what each symbol means",
+                    "glossaryRef": "mk-glossary",
+                    "term": "Key"
+                  },
+                  "practice": {
+                    "question": "Which pair of features meet at the bridge?",
+                    "first": "A road and a river",
+                    "second": "A house and a tree",
+                    "correctIndex": 0,
+                    "hint": "Trace the blue curve to the place where it meets the arch."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -217,6 +373,68 @@
                   "position": "top-right",
                   "anchorX": 76,
                   "anchorY": 45
+                }
+              ],
+              "explore": {
+                "imageHash": "img-axz-2b78cfcb",
+                "aspectRatio": 2
+              },
+              "explorePoints": [
+                {
+                  "id": "which-details-matter",
+                  "label": "Which details matter?",
+                  "description": "The left plan includes little objects at the desks. The right one keeps just the larger features.",
+                  "x": 14,
+                  "y": 51,
+                  "check": {
+                    "resourceRef": "mk-quiz",
+                    "itemKey": "question-9761fb177f"
+                  },
+                  "explain": {
+                    "resourceRef": "mk-frames",
+                    "itemKey": "frame-5685325308"
+                  },
+                  "reading": {
+                    "resourceRef": "mk-reading",
+                    "cue": "leaves things out on purpose",
+                    "glossaryRef": "mk-glossary",
+                    "term": "Map"
+                  },
+                  "practice": {
+                    "question": "What can you still find on the simpler map?",
+                    "first": "The small items on each desk",
+                    "second": "The group of four desks",
+                    "correctIndex": 1,
+                    "hint": "Look for the four matching rectangles in both rooms."
+                  }
+                },
+                {
+                  "id": "a-useful-landmark",
+                  "label": "A useful landmark",
+                  "description": "The big blue rectangle appears on both plans. A feature that is easy to spot can help you give directions.",
+                  "x": 85,
+                  "y": 47,
+                  "check": {
+                    "resourceRef": "mk-quiz",
+                    "itemKey": "question-9761fb177f"
+                  },
+                  "explain": {
+                    "resourceRef": "mk-frames",
+                    "itemKey": "frame-4acab16e35"
+                  },
+                  "reading": {
+                    "resourceRef": "mk-reading",
+                    "cue": "what did this person decide",
+                    "glossaryRef": "mk-glossary",
+                    "term": "Landmark"
+                  },
+                  "practice": {
+                    "question": "Which clue works on both plans?",
+                    "first": "Find the large blue shape",
+                    "second": "Find the small green circles",
+                    "correctIndex": 0,
+                    "hint": "Check the right plan for the object you want to use."
+                  }
                 }
               ]
             }
@@ -471,6 +689,58 @@
                   "position": "top-right",
                   "anchorX": 80,
                   "anchorY": 44
+                }
+              ],
+              "explore": {
+                "imageHash": "img-6pn-c49a40c9",
+                "aspectRatio": 2.3376623376623376
+              },
+              "explorePoints": [
+                {
+                  "id": "a-stretched-shape",
+                  "label": "A stretched shape",
+                  "description": "The left map makes the blue island look nearly as large as Africa. A flat map can stretch places differently.",
+                  "x": 36,
+                  "y": 47,
+                  "check": {
+                    "resourceRef": "mk-quiz",
+                    "itemKey": "question-e15639f0d4"
+                  },
+                  "reading": {
+                    "resourceRef": "mk-reading",
+                    "cue": "flattening it always stretches",
+                    "glossaryRef": "mk-glossary",
+                    "term": "Globe"
+                  },
+                  "practice": {
+                    "question": "What might explain a very large Greenland on a map?",
+                    "first": "A change in the island’s land area",
+                    "second": "The way the globe was flattened",
+                    "correctIndex": 1,
+                    "hint": "Check how the blue shape changes next to the same green shape."
+                  }
+                },
+                {
+                  "id": "compare-real-sizes",
+                  "label": "Compare real sizes",
+                  "description": "The right picture compares areas more fairly. A much smaller blue shape fits beside Africa.",
+                  "x": 83,
+                  "y": 46,
+                  "check": {
+                    "resourceRef": "mk-quiz",
+                    "itemKey": "question-e15639f0d4"
+                  },
+                  "reading": {
+                    "resourceRef": "mk-reading",
+                    "cue": "fourteen times larger"
+                  },
+                  "practice": {
+                    "question": "Which side better shows that Africa has far more land?",
+                    "first": "The right comparison",
+                    "second": "The left comparison",
+                    "correctIndex": 0,
+                    "hint": "Look for a blue shape that would fit inside the green one many times."
+                  }
                 }
               ]
             }
@@ -730,10 +1000,12 @@
         "mode": "list",
         "items": [
           {
-            "text": "On this map, the ____ stands for ____, and I know because the ____ told me."
+            "text": "On this map, the ____ stands for ____, and I know because the ____ told me.",
+            "studyKey": "frame-a058c81940"
           },
           {
-            "text": "The ____ rose shows that north is toward the ____ of this map."
+            "text": "The ____ rose shows that north is toward the ____ of this map.",
+            "studyKey": "frame-055ce90882"
           },
           {
             "text": "Using the ____, I can tell the distance from ____ to ____ is about ____."
@@ -742,10 +1014,12 @@
             "text": "A ____ is the line that shows where one place ends and the next begins."
           },
           {
-            "text": "This map shows ____ but leaves out ____, probably because ____."
+            "text": "This map shows ____ but leaves out ____, probably because ____.",
+            "studyKey": "frame-5685325308"
           },
           {
-            "text": "The mapmaker chose ____ as a landmark because ____."
+            "text": "The mapmaker chose ____ as a landmark because ____.",
+            "studyKey": "frame-4acab16e35"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Map Reader |\n|---|---|---|---|\n| Reading the parts | Points at the map | Uses the key or compass correctly | Uses key, compass and scale together to answer a question |\n| Map words | Everyday words only | Uses 1-2 glossary words correctly | Uses 3+ glossary words correctly, including symbol and key |\n| Noticing the choices | Treats the map as a photo | Names one thing left out | Names what was left out and gives a likely reason |"
@@ -768,7 +1042,8 @@
               "Along the border, which marks the edges"
             ],
             "correctAnswer": "In the key, which explains every symbol",
-            "conceptLabel": "the key explains symbols"
+            "conceptLabel": "the key explains symbols",
+            "studyKey": "question-e1befceb81"
           },
           {
             "type": "mcq",
@@ -780,7 +1055,8 @@
               "Only the newest maps have room for all of it"
             ],
             "correctAnswer": "Showing everything would be as confusing as the real place",
-            "conceptLabel": "maps are choices"
+            "conceptLabel": "maps are choices",
+            "studyKey": "question-9761fb177f"
           },
           {
             "type": "mcq",
@@ -792,7 +1068,8 @@
               "No, the top changes depending on the season"
             ],
             "correctAnswer": "No, it is a habit; old maps often put east up",
-            "conceptLabel": "north on top is a habit"
+            "conceptLabel": "north on top is a habit",
+            "studyKey": "question-bdd54f51fc"
           },
           {
             "type": "mcq",
@@ -804,7 +1081,8 @@
               "Flattening a round Earth stretches some places"
             ],
             "correctAnswer": "Flattening a round Earth stretches some places",
-            "conceptLabel": "flat maps stretch the round earth"
+            "conceptLabel": "flat maps stretch the round earth",
+            "studyKey": "question-e15639f0d4"
           },
           {
             "type": "mcq",

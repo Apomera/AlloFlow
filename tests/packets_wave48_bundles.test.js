@@ -305,6 +305,7 @@ describe('Wave 48: Upgraded Classroom Bundle (.zip) in Word Sounds and Vocabular
     for (const src of scripts) {
       w.eval(read(src === 'packets_vocab_bank_en.js' ? 'tests/fixtures/packets_vocab_bank_fixture.js' : src));
     }
+    w.eval(read('packets-print-cards.js'));
     w.eval(read('packets_docx.js'));
     await WAIT(40);
 
@@ -386,6 +387,7 @@ describe('Wave 48: Upgraded Classroom Bundle (.zip) in Word Sounds and Vocabular
     for (const src of scripts) {
       w.eval(read(src === 'packets_vocab_bank_en.js' ? 'tests/fixtures/packets_vocab_bank_fixture.js' : src));
     }
+    w.eval(read('packets-print-cards.js'));
     await WAIT(40);
 
     w.AlloPacketPrintCards.ensureDocx = () => Promise.resolve(null);

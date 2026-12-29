@@ -128,7 +128,7 @@ test('phone labels leave the frog hotspot markers exposed', async ({ page }) => 
     try { el._drawDissectionNow(); } finally { ctx.arc = original; }
     return points;
   });
-  const names = ['Dorsal Skin', 'Ventral Skin', 'Nictitating Membrane', 'Tympanic Membrane'];
+  const names = ['Dorsal Skin', 'Ventral Skin', 'Nictitating', 'Tympanic']; // longer names may take two lines
   const cards = (await paintedLabels(page)).filter(label => names.some(name => label.text.startsWith(name))).map(label => label.card);
   expect(cards.length).toBe(4);
   expect(markers.length).toBeGreaterThanOrEqual(3);

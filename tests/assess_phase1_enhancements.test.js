@@ -158,14 +158,20 @@ describe('Phase 1 Assessment Enhancements', () => {
     const generatedContent = pilotQuiz(pilotPacks[0]);
     const q = generatedContent.data.questions[0];
     const data = { ...generatedContent.data, questions: [q], deliverySettings: { feedbackTiming: 'immediate' } };
-    const p = quizProps({ generatedContent: { ...generatedContent, data } });
+    const link = { image: { type: 'image' }, writing: { type: 'sentence-frames' } };
+    const lessonStudy = { forItem: () => link, travel: vi.fn() };
+    const p = quizProps({ generatedContent: { ...generatedContent, data }, lessonStudy });
     const Quiz = window.AlloModules.QuizView;
     await mount(React.createElement(Quiz, p));
     const item = () => host.querySelector('#assessment-question-0');
     const choices = () => item().querySelectorAll('[role="button"]');
     const practice = () => item().querySelector('[data-assessment-transfer]');
     expect(item().textContent).not.toContain(q.optionFeedback[0]);
+    expect(item().querySelector('[data-assessment-study]')).toBeNull();
     await click(choices()[1]);
+    await click(item().querySelector('[data-assessment-study="image"]'));
+    expect(lessonStudy.travel).toHaveBeenCalledWith(link, link.image);
+    expect(item().querySelector('[data-assessment-study="sentence-frames"]')).toBeNull();
     expect(item().textContent).toContain(q.optionFeedback[1]);
     expect(item().textContent).not.toContain('review the question and try another choice');
     expect(item().textContent).not.toContain(q.optionFeedback[0]);
@@ -176,6 +182,9 @@ describe('Phase 1 Assessment Enhancements', () => {
     expect(item().textContent).toContain(q.optionFeedback[0]);
     expect(item().textContent).not.toContain(q.optionFeedback[1]);
     expect(practice().textContent).toContain(q.transferPrompt);
+    expect(item().querySelector('[data-assessment-study="image"]')).toBeNull();
+    await click(item().querySelector('[data-assessment-study="sentence-frames"]'));
+    expect(lessonStudy.travel).toHaveBeenCalledWith(link, link.writing);
     await click(practice().querySelector('summary'));
     await click(practice().querySelector('[aria-label="Listen to the new example"]'));
     expect(p.callTTS).toHaveBeenCalledWith(q.transferPrompt);
@@ -201,6 +210,72 @@ describe('Phase 1 Assessment Enhancements', () => {
     await mount(React.createElement(Quiz, p));
     expect(practice().querySelector('textarea').value).toBe('From the air through the leaves.');
     expect(host.querySelector('[data-assessment-answered-count]').textContent).toBe('1 / 1');
+  });
+
+  it('keeps voluntary learner reflections with their actual choices, including a project round trip',async()=>{
+    const generatedContent = pilotQuiz(pilotPacks[0]);
+    const q = generatedContent.data.questions[0];
+    const data = { ...generatedContent.data, questions:[q], deliverySettings:{feedbackTiming:'immediate'} };
+    const image = { resourceRef:'phx-visual-1', panelId:'phx-lesson-1', pointId:'air' };
+    const air = { image, label:'Air', description:'Leaves take in carbon dioxide.', imageHash:'img-test' };
+    const lessonStudy = { forItem:()=>air, travel:vi.fn(), fromPicture:()=>air, picturesFor:()=>[air] };
+    const record = vi.fn();
+    const props = quizProps({ generatedContent:{ ...generatedContent,id:'practice-reflection',data },lessonStudy,onRecordQuizResponses:record });
+    const Quiz = window.AlloModules.QuizView;
+    const get = selector => host.querySelector('#assessment-question-0 ' + selector);
+    const choice = i => host.querySelectorAll('#assessment-question-0 [data-assessment-choice]')[i];
+    const explain = async text => act(async()=>{
+      const field = get('[data-thinking-reason]');
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(field,text);
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    const draft = () => record.mock.calls.filter(([,key])=>key==='assessmentDraft').at(-1)?.[2];
+    await mount(React.createElement(Quiz,props));
+    expect(get('[data-assessment-thinking]')).toBeNull();
+    await click(choice(1));
+    expect(get('[data-thinking-picture]').checked).toBe(false);
+    expect(draft().items[0].practice[0]).not.toHaveProperty('note');
+    await click(get('[data-thinking-picture]'));
+    await click(get('[data-thinking-feedback]'));
+    await click(get('[data-thinking-feedback]'));
+    expect(draft().items[0].practice[0].note).not.toHaveProperty('feedback');
+    await click(get('[data-thinking-feedback]'));
+    await explain('I was thinking about roots.');
+    await click(get('[data-thinking-authorship="help"]'));
+    await click(choice(0));
+    expect(get('[data-thinking-reason]').value).toBe('');
+    await explain('Leaves take in air.');
+    await click(get('[data-thinking-authorship="own"]'));
+    await explain('Carbon in the gas becomes part of the wood.');
+    expect(get('[data-thinking-authorship="own"]').getAttribute('aria-pressed')).toBe('false');
+    await click(get('[data-thinking-authorship="own"]'));
+    const submitted = draft(), row = submitted.items[0];
+    expect(submitted.answered).toBe(1);
+    expect(row.practice).toHaveLength(2);
+    expect(row.practice[0].note).toMatchObject({choice:1,reason:'I was thinking about roots.',authorship:'help',
+      feedback:expect.stringMatching(/^assess-item-v1:/),picture:expect.stringMatching(/^assess-item-v1:/)});
+    expect(row.practice[1].note).toMatchObject({choice:0,reason:'Carbon in the gas becomes part of the wood.',authorship:'own'});
+    expect(row.practice[1].note).not.toHaveProperty('picture');
+    expect(JSON.stringify(row)).not.toContain(air.description);
+    expect(JSON.stringify(row)).not.toContain(q.optionFeedback[1]);
+    expect(row.answer).toMatchObject({optionText:q.correctAnswer});
+    const memory = {'q-0':{practiceAttempts:row.practice}};
+    for (const other of [{...data,answerKeysWithheld:true},{...data,questions:[{...q,question:'New question'}]},
+      ...[{timeLimitMinutes:1},{pacing:'one-at-a-time'},{feedbackTiming:'teacher-graded'},{quickCheckMode:true}]
+        .map(deliverySettings=>({...data,deliverySettings}))]) {
+      const sanitized = Quiz.keyQuality.responseSnapshot(other,memory,{}).items[0];
+      expect(sanitized.practice.some(x=>x.note)).toBe(false);
+    }
+    const edited = {...data,questions:[{...q,optionFeedback:q.optionFeedback.map(s=>s+' changed')}]};
+    expect(Quiz.keyQuality.responseSnapshot(edited,memory,{}).items[0].practice[0].note).not.toHaveProperty('feedback');
+    await mount(null);
+    localStorage.clear();
+    await mount(React.createElement(Quiz,{...props, learnerResponses:{assessmentDraft:submitted}}));
+    await act(async()=>{await new Promise(resolve=>setTimeout(resolve,30));});
+    expect(get('[data-thinking-picture]').checked).toBe(true);
+    expect(get('[data-thinking-feedback]').checked).toBe(true);
+    expect(get('[data-thinking-reason]').value).toBe(row.practice[1].note.reason);
+    expect(get('[data-thinking-authorship="own"]').getAttribute('aria-pressed')).toBe('true');
   });
 
   it('checks the visible example locally and keeps earlier writing separate when a practice task changes', async () => {
@@ -313,19 +388,43 @@ describe('Phase 1 Assessment Enhancements', () => {
     await click(unsureBtn);
     expect(unsureBtn.getAttribute('aria-pressed')).toBe('true');
 
-    // Wrong choice shows gentle Not yet feedback without leaking the correct explanation
+    // A practice retry moves focus back to the choices without revealing the answer key.
     const heliumOpt = [...host.querySelectorAll('[id="assessment-question-0"] [role="button"]')].find(el => el.textContent.includes('Helium'));
     await click(heliumOpt);
     const resultEl = host.querySelector('[data-assessment-mcq-result]');
     expect(resultEl).toBeTruthy();
     expect(resultEl.textContent).toContain('Not yet');
     expect(resultEl.textContent).not.toContain('Plants use carbon dioxide');
+    const retry = host.querySelector('[data-assessment-try-choice]');
+    expect(retry?.textContent).toContain('Try again');
+    await click(retry);
+    expect(document.activeElement).toBe(host.querySelector('[data-assessment-choice="0"]'));
+    expect(heliumOpt.getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelector('[data-assessment-mcq-result]').textContent).toContain('Not yet');
 
     // Right choice shows Correct + authored explanation
     const co2Opt = [...host.querySelectorAll('[id="assessment-question-0"] [role="button"]')].find(el => el.textContent.includes('Carbon dioxide'));
     await click(co2Opt);
     expect(host.querySelector('[data-assessment-mcq-result]').textContent).toContain('Correct');
     expect(host.querySelector('[data-assessment-mcq-result]').textContent).toContain('Plants use carbon dioxide during photosynthesis.');
+    expect(host.querySelector('[data-assessment-try-choice]')).toBeNull();
+    expect(host.querySelector('[data-assessment-feedback-actions] button')?.getAttribute('aria-label')).toContain('Listen to feedback');
+  });
+
+  it.each(['after-submit', 'teacher-release', 'teacher-graded', 'quick', 'live', 'withheld'])('keeps the retry and jump controls out of %s delivery', async (mode) => {
+    const p = quizProps({ activeSessionCode: mode === 'live' ? 'ROOM' : null });
+    p.lessonStudy = { forItem: () => ({ image: { type:'image' } }), travel: vi.fn() };
+    p.generatedContent.data.questions = [{ ...allNineQuestions()[0], keyWithheld: mode === 'withheld' }];
+    p.generatedContent.data.deliverySettings = {
+      feedbackTiming: ['after-submit', 'teacher-release', 'teacher-graded'].includes(mode) ? mode : 'immediate',
+      quickCheckMode: mode === 'quick',
+    };
+    await mount(React.createElement(window.AlloModules.QuizView, p));
+    const option = [...host.querySelectorAll('[data-assessment-choice]')].find(el => el.textContent.includes('Helium'));
+    expect(option).toBeTruthy();
+    await click(option);
+    expect(host.querySelector('[data-assessment-try-choice],[data-assessment-open-feedback],[data-assessment-study]')).toBeNull();
+    if (mode !== 'live') expect(host.querySelector('[data-assessment-mcq-result]')).toBeNull();
   });
 
   it('provides Listen (TTS) and inside-card Flag buttons across all 9 item types in immediate and deferred modes', async () => {
@@ -362,6 +461,8 @@ describe('Phase 1 Assessment Enhancements', () => {
     expect(stickyBar.querySelector('[data-assessment-feedback-note]')).toBeTruthy();
     expect(stickyBar.querySelector('[data-assessment-draft-status]')).toBeTruthy();
     expect(stickyBar.querySelector('[data-assessment-answered-count]').textContent).toBe('0 / 9');
+    expect(stickyBar.querySelector('[data-assessment-answered-count] bdi').dir).toBe('ltr');
+    expect(stickyBar.querySelector('[data-assessment-answered-count]').getAttribute('aria-label')).toBe('0 of 9 questions answered');
 
     const stepperButtons = stickyBar.querySelectorAll('[data-assessment-stepper] button');
     expect(stepperButtons).toHaveLength(9);

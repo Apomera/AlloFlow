@@ -322,7 +322,10 @@ describe('Upgrades #2, #3, #6b — Semester 2 Morphology & Grammar, Paragraph Ed
     expect(gRescueCard).toBeTruthy();
     expect(gRescueCard.textContent).toContain('Before:');
     // Complete 2-choice sanity check -> resets gramMissStreak to 0
-    gRescueCard.querySelector('[data-gram-rescue-opt="0"]').click();
+    const supportIndex = gItems[1].rescueBridge.answerIndex;
+    gRescueCard.querySelector(`[data-gram-rescue-opt="${1 - supportIndex}"]`).click();
+    expect(gRescueCard.getAttribute('data-rescue-done')).not.toBe('true');
+    gRescueCard.querySelector(`[data-gram-rescue-opt="${supportIndex}"]`).click();
     expect(gRescueCard.getAttribute('data-rescue-done')).toBe('true');
     expect(gCache.gramMissStreak).toBe(0);
 

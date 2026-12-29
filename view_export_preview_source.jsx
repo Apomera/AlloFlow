@@ -5571,21 +5571,24 @@ function _builderMarkdownFromRoot(root, options = {}) {
   return { markdown: render(root).trim(), warnings: [...warnings] };
 }
 function _handleBuilderToolbarKeyDown(e) {
-  if (!e || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End')) return;
+  if (!e || e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
   const target = e.target;
   if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
   const bar = e.currentTarget;
   if (!bar) return;
-  const items = Array.from(bar.querySelectorAll('button:not([disabled]),[role="button"]:not([aria-disabled="true"]),select:not([disabled]),input:not([disabled]),a[href]')).filter((el) => el.offsetParent !== null);
+  const items = Array.from(bar.querySelectorAll('button:not([disabled]),[role="button"]:not([aria-disabled="true"]),select:not([disabled]),input:not([disabled]),a[href]')).filter((el) => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden], [inert]'));
   if (items.length < 2) return;
   const cur = items.indexOf(target);
   if (cur === -1) return;
+  let rtl = false;
+  try { rtl = getComputedStyle(bar).direction === 'rtl'; } catch (_) { rtl = false; }
   e.preventDefault();
   let next = cur;
-  if (e.key === 'ArrowRight') next = (cur + 1) % items.length;
-  else if (e.key === 'ArrowLeft') next = (cur - 1 + items.length) % items.length;
-  else if (e.key === 'Home') next = 0;
+  if (e.key === 'Home') next = 0;
   else if (e.key === 'End') next = items.length - 1;
+  else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % items.length;
+  else next = (cur - 1 + items.length) % items.length;
   if (items[next] && typeof items[next].focus === 'function') items[next].focus();
 }
 async function _builderFetchExportImage(url, options = {}) {
@@ -7250,6 +7253,8 @@ function ExportPreviewView(props) {
       if (event.target?.closest?.('[data-builder-tool-search]')) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
+        if (document.querySelector('[data-allo-reading-settings]')) return;
+        try { if (event.target?.matches?.('select:open')) return; } catch (_) {}
         event.preventDefault();
         const statusToggle = event.target?.closest?.('[data-builder-status-bar]')?.querySelector('[data-builder-status-toggle][aria-expanded="true"]');
         if (statusToggle?.getClientRects().length) {
@@ -7295,7 +7300,7 @@ function ExportPreviewView(props) {
     });
     const onKeyDown = (event) => {
       if (event.defaultPrevented) return;
-      if (event.key === 'Escape') { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; event.preventDefault(); event.stopPropagation(); closeImageDialog(); return; }
+      if (event.key === 'Escape') { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('[data-allo-reading-settings]')) return; try { if (event.target?.matches?.('select:open')) return; } catch (_) {} event.preventDefault(); event.stopPropagation(); closeImageDialog(); return; }
       if (event.key !== 'Tab') return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       const focusable = getFocusable();
@@ -7828,13 +7833,16 @@ function ExportPreviewView(props) {
   }, [exportPreviewRef]);
 
   const handleNavigationTabKeyDown = React.useCallback((event, currentTab) => {
+    if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     const tabs = ['headings', 'pages', 'sections', 'references', 'comments', 'changes'];
     const currentIndex = Math.max(0, tabs.indexOf(currentTab));
+    let rtl = false;
+    try { rtl = getComputedStyle(event.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
     const nextIndex = event.key === 'Home' ? 0
       : event.key === 'End' ? tabs.length - 1
-      : event.key === 'ArrowLeft' ? (currentIndex - 1 + tabs.length) % tabs.length
-      : (currentIndex + 1) % tabs.length;
+      : ((event.key === 'ArrowRight' && !rtl) || (event.key === 'ArrowLeft' && rtl)) ? (currentIndex + 1) % tabs.length
+      : (currentIndex - 1 + tabs.length) % tabs.length;
     event.preventDefault();
     const nextTab = tabs[nextIndex];
     setNavigationPaneTab(nextTab);
@@ -14144,7 +14152,7 @@ function ExportPreviewView(props) {
                     {textAccessExportReview.unauthorizedPrimaryAdaptationCount > 0 && (
                       <p className="mt-1 text-xs leading-snug text-amber-900">{builderText("export_preview.ui.an_adapted_reading_is_marked_as", "An adapted reading is marked as the main lesson text without educator confirmation. Keep it supporting or confirm that designation before sharing.")}</p>
                     )}
-                    <p className="mt-1 text-xs text-amber-800">{builderText("export_preview.ui.this_notice_is_advisory_and_does", "This notice is advisory and does not make an IEP or legal-compliance determination.")}</p>
+                    <p className="mt-1 text-xs text-amber-900">{builderText("export_preview.ui.this_notice_is_advisory_and_does", "This notice is advisory and does not make an IEP or legal-compliance determination.")}</p>
                   </div>
                 )}
 
@@ -14162,15 +14170,15 @@ function ExportPreviewView(props) {
                   const hasFluencySkip = skippedTypes.has('math-fluency-probe') || skippedTypes.has('math-fluency-maze');
                   return (
                     <div className="bg-amber-50 border border-amber-200 rounded-lg p-2">
-                      <p className="text-xs font-bold text-amber-700 mb-1">{builderText("export_preview.ui.interactive_resources_not_included", "Interactive resources not included:")}</p>
-                      <p className="text-xs text-amber-600">{skipped.join(', ')}</p>
-                      <p className="text-xs text-amber-700 mt-1 italic">{builderText("export_preview.ui.these_are_interactive_tools_that_cant", "These are interactive tools that can't be rendered as static documents.")}</p>
-                      {skippedTypes.has('adventure') && <p className="text-xs text-amber-800 mt-1">{builderText("export_preview.ui.adventure_stories_have_their_own_export", "📖 Adventure stories have their own export: open the adventure and use")} <strong>{builderText("export_preview.ui.export_storybook", "Export Storybook")}</strong> {builderText("export_preview.ui.for_a_finished_self_contained_html", "for a finished, self-contained HTML book (optionally narrated with saved TTS).")}</p>}
-                      {(skippedTypes.has('persona') || skippedTypes.has('persona-summary') || skippedTypes.has('persona-reflection')) && <p className="text-xs text-amber-800 mt-1">{builderText("export_preview.ui.persona_conversations_use", "🎭 Persona conversations: use")} <strong>{builderText("export_preview.ui.save_private_session", "Save private session")}</strong> {builderText("export_preview.ui.in_the_persona_view_downloads_a", "in the persona view — downloads a private JSON artifact plus a read-anywhere HTML transcript with narration (or export the Interview Summary directly from the summary modal).")}</p>}
-                      {hasStudioSkip && <p className="text-xs text-amber-800 mt-1">{builderText("export_preview.ui.studios_export_in_tool", "✍️ Creative Studios (StoryForge, PoetTree, LitLab, Lingua Studio) export standalone portfolios & teacher keys directly from inside each studio.")}</p>}
-                      {hasFluencySkip && <p className="text-xs text-amber-800 mt-1">{builderText("export_preview.ui.math_fluency_export_in_tool", "⏱️ Math Fluency probes and mazes export printable sheets & CSV reports directly inside Math Fluency.")}</p>}
-                      {skippedTypes.has('aac-board') && <p className="text-xs text-amber-800 mt-1">{builderText("export_preview.ui.aac_export_in_tool", "💬 AAC Boards export printable communication boards and .obf packages directly inside the AAC Board tool.")}</p>}
-                      {skippedTypes.has('socratic-checkin') && <p className="text-xs text-amber-800 mt-1">{builderText("export_preview.ui.socratic_export_in_tool", "🦉 Socratic Check-Ins are reviewed and exported directly inside the Teacher Dashboard or Submission Inbox.")}</p>}
+                      <p className="text-xs font-bold text-amber-900 mb-1">{builderText("export_preview.ui.interactive_resources_not_included", "Interactive resources not included:")}</p>
+                      <p className="text-xs text-amber-900">{skipped.join(', ')}</p>
+                      <p className="text-xs text-amber-900 mt-1 italic">{builderText("export_preview.ui.these_are_interactive_tools_that_cant", "These are interactive tools that can't be rendered as static documents.")}</p>
+                      {skippedTypes.has('adventure') && <p className="text-xs text-amber-900 mt-1">{builderText("export_preview.ui.adventure_stories_have_their_own_export", "📖 Adventure stories have their own export: open the adventure and use")} <strong>{builderText("export_preview.ui.export_storybook", "Export Storybook")}</strong> {builderText("export_preview.ui.for_a_finished_self_contained_html", "for a finished, self-contained HTML book (optionally narrated with saved TTS).")}</p>}
+                      {(skippedTypes.has('persona') || skippedTypes.has('persona-summary') || skippedTypes.has('persona-reflection')) && <p className="text-xs text-amber-900 mt-1">{builderText("export_preview.ui.persona_conversations_use", "🎭 Persona conversations: use")} <strong>{builderText("export_preview.ui.save_private_session", "Save private session")}</strong> {builderText("export_preview.ui.in_the_persona_view_downloads_a", "in the persona view — downloads a private JSON artifact plus a read-anywhere HTML transcript with narration (or export the Interview Summary directly from the summary modal).")}</p>}
+                      {hasStudioSkip && <p className="text-xs text-amber-900 mt-1">{builderText("export_preview.ui.studios_export_in_tool", "✍️ Creative Studios (StoryForge, PoetTree, LitLab, Lingua Studio) export standalone portfolios & teacher keys directly from inside each studio.")}</p>}
+                      {hasFluencySkip && <p className="text-xs text-amber-900 mt-1">{builderText("export_preview.ui.math_fluency_export_in_tool", "⏱️ Math Fluency probes and mazes export printable sheets & CSV reports directly inside Math Fluency.")}</p>}
+                      {skippedTypes.has('aac-board') && <p className="text-xs text-amber-900 mt-1">{builderText("export_preview.ui.aac_export_in_tool", "💬 AAC Boards export printable communication boards and .obf packages directly inside the AAC Board tool.")}</p>}
+                      {skippedTypes.has('socratic-checkin') && <p className="text-xs text-amber-900 mt-1">{builderText("export_preview.ui.socratic_export_in_tool", "🦉 Socratic Check-Ins are reviewed and exported directly inside the Teacher Dashboard or Submission Inbox.")}</p>}
                     </div>
                   );
                 })()}
@@ -15230,7 +15238,7 @@ function ExportPreviewView(props) {
                     <p className="text-xs text-amber-700 mt-1">{t('export_preview.writing.remediation_caution') || '⚠ This is a remediated document — its wording comes from the source PDF. Apply spelling or grammar changes thoughtfully; the original author’s phrasing may be intentional.'}</p>
                   )}
                   {wc && wc.status === 'error' && <div role="alert" aria-live="assertive" className="mt-1.5 text-xs text-red-700 bg-red-50 border border-red-200 rounded p-1.5">{wc.error}</div>}
-                  {wc && wc.status === 'done' && wc.items.length === 0 && <div role="status" aria-live="polite" className="mt-1.5 text-xs text-green-700 bg-green-50 border border-green-200 rounded p-1.5">✓ {t('export_preview.writing.clean') || 'No spelling or grammar suggestions found.'}</div>}
+                  {wc && wc.status === 'done' && wc.items.length === 0 && <div role="status" aria-live="polite" className="mt-1.5 text-xs text-green-900 bg-green-50 border border-green-200 rounded p-1.5">✓ {t('export_preview.writing.clean') || 'No spelling or grammar suggestions found.'}</div>}
                   {wc && wc.status === 'done' && wc.items.length > 0 && (
                     <div className="mt-1.5 space-y-1.5 max-h-64 overflow-y-auto">
                       <div role="status" aria-live="polite" className="text-xs font-bold text-slate-600">{wc.items.length} {t('export_preview.writing.suggestions') || 'suggestion(s)'}{wc.capped ? (" " + builderText("export_preview.ui.first_150_shown", "(first 150 shown)")) : ''} — {t('export_preview.writing.suggestions_note') || 'nothing is changed unless you Apply it'}:</div>
@@ -15325,7 +15333,7 @@ function ExportPreviewView(props) {
                       </div>
                       <p className="text-xs text-slate-600">{exportAuditResult.summary}</p>
                       {(exportAuditResult.axeViolations != null && exportAuditResult.eaViolations != null) && (
-                        <div className={`rounded-lg border p-2 text-xs ${exportAuditResult.deterministicConsensus === 'clean' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
+                        <div className={`rounded-lg border p-2 text-xs ${exportAuditResult.deterministicConsensus === 'clean' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
                           {exportAuditResult.deterministicConsensus === 'clean'
                             ? builderText("export_preview.ui.two_independent_rule_engines_agree_axe", "✓ Two independent rule engines agree (axe-core + IBM Equal Access): 0 violations.")
                             : builderText("export_preview.ui.rule_engines_axe_core_ibm_equal", "Rule engines — axe-core: {v1}, IBM Equal Access: {v2} violation(s).", { v1: exportAuditResult.axeViolations, v2: exportAuditResult.eaViolations })}
@@ -15518,7 +15526,20 @@ function ExportPreviewView(props) {
                     <div className="flex items-center justify-between gap-3"><strong id="builder-tool-search-title" className="text-sm">{builderText("export_preview.ui.find_a_tool", "Find a tool")}</strong><button type="button" onClick={() => closeBuilderToolSearch()} className="min-h-11 rounded px-3 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={t("export_preview.accessibility.close_tool_search") || "Close tool search"}>{builderText("export_preview.ui.close", "Close")}</button></div>
                     <label className="sr-only" htmlFor="builder-tool-query">{builderText("export_preview.ui.find_a_document_tool", "Find a document tool")}</label>
                     <div className="flex items-center gap-1.5">
-                      <input id="builder-tool-query" type="search" value={toolSearchQuery} onChange={event => setToolSearchQuery(event.target.value)} placeholder={builderText("export_preview.ui.try_margins_table_page_numbers", "Try margins, table, page numbers…")} aria-describedby="builder-tool-search-help" className="min-w-0 flex-1" />
+                      <input id="builder-tool-query" type="search" value={toolSearchQuery} onChange={event => setToolSearchQuery(event.target.value)} onKeyDown={event => {
+                        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+                        if (event.key === 'Escape' && toolSearchQuery) {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          setToolSearchQuery('');
+                        } else if (event.key === 'Enter') {
+                          const matches = _builderFilterTools(toolSearchItems, toolSearchQuery).filter(tItem => !tItem.disabled);
+                          if (matches.length === 1) {
+                            event.preventDefault();
+                            revealBuilderTool(toolSearchTargetsRef.current[matches[0].id]?.target);
+                          }
+                        }
+                      }} placeholder={builderText("export_preview.ui.try_margins_table_page_numbers", "Try margins, table, page numbers…")} aria-describedby="builder-tool-search-help" className="min-w-0 flex-1" />
                       {toolSearchQuery && (
                         <button type="button" data-builder-tool-query-clear="true" onClick={() => { setToolSearchQuery(''); try { document.getElementById('builder-tool-query')?.focus(); } catch (_) {} }} aria-label={t("common.clear") || "Clear search"} className="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">✕</span></button>
                       )}
@@ -15536,7 +15557,7 @@ function ExportPreviewView(props) {
                   }}>
                     <div className="builder-tray-heading flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2">
                       <span className="text-xs font-bold text-slate-700">{activeRibbonTab === 'expert' ? builderText("export_preview.ui.expert_workbench", "Expert Workbench") : activeRibbonTab === 'home' ? builderText("export_preview.ui.formatting", "Formatting") : activeRibbonTab.charAt(0).toUpperCase() + activeRibbonTab.slice(1)}</span>
-                      <button type="button" onClick={() => { setRibbonCollapsed(true); document.getElementById('builder-ribbon-tab-' + activeRibbonTab)?.focus(); }} className="min-h-11 rounded px-2 text-xs font-bold text-slate-600 hover:bg-white" aria-label={t("export_preview.accessibility.close_ribbon_tools") || "Close ribbon tools"}>{builderText("export_preview.ui.close", "Close")}</button>
+                      <button type="button" onClick={() => { setRibbonCollapsed(true); document.getElementById('builder-ribbon-tab-' + activeRibbonTab)?.focus(); }} className="min-h-11 rounded px-2.5 text-xs font-bold text-slate-600 hover:bg-white" aria-label={t("export_preview.accessibility.close_ribbon_tools") || "Close ribbon tools"}>{builderText("export_preview.ui.close", "Close")}</button>
                     </div>
                 {(toolSearchOpen || (!ribbonCollapsed && activeRibbonTab === 'review')) && (
                   <div id="builder-ribbon-panel-review" role="tabpanel" aria-labelledby="builder-ribbon-tab-review" className="shrink-0">

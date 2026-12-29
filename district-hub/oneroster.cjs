@@ -65,9 +65,11 @@ function parseCsvText(raw) {
   const headers = rows[0].map((h) => h.trim());
   const out = [];
   for (let r = 1; r < rows.length; r += 1) {
-    const obj = {};
+    const obj = Object.create(null);
     for (let c = 0; c < headers.length; c += 1) {
-      obj[headers[c]] = (rows[r][c] || '').trim();
+      const key = headers[c];
+      if (!key || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+      obj[key] = (rows[r][c] || '').trim();
     }
     out.push(obj);
   }
@@ -103,6 +105,8 @@ function parseOneRosterBundle(files = {}, options = {}) {
   const classRows = parseCsvText(files.classesCsv || '');
   const userRows = parseCsvText(files.usersCsv || '');
   const enrollRows = parseCsvText(files.enrollmentsCsv || '');
+
+  const isDeleted = (row) => String((row && row.status) || '').trim().toLowerCase() === 'tobedeleted';
 
   const schools = [];
   const schoolById = new Map();
@@ -158,16 +162,16 @@ function parseOneRosterBundle(files = {}, options = {}) {
     const classId = enr.classId || (classes[0] ? classes[0].id : 'default_class');
     const schoolId = enr.schoolId || (cls && cls.schoolId) || (schools[0] ? schools[0].id : 'default_school');
 
-    const baseCode = pseudonymousOnly
+    const baseCode = String(pseudonymousOnly
       ? deriveFriendlyCode(u.sourcedId, salt)
-      : (u.username || u.sourcedId);
+      : (u.username || u.sourcedId)).slice(0, 36);
     let code = baseCode;
-    let suffix = 2;
-    while (usedCodes.has(code)) {
+    let suffix = 1;
+    while (usedCodes.has(code.toLowerCase())) {
       code = baseCode + String(suffix);
       suffix += 1;
     }
-    usedCodes.add(code);
+    usedCodes.add(code.toLowerCase());
 
     const alias = pseudonymousOnly
       ? code

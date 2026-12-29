@@ -46,7 +46,7 @@ function render(){
  revision++;
  const l=activeLesson(),p=progress[current];
  if(tab===8)prepareMix(l);
- el('actions').innerHTML=row(
+ setSafeDom(el('actions'),row(
   '<a class="link" href="'+(tab===9?storyLink(l.id):tab===8?mixBoardLink():tab===6&&p.round?projectPair(l,p.round.path):'Board.html#'+l.id+(p.formSet==='B'?'/b':''))+'" target="_blank" rel="noopener">Class board ↗</a>',
   button('Save record','t-download'),
   '<button type="button" class="more-tools" aria-expanded="false" aria-controls="more-actions" data-act="t-more">More ▾</button>',
@@ -54,16 +54,16 @@ function render(){
   button('Print guide','t-print')+
   button('Resume record','t-resume-click')+
   button('Clear session','t-reset')+'</div>',
-  '<input id="resume" hidden type="file" accept=".json" data-chg="t-resume">');
- el('top').innerHTML='<div class="tools"><div><small>Teacher guide · '+l.strand+' · Series '+p.formSet+'</small><h1>'+l.title+'</h1></div><div class="lesson-tools"><div><label for="pick">Choose a lesson</label><select id="pick" data-chg="t-pick">'+choices(data.map((s,i)=>(i+1)+' · '+s.title),current)+'</select></div>'+seriesPicker(p)+'</div></div><nav aria-label="Studio">'+[0,1,9,2,3,6,4,8,7,5].map(i=>'<button type="button" '+(tab===i?'aria-current="page"':'')+' data-act="t-tab" data-arg="'+i+'">'+names[i]+'</button>').join('')+'</nav>';
+  '<input id="resume" hidden type="file" accept=".json" data-chg="t-resume">'));
+ setSafeDom(el('top'),'<div class="tools"><div><small>Teacher guide · '+l.strand+' · Series '+p.formSet+'</small><h1>'+l.title+'</h1></div><div class="lesson-tools"><div><label for="pick">Choose a lesson</label><select id="pick" data-chg="t-pick">'+choices(data.map((s,i)=>(i+1)+' · '+s.title),current)+'</select></div>'+seriesPicker(p)+'</div></div><nav aria-label="Studio">'+[0,1,9,2,3,6,4,8,7,5].map(i=>'<button type="button" '+(tab===i?'aria-current="page"':'')+' data-act="t-tab" data-arg="'+i+'">'+names[i]+'</button>').join('')+'</nav>');
  el('live').textContent='';
- el('view').innerHTML=[placement,teach,files,results,conference,planner,reteach,progressView,mixView,storyLab][tab](l,p)+(tab===2?printTools():'');
+ setSafeDom(el('view'),[placement,teach,files,results,conference,planner,reteach,progressView,mixView,storyLab][tab](l,p)+(tab===2?printTools():''));
  if(tab===7)mountMasteryHeatmap(el('view'));
  if((tab===5||tab===4)&&typeof mountThreeSessionPlan==='function')mountThreeSessionPlan(el('view'),l,p);
- if(returnPath.length)el('view').insertAdjacentHTML('afterbegin','<div class="route">'+button('← Return to '+data[returnPath.at(-1)].title,'t-back')+'</div>');
- el('foot').innerHTML='Teacher copy · One student per tab · English · Offline · Save a record before closing. This tab clears on reload. Records contain private, unencrypted learning data.'+
- '<details><summary>Instructional approach and limits</summary>Use a short model, precise math language, guided responses, concrete representations and a new example. Accept other valid methods. These choices draw on the <a href="https://ies.ed.gov/ncee/WWC/PracticeGuide/26/Published" target="_blank" rel="noopener noreferrer">What Works Clearinghouse elementary math guide</a> (online). This pilot has not been evaluated by the Clearinghouse. The lessons sample selected skills. They do not provide grade placement or a diagnosis.</details>';
- el('paper').innerHTML=paper(l,p);
+ if(returnPath.length){const routeDiv=document.createElement('div');routeDiv.className='route';setSafeDom(routeDiv,button('← Return to '+data[returnPath.at(-1)].title,'t-back'));el('view').prepend(routeDiv);}
+ setSafeDom(el('foot'),'Teacher copy · One student per tab · English · Offline · Save a record before closing. This tab clears on reload. Records contain private, unencrypted learning data.'+
+ '<details><summary>Instructional approach and limits</summary>Use a short model, precise math language, guided responses, concrete representations and a new example. Accept other valid methods. These choices draw on the <a href="https://ies.ed.gov/ncee/WWC/PracticeGuide/26/Published" target="_blank" rel="noopener noreferrer">What Works Clearinghouse elementary math guide</a> (online). This pilot has not been evaluated by the Clearinghouse. The lessons sample selected skills. They do not provide grade placement or a diagnosis.</details>');
+ setSafeDom(el('paper'),paper(l,p));
 }
 function skillMasteryState(l,p){
  const task=ev.plan(l,p,data,undefined,profile);
@@ -253,8 +253,8 @@ function results(l,p){
 }
 function updateAdvice(){
  const l=activeLesson(),p=progress[current];
- for(const panel of document.querySelectorAll('[data-pattern]'))panel.innerHTML=patternLink(l,p,panel.dataset.pattern,Number(panel.dataset.index));
- el('advice').textContent=recommend(l,p);el('paper').innerHTML=paper(l,p);
+ for(const panel of document.querySelectorAll('[data-pattern]'))setSafeDom(panel,patternLink(l,p,panel.dataset.pattern,Number(panel.dataset.index)));
+ el('advice').textContent=recommend(l,p);setSafeDom(el('paper'),paper(l,p));
 }
 function recordDemo(v){progress[current].demo=v;updateAdvice()}
 function updateFlag(box,i){
@@ -266,7 +266,7 @@ function updateFlag(box,i){
 function paper(l,p){
  return '<small>AlloFlow Packets · Teacher copy · Series '+p.formSet+'</small><h1>'+l.title+'</h1><p>Allow wait time, pointing, speech, writing or AAC. Count prompted work separately.</p><h2>Readiness</h2>'+l.probes.map(x=>x.ask+' ('+x.expected+')').join(' ')+'<h2>Model · '+l.model.q+'</h2>'+l.model.model+picture(l.model)+'<h2>Guide · '+l.guide.q+'</h2><ol>'+l.guide.steps.map(s=>'<li>'+s.question+' <b>'+s.answer+'</b>. '+s.repair+'</li>').join('')+'</ol><p>After help, repeat together, test the whole example, then insert an easier item.</p><h2>Independent try · '+l.solo.q+'</h2>Expect '+l.solo.n+'. Ask how they know. '+l.story+' ('+l.answer+')<h2>Follow-up</h2>Check · '+score(p.check)+'<br>Review · '+score(p.review)+'<p>'+recommend(l,p)+'</p><p>Notes __________________________________________</p>';
 }
-function printLesson(){el('paper').innerHTML=paper(activeLesson(),progress[current]);window.print()}
+function printLesson(){setSafeDom(el('paper'),paper(activeLesson(),progress[current]));window.print()}
 registerActions({
  't-download':()=>downloadRecord(),
  't-export-csv':()=>exportResultsCsv(),

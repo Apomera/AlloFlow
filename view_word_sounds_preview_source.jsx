@@ -147,7 +147,7 @@ function _ensureWordSoundsPreviewA11yCss() {
     /* Dark Mode & Dark Reading Theme */
     ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"]:not(:where(.allo-rt-light *)) { color-scheme: dark; }',
     ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"]:not(:where(.allo-rt-light *)) [data-ws-preview-hero="true"] { background-image: none !important; background-color: #161d2e !important; border-color: #475569 !important; color: #f1f5f9 !important; }',
-    ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"]:not(:where(.allo-rt-light *)) :is([data-ws-preview-words="true"], [data-ws-preview-actions-card="true"], [data-ws-preview-readiness="true"], [data-ws-preview-teacher-note="true"]) { background-color: #1e293b !important; border-color: #475569 !important; color: #f1f5f9 !important; }',
+    ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"]:not(:where(.allo-rt-light *)) :is([data-ws-preview-words="true"], [data-ws-preview-actions-card="true"], [data-ws-preview-readiness="true"], [data-ws-preview-teacher-note="true"], [data-ws-readiness-details="true"], [data-ws-readiness-count="true"]) { background-color: #1e293b !important; border-color: #475569 !important; color: #f1f5f9 !important; }',
     ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"]:not(:where(.allo-rt-light *)) [data-ws-preview-alert="true"] { background-color: #451a03 !important; border-color: #f59e0b !important; color: #fde68a !important; }',
     ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"]:not(:where(.allo-rt-light *)) :is(h3, h4, summary) { color: #f8fafc !important; }',
     ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"]:not(:where(.allo-rt-light *)) :is(.text-slate-800, .text-slate-700, .text-violet-900) { color: #f1f5f9 !important; }',
@@ -180,7 +180,7 @@ function _ensureWordSoundsPreviewA11yCss() {
     ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-word-sounds-preview="true"]:not(:where(.allo-rt-light *)) :where(button, a, summary, [tabindex]):focus-visible { outline-color: #fbbf24 !important; }',
     /* High Contrast Mode & High Contrast Reading Theme */
     ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"]:not(:where(.allo-rt-light *)) { color-scheme: dark; }',
-    ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"]:not(:where(.allo-rt-light *)) :is([data-ws-preview-hero="true"], [data-ws-preview-words="true"], [data-ws-preview-actions-card="true"], [data-ws-preview-readiness="true"], [data-ws-preview-teacher-note="true"], [data-ws-preview-alert="true"]) { background-image: none !important; background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+    ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"]:not(:where(.allo-rt-light *)) :is([data-ws-preview-hero="true"], [data-ws-preview-words="true"], [data-ws-preview-actions-card="true"], [data-ws-preview-readiness="true"], [data-ws-preview-teacher-note="true"], [data-ws-preview-alert="true"], [data-ws-readiness-details="true"], [data-ws-readiness-count="true"]) { background-image: none !important; background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
     ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"]:not(:where(.allo-rt-light *)) :is(h3, h4, p, summary, span) { color: #ffff00 !important; }',
     ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"]:not(:where(.allo-rt-light *)) [data-ws-preview-sequence="true"] > span { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
     ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-word-sounds-preview="true"]:not(:where(.allo-rt-light *)) :is([data-ws-preview-teacher-btn="true"], [data-ws-preview-word], [data-ws-preview-present-btn="true"], [data-ws-worksheet-btn="true"], [data-testid="word-sounds-send-packet"], [data-ws-readiness-check-btn="true"], [data-ws-readiness-cancel-btn="true"], [data-ws-preview-show-all="true"]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
@@ -687,8 +687,66 @@ function WordSoundsPreviewView(props) {
       setLaunchError(label('preview_launch_failed', 'The activity could not open. Please try again.'));
     }
   };
+  var _wsIsRtl = function (node) {
+    try {
+      if (node && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+        if (window.getComputedStyle(node).direction === 'rtl') return true;
+      }
+      if (typeof document !== 'undefined') {
+        if (document.documentElement?.dir === 'rtl' || document.body?.dir === 'rtl') return true;
+      }
+    } catch (_) {}
+    return false;
+  };
+  var _wsGroupArrowKeyDown = function (e, itemSelector, orientation) {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    var key = e.key;
+    var allowH = orientation !== 'vertical';
+    var allowV = orientation !== 'horizontal';
+    if (key !== 'Home' && key !== 'End'
+      && !(allowH && (key === 'ArrowRight' || key === 'ArrowLeft'))
+      && !(allowV && (key === 'ArrowDown' || key === 'ArrowUp'))) return;
+    var container = e.currentTarget;
+    var items = Array.from(container.querySelectorAll(itemSelector)).filter(function (el) {
+      return !el.disabled && !el.closest('[hidden], [inert], [aria-hidden="true"]');
+    });
+    if (items.length < 2) return;
+    var current = e.target?.closest?.(itemSelector);
+    var idx = items.indexOf(current);
+    if (idx < 0) return;
+    var rtl = _wsIsRtl(container);
+    var hNext = rtl ? 'ArrowLeft' : 'ArrowRight';
+    var hPrev = rtl ? 'ArrowRight' : 'ArrowLeft';
+    var nextIdx = idx;
+    if ((allowH && key === hNext) || (allowV && key === 'ArrowDown')) nextIdx = (idx + 1) % items.length;
+    else if ((allowH && key === hPrev) || (allowV && key === 'ArrowUp')) nextIdx = (idx - 1 + items.length) % items.length;
+    else if (key === 'Home') nextIdx = 0;
+    else if (key === 'End') nextIdx = items.length - 1;
+    else return;
+    e.preventDefault();
+    try { items[nextIdx].focus(); } catch (_) {}
+  };
+  var _wsPanelKeyDown = function (e) {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.key !== 'Escape') return;
+    if (speakingWordIdx !== null) {
+      e.preventDefault();
+      e.stopPropagation();
+      stopPreviewWordSpeech();
+      return;
+    }
+    var activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+    var openDet = activeEl && typeof activeEl.closest === 'function' ? activeEl.closest('details[open]') : null;
+    if (openDet && e.currentTarget.contains(openDet)) {
+      openDet.open = false;
+      var sum = openDet.querySelector(':scope > summary') || openDet.querySelector('summary');
+      if (sum && typeof sum.focus === 'function') { try { sum.focus(); } catch (_) {} }
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
   return (
-                  <div data-word-sounds-preview="true" data-help-key="word_sounds_preview_panel" className="space-y-6">{launchError && <p data-ws-preview-alert="true" role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{launchError}</p>}
+                  <div data-word-sounds-preview="true" data-help-key="word_sounds_preview_panel" onKeyDown={_wsPanelKeyDown} className="space-y-6">{launchError && <p data-ws-preview-alert="true" role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{launchError}</p>}
                     <div data-ws-preview-hero="true" className="bg-gradient-to-br from-violet-50 to-indigo-50 p-6 rounded-2xl border border-violet-200 text-center">
                       <div className="text-4xl mb-3" aria-hidden="true">🎵</div>
                       <h3 className="text-lg font-bold text-slate-800 mb-2">{generatedContent?.title || label('modal_title', 'Word Sounds')}</h3>
@@ -711,7 +769,11 @@ function WordSoundsPreviewView(props) {
                           {label('preview_student_teacher_required_note', 'Your teacher needs to say marked words aloud for this lesson. Ask your teacher to begin.')}
                         </p>
                       )}
-                      <div data-ws-primary-launch="true" className={`grid grid-cols-1 ${isTeacherMode ? 'sm:grid-cols-2' : ''} gap-3 mt-5`}>
+                      <div
+                        data-ws-primary-launch="true"
+                        onKeyDown={function (e) { _wsGroupArrowKeyDown(e, 'button', 'horizontal'); }}
+                        className={`grid grid-cols-1 ${isTeacherMode ? 'sm:grid-cols-2' : ''} gap-3 mt-5`}
+                      >
                         {isTeacherMode && (
                           <button
                             type="button"
@@ -779,7 +841,11 @@ function WordSoundsPreviewView(props) {
                                 : label('preview_words_list_hint', 'Practice word list')}
                             </span>
                           </summary>
-                          <div className="mt-2.5 flex flex-wrap gap-1.5">
+                          <div
+                            data-ws-preview-words-list="true"
+                            onKeyDown={function (e) { _wsGroupArrowKeyDown(e, 'button', 'both'); }}
+                            className="mt-2.5 flex flex-wrap gap-1.5"
+                          >
                             {(showAllPreviewWords ? previewWords : previewWords.slice(0, 30)).map(function (wordText, wIdx) {
                               var canListenWord = !requiresTeacherSpeech && hasPreviewSpeech;
                               var isSpeakingWord = speakingWordIdx === wIdx;
@@ -823,7 +889,11 @@ function WordSoundsPreviewView(props) {
                         </details>
                       )}
                       {canPresentPractice && <div data-ws-preview-actions-card="true" className="mt-4 rounded-xl border border-violet-200 bg-white p-4 text-start">
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div
+                          data-ws-preview-actions-bar="true"
+                          onKeyDown={function (e) { _wsGroupArrowKeyDown(e, 'button', 'horizontal'); }}
+                          className="flex flex-wrap items-center gap-2"
+                        >
                           <button type="button" data-ws-preview-present-btn="true" onClick={openWordPractice} disabled={practiceStatus.busy} aria-busy={practiceStatus.busy} aria-describedby="word-sounds-preview-presentation-help" className="min-h-11 rounded-lg border border-violet-300 px-4 py-2 text-sm font-bold text-violet-800 hover:bg-violet-50 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-violet-600 focus:ring-offset-2">{practiceStatus.busy ? label('practice_opening', 'Opening presentation tools…') : label('practice_present_export', 'Present & Export')}</button>
                           <button type="button" data-ws-worksheet-btn="true" onClick={downloadActivityWorksheet} disabled={worksheetStatus.busy} aria-busy={worksheetStatus.busy} className="min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-4 py-2 text-sm font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-60 transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2">{worksheetStatus.busy ? label('worksheet_building', 'Preparing worksheet…') : label('practice_activity_worksheet', 'Print / Download Activity Worksheet')}</button>
                           <button type="button" data-testid="word-sounds-send-packet" onClick={sendToWordSoundsPacket} disabled={packetStatus.busy || !previewWords.length} aria-busy={packetStatus.busy} className="min-h-11 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-900 hover:bg-emerald-100 disabled:opacity-60 transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2">{packetStatus.busy ? label('sending_to_packet', 'Sending to Packet…') : label('send_to_packet', 'Send to Word Sounds Packet')}</button>
@@ -835,23 +905,41 @@ function WordSoundsPreviewView(props) {
                       </div>}
                       {isTeacherMode && wordSoundsAudioCoverage && (
                         <section ref={readinessPanelRef} data-ws-preview-readiness="true" data-ws-readiness-status={wordSoundsAudioCoverage.complete ? 'ok' : 'warn'} className="mt-4 rounded-xl border border-violet-200 bg-white p-4 text-start" aria-label={label('readiness_panel', 'Ready for students: audio check')} aria-busy={readinessBusy} onKeyDown={event => { if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return; if (event.key === 'Escape' && readinessBusy) { event.preventDefault(); cancelReadiness(); } }}>
-                          <h4 className="font-bold text-slate-800">{label('readiness_heading', 'Ready for students')} <span className="text-sm font-medium">{label('readiness_audio_qualifier', 'Audio check')}</span></h4>
-                          <p data-ws-readiness-headline="true" role="status" aria-live="polite" aria-atomic="true" className={`mt-2 text-sm font-bold ${wordSoundsAudioCoverage.complete ? 'text-emerald-700' : 'text-amber-800'}`}>
-                            {readinessBusy ? label('readiness_checking', 'Checking local clips. This may take up to 30 seconds.') : (wordSoundsAudioCoverage.teacherLedReady ? label('readiness_teacher_led_ready', 'Ready with a teacher present') : wordSoundsAudioCoverage.complete ? label('readiness_ready', 'Audio verified for this student pack') : label('readiness_review', 'Audio needs checking or review'))}
-                            {!readinessBusy && readinessNotice === 'cancelled' && <span className="block">{label('readiness_cancelled', 'Audio check cancelled. Readiness is unconfirmed.')}</span>}
-                            {!readinessBusy && readinessNotice === 'failed' && <span className="block">{label('readiness_failed', 'Audio could not be checked. Review the lesson and try again.')}</span>}
-                          </p>
-                          {wordSoundsAudioCoverage.requiresTeacher && <p className="mt-2 text-sm text-violet-900">{label('readiness_teacher_led_words', 'A teacher must say these words aloud: {words}. This lesson needs teacher support.', { words: Array.isArray(wordSoundsAudioCoverage.teacherLedWords) ? wordSoundsAudioCoverage.teacherLedWords.join(', ') : '' })}</p>}
-                          <p className="mt-2 text-sm text-slate-700">{label('readiness_counts', '{ready} of {total} required audio clips ready ({embedded} saved in pack, {online} need internet, {deviceOnly} on this device only).', wordSoundsAudioCoverage)}</p>
-                          <p className="mt-2 text-xs text-slate-600">{label('readiness_limits', 'This checks prepared audio and syllable counts. Review the lesson content before sharing. Online app banks and device cache are not embedded in the student pack; this check cannot confirm them on another device.')}</p>
-                          {missingAudioLabels.length > 0 && <p className="mt-2 text-sm text-amber-900">{label('preview_missing', 'Missing: {labels}', { labels: missingAudioLabels.slice(0, 5).map(readableAudioLabel).join(', ') })}{missingAudioLabels.length > 5 && label('preview_more', ', plus {count} more', { count: missingAudioLabels.length - 5 })}</p>}
-                          {wordSoundsAudioCoverage.dependencies && wordSoundsAudioCoverage.dependencies.length > 0 && <p className="mt-2 text-sm text-slate-700">{label('readiness_dependencies', 'App or device audio to review: {labels}', { labels: wordSoundsAudioCoverage.dependencies.slice(0, 5).map(readableAudioLabel).join(', ') })}{wordSoundsAudioCoverage.dependencies.length > 5 && label('preview_more', ', plus {count} more', { count: wordSoundsAudioCoverage.dependencies.length - 5 })}</p>}
-                          {wordSoundsAudioCoverage.omittedLabels && wordSoundsAudioCoverage.omittedLabels.length > 0 && <p className="mt-2 text-sm text-amber-900">{label('readiness_omitted', 'Prepared clips omitted from delivery: {labels}', { labels: wordSoundsAudioCoverage.omittedLabels.slice(0, 5).join(', ') })}{wordSoundsAudioCoverage.omittedLabels.length > 5 && label('preview_more', ', plus {count} more', { count: wordSoundsAudioCoverage.omittedLabels.length - 5 })}</p>}
-                          <div className="mt-3 flex flex-wrap gap-2">
-                            <button ref={readinessCheckButtonRef} data-ws-readiness-check-btn="true" type="button" onClick={checkReadiness} disabled={readinessBusy || !readinessApi} className="min-h-11 rounded-lg border border-violet-300 px-4 py-2 text-sm font-bold text-violet-800 hover:bg-violet-50 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-violet-600 focus:ring-offset-2">{label('readiness_check', 'Check prepared audio')}</button>
-                            {readinessBusy && <button ref={readinessCancelButtonRef} data-ws-readiness-cancel-btn="true" type="button" onClick={cancelReadiness} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-600 focus:ring-offset-2">{label('readiness_cancel', 'Cancel check')}</button>}
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h4 className="font-bold text-slate-800">{label('readiness_heading', 'Ready for students')} <span className="text-sm font-medium">{label('readiness_audio_qualifier', 'Audio check')}</span></h4>
+                                <span data-ws-readiness-count="true" className="rounded-full border border-slate-300 bg-transparent px-2 py-0.5 text-xs font-semibold text-slate-700">{wordSoundsAudioCoverage.ready}/{wordSoundsAudioCoverage.total}</span>
+                              </div>
+                              <p data-ws-readiness-headline="true" role="status" aria-live="polite" aria-atomic="true" className={`mt-1 text-sm font-bold ${wordSoundsAudioCoverage.complete ? 'text-emerald-700' : 'text-amber-800'}`}>
+                                {readinessBusy ? label('readiness_checking', 'Checking local clips. This may take up to 30 seconds.') : (wordSoundsAudioCoverage.teacherLedReady ? label('readiness_teacher_led_ready', 'Ready with a teacher present') : wordSoundsAudioCoverage.complete ? label('readiness_ready', 'Audio verified for this student pack') : label('readiness_review', 'Audio needs checking or review'))}
+                                {!readinessBusy && readinessNotice === 'cancelled' && <span className="block">{label('readiness_cancelled', 'Audio check cancelled. Readiness is unconfirmed.')}</span>}
+                                {!readinessBusy && readinessNotice === 'failed' && <span className="block">{label('readiness_failed', 'Audio could not be checked. Review the lesson and try again.')}</span>}
+                              </p>
+                            </div>
+                            <div
+                              data-ws-readiness-actions="true"
+                              onKeyDown={function (e) { _wsGroupArrowKeyDown(e, 'button', 'horizontal'); }}
+                              className="flex flex-wrap gap-2 shrink-0"
+                            >
+                              <button ref={readinessCheckButtonRef} data-ws-readiness-check-btn="true" type="button" onClick={checkReadiness} disabled={readinessBusy || !readinessApi} className="min-h-11 rounded-lg border border-violet-300 px-4 py-2 text-sm font-bold text-violet-800 hover:bg-violet-50 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-violet-600 focus:ring-offset-2">{label('readiness_check', 'Check prepared audio')}</button>
+                              {readinessBusy && <button ref={readinessCancelButtonRef} data-ws-readiness-cancel-btn="true" type="button" onClick={cancelReadiness} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-600 focus:ring-offset-2">{label('readiness_cancel', 'Cancel check')}</button>}
+                            </div>
                           </div>
-                          <p className="mt-2 text-xs text-slate-600">{label('readiness_recovery', 'For missing speech clips or older syllable boards, open Teacher: Review Words & Audio and choose Repair prepared lesson. Review any flagged items, then save the updated lesson before sharing.')}</p>
+                          {wordSoundsAudioCoverage.requiresTeacher && <p className="mt-2 text-sm text-violet-900">{label('readiness_teacher_led_words', 'A teacher must say these words aloud: {words}. This lesson needs teacher support.', { words: Array.isArray(wordSoundsAudioCoverage.teacherLedWords) ? wordSoundsAudioCoverage.teacherLedWords.join(', ') : '' })}</p>}
+                          {missingAudioLabels.length > 0 && <p className="mt-2 text-sm text-amber-900">{label('preview_missing', 'Missing: {labels}', { labels: missingAudioLabels.slice(0, 5).map(readableAudioLabel).join(', ') })}{missingAudioLabels.length > 5 && label('preview_more', ', plus {count} more', { count: missingAudioLabels.length - 5 })}</p>}
+                          <details data-ws-readiness-details="true" open={(!wordSoundsAudioCoverage.complete && !wordSoundsAudioCoverage.teacherLedReady) || undefined} className="mt-2 rounded-lg border border-slate-200 bg-transparent px-3 py-1">
+                            <summary className="min-h-11 flex items-center justify-between gap-2 cursor-pointer text-xs font-bold text-slate-700 focus-visible:ring-2 focus-visible:ring-violet-600 rounded">
+                              <span>{label('readiness_audio_qualifier', 'Audio check')}</span>
+                              <span className="font-normal text-slate-600">{label('readiness_counts', '{ready} of {total} required audio clips ready ({embedded} saved in pack, {online} need internet, {deviceOnly} on this device only).', wordSoundsAudioCoverage)}</span>
+                            </summary>
+                            <div className="space-y-1.5 pb-2 pt-1 text-xs">
+                              <p className="text-slate-600">{label('readiness_limits', 'This checks prepared audio and syllable counts. Review the lesson content before sharing. Online app banks and device cache are not embedded in the student pack; this check cannot confirm them on another device.')}</p>
+                              {wordSoundsAudioCoverage.dependencies && wordSoundsAudioCoverage.dependencies.length > 0 && <p className="text-sm text-slate-700">{label('readiness_dependencies', 'App or device audio to review: {labels}', { labels: wordSoundsAudioCoverage.dependencies.slice(0, 5).map(readableAudioLabel).join(', ') })}{wordSoundsAudioCoverage.dependencies.length > 5 && label('preview_more', ', plus {count} more', { count: wordSoundsAudioCoverage.dependencies.length - 5 })}</p>}
+                              {wordSoundsAudioCoverage.omittedLabels && wordSoundsAudioCoverage.omittedLabels.length > 0 && <p className="text-sm text-amber-900">{label('readiness_omitted', 'Prepared clips omitted from delivery: {labels}', { labels: wordSoundsAudioCoverage.omittedLabels.slice(0, 5).join(', ') })}{wordSoundsAudioCoverage.omittedLabels.length > 5 && label('preview_more', ', plus {count} more', { count: wordSoundsAudioCoverage.omittedLabels.length - 5 })}</p>}
+                              <p className="text-slate-600">{label('readiness_recovery', 'For missing speech clips or older syllable boards, open Teacher: Review Words & Audio and choose Repair prepared lesson. Review any flagged items, then save the updated lesson before sharing.')}</p>
+                            </div>
+                          </details>
                         </section>
                       )}
                     </div>

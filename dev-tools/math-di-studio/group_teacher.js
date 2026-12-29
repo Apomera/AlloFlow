@@ -33,11 +33,11 @@ function say(text){
  if(text)el('live').scrollIntoView({block:'nearest'});
 }
 function header(){
- el('actions').innerHTML=row(
+ setSafeDom(el('actions'),row(
   session?button('Save group','gt-save'):fileButton('resumeGroup','Resume group'),
   session?button('New group','gt-new'):button(demo?'Leave sample':'Try a sample group',demo?'gt-new':'gt-sample'),
   openLink('Start.html','Studio'),
-  !session?fileInput('resumeGroup','gt-load-group'):'');
+  !session?fileInput('resumeGroup','gt-load-group'):''));
  el('foot').textContent='Private teacher copy · Keep this tab off the projector. Group practice leaves check scores unchanged. Only downloaded files survive a reload. Files are unencrypted.';
 }
 function signal(record){
@@ -63,11 +63,11 @@ function assignments(){return records.map((_,i)=>'<span>'+letters[i]+' → '+let
 function setup(open=false,target=''){
  stamp++;say('');header();
  const path=skill.paths[focusPath];
- el('top').innerHTML='<small>Private teacher guide · 2–6 learners</small><h1>Teach a small group</h1>'+
-  '<p>Teach one move together. Listen to each learner privately, then return to the skill with a different problem for everyone.</p>';
+ setSafeDom(el('top'),'<small>Private teacher guide · 2–6 learners</small><h1>Teach a small group</h1>'+
+  '<p>Teach one move together. Listen to each learner privately, then return to the skill with a different problem for everyone.</p>');
  const select=(id,label,options,chg)=>'<div><label for="'+id+'">'+label+'</label><select id="'+id+'" data-chg="'+chg+'">'+options+'</select></div>';
  const readiness=skill.probes.map(p=>'<li>'+p.ask+'<br><span class="muted">Look for '+p.expected+'</span></li>').join('');
- el('view').innerHTML=(demo?'<div class="note"><b>Fictional group</b> · '+(skill.id==='bridge'?'A and B may stop at ten. Check how C is answering before you offer a math clue. Try the first set.':'Choose Make ten to add to see the example pattern.')+'</div>':'')+
+ setSafeDom(el('view'),(demo?'<div class="note"><b>Fictional group</b> · '+(skill.id==='bridge'?'A and B may stop at ten. Check how C is answering before you offer a math clue. Try the first set.':'Choose Make ten to add to see the example pattern.')+'</div>':'')+
   '<div class="g-grid"><section>'+title2('Choose the teaching focus')+
   '<div class="g-picks">'+select('g-skill','Skill',choices(data.map(l=>[l.id,l.title]),skill.id),'gt-skill')+
   (demo?'<div><label>Seats</label>3 students</div>':select('g-size','Seats',choices([2,3,4,5,6].map(n=>[n,n+' students']),records.length),'gt-size'))+'</div>'+
@@ -79,8 +79,8 @@ function setup(open=false,target=''){
   '<aside class="g-preview"><small>Lesson preview · Set '+(focusPath+1)+'</small><h2>'+path.title+'</h2><p>'+path.model+'</p>'+
   '<div class="g-sample"><small>First model</small>'+path.cards[0].q+'<b>'+path.cards[0].proof+'</b></div>'+
   button(demo?'Start sample lesson':'Start group lesson','gt-start',true)+
-  '<div class="row pair-tools">'+button('Print guide','gt-print',false,'0')+button('Print exit slips','gt-print',false,'1')+'</div></aside></div>';
- el('paper').innerHTML=groupGuide(draft());
+  '<div class="row pair-tools">'+button('Print guide','gt-print',false,'0')+button('Print exit slips','gt-print',false,'1')+'</div></aside></div>');
+ setSafeDom(el('paper'),groupGuide(draft()));
  if(target)el(target)?.focus();
 }
 function recordsOpen(){return document.querySelector('.g-records')?.open}
@@ -94,8 +94,8 @@ function resizeGroup(n){
 }
 function rotateSlips(){
  offset=(offset+1)%6;
- el('g-map').innerHTML=assignments();
- el('paper').innerHTML=groupGuide(draft());
+ setSafeDom(el('g-map'),assignments());
+ setSafeDom(el('paper'),groupGuide(draft()));
 }
 function forget(i){records[i]=null;setup(true);say(seatName(i)+' cleared.')}
 function replaceSetup(){

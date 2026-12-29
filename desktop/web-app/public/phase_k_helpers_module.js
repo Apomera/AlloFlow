@@ -1645,10 +1645,17 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
     playbackRuntime.directController = typeof AbortController !== "undefined" ? new AbortController() : null;
     const directSignal = playbackRuntime.directController ? playbackRuntime.directController.signal : null;
     const directIsCurrent = () => playbackRuntime.directToken === directToken && !(directSignal && directSignal.aborted);
+    const inGlossary = generatedContent?.type === "glossary" || /^fc-/.test(String(contentId || ""));
+    let settlePlayback;
+    const playback = inGlossary ? { playbackDone: new Promise((resolve) => {
+      settlePlayback = resolve;
+    }) } : void 0;
+    if (settlePlayback && directSignal) directSignal.addEventListener("abort", () => settlePlayback(), { once: true });
     let directFinished = false;
-    const finishDirect = () => {
+    const finishDirect = (failed = false) => {
       if (directFinished || !directIsCurrent()) return;
       directFinished = true;
+      if (settlePlayback) settlePlayback(failed ? { audioUnavailable: true } : void 0);
       setIsGeneratingAudio(false);
       setIsPlaying(false);
       setIsPaused(false);
@@ -1657,6 +1664,7 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
       isSystemAudioActiveRef.current = false;
       playbackRuntime.directController = null;
     };
+    const failDirect = (error) => finishDirect(error?.name !== "AbortError" && error?.error !== "interrupted" && error?.error !== "canceled" && error?.target?.error?.code !== 1);
     const personaTranslationMatch = String(contentId || "").match(/^persona-(?:panel-)?translation-(\d+)$/);
     const translationMessage = personaTranslationMatch ? personaState?.chatHistory?.[Number(personaTranslationMatch[1])] : null;
     const savedPersonaTarget = [translationMessage?.translationTarget, translationMessage?.translationLanguage].find((value) => typeof value === "string" && value.trim() && !/^(auto|off)$/i.test(value.trim()));
@@ -1666,6 +1674,11 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
       if (directKokoro && handleSpeakTtsConfig.provider !== "browser") return false;
       if (!directIsCurrent() || handleSpeakTtsConfig.provider === "off") return false;
       warnLog(`Direct browser-TTS fallback (${reason})`);
+      const finishBrowser = (failed, event) => {
+        if (audioRef.current === adapter) audioRef.current = null;
+        if (failed) failDirect(event);
+        else finishDirect();
+      };
       const adapter = _pkStartBrowserSpeech(sanitizeTtsText(effectiveText), {
         runtime: playbackRuntime,
         language: ttsLanguage,
@@ -1673,7 +1686,7 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
         volume: voiceVolume,
         selectedVoice,
         audioRef,
-        sessionValid: directIsCurrent,
+        sessionValid: () => !directFinished && directIsCurrent(),
         onStart: () => {
           if (directIsCurrent()) {
             setIsGeneratingAudio(false);
@@ -1687,26 +1700,30 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
             setIsPlaying(!paused);
           }
         },
-        onEnd: finishDirect,
-        onError: finishDirect
+        onEnd: () => finishBrowser(false),
+        onError: (event) => finishBrowser(true, event)
       });
       if (!adapter) return false;
       setIsGeneratingAudio(false);
       setIsPlaying(true);
       setIsPaused(false);
-      adapter.play().catch(finishDirect);
+      try {
+        adapter.play().catch((error) => finishBrowser(true, error));
+      } catch (error) {
+        if (playbackRuntime.browserUtterance === adapter._alloUtterance) playbackRuntime.browserUtterance = null;
+        finishBrowser(true, error);
+      }
       return true;
     };
     setIsGeneratingAudio(true);
     setPlayingContentId(contentId);
-    const inGlossary = generatedContent?.type === "glossary" || /^fc-/.test(String(contentId || ""));
     if (handleSpeakTtsConfig.provider === "browser") {
       _pkExplainDeviceProvider(playbackRuntime, selectedVoice, addToast, t);
       if (!speakDirectViaBrowser("configured-provider")) {
         finishDirect();
         if (inGlossary) return { audioUnavailable: true };
       }
-      return;
+      return playback;
     }
     let audioUrl = null;
     const directIsSingleWord = /^[A-Za-z][A-Za-z'-]{0,31}$/.test(String(effectiveText || "").trim());
@@ -1742,7 +1759,7 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
       });
       if (!directIsCurrent()) return;
       if (!audioUrl) {
-        if (handleSpeakTtsConfig.browserFallback && speakDirectViaBrowser("null-provider-result")) return;
+        if (handleSpeakTtsConfig.browserFallback && speakDirectViaBrowser("null-provider-result")) return playback;
         throw new Error("TTS returned no audio (provider unavailable)");
       }
       if (!fromWordBank) addBlobUrl(audioUrl);
@@ -1750,29 +1767,45 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
       audio.volume = _pkClampVolume(voiceVolume);
       if (fromWordBank || contentId && (contentId.startsWith("term-") || contentId.startsWith("def-"))) audio.playbackRate = 0.85;
       audioRef.current = audio;
-      const finishAudio = () => {
+      let released = false;
+      const releaseAudio = () => {
+        if (released) return;
+        released = true;
         if (!fromWordBank) releaseBlob(audioUrl);
         if (audioRef.current === audio) audioRef.current = null;
+      };
+      audio.onended = () => {
+        releaseAudio();
         finishDirect();
       };
-      audio.onended = finishAudio;
-      audio.onerror = finishAudio;
-      await audio.play();
+      audio.onerror = (event) => {
+        releaseAudio();
+        failDirect(event);
+      };
+      try {
+        await audio.play();
+      } catch (error) {
+        releaseAudio();
+        throw error;
+      }
       if (!directIsCurrent()) {
         try {
           audio.pause();
         } catch (_) {
         }
+        releaseAudio();
         return;
       }
+      if (directFinished) return playback;
       setIsGeneratingAudio(false);
       setIsPlaying(true);
       setIsPaused(false);
+      return playback;
     } catch (err) {
       if (!directIsCurrent()) return;
       const code = String(err && (err.code || err.error) || "").toLowerCase();
       const requiresBrowser = !!(err && err.useBrowserTts) || code === "browser-tts-required";
-      if (requiresBrowser && speakDirectViaBrowser("provider-contract")) return;
+      if (requiresBrowser && speakDirectViaBrowser("provider-contract")) return playback;
       if (inGlossary) {
         finishDirect();
         if (err?.name !== "AbortError") return { audioUnavailable: true };
@@ -2537,12 +2570,16 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
       return Object.fromEntries(Object.entries(entries || {}).filter(([id]) => included.has(id)));
     };
     const activeId = _projectResponseId(deps.generatedContent);
+    const resourceRef = typeof activeId === "string" || Number.isFinite(activeId) ? String(activeId) : "";
+    const matches = deps.isTeacherMode === false && resourceRef.trim() && resourceRef.length <= 256 && !["__proto__", "prototype", "constructor"].includes(resourceRef) ? studentHistory.filter((item) => String(_projectResponseId(item)) === resourceRef) : [];
+    const learnerResume = matches.length === 1 && matches[0].type === deps.generatedContent?.type ? { resourceRef, type: matches[0].type } : null;
     const checklists = deps.getDirectionChecklists?.(studentHistory);
     dataStr = JSON.stringify({
       mode: "student",
       studentNickname,
       ...studentFileId ? { studentFileId } : {},
       history: studentHistory,
+      ...learnerResume ? { learnerResume } : {},
       responses: retained(studentResponses),
       ...checklists && Object.keys(checklists).length ? { directionChecklists: checklists } : {},
       settings: {
@@ -5612,11 +5649,24 @@ const collectKaraokeResourceParts = (resource, options = {}) => {
     if (d.summaryPrompt) push("nt/summaryPrompt", d.summaryPrompt, "summary", "Summary Prompt");
     if (d.summary) push("nt/summary", d.summary, "summary", "Summary");
     if (Array.isArray(d.blanks)) {
-      d.blanks.forEach((b, i) => {
+      const lines = d.blanks.map((b, i) => ({ b, i }));
+      if (Array.isArray(d.guidedExamples)) {
+        for (const ex of d.guidedExamples) {
+          if (Number.isInteger(ex?.at) && ex.at >= 0 && typeof ex.text === "string" && ex.text.trim()) {
+            lines.splice(ex.at, 0, { b: ex, example: ex.text });
+          }
+        }
+      }
+      lines.forEach(({ b, i, example }, n) => {
         if (!b) return;
+        const heading = typeof b.heading === "string" && b.heading !== lines[n - 1]?.b?.heading ? b.heading + ". " : "";
+        if (example) {
+          push("nt/example/" + n, heading + example, "example:" + n, "Example " + (n + 1));
+          return;
+        }
         const stem = typeof b === "string" ? b : [b.before || b.prefix || "", maskBlanks ? cues.blank : b.answer || cues.blank, b.after || b.suffix || ""].join(" ").trim();
         const full = stem || (b.sentence ? String(b.sentence).replace(/_{2,}|\[\s*blank\s*\]/gi, cues.blank) : "");
-        push("nt/blank/" + i, full, "blank:" + i, "Item " + (i + 1));
+        push("nt/blank/" + i, heading + full, "blank:" + i, "Item " + (i + 1));
       });
     }
     if (d.notesExtra) push("nt/notesExtra", d.notesExtra, "notesExtra", "My Own Notes");

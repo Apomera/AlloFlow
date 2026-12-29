@@ -31,7 +31,8 @@ function exploration(seed = {}) {
     draw, announce,
     get state() { return state; },
     find: predicate => walk(tree, predicate)[0],
-    findAll: predicate => walk(tree, predicate)
+    findAll: predicate => walk(tree, predicate),
+    notes: () => walk(walk(tree, node => node.type === 'details' && node.props['data-migration-guides'])[0], node => node.type === 'textarea')[0]
   };
 }
 
@@ -54,13 +55,13 @@ describe('Migration Lab guided exploration', () => {
     expect(ui.state.flightWind).toBe(13);
     expect(ui.state.flightSpecies).toBe('monarch');
     expect(ui.state.inquiry.hypothesis).toBe('Keep my work');
-    expect(ui.announce).toHaveBeenCalledWith(expect.stringContaining('Compare Solo with V formation'));
+    expect(ui.announce).toHaveBeenCalledWith(expect.stringContaining('Set the flight pattern to Solo, then to V formation'));
   });
 
   it('moves between actual workspaces and keeps separate evidence notes for each question', () => {
     const ui = exploration({ guidedExploration: { id: 'formation', step: 0, notes: { wind: 'Tailwind helped.' } } });
     ui.draw();
-    ui.find(node => node.type === 'textarea' && node.props.maxLength === 2000).props.onChange({ target: { value: 'V used less energy.' } });
+    ui.notes().props.onChange({ target: { value: 'V used less energy.' } });
     ui.draw();
     ui.find(node => node.props?.className === 'migration-guide-next').props.onClick();
     expect(ui.state.tab).toBe('vformation');
@@ -71,12 +72,13 @@ describe('Migration Lab guided exploration', () => {
     expect(ui.state.tab).toBe('inquiry');
     expect(ui.state.guidedExploration.step).toBe(2);
     const html = ui.draw();
-    expect(html).toContain('identical wingspan, mass, wind and distance');
+    expect(html).toContain('Fly the trip alone, then in a V, and change nothing else.');
     expect(ui.findAll(node => node.props?.['aria-current'] === 'step')).toHaveLength(1);
     expect(ui.find(node => node.props?.className === 'migration-guide-next')).toBeUndefined();
     ui.find(node => node.props?.['data-guide-id'] === 'wind').props.onClick();
     ui.draw();
-    expect(ui.find(node => node.type === 'textarea' && node.props.maxLength === 2000).props.value).toBe('Tailwind helped.');
+    expect(ui.notes().props.maxLength).toBe(2000);
+    expect(ui.notes().props.value).toBe('Tailwind helped.');
   });
 
   it('recovers unknown saved guide IDs and out-of-range steps', () => {
@@ -100,7 +102,7 @@ describe('Migration Lab saved inquiry recovery', () => {
     { log: [null, 'broken', { w: '1.2 m', m: '0.8 kg', hw: 0, fmt: 'V', d: 4000, fr: '1.5', state: 'Comfortable' }] }
   ])('renders valid saved observations without crashing or producing NaN geometry: %j', (inquiry) => {
     const html = renderTool('migration', { migration: { tab: 'inquiry', inquiry: { ...inquiry, testVar: 'headwind' } } });
-    expect(html).toContain('Energy Inquiry');
+    expect(html).toContain('Energy Budget');
     expect(html).toContain('Some saved trial rows could not be read');
     expect(html).not.toMatch(/(?:width|height|x|y|points|value)="[^"]*(?:NaN|Infinity)/);
     if (Array.isArray(inquiry.trials)) expect(html).toContain('1.50x');
@@ -145,7 +147,7 @@ describe('Migration Lab saved inquiry recovery', () => {
       ui.find(node => node.type === 'button' && node.props.children === 'Download trials (CSV)').props.onClick();
       expect(blobs).toHaveLength(1);
       const csv = blobs[0].parts.join('');
-      expect(csv).toContain('1,,1.2,0.8,0,V,4000,,,,1.5,Comfortable');
+      expect(csv).toMatch(/^1,earlier log,1\.2,0\.8,0,V,4000,2[45]\d\d,,,,1\.5,Comfortable/m);
       expect(csv).toContain('The V helps conserve energy.');
     } finally {
       click.mockRestore();

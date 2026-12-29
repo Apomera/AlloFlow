@@ -123,6 +123,50 @@
             "label": "I compared my first and final judgments without erasing my first response.",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "sml-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "sml-dbq",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "sml-notes",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "sml-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "sml-glossary",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "sml-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "sml-discussion",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "sml-quiz",
+            "instruction": 7,
+            "revisitBefore": "sml-dbq",
+            "revisitFocus": "essay"
+          },
+          {
+            "resourceRef": "sml-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "sml-challenge",
+            "instruction": 8
+          }
         ]
       },
       "timestamp": "2026-11-01T12:46:50.698Z",
@@ -182,7 +226,62 @@
               "alt": "Four blank paper cards surround geometric bottle and refill-station shapes.",
               "altHash": "img-qvj-867397a4",
               "altSource": "vision",
-              "decorative": false
+              "decorative": false,
+              "type": "image",
+              "explore": {
+                "imageHash": "img-qvj-867397a4",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-first-impression",
+                  "label": "A first impression",
+                  "description": "The refill station sits in the middle of four blank cards. Save an initial reaction before you read the records.",
+                  "x": 56,
+                  "y": 52,
+                  "explain": {
+                    "resourceRef": "sml-frames",
+                    "itemKey": "frame-6f0aee741c"
+                  },
+                  "reading": {
+                    "resourceRef": "sml-reading",
+                    "cue": "record your first judgment",
+                    "glossaryRef": "sml-glossary",
+                    "term": "Claim"
+                  },
+                  "practice": {
+                    "question": "Which note will help you notice a change in your thinking?",
+                    "first": "The same final choice twice",
+                    "second": "A first judgment with a reason",
+                    "correctIndex": 1,
+                    "hint": "Think about what you need to compare your first and final ideas."
+                  }
+                },
+                {
+                  "id": "four-records",
+                  "label": "Four records",
+                  "description": "The blank cards invite you to track what each source contributes. Their arrangement does not rank their reliability.",
+                  "x": 22,
+                  "y": 23,
+                  "explain": {
+                    "resourceRef": "sml-frames",
+                    "itemKey": "frame-0bddedb225"
+                  },
+                  "reading": {
+                    "resourceRef": "sml-reading",
+                    "cue": "identify your evidence by card letter",
+                    "glossaryRef": "sml-glossary",
+                    "term": "Evidence"
+                  },
+                  "practice": {
+                    "question": "What could you label on every card to make later comparisons easier?",
+                    "first": "Who made it and what they saw",
+                    "second": "Where it sits beside the station",
+                    "correctIndex": 0,
+                    "hint": "Look for labels that would still be useful if you shuffled the cards."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -417,7 +516,62 @@
               "alt": "Stylized refill-station and bottle shapes sit between decorative rays and blank banners.",
               "altHash": "img-saj-5b5421ad",
               "altSource": "vision",
-              "decorative": false
+              "decorative": false,
+              "type": "image",
+              "explore": {
+                "imageHash": "img-saj-5b5421ad",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "separate-the-picture-and-the-claim",
+                  "label": "Separate the picture and the claim",
+                  "description": "The picture shows how a station might look. A claim about its effect requires a record of change.",
+                  "x": 49,
+                  "y": 33,
+                  "explain": {
+                    "resourceRef": "sml-frames",
+                    "itemKey": "frame-caa2eb67f1"
+                  },
+                  "reading": {
+                    "resourceRef": "sml-reading",
+                    "cue": "halved bottle waste",
+                    "glossaryRef": "sml-glossary",
+                    "term": "Claim"
+                  },
+                  "practice": {
+                    "question": "What would you need to support the word halved?",
+                    "first": "A picture of two different bottles",
+                    "second": "Comparable counts from before and after",
+                    "correctIndex": 1,
+                    "hint": "Ask what two values would have to be compared to find a fraction."
+                  }
+                },
+                {
+                  "id": "look-beyond-a-banner",
+                  "label": "Look beyond a banner",
+                  "description": "An eye-catching design can carry a message by any author. The banner alone cannot identify its sponsor.",
+                  "x": 48,
+                  "y": 84,
+                  "explain": {
+                    "resourceRef": "sml-frames",
+                    "itemKey": "frame-caa2eb67f1"
+                  },
+                  "reading": {
+                    "resourceRef": "sml-reading",
+                    "cue": "Look beyond what",
+                    "glossaryRef": "sml-glossary",
+                    "term": "Publisher"
+                  },
+                  "practice": {
+                    "question": "Which detail could connect a message to its publisher?",
+                    "first": "A named organization in the source record",
+                    "second": "The color used for the biggest lettering",
+                    "correctIndex": 0,
+                    "hint": "Ask who takes responsibility for the message."
+                  }
+                }
+              ]
             },
             {
               "id": "sml-dbq-visuals-panel-2",
@@ -428,7 +582,62 @@
               "alt": "An open ruled notebook lies beside loose discs and angular blocks.",
               "altHash": "img-r3z-c49aafda",
               "altSource": "vision",
-              "decorative": false
+              "decorative": false,
+              "type": "image",
+              "explore": {
+                "imageHash": "img-r3z-c49aafda",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "record-the-scope",
+                  "label": "Record the scope",
+                  "description": "The drawing of a notebook stands for a record. Use the actual card for dates and locations.",
+                  "x": 23,
+                  "y": 54,
+                  "explain": {
+                    "resourceRef": "sml-frames",
+                    "itemKey": "frame-f7f4af2ad7"
+                  },
+                  "reading": {
+                    "resourceRef": "sml-reading",
+                    "cue": "places, people, counts",
+                    "glossaryRef": "sml-glossary",
+                    "term": "Scope"
+                  },
+                  "practice": {
+                    "question": "Two counts cover different numbers of days. What should you check first?",
+                    "first": "The number of lines on each page",
+                    "second": "The observation period behind each total",
+                    "correctIndex": 1,
+                    "hint": "A week and a single day can give different totals for the same daily pattern."
+                  }
+                },
+                {
+                  "id": "data-or-decoration",
+                  "label": "Data or decoration?",
+                  "description": "The counters in the drawing are symbols for record keeping. They carry no labels or units.",
+                  "x": 80,
+                  "y": 30,
+                  "explain": {
+                    "resourceRef": "sml-frames",
+                    "itemKey": "frame-f7f4af2ad7"
+                  },
+                  "reading": {
+                    "resourceRef": "sml-reading",
+                    "cue": "what the numbers show",
+                    "glossaryRef": "sml-glossary",
+                    "term": "Evidence"
+                  },
+                  "practice": {
+                    "question": "Where could you verify a numerical detail for your explanation?",
+                    "first": "In the wording of a source card",
+                    "second": "In the number of colored discs",
+                    "correctIndex": 0,
+                    "hint": "Find a quantity with a stated meaning and unit."
+                  }
+                }
+              ]
             },
             {
               "id": "sml-dbq-visuals-panel-3",
@@ -450,7 +659,62 @@
               "alt": "A blank calendar grid overlaps a purchase-document shape held by paper fasteners.",
               "altHash": "img-sgr-987c5a2e",
               "altSource": "vision",
-              "decorative": false
+              "decorative": false,
+              "type": "image",
+              "explore": {
+                "imageHash": "img-sgr-987c5a2e",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "line-up-the-dates",
+                  "label": "Line up the dates",
+                  "description": "The calendar stands for when events happened. Find the dates on the source cards before proposing an explanation.",
+                  "x": 72,
+                  "y": 49,
+                  "explain": {
+                    "resourceRef": "sml-frames",
+                    "itemKey": "frame-8b3878b033"
+                  },
+                  "reading": {
+                    "resourceRef": "sml-reading",
+                    "cue": "other events happened",
+                    "glossaryRef": "sml-glossary",
+                    "term": "Causal claim"
+                  },
+                  "practice": {
+                    "question": "Why might you compare dates from different records?",
+                    "first": "To find the easiest card to read",
+                    "second": "To notice events that overlap",
+                    "correctIndex": 1,
+                    "hint": "Consider what else could have influenced the measured change."
+                  }
+                },
+                {
+                  "id": "plan-another-check",
+                  "label": "Plan another check",
+                  "description": "Use an empty line to name a gap and the new information that would help fill it.",
+                  "x": 27,
+                  "y": 41,
+                  "explain": {
+                    "resourceRef": "sml-frames",
+                    "itemKey": "frame-0bddedb225"
+                  },
+                  "reading": {
+                    "resourceRef": "sml-reading",
+                    "cue": "one clear check",
+                    "glossaryRef": "sml-glossary",
+                    "term": "Uncertainty"
+                  },
+                  "practice": {
+                    "question": "Which next step could clarify a claim about an unmeasured location?",
+                    "first": "Collect a comparable count there",
+                    "second": "Reorder the existing data by date",
+                    "correctIndex": 0,
+                    "hint": "Identify what you still need to observe outside the original sample."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -1062,22 +1326,27 @@
         "mode": "list",
         "items": [
           {
-            "text": "Card ___ records ___. That supports ___ within the scope of ___."
+            "text": "Card ___ records ___. That supports ___ within the scope of ___.",
+            "studyKey": "frame-f7f4af2ad7"
           },
           {
             "text": "Card ___ relies on Card ___. This adds ___, but it does not add ___."
           },
           {
-            "text": "The publisher's connection is ___. I should check ___ rather than assume ___."
+            "text": "The publisher's connection is ___. I should check ___ rather than assume ___.",
+            "studyKey": "frame-caa2eb67f1"
           },
           {
-            "text": "A different explanation could be ___. These records do not tell me ___."
+            "text": "A different explanation could be ___. These records do not tell me ___.",
+            "studyKey": "frame-8b3878b033"
           },
           {
-            "text": "I would share/revise/wait because ___. My next check is ___ so I can learn ___."
+            "text": "I would share/revise/wait because ___. My next check is ___ so I can learn ___.",
+            "studyKey": "frame-0bddedb225"
           },
           {
-            "text": "My first judgment was ___. I now ___ because Card ___ changed/confirmed my reasoning about ___."
+            "text": "My first judgment was ___. I now ___ because Card ___ changed/confirmed my reasoning about ___.",
+            "studyKey": "frame-6f0aee741c"
           }
         ],
         "rubric": "Use accurate evidence, explain its connection, trace its source and keep your conclusion proportionate. The starters are optional; filling blanks alone is not evidence of understanding."

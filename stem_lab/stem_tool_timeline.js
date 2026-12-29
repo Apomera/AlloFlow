@@ -1244,6 +1244,28 @@
       ];
     }
   };
+  function _tlEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _TimelinePrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-timeline-export': 'sheet',
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      className: p.className,
+      style: { minHeight: 44 }
+    }, p.label);
+  }
+
   window.StemLab.registerTool('timelineStudio', {
     themeMode: 'native',
     icon: '🕰️',
@@ -2098,7 +2120,22 @@
             h('summary', { className: 'cursor-pointer select-none text-sm font-bold ' + (isContrast ? 'text-yellow-300' : 'text-rose-200') },
               __alloT('stem.timeline.labs_title', '🧭 Chronology Scale Labs & Offline Coach')),
             h('div', { className: 'mt-3 space-y-3' },
-              h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.timeline.labs_tabs_aria', 'Chronology lab selector') },
+              h('div', {
+                className: 'flex flex-wrap gap-1.5',
+                role: 'group',
+                'aria-label': __alloT('stem.timeline.labs_tabs_aria', 'Chronology lab selector'),
+                onKeyDown: function (e) {
+                  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+                  var tabIds = ['bce', 'deeptime', 'coach'];
+                  var cur = tabIds.indexOf(labTab);
+                  if (cur < 0) return;
+                  e.preventDefault();
+                  var next = e.key === 'Home' ? 0 : (e.key === 'End' ? tabIds.length - 1 : (cur + (e.key === 'ArrowRight' ? 1 : -1) + tabIds.length) % tabIds.length);
+                  setLabTab(tabIds[next]);
+                  var btns = e.currentTarget && e.currentTarget.querySelectorAll ? e.currentTarget.querySelectorAll('button') : [];
+                  if (btns[next] && btns[next].focus) btns[next].focus();
+                }
+              },
                 h('button', { type: 'button', onClick: function () { setLabTab('bce'); }, 'aria-pressed': labTab === 'bce' ? 'true' : 'false', className: tabBtnCls(labTab === 'bce') }, __alloT('stem.timeline.tab_bce', 'BCE/CE Span')),
                 h('button', { type: 'button', onClick: function () { setLabTab('deeptime'); }, 'aria-pressed': labTab === 'deeptime' ? 'true' : 'false', className: tabBtnCls(labTab === 'deeptime') }, __alloT('stem.timeline.tab_deep', 'Deep-Time Log')),
                 h('button', { type: 'button', onClick: function () { setLabTab('coach'); }, 'aria-pressed': labTab === 'coach' ? 'true' : 'false', className: tabBtnCls(labTab === 'coach') }, __alloT('stem.timeline.tab_coach', 'Offline Coach'))
@@ -2184,7 +2221,114 @@
               ? 'px-3 py-2.5 rounded-xl text-xs font-bold text-yellow-300 bg-black border-2 border-yellow-300 transition-all'
               : 'px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 bg-slate-700 hover:bg-slate-600 transition-all',
             'aria-label': __alloT('stem.timeline.build_title', 'Open the timeline window to build one by hand')
-          }, __alloT('stem.timeline.build', '✍️ Build by hand'))),
+          }, __alloT('stem.timeline.build', '✍️ Build by hand')),
+          h('button', {
+            type: 'button',
+            'data-timeline-export': 'download',
+            onClick: function () {
+              var extractedNow = (typeof _tlExtractDatedEvents === 'function') ? _tlExtractDatedEvents(sourceText) : { events: [], undatedClaims: [] };
+              var activeEvents = (_data.current && Array.isArray(_data.current.events) && _data.current.events.length)
+                ? _data.current.events.map(function (ev) {
+                    var yr = ev && ev.start_date && ev.start_date.year != null ? String(ev.start_date.year) : 'Undated';
+                    var hl = ev && ev.text && ev.text.headline ? ev.text.headline : '';
+                    var body = ev && ev.text && ev.text.text ? ev.text.text : '';
+                    return yr + ' — ' + hl + (body ? (' | ' + body) : '');
+                  })
+                : (extractedNow.events || []).map(function (ev) { return ev.displayYear + ' — ' + ev.headline; });
+              var lines = [
+                'AlloFlow Timeline Studio — Offline Chronology Export',
+                'Reading level: ' + grade,
+                '',
+                'TIMELINE MILESTONES (' + activeEvents.length + '):'
+              ].concat(activeEvents.length ? activeEvents.map(function (l, i) { return (i + 1) + '. ' + l; }) : ['(No dated events extracted yet — paste a passage with years and try again.)']);
+              if (extractedNow.undatedClaims && extractedNow.undatedClaims.length) {
+                lines.push('', 'UNDATED CLAIMS TO VERIFY (' + extractedNow.undatedClaims.length + '):');
+                extractedNow.undatedClaims.forEach(function (u) { lines.push('- ' + u); });
+              }
+              try {
+                if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                  var blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+                  var u = URL.createObjectURL(blob);
+                  var a = document.createElement('a');
+                  a.href = u;
+                  a.download = 'timeline-chronology.txt';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                  if (announceToSR) announceToSR(__alloT('stem.timeline.export_sr', 'Downloaded offline timeline chronology (.txt).'));
+                }
+              } catch (_) {}
+            },
+            className: isContrast
+              ? 'px-3 py-2.5 rounded-xl text-xs font-bold text-yellow-300 bg-black border-2 border-yellow-300 transition-all'
+              : 'px-3 py-2.5 rounded-xl text-xs font-bold text-slate-100 bg-slate-800 hover:bg-slate-700 border border-slate-600 transition-all',
+            'aria-label': __alloT('stem.timeline.export_aria', 'Download offline chronology notes as text')
+          }, __alloT('stem.timeline.export_btn', '⬇ Export .txt')),
+          h(_TimelinePrintSheetBtn, {
+            React: React,
+            className: isContrast
+              ? 'px-3 py-2.5 rounded-xl text-xs font-bold text-yellow-300 bg-black border-2 border-yellow-300 transition-all'
+              : 'px-3 py-2.5 rounded-xl text-xs font-bold text-rose-100 bg-rose-950/90 hover:bg-rose-900 border border-rose-500/60 transition-all',
+            label: __alloT('stem.timeline.print_sheet_btn', '🖨️ Lab Sheet'),
+            ariaLabel: __alloT('stem.timeline.print_sheet_aria', 'Download printable Timeline Studio chronology lab sheet (.html)'),
+            onExport: function () {
+              var extractedNow = (typeof _tlExtractDatedEvents === 'function') ? _tlExtractDatedEvents(sourceText) : { events: [], undatedClaims: [] };
+              var eventCount = (_data.current && Array.isArray(_data.current.events) && _data.current.events.length)
+                ? _data.current.events.length
+                : (extractedNow.events ? extractedNow.events.length : 0);
+              var undatedCount = (extractedNow.undatedClaims && extractedNow.undatedClaims.length) ? extractedNow.undatedClaims.length : 0;
+              var yearList = (extractedNow.events || []).slice(0, 8).map(function (ev) { return String(ev.displayYear || ''); }).filter(Boolean);
+              var rows = [
+                ['Reading Level Target', String(grade || 'middle-school')],
+                ['Active Chronology Lab Tab', String(labTab || 'bce')],
+                ['Dated Events Detected', eventCount + ' dated milestone(s) \u00B7 ' + undatedCount + ' undated claim(s) to verify'],
+                ['Detected Date Markers', yearList.length ? yearList.join(', ') : 'None extracted yet'],
+                ['Coach Mode', aiOn ? 'AI chronology extraction enabled' : 'Offline manual chronology mode']
+              ];
+              var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+                + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+                + '<meta name="referrer" content="no-referrer">\n'
+                + '<title>Timeline Studio \u2014 Printable Lab Sheet</title>\n<style>'
+                + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'
+                + '.sheet{max-width:820px;margin:0 auto}.hdr{border-bottom:3px solid #e11d48;padding-bottom:12px;margin-bottom:16px}'
+                + '.badge{display:inline-block;font-size:12px;font-weight:700;background:#fff1f2;color:#9f1239;border:1px solid #fda4af;padding:2px 8px;border-radius:999px}'
+                + '.pii{margin-top:10px;font-size:13px;color:#334155}table{width:100%;border-collapse:collapse;margin:14px 0}'
+                + 'th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:14px}th{background:#f8fafc;width:36%}'
+                + '.prompt{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:10px 0}.line{border-bottom:1px solid #94a3b8;height:24px}'
+                + ':focus-visible{outline:3px solid #e11d48;outline-offset:2px}'
+                + '@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}'
+                + '@media (forced-colors: active){body,.badge,th,td,.prompt{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}'
+                + '@media print{body{padding:0}.sheet{max-width:none}}'
+                + '</style>\n</head>\n<body><main class="sheet">\n'
+                + '<header class="hdr"><span class="badge">Zero-PII Offline Printable Lab Sheet</span>'
+                + '<h1>Timeline Studio \u2014 Printable Lab Sheet</h1>'
+                + '<p class="pii">Student: ________________________ &nbsp; Name: ________________________ &nbsp; Date: ____________ &nbsp; Class: ________</p></header>\n'
+                + '<section><h2>Chronology Workspace Snapshot</h2><table><tbody>'
+                + rows.map(function (r) { return '<tr><th scope="row">' + _tlEscHtml(r[0]) + '</th><td>' + _tlEscHtml(r[1]) + '</td></tr>'; }).join('')
+                + '</tbody></table></section>\n'
+                + '<section><h2>Historical Sequencing &amp; Cause-Effect Prompts</h2>'
+                + '<div class="prompt"><strong>1. Earliest to Latest Span:</strong> Compute the elapsed time span between your earliest and latest milestones (remember there is no Year 0 between BCE and CE).<div class="line"></div><div class="line"></div></div>'
+                + '<div class="prompt"><strong>2. Cause &amp; Continuity:</strong> Select two consecutive events and explain how the earlier event influenced or enabled the later one.<div class="line"></div><div class="line"></div></div>'
+                + '<div class="prompt"><strong>3. Source Verification:</strong> Identify any undated claims or missing perspectives you would verify with a primary source.<div class="line"></div><div class="line"></div></div>'
+                + '</section>\n</main></body>\n</html>\n';
+              try {
+                if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                  var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                  var url = URL.createObjectURL(blob);
+                  var a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'alloflow-timeline-lab-sheet.html';
+                  a.rel = 'noopener noreferrer';
+                  if (document.body) document.body.appendChild(a);
+                  a.click();
+                  if (a.parentNode) a.parentNode.removeChild(a);
+                  setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                  if (typeof announceToSR === 'function') announceToSR(__alloT('stem.timeline.print_sheet_sr', 'Downloaded printable Timeline Studio lab sheet.'));
+                }
+              } catch (_) {}
+            }
+          })),
         statusLine,
         h(TimelineLogScaleCanvas, { React: React, isDark: isDark, isContrast: isContrast, reduceMotion: !!(ctx && ctx.reduceMotion), announceToSR: announceToSR }),
         chronologyLabsPanel,

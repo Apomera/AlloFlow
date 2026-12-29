@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "nwe-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "nwe-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "nwe-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "nwe-visual-needs-goods",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "nwe-visual-choices-save",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "nwe-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "nwe-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "nwe-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "nwe-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "nwe-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "nwe-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "nwe-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,68 @@
                   "anchorX": 50,
                   "anchorY": 74
                 }
+              ],
+              "explore": {
+                "imageHash": "img-h5f-6849b25c",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "essential-needs",
+                  "x": 26,
+                  "y": 52,
+                  "label": "Human needs (must have)",
+                  "description": "Safe shelter, clean drinking water, healthy food, and warm winter clothing keep us alive and healthy.",
+                  "check": {
+                    "resourceRef": "nwe-quiz",
+                    "itemKey": "human-need"
+                  },
+                  "explain": {
+                    "resourceRef": "nwe-frames",
+                    "itemKey": "human-need"
+                  },
+                  "practice": {
+                    "question": "It is freezing outside. Which item helps you stay safe and warm?",
+                    "first": "A winter coat",
+                    "second": "A skateboard",
+                    "correctIndex": 0,
+                    "hint": "Think about what protects your body from the cold."
+                  },
+                  "reading": {
+                    "resourceRef": "nwe-reading",
+                    "cue": "Needs are things every person",
+                    "glossaryRef": "nwe-glossary",
+                    "term": "Need"
+                  }
+                },
+                {
+                  "id": "optional-wants",
+                  "x": 74,
+                  "y": 52,
+                  "label": "Optional wants (fun extras)",
+                  "description": "Skateboards, toy robots, ice cream cones, and game controllers are fun extras, not survival needs.",
+                  "check": {
+                    "resourceRef": "nwe-quiz",
+                    "itemKey": "human-need"
+                  },
+                  "explain": {
+                    "resourceRef": "nwe-frames",
+                    "itemKey": "human-need"
+                  },
+                  "practice": {
+                    "question": "What makes the toy robot a want?",
+                    "first": "We need it to stay healthy.",
+                    "second": "It is fun but we can live without it.",
+                    "correctIndex": 1,
+                    "hint": "Imagine going a week without it. What would happen?"
+                  },
+                  "reading": {
+                    "resourceRef": "nwe-reading",
+                    "cue": "It is fine to enjoy wants",
+                    "glossaryRef": "nwe-glossary",
+                    "term": "Want"
+                  }
+                }
               ]
             },
             {
@@ -246,6 +354,68 @@
                   "position": "bottom-right",
                   "anchorX": 75,
                   "anchorY": 82
+                }
+              ],
+              "explore": {
+                "imageHash": "img-mnz-1bf2d5fa",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "physical-goods",
+                  "x": 25,
+                  "y": 56,
+                  "label": "Physical goods (holdable)",
+                  "description": "Bread, sneakers, backpacks, and crisp apples are tangible goods you can touch and carry home.",
+                  "check": {
+                    "resourceRef": "nwe-quiz",
+                    "itemKey": "dental-service"
+                  },
+                  "explain": {
+                    "resourceRef": "nwe-frames",
+                    "itemKey": "dental-service"
+                  },
+                  "practice": {
+                    "question": "Which could you carry home in a bag?",
+                    "first": "A haircut",
+                    "second": "A loaf of bread",
+                    "correctIndex": 1,
+                    "hint": "A good is a thing you can hold."
+                  },
+                  "reading": {
+                    "resourceRef": "nwe-reading",
+                    "cue": "Goods are real things",
+                    "glossaryRef": "nwe-glossary",
+                    "term": "Goods"
+                  }
+                },
+                {
+                  "id": "community-services",
+                  "x": 75,
+                  "y": 56,
+                  "label": "Helpful services (actions)",
+                  "description": "Haircuts, teaching class, dental care, and firefighting are services—helpful work people do for others.",
+                  "check": {
+                    "resourceRef": "nwe-quiz",
+                    "itemKey": "dental-service"
+                  },
+                  "explain": {
+                    "resourceRef": "nwe-frames",
+                    "itemKey": "dental-service"
+                  },
+                  "practice": {
+                    "question": "A firefighter puts out a fire. What is the service?",
+                    "first": "The work of putting out the fire",
+                    "second": "The hose used to spray water",
+                    "correctIndex": 0,
+                    "hint": "Which is an action someone does to help?"
+                  },
+                  "reading": {
+                    "resourceRef": "nwe-reading",
+                    "cue": "Services are helpful jobs",
+                    "glossaryRef": "nwe-glossary",
+                    "term": "Services"
+                  }
                 }
               ]
             }
@@ -348,6 +518,90 @@
                   "anchorX": 91,
                   "anchorY": 48
                 }
+              ],
+              "explore": {
+                "imageHash": "img-c2v-f9806ca3",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "baker-producer",
+                  "x": 18,
+                  "y": 52,
+                  "label": "Baker (Producer)",
+                  "description": "Producers grow, make, or bake goods—like this baker pulling fresh loaves from the oven.",
+                  "check": {
+                    "resourceRef": "nwe-quiz",
+                    "itemKey": "farmer-producer"
+                  },
+                  "explain": {
+                    "resourceRef": "nwe-frames",
+                    "itemKey": "farmer-producer"
+                  },
+                  "practice": {
+                    "question": "What makes this baker a producer?",
+                    "first": "Making loaves of bread",
+                    "second": "Eating a slice of bread",
+                    "correctIndex": 0,
+                    "hint": "Who made the thing for sale?"
+                  },
+                  "reading": {
+                    "resourceRef": "nwe-reading",
+                    "cue": "a baker making fresh bread",
+                    "glossaryRef": "nwe-glossary",
+                    "term": "Producer"
+                  }
+                },
+                {
+                  "id": "market-counter",
+                  "x": 52,
+                  "y": 54,
+                  "label": "Market exchange",
+                  "description": "Shoppers trade money for goods and services at neighborhood markets—and workers can play both roles in a week.",
+                  "check": {
+                    "resourceRef": "nwe-quiz",
+                    "itemKey": "dual-roles"
+                  },
+                  "explain": {
+                    "resourceRef": "nwe-frames",
+                    "itemKey": "farmer-producer"
+                  },
+                  "practice": {
+                    "question": "A baker buys apples at the next stall. What is the baker doing now?",
+                    "first": "Producing apples",
+                    "second": "Acting as a consumer",
+                    "correctIndex": 1,
+                    "hint": "One person can have different jobs at different counters."
+                  }
+                },
+                {
+                  "id": "family-consumer",
+                  "x": 84,
+                  "y": 52,
+                  "label": "Family (Consumers)",
+                  "description": "Consumers buy and use goods or services—like a parent and child taking warm bread home for dinner.",
+                  "check": {
+                    "resourceRef": "nwe-quiz",
+                    "itemKey": "farmer-producer"
+                  },
+                  "explain": {
+                    "resourceRef": "nwe-frames",
+                    "itemKey": "farmer-producer"
+                  },
+                  "practice": {
+                    "question": "A family buys bread for lunch. Who uses the bread?",
+                    "first": "The baker who sold it",
+                    "second": "The family",
+                    "correctIndex": 1,
+                    "hint": "Follow the loaf after it leaves the counter."
+                  },
+                  "reading": {
+                    "resourceRef": "nwe-reading",
+                    "cue": "A consumer buys",
+                    "glossaryRef": "nwe-glossary",
+                    "term": "Consumer"
+                  }
+                }
               ]
             },
             {
@@ -379,6 +633,68 @@
                   "position": "bottom-right",
                   "anchorX": 75,
                   "anchorY": 62
+                }
+              ],
+              "explore": {
+                "imageHash": "img-ku3-6e990182",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "choice-tradeoff",
+                  "x": 25,
+                  "y": 50,
+                  "label": "Scarcity & opportunity cost",
+                  "description": "With limited coins, picking the red bike means giving up the toy dinosaur—that runner-up choice is your opportunity cost.",
+                  "check": {
+                    "resourceRef": "nwe-quiz",
+                    "itemKey": "opportunity-cost"
+                  },
+                  "explain": {
+                    "resourceRef": "nwe-frames",
+                    "itemKey": "opportunity-cost"
+                  },
+                  "practice": {
+                    "question": "You have just enough for one toy and pick the bike. What did you give up?",
+                    "first": "The toy dinosaur",
+                    "second": "The bike you picked",
+                    "correctIndex": 0,
+                    "hint": "Name the other choice you would have made."
+                  },
+                  "reading": {
+                    "resourceRef": "nwe-reading",
+                    "cue": "That limit is called scarcity",
+                    "glossaryRef": "nwe-glossary",
+                    "term": "Scarcity"
+                  }
+                },
+                {
+                  "id": "three-money-jars",
+                  "x": 75,
+                  "y": 50,
+                  "label": "Spend, Save & Share jars",
+                  "description": "Dividing coins into Spend, Save (for bigger goals like a bike), and Share builds smart money habits.",
+                  "check": {
+                    "resourceRef": "nwe-quiz",
+                    "itemKey": "save-jar"
+                  },
+                  "explain": {
+                    "resourceRef": "nwe-frames",
+                    "itemKey": "save-jar"
+                  },
+                  "practice": {
+                    "question": "Which jar could help you buy a bike later?",
+                    "first": "Spend",
+                    "second": "Save",
+                    "correctIndex": 1,
+                    "hint": "Look for the place where money builds up over time."
+                  },
+                  "reading": {
+                    "resourceRef": "nwe-reading",
+                    "cue": "sort coins into three jars",
+                    "glossaryRef": "nwe-glossary",
+                    "term": "Savings"
+                  }
                 }
               ]
             }
@@ -632,7 +948,15 @@
               "A new shiny video game controller"
             ],
             "correctAnswer": "A warm winter coat for freezing snow",
-            "conceptLabel": "distinguishing needs from wants"
+            "conceptLabel": "distinguishing needs from wants",
+            "studyKey": "human-need",
+            "optionFeedback": [
+              "A toy car is fun to play with, but people can stay healthy and safe without it—that makes it a want.",
+              "Yes! A warm winter coat protects your body in freezing snow, so it is a true human need.",
+              "Ice cream is a delicious treat, not an essential food you must have to survive.",
+              "A video game controller is an optional entertainment want, not a survival need."
+            ],
+            "transferPrompt": "Plain water to drink is a need, while a sparkly soda pop is a want. Name another pair where one version is a need and a fancy version is a want!"
           },
           {
             "type": "mcq",
@@ -644,7 +968,15 @@
               "A savings jar for collecting loose coins"
             ],
             "correctAnswer": "A helpful service performed for patients",
-            "conceptLabel": "identifying a service vs a good"
+            "conceptLabel": "identifying a service vs a good",
+            "studyKey": "dental-service",
+            "optionFeedback": [
+              "A physical good is an object you can hold and carry—a dental checkup is a helpful action someone performs for you.",
+              "Scarcity means not having enough of something for everyone’s wants—here Dr. Ortiz is doing a helpful job.",
+              "Spot on! Cleaning and checking your teeth is a service—helpful work a person does for others.",
+              "A savings jar is a tool for holding money, not the dental care Dr. Ortiz provides."
+            ],
+            "transferPrompt": "When you visit a barber shop or library, tell whether the worker is giving you a physical good or performing a service, and explain how you know."
           },
           {
             "type": "mcq",
@@ -656,7 +988,15 @@
               "Producer"
             ],
             "correctAnswer": "Producer",
-            "conceptLabel": "identifying producer role"
+            "conceptLabel": "identifying producer role",
+            "studyKey": "farmer-producer",
+            "optionFeedback": [
+              "The consumer is the shopper who buys and eats the strawberries—the farmer who grows them is the producer!",
+              "Opportunity cost is the choice you give up when picking between two options, not the person growing food.",
+              "A savings jar holds coins for later goals, not the worker who grows crops.",
+              "Yes! Anyone who grows food, builds goods, or performs a helpful job is a producer."
+            ],
+            "transferPrompt": "A baker mixes dough and bakes warm muffins while a neighbor buys two muffins for breakfast. Who is the producer and who is the consumer?"
           },
           {
             "type": "mcq",
@@ -668,7 +1008,15 @@
               "The park where she plans to play"
             ],
             "correctAnswer": "The puzzle set she had to give up",
-            "conceptLabel": "understanding opportunity cost"
+            "conceptLabel": "understanding opportunity cost",
+            "studyKey": "opportunity-cost",
+            "optionFeedback": [
+              "The soccer ball is what Nora CHOSE—opportunity cost is the next-best option she gave up!",
+              "Spot on! Because Nora had $8 and chose the soccer ball, the puzzle set she gave up is her opportunity cost.",
+              "The store clerk is a community worker helping at checkout, not the item Nora gave up.",
+              "The park is where she plays—opportunity cost is the other item ($8 puzzle set) she could not buy."
+            ],
+            "transferPrompt": "After school you have 30 minutes of free time to EITHER ride your bike OR draw comics. You pick riding your bike. What is your opportunity cost?"
           },
           {
             "type": "mcq",
@@ -680,7 +1028,15 @@
               "Only if they never use money or trade anything"
             ],
             "correctAnswer": "Yes—for example, a teacher teaches class and buys groceries",
-            "conceptLabel": "dual producer and consumer roles"
+            "conceptLabel": "dual producer and consumer roles",
+            "studyKey": "dual-roles",
+            "optionFeedback": [
+              "People switch roles every day—almost every worker produces something at their job and consumes goods at home!",
+              "Kids are consumers too whenever they use school supplies, eat lunch, or buy a book.",
+              "Exactly! A teacher acts as a producer when teaching students and as a consumer when shopping for groceries.",
+              "Trading or spending money is how producers and consumers connect in a community."
+            ],
+            "transferPrompt": "Think of a firefighter or a baker. Tell one way they act as a producer at work and one way they act as a consumer after work."
           },
           {
             "type": "mcq",
@@ -692,7 +1048,15 @@
               "Because saving turns optional wants into human needs"
             ],
             "correctAnswer": "Because waiting and adding up savings lets you afford bigger goals",
-            "conceptLabel": "purpose of saving for larger goals"
+            "conceptLabel": "purpose of saving for larger goals",
+            "studyKey": "save-jar",
+            "optionFeedback": [
+              "Yes! Saving small amounts regularly lets your coins add up until you can reach a bigger $14 goal.",
+              "Stores still charge the full price—saving patiently is how you gather enough money to pay for it.",
+              "Scarcity still exists because money is limited; saving simply helps you plan for a bigger priority.",
+              "An art kit is still a fun want—saving is a smart way to earn wants without overspending."
+            ],
+            "transferPrompt": "If Leo saves $2 every week, how many weeks will it take him to save enough for a $14 art kit?"
           },
           {
             "type": "shortAnswer",
@@ -727,22 +1091,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "____ is a need because we must have it to ____, while ____ is a want because ____."
+            "text": "____ is a need because we must have it to ____, while ____ is a want because ____.",
+            "studyKey": "human-need"
           },
           {
-            "text": "____ is a good because you can hold it, whereas ____ is a service because someone ____."
+            "text": "____ is a good because you can hold it, whereas ____ is a service because someone ____.",
+            "studyKey": "dental-service"
           },
           {
-            "text": "When ____ makes or grows ____, they act as a producer; when ____ buys or uses it, they act as a consumer."
+            "text": "When ____ makes or grows ____, they act as a producer; when ____ buys or uses it, they act as a consumer.",
+            "studyKey": "farmer-producer"
           },
           {
-            "text": "Because of scarcity, I cannot get both ____ and ____ right now."
+            "text": "Because of scarcity, I cannot get both ____ and ____ right now.",
+            "studyKey": "dual-roles"
           },
           {
-            "text": "I chose ____, so my opportunity cost (the choice I gave up) was ____."
+            "text": "I chose ____, so my opportunity cost (the choice I gave up) was ____.",
+            "studyKey": "opportunity-cost"
           },
           {
-            "text": "I plan to put $____ in Spend, $____ in Save for ____, and $____ in Share to help ____."
+            "text": "I plan to put $____ in Spend, $____ in Save for ____, and $____ in Share to help ____.",
+            "studyKey": "save-jar"
           }
         ],
         "rubric": "| Criteria | 1 — Mixed Up | 3 — Mostly Clear | 5 — Thoughtful Young Economist |\n|---|---|---|---|\n| Needs & Wants | Calls fun toys or candy \"needs\" | Sorts basic needs vs. wants | Distinguishes needs vs. wants and explains covering needs first |\n| Goods, Services & Roles | Confuses goods/services or producer/consumer | Gives 1 accurate example of each | Explains goods, services, producers, and consumers in real town life |\n| Scarcity & Saving | Ignores budget limit or trade-off | Picks one item within budget | Names the opportunity cost and balances Spend, Save, and Share clearly |"

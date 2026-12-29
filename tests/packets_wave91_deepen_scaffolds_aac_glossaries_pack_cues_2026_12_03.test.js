@@ -94,9 +94,9 @@ describe('Wave 91 Task 1: Deepened Existing Manipulatives, STEM Lab & Life Skill
       expect(VERIFY.verifyPacket(built.html).result).toBe('closed');
     }
 
-    // STEM Labs: all 8 starters now have Stretch Challenges and verify closed
+    // STEM Labs: all 14 starters (8 original + 6 Wave 25 Bio/Earth/AI) have Stretch Challenges and verify closed
     const stemStarters = ST.starters();
-    expect(stemStarters).toHaveLength(8);
+    expect(stemStarters).toHaveLength(14);
     for (const st of stemStarters) {
       expect(Array.isArray(st.stretchItems) && st.stretchItems.length >= 1, `${st.id} stretchItems`).toBe(true);
       const built = ST.buildStemLabPacket({

@@ -136,7 +136,7 @@
 }
 .lb-radar-list {
   margin: 0.45rem 0 0.75rem;
-  padding-left: 1.25rem;
+  padding-inline-start: 1.25rem;
   font-size: 0.95rem;
 }
 .lb-board-tools {
@@ -285,7 +285,7 @@ body.lb-board-mode .lb-clock {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  text-align: left;
+  text-align: start;
   gap: 0.22rem;
   padding: 0.7rem 0.85rem;
   min-height: 44px;
@@ -433,6 +433,38 @@ body.lb-board-mode .lb-clock {
   gap: 0.45rem;
   font-size: 0.88rem;
 }
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) :is(.lb-runner-card, .lb-step-item, .lb-band-btn, .lb-roster-chip, .tr-card, .tr-result-card, .lb-pipe-fold) {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) :is(.lb-timer-panel, .lb-step-active, .lb-stat, .lb-radar-box, .lb-triage-fold, .lb-step-edit-row, .tr-pill, .tr-scope-badge, .tr-contrast-tip, .lb-badge-soft) {
+    background: var(--note);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+}
+:root[data-udl-warm="1"] :is(.lb-runner-card, .lb-step-item, .lb-band-btn, .lb-roster-chip, .tr-card, .tr-result-card, .lb-pipe-fold) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+:root[data-udl-warm="1"] :is(.lb-timer-panel, .lb-step-active, .lb-stat, .lb-radar-box, .lb-triage-fold, .lb-step-edit-row, .tr-pill, .tr-scope-badge, .tr-contrast-tip, .lb-badge-soft) {
+  background: var(--note);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.lb-runner-card, .lb-timer-panel, .lb-step-item, .lb-step-active, .lb-stat, .lb-radar-box, .lb-triage-fold, .lb-step-edit-row, .lb-pipe-fold, .lb-band-btn, .lb-roster-chip, .tr-card, .tr-result-card, .tr-pill, .tr-scope-badge, .tr-contrast-tip, .lb-badge-soft) {
+  background: #000000;
+  color: #ffffff;
+  border: 2px solid #fbbf24;
+}
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.lb-band-btn[aria-pressed="true"], .lb-roster-chip[aria-pressed="true"], .tr-card[aria-pressed="true"]) {
+  background: #ffff00;
+  color: #000000;
+  border-color: #ffff00;
+}
 @media print {
   header.top,
   footer.foot,
@@ -453,5 +485,14 @@ body.lb-board-mode .lb-clock {
     border-color: #000000 !important;
     background: #ffffff !important;
     color: #000000 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

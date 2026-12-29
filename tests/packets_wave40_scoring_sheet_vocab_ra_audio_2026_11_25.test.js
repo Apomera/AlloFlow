@@ -243,7 +243,7 @@ describe('Wave 40B: Vocabulary Worksheet Audio Companion', () => {
 });
 
 describe('Wave 40C: Read-Along Worksheet Audio Companion', () => {
-  it('builds a 1-to-1 read-along audio plan (Sentences, Notes, Questions), keeps 15 initial head assets, and mounts offline', async () => {
+  it('builds a 1-to-1 read-along audio plan (Sentences, Notes, Questions), checks the initial assets, and mounts offline', async () => {
     const html = read('packets-read-along.html');
     const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://packets.test/packets-read-along.html' });
     const w = dom.window;
@@ -255,6 +255,7 @@ describe('Wave 40C: Read-Along Worksheet Audio Companion', () => {
     // 2026-12-21: packets_studio_helpers.js added to packets-read-along.html (16 -> 17 initial head stylesheets+scripts).
     const headAssets = [...d.querySelectorAll('link[rel="stylesheet"][href], script[src]')];
     expect(headAssets).toHaveLength(17);
+    expect(d.querySelector('script[src="packets_studio_helpers.js"]')).toBeTruthy();
     expect(d.querySelector('details.proof').textContent).toContain('packets-print-cards.js');
     expect(d.getElementById('worksheet-audio')).toBeTruthy();
 

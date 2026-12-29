@@ -136,7 +136,48 @@
   var step = 1;
   var MAX_STUDENTS = 40;
   var TRY_PAGE = 'packets-try.html';
-  var SUPPORTED_HOME_LANGS = ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
+  var SUPPORTED_HOME_LANGS = ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
+
+  function udlPlaybackRate() {
+    try {
+      if (root.AlloPacketUdl && typeof root.AlloPacketUdl.getPlaybackRate === 'function') {
+        var r = Number(root.AlloPacketUdl.getPlaybackRate());
+        if (isFinite(r) && r > 0) return r;
+      }
+      if (doc && doc.documentElement && doc.documentElement.dataset && doc.documentElement.dataset.udlSlow === '1') return 0.85;
+    } catch (_) {}
+    return 1;
+  }
+
+  function syncUdlPlaybackRate() {
+    var rate = udlPlaybackRate();
+    root.__alloPlaybackRate = rate < 1 ? rate : 1;
+  }
+
+  if (typeof root.Audio === 'function' && !root.Audio.__alloSrUdlWrapped) {
+    var NativeAudio = root.Audio;
+    var WrappedAudio = function (src) {
+      var inst = arguments.length ? new NativeAudio(src) : new NativeAudio();
+      var r = udlPlaybackRate();
+      if (r < 1) {
+        try {
+          if ('preservesPitch' in inst) inst.preservesPitch = true;
+          else if ('mozPreservesPitch' in inst) inst.mozPreservesPitch = true;
+          else if ('webkitPreservesPitch' in inst) inst.webkitPreservesPitch = true;
+          inst.defaultPlaybackRate = r;
+          inst.playbackRate = r;
+        } catch (_) {}
+      }
+      return inst;
+    };
+    WrappedAudio.prototype = NativeAudio.prototype;
+    WrappedAudio.__alloSrUdlWrapped = true;
+    try { root.Audio = WrappedAudio; } catch (_) {}
+  }
+  syncUdlPlaybackRate();
+  if (typeof root.addEventListener === 'function') {
+    root.addEventListener('alloflow-udl-change', syncUdlPlaybackRate);
+  }
   var FALLBACK_LANG_NAMES = [
     { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol' },
     { code: 'pt', name: 'Portuguese', nativeName: 'Portugu\u00eas' },
@@ -628,8 +669,147 @@
     return v === 'name' || v === 'sound' ? v : 'auto';
   }
 
+  var OKABE_ITO = {
+    blue: '#0072B2',
+    orange: '#E69F00',
+    vermillion: '#D55E00',
+    green: '#009E73',
+    sky: '#56B4E9',
+    purple: '#CC79A7',
+  };
+  var OKABE_ITO_LANE_CUES = [
+    { accent: OKABE_ITO.blue, borderStyle: 'solid', tag: 'LANE 1' },
+    { accent: OKABE_ITO.orange, borderStyle: 'dashed', tag: 'LANE 2' },
+    { accent: OKABE_ITO.green, borderStyle: 'double', tag: 'LANE 3' },
+    { accent: OKABE_ITO.vermillion, borderStyle: 'dotted', tag: 'LANE 4' },
+    { accent: OKABE_ITO.purple, borderStyle: 'dashed', tag: 'LANE 5' },
+  ];
+  var cvdPalette = false;
+
+  function isCvdActive(opts) {
+    if (opts && typeof opts.cvdPalette === 'boolean') return opts.cvdPalette;
+    return !!(cvdPalette || (doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito'));
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return !!(root && typeof root.matchMedia === 'function' && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  // Idempotent screen-reader live region (role="status" aria-live="polite" aria-atomic="true")
+  function ensureSrA11yStatus() {
+    var node = $('sr-a11y-status');
+    if (!node && doc && doc.body) {
+      node = doc.createElement('div');
+      node.id = 'sr-a11y-status';
+      node.className = 'sr-only';
+      doc.body.appendChild(node);
+    }
+    if (node) {
+      if (node.classList && !node.classList.contains('sr-only')) node.classList.add('sr-only');
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+
+  function announce(msg) {
+    var sr = ensureSrA11yStatus();
+    if (sr) sr.textContent = String(msg || '');
+  }
+
+  function syncSrCvdCues() {
+    var on = isCvdActive();
+    Array.prototype.forEach.call(doc.querySelectorAll('#sr-sets .sr-set-group'), function (box, idx) {
+      var cue = OKABE_ITO_LANE_CUES[idx % OKABE_ITO_LANE_CUES.length];
+      box.setAttribute('data-cvd-cue', cue.tag);
+      if (on) {
+        box.setAttribute('data-cvd-palette', 'okabe-ito');
+        box.style.borderColor = cue.accent;
+        box.style.borderStyle = cue.borderStyle;
+      } else {
+        box.removeAttribute('data-cvd-palette');
+        box.style.borderColor = '';
+        box.style.borderStyle = '';
+      }
+    });
+    if (liveHost) {
+      if (on) {
+        liveHost.setAttribute('data-cvd-palette', 'okabe-ito');
+        liveHost.setAttribute('data-cvd-cue', 'Okabe-Ito lanes');
+      } else {
+        liveHost.removeAttribute('data-cvd-palette');
+        liveHost.removeAttribute('data-cvd-cue');
+      }
+      Array.prototype.forEach.call(liveHost.querySelectorAll('.sr-lane, .sr-card, [data-lane]'), function (lane, li) {
+        var cue = OKABE_ITO_LANE_CUES[li % OKABE_ITO_LANE_CUES.length];
+        lane.setAttribute('data-cvd-cue', cue.tag);
+        if (on) {
+          lane.style.borderColor = cue.accent;
+          lane.style.borderStyle = cue.borderStyle;
+        } else {
+          lane.style.borderColor = '';
+          lane.style.borderStyle = '';
+        }
+      });
+    }
+  }
+
+  function applyCvdPalette(on) {
+    cvdPalette = !!on;
+    if (doc && doc.documentElement) {
+      if (cvdPalette) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else doc.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('sr-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+    }
+    syncSrCvdCues();
+  }
+
+  function mountCvdToggle() {
+    if ($('sr-cvd-toggle')) return $('sr-cvd-toggle');
+    var host = (doc.querySelector && doc.querySelector('#reopen .reopen-row')) || $('reopen') || (doc.querySelector && doc.querySelector('main .wrap')) || doc.body;
+    if (!host) return null;
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.id = 'sr-cvd-toggle';
+    btn.className = 'btn btn-text btn-small';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', isCvdActive() ? 'true' : 'false');
+    btn.textContent = isCvdActive() ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+    btn.addEventListener('click', function () {
+      applyCvdPalette(!isCvdActive());
+      announce(isCvdActive() ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    });
+    var hint = $('sr-reopen-hint');
+    if (hint && hint.parentNode === host) host.insertBefore(btn, hint);
+    else host.appendChild(btn);
+    applyCvdPalette(isCvdActive());
+    return btn;
+  }
+
   function say(msg) {
-    if (statusEl) statusEl.textContent = String(msg || '');
+    var text = String(msg || '');
+    if (statusEl) statusEl.textContent = text;
+    if (text) announce(text);
   }
 
   function setReopenStatus(msg, linkInfo) {
@@ -1480,6 +1660,8 @@
             return;
           }
           resolve(resized);
+        }, function (err) {
+          reject(err instanceof Error ? err : new Error('Could not process that image.'));
         });
       };
       reader.onerror = function () { reject(new Error('Could not read that image.')); };
@@ -1567,9 +1749,10 @@
     if (!fn) return Promise.resolve({});
     try {
       return Promise.resolve(fn.call(myWords, keys)).then(function (found) {
+        readCuesFailed = false;
         return found && typeof found === 'object' ? found : {};
-      }, function () { return {}; });
-    } catch (_) { return Promise.resolve({}); }
+      }, function () { readCuesFailed = true; return {}; });
+    } catch (_) { readCuesFailed = true; return Promise.resolve({}); }
   }
 
   function clipUriFromEntry(entry) {
@@ -1594,12 +1777,12 @@
       var loaded = 0;
       var audioChanged = false;
       pool.forEach(function (sym) {
-        if (!sym || !sym.answer) return;
+        if (!sym || !sym.answer || readCuesFailed || (draftCues[sym.answer] && draftCues[sym.answer].imported)) return;
         var mk = typeof myWords.normalizeMediaKey === 'function' ? myWords.normalizeMediaKey(sym.answer) : String(sym.answer).toLowerCase();
         var ansLower = String(sym.answer).toLowerCase();
         var entry = found[mk] || found[ansLower] || null;
         var hasPic = !!(entry && entry.picture && !entry.picture.none && isAllowedPictureUri(entry.picture.dataUri));
-        if (hasPic) {
+        if (hasPic && (!pictures[sym.answer] || pictures[sym.answer].fromMyWords)) {
           var creditText = typeof myWords.creditLine === 'function' && entry.picture.credit ? myWords.creditLine(entry.picture.credit) : "The teacher's own picture.";
           pictures[sym.answer] = {
             src: entry.picture.dataUri,
@@ -1673,7 +1856,8 @@
         if (myPicGen !== picGen) return 0;
         renderPictureList();
         startLive();
-        if (!quiet) say(added ? ('Added built-in cue pictures to ' + added + ' symbols.') : 'Every matched symbol already has a cue picture.');
+        if (added) savePreferences();
+      if (!quiet) say(added ? ('Added built-in cue pictures to ' + added + ' symbols.') : 'Every matched symbol already has a cue picture.');
         return added;
       });
     });
@@ -1712,6 +1896,8 @@
       controlMode: controlValue(),
       viewMode: viewValue(),
       highContrast: !!(hcCheck && hcCheck.checked),
+      reducedMotion: prefersReducedMotion(),
+      cvdPalette: isCvdActive(),
       // Microphone off (2026-11-17, owner's decision): no Mic button, and speech recognition is never started.
       enableVoice: false,
       voiceEnabled: false,
@@ -1723,10 +1909,94 @@
       audioMode: audioModeValue(),
       lang: (selectedHomeLangs && selectedHomeLangs.length) ? selectedHomeLangs[0] : 'en',
     });
+    syncSrCvdCues();
     ensurePoolWordAudio(pool, resolvedMode, false);
   }
 
+  var runnerDraft = null, draftCues = Object.create(null), readCuesFailed = false;
+  function setupRunnerDraft() {
+    var h = root.AlloPacketTeacherDrafts;
+    if (!h) return;
+    function capture(media) {
+      var cues = [], seen = Object.create(null);
+      currentPool().forEach(function (sym) {
+        var w = String(sym.answer || '');
+        if (!w || seen[w]) return;
+        seen[w] = true;
+        var old = draftCues[w] || {}, pic = pictures[w], audio = myWordAudio[w] || myWordAudio[w.toLowerCase()];
+        if (!pic && !audio && !old.picture && !old.clip) return;
+        cues.push({ word: w, alt: pic && pic.alt || old.alt || w, credit: pic && pic.credit || old.credit || '',
+          set: pic && pic.set || old.set || 'custom',
+          picture: pic || old.picture ? media.add('picture', w + ' — picture', pic && pic.src) : -1,
+          clip: audio || old.clip ? media.add('recording', w + ' — recording', audio) : -1 });
+      });
+      if (readCuesFailed) media.omit('Could not check My words for other pictures and recordings');
+      return { mode: packetModeValue(), control: controlValue(), view: viewValue(), titleEdited: titleEdited,
+        languages: selectedHomeLangs, cues: cues };
+    }
+    function valid(data, refs) {
+      if (!h.exact(data, 'mode control view titleEdited languages cues') || !/^(practice|check)$/.test(data.mode) ||
+          !/^(direct|lockon)$/.test(data.control) || !/^(3d|2d|grid)$/.test(data.view) ||
+          typeof data.titleEdited !== 'boolean' || !Array.isArray(data.languages) ||
+          !data.languages.every(function (s) { return typeof s === 'string'; }) || !Array.isArray(data.cues)) return false;
+      return data.cues.every(function (c) {
+        if (!h.shape(c, { word: '', alt: '', credit: '', set: '', picture: 0, clip: 0 }) || !c.word) return false;
+        if (c.picture !== -1) {
+          var uri = refs.get(c.picture, 'picture');
+          if (uri && !isAllowedPictureUri(uri)) return false;
+        }
+        if (c.clip !== -1) refs.get(c.clip, 'recording');
+        return true;
+      });
+    }
+    function apply(data, refs, startup) {
+      function choose(name, value) {
+        Array.prototype.forEach.call(doc.getElementsByName(name), function (node) { node.checked = node.value === value; });
+      }
+      choose('sr-control', data.control);
+      choose('sr-view', data.view);
+      choose('sr-packet-mode', data.mode);
+      titleEdited = data.titleEdited;
+      selectedHomeLangs = cleanHomeLanguages(data.languages);
+      bilingualGlossary = parseGlossaryText(glossaryInput ? glossaryInput.value : '');
+      picGen++;
+      pictures = Object.create(null);
+      myWordAudio = Object.create(null);
+      draftCues = Object.create(null);
+      lastMyMediaSig = '';
+      data.cues.forEach(function (c) {
+        var img = c.picture === -1 ? '' : refs.get(c.picture, 'picture');
+        var clip = c.clip === -1 ? '' : refs.get(c.clip, 'recording');
+        var key = c.word;
+        draftCues[key] = { imported: !startup, picture: c.picture !== -1, clip: c.clip !== -1,
+          alt: c.alt, credit: c.credit, set: c.set };
+        if (img) pictures[key] = { src: img, alt: c.alt, credit: c.credit, set: c.set };
+        if (clip) myWordAudio[key] = myWordAudio[key.toLowerCase()] = clip;
+      });
+      if (!startup) {
+        if (teacherCodeInput) teacherCodeInput.value = '';
+        if (learnersInput) learnersInput.value = '';
+        if (previewSession && previewSession.stop) previewSession.stop();
+        previewSession = null;
+        goTo(1, true);
+        syncPacketModeUi();
+        syncStationBilingualUi();
+        drawModeLine();
+        markChoices();
+        renderPictureList();
+        choicesChanged();
+        drawBatch();
+        drawSettingsNow();
+      }
+    }
+    runnerDraft = h.mount({ editor: 'symbol-runner', local: true, picture: isAllowedPictureUri,
+      fields: 'sr-mode sr-custom sr-rehearsal sr-known sr-include-audio sr-audio-mode sr-untimed sr-hc sr-title f-station-mode f-glossary f-ws-font f-ws-page-size',
+      clear: 'sr-teacher-code sr-learners', capture: capture, validate: valid, apply: apply, beforeReview: loadMyWordsPictures,
+      note: 'Only cues for this set are included. Learner codes, teacher codes, scores and the running round stay out.' });
+    if (runnerDraft) runnerDraft.loadLocal();
+  }
   function savePreferences() {
+    if (runnerDraft) return runnerDraft.saveLocal();
     try {
       root.localStorage.setItem(STORAGE_KEY, JSON.stringify({
         mode: modeSelect ? modeSelect.value : 'confusable_letters',
@@ -2533,6 +2803,14 @@
     rw: { dir: 'ltr', heading: 'Amabwiriza (Ikinyarwanda)', text: 'Genda umurongo ku murongo, uva ibumoso ujya iburyo, maze uvuge cyangwa wandike buri kimenyetso neza, ku muvuduko udahinduka.' },
     rn: { dir: 'ltr', heading: 'Amabwirizwa (Ikirundi)', text: 'Genda umurongo ku murongo, uva i bubamfu uja i buryo, maze uvuge canke wandike ikimenyetso cose neza, ku muvuduko udahinduka.' },
     ps: { dir: 'rtl', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0642\u0637\u0627\u0631 \u067e\u0647 \u0642\u0637\u0627\u0631 \u0644\u0647 \u06a9\u06cc\u06bc \u0644\u0648\u0631\u064a \u0685\u062e\u0647 \u069a\u064a \u0644\u0648\u0631\u064a \u062a\u0647 \u0644\u0627\u0693 \u0634\u0626\u060c \u0627\u0648 \u062f \u0647\u0631 \u0633\u0645\u0628\u0648\u0644 \u0646\u0648\u0645 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u0627\u0648 \u067e\u0647 \u06cc\u0648 \u0634\u0627\u0646 \u0631\u0641\u062a\u0627\u0631 \u0648\u0627\u062e\u0644\u0626 \u06cc\u0627 \u06cc\u06d0 \u0648\u0644\u06cc\u06a9\u0626.' },
+    uk: { dir: 'ltr', heading: '\u0406\u043d\u0441\u0442\u0440\u0443\u043a\u0446\u0456\u044f (\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430)', text: '\u0420\u0443\u0445\u0430\u0439\u0442\u0435\u0441\u044f \u0440\u044f\u0434\u043e\u043a \u0437\u0430 \u0440\u044f\u0434\u043a\u043e\u043c \u0437\u043b\u0456\u0432\u0430 \u043d\u0430\u043f\u0440\u0430\u0432\u043e \u0442\u0430 \u0447\u0456\u0442\u043a\u043e \u043d\u0430\u0437\u0438\u0432\u0430\u0439\u0442\u0435 \u0430\u0431\u043e \u0437\u0430\u043f\u0438\u0441\u0443\u0439\u0442\u0435 \u043a\u043e\u0436\u0435\u043d \u0441\u0438\u043c\u0432\u043e\u043b \u0443 \u0440\u0456\u0432\u043d\u043e\u043c\u0443 \u0442\u0435\u043c\u043f\u0456.' },
+    ru: { dir: 'ltr', heading: '\u0418\u043d\u0441\u0442\u0440\u0443\u043a\u0446\u0438\u044f (\u0420\u0443\u0441\u0441\u043a\u0438\u0439)', text: '\u0414\u0432\u0438\u0433\u0430\u0439\u0442\u0435\u0441\u044c \u0441\u0442\u0440\u043e\u043a\u0430 \u0437\u0430 \u0441\u0442\u0440\u043e\u043a\u043e\u0439 \u0441\u043b\u0435\u0432\u0430 \u043d\u0430\u043f\u0440\u0430\u0432\u043e \u0438 \u0447\u0451\u0442\u043a\u043e \u043d\u0430\u0437\u044b\u0432\u0430\u0439\u0442\u0435 \u0438\u043b\u0438 \u0437\u0430\u043f\u0438\u0441\u044b\u0432\u0430\u0439\u0442\u0435 \u043a\u0430\u0436\u0434\u044b\u0439 \u0441\u0438\u043c\u0432\u043e\u043b \u0432 \u0440\u043e\u0432\u043d\u043e\u043c \u0442\u0435\u043c\u043f\u0435.' },
+    hi: { dir: 'ltr', heading: '\u0928\u093f\u0930\u094d\u0926\u0947\u0936 (\u0939\u093f\u0928\u094d\u0926\u0940)', text: '\u0939\u0930 \u092a\u0902\u0915\u094d\u0924\u093f \u092e\u0947\u0902 \u092c\u093e\u090f\u0901 \u0938\u0947 \u0926\u093e\u090f\u0901 \u091a\u0932\u0947\u0902 \u0914\u0930 \u0939\u0930 \u091a\u093f\u0939\u094d\u0928 \u0915\u094b \u0938\u094d\u092a\u0937\u094d\u091f \u0930\u0942\u092a \u0938\u0947 \u0938\u094d\u0925\u093f\u0930 \u0917\u0924\u093f \u0938\u0947 \u092c\u094b\u0932\u0947\u0902 \u092f\u093e \u0932\u093f\u0916\u0947\u0902\u0964' },
+    bn: { dir: 'ltr', heading: '\u09a8\u09bf\u09b0\u09cd\u09a6\u09c7\u09b6\u09a8\u09be (\u09ac\u09be\u0982\u09b2\u09be)', text: '\u09aa\u09cd\u09b0\u09a4\u09bf\u099f\u09bf \u09b8\u09be\u09b0\u09bf \u09ac\u09be\u09ae \u09a5\u09c7\u0995\u09c7 \u09a1\u09be\u09a8\u09c7 \u0985\u09a8\u09c1\u09b8\u09b0\u09a3 \u0995\u09b0\u09c1\u09a8 \u098f\u09ac\u0982 \u09b8\u09cd\u09a5\u09bf\u09b0 \u0997\u09a4\u09bf\u09a4\u09c7 \u09aa\u09cd\u09b0\u09a4\u09bf\u099f\u09bf \u09aa\u09cd\u09b0\u09a4\u09c0\u0995 \u09b8\u09cd\u09aa\u09b7\u09cd\u099f\u09ad\u09be\u09ac\u09c7 \u09ac\u09b2\u09c1\u09a8 \u09ac\u09be \u09b2\u09bf\u0996\u09c1\u09a8\u0964' },
+    ur: { dir: 'rtl', heading: '\u06c1\u062f\u0627\u06cc\u0627\u062a (\u0627\u0631\u062f\u0648)', text: '\u06c1\u0631 \u0642\u0637\u0627\u0631 \u0645\u06cc\u06ba \u0628\u0627\u0626\u06cc\u06ba \u0633\u06d2 \u062f\u0627\u0626\u06cc\u06ba \u062c\u0627\u0626\u06cc\u06ba \u0627\u0648\u0631 \u06c1\u0631 \u0639\u0644\u0627\u0645\u062a \u06a9\u0648 \u0648\u0627\u0636\u062d \u0627\u0648\u0631 \u0645\u0633\u062a\u0642\u0644 \u0631\u0641\u062a\u0627\u0631 \u0633\u06d2 \u0628\u0648\u0644\u06cc\u06ba \u06cc\u0627 \u0644\u06a9\u06be\u06cc\u06ba\u06d4' },
+    ne: { dir: 'ltr', heading: '\u0928\u093f\u0930\u094d\u0926\u0947\u0936\u0928 (\u0928\u0947\u092a\u093e\u0932\u0940)', text: '\u092a\u094d\u0930\u0924\u094d\u092f\u0947\u0915 \u092a\u0902\u0915\u094d\u0924\u093f\u092e\u093e \u092c\u093e\u092f\u093e\u0901\u0926\u0947\u0916\u093f \u0926\u093e\u092f\u093e\u0901 \u091c\u093e\u0928\u0941\u0939\u094b\u0938\u094d \u0930 \u092a\u094d\u0930\u0924\u094d\u092f\u0947\u0915 \u091a\u093f\u0939\u094d\u0928 \u0938\u094d\u092a\u0937\u094d\u091f \u0930 \u0938\u094d\u0925\u093f\u0930 \u0917\u0924\u093f\u092e\u093e \u092d\u0928\u094d\u0928\u0941\u0939\u094b\u0938\u094d \u0935\u093e \u0932\u0947\u0916\u094d\u0928\u0941\u0939\u094b\u0938\u094d\u0964' },
+    ko: { dir: 'ltr', heading: '\uc548\ub0b4 (\ud55c\uad6d\uc5b4)', text: '\uac01 \uc904\uc744 \uc67c\ucabd\uc5d0\uc11c \uc624\ub978\ucabd\uc73c\ub85c \ub530\ub77c\uac00\uba70 \uc77c\uc815\ud55c \uc18d\ub3c4\ub85c \uac01 \uae30\ud638\ub97c \ub610\ubc15\ub610\ubc15 \ub9d0\ud558\uac70\ub098 \uc4f0\uc138\uc694.' },
+    tl: { dir: 'ltr', heading: 'Mga Tagubilin (Tagalog)', text: 'Sundan ang bawat hanay mula kaliwa pakanan at bigkasin o isulat nang malinaw ang bawat simbolo sa pantay na bilis.' },
   };
 
   function srHtmlEsc(s) {
@@ -2545,17 +2823,18 @@
 
   function srBilingualDirectionPacks(langs) {
     var codes = cleanHomeLanguages(langs).slice(0, 2);
-    var modPacks = (root.AlloPacketStationBilingual && root.AlloPacketStationBilingual.LANGUAGES) || {};
+    var bi = root.AlloPacketStationBilingual;
+    var modPacks = (bi && bi.LANGUAGES) || {};
     var out = [];
     for (var i = 0; i < codes.length; i++) {
       var code = codes[i];
       var fb = SR_BILINGUAL_FALLBACK[code];
       if (!fb) continue;
-      var mp = modPacks[code] || null;
+      var mp = (bi && typeof bi.getLanguagePack === 'function' ? bi.getLanguagePack(code) : null) || modPacks[code] || null;
       var str = mp && mp.strings ? mp.strings : null;
       out.push({
         code: code,
-        dir: (mp && mp.dir) || fb.dir || ((code === 'ar' || code === 'fa' || code === 'ps') ? 'rtl' : 'ltr'),
+        dir: (mp && mp.dir) || fb.dir || ((code === 'ar' || code === 'fa' || code === 'ps' || code === 'ur') ? 'rtl' : 'ltr'),
         directionsHeading: (str && str.directions_heading) || fb.heading,
         directionsText: fb.text || (str && str.intro) || '',
       });
@@ -2570,12 +2849,22 @@
     var extraSpacing = opts.fontId === 'opendyslexic'
       ? 'letter-spacing:0.03em;word-spacing:0.1em;line-height:1.55;'
       : '';
+    var useCvd = isCvdActive(overrides);
+    var cvdCss = useCvd
+      ? ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-purple:#CC79A7}\n'
+        + ':root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px}\n'
+        + ':root[data-cvd-palette="okabe-ito"] .paper-examples{border:2px solid var(--cvd-blue);border-left:5px dashed var(--cvd-green)}\n'
+        + ':root[data-cvd-palette="okabe-ito"] td,:root[data-cvd-palette="okabe-ito"] .card{border-color:var(--cvd-blue)}\n'
+      : '';
     var out = String(rawHtml).replace(/<style>([\s\S]*?)<\/style>/i, function (_, cssBody) {
       var mono = String(cssBody || '')
         .replace(/font-family\s*:\s*[^;}\n]+/gi, 'font-family:' + opts.font.css)
         .replace(/#[0-9a-fA-F]{3,8}\b/g, monochromeStyleHex);
       return '<style>\n' + pageRule + '\n'
         + 'body{font-family:' + opts.font.css + ';color:#000000;background:#ffffff;' + extraSpacing + '}\n'
+        + ':focus-visible{outline:3px solid #000000;outline-offset:2px}\n'
+        + '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}\n'
+        + '@media (forced-colors: active){body,.ws-bilingual-box,.paper-glossary,.paper-examples{background:Canvas;color:CanvasText;border-color:CanvasText}}\n'
         + '.ws-bilingual-box{margin:8px 0 10px;padding:8px 10px;border:1.5px solid #000000;border-left:4px solid #000000;background:#ffffff;color:#000000;break-inside:avoid}\n'
         + '.ws-bilingual-box[dir="rtl"]{direction:rtl;text-align:right;border-left:1.5px solid #000000;border-right:4px solid #000000}\n'
         + '.ws-bilingual-head{margin:0 0 3px;font-weight:700;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;color:#000000}\n'
@@ -2588,8 +2877,13 @@
         + '.paper-examples-head{margin:0 0 4px;font-weight:700;font-size:0.92em}\n'
         + '.paper-examples-list{margin:0;padding-left:18px;font-size:0.9em;line-height:1.45}\n'
         + '.paper-examples-item{margin:0 0 4px;break-inside:avoid}\n'
-        + mono.trim() + '\n</style>';
+        + mono.trim() + '\n' + cvdCss + '@media print{body{padding:0}.paper-examples,td,.card{border-color:#000000!important;background:#ffffff!important;color:#000000!important}}\n</style>';
     });
+    if (useCvd) {
+      out = out.replace(/<html([^>]*)>/i, function (m, attrs) {
+        return /data-cvd-palette=/i.test(attrs) ? m : ('<html' + attrs + ' data-cvd-palette="okabe-ito">');
+      });
+    }
     var o = overrides && typeof overrides === 'object' ? overrides : {};
     var srLangs = cleanHomeLanguages(Array.isArray(o.homeLanguages) ? o.homeLanguages : (o.bilingualLang ? [o.bilingualLang] : selectedHomeLangs));
     var srBiPacks = srBilingualDirectionPacks(srLangs);
@@ -3299,6 +3593,7 @@
       $('station-bilingual-fold').open = true;
     }
     var reopenedPool = currentPool();
+    draftCues = Object.create(null);
     pictures = Object.create(null);
     if (back.pictures && typeof back.pictures === 'object') {
       Object.keys(back.pictures).forEach(function (k) {
@@ -3545,8 +3840,9 @@
       var heading = $('step-' + step + '-title');
       if (heading && typeof heading.focus === 'function') {
         heading.focus();
-        if (typeof heading.scrollIntoView === 'function') heading.scrollIntoView({ block: 'start' });
+        scrollIntoViewRespectingMotion(heading, { block: 'start' });
       }
+      announce('Step ' + step + ' of 3.');
     }
   }
 
@@ -3571,6 +3867,7 @@
         renderPictureList();
         autoFillPictures(true);
         if (modeSelect.value === 'sight_words') ensurePoolWordAudio(currentPool(), 'sight_words', false);
+        announce('Selected symbol set: ' + (modeName(modeSelect.value) || modeSelect.value) + '.');
       });
     }
     if (customInput) {
@@ -3836,6 +4133,8 @@
       clearBtn.addEventListener('click', function () {
         try {
           root.localStorage.removeItem(STORAGE_KEY);
+        draftCues = Object.create(null);
+        if (runnerDraft) runnerDraft.forget();
           if (modeSelect) modeSelect.value = 'confusable_letters';
           if (customInput) customInput.value = '';
           if (knownInput) knownInput.value = '';
@@ -4174,6 +4473,7 @@
   }
 
   restorePreferences();
+  setupRunnerDraft();
   mountStationBilingualUi();
   syncPacketModeUi();
   drawModeLine();
@@ -4186,6 +4486,38 @@
   }
   bindEvents();
   drawSetChooser();
+  ensureSrA11yStatus();
+  mountCvdToggle();
+  doc.addEventListener('keydown', function (ev) {
+    if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    var tgt = ev.target;
+    var tag = tgt && tgt.tagName ? String(tgt.tagName).toUpperCase() : '';
+    var k = String(ev.key || '').toLowerCase();
+    if (k === 'escape') {
+      var noteBox = $('reopen-note');
+      if (noteBox && !noteBox.hidden) {
+        ev.preventDefault();
+        noteBox.hidden = true;
+        if ($('sr-reopen-btn') && typeof $('sr-reopen-btn').focus === 'function') { try { $('sr-reopen-btn').focus(); } catch (_) {} }
+        announce('Closed file note.');
+        return;
+      }
+      var openDetails = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || doc.querySelector('details[open]');
+      if (openDetails) {
+        ev.preventDefault();
+        openDetails.open = false;
+        var sumEl = openDetails.querySelector('summary');
+        if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+        announce('Closed panel.');
+      }
+      return;
+    }
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+    if (k === 'c' && !ev.shiftKey) {
+      var btn = $('sr-cvd-toggle');
+      if (btn) { ev.preventDefault(); btn.click(); }
+    }
+  });
   // Step 2's "More options" fold (named Settings until 2026-11-23) says on its top line what the settings are now.
   function drawSettingsNow() {
     var nowEl = doc.getElementById('sr-more-2-now');

@@ -474,10 +474,25 @@ const useGameDialogFocus = (dialogRef, initialFocusRef, onClose, active = true, 
     (initialFocusRef?.current || getFocusable()[0] || dialog).focus();
     const onKeyDown = (event) => {
       if (event.defaultPrevented) return;
+      if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
       if (event.target?.closest?.('[role="dialog"]') !== dialog) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
+        try {
+          if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+        } catch (_) {
+        }
+        const openDetails = event.target && typeof event.target.closest === "function" ? event.target.closest("details[open]") : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          const sum = openDetails.querySelector(":scope > summary");
+          if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+          return;
+        }
         event.preventDefault();
+        event.stopPropagation();
         closeHandlerRef.current?.();
         return;
       }
@@ -527,6 +542,98 @@ const speakText = (text) => {
 };
 var GAME_HOVER_STYLE_ID = "allo-game-hover-styles";
 var GAME_HOVER_CSS = [
+  '[data-help-key="concept_sort_game"] [data-help-key="concept_sort_deck"] button{min-height:44px;overflow-wrap:anywhere;}',
+  '[data-help-key="concept_sort_game"] [data-help-key="concept_sort_bucket"]{overflow-wrap:anywhere;}',
+  '[data-help-key="concept_sort_game"] [data-move-here]{min-height:44px;scroll-margin-block:8px;}',
+  '[data-help-key="concept_sort_game"] [data-sort-board]{scroll-padding-block:8px;}',
+  '[data-help-key="concept_sort_game"] [data-help-key="concept_sort_bucket"] [data-cs-bucket-header] > span{min-width:0;overflow-wrap:anywhere;}',
+  "@media (max-width:700px),(max-height:520px){",
+  '  [data-help-key="concept_sort_game"] [data-sort-board]{padding:10px;}',
+  '  [data-help-key="concept_sort_game"] [data-sort-board] > div:has(> [data-help-key="concept_sort_bucket"]){gap:12px;min-height:0;margin-bottom:12px;}',
+  '  [data-help-key="concept_sort_game"] [data-help-key="concept_sort_bucket"]{min-width:min(250px,100%);padding:8px;}',
+  '  [data-help-key="concept_sort_game"] [data-cs-bucket-header]{padding:4px 8px;margin-bottom:6px;}',
+  '  [data-help-key="concept_sort_game"] [data-cs-bucket-header] + div{min-height:44px;}',
+  '  [data-help-key="concept_sort_game"] [data-cs-bucket-header] + div > div:only-child.text-center.italic{padding-block:10px;}',
+  '  [data-help-key="concept_sort_game"] [data-help-key="concept_sort_deck"]{padding:8px 10px;}',
+  '  [data-help-key="concept_sort_game"] #concept-sort-deck-cards{min-height:0;padding-block:6px;}',
+  '  [data-help-key="concept_sort_game"] [data-help-key="concept_sort_deck"] > div > div:first-child{margin-bottom:2px;align-items:center;}',
+  "}",
+  // The entire card grows for longer words and larger text. Only the worksheet scrolls.
+  "@media screen {",
+  "[data-scramble-sheet] [data-scramble-actions]>button{min-width:0;min-height:44px;flex:1 1 auto;padding-inline:.5rem;overflow-wrap:anywhere;}",
+  "[data-scramble-sheet] input{min-width:0;}",
+  "[data-scramble-sheet] [data-scramble-finished]{padding:0;border:none;background:none;}",
+  "[data-scramble-sheet] [data-game-review]{margin-block-start:6px;}",
+  "@media (max-width:520px),(max-height:500px){[data-scramble-sheet] [data-scramble-decoration]{display:none;}[data-scramble-heading] #word-scramble-title{font-size:1.125rem;line-height:1.25;}[data-scramble-heading]>p{font-size:0.875rem;line-height:1.25;}[data-scramble-sheet]>[data-gm-end]{position:static;flex-wrap:wrap;align-self:end;}[data-scramble-sheet] [data-scramble-heading]{margin-bottom:6px;padding-block:0;}}",
+  "@media (max-width:480px){[data-scramble-sheet]{padding:10px;overflow-wrap:anywhere;}}",
+  ".glossary-matching-dialog [data-match-heading]{max-block-size:38%;flex:0 0 auto;overflow:auto;overflow-wrap:anywhere;}",
+  ".glossary-matching-dialog [data-match-actions]{margin-inline-start:auto;max-inline-size:100%;}",
+  ".glossary-matching-dialog [data-match-heading] button{min-inline-size:44px;min-block-size:44px;}",
+  ".glossary-matching-dialog [data-match-setup]{display:flex;align-items:center;justify-content:space-between;gap:0.3rem 1rem;flex-wrap:wrap;overflow-wrap:anywhere;}",
+  ".glossary-matching-dialog [data-match-setup]>label{max-inline-size:100%;margin:0;}",
+  ".glossary-matching-dialog [data-match-setup]>p{margin:0;flex:1 1 12rem;}",
+  ".glossary-matching-dialog [data-match-row]{height:auto;min-block-size:6rem;align-items:stretch;}",
+  ".glossary-matching-dialog [data-match-row='picture']{min-block-size:10rem;}",
+  ".glossary-matching-dialog [data-match-dot]{align-self:center;}",
+  ".glossary-matching-dialog [data-match-row] [data-help-key]{min-inline-size:0;height:auto;overflow:visible;overflow-wrap:anywhere;word-break:normal;}",
+  ".glossary-matching-dialog [data-match-row] [data-help-key]>span{min-width:0;overflow-wrap:anywhere;}",
+  ".glossary-matching-dialog [data-match-footer] button{flex-shrink:1;max-inline-size:75%;white-space:normal;min-block-size:44px;overflow-wrap:anywhere;}",
+  ".glossary-matching-dialog [data-match-footer] [role=progressbar]{min-inline-size:0;}",
+  ".glossary-matching-dialog [data-match-footer] [data-match-choice]{font-size:.875rem;line-height:1.2;font-weight:700;overflow-wrap:anywhere;max-height:3.6em;overflow:auto;}",
+  "@media (max-width:640px){",
+  ".glossary-matching-dialog [data-match-heading] #matching-game-title{font-size:1rem;line-height:1.2;}",
+  ".glossary-matching-dialog [data-match-row] [data-help-key]{padding:.5rem;}",
+  ".glossary-matching-dialog [data-match-actions]>button{padding-inline:8px;}",
+  ".glossary-matching-dialog [data-match-row]{min-block-size:5rem;}",
+  ".glossary-matching-dialog [data-match-grid] .w-2\\/5{width:44%;}",
+  ".glossary-matching-dialog [data-match-grid] .w-3\\/5{width:56%;}",
+  ".glossary-matching-dialog [data-match-scroll] [data-game-review]{margin-block-start:10px;}",
+  "}",
+  "@media (max-height:500px){",
+  ".glossary-matching-dialog [data-match-heading]{max-block-size:30%;}",
+  ".glossary-matching-dialog [data-match-scroll] [data-match-grid]{padding-block-start:10px;}",
+  ".glossary-matching-dialog [data-match-footer]{padding-block:4px;}",
+  ".glossary-matching-dialog [data-match-row]{min-block-size:4rem;}",
+  "}",
+  "}",
+  // The board, arrows and dialog actions share the same limited viewport.
+  // Let long labels wrap within the board and keep both bars scrollable at zoom.
+  '[data-organizer-game="timeline"] [data-sequence-tools], [data-organizer-game="timeline"] [data-sequence-tools] > *, [data-organizer-game="timeline"] [data-sequence-reason-toggle] > span, [data-organizer-recall] button{min-inline-size:0;overflow-wrap:anywhere;}',
+  '[data-organizer-game="timeline"] [data-sequence-tools] [data-org-move-pill]{flex-shrink:0;}',
+  '[data-organizer-game="timeline"] [data-sequence-tools] [data-org-move-pill] button{min-width:44px;min-height:44px;}',
+  '[data-organizer-game="timeline"] [data-sequence-handle]{min-width:44px;}',
+  '[data-organizer-game="timeline"] [data-sequence-reason-toggle]{flex-wrap:wrap;}',
+  '[data-organizer-game="timeline"] [data-sequence-reason-toggle] > span{flex-shrink:1;}',
+  '[data-organizer-game="timeline"] [data-sequence-reason-toggle] > span:first-child{flex:1 1 10rem;}',
+  "[data-game-review] [data-review-row] :where(div,p,span), [data-game-review] [data-recall-choice]{overflow-wrap:anywhere;}",
+  '[data-game-review] [data-recall-choice][aria-pressed="true"]{box-shadow:inset 0 0 0 2px currentColor;}',
+  "[data-game-review] [data-recall-choice]:focus-visible{outline:3px solid currentColor;outline-offset:2px;}",
+  '[data-organizer-game="timeline"] > [data-game-header], [data-help-key="concept_sort_game"] > [data-game-header]{max-height:29vh;overflow:auto;overflow-wrap:anywhere;}',
+  '[data-organizer-game="timeline"] > [data-org-bank]{max-height:32vh;overflow:auto;overflow-wrap:anywhere;}',
+  '[data-organizer-game="timeline"] > [data-org-bank] button{white-space:normal;min-height:44px;}',
+  '[data-organizer-game="timeline"] [data-sequence-step-id] > div:last-child{min-width:0;}',
+  "@media (max-width:700px),(max-height:520px){",
+  '  :is([data-organizer-game="timeline"],[data-help-key="concept_sort_game"]) > [data-game-header]{padding:8px 12px;gap:4px 10px;}',
+  '  :is([data-organizer-game="timeline"],[data-help-key="concept_sort_game"]) > [data-game-header] > div{max-width:100%;flex-wrap:wrap;gap:6px;}',
+  '  [data-organizer-game="timeline"] [data-org-canvas]{padding:12px;}',
+  '  [data-organizer-game="timeline"] [data-sequence-guide]{margin-bottom:12px;gap:5px;}',
+  '  [data-organizer-game="timeline"] [data-org-card]{padding:10px;}',
+  '  [data-organizer-game="timeline"] > [data-org-bank]{padding:7px 10px;gap:4px 10px;}',
+  '  [data-organizer-game="timeline"] > [data-org-bank] > div:last-child{flex:1 1 auto;gap:6px;}',
+  '  [data-organizer-game="timeline"] > [data-org-bank] button{flex:1 1 auto;padding:6px 10px;justify-content:center;}',
+  '  [data-organizer-game="timeline"] [data-org-canvas] > div:not([data-org-banner]){padding-inline:0;padding-bottom:12px;}',
+  "}",
+  "@media (max-width:639px){",
+  '  [data-organizer-game="timeline"] [data-sequence-step-id] > div:last-child{padding-inline:0;}',
+  '  [data-organizer-game="timeline"] [data-sequence-step-id] [data-org-dot]{display:none;}',
+  '  [data-organizer-game="timeline"] [data-org-track]{inset-inline-start:12px;}',
+  '  [data-organizer-game="timeline"] [data-org-track] + [role="list"] > * + *{margin-top:12px;}',
+  "}",
+  "@media (max-height:520px){",
+  '  :is([data-organizer-game="timeline"],[data-help-key="concept_sort_game"]) > [data-game-header] > div:first-child > p{display:none;}',
+  '  [data-organizer-game="timeline"] > [data-game-header] > div:last-child{flex:1 1 260px;justify-content:flex-end;}',
+  '  [data-organizer-game="timeline"] > [data-org-bank] > div:last-child{flex:1 1 360px;}',
+  "}",
   ".allo-ghov-soft:hover{background-color:#e2e8f0 !important;}",
   ".allo-ghov-tint:hover{background-color:#e0e7ff !important;}",
   ".theme-dark .allo-ghov-soft:hover{background-color:#334155 !important;}",
@@ -539,6 +646,29 @@ var GAME_HOVER_CSS = [
   '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class]{background-color:var(--allo-rt-surface-muted) !important;background-image:none !important;color:var(--allo-rt-fg) !important;border-bottom:1px solid var(--allo-rt-border) !important;}',
   '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class] :where(h1,h2,h3,h4,p,span,div,button,svg){color:var(--allo-rt-fg) !important;}',
   '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class] button:hover:not(:disabled){background-color:var(--allo-rt-surface-hover) !important;}',
+  '  [data-reading-theme="dark"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class], :is(.theme-dark,html.dark) [data-game-header="true"][class]{background-color:var(--allo-rt-surface-muted,#1e1b4b) !important;background-image:none !important;color:var(--allo-rt-fg,#f8fafc) !important;border-bottom:1px solid var(--allo-rt-border,#475569) !important;}',
+  '  [data-reading-theme="dark"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class] :where(h1,h2,h3,h4,p,span,div,button,svg), :is(.theme-dark,html.dark) [data-game-header="true"][class] :where(h1,h2,h3,h4,p,span,div,button,svg){color:var(--allo-rt-fg,#f8fafc) !important;}',
+  '  [data-reading-theme="dark"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class] button:hover:not(:disabled), :is(.theme-dark,html.dark) [data-game-header="true"][class] button:hover:not(:disabled){background-color:var(--allo-rt-surface-hover,#312e81) !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [aria-labelledby="definition-detective-title"] > div{color-scheme:dark;background-color:#0f172a !important;border-color:#475569 !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [aria-labelledby="definition-detective-title"] :where(.bg-indigo-50,.bg-amber-50,.bg-slate-50,.bg-white){background-color:#1e293b !important;border-color:#475569 !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [aria-labelledby="definition-detective-title"] :where(h1,h2,h3,p,span,li){color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [aria-labelledby="definition-detective-title"] :where(.text-slate-600,.text-slate-700,.text-slate-800,.text-slate-900,.text-indigo-800,.text-indigo-900){color:#e2e8f0 !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [aria-labelledby="definition-detective-title"] [data-help-key="detective_choice"]:not([data-answer-state="correct"]):not([data-answer-state="wrong"]){background-color:#1e293b !important;border-color:#64748b !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"]{color-scheme:dark;background-color:#0f172a !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] :where([data-help-key="crossword_clues_list"],.bg-white){background-color:#1e293b !important;border-color:#475569 !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] .bg-slate-50{background-color:#0f172a !important;border-color:#334155 !important;color:#e2e8f0 !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] :where(h1,h2,h3,h4,p,span,li,button){color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] :where(.text-slate-600,.text-slate-700,.text-slate-800){color:#e2e8f0 !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] .text-indigo-900{color:#c7d2fe !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] [data-help-key="crossword_controls"] button{background-color:#1e293b !important;border:1px solid #64748b !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] [data-cw-cell="true"][data-cw-state="idle"]{background-color:#1e293b !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="crossword_game_container"] [data-cw-cell="true"][data-cw-state="selected"]{background-color:#312e81 !important;color:#fef08a !important;box-shadow:inset 0 0 0 2px #93c5fd !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-fill-gap-game] > div{color-scheme:dark;background-color:#0f172a !important;border-color:#475569 !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-fill-gap-game] :where(.bg-indigo-50,.bg-amber-50,.bg-white){background-color:#1e293b !important;border-color:#475569 !important;color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-fill-gap-game] :where(h1,h2,h3,p,span,li){color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-fill-gap-game] :where(.text-slate-600,.text-slate-700,.text-slate-800,.text-slate-900,.text-indigo-800){color:#e2e8f0 !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-fill-gap-game] [data-fill-gap-blank]{border-color:#f8fafc !important;}',
+  '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-fill-gap-game] [data-fill-gap-word][data-fg-state="idle"]{background-color:#1e293b !important;border-color:#64748b !important;color:#f8fafc !important;}',
   '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class]{background-color:#000000 !important;border-bottom:2px solid #ffff00 !important;}',
   '  [data-reading-theme="highContrast"]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-game-header="true"][class] button:hover:not(:disabled){background-color:#000000 !important;outline:2px solid #ffff00;outline-offset:-2px;}',
   '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-help-key="detective_choice"][class]:hover:not(:disabled){background-color:var(--allo-rt-surface-hover) !important;border-color:var(--allo-rt-link) !important;}',
@@ -950,16 +1080,126 @@ const GameReadingSettingsButton = ({ className = "" }) => {
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "Aa")
   );
 };
-const GameReviewScreen = ({ score, title, items, onPlayAgain, onClose, t, onPractice, practiceCount = 0, playAgainLabel, focusOnMount = false }) => {
+const recallText = (t, key, fallback, values = {}) => gameMessage(t, key, fallback).replace(/\{(\w+)\}/g, (match, key2) => String(values[key2] ?? match));
+const recallKey = (label) => String(label ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+const recallChoices = (a, b) => Math.random() < 0.5 ? [a, b] : [b, a];
+function sortRecall(t, items, groups, misses) {
+  const groupOf = (id) => String(groups.find((group) => group.id === id)?.label ?? "").trim();
+  const names = /* @__PURE__ */ new Map();
+  for (const item of items) {
+    const key = recallKey(item.content);
+    names.set(key, (names.get(key) || 0) + 1);
+  }
+  const earlier = new Map((misses || []).map((m) => [m.itemId, m.placedCategoryId]));
+  const usable = (it) => recallKey(it.content) && names.get(recallKey(it.content)) === 1 && groupOf(it.categoryId);
+  const card = items.find((it) => earlier.has(it.id) && usable(it)) || items.find(usable);
+  if (!card) return null;
+  const answer = groupOf(card.categoryId);
+  const other = (id) => groupOf(id) && recallKey(groupOf(id)) !== recallKey(answer);
+  const previous = earlier.get(card.id);
+  const distractor = groupOf(other(previous) ? previous : groups.find((g) => other(g.id))?.id);
+  if (!distractor) return null;
+  return {
+    question: recallText(t, "games.progress.sort_question", "Which group fits \u201C{item}\u201D?", { item: card.content }),
+    choices: recallChoices(answer, distractor),
+    answer,
+    clue: gameMessage(t, "games.progress.sort_clue", "Think of one feature the group shares. Does this example have it?"),
+    extend: recallText(t, "games.progress.sort_extend", "Say, draw or point to another example of \u201C{group}\u201D. What do the two examples share?", { group: answer })
+  };
+}
+function sequenceRecall(t, items, graph, missedIndex) {
+  const byIndex = items.slice().sort((a, b) => a.originalIndex - b.originalIndex);
+  const names = byIndex.map((it) => String(it.event ?? "").trim());
+  const keys = names.map(recallKey);
+  const usable = (index) => keys[index] && keys.indexOf(keys[index]) === keys.lastIndexOf(keys[index]);
+  const priority = byIndex.map((it) => it.originalIndex).filter(usable);
+  if (priority.length < 2) return null;
+  const focus = priority.includes(missedIndex) ? missedIndex : priority[0];
+  if (graph.structureType === "cycle") {
+    const stages = graph.cycleStages;
+    const stage = stages.findIndex((s) => s.has(focus));
+    if (stage < 0 || stages.length < 3) return null;
+    const following = stages[(stage + 1) % stages.length];
+    const answer = names[priority.find((i) => following.has(i))];
+    const distractor = names[priority.find((i) => !following.has(i) && !stages[stage].has(i))];
+    if (!answer || !distractor) return null;
+    return {
+      question: recallText(t, "games.progress.cycle_question", "Which step belongs to the next stage after \u201C{step}\u201D?", { step: names[focus] }),
+      choices: recallChoices(answer, distractor),
+      answer,
+      clue: gameMessage(t, "games.progress.cycle_clue", "Trace the cycle in the same direction. The last stage leads back to the first."),
+      extend: gameMessage(t, "games.progress.cycle_extend", "Start somewhere else. Say or draw the steps until you get back to your starting point.")
+    };
+  }
+  const branch = graph.structureType === "branching";
+  const before = (a, b) => branch ? graph.ancestors[b].has(a) : a < b;
+  const others = priority.filter((i) => i !== focus);
+  const peer = branch ? others.find((i) => !before(i, focus) && !before(focus, i)) : void 0;
+  const other = peer ?? others.find((i) => Math.abs(i - focus) === 1) ?? others[0];
+  const choices = recallChoices(names[focus], names[other]);
+  const either = gameMessage(t, "games.progress.either", "Either order works");
+  if (branch) {
+    if (choices.some((choice) => recallKey(choice) === recallKey(either))) return null;
+    choices.push(either);
+  }
+  return {
+    question: gameMessage(t, "games.progress.order_question", "Which of these two steps needs to come first?"),
+    choices,
+    answer: peer != null ? either : names[before(focus, other) ? focus : other],
+    clue: branch ? gameMessage(t, "games.progress.branch_clue", "Does one step depend on the other, or can the two paths run separately?") : gameMessage(t, "games.progress.order_clue", "Picture what needs to be ready before each step. Try again."),
+    extend: peer != null ? gameMessage(t, "games.progress.branch_extend", "Show both paths. Explain why swapping these steps still works.") : gameMessage(t, "games.progress.order_extend", "Say, draw or point to a clue that explains the order. What would change if you swapped the steps?")
+  };
+}
+function OrganizerRecall({ challenge, onBack, t }) {
+  const [picked, setPicked] = useState(null);
+  const heading = useRef(null);
+  const feedback = useRef(null);
+  const id = React.useId();
+  const solved = picked === challenge.answer;
+  const message = solved ? challenge.extend : picked != null ? challenge.clue : "";
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
+  useEffect(() => {
+    if (message) feedback.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [message]);
+  return /* @__PURE__ */ React.createElement("section", { "data-game-review": "true", "data-organizer-recall": true, "aria-labelledby": id, className: "max-w-2xl mx-auto rounded-2xl border-2 border-indigo-200 bg-white text-slate-900 overflow-hidden shadow-sm" }, /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: "p-4 bg-indigo-700 text-white" }, /* @__PURE__ */ React.createElement("p", { id: id + "-intro", className: "text-sm font-semibold" }, gameMessage(t, "games.progress.unscored", "Practice \xB7 no points")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("h3", { id, ref: heading, tabIndex: -1, "aria-describedby": id + "-intro", className: "flex-1 min-w-0 text-lg font-bold break-words" }, challenge.question), /* @__PURE__ */ React.createElement(SpeakButton, { text: [challenge.question, ...challenge.choices].join(" ") }))), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-labelledby": id, className: "p-4 space-y-2" }, challenge.choices.map((choice, i) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: i,
+      type: "button",
+      "data-recall-choice": true,
+      "aria-pressed": picked === choice,
+      "aria-disabled": solved,
+      onClick: () => {
+        if (!solved) setPicked(choice);
+      },
+      className: `w-full min-h-11 px-4 py-3 rounded-xl border-2 font-semibold text-start break-words focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${picked === choice ? "border-indigo-600 bg-indigo-50 text-indigo-950" : "border-slate-300 hover:bg-slate-50"}`
+    },
+    picked === choice && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, solved ? "\u2713 " : "\u21BA "),
+    /* @__PURE__ */ React.createElement("bdi", null, choice)
+  ))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 px-4 pb-3" }, /* @__PURE__ */ React.createElement("div", { ref: feedback, "data-recall-feedback": true, role: "status", "aria-atomic": "true", className: "flex-1 min-w-0 break-words" }, message && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("strong", null, solved ? gameMessage(t, "common.correct", "Correct") : gameMessage(t, "games.progress.retry", "Try again")), " \xB7 ", message)), message && /* @__PURE__ */ React.createElement(SpeakButton, { text: message })), /* @__PURE__ */ React.createElement("div", { "data-game-review-footer": "true", className: "p-3 text-center border-t border-slate-200" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-recall-back": true, onClick: onBack, className: "min-h-11 rounded-full px-5 py-2 text-sm font-bold bg-indigo-700 text-white focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600" }, gameMessage(t, "games.progress.back", "Back to review"))));
+}
+const GameReviewScreen = ({ score, title, items, onPlayAgain, onClose, t, onPractice, practiceCount = 0, playAgainLabel, focusOnMount = false, progress, onRecall, vocabulary }) => {
   if (typeof t === "function") _alloW2DTFn = t;
   const reviewTitleId = React.useId();
   const reviewTitleRef = useRef(null);
   useEffect(() => {
-    if (focusOnMount) reviewTitleRef.current?.focus();
+    if (!focusOnMount) return;
+    const title2 = reviewTitleRef.current;
+    if (title2?.closest('[data-organizer-game="timeline"], [data-help-key="concept_sort_game"], [data-scramble-sheet]')) {
+      title2.focus({ preventScroll: true });
+      title2.closest("[data-game-review]")?.scrollIntoView?.({ block: "start", inline: "nearest" });
+    } else title2?.focus();
   }, [focusOnMount]);
   const correct = items.filter((i) => i.status === "correct").length;
   const total = items.length;
-  return /* @__PURE__ */ React.createElement("div", { role: "region", "aria-labelledby": reviewTitleId, "data-game-review": "true", className: `mt-4 bg-white rounded-2xl border-2 border-indigo-100 shadow-lg overflow-hidden${useReducedMotion() ? "" : " animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300"}` }, /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: "bg-gradient-to-r from-indigo-700 to-purple-700 p-4 text-white text-center" }, /* @__PURE__ */ React.createElement("h3", { ref: reviewTitleRef, tabIndex: -1, id: reviewTitleId, "aria-describedby": reviewTitleId + "-summary", className: "text-xl font-black" }, title || _alloW2DT("games.ui.review", "Review")), /* @__PURE__ */ React.createElement("div", { id: reviewTitleId + "-summary", className: "flex flex-wrap items-center justify-center gap-3 mt-2" }, /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", className: "bg-slate-950/35 px-3 py-1 rounded-full text-sm font-bold text-white border border-white/30" }, score, " ", _alloW2DT("games.ui.pts", "pts")), /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", className: "bg-slate-950/35 px-3 py-1 rounded-full text-sm font-bold text-white border border-white/30" }, correct, "/", total, " ", gameMessage(t, "common.correct", "correct")))), /* @__PURE__ */ React.createElement("div", { className: "max-h-[300px] overflow-y-auto custom-scrollbar p-3" }, /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, items.map((item, idx) => /* @__PURE__ */ React.createElement("div", { key: idx, "data-review-row": item.status === "correct" ? "correct" : "incorrect", className: `flex items-center gap-3 p-3 rounded-xl border-2 transition-all ${item.status === "correct" ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200"}` }, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: `w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-black ${item.status === "correct" ? "bg-green-700 text-white" : "bg-red-700 text-white"}`, "data-review-badge": item.status === "correct" ? "correct" : "incorrect" }, item.status === "correct" ? "\u2713" : "\u2717"), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, item.status === "correct" ? gameMessage(t, "common.correct", "Correct") : item.status === "unanswered" ? gameMessage(t, "games.review.unanswered", "Not answered") : gameMessage(t, "common.incorrect", "Incorrect")), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-sm text-slate-800 break-words" }, item.label), item.detail && /* @__PURE__ */ React.createElement("div", { className: "text-sm leading-relaxed text-slate-600 break-words" }, item.detail), item.note && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-semibold text-slate-600" }, item.note)), /* @__PURE__ */ React.createElement(SpeakButton, { text: item.label, size: 12 }))))), /* @__PURE__ */ React.createElement("div", { "data-game-review-footer": "true", className: "p-3 border-t border-slate-200 flex flex-wrap gap-2 justify-center" }, onPractice && practiceCount > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-game-review-practice": true, onClick: onPractice, className: "min-h-11 px-5 py-2 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2" }, gameMessage(t, "games.review.practice_words", "Practice these words"), " (", practiceCount, ")"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-org-primary-btn": "true", onClick: onPlayAgain, className: "min-h-11 px-5 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, "aria-hidden": "true" }), " ", playAgainLabel || gameMessage(t, "memory.play_again", "Play Again")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-h-11 px-5 py-2 rounded-full text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, t("common.close") || "Close")));
+  const example = progress?.example === true;
+  const first = progress?.firstCheck;
+  const compare = first && (example || progress.attempts > 1);
+  const practiceButton = onPractice && practiceCount > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-game-review-practice": true, onClick: onPractice, className: "min-h-11 px-5 py-2 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2" }, gameMessage(t, "games.review.practice_words", "Practice these words"), " (", practiceCount, ")");
+  const chip = "bg-slate-950/35 px-3 py-1 rounded-full text-sm font-bold text-white border border-white/30";
+  return /* @__PURE__ */ React.createElement("div", { role: "region", "aria-labelledby": reviewTitleId, "data-game-review": "true", className: `mt-4 bg-white rounded-2xl border-2 border-indigo-100 shadow-lg overflow-hidden${useReducedMotion() ? "" : " animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300"}` }, /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: "bg-gradient-to-r from-indigo-700 to-purple-700 p-4 text-white text-center" }, /* @__PURE__ */ React.createElement("h3", { ref: reviewTitleRef, tabIndex: -1, id: reviewTitleId, "aria-describedby": reviewTitleId + "-summary", className: "text-xl font-black" }, title || _alloW2DT("games.ui.review", "Review")), /* @__PURE__ */ React.createElement("div", { id: reviewTitleId + "-summary", className: "flex flex-wrap items-center justify-center gap-3 mt-2" }, vocabulary && /* @__PURE__ */ React.createElement(React.Fragment, null, vocabulary.checks > 1 && /* @__PURE__ */ React.createElement("span", { "data-review-first": true, className: chip }, gameMessage(t, "games.progress.first", "First check"), " ", /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, vocabulary.firstCorrect, "/", vocabulary.total)), vocabulary.firstIndependent < vocabulary.firstCorrect && /* @__PURE__ */ React.createElement("span", { "data-vocabulary-independent": true, className: chip }, gameMessage(t, "games.progress.independent", "First try without help"), " ", /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, vocabulary.firstIndependent, "/", vocabulary.total)), /* @__PURE__ */ React.createElement("span", { "data-vocabulary-total": true, className: chip }, gameMessage(t, "games.progress.whole_set", "Whole set"), " \xB7 ", /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, vocabulary.correct, "/", vocabulary.total), " ", gameMessage(t, "common.correct", "correct")), vocabulary.attempted < vocabulary.total && /* @__PURE__ */ React.createElement("span", { "data-vocabulary-left": true, className: chip }, gameMessage(t, "games.progress.left_to_try", "Still to try"), " \xB7 ", vocabulary.total - vocabulary.attempted), /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", className: chip }, vocabulary.points, " ", _alloW2DT("games.ui.pts", "pts"))), !progress && !vocabulary && /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", className: chip }, score, " ", _alloW2DT("games.ui.pts", "pts")), compare && /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", "data-review-first": true, className: chip }, gameMessage(t, "games.progress.first", "First check"), " ", /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, first.correct, "/", first.total)), example ? /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", "data-review-example": true, className: chip }, gameMessage(t, "games.progress.example", "Example order \xB7 no points")) : /* @__PURE__ */ React.createElement(React.Fragment, null, (!vocabulary || vocabulary.checks > 1) && /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", className: chip }, vocabulary && /* @__PURE__ */ React.createElement(React.Fragment, null, gameMessage(t, "games.review.practice_round", "Practice round"), " \xB7 "), compare && /* @__PURE__ */ React.createElement(React.Fragment, null, gameMessage(t, "games.progress.final", "Final check"), " "), /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, correct, "/", total), " ", gameMessage(t, "common.correct", "correct")), progress && /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", className: chip }, score, " ", _alloW2DT("games.ui.pts", "pts")), progress?.answerRevealed && /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", className: chip }, gameMessage(t, "games.progress.after_example", "Practiced after seeing an example"))), progress?.hintsUsed > 0 && /* @__PURE__ */ React.createElement("span", { "data-org-score": "true", className: chip }, gameMessage(t, "games.progress.moves", "Hint moves"), " \xB7 ", progress.hintsUsed))), vocabulary && practiceButton && /* @__PURE__ */ React.createElement("div", { className: "px-3 pt-3 text-center" }, practiceButton), onRecall && /* @__PURE__ */ React.createElement("div", { className: "px-3 pt-3 text-center" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-recall-start": true, onClick: onRecall, className: "min-h-11 px-5 py-2 rounded-full text-sm font-bold bg-indigo-50 border border-indigo-300 text-indigo-900 hover:bg-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" }, gameMessage(t, "games.progress.recall", "Try one from memory \xB7 no points"))), /* @__PURE__ */ React.createElement("div", { className: "max-h-[300px] overflow-y-auto custom-scrollbar p-3" }, /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, items.map((item, idx) => /* @__PURE__ */ React.createElement("div", { key: idx, "data-review-row": example ? "example" : item.status === "correct" ? "correct" : vocabulary && item.status === "unanswered" ? "unanswered" : "incorrect", className: `flex items-center gap-3 p-3 rounded-xl border-2 transition-all ${example || vocabulary && item.status === "unanswered" ? "border-slate-300" : item.status === "correct" ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200"}` }, /* @__PURE__ */ React.createElement("div", { "aria-hidden": !example, className: `w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-black ${example ? "bg-indigo-700 text-white" : vocabulary && item.status === "unanswered" ? "bg-slate-600 text-white" : item.status === "correct" ? "bg-green-700 text-white" : "bg-red-700 text-white"}`, "data-review-badge": example ? "example" : item.status === "correct" ? "correct" : vocabulary && item.status === "unanswered" ? "unanswered" : "incorrect" }, example ? idx + 1 : item.status === "correct" ? "\u2713" : vocabulary && item.status === "unanswered" ? "\u2013" : "\u2717"), /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, example ? "" : item.status === "correct" ? gameMessage(t, "common.correct", "Correct") : item.status === "unanswered" ? gameMessage(t, "games.review.unanswered", "Not answered") : gameMessage(t, "common.incorrect", "Incorrect")), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-sm text-slate-800 break-words" }, item.label), item.detail && /* @__PURE__ */ React.createElement("div", { className: "text-sm leading-relaxed text-slate-600 break-words" }, item.detail), item.note && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-semibold text-slate-600" }, item.note)), /* @__PURE__ */ React.createElement(SpeakButton, { text: vocabulary ? [item.label, item.detail, item.note].filter(Boolean).join(". ") : progress && item.detail ? [item.label, item.detail].join(". ") : item.label, size: 12 }))))), /* @__PURE__ */ React.createElement("div", { "data-game-review-footer": "true", className: "p-3 border-t border-slate-200 flex flex-wrap gap-2 justify-center" }, !vocabulary && practiceButton, /* @__PURE__ */ React.createElement("button", { type: "button", "data-org-primary-btn": "true", onClick: onPlayAgain, className: "min-h-11 px-5 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, "aria-hidden": "true" }), " ", playAgainLabel || gameMessage(t, "memory.play_again", "Play Again")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onClose, className: "min-h-11 px-5 py-2 rounded-full text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, t("common.close") || "Close")));
 };
 const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, roundSize = 10 }) => {
   const { t } = useContext(LanguageContext);
@@ -1395,11 +1635,59 @@ function MatchingClue({ clue, pictureMode, t }) {
   if (!pictureMode) return /* @__PURE__ */ React.createElement("span", null, clue.text);
   return /* @__PURE__ */ React.createElement("figure", { className: "w-full min-w-0 flex flex-col items-center justify-center gap-1" }, clue.image && failedImage !== clue.image ? /* @__PURE__ */ React.createElement("img", { src: clue.image, alt: clue.text, draggable: false, onError: () => setFailedImage(clue.image), style: { width: "100%", height: 104, objectFit: "contain" } }) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "block text-xs font-semibold text-slate-600" }, clue.image ? gameMessage(t, "matching.picture_unavailable", "Picture unavailable") : gameMessage(t, "matching.definition_clue", "Definition clue")), /* @__PURE__ */ React.createElement("span", null, clue.definition || clue.text)), clue.image && clue.credit && /* @__PURE__ */ React.createElement("figcaption", { className: "text-xs leading-tight text-slate-600 break-words" }, clue.credit));
 }
+let vocabularySetNumber = 0;
+const useVocabularyProgress = () => {
+  const session = useRef(null);
+  const [summary, setSummary] = useState(null);
+  const reset = () => {
+    session.current = null;
+    setSummary(null);
+  };
+  const check = (total, rows) => {
+    if (!session.current) {
+      session.current = {
+        id: Date.now().toString(36) + "-" + (++vocabularySetNumber).toString(36),
+        attempted: /* @__PURE__ */ new Set(),
+        solved: /* @__PURE__ */ new Set(),
+        points: 0
+      };
+    }
+    const state = session.current;
+    const previous = state.summary;
+    let newPoints = 0;
+    rows.forEach((row) => {
+      if (!row.item) return;
+      if (row.attempted || row.correct) state.attempted.add(row.item);
+      if (!row.correct || state.solved.has(row.item)) return;
+      state.solved.add(row.item);
+      newPoints += row.points;
+    });
+    state.points += newPoints;
+    const next = {
+      id: state.id,
+      total,
+      attempted: state.attempted.size,
+      correct: state.solved.size,
+      firstAttempted: previous?.firstAttempted ?? state.attempted.size,
+      firstCorrect: previous?.firstCorrect ?? state.solved.size,
+      firstIndependent: previous?.firstIndependent ?? rows.filter((row) => row.correct && !row.supported).length,
+      checks: (previous?.checks || 0) + 1,
+      points: state.points,
+      finishedNow: state.attempted.size === total && previous?.attempted !== total
+    };
+    state.summary = next;
+    setSummary(next);
+    return { progress: next, newPoints };
+  };
+  return { check, reset, summary, isSolved: (item) => !!session.current?.solved.has(item) };
+};
 const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, roundSize = 8 }) => {
   const { t } = useContext(LanguageContext);
   const [clueMode, setClueMode] = useState("definitions");
   const [isPracticeRound, setIsPracticeRound] = useState(false);
   const originalRoundRef = useRef([]);
+  const vocabulary = useVocabularyProgress();
+  const checkedRef = useRef(false);
   const focusRoundRef = useRef(false);
   const [items, setItems] = useState([]);
   const [rightCol, setRightCol] = useState([]);
@@ -1407,7 +1695,6 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   const [tempLine, setTempLine] = useState(null);
   const [isChecked, setIsChecked] = useState(false);
   const [snapTarget, setSnapTarget] = useState(null);
-  const [score, setScore] = useState(0);
   const [keyboardSelectedTerm, setKeyboardSelectedTerm] = useState(null);
   const [audioHintsEnabled, setAudioHintsEnabled] = useState(false);
   const [announcement, setAnnouncement] = useState("");
@@ -1419,7 +1706,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   const matchingCloseRef = useRef(null);
   const dragCleanupRef = useRef(null);
   useEffect(() => () => dragCleanupRef.current?.(), []);
-  useGameDialogFocus(matchingDialogRef, matchingCloseRef, onClose);
+  useGameDialogFocus(matchingDialogRef, matchingCloseRef, () => keyboardSelectedTerm ? clearSelection() : onClose?.());
   const readMatchingSelection = (text) => {
     if (!audioHintsEnabled || !text || typeof window === "undefined") return;
     const player = window.AlloSpeechPlayer;
@@ -1458,13 +1745,14 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       credit: item.imageAttribution ? [item.imageAttribution.set, item.imageAttribution.author, item.imageAttribution.license].filter((value) => typeof value === "string" && value.trim()).join(" \xB7 ") : ""
     }));
     originalRoundRef.current = validItems;
+    checkedRef.current = false;
+    vocabulary.reset();
     setIsPracticeRound(false);
     setItems(validItems);
     setRightCol(shuffleDefinitions(validItems));
     setConnections([]);
     setIsChecked(false);
     setSnapTarget(null);
-    setScore(0);
     setKeyboardSelectedTerm(null);
     setAnnouncement("");
   }, [data, roundSize, clueMode]);
@@ -1479,6 +1767,14 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       matchingDialogRef.current?.querySelector('[data-help-key="matching_term_item"]')?.focus();
     }
   }, [items, isChecked]);
+  const [, redrawConnections] = React.useReducer((value) => value + 1, 0);
+  useEffect(() => {
+    if (!connections.length || !canvasRef.current || typeof ResizeObserver === "undefined") return;
+    const resize = new ResizeObserver(() => redrawConnections());
+    resize.observe(canvasRef.current);
+    canvasRef.current.querySelectorAll("[data-match-row]").forEach((row) => resize.observe(row));
+    return () => resize.disconnect();
+  }, [connections.length, items, rightCol]);
   const getDotPos = (element) => {
     if (!element || !canvasRef.current) return { x: 0, y: 0 };
     const rect = element.getBoundingClientRect();
@@ -1488,45 +1784,66 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       y: rect.top - canvasRect.top + rect.height / 2
     };
   };
-  const handleTermKeyDown = (e, termId) => {
-    if (isChecked || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      if (keyboardSelectedTerm === termId) {
-        setKeyboardSelectedTerm(null);
-        setAnnouncement(t("matching.aria_selection_cancelled"));
-      } else {
-        setKeyboardSelectedTerm(termId);
-        setAnnouncement(t("matching.aria_term_selected"));
-        readMatchingSelection(items.find((item) => item.id === termId)?.term || termId);
-        if (playSound) playSound("click");
-      }
+  const focusCard = (dot) => dot?.parentElement?.querySelector("[data-help-key]")?.focus();
+  const clearSelection = () => {
+    focusCard(termRefs.current[keyboardSelectedTerm]);
+    setKeyboardSelectedTerm(null);
+    setAnnouncement(t("matching.aria_selection_cancelled"));
+  };
+  const selectTerm = (item, keyboard = false) => {
+    if (isChecked) return;
+    if (keyboardSelectedTerm === item.id) {
+      clearSelection();
+      return;
+    }
+    setKeyboardSelectedTerm(item.id);
+    setAnnouncement(t("matching.aria_term_selected") + " " + item.term);
+    readMatchingSelection(item.term);
+    if (playSound) playSound("click");
+    if (keyboard) {
+      const clue = rightCol.find((def) => !connections.some((pair) => pair.defId === def.id)) || rightCol[0];
+      focusCard(defRefs.current[clue?.id]);
     }
   };
-  const handleDefKeyDown = (e, defId) => {
+  const connect = (termId, defId, keyboard = false) => {
+    const filtered = connections.filter((c) => c.termId !== termId && c.defId !== defId);
+    const next = [...filtered, { termId, defId, status: "pending" }];
+    setConnections(next);
+    setKeyboardSelectedTerm(null);
+    const word = items.find((item) => item.id === termId);
+    const clue = rightCol.find((def) => def.id === defId);
+    setAnnouncement(t("matching.aria_connected") + " " + word?.term + " \xB7 " + clue?.text);
+    if (playSound) playSound("click");
+    if (keyboard) {
+      const open = items.find((item) => !next.some((pair) => pair.termId === item.id));
+      if (open) focusCard(termRefs.current[open.id]);
+      else matchingDialogRef.current?.querySelector('[data-help-key="matching_check_btn"]')?.focus();
+    }
+  };
+  const selectClue = (def, keyboard = false) => {
+    if (isChecked) return;
+    readMatchingSelection(def.text);
+    if (keyboardSelectedTerm) connect(keyboardSelectedTerm, def.id, keyboard);
+    else setAnnouncement(t("matching.aria_select_first"));
+  };
+  const activate = (e, select, item) => {
     if (isChecked || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      readMatchingSelection(rightCol.find((def) => def.id === defId)?.text);
-      if (keyboardSelectedTerm) {
-        setConnections((prev) => {
-          const filtered = prev.filter((c) => c.termId !== keyboardSelectedTerm && c.defId !== defId);
-          return [...filtered, { termId: keyboardSelectedTerm, defId, status: "pending" }];
-        });
-        setKeyboardSelectedTerm(null);
-        setAnnouncement(t("matching.aria_connected"));
-        if (playSound) playSound("click");
-      } else {
-        setAnnouncement(t("matching.aria_select_first"));
-      }
+      if (!e.repeat) select(item, true);
     }
+  };
+  const pairedWith = (id, fromWord) => {
+    const link = connections.find((pair) => (fromWord ? pair.termId : pair.defId) === id);
+    if (!link) return void 0;
+    const label = fromWord ? rightCol.find((d) => d.id === link.defId)?.text : items.find((i) => i.id === link.termId)?.term;
+    return gameMessage(t, "games.progress.paired_with", "Paired with") + " " + label;
   };
   const handleMouseDown = (e, termId) => {
     if (isChecked) return;
     e.preventDefault();
     dragCleanupRef.current?.();
     const startPos = getDotPos(termRefs.current[termId]);
-    setConnections((prev) => prev.filter((c) => c.termId !== termId));
     setTempLine({
       termId,
       start: startPos,
@@ -1581,13 +1898,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
           hitDefId = defId;
         }
       });
-      if (hitDefId) {
-        setConnections((prev) => {
-          const filtered = prev.filter((c) => c.defId !== hitDefId);
-          return [...filtered, { termId, defId: hitDefId, status: "pending" }];
-        });
-        if (playSound) playSound("click");
-      }
+      if (hitDefId) connect(termId, hitDefId);
       setTempLine(null);
       setSnapTarget(null);
       setKeyboardSelectedTerm(null);
@@ -1618,33 +1929,52 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     const definition = rightCol.find((item) => item.id === connection.defId);
     return !!term && !!definition && items.some((item) => item.term === term.term && matchesMatchingClue(item, definition));
   };
-  const checkAnswers = () => {
-    if (isChecked || !items.length || !connections.length) return;
-    setIsChecked(true);
-    const correctCount = connections.filter((c) => isCorrectConnection(c)).length;
-    const isPerfect = correctCount === items.length && connections.length === items.length;
-    const earnedPoints = correctCount * 25;
-    setScore(earnedPoints);
-    if (onScoreUpdate && isPerfect) onScoreUpdate(earnedPoints, "Matching Worksheet Complete");
-    if (playSound) playSound(isPerfect ? "correct" : "incorrect");
-    if (onGameComplete) {
-      onGameComplete("matching", {
-        score: earnedPoints,
-        correctMatches: correctCount,
-        totalPairs: items.length,
-        isPerfect
-      });
-    }
+  const remaining = items.slice();
+  const matches = /* @__PURE__ */ new Map();
+  const linked = connections.map((link) => ({
+    term: items.find((item) => item.id === link.termId),
+    clue: rightCol.find((item) => item.id === link.defId),
+    correct: isCorrectConnection(link)
+  })).filter((link) => link.term && link.clue);
+  const assign = (link, index) => {
+    if (index < 0) return;
+    const [item] = remaining.splice(index, 1);
+    matches.set(item, link);
   };
-  const practiceItems = items.slice();
-  connections.filter(isCorrectConnection).forEach((connection) => {
-    const term = items.find((item) => item.id === connection.termId);
-    const clue = rightCol.find((item) => item.id === connection.defId);
-    const index = practiceItems.findIndex((item) => item.term === term.term && matchesMatchingClue(item, clue));
-    if (index >= 0) practiceItems.splice(index, 1);
-  });
+  linked.filter((link) => link.correct).forEach((link) => assign(link, remaining.findIndex((item) => item.term === link.term.term && matchesMatchingClue(item, link.clue))));
+  linked.filter((link) => !link.correct).forEach((link) => assign(link, remaining.includes(link.term) ? remaining.indexOf(link.term) : remaining.findIndex((item) => item.term === link.term.term)));
+  const practiceItems = items.filter((item) => !matches.get(item)?.correct);
+  const checkAnswers = () => {
+    if (isChecked || !items.length || !connections.length || checkedRef.current) return;
+    checkedRef.current = true;
+    dragCleanupRef.current?.();
+    setTempLine(null);
+    setSnapTarget(null);
+    setKeyboardSelectedTerm(null);
+    setIsChecked(true);
+    const correctCount = items.length - practiceItems.length;
+    const isPerfect = correctCount === items.length;
+    const earnedPoints = correctCount * 25;
+    const { progress } = vocabulary.check(originalRoundRef.current.length, items.map((item) => ({
+      item,
+      attempted: matches.has(item),
+      correct: !!matches.get(item)?.correct,
+      points: 25
+    })));
+    if (onScoreUpdate && isPerfect) onScoreUpdate(progress.points, "Matching Worksheet Complete");
+    if (playSound) playSound(isPerfect ? "correct" : "incorrect");
+    if (onGameComplete) onGameComplete("matching", {
+      score: earnedPoints,
+      correctMatches: correctCount,
+      totalPairs: items.length,
+      isPerfect,
+      roundProgress: progress
+    });
+  };
   const startMatchingRound = (round, practice = false) => {
     focusRoundRef.current = true;
+    checkedRef.current = false;
+    if (!practice) vocabulary.reset();
     setItems(round.slice());
     setIsPracticeRound(practice);
     dragCleanupRef.current?.();
@@ -1652,13 +1982,12 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     setSnapTarget(null);
     setConnections([]);
     setIsChecked(false);
-    setScore(0);
     setKeyboardSelectedTerm(null);
     setRightCol(shuffleDefinitions(round));
     setAnnouncement(practice ? gameMessage(t, "games.review.practice_round", "Practice round") : gameMessage(t, "games.review.full_round", "Full round restarted"));
   };
   const reset = () => startMatchingRound(originalRoundRef.current);
-  return /* @__PURE__ */ React.createElement("div", { ref: matchingDialogRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "matching-game-title", className: `allo-glossary-print-dialog glossary-matching-dialog fixed inset-0 z-[260] bg-slate-50 flex flex-col overflow-hidden${useReducedMotion() ? "" : " animate-in motion-reduce:animate-none fade-in duration-300"}` }, /* @__PURE__ */ React.createElement(GlossaryPrintStyles, null), /* @__PURE__ */ React.createElement("section", { className: "glossary-matching-sheet" }, /* @__PURE__ */ React.createElement("h2", null, t("matching.print_title")), /* @__PURE__ */ React.createElement("p", null, t("matching.print_name"), ": ____________________ \xA0 ", t("matching.print_date"), ": ______________"), /* @__PURE__ */ React.createElement("p", null, clueMode === "pictures" ? gameMessage(t, "matching.picture_print_instructions", "Write the letter of the matching picture or definition beside each word.") : t("matching.print_instructions")), /* @__PURE__ */ React.createElement("table", null, /* @__PURE__ */ React.createElement("tbody", null, items.map((item, index) => /* @__PURE__ */ React.createElement("tr", { key: item.id }, /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("strong", null, index + 1, ". ", item.term), " ", /* @__PURE__ */ React.createElement("span", null, "_____")), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("strong", null, String.fromCharCode(65 + index), "."), " ", rightCol[index] && /* @__PURE__ */ React.createElement(MatchingClue, { clue: rightCol[index], pictureMode: clueMode === "pictures", t }))))))), /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), /* @__PURE__ */ React.createElement("div", { className: "bg-white border-b border-slate-200 p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-sm no-print z-20 relative" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "matching-game-title", className: "font-bold text-lg flex items-center gap-2 text-indigo-900" }, /* @__PURE__ */ React.createElement(GitMerge, { size: 20, className: "text-orange-700" }), " ", t("matching.title")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, clueMode === "pictures" ? gameMessage(t, "matching.picture_instructions", "Choose a word, then its picture. Words without pictures use definitions.") : t("matching.instructions")), /* @__PURE__ */ React.createElement("label", { className: "flex flex-wrap items-center gap-2 mt-2 text-xs font-semibold text-slate-700" }, gameMessage(t, "matching.match_with", "Match words with"), /* @__PURE__ */ React.createElement("select", { "aria-label": gameMessage(t, "matching.match_with", "Match words with"), "aria-describedby": "matching-mode-help", value: clueMode, onChange: (event) => setClueMode(event.target.value), className: "min-h-11 max-w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-slate-900" }, /* @__PURE__ */ React.createElement("option", { value: "definitions" }, gameMessage(t, "matching.definitions", "Definitions")), /* @__PURE__ */ React.createElement("option", { value: "pictures" }, gameMessage(t, "matching.pictures", "Pictures")))), isPracticeRound && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-bold text-amber-800", "data-game-practice-round": true }, gameMessage(t, "games.review.practice_round", "Practice round"), " \xB7 ", items.length, "/", originalRoundRef.current.length, " ", gameMessage(t, "matching.pairs", "pairs")), /* @__PURE__ */ React.createElement("p", { id: "matching-mode-help", className: "text-xs text-slate-600 mt-1" }, gameMessage(t, "matching.mode_help", "Changing this starts a new round.")), clueMode === "pictures" && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1", role: "status" }, gameMessage(t, "matching.pictures", "Pictures"), ": ", items.filter((item) => item.image).length, "/", items.length, ". ", gameMessage(t, "matching.picture_fallback", "Missing or unavailable pictures use text clues.")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5 mt-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1 text-xs font-bold bg-slate-100 text-slate-700 border border-slate-400 px-2 py-0.5 rounded-full" }, /* @__PURE__ */ React.createElement(GitMerge, { size: 10, className: "text-slate-600" }), " ", t("matching.pairs") || "Pairs", ": ", connections.length, "/", items.length), isChecked && /* @__PURE__ */ React.createElement("span", { className: `inline-flex items-center gap-1 text-xs font-bold border px-2 py-0.5 rounded-full ${score === items.length * 25 ? "bg-emerald-100 text-emerald-700 border-emerald-200" : "bg-indigo-100 text-indigo-700 border-indigo-200"} ${!useReducedMotion() ? "animate-in motion-reduce:animate-none zoom-in duration-300" : ""}` }, /* @__PURE__ */ React.createElement(Trophy, { size: 10, className: "text-yellow-500" }), " ", t("matching.score_display"), ": ", score, " ", _alloW2DT("games.ui.pts", "pts")))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-end items-center gap-1 p-1 rounded-full bg-slate-50 border border-slate-400 shadow-sm self-end sm:self-auto" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => printGlossarySheet(matchingDialogRef.current, glossarySheetPrintLabels(t, t("matching.print_title") || t("games.matching_title") || "Matching")), "data-help-key": "matching_print_btn", disabled: !items.length, className: "min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-700 rounded-full focus:ring-2 focus:ring-indigo-500" }, /* @__PURE__ */ React.createElement(Printer, { size: 14, "aria-hidden": "true" }), " ", t("common.print")), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { ref: matchingDialogRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "matching-game-title", className: `allo-glossary-print-dialog glossary-matching-dialog fixed inset-0 z-[260] bg-slate-50 flex flex-col overflow-hidden${useReducedMotion() ? "" : " animate-in motion-reduce:animate-none fade-in duration-300"}` }, /* @__PURE__ */ React.createElement(GlossaryPrintStyles, null), /* @__PURE__ */ React.createElement("section", { className: "glossary-matching-sheet" }, /* @__PURE__ */ React.createElement("h2", null, t("matching.print_title")), /* @__PURE__ */ React.createElement("p", null, t("matching.print_name"), ": ____________________ \xA0 ", t("matching.print_date"), ": ______________"), /* @__PURE__ */ React.createElement("p", null, clueMode === "pictures" ? gameMessage(t, "matching.picture_print_instructions", "Write the letter of the matching picture or definition beside each word.") : t("matching.print_instructions")), /* @__PURE__ */ React.createElement("table", null, /* @__PURE__ */ React.createElement("tbody", null, items.map((item, index) => /* @__PURE__ */ React.createElement("tr", { key: item.id }, /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("strong", null, index + 1, ". ", item.term), " ", /* @__PURE__ */ React.createElement("span", null, "_____")), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("strong", null, String.fromCharCode(65 + index), "."), " ", rightCol[index] && /* @__PURE__ */ React.createElement(MatchingClue, { clue: rightCol[index], pictureMode: clueMode === "pictures", t }))))))), /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), /* @__PURE__ */ React.createElement("div", { "data-match-heading": true, className: "bg-white border-b border-slate-200 px-3 py-1 flex flex-wrap justify-between items-center gap-1 shadow-sm no-print z-20 relative" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "matching-game-title", className: "font-bold text-lg flex items-center gap-2 text-indigo-900" }, /* @__PURE__ */ React.createElement(GitMerge, { size: 20, className: "text-orange-700" }), " ", t("matching.title")), isPracticeRound && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-bold text-amber-800", "data-game-practice-round": true }, gameMessage(t, "games.review.practice_round", "Practice round"), " \xB7 ", /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, items.length, "/", originalRoundRef.current.length), " ", gameMessage(t, "matching.pairs", "pairs"))), /* @__PURE__ */ React.createElement("div", { "data-match-actions": true, className: "flex flex-wrap justify-end items-center gap-1" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => printGlossarySheet(matchingDialogRef.current, glossarySheetPrintLabels(t, t("matching.print_title") || t("games.matching_title") || "Matching")), "data-help-key": "matching_print_btn", disabled: !items.length, className: "min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-700 rounded-full focus:ring-2 focus:ring-indigo-500" }, /* @__PURE__ */ React.createElement(Printer, { size: 17, "aria-hidden": "true" }), " ", /* @__PURE__ */ React.createElement("span", { className: "sr-only sm:not-sr-only" }, t("common.print"))), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -1682,9 +2011,9 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       "aria-label": t("matching.reset_aria"),
       "data-help-key": "matching_reset_btn"
     },
-    /* @__PURE__ */ React.createElement(RefreshCw, { size: 14 }),
+    /* @__PURE__ */ React.createElement(RefreshCw, { size: 17 }),
     " ",
-    t("memory.reset") || "Reset"
+    /* @__PURE__ */ React.createElement("span", { className: "sr-only sm:not-sr-only" }, t("memory.reset") || "Reset")
   ), /* @__PURE__ */ React.createElement(GameReadingSettingsButton, { className: "text-slate-600 allo-ghov-soft focus-visible:ring-indigo-500" }), /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -1700,26 +2029,25 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     "div",
     {
       ref: scrollRef,
-      className: "flex-grow overflow-y-auto relative touch-pan-y bg-white"
+      "data-match-scroll": true,
+      className: "flex-grow min-h-0 overflow-y-auto relative touch-pan-y bg-white"
     },
-    isChecked && /* @__PURE__ */ React.createElement("div", { className: "px-6 pb-2" }, items.length > 0 && score === items.length * 25 && !useReducedMotion() && /* @__PURE__ */ React.createElement(ConfettiExplosion, null), /* @__PURE__ */ React.createElement(
+    isChecked && /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto px-3 pb-2" }, items.length > 0 && vocabulary.summary?.correct === vocabulary.summary?.total && !useReducedMotion() && /* @__PURE__ */ React.createElement(ConfettiExplosion, null), /* @__PURE__ */ React.createElement(
       GameReviewScreen,
       {
-        score,
+        score: vocabulary.summary?.points || 0,
         title: t("matching.title") || "Matching",
-        items: connections.filter(isCorrectConnection).map((connection) => {
-          const term = items.find((item) => item.id === connection.termId);
-          const clue = rightCol.find((item) => item.id === connection.defId);
-          return { label: term.term, detail: clue.definition || clue.text, status: "correct" };
-        }).concat(practiceItems.map((item) => {
-          const attempted = connections.some((connection) => items.find((term) => term.id === connection.termId)?.term === item.term && !isCorrectConnection(connection));
+        vocabulary: vocabulary.summary,
+        items: items.map((item) => {
+          const match = matches.get(item);
+          const meaning = item.def || item.description;
           return {
             label: item.term,
-            detail: item.def || item.description,
-            status: attempted ? "incorrect" : "unanswered",
-            note: !attempted ? gameMessage(t, "games.review.unanswered", "Not answered") : void 0
+            detail: match && !match.correct ? gameMessage(t, "games.progress.meaning", "Meaning") + " \xB7 " + meaning : meaning,
+            status: match ? match.correct ? "correct" : "incorrect" : "unanswered",
+            note: !match ? gameMessage(t, "games.review.unanswered", "Not answered") : !match.correct ? gameMessage(t, "games.progress.your_match", "Your match") + " \xB7 " + match.clue.text : void 0
           };
-        })),
+        }),
         onPlayAgain: reset,
         playAgainLabel: isPracticeRound ? gameMessage(t, "matching.restart_all", "Restart all pairs") : void 0,
         onPractice: () => startMatchingRound(practiceItems, true),
@@ -1729,9 +2057,12 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
         t
       }
     )),
+    /* @__PURE__ */ React.createElement("div", { "data-match-setup": true, style: isChecked ? { display: "none" } : void 0, className: "max-w-4xl mx-auto pt-3 px-3 no-print" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, clueMode === "pictures" ? gameMessage(t, "matching.picture_instructions", "Choose a word, then its picture. Words without pictures use definitions.") : gameMessage(t, "games.progress.match_instructions", t("matching.instructions"))), /* @__PURE__ */ React.createElement("label", { className: "flex flex-wrap items-center gap-2 mt-2 text-xs font-semibold text-slate-700" }, gameMessage(t, "matching.match_with", "Match words with"), /* @__PURE__ */ React.createElement("select", { "aria-label": gameMessage(t, "matching.match_with", "Match words with"), "aria-describedby": "matching-mode-help", value: clueMode, onChange: (event) => setClueMode(event.target.value), className: "min-h-11 max-w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-slate-900" }, /* @__PURE__ */ React.createElement("option", { value: "definitions" }, gameMessage(t, "matching.definitions", "Definitions")), /* @__PURE__ */ React.createElement("option", { value: "pictures" }, gameMessage(t, "matching.pictures", "Pictures")))), /* @__PURE__ */ React.createElement("p", { id: "matching-mode-help", className: "text-xs text-slate-600 mt-1" }, gameMessage(t, "matching.mode_help", "Changing this starts a new round.")), clueMode === "pictures" && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1", role: "status" }, gameMessage(t, "matching.pictures", "Pictures"), ": ", items.filter((item) => item.image).length, "/", items.length, ". ", gameMessage(t, "matching.picture_fallback", "Missing or unavailable pictures use text clues."))),
     /* @__PURE__ */ React.createElement(
       "div",
       {
+        "data-match-grid": true,
+        style: isChecked ? { display: "none" } : void 0,
         className: "relative min-h-full p-3 sm:p-8"
       },
       /* @__PURE__ */ React.createElement("div", { className: "hidden print:block mb-8 text-center" }, /* @__PURE__ */ React.createElement("h2", { className: "text-2xl font-bold text-slate-800 mb-2" }, t("matching.print_title")), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-sm border-b-2 border-slate-800 pb-2 mb-4" }, /* @__PURE__ */ React.createElement("span", null, t("matching.print_name"), ": _______________________"), /* @__PURE__ */ React.createElement("span", null, t("matching.print_date"), ": _______________________"), /* @__PURE__ */ React.createElement("span", null, t("matching.print_score"), ": _______ / ", items.length * 25)), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 italic" }, t("matching.print_instructions"))),
@@ -1782,23 +2113,14 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
           }
         )),
         items.length === 0 && /* @__PURE__ */ React.createElement("p", { role: "status", className: "rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900" }, gameMessage(t, "games.matching.empty", "Add glossary terms and definitions to play Matching.")),
-        /* @__PURE__ */ React.createElement("div", { className: "flex justify-between gap-3 sm:gap-12 h-full" }, /* @__PURE__ */ React.createElement("div", { className: "w-2/5 sm:w-1/3 min-w-0 space-y-6" }, items.map((item) => /* @__PURE__ */ React.createElement("div", { key: item.id, className: `flex items-center justify-between ${clueMode === "pictures" ? "h-44" : "h-28 sm:h-24"} group relative z-20` }, /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement("div", { className: "flex justify-between gap-3 sm:gap-12 h-full" }, /* @__PURE__ */ React.createElement("div", { className: "w-2/5 sm:w-1/3 min-w-0 space-y-6" }, items.map((item) => /* @__PURE__ */ React.createElement("div", { key: item.id, "data-match-row": clueMode === "pictures" ? "picture" : "term", className: `flex items-center justify-between ${clueMode === "pictures" ? "h-44" : "h-28 sm:h-24"} group relative z-20` }, /* @__PURE__ */ React.createElement(
           "div",
           {
-            onClick: () => {
-              if (isChecked) return;
-              if (keyboardSelectedTerm === item.id) {
-                setKeyboardSelectedTerm(null);
-                setAnnouncement(t("matching.aria_selection_cancelled"));
-              } else {
-                setKeyboardSelectedTerm(item.id);
-                setAnnouncement(t("matching.aria_term_selected"));
-                readMatchingSelection(item.term);
-                if (playSound) playSound("click");
-              }
-            },
-            onKeyDown: (e) => handleTermKeyDown(e, item.id),
-            tabIndex: 0,
+            onClick: () => selectTerm(item),
+            onKeyDown: (e) => activate(e, selectTerm, item),
+            "aria-description": pairedWith(item.id, true),
+            tabIndex: isChecked ? -1 : 0,
+            "aria-disabled": isChecked || void 0,
             role: "button",
             "aria-label": `${t("matching.select_term_aria")}: ${item.term}`,
             "aria-pressed": keyboardSelectedTerm === item.id,
@@ -1806,51 +2128,34 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
             className: `bg-indigo-50 border-2 border-indigo-100 p-3 rounded-lg w-full shadow-sm text-sm font-bold text-indigo-900 flex items-center justify-center text-center h-full break-words overflow-y-auto print:border-slate-300 print:bg-white print:text-black select-none cursor-pointer hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-400 transition-all ${keyboardSelectedTerm === item.id ? "ring-4 ring-yellow-200 border-yellow-400 bg-yellow-50" : ""}`,
             "data-help-key": "matching_term_item"
           },
-          item.term
+          /* @__PURE__ */ React.createElement("span", null, item.term)
         ), /* @__PURE__ */ React.createElement(
           "div",
           {
             ref: (el) => termRefs.current[item.id] = el,
             onMouseDown: (e) => handleMouseDown(e, item.id),
             onTouchStart: (e) => handleMouseDown(e, item.id),
-            onKeyDown: (e) => handleTermKeyDown(e, item.id),
-            tabIndex: 0,
-            role: "button",
-            "aria-label": `${t("matching.select_term_aria")}: ${item.term}`,
-            "aria-pressed": keyboardSelectedTerm === item.id,
+            "data-match-dot": true,
+            "aria-hidden": "true",
             className: `w-6 h-6 shrink-0 bg-white border-4 rounded-full cursor-pointer touch-none hover:scale-110 transition-transform ms-1 sm:ms-4 print:bg-black print:border-black print:w-4 print:h-4 print:scale-100 focus:ring-4 focus:ring-indigo-300 ${tempLine && tempLine.termId === item.id || keyboardSelectedTerm === item.id ? "border-yellow-500 ring-4 ring-yellow-200 scale-110 animate-pulse motion-reduce:animate-none" : "border-indigo-300"}`
           }
-        )))), /* @__PURE__ */ React.createElement("div", { className: "w-3/5 sm:w-2/3 min-w-0 space-y-6" }, rightCol.map((def) => /* @__PURE__ */ React.createElement("div", { key: def.id, className: `flex items-center justify-between ${clueMode === "pictures" ? "h-44" : "h-28 sm:h-24"} relative z-20` }, /* @__PURE__ */ React.createElement(
+        )))), /* @__PURE__ */ React.createElement("div", { className: "w-3/5 sm:w-2/3 min-w-0 space-y-6" }, rightCol.map((def) => /* @__PURE__ */ React.createElement("div", { key: def.id, "data-match-row": def.image ? "picture" : "clue", className: `flex items-center justify-between ${clueMode === "pictures" ? "h-44" : "h-28 sm:h-24"} relative z-20` }, /* @__PURE__ */ React.createElement(
           "div",
           {
             "data-id": def.id,
             ref: (el) => defRefs.current[def.id] = el,
-            onKeyDown: (e) => handleDefKeyDown(e, def.id),
-            tabIndex: 0,
-            role: "button",
-            "aria-label": `${clueMode === "pictures" && def.image ? gameMessage(t, "matching.connect_picture_aria", "Connect to picture") : t("matching.connect_def_aria")}: ${def.text}`,
+            "data-match-dot": true,
+            "aria-hidden": "true",
             className: `def-dot w-6 h-6 shrink-0 bg-white border-4 rounded-full cursor-pointer transition-all me-1 sm:me-4 print:bg-black print:border-black print:w-4 print:h-4 focus:ring-4 focus:ring-indigo-300 ${snapTarget === def.id ? "border-green-500 scale-125 bg-green-50" : "border-slate-300 hover:border-slate-500"}`
           }
         ), /* @__PURE__ */ React.createElement(
           "div",
           {
-            onClick: () => {
-              if (isChecked) return;
-              readMatchingSelection(def.text);
-              if (keyboardSelectedTerm) {
-                setConnections((prev) => {
-                  const filtered = prev.filter((c) => c.termId !== keyboardSelectedTerm && c.defId !== def.id);
-                  return [...filtered, { termId: keyboardSelectedTerm, defId: def.id, status: "pending" }];
-                });
-                setKeyboardSelectedTerm(null);
-                setAnnouncement(t("matching.aria_connected"));
-                if (playSound) playSound("click");
-              } else {
-                setAnnouncement(t("matching.aria_select_first"));
-              }
-            },
-            onKeyDown: (e) => handleDefKeyDown(e, def.id),
-            tabIndex: 0,
+            onClick: () => selectClue(def),
+            onKeyDown: (e) => activate(e, selectClue, def),
+            "aria-description": pairedWith(def.id, false),
+            tabIndex: isChecked ? -1 : 0,
+            "aria-disabled": isChecked || void 0,
             role: "button",
             "aria-label": `${clueMode === "pictures" && def.image ? gameMessage(t, "matching.connect_picture_aria", "Connect to picture") : t("matching.connect_def_aria")}: ${def.text}`,
             className: `bg-white border border-slate-400 p-3 rounded-lg w-full shadow-sm text-sm text-slate-700 flex items-center h-full break-words overflow-y-auto leading-snug print:border-slate-300 print:bg-white print:text-black select-none cursor-pointer hover:bg-slate-50 focus:ring-2 focus:ring-indigo-400 transition-colors ${keyboardSelectedTerm ? "hover:border-indigo-300 hover:shadow-md" : ""}`,
@@ -1860,7 +2165,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
         )))))
       )
     )
-  ), /* @__PURE__ */ React.createElement("div", { className: "p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 no-print z-30" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 max-w-md" }, !isChecked && items.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "h-1.5 flex-grow rounded-full bg-slate-200 overflow-hidden" }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("div", { "data-match-footer": true, hidden: isChecked, style: isChecked ? { display: "none" } : void 0, className: "px-3 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 no-print z-30" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0 max-w-md" }, keyboardSelectedTerm && /* @__PURE__ */ React.createElement("div", { "data-match-choice": true }, gameMessage(t, "games.progress.selected", "Selected"), " \xB7 ", /* @__PURE__ */ React.createElement("bdi", null, items.find((item) => item.id === keyboardSelectedTerm)?.term)), !isChecked && items.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "h-1.5 flex-grow rounded-full bg-slate-200 overflow-hidden" }, /* @__PURE__ */ React.createElement(
     "div",
     {
       className: `h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 ${!useReducedMotion() ? "transition-all duration-500 ease-out" : ""}`,
@@ -1871,7 +2176,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       "aria-valuemax": items.length,
       "aria-valuenow": connections.length
     }
-  )), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-wider text-slate-600 tabular-nums" }, connections.length, "/", items.length))), /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-wider text-slate-600 tabular-nums" }, /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, connections.length, "/", items.length)))), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2532,11 +2837,11 @@ const _gamesCheckCrisisText = (rawText) => {
   }
   return /\b(kill\s+my\s*self|suicid\w*|end\s+my\s+life|want\s+to\s+die|wanna\s+die|better\s+off\s+dead|hurt\s+my\s*self|self[\s-]*harm|cut(?:ting)?\s+my\s*self|overdos\w*\s+on|hang\s+my\s*self)\b/i.test(s) || /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s) || /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s);
 };
-const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, onExplainIncorrect, initialImageSize, hideTranslations, stepReasons: initialStepReasons, onStepReasonsChange }) => {
+const TimelineGame = React.memo(({ data, resourceInstanceId, onClose, playSound, onScoreUpdate, onGameComplete, onExplainIncorrect, initialImageSize, hideTranslations, stepReasons: initialStepReasons, onStepReasonsChange }) => {
   const { t } = useContext(LanguageContext);
   const tr = (key, fallback) => gameMessage(t, key, fallback);
   const reducedMotion = useReducedMotion();
-  const [items, setItems] = useState([]);
+  const [items, setSequenceItems] = useState([]);
   const [structureType, setStructureType] = useState("linear");
   const [sequenceGraph, setSequenceGraph] = useState(() => buildSequenceGraph([], "linear"));
   const [isWon, setIsWon] = useState(false);
@@ -2570,21 +2875,34 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   const reasonPanelRef = useRef(null);
   const pendingTimelineFocusRef = useRef(null);
   const revealedThisSessionRef = useRef(false);
+  const firstCheckRef = useRef(null);
+  const missedStepRef = useRef(null);
+  const [recall, setRecall] = useState(null);
+  const sessionHintsRef = useRef(0);
+  const checkedOrderRef = useRef(null);
+  const setItems = useCallback((next) => {
+    checkedOrderRef.current = null;
+    setLastCorrectCount(null);
+    setExplanations({});
+    setConfirmReveal(false);
+    setSequenceItems(next);
+  }, []);
+  const earned = isWon && !answerRevealed;
   const itemRefs = useRef([]);
   const itemButtonRefs = useRef([]);
   const normalizedItemsRef = useRef([]);
   const timelineDialogRef = useRef(null);
   const timelineCloseRef = useRef(null);
-  useGameDialogFocus(timelineDialogRef, timelineCloseRef, onClose);
+  useGameDialogFocus(timelineDialogRef, timelineCloseRef, recall ? () => setRecall(null) : onClose);
   useEffect(() => {
     const pending = pendingTimelineFocusRef.current;
     if (!pending) return;
     pendingTimelineFocusRef.current = null;
     const dialog = timelineDialogRef.current;
     const findByAttr = (attr, val) => Array.from(dialog?.querySelectorAll(`[${attr}]`) || []).find((el) => el.getAttribute(attr) === String(val));
-    const target = pending.reasonInputId != null ? findByAttr("data-sequence-reason-input", pending.reasonInputId) : pending.reasonToggleId != null ? findByAttr("data-sequence-reason-toggle", pending.reasonToggleId) : null;
+    const target = pending.revise ? dialog?.querySelector("[data-sequence-revise]") : pending.movedId != null ? findByAttr("data-sequence-step-id", pending.movedId)?.querySelector("[data-org-card-btn]") : pending.restart ? itemButtonRefs.current[0] : pending.reasonInputId != null ? findByAttr("data-sequence-reason-input", pending.reasonInputId) : pending.reasonToggleId != null ? findByAttr("data-sequence-reason-toggle", pending.reasonToggleId) : null;
     (target || timelineCloseRef.current || dialog)?.focus();
-  }, [openReasonStepId, items, isWon]);
+  }, [openReasonStepId, items, isWon, lastCorrectCount]);
   useEffect(() => {
     const panel = reasonPanelRef.current;
     if (!panel || openReasonStepId == null) return void 0;
@@ -2629,6 +2947,12 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     setOpenReasonStepId(null);
     setReasonCrisisMsg("");
     revealedThisSessionRef.current = false;
+    firstCheckRef.current = null;
+    missedStepRef.current = null;
+    setRecall(null);
+    sessionHintsRef.current = 0;
+    touchDragIdx.current = null;
+    setDraggingIdx(null);
     setAnnouncement(t("timeline.game.start_announcement"));
     setKeyboardLiftedIdx(null);
   }, [data]);
@@ -2695,6 +3019,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   const touchDragIdx = useRef(null);
   const handleTouchStart = (e, index) => {
     if (isWon) return;
+    if (openReasonStepId != null) return;
     touchDragIdx.current = index;
     setDraggingIdx(index);
   };
@@ -2778,10 +3103,25 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     }
   };
   const checkOrder = () => {
-    if (!items.length) return;
+    if (!items.length || isWon || checkedOrderRef.current === items) return;
+    checkedOrderRef.current = items;
+    setConfirmReveal(false);
+    setKeyboardLiftedIdx(null);
     const evalResult = evaluateSequenceOrder(items, sequenceGraph);
     const correctCount = evalResult.correctCount;
     const isCorrect = evalResult.isCorrect;
+    if (!isCorrect && missedStepRef.current == null) {
+      missedStepRef.current = items.find((_, i) => !evalResult.stepCorrect[i])?.originalIndex;
+    }
+    if (!firstCheckRef.current) {
+      firstCheckRef.current = {
+        correct: correctCount,
+        total: items.length,
+        hintsUsed: sessionHintsRef.current,
+        answerRevealed: revealedThisSessionRef.current
+      };
+    }
+    setAttempts(attempts + 1);
     const hintPenalty = hintsUsed * 15;
     const attemptBonus = Math.max(10, 100 - attempts * 12);
     let currentScore = Math.max(0, correctCount * 20 - hintPenalty);
@@ -2806,7 +3146,10 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
           eventsOrdered: items.length,
           totalEvents: items.length,
           attempts: attempts + 1,
+          firstCheck: { ...firstCheckRef.current },
+          ...resourceInstanceId ? { resourceInstanceId } : {},
           hintsUsed,
+          sessionHintsUsed: sessionHintsRef.current,
           answerRevealed: revealedThisSessionRef.current,
           bestScore: Math.max(bestScore, totalPoints),
           ...structureType !== "linear" ? { structureType } : {},
@@ -2815,7 +3158,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       }
       if (playSound) playSound("correct");
     } else {
-      setAttempts((prev) => prev + 1);
+      pendingTimelineFocusRef.current = { revise: true };
       setScore(currentScore);
       setAnnouncement(
         t("timeline.game.partial_correct", { correct: correctCount, total: items.length }) || `${correctCount} of ${items.length} in the correct position \u2014 keep trying!`
@@ -2826,6 +3169,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   const studentAiOff = gamesTextAiOff();
   const handleExplainClick = async (item) => {
     if (!onExplainIncorrect || studentAiOff) return;
+    if (checkedOrderRef.current !== items) return;
     const key = item.originalIndex;
     if (explanations[key] && explanations[key] !== "loading") {
       setExplanations((prev) => {
@@ -2841,8 +3185,10 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       const correctPosition = item.originalIndex;
       const sortedByCorrect = [...normalizedItemsRef.current];
       const text = await Promise.resolve(onExplainIncorrect(item, correctPosition, currentPosition, progressionLabel, sortedByCorrect));
+      if (checkedOrderRef.current !== items) return;
       setExplanations((prev) => ({ ...prev, [key]: text || t("timeline.game.why_none") || "No explanation available." }));
     } catch (e) {
+      if (checkedOrderRef.current !== items) return;
       setExplanations((prev) => ({ ...prev, [key]: t("timeline.game.why_failed") || "Couldn't generate an explanation right now." }));
     }
   };
@@ -2854,6 +3200,8 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     const [moved] = next.splice(move.fromIdx, 1);
     next.splice(move.toIdx, 0, moved);
     setItems(next);
+    sessionHintsRef.current += 1;
+    setKeyboardLiftedIdx(null);
     setHintsUsed((prev) => prev + 1);
     setAnnouncement(t("timeline.game.hint_used", { item: moved.event }) || `Hint: "${moved.event}" moved to its correct spot.`);
     if (playSound) playSound("click");
@@ -2864,6 +3212,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     const sorted = [...items].sort((a, b) => rankOf(a) - rankOf(b));
     setItems(sorted);
     setOpenReasonStepId(null);
+    setKeyboardLiftedIdx(null);
     setAnswerRevealed(true);
     revealedThisSessionRef.current = true;
     setIsWon(true);
@@ -2871,13 +3220,19 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     setAnnouncement(t("timeline.game.answer_revealed_announce") || "Answer revealed. No points awarded.");
     if (playSound) playSound("reveal");
   };
+  const hasPictures = items.some((item) => item.image || item.imageUrl || item.visualUrl);
+  const strategy = structureType === "cycle" ? tr("games.progress.cycle_clue", "Trace the cycle in the same direction. The last stage leads back to the first.") : structureType === "branching" ? tr("games.progress.branch_clue", "Does one step depend on the other, or can the two paths run separately?") : tr("games.progress.order_clue", "Picture what needs to be ready before each step. Try again.");
+  const challenge = useMemo(() => isWon ? sequenceRecall(t, items, sequenceGraph, missedStepRef.current) : null, [isWon, t, items, sequenceGraph]);
   const reset = () => {
+    setRecall(null);
     const itemsArray = normalizedItemsRef.current || [];
     setItems(createSequenceDerangement(itemsArray, sequenceGraph));
     setIsWon(false);
     setAnswerRevealed(false);
     setConfirmReveal(false);
-    setAttempts((prev) => prev + 1);
+    pendingTimelineFocusRef.current = { restart: true };
+    touchDragIdx.current = null;
+    setDraggingIdx(null);
     setScore(0);
     setHintsUsed(0);
     setLastCorrectCount(null);
@@ -2892,7 +3247,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     setAnnouncement(t("timeline.game.reset_announcement"));
     setKeyboardLiftedIdx(null);
   };
-  return /* @__PURE__ */ React.createElement("div", { ref: timelineDialogRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "timeline-game-title", "data-organizer-game": "timeline", className: `fixed inset-0 z-[260] bg-slate-50 flex flex-col${reducedMotion ? "" : " animate-in motion-reduce:animate-none fade-in duration-300"}` }, /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: "p-4 bg-indigo-600 text-white flex flex-wrap justify-between items-center gap-3 shrink-0 shadow-md z-20" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "timeline-game-title", className: "font-bold text-lg flex items-center gap-2" }, /* @__PURE__ */ React.createElement(ListOrdered, { size: 20, className: "text-yellow-300", "aria-hidden": "true" }), " ", t("timeline.game.header")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-50" }, t("timeline.game.desc"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { "data-org-score": "true", className: "bg-indigo-800/70 px-4 py-1.5 rounded-full border border-indigo-400 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Trophy, { size: 14, className: "text-yellow-300", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-sm" }, gamePointsLabel(t, score))), /* @__PURE__ */ React.createElement("label", { "data-org-score": "true", className: "min-h-11 flex items-center gap-1.5 text-xs text-indigo-50 bg-indigo-800/70 px-2.5 py-1.5 rounded-full border border-indigo-400 cursor-pointer", title: t("timeline.game.image_size_title") || "Adjust card image size for accessibility" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold uppercase tracking-wider text-xs" }, t("timeline.game.image_size_label") || "Image"), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { ref: timelineDialogRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "timeline-game-title", "data-organizer-game": "timeline", className: `fixed inset-0 z-[260] bg-slate-50 flex flex-col${reducedMotion ? "" : " animate-in motion-reduce:animate-none fade-in duration-300"}` }, /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: "p-4 bg-indigo-600 text-white flex flex-wrap justify-between items-center gap-3 shrink-0 shadow-md z-20" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "timeline-game-title", className: "font-bold text-lg flex items-center gap-2" }, /* @__PURE__ */ React.createElement(ListOrdered, { size: 20, className: "text-yellow-300", "aria-hidden": "true" }), " ", t("timeline.game.header")), !isWon && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-50" }, tr("games.progress.order_intro", "Use the arrows or drag a step to change its place."))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { hidden: !!recall || answerRevealed, style: recall || answerRevealed ? { display: "none" } : void 0, "data-org-score": "true", className: "bg-indigo-800/70 px-4 py-1.5 rounded-full border border-indigo-400 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Trophy, { size: 14, className: "text-yellow-300", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-sm" }, gamePointsLabel(t, score))), hasPictures && !recall && /* @__PURE__ */ React.createElement("label", { "data-org-score": "true", className: "min-h-11 flex items-center gap-1.5 text-xs text-indigo-50 bg-indigo-800/70 px-2.5 py-1.5 rounded-full border border-indigo-400 cursor-pointer", title: t("timeline.game.image_size_title") || "Adjust card image size for accessibility" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold uppercase tracking-wider text-xs" }, t("timeline.game.image_size_label") || "Image"), /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "range",
@@ -2905,7 +3260,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       "aria-label": t("timeline.game.image_size_label") || "Image size",
       "aria-valuetext": `${imageSize}px`
     }
-  ), /* @__PURE__ */ React.createElement("span", { className: "font-bold w-7 text-end tabular-nums" }, imageSize)), /* @__PURE__ */ React.createElement(GameThemeToggle, null), /* @__PURE__ */ React.createElement("button", { ref: timelineCloseRef, type: "button", onClick: onClose, className: "min-w-11 min-h-11 inline-flex items-center justify-center hover:bg-indigo-500 rounded-full transition-colors focus:ring-2 focus:ring-white", "aria-label": t("timeline.game.close_aria") }, /* @__PURE__ */ React.createElement(X, { size: 24, "aria-hidden": "true" })))), /* @__PURE__ */ React.createElement("div", { "data-org-canvas": "true", className: "flex-grow overflow-y-auto p-6 bg-slate-100 relative custom-scrollbar" }, isWon && !answerRevealed && !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null), answerRevealed && /* @__PURE__ */ React.createElement("div", { "data-org-banner": "true", className: "max-w-3xl mx-auto mb-4 px-4 py-3 bg-slate-100 border border-slate-400 rounded-lg text-slate-800 text-sm font-medium text-center" }, "\u{1F441} ", t("timeline.game.answer_revealed_banner") || "Answer revealed \u2014 no points this round. Play again to try for a score."), /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto relative min-h-full pb-20" }, !isWon && /* @__PURE__ */ React.createElement("div", { className: "sticky top-0 z-30 flex flex-col items-center gap-2 mb-8" }, /* @__PURE__ */ React.createElement("div", { "data-org-pill": "true", className: `bg-white/95 backdrop-blur-sm px-6 py-2 rounded-full border border-indigo-200 shadow-sm text-indigo-700 text-xs font-bold uppercase tracking-wider flex items-center gap-2${reducedMotion ? "" : " animate-in motion-reduce:animate-none slide-in-from-top-2"}` }, /* @__PURE__ */ React.createElement(ArrowDown, { size: 14, "aria-hidden": "true" }), " ", t("timeline.game.arrange_instruction"), " ", /* @__PURE__ */ React.createElement(ArrowDown, { size: 14, "aria-hidden": "true" })), progressionLabel && /* @__PURE__ */ React.createElement("div", { "data-org-accent-pill": "true", className: `bg-indigo-700 text-white px-4 py-1.5 rounded-full text-xs font-bold flex flex-col items-center gap-0.5 shadow-md${reducedMotion ? "" : " animate-in motion-reduce:animate-none slide-in-from-top-3"}` }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-indigo-100" }, t("timeline.order_by")), " ", progressionLabel), !hideTranslations && progressionLabelEn && progressionLabelEn !== progressionLabel && /* @__PURE__ */ React.createElement("div", { className: "text-xs font-normal italic text-indigo-100" }, progressionLabelEn)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 justify-center" }, structureType !== "linear" && /* @__PURE__ */ React.createElement("div", { "data-sequence-structure": structureType, "data-org-status-pill": "true", className: "bg-indigo-50 text-indigo-800 border border-indigo-300 px-3 py-1 rounded-full text-xs font-bold shadow-sm inline-flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, structureType === "cycle" ? "\u21BB" : "\u2442"), /* @__PURE__ */ React.createElement("span", null, structureType === "cycle" ? tr("timeline.game.structure_cycle_badge", "Cycle \u2014 any valid starting stage works in order") : tr("timeline.game.structure_branching_badge", "Branching \u2014 parallel steps can be ordered either way"))), lastCorrectCount !== null && !isWon && /* @__PURE__ */ React.createElement("div", { "data-org-status-pill": "true", className: "bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm" }, lastCorrectCount, " / ", items.length, " ", t("timeline.game.in_correct_position") || "in correct position"), bestScore > 0 && /* @__PURE__ */ React.createElement("div", { "data-org-status-pill": "true", className: "bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm" }, t("timeline.game.best") || "Best", ": ", gamePointsLabel(t, bestScore)), hintsUsed > 0 && /* @__PURE__ */ React.createElement("div", { "data-org-status-pill": "true", className: "bg-purple-50 text-purple-700 border border-purple-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm" }, t("timeline.game.hints_used", { n: hintsUsed }) || `${hintsUsed} hint${hintsUsed === 1 ? "" : "s"} used`)), !hintHidden && attempts === 0 && keyboardLiftedIdx === null && items.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-700 italic flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", null, t("timeline.game.keyboard_hint") || "Keyboard: Enter to lift, \u2191/\u2193 to move, Enter to drop."), /* @__PURE__ */ React.createElement("button", { type: "button", "data-org-inline-btn": "true", onClick: () => setHintHidden(true), className: "min-w-11 min-h-11 rounded underline hover:text-slate-900 focus:ring-2 focus:ring-indigo-500", "aria-label": t("common.dismiss") || "Dismiss" }, "\xD7"))), /* @__PURE__ */ React.createElement("div", { className: "relative ps-8 sm:ps-0" }, /* @__PURE__ */ React.createElement("div", { "data-org-track": "true", className: "absolute left-3 sm:left-1/2 top-0 bottom-0 w-1.5 bg-indigo-100 rounded-full -translate-x-1/2 z-0" }), /* @__PURE__ */ React.createElement("div", { className: "space-y-6 sm:space-y-0", role: "list" }, items.map((item, idx) => {
+  ), /* @__PURE__ */ React.createElement("span", { className: "font-bold w-7 text-end tabular-nums" }, imageSize)), /* @__PURE__ */ React.createElement(GameThemeToggle, null), /* @__PURE__ */ React.createElement("span", { "data-game-help-slot": "", className: "empty:hidden" }), /* @__PURE__ */ React.createElement("button", { ref: timelineCloseRef, type: "button", onClick: onClose, className: "min-w-11 min-h-11 inline-flex items-center justify-center hover:bg-indigo-500 rounded-full transition-colors focus:ring-2 focus:ring-white", "aria-label": t("timeline.game.close_aria") }, /* @__PURE__ */ React.createElement(X, { size: 24, "aria-hidden": "true" })))), /* @__PURE__ */ React.createElement("div", { "data-org-canvas": "true", className: "flex-grow overflow-y-auto p-6 bg-slate-100 relative custom-scrollbar" }, recall && /* @__PURE__ */ React.createElement(OrganizerRecall, { t, challenge: recall, onBack: () => setRecall(null) }), isWon && !recall && !answerRevealed && !reducedMotion && /* @__PURE__ */ React.createElement(ConfettiExplosion, null), answerRevealed && !recall && /* @__PURE__ */ React.createElement("div", { "data-org-banner": "true", className: "max-w-3xl mx-auto mb-4 px-4 py-3 bg-slate-100 border border-slate-400 rounded-lg text-slate-800 text-sm font-medium text-center" }, "\u{1F441} ", t("timeline.game.answer_revealed_banner") || "Answer revealed \u2014 no points this round. Play again to try for a score."), /* @__PURE__ */ React.createElement("div", { hidden: !!recall, className: `max-w-3xl mx-auto relative ${isWon ? "" : "min-h-full pb-20"}` }, !isWon && /* @__PURE__ */ React.createElement("div", { "data-sequence-guide": true, className: "relative z-30 flex flex-col items-center gap-2 mb-8" }, /* @__PURE__ */ React.createElement("div", { "data-org-pill": "true", className: `bg-white/95 backdrop-blur-sm px-6 py-2 rounded-full border border-indigo-200 shadow-sm text-indigo-700 text-xs font-bold uppercase tracking-wider flex items-center gap-2${reducedMotion ? "" : " animate-in motion-reduce:animate-none slide-in-from-top-2"}` }, /* @__PURE__ */ React.createElement(ArrowDown, { size: 14, "aria-hidden": "true" }), " ", structureType === "cycle" ? tr("games.progress.cycle_arrange", "Connect the stages in a loop") : t("timeline.game.arrange_instruction"), " ", /* @__PURE__ */ React.createElement(ArrowDown, { size: 14, "aria-hidden": "true" })), progressionLabel && /* @__PURE__ */ React.createElement("div", { "data-org-accent-pill": "true", className: `bg-indigo-700 text-white px-4 py-1.5 rounded-full text-xs font-bold flex flex-col items-center gap-0.5 shadow-md${reducedMotion ? "" : " animate-in motion-reduce:animate-none slide-in-from-top-3"}` }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-indigo-100" }, t("timeline.order_by")), " ", progressionLabel), !hideTranslations && progressionLabelEn && progressionLabelEn !== progressionLabel && /* @__PURE__ */ React.createElement("div", { className: "text-xs font-normal italic text-indigo-100" }, progressionLabelEn)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 justify-center" }, structureType !== "linear" && /* @__PURE__ */ React.createElement("div", { "data-sequence-structure": structureType, "data-org-status-pill": "true", className: "bg-indigo-50 text-indigo-800 border border-indigo-300 px-3 py-1 rounded-full text-xs font-bold shadow-sm inline-flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, structureType === "cycle" ? "\u21BB" : "\u2442"), /* @__PURE__ */ React.createElement("span", null, structureType === "cycle" ? tr("timeline.game.structure_cycle_badge", "Cycle \u2014 any valid starting stage works in order") : tr("timeline.game.structure_branching_badge", "Branching \u2014 parallel steps can be ordered either way"))), lastCorrectCount !== null && !isWon && /* @__PURE__ */ React.createElement("div", { tabIndex: -1, "data-sequence-revise": true, "data-org-status-pill": "true", className: "bg-amber-50 text-amber-900 border border-amber-300 px-3 py-2 rounded-xl text-sm font-bold shadow-sm focus:ring-2 focus:ring-indigo-600" }, /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, lastCorrectCount, " / ", items.length), " ", /* @__PURE__ */ React.createElement("bdi", null, t("timeline.game.in_correct_position") || "in correct position"), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 font-normal" }, /* @__PURE__ */ React.createElement("span", null, strategy), /* @__PURE__ */ React.createElement(SpeakButton, { text: strategy }))), bestScore > 0 && /* @__PURE__ */ React.createElement("div", { "data-org-status-pill": "true", className: "bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm" }, t("timeline.game.best") || "Best", ": ", gamePointsLabel(t, bestScore)), hintsUsed > 0 && /* @__PURE__ */ React.createElement("div", { "data-org-status-pill": "true", className: "bg-purple-50 text-purple-700 border border-purple-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm" }, t("timeline.game.hints_used", { n: hintsUsed }) || `${hintsUsed} hint${hintsUsed === 1 ? "" : "s"} used`)), !hintHidden && attempts === 0 && keyboardLiftedIdx === null && items.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-700 italic flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", null, t("timeline.game.keyboard_hint") || "Keyboard: Enter to lift, \u2191/\u2193 to move, Enter to drop."), /* @__PURE__ */ React.createElement("button", { type: "button", "data-org-inline-btn": "true", onClick: () => setHintHidden(true), className: "min-w-11 min-h-11 rounded underline hover:text-slate-900 focus:ring-2 focus:ring-indigo-500", "aria-label": t("common.dismiss") || "Dismiss" }, "\xD7"))), /* @__PURE__ */ React.createElement("div", { className: "relative ps-8 sm:ps-0" }, /* @__PURE__ */ React.createElement("div", { "data-org-track": "true", className: "absolute left-3 sm:left-1/2 top-0 bottom-0 w-1.5 bg-indigo-100 rounded-full -translate-x-1/2 z-0" }), /* @__PURE__ */ React.createElement("div", { className: "space-y-6 sm:space-y-0", role: "list" }, items.map((item, idx) => {
     const colorClass = TIMELINE_PASTEL_COLORS[item.colorIdx % TIMELINE_PASTEL_COLORS.length];
     const isLeft = idx % 2 === 0;
     const isDragging = draggingIdx === idx;
@@ -2933,20 +3288,40 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
         onDragStart: (e) => handleDragStart(e, idx),
         onDragOver: (e) => handleDragOver(e, idx),
         onDragEnd: handleDragEnd,
-        onTouchStart: (e) => handleTouchStart(e, idx),
         onTouchMove: handleTouchMove,
         onTouchEnd: handleTouchEnd,
+        onTouchCancel: handleTouchEnd,
         className: `relative z-10 sm:flex sm:items-center sm:justify-between group rounded-2xl ${reducedMotion ? "" : "transition-all duration-300"} ${isDragging ? `opacity-20 ${reducedMotion ? "" : "scale-95"}` : "opacity-100"} ${isLifted ? `z-50 ring-4 ring-yellow-400 ring-offset-4 shadow-2xl ${reducedMotion ? "" : "scale-105"}` : ""}`,
         "data-help-key": "timeline_draggable_item",
         "data-sequence-step-id": item.id,
         "data-sequence-branch-group": item.branchGroup || void 0
       },
       /* @__PURE__ */ React.createElement("div", { className: `hidden sm:block sm:w-1/2 ${!isLeft ? "order-1" : "order-2"}` }),
-      /* @__PURE__ */ React.createElement("div", { "data-org-dot": isWon && isStepCorrect ? "won" : "idle", style: isWon && !reducedMotion ? { transitionDelay: `${Math.min(idx * 60, 600)}ms` } : void 0, className: `absolute left-3 sm:left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full border-4 border-white shadow-sm z-20 ${reducedMotion ? "" : "transition-all duration-300"} ${isWon && isStepCorrect ? `bg-green-500 ${reducedMotion ? "" : "scale-110"}` : "bg-indigo-300 group-hover:bg-indigo-500"}` }, isWon && isStepCorrect && /* @__PURE__ */ React.createElement("div", { className: `absolute -right-1 -top-1 text-green-700 opacity-75${reducedMotion ? "" : " animate-ping motion-reduce:animate-none"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 24, "aria-hidden": "true" }))),
-      /* @__PURE__ */ React.createElement("div", { className: `sm:w-1/2 ps-10 sm:ps-0 ${isLeft ? "sm:pe-12 sm:text-end order-1" : "sm:ps-12 sm:text-start order-2"} ${reducedMotion ? "" : "transition-all duration-300"}` }, /* @__PURE__ */ React.createElement("div", { "data-org-card": "true", "data-org-state": isWon ? "won" : isLifted ? "selected" : "idle", style: isWon && !reducedMotion ? { transitionDelay: `${Math.min(idx * 60, 600)}ms` } : void 0, className: `
+      /* @__PURE__ */ React.createElement("div", { "data-org-dot": earned && isStepCorrect ? "won" : "idle", style: isWon && !reducedMotion ? { transitionDelay: `${Math.min(idx * 60, 600)}ms` } : void 0, className: `absolute left-3 sm:left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full border-4 border-white shadow-sm z-20 ${reducedMotion ? "" : "transition-all duration-300"} ${earned && isStepCorrect ? `bg-green-500 ${reducedMotion ? "" : "scale-110"}` : "bg-indigo-300 group-hover:bg-indigo-500"}` }, earned && isStepCorrect && /* @__PURE__ */ React.createElement("div", { className: `absolute -right-1 -top-1 text-green-700 opacity-75${reducedMotion ? "" : " animate-ping motion-reduce:animate-none"}` }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 24, "aria-hidden": "true" }))),
+      /* @__PURE__ */ React.createElement("div", { className: `sm:w-1/2 ps-10 sm:ps-0 ${isLeft ? "sm:pe-12 sm:text-end order-1" : "sm:ps-12 sm:text-start order-2"} ${reducedMotion ? "" : "transition-all duration-300"}` }, /* @__PURE__ */ React.createElement("div", { "data-org-card": "true", "data-org-state": answerRevealed ? "example" : earned ? "won" : isLifted ? "selected" : "idle", style: isWon && !reducedMotion ? { transitionDelay: `${Math.min(idx * 60, 600)}ms` } : void 0, className: `
                                        relative p-5 rounded-2xl border-2 shadow-sm
-                                       ${isWon ? "bg-green-50 border-green-200 opacity-95" : `${colorClass} hover:shadow-md cursor-grab active:cursor-grabbing ${reducedMotion ? "" : "transition-all transform duration-200 hover:-translate-y-1"}`}
-                                   ` }, /* @__PURE__ */ React.createElement("div", { "data-org-badge": "true", className: `absolute top-3 ${isLeft ? "right-3 sm:left-3 sm:right-auto" : "right-3"} w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${isWon ? "bg-green-200 text-green-900" : "bg-black/10 text-slate-800"}` }, idx + 1), /* @__PURE__ */ React.createElement("div", { className: "pe-6 sm:px-2" }, isWon && (item.date || item.date_en) && /* @__PURE__ */ React.createElement("div", { "data-org-date": "true", className: `inline-block px-2 py-0.5 rounded-md text-xs font-black uppercase tracking-wider mb-2 bg-green-100 text-green-800 ${reducedMotion ? "" : "animate-in motion-reduce:animate-none zoom-in"}` }, item.date), showBranchMeta && /* @__PURE__ */ React.createElement("div", { className: `flex flex-wrap gap-1.5 mb-2 ${isLeft ? "sm:justify-end" : "justify-start"}` }, (item.branchGroup || item.branchLabel) && /* @__PURE__ */ React.createElement(
+                                       ${answerRevealed ? "bg-white border-indigo-200 text-slate-800" : earned ? "bg-green-50 border-green-200 opacity-95" : `${colorClass} hover:shadow-md cursor-grab active:cursor-grabbing ${reducedMotion ? "" : "transition-all transform duration-200 hover:-translate-y-1"}`}
+                                   ` }, /* @__PURE__ */ React.createElement("div", { "data-sequence-tools": true, className: "flex items-center gap-2 mb-1" }, /* @__PURE__ */ React.createElement("span", { "data-org-badge": "true", className: `min-w-6 h-6 px-1 rounded-full flex items-center justify-center text-xs font-black ${earned ? "bg-green-200 text-green-900" : "bg-black/10 text-slate-800"}` }, idx + 1), !isWon && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
+        "span",
+        {
+          "data-sequence-handle": true,
+          "aria-hidden": "true",
+          style: { touchAction: "none" },
+          onTouchStart: (e) => handleTouchStart(e, idx),
+          className: "flex-1 min-w-0 min-h-11 inline-flex items-center gap-1 cursor-grab select-none text-xs font-bold text-slate-700"
+        },
+        /* @__PURE__ */ React.createElement(GripVertical, { size: 20, "aria-hidden": "true" }),
+        " ",
+        /* @__PURE__ */ React.createElement("span", { className: "break-words" }, tr("games.progress.drag", "Drag"))
+      ), /* @__PURE__ */ React.createElement("div", { "data-org-move-pill": "true", role: "group", "aria-label": item.event, className: "flex gap-1 bg-white/95 rounded-xl shadow-sm border border-slate-300" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
+        e.stopPropagation();
+        pendingTimelineFocusRef.current = { movedId: item.id };
+        moveItem(idx, "up");
+      }, disabled: idx === 0, className: "min-w-11 min-h-11 inline-flex items-center justify-center text-slate-700 hover:text-indigo-700 disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 rounded", "aria-label": t("move_up"), "data-help-key": "timeline_move_up" }, /* @__PURE__ */ React.createElement(ArrowUp, { size: 18, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
+        e.stopPropagation();
+        pendingTimelineFocusRef.current = { movedId: item.id };
+        moveItem(idx, "down");
+      }, disabled: idx === items.length - 1, className: "min-w-11 min-h-11 inline-flex items-center justify-center text-slate-700 hover:text-indigo-700 disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 rounded", "aria-label": t("move_down"), "data-help-key": "timeline_move_down" }, /* @__PURE__ */ React.createElement(ArrowDown, { size: 18, "aria-hidden": "true" }))))), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 break-words" }, isWon && (item.date || item.date_en) && /* @__PURE__ */ React.createElement("div", { "data-org-date": earned ? "true" : "example", className: `inline-block px-2 py-0.5 rounded-md text-xs font-black uppercase tracking-wider mb-2 ${earned ? "bg-green-100 text-green-800" : "bg-indigo-50 text-indigo-800"} ${reducedMotion ? "" : "animate-in motion-reduce:animate-none zoom-in"}` }, item.date), showBranchMeta && /* @__PURE__ */ React.createElement("div", { className: `flex flex-wrap gap-1.5 mb-2 ${isLeft ? "sm:justify-end" : "justify-start"}` }, (item.branchGroup || item.branchLabel) && /* @__PURE__ */ React.createElement(
         "span",
         {
           "data-seq-branch-badge": item.branchGroup || item.branchLabel,
@@ -2983,10 +3358,10 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
           loading: "lazy",
           src: item.image,
           alt: item.decorative ? "" : isWon && item.date ? `${item.date}: ${item.alt || item.event || ""}` : item.alt || item.event || "",
-          className: `mx-auto mb-2 object-contain rounded-lg bg-white border ${isWon ? "border-green-200" : "border-slate-200"}`,
+          className: `mx-auto mb-2 object-contain rounded-lg bg-white border ${earned ? "border-green-200" : "border-slate-200"}`,
           style: { width: imageSize, height: imageSize }
         }
-      ), /* @__PURE__ */ React.createElement("div", { className: `text-sm font-bold leading-snug flex items-center gap-1 ${isWon ? "text-green-900" : ""}` }, isWon ? /* @__PURE__ */ React.createElement("span", null, item.event) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
+      ), /* @__PURE__ */ React.createElement("div", { className: `text-sm font-bold leading-snug flex items-center gap-1 ${earned ? "text-green-900" : ""}` }, isWon ? /* @__PURE__ */ React.createElement("span", null, item.event) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
         "button",
         {
           ref: (el) => itemButtonRefs.current[idx] = el,
@@ -2994,12 +3369,15 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
           "data-org-card-btn": "true",
           "aria-pressed": isLifted,
           "aria-label": `${item.event}. ${t("timeline.game.position_aria", { pos: idx + 1, total: items.length })}. ${isLifted ? t("timeline.game.lifted_aria") : t("timeline.game.lift_aria")}`,
+          onKeyDownCapture: (event) => {
+            if (event.key === "Escape") handleKeyDown(event, idx);
+          },
           onKeyDown: (event) => handleKeyDown(event, idx),
           onClick: () => toggleKeyboardLift(idx),
-          className: "min-h-11 flex-1 rounded-lg px-2 py-2 text-start focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+          className: "min-h-11 min-w-0 break-words flex-1 rounded-lg px-2 py-2 text-start focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
         },
         item.event
-      ), /* @__PURE__ */ React.createElement(SpeakButton, { text: item.event, size: 11 }))), !hideTranslations && item.event_en && /* @__PURE__ */ React.createElement("div", { className: `text-xs italic mt-1 ${isWon ? "text-green-800" : "text-slate-700"}` }, item.event_en), isWon && structureType === "branching" && nextTargetTitles.length > 0 && /* @__PURE__ */ React.createElement(
+      ), /* @__PURE__ */ React.createElement(SpeakButton, { text: item.event, size: 11 }))), !hideTranslations && item.event_en && /* @__PURE__ */ React.createElement("div", { className: `text-xs italic mt-1 ${earned ? "text-green-800" : "text-slate-700"}` }, item.event_en), isWon && structureType === "branching" && nextTargetTitles.length > 0 && /* @__PURE__ */ React.createElement(
         "div",
         {
           "data-seq-next-connector": "true",
@@ -3064,7 +3442,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
             },
             className: "w-full min-h-11 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white/90 hover:bg-indigo-50 text-xs font-semibold text-indigo-800 text-start flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
           },
-          /* @__PURE__ */ React.createElement("span", { className: "truncate" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, stepReasonTrimmed ? "\u2713 " : "\u270E "), stepReasonTrimmed ? tr("timeline.game.step_reason_saved_toggle", "Why does this step come here? (Note added)") : tr("timeline.game.step_reason_prompt", "Why does this step come here?")),
+          /* @__PURE__ */ React.createElement("span", { className: "min-w-0 break-words" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, stepReasonTrimmed ? "\u2713 " : "\u270E "), stepReasonTrimmed ? tr("timeline.game.step_reason_saved_toggle", "Why does this step come here? (Note added)") : tr("timeline.game.step_reason_prompt", "Why does this step come here?")),
           !stepReasonTrimmed && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-normal text-slate-600 shrink-0" }, tr("common.optional", "Optional"))
         ),
         !isReasonOpen && stepReasonTrimmed && /* @__PURE__ */ React.createElement(
@@ -3145,13 +3523,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
         },
         /* @__PURE__ */ React.createElement("span", { className: "font-bold text-indigo-900" }, tr("timeline.game.your_reason_label", "Your note"), ": "),
         stepReasonTrimmed
-      )), !isWon && /* @__PURE__ */ React.createElement("div", { className: "absolute top-1/2 -translate-y-1/2 end-2 text-black/15 p-1 group-hover:text-black/30" }, /* @__PURE__ */ React.createElement(GripVertical, { size: 20, "aria-hidden": "true" })), !isWon && /* @__PURE__ */ React.createElement("div", { "data-org-move-pill": "true", className: "absolute -right-3 top-1/2 -translate-y-1/2 flex flex-col gap-1 opacity-100 bg-white/95 rounded-full p-1 shadow-sm border border-slate-300" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
-        e.stopPropagation();
-        moveItem(idx, "up");
-      }, disabled: idx === 0, className: "min-w-11 min-h-11 inline-flex items-center justify-center text-slate-700 hover:text-indigo-700 disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 rounded", "aria-label": t("move_up"), "data-help-key": "timeline_move_up" }, /* @__PURE__ */ React.createElement(ArrowUp, { size: 14, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
-        e.stopPropagation();
-        moveItem(idx, "down");
-      }, disabled: idx === items.length - 1, className: "min-w-11 min-h-11 inline-flex items-center justify-center text-slate-700 hover:text-indigo-700 disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 rounded", "aria-label": t("move_down"), "data-help-key": "timeline_move_down" }, /* @__PURE__ */ React.createElement(ArrowDown, { size: 14, "aria-hidden": "true" })))))
+      ))))
     );
   })), structureType === "cycle" && items.length >= 2 && /* @__PURE__ */ React.createElement("div", { className: "mt-6 flex justify-center relative z-10" }, /* @__PURE__ */ React.createElement(
     "div",
@@ -3162,27 +3534,30 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     },
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u21BB"),
     /* @__PURE__ */ React.createElement("span", null, tr("timeline.game.cycle_wraps_connector", "Loops back to Step 1 (Cycle)"))
-  )))), isWon && /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto px-4 pb-6" }, /* @__PURE__ */ React.createElement(
+  )))), isWon && !recall && /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto px-4 pb-6" }, /* @__PURE__ */ React.createElement(
     GameReviewScreen,
     {
       score,
-      title: t("timeline.game.header"),
+      title: answerRevealed ? tr("games.progress.worked_example", "Worked example") : t("timeline.game.header"),
+      focusOnMount: true,
+      progress: { example: answerRevealed, firstCheck: firstCheckRef.current, attempts, hintsUsed: sessionHintsRef.current, answerRevealed: revealedThisSessionRef.current },
       items: items.map((item, idx) => {
         const ok = currentEvaluation.stepCorrect[idx] === true;
         const noteText = String(stepReasons[String(item.id)] || "").trim();
         const detail = !ok ? t("timeline.game.correct_position", { pos: item.originalIndex + 1 }) || `Correct position: ${item.originalIndex + 1}` : item.branchGroup ? `${tr("timeline.game.branch_label", "Branch")}: ${item.branchGroup}${item.branchLabel && item.branchLabel !== item.branchGroup ? ` \u2014 ${item.branchLabel}` : ""}` : structureType === "cycle" && idx === items.length - 1 && items.length >= 2 ? `${tr("timeline.game.cycles_back_to", "Cycles back to")}: ${items[0].event}` : null;
         return {
-          label: `${idx + 1}. ${item.event}`,
+          label: answerRevealed ? item.event : `${idx + 1}. ${item.event}`,
           detail,
           note: noteText ? `${tr("timeline.game.your_reason_label", "Your note")}: ${noteText}` : void 0,
           status: ok ? "correct" : "incorrect"
         };
       }),
+      onRecall: challenge ? () => setRecall(challenge) : void 0,
       onPlayAgain: reset,
       onClose,
       t
     }
-  ))), /* @__PURE__ */ React.createElement("div", { "data-org-bank": "true", className: "p-4 bg-white border-t border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-20" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-700 uppercase tracking-wider" }, isWon ? /* @__PURE__ */ React.createElement("span", { "data-org-complete-status": "true", className: "text-green-700 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 16, "aria-hidden": "true" }), " ", t("timeline.game.complete")) : t("timeline.game.attempts", { attempts })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-3" }, /* @__PURE__ */ React.createElement(
+  ))), /* @__PURE__ */ React.createElement("div", { "data-org-bank": "true", hidden: !!recall, style: recall ? { display: "none" } : void 0, className: "p-4 bg-white border-t border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-20" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-700 uppercase tracking-wider" }, answerRevealed ? tr("games.progress.worked_example", "Worked example") : earned ? /* @__PURE__ */ React.createElement("span", { "data-org-complete-status": "true", className: "text-green-700 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 16, "aria-hidden": "true" }), " ", t("timeline.game.complete")) : t("timeline.game.attempts", { attempts })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-3" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -3200,15 +3575,17 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       type: "button",
       onClick: useHint,
       "data-org-hint-btn": "true",
-      className: "min-h-11 px-5 py-2.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2",
+      className: "min-h-11 px-5 py-2.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition-colors flex items-center gap-2 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2",
       "aria-label": t("timeline.game.hint_aria") || "Use a hint",
+      "aria-describedby": "sequence-move-cost",
       title: t("timeline.game.hint_tooltip") || "Move one item to its correct position (-15 pts)",
       "data-help-key": "timeline_hint_btn"
     },
-    "\u{1F4A1} ",
     t("timeline.game.hint") || "Hint",
     " ",
-    /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold" }, "(", Math.ceil(items.length / 3) - hintsUsed, " ", t("common.left") || "left", ")")
+    /* @__PURE__ */ React.createElement("bdi", { dir: "ltr", id: "sequence-move-cost", className: "text-xs font-bold" }, gamePointsLabel(t, -15)),
+    " ",
+    /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, "(", Math.ceil(items.length / 3) - hintsUsed, " ", t("common.left") || "left", ")")
   ), !isWon && /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -3238,7 +3615,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
       type: "button",
       "aria-label": t("common.check_order"),
       onClick: checkOrder,
-      disabled: items.length === 0,
+      disabled: items.length === 0 || lastCorrectCount !== null,
       "data-org-primary-btn": "true",
       className: "min-h-11 px-6 py-2.5 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg shadow-indigo-200 hover:shadow-indigo-300 flex items-center gap-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed",
       "data-help-key": "timeline_check_btn"
@@ -3248,11 +3625,29 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     t("timeline.game.check_order")
   ))));
 });
-const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, onScoreUpdate, onGameComplete, onExplainIncorrect, imageScale, onImageScaleChange, allowAddItems = true, placementReasons: initialPlacementReasons, onPlacementReasonsChange }) => {
+const ConceptSortGame = React.memo(({ data, resourceInstanceId, onClose, playSound, onGenerateItem, onScoreUpdate, onGameComplete, onExplainIncorrect, imageScale, onImageScaleChange, allowAddItems = true, placementReasons: initialPlacementReasons, onPlacementReasonsChange }) => {
   const _imgScale = typeof imageScale === "number" && imageScale >= 0.5 && imageScale <= 3 ? imageScale : 2;
   const _imgPx = Math.round(64 * _imgScale);
   const { t } = useContext(LanguageContext);
   const tr = (key, fallback) => gameMessage(t, key, fallback);
+  const playableIds = (cards, existing = []) => {
+    const claimed = new Set(existing.map((it) => String(it.id)));
+    const reserved = new Set(cards.map((it) => String(it.id)));
+    return cards.map((card, index) => {
+      const raw = card.id;
+      const key = String(raw ?? "");
+      const safe = (typeof raw === "string" || Number.isFinite(raw)) && key.trim() && !["__proto__", "prototype", "constructor"].includes(key) && !claimed.has(key);
+      let id = raw;
+      if (!safe) {
+        let serial = index + existing.length;
+        do {
+          id = "sort-card-" + serial++;
+        } while (claimed.has(id) || reserved.has(id));
+      }
+      claimed.add(String(id));
+      return { ...card, id };
+    });
+  };
   const normalizePlacementReasons = (raw) => {
     const out = {};
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
@@ -3296,40 +3691,27 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
   const scoreTrackerRef = useRef(null);
   const sessionMissRef = useRef(false);
   const firstMissesRef = useRef(null);
+  const firstCheckRef = useRef(null);
+  const [recall, setRecall] = useState(null);
+  const boardRevision = useRef(0);
+  const checkedBoardRef = useRef(null);
+  const invalidateBoard = () => {
+    boardRevision.current += 1;
+    setRecall(null);
+    checkedBoardRef.current = null;
+    setIsAdding(false);
+    setDraggedItem(null);
+    setKeyboardSelectedItemId(null);
+  };
   const deckScrollRef = useRef(null);
-  const deckBarRef = useRef(null);
-  const [deckBarHeight, setDeckBarHeight] = useState(0);
   const [isDeckCollapsed, setIsDeckCollapsed] = useState(false);
   const [deckCanScrollRight, setDeckCanScrollRight] = useState(false);
   const [deckCanScrollLeft, setDeckCanScrollLeft] = useState(false);
-  useEffect(() => {
-    const el = deckBarRef.current;
-    if (!el) return void 0;
-    const measure = () => setDeckBarHeight(el.offsetHeight || 0);
-    measure();
-    let ro = null;
-    try {
-      if (typeof ResizeObserver === "function") {
-        ro = new ResizeObserver(measure);
-        ro.observe(el);
-      }
-    } catch (_) {
-      ro = null;
-    }
-    window.addEventListener("resize", measure);
-    return () => {
-      try {
-        if (ro) ro.disconnect();
-      } catch (_) {
-      }
-      window.removeEventListener("resize", measure);
-    };
-  }, [isDeckCollapsed]);
   const menuRef = useRef(null);
   const conceptSortDialogRef = useRef(null);
   const conceptSortCloseRef = useRef(null);
   const pendingConceptFocusRef = useRef(null);
-  useGameDialogFocus(conceptSortDialogRef, conceptSortCloseRef, onClose);
+  useGameDialogFocus(conceptSortDialogRef, conceptSortCloseRef, recall ? () => setRecall(null) : onClose);
   React.useLayoutEffect(() => {
     const pending = pendingConceptFocusRef.current;
     if (!pending) return;
@@ -3355,6 +3737,9 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     panel.addEventListener("keydown", onPanelKeyDown);
     return () => panel.removeEventListener("keydown", onPanelKeyDown);
   }, [openReasonItemId]);
+  const requireReasons = data?.requireReasons === true;
+  const reasonNeeded = tr("resource_nav.adjust.need_reason", "Give a reason for each placement before checking. Reasons do not change your score.");
+  const missingReasons = requireReasons ? items.filter((i) => i.currentContainer !== null && !String(placementReasons[String(i.id)] || i.placementReason || "").trim()) : [];
   const isWon = isChecked && items.length > 0 && items.every((i) => i.currentContainer === i.categoryId);
   const pastelColors = [
     "bg-blue-50 border-blue-200 hover:border-blue-300",
@@ -3386,17 +3771,26 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     const cats = (Array.isArray(data.categories) ? data.categories : []).filter((c) => c && c.id != null && c.id !== "" && !seenCats.has(String(c.id)) && seenCats.add(String(c.id)));
     const idByKey = new Map(cats.map((c) => [String(c.id), c.id]));
     const allItems = (Array.isArray(data.items) ? data.items : []).filter(Boolean);
-    const rawItems = allItems.filter((it) => idByKey.has(String(it.categoryId))).map((it) => ({ ...it, categoryId: idByKey.get(String(it.categoryId)) }));
+    const rawItems = allItems.filter((it) => idByKey.has(String(it.categoryId))).map((it) => ({
+      ...it,
+      ...data.hidePictures === true ? { image: null } : {},
+      categoryId: idByKey.get(String(it.categoryId))
+    }));
     setBuckets(cats);
     setOrphanCount(allItems.length - rawItems.length);
     setUnplayable(cats.length === 0 || rawItems.length === 0);
     scoreTrackerRef.current = makeSortScoreTracker();
     sessionMissRef.current = false;
     firstMissesRef.current = null;
+    firstCheckRef.current = null;
+    invalidateBoard();
+    setNewItemText("");
+    setAnnouncement("");
+    setIsDeckCollapsed(false);
     const seedReasons = normalizePlacementReasons(initialPlacementReasonsRef.current);
-    const initItems = rawItems.map((item, i) => ({
+    const initItems = playableIds(rawItems).map((item) => ({
       ...item,
-      currentContainer: "deck",
+      currentContainer: null,
       placementReason: seedReasons[String(item.id)] || "",
       colorIdx: Math.floor(Math.random() * pastelColors.length)
     }));
@@ -3455,11 +3849,11 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
   const handleDrop = (e, targetContainerId) => {
     e.preventDefault();
     if (isChecked || !draggedItem || lockedIds.has(draggedItem.id)) return;
-    if (targetContainerId === "deck" && openReasonItemId === draggedItem.id) setOpenReasonItemId(null);
+    if (targetContainerId === null && openReasonItemId === draggedItem.id) setOpenReasonItemId(null);
     setItems((prev) => prev.map(
       (item) => item.id === draggedItem.id ? { ...item, currentContainer: targetContainerId } : item
     ));
-    const bucketLabel = targetContainerId === "deck" ? t("concept_sort.unsorted_aria") || "unsorted deck" : (buckets.find((b) => b.id === targetContainerId) || {}).label || targetContainerId;
+    const bucketLabel = targetContainerId === null ? t("concept_sort.unsorted_aria") || "unsorted deck" : (buckets.find((b) => b.id === targetContainerId) || {}).label || targetContainerId;
     setAnnouncement(`${draggedItem.content}: ${t("concept_sort.announce.moved_to") || "moved to"} ${bucketLabel}`);
     setDraggedItem(null);
     if (playSound) playSound("click");
@@ -3478,14 +3872,14 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     }
   };
   const handleKeyboardMove = (targetContainerId) => {
-    if (!keyboardSelectedItemId) return;
+    if (keyboardSelectedItemId == null || isChecked || lockedIds.has(keyboardSelectedItemId)) return;
     const movedItem = items.find((it) => it.id === keyboardSelectedItemId);
-    if (targetContainerId === "deck" && openReasonItemId === keyboardSelectedItemId) setOpenReasonItemId(null);
+    if (targetContainerId === null && openReasonItemId === keyboardSelectedItemId) setOpenReasonItemId(null);
     pendingConceptFocusRef.current = { itemId: keyboardSelectedItemId };
     setItems((prev) => prev.map(
       (item) => item.id === keyboardSelectedItemId ? { ...item, currentContainer: targetContainerId } : item
     ));
-    const bucketLabel = targetContainerId === "deck" ? t("concept_sort.unsorted_aria") || "unsorted deck" : (buckets.find((b) => b.id === targetContainerId) || {}).label || targetContainerId;
+    const bucketLabel = targetContainerId === null ? t("concept_sort.unsorted_aria") || "unsorted deck" : (buckets.find((b) => b.id === targetContainerId) || {}).label || targetContainerId;
     if (movedItem) {
       setAnnouncement(`${movedItem.content}: ${t("concept_sort.announce.moved_to") || "moved to"} ${bucketLabel}`);
     }
@@ -3493,13 +3887,13 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     if (playSound) playSound("click");
   };
   useEffect(() => {
-    if (keyboardSelectedItemId && menuRef.current) {
+    if (keyboardSelectedItemId != null && menuRef.current) {
       const firstButton = menuRef.current.querySelector("button[data-move-here]");
       if (firstButton) firstButton.focus();
     }
   }, [keyboardSelectedItemId]);
   const handleAddItem = async () => {
-    if (!newItemText.trim()) return;
+    if (!allowAddItems || !newItemText.trim() || isAdding || isChecked) return;
     if (_gamesCheckCrisisText(newItemText)) {
       const crisisMsg = "You matter, and help is available right now. Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 911 in an emergency. Please reach out to a trusted adult.";
       setAnnouncement(crisisMsg);
@@ -3516,9 +3910,11 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       if (typeof window !== "undefined" && window.AlloFlowUX && typeof window.AlloFlowUX.toast === "function") window.AlloFlowUX.toast(message, "info");
       return;
     }
+    const revision = boardRevision.current;
     setIsAdding(true);
     try {
       const newItem = await Promise.resolve(onGenerateItem(newItemText, buckets));
+      if (boardRevision.current !== revision || gamesTextAiOff()) return;
       const home = newItem ? buckets.find((b) => String(b.id) === String(newItem.categoryId)) : null;
       if (newItem && !home) {
         const message = t("concept_sort.add_item_no_category") || "That card could not be matched to one of these categories. Try different words.";
@@ -3527,9 +3923,9 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       } else if (newItem) {
         setIsChecked(false);
         setItems((prev) => [...prev, {
-          ...newItem,
+          ...playableIds([newItem], prev)[0],
           categoryId: home.id,
-          currentContainer: "deck",
+          currentContainer: null,
           colorIdx: prev.length + Math.floor(Math.random() * 10)
         }]);
         setNewItemText("");
@@ -3538,18 +3934,31 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     } catch (e) {
       warnLog("Add item failed", e);
     } finally {
-      setIsAdding(false);
+      if (boardRevision.current === revision) setIsAdding(false);
     }
   };
   const checkAnswers = () => {
-    if (unplayable) return;
+    if (unplayable || isChecked || !items.length || checkedBoardRef.current === items || items.some((i) => i.currentContainer === null)) return;
+    if (missingReasons.length) {
+      const id = missingReasons[0].id;
+      setAnnouncement(reasonNeeded);
+      if (openReasonItemId === id) reasonPanelRef.current?.querySelector("textarea")?.focus();
+      else {
+        pendingConceptFocusRef.current = { reasonInputId: id };
+        setOpenReasonItemId(id);
+      }
+      return;
+    }
+    invalidateBoard();
+    checkedBoardRef.current = items;
+    setAttempts(attempts + 1);
     let correctCount = 0;
     let incorrectCount = 0;
     let delta = 0;
     if (!scoreTrackerRef.current) scoreTrackerRef.current = makeSortScoreTracker();
     const tracker = scoreTrackerRef.current;
     items.forEach((item) => {
-      if (item.currentContainer !== "deck") {
+      if (item.currentContainer !== null) {
         if (item.currentContainer === item.categoryId) {
           correctCount++;
           delta += tracker.correct(item.id);
@@ -3561,6 +3970,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     });
     const earnedPoints = Math.max(0, score + delta);
     const total = items.length;
+    if (!firstCheckRef.current) firstCheckRef.current = { correct: correctCount, total };
     pendingConceptFocusRef.current = { selector: correctCount === total ? '[role="region"] h3' : '[data-help-key="concept_sort_retry_incorrect"]' };
     setScore(earnedPoints);
     setBestScore((prev) => Math.max(prev, earnedPoints));
@@ -3568,7 +3978,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     setIsChecked(true);
     const cleanedPlacementReasons = {};
     items.forEach((it) => {
-      if (it.currentContainer !== "deck") {
+      if (it.currentContainer !== null) {
         const note = String(placementReasons[String(it.id)] || it.placementReason || "").trim();
         if (note) cleanedPlacementReasons[String(it.id)] = note;
       }
@@ -3583,7 +3993,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       );
     }
     if (onScoreUpdate && correctCount === total) onScoreUpdate(earnedPoints, "Concept Sort Complete");
-    const incorrectPlacements = items.filter((it) => it.currentContainer !== "deck" && it.currentContainer !== it.categoryId).map((it) => {
+    const incorrectPlacements = items.filter((it) => it.currentContainer !== null && it.currentContainer !== it.categoryId).map((it) => {
       const placedCat = (data.categories || []).find((c) => c.id === it.currentContainer);
       const correctCat = (data.categories || []).find((c) => c.id === it.categoryId);
       return {
@@ -3610,6 +4020,8 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
           // "Fix the N incorrect" or a Reset reports its first misplacements.
           isPerfect: !sessionMissRef.current,
           attempts: attempts + 1,
+          firstCheck: { ...firstCheckRef.current },
+          ...resourceInstanceId ? { resourceInstanceId } : {},
           bestScore: Math.max(bestScore, earnedPoints),
           incorrectPlacements: firstMissesRef.current || [],
           ...hasPlacementReasons ? { placementReasons: cleanedPlacementReasons } : {}
@@ -3624,6 +4036,8 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
           totalItems: total,
           isPerfect: false,
           attempts: attempts + 1,
+          firstCheck: { ...firstCheckRef.current },
+          ...resourceInstanceId ? { resourceInstanceId } : {},
           bestScore: Math.max(bestScore, earnedPoints),
           incorrectPlacements,
           ...hasPlacementReasons ? { placementReasons: cleanedPlacementReasons } : {}
@@ -3647,13 +4061,16 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       const correct = buckets.find((b) => b.id === item.categoryId);
       const chosen = buckets.find((b) => b.id === item.currentContainer);
       const text = await Promise.resolve(onExplainIncorrect(item, correct, chosen));
+      if (checkedBoardRef.current !== items) return;
       setExplanations((prev) => ({ ...prev, [item.id]: text || t("concept_sort.why_none") || "No explanation available." }));
     } catch (e) {
+      if (checkedBoardRef.current !== items) return;
       setExplanations((prev) => ({ ...prev, [item.id]: t("concept_sort.why_failed") || "Couldn't generate an explanation right now." }));
     }
   };
+  const challenge = useMemo(() => isWon ? sortRecall(t, items, buckets, firstMissesRef.current) : null, [isWon, t, items, buckets]);
   const reset = () => {
-    const resetItems = items.map((i) => ({ ...i, currentContainer: "deck", placementReason: "" }));
+    const resetItems = items.map((i) => ({ ...i, currentContainer: null, placementReason: "" }));
     for (let i = resetItems.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [resetItems[i], resetItems[j]] = [resetItems[j], resetItems[i]];
@@ -3662,9 +4079,11 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     setIsDeckCollapsed(false);
     setItems(resetItems);
     setIsChecked(false);
-    setScore(0);
-    scoreTrackerRef.current = makeSortScoreTracker();
-    setAttempts((prev) => prev + 1);
+    invalidateBoard();
+    if (isWon) {
+      setScore(0);
+      scoreTrackerRef.current = makeSortScoreTracker();
+    }
     setExplanations({});
     placementReasonsRef.current = {};
     setPlacementReasons({});
@@ -3678,17 +4097,17 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
   };
   const retryIncorrect = () => {
     if (!isChecked) return;
-    const correctIds = new Set(items.filter((i) => i.currentContainer !== "deck" && i.currentContainer === i.categoryId).map((i) => i.id));
-    const returned = items.filter((i) => i.currentContainer !== "deck" && i.currentContainer !== i.categoryId);
+    const correctIds = new Set(items.filter((i) => i.currentContainer !== null && i.currentContainer === i.categoryId).map((i) => i.id));
+    const returned = items.filter((i) => i.currentContainer !== null && i.currentContainer !== i.categoryId);
     if (!returned.length) return;
     pendingConceptFocusRef.current = { itemId: returned[0].id };
     setIsDeckCollapsed(false);
-    const nextItems = items.map((i) => correctIds.has(i.id) ? i : { ...i, currentContainer: "deck" });
+    const nextItems = items.map((i) => correctIds.has(i.id) ? i : { ...i, currentContainer: null });
     setItems(nextItems);
     setLockedIds(correctIds);
     setIsChecked(false);
     setOpenReasonItemId(null);
-    setAttempts((prev) => prev + 1);
+    invalidateBoard();
     setExplanations((prev) => {
       const next = { ...prev };
       returned.forEach((i) => {
@@ -3701,15 +4120,15 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     setAnnouncement(tmpl ? tmpl.replace("{kept}", String(correctIds.size)).replace("{returned}", String(returned.length)) : `${correctIds.size} correct card${correctIds.size === 1 ? "" : "s"} kept in place. ${returned.length} returned to the deck to sort again.`);
     if (playSound) playSound("click");
   };
-  const incorrectPlacedCount = isChecked ? items.filter((i) => i.currentContainer !== "deck" && i.currentContainer !== i.categoryId).length : 0;
+  const incorrectPlacedCount = isChecked ? items.filter((i) => i.currentContainer !== null && i.currentContainer !== i.categoryId).length : 0;
   const renderCard = (item) => {
     const isLongTextCard = String(item.content || "").length > 80;
     const authoredExplanation = typeof item.explanation === "string" && item.explanation.length <= 1500 ? item.explanation.trim() : "";
-    const canReview = isChecked && item.currentContainer !== "deck";
+    const canReview = isChecked && item.currentContainer !== null;
     const imageDescription = item.image ? matchingImageDescription(item) : "";
     const cardDescription = imageDescription && imageDescription !== item.content ? `${item.content}. ${imageDescription}` : item.content;
     let statusClass = `${pastelColors[item.colorIdx % pastelColors.length]} border-2`;
-    if (isChecked && item.currentContainer !== "deck") {
+    if (isChecked && item.currentContainer !== null) {
       if (item.currentContainer === item.categoryId) {
         statusClass = "border-green-500 bg-green-50 ring-2 ring-green-200";
       } else {
@@ -3721,12 +4140,12 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     }
     const locked = lockedIds.has(item.id);
     if (locked && !isChecked) statusClass = "border-green-500 bg-green-50 ring-2 ring-green-200 cursor-default";
-    const cardAriaLabel = locked ? `${cardDescription}. ${gameMessage(t, "concept_sort.locked_aria", "Correct and locked in place.")}` : canReview ? `${cardDescription}. ${item.currentContainer === item.categoryId ? gameMessage(t, "common.correct", "Correct") : gameMessage(t, "common.incorrect", "Incorrect")}. ${gameMessage(t, "concept_sort.sorted_aria", "Sorted")}: ${buckets.find((b) => b.id === item.currentContainer)?.label || item.currentContainer}.` : `${cardDescription}. ${item.currentContainer === "deck" ? t("concept_sort.unsorted_aria") : t("concept_sort.sorted_aria")}. ${t("concept_sort.move_aria")}`;
+    const cardAriaLabel = locked ? `${cardDescription}. ${gameMessage(t, "concept_sort.locked_aria", "Correct and locked in place.")}` : canReview ? `${cardDescription}. ${item.currentContainer === item.categoryId ? gameMessage(t, "common.correct", "Correct") : gameMessage(t, "common.incorrect", "Incorrect")}. ${gameMessage(t, "concept_sort.sorted_aria", "Sorted")}: ${buckets.find((b) => b.id === item.currentContainer)?.label || item.currentContainer}.` : `${cardDescription}. ${item.currentContainer === null ? t("concept_sort.unsorted_aria") : t("concept_sort.sorted_aria")}. ${t("concept_sort.move_aria")}`;
     const isInteractiveCard = !isChecked && !locked;
-    const isPlaced = item.currentContainer !== "deck";
+    const isPlaced = item.currentContainer !== null;
     const cardReasonRaw = typeof placementReasons[String(item.id)] === "string" ? placementReasons[String(item.id)] : typeof item.placementReason === "string" ? item.placementReason : "";
     const cardReasonTrimmed = cardReasonRaw.trim();
-    const reasonRequested = item.askReason === true;
+    const reasonRequested = requireReasons || item.askReason === true;
     const isReasonOpen = isPlaced && isInteractiveCard && openReasonItemId === item.id;
     const placedBucketLabel = isPlaced ? buckets.find((b) => b.id === item.currentContainer)?.label || item.currentContainer : "";
     const safeItemDomId = String(item.id).replace(/[^a-zA-Z0-9_-]/g, "_");
@@ -3744,7 +4163,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       "div",
       {
         key: item.id,
-        "data-cs-card-state": isChecked && item.currentContainer !== "deck" ? item.currentContainer === item.categoryId ? "correct" : "wrong" : keyboardSelectedItemId === item.id ? "selected" : locked ? "locked" : "idle",
+        "data-cs-card-state": isChecked && item.currentContainer !== null ? item.currentContainer === item.categoryId ? "correct" : "wrong" : keyboardSelectedItemId === item.id ? "selected" : locked ? "locked" : "idle",
         "data-concept-sort-item-id": isInteractiveCard ? void 0 : item.id,
         "data-help-key": isInteractiveCard ? void 0 : "concept_sort_card_item",
         "data-locked": locked ? "true" : void 0,
@@ -3846,6 +4265,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
           "textarea",
           {
             id: reasonInputId,
+            required: requireReasons,
             "data-concept-sort-reason-input": item.id,
             rows: 2,
             maxLength: 500,
@@ -3856,7 +4276,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
           }
         ),
         reasonCrisisMsg && /* @__PURE__ */ React.createElement("div", { role: "alert", "data-cs-reason-crisis": "true", className: "rounded border border-rose-300 bg-rose-50 p-2 text-xs font-semibold text-rose-900" }, reasonCrisisMsg),
-        /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, reasonRequested ? tr("concept_sort.placement_reason_requested_hint", "Your teacher asked for a reason on this card. It does not change your score.") : tr("concept_sort.placement_reason_optional_hint", "Optional note \u2014 never required to sort")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5" }, cardReasonTrimmed && /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, requireReasons ? reasonNeeded : reasonRequested ? tr("concept_sort.placement_reason_requested_hint", "Your teacher asked for a reason on this card. It does not change your score.") : tr("concept_sort.placement_reason_optional_hint", "Optional note \u2014 never required to sort")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5" }, cardReasonTrimmed && /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
@@ -3890,7 +4310,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
         /* @__PURE__ */ React.createElement("span", { className: "font-bold text-indigo-900" }, tr("concept_sort.your_reason_label", "Your note"), ": "),
         cardReasonTrimmed
       ),
-      isChecked && item.currentContainer !== "deck" && item.currentContainer !== item.categoryId && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "data-gm-end-neg": "2", className: "absolute -top-2 -end-2 bg-red-700 text-white rounded-full p-0.5" }, /* @__PURE__ */ React.createElement(X, { size: 12 })), /* @__PURE__ */ React.createElement("div", { className: "mt-1 text-xs font-bold text-red-800 text-center leading-tight" }, "\u2717 \u2192 ", buckets.find((b) => b.id === item.categoryId)?.label), !authoredExplanation && onExplainIncorrect && !studentAiOff && (() => {
+      isChecked && item.currentContainer !== null && item.currentContainer !== item.categoryId && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "data-gm-end-neg": "2", className: "absolute -top-2 -end-2 bg-red-700 text-white rounded-full p-0.5" }, /* @__PURE__ */ React.createElement(X, { size: 12 })), /* @__PURE__ */ React.createElement("div", { className: "mt-1 text-xs font-bold text-red-800 text-center leading-tight" }, "\u2717 \u2192 ", buckets.find((b) => b.id === item.categoryId)?.label), !authoredExplanation && onExplainIncorrect && !studentAiOff && (() => {
         const whyLabel = explanations[item.id] === "loading" ? t("concept_sort.why_loading") || "\u2026" : explanations[item.id] ? t("concept_sort.why_hide") || "Hide why" : t("concept_sort.why_label") || "Why?";
         const whyAria = explanations[item.id] === "loading" ? t("games.explain_loading_aria") || "Loading explanation" : explanations[item.id] ? `${whyLabel} \u2014 ${item.content}` : t("games.explain_incorrect_aria") || "Why? Explain why this was incorrect";
         return /* @__PURE__ */ React.createElement(
@@ -3923,7 +4343,8 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       )
     );
   };
-  const deckItems = useMemo(() => items.filter((i) => i.currentContainer === "deck"), [items]);
+  const selectedCard = keyboardSelectedItemId == null ? null : items.find((i) => i.id === keyboardSelectedItemId);
+  const deckItems = useMemo(() => items.filter((i) => i.currentContainer === null), [items]);
   const resolveBucketStyles = (rawColor) => {
     const fallbackKey = "blue";
     if (!rawColor) return bucketColorMap[fallbackKey];
@@ -3949,19 +4370,34 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       window.removeEventListener("resize", checkScroll);
     };
   }, [deckItems.length, isDeckCollapsed]);
+  const canAddCard = allowAddItems && !studentAiOff && !!onGenerateItem && !isChecked;
+  React.useLayoutEffect(() => {
+    if (canAddCard || !isAdding) return;
+    boardRevision.current += 1;
+    setIsAdding(false);
+    setNewItemText("");
+  }, [canAddCard, isAdding]);
+  const showCardRow = !isChecked && (deckItems.length > 0 || canAddCard);
+  const placementSummary = recallText(t, "games.progress.sorted", "{correct} of {total} cards sorted correctly", {
+    correct: items.length - incorrectPlacedCount,
+    total: items.length
+  });
   useEffect(() => {
     if (hasUsedKeyboardCard || hintAutoHidden) return;
     const id = setTimeout(() => setHintAutoHidden(true), 15e3);
     return () => clearTimeout(id);
   }, [hasUsedKeyboardCard, hintAutoHidden]);
-  return /* @__PURE__ */ React.createElement("div", { ref: conceptSortDialogRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "concept-sort-game-title", className: `fixed inset-0 z-[200] bg-slate-50 flex flex-col${useReducedMotion() ? "" : " animate-in motion-reduce:animate-none fade-in duration-300"}`, "data-help-key": "concept_sort_game" }, /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, announcement), /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: "p-4 bg-indigo-600 text-white flex justify-between items-center shrink-0 shadow-md z-20", style: { flexWrap: "wrap", gap: "0.5rem" } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "concept-sort-game-title", className: "font-bold text-lg flex items-center gap-2", "data-help-key": "concept_sort_header" }, /* @__PURE__ */ React.createElement(Filter, { size: 20, className: "text-yellow-300" }), " ", t("concept_sort.title")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-100" }, t("concept_sort.subtitle"))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-4" }, /* @__PURE__ */ React.createElement("div", { "data-cs-score-pill": "true", className: "bg-indigo-800/50 px-4 py-1.5 rounded-full border border-indigo-500 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Trophy, { size: 14, className: "text-yellow-300" }), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-sm" }, gamePointsLabel(t, score))), /* @__PURE__ */ React.createElement(GameThemeToggle, null), /* @__PURE__ */ React.createElement("button", { ref: conceptSortCloseRef, type: "button", onClick: onClose, className: "min-w-11 min-h-11 inline-flex items-center justify-center hover:bg-indigo-500 rounded-full transition-colors focus:ring-2 focus:ring-white", "aria-label": t("concept_sort.close_aria") }, /* @__PURE__ */ React.createElement(X, { size: 24, "aria-hidden": "true" })))), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { ref: conceptSortDialogRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "concept-sort-game-title", className: `fixed inset-0 z-[200] bg-slate-50 flex flex-col${useReducedMotion() ? "" : " animate-in motion-reduce:animate-none fade-in duration-300"}`, "data-help-key": "concept_sort_game" }, /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, announcement), /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: "p-4 bg-indigo-600 text-white flex justify-between items-center shrink-0 shadow-md z-20", style: { flexWrap: "wrap", gap: "0.5rem" } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "concept-sort-game-title", className: "font-bold text-lg flex items-center gap-2", "data-help-key": "concept_sort_header" }, /* @__PURE__ */ React.createElement(Filter, { size: 20, className: "text-yellow-300" }), " ", t("concept_sort.title")), !isWon && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-100" }, tr("games.progress.sort_intro", "Choose a card, then a group. You can also drag it."))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-4" }, /* @__PURE__ */ React.createElement("div", { hidden: !!recall, style: recall ? { display: "none" } : void 0, "data-cs-score-pill": "true", className: "bg-indigo-800/50 px-4 py-1.5 rounded-full border border-indigo-500 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Trophy, { size: 14, className: "text-yellow-300" }), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-sm" }, gamePointsLabel(t, score))), /* @__PURE__ */ React.createElement(GameThemeToggle, null), /* @__PURE__ */ React.createElement("span", { "data-game-help-slot": "", className: "empty:hidden" }), /* @__PURE__ */ React.createElement("button", { ref: conceptSortCloseRef, type: "button", onClick: onClose, className: "min-w-11 min-h-11 inline-flex items-center justify-center hover:bg-indigo-500 rounded-full transition-colors focus:ring-2 focus:ring-white", "aria-label": t("concept_sort.close_aria") }, /* @__PURE__ */ React.createElement(X, { size: 24, "aria-hidden": "true" })))), /* @__PURE__ */ React.createElement(
     "div",
     {
-      className: "flex-grow overflow-y-auto p-6 relative",
-      style: { paddingBottom: (deckBarHeight ? deckBarHeight + 24 : 200) + "px" }
+      "data-sort-board": true,
+      className: "flex-grow min-h-0 overflow-y-auto p-6 relative",
+      style: { paddingBottom: "24px" }
     },
     unplayable && /* @__PURE__ */ React.createElement("div", { role: "alert", "data-concept-sort-unplayable": "true", className: "max-w-xl mx-auto mt-8 p-6 bg-amber-50 border-2 border-amber-300 rounded-xl text-center text-amber-900" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, t("concept_sort.not_playable_title") || "This sort is not ready to play yet."), /* @__PURE__ */ React.createElement("p", { className: "text-sm mt-2" }, t("concept_sort.not_playable_body") || "It needs at least one category and one card that belongs to it. A teacher can fix it in the review panel.")),
-    /* @__PURE__ */ React.createElement("div", { ref: menuRef, className: "flex flex-wrap justify-center gap-6 mb-12 min-h-[300px]" }, !unplayable && buckets.map((bucket) => {
+    requireReasons && !isChecked && !unplayable && !recall && /* @__PURE__ */ React.createElement("p", { "data-cs-required": true, className: "mb-3 rounded-xl bg-indigo-50 p-3 text-sm font-semibold text-indigo-900" }, reasonNeeded),
+    recall && /* @__PURE__ */ React.createElement(OrganizerRecall, { t, challenge: recall, onBack: () => setRecall(null) }),
+    /* @__PURE__ */ React.createElement("div", { ref: menuRef, hidden: !!recall, style: recall ? { display: "none" } : void 0, className: "flex flex-wrap justify-center gap-6 mb-12 min-h-[300px]" }, !unplayable && buckets.map((bucket) => {
       const styles = resolveBucketStyles(bucket.color);
       return /* @__PURE__ */ React.createElement(
         "div",
@@ -3973,15 +4409,17 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
           className: `flex-1 min-w-[250px] max-w-sm bg-slate-100 rounded-xl border-2 border-dashed transition-all p-4 flex flex-col ${isChecked ? "border-slate-300" : draggedItem ? "border-indigo-400 ring-2 ring-indigo-100" : "border-slate-300 hover:border-indigo-400 hover:bg-slate-50"}`
         },
         /* @__PURE__ */ React.createElement("div", { "data-cs-bucket-header": "true", className: `flex items-center justify-center gap-2 text-center p-3 rounded-lg font-bold mb-4 shadow-sm border ${styles.bg} ${styles.text} ${styles.border}` }, /* @__PURE__ */ React.createElement("span", null, bucket.label), /* @__PURE__ */ React.createElement(SpeakButton, { text: bucket.label, size: 12 })),
+        typeof bucket.sortHint === "string" && bucket.sortHint && (bucket.hintOnDemand ? /* @__PURE__ */ React.createElement("details", { "data-cs-hint": true, className: "mb-2 rounded-lg bg-white px-3 text-start text-sm text-slate-800" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer py-3 font-bold" }, tr("resource_nav.adjust.category_hint", "Category hint")), /* @__PURE__ */ React.createElement("p", { className: "pb-2" }, /* @__PURE__ */ React.createElement("bdi", null, bucket.sortHint), " ", /* @__PURE__ */ React.createElement(SpeakButton, { text: bucket.sortHint, size: 12 }))) : /* @__PURE__ */ React.createElement("p", { "data-cs-hint": true, className: "mb-2 text-sm text-slate-800" }, /* @__PURE__ */ React.createElement("bdi", null, bucket.sortHint), " ", /* @__PURE__ */ React.createElement(SpeakButton, { text: bucket.sortHint, size: 12 }))),
+        typeof bucket.sortExample === "string" && bucket.sortExample && /* @__PURE__ */ React.createElement("p", { "data-cs-example": true, className: "mb-2 rounded-lg bg-teal-50 p-2 text-sm text-teal-950" }, /* @__PURE__ */ React.createElement("b", null, tr("resource_nav.adjust.model", "Example only")), " \xB7 ", /* @__PURE__ */ React.createElement("bdi", null, bucket.sortExample), " ", /* @__PURE__ */ React.createElement(SpeakButton, { text: bucket.sortExample, size: 12 })),
         /* @__PURE__ */ React.createElement("div", { className: "flex-grow space-y-2 min-h-[100px]" }, items.filter((i) => i.currentContainer === bucket.id).map((item) => /* @__PURE__ */ React.createElement(React.Fragment, { key: item.id }, renderCard(item))), items.filter((i) => i.currentContainer === bucket.id).length === 0 && /* @__PURE__ */ React.createElement("div", { className: "text-center text-slate-600 text-xs italic py-8" }, t("concept_sort.drop_placeholder"))),
-        keyboardSelectedItemId && /* @__PURE__ */ React.createElement(
+        keyboardSelectedItemId != null && /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
             "data-move-here": "true",
-            "aria-label": `${t("concept_sort.move_here") || "Move here"}: ${bucket.label}`,
+            dir: "auto",
             onClick: () => handleKeyboardMove(bucket.id),
-            onKeyDown: (e) => {
+            onKeyDownCapture: (e) => {
               if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
               if (e.key === "Escape") {
                 e.preventDefault();
@@ -3992,160 +4430,167 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                 setAnnouncement(t("concept_sort.announce.move_cancelled") || "Move cancelled.");
               }
             },
-            className: "w-full mt-2 py-2 bg-indigo-100 text-indigo-800 font-bold text-xs rounded-lg border-2 border-indigo-200 hover:bg-indigo-200 hover:border-indigo-300 animate-pulse motion-reduce:animate-none"
+            className: "w-full mt-2 py-2 bg-indigo-100 text-indigo-800 font-bold text-xs rounded-lg border-2 border-indigo-200 hover:bg-indigo-200 hover:border-indigo-300 px-2 break-words focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
           },
-          t("concept_sort.move_here")
+          recallText(t, "games.progress.place", "Move \u201C{item}\u201D to {group}", { item: selectedCard?.content || tr("games.progress.card", "Card"), group: bucket.label })
         )
       );
     })),
-    isWon && !useReducedMotion() && /* @__PURE__ */ React.createElement(ConfettiExplosion, null),
-    isWon && /* @__PURE__ */ React.createElement(
+    isWon && !recall && !useReducedMotion() && /* @__PURE__ */ React.createElement(ConfettiExplosion, null),
+    isWon && !recall && /* @__PURE__ */ React.createElement(
       GameReviewScreen,
       {
         score,
         title: t("concept_sort.title"),
+        progress: { firstCheck: firstCheckRef.current, attempts },
         items: items.map((i) => {
+          const missed = firstMissesRef.current?.find((p) => p.itemId === i.id);
+          const finalGroup = buckets.find((b) => b.id === i.categoryId)?.label || i.categoryId;
           const noteText = String(placementReasons[String(i.id)] || i.placementReason || "").trim();
           return {
             label: i.content,
-            detail: buckets.find((b) => b.id === i.categoryId)?.label || i.categoryId,
+            detail: missed ? [tr("games.progress.before", "First placed in"), missed.placedCategoryLabel, "\xB7", tr("games.progress.now", "Now in"), finalGroup].join(" ") : finalGroup,
             note: noteText ? `${tr("concept_sort.your_reason_label", "Your note")}: ${noteText}` : void 0,
             status: i.currentContainer === i.categoryId ? "correct" : "incorrect"
           };
         }),
+        focusOnMount: true,
+        onRecall: challenge ? () => setRecall(challenge) : void 0,
         onPlayAgain: reset,
         onClose,
         t
       }
-    ),
-    /* @__PURE__ */ React.createElement(
+    )
+  ), /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      hidden: unplayable || isWon,
+      "data-help-key": "concept_sort_deck",
+      onDragOver: handleDragOver,
+      onDrop: (e) => handleDrop(e, null),
+      className: `bg-white border-t border-slate-200 shrink-0 p-4 z-20 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] transition-colors duration-300 ${isChecked ? "" : "hover:bg-slate-50"}`,
+      style: { maxHeight: "48vh", overflowY: "auto" }
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto relative" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-start mb-2", style: { flexWrap: "wrap", gap: "0.5rem" } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("h4", { className: "text-sm font-bold text-slate-700" }, isChecked ? placementSummary : showCardRow ? /* @__PURE__ */ React.createElement(React.Fragment, null, t("concept_sort.unsorted_cards"), " (", deckItems.length, ")") : tr("games.progress.ready", "All cards placed. Ready to check?")), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        hidden: !showCardRow,
+        style: !showCardRow ? { display: "none" } : void 0,
+        onClick: () => setIsDeckCollapsed((v) => !v),
+        "aria-expanded": !isDeckCollapsed,
+        "aria-controls": "concept-sort-deck-cards",
+        className: "inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-50 focus:ring-2 focus:ring-indigo-500",
+        title: isDeckCollapsed ? t("concept_sort.deck_expand_hint") || "Show the unsorted cards again" : t("concept_sort.deck_collapse_hint") || "Hide the cards to see more of your sorted work"
+      },
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, isDeckCollapsed ? "\u25B2" : "\u25BC"),
+      isDeckCollapsed ? t("concept_sort.deck_expand") || "Show cards" : t("concept_sort.deck_collapse") || "Hide cards"
+    ), keyboardSelectedItemId != null && !hasUsedKeyboardCard && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full" }, t("concept_sort.pick_category_hint") || "Now pick a category to drop this card into."), showCardRow && keyboardSelectedItemId == null && !hasUsedKeyboardCard && !hintAutoHidden && items.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 italic" }, t("concept_sort.keyboard_tip") || "Tip: press Enter on a card to sort with the keyboard."), attempts > 0 && !isChecked && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full" }, t("concept_sort.try_number", { n: attempts + 1 }) || `Try ${attempts + 1}`, bestScore > 0 ? ` \xB7 ${t("timeline.game.best") || "Best"}: ${gamePointsLabel(t, bestScore)}` : ""), imageFailCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-medium text-orange-700 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full" }, t("concept_sort.visuals_missing", { count: imageFailCount }) || `${imageFailCount} card visual(s) couldn't load. Showing text only.`), orphanCount > 0 && !unplayable && /* @__PURE__ */ React.createElement("span", { "data-concept-sort-orphans": "true", className: "text-xs font-medium text-amber-900 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full" }, t("concept_sort.orphans_left_out", { count: orphanCount }) || `${orphanCount} card(s) left out: no matching category.`)), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 items-center", style: { flexWrap: "wrap" } }, typeof onImageScaleChange === "function" && items.some((i) => i.image) && /* @__PURE__ */ React.createElement("div", { "data-cs-scale-pill": "true", className: "flex items-center gap-2 px-2 py-1 bg-slate-50 border border-slate-200 rounded-full" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider hidden sm:inline" }, t("concept_sort.image_size_word") || "Size"), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "range",
+        min: "0.5",
+        max: "2.5",
+        step: "0.05",
+        value: _imgScale,
+        onChange: (e) => onImageScaleChange(parseFloat(e.target.value) || 1),
+        "aria-label": `${t("concept_sort.image_scale_label") || "Card image size"}, ${_imgScale.toFixed(2)} times`,
+        "aria-valuetext": `${_imgScale.toFixed(2)}\xD7`,
+        className: "w-20 sm:w-28 accent-indigo-600"
+      }
+    ), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-mono text-indigo-700 min-w-[2.5em] text-end" }, _imgScale.toFixed(2), "\xD7")), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-help-key": "concept_sort_reset",
+        onClick: reset,
+        className: "px-4 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-100 border border-slate-400 transition-colors",
+        "aria-label": t("concept_sort.reset_board")
+      },
+      t("concept_sort.reset_board")
+    ), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "aria-label": t("common.check_answers"),
+        "aria-description": missingReasons.length ? reasonNeeded : void 0,
+        "data-help-key": "concept_sort_check_answers",
+        hidden: isChecked,
+        onClick: checkAnswers,
+        disabled: unplayable || isChecked || items.some((i) => i.currentContainer === null),
+        className: "px-6 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+      },
+      t("concept_sort.check_answers")
+    ), isChecked && incorrectPlacedCount > 0 && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-help-key": "concept_sort_retry_incorrect",
+        onClick: retryIncorrect,
+        className: "px-4 py-1.5 rounded-full text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 shadow-md transition-colors",
+        "aria-label": (t("concept_sort.retry_incorrect") || "Fix the {count} incorrect").replace("{count}", String(incorrectPlacedCount))
+      },
+      (t("concept_sort.retry_incorrect") || "Fix the {count} incorrect").replace("{count}", String(incorrectPlacedCount))
+    ))), /* @__PURE__ */ React.createElement(
       "div",
       {
-        ref: deckBarRef,
-        hidden: unplayable,
-        "data-help-key": "concept_sort_deck",
-        onDragOver: handleDragOver,
-        onDrop: (e) => handleDrop(e, "deck"),
-        className: `bg-white border-t border-slate-200 fixed bottom-0 left-0 right-0 p-4 z-20 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] transition-colors duration-300 ${isChecked ? "" : "hover:bg-slate-50"}`,
-        style: { maxHeight: "55vh", overflowY: "auto" }
+        id: "concept-sort-deck-cards",
+        ref: deckScrollRef,
+        hidden: !showCardRow || isDeckCollapsed,
+        style: { display: !showCardRow || isDeckCollapsed ? "none" : void 0, maxHeight: "min(32vh, 300px)", overflowY: "auto", alignItems: "flex-start" },
+        className: "flex gap-3 overflow-x-auto pb-4 pt-2 px-1 custom-scrollbar min-h-[140px] relative"
       },
-      /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto relative" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-start mb-2", style: { flexWrap: "wrap", gap: "0.5rem" } }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("h4", { className: "text-sm font-bold text-slate-600 uppercase tracking-wider" }, t("concept_sort.unsorted_cards"), " (", deckItems.length, ")"), /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          type: "button",
-          onClick: () => setIsDeckCollapsed((v) => !v),
-          "aria-expanded": !isDeckCollapsed,
-          "aria-controls": "concept-sort-deck-cards",
-          className: "inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-50 focus:ring-2 focus:ring-indigo-500",
-          title: isDeckCollapsed ? t("concept_sort.deck_expand_hint") || "Show the unsorted cards again" : t("concept_sort.deck_collapse_hint") || "Hide the cards to see more of your sorted work"
-        },
-        /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, isDeckCollapsed ? "\u25B2" : "\u25BC"),
-        isDeckCollapsed ? t("concept_sort.deck_expand") || "Show cards" : t("concept_sort.deck_collapse") || "Hide cards"
-      ), keyboardSelectedItemId && !hasUsedKeyboardCard && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full" }, t("concept_sort.pick_category_hint") || "Now pick a category to drop this card into."), !keyboardSelectedItemId && !hasUsedKeyboardCard && !hintAutoHidden && items.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 italic" }, t("concept_sort.keyboard_tip") || "Tip: press Enter on a card to sort with the keyboard."), attempts > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full" }, t("concept_sort.try_number", { n: attempts + 1 }) || `Try ${attempts + 1}`, bestScore > 0 ? ` \xB7 ${t("timeline.game.best") || "Best"}: ${gamePointsLabel(t, bestScore)}` : ""), imageFailCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-medium text-orange-700 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full" }, t("concept_sort.visuals_missing", { count: imageFailCount }) || `${imageFailCount} card visual(s) couldn't load. Showing text only.`), orphanCount > 0 && !unplayable && /* @__PURE__ */ React.createElement("span", { "data-concept-sort-orphans": "true", className: "text-xs font-medium text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full" }, t("concept_sort.orphans_left_out", { count: orphanCount }) || `${orphanCount} card(s) left out: no matching category.`)), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 items-center", style: { flexWrap: "wrap" } }, typeof onImageScaleChange === "function" && items.some((i) => i.image) && /* @__PURE__ */ React.createElement("div", { "data-cs-scale-pill": "true", className: "flex items-center gap-2 px-2 py-1 bg-slate-50 border border-slate-200 rounded-full" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider hidden sm:inline" }, t("concept_sort.image_size_word") || "Size"), /* @__PURE__ */ React.createElement(
+      canAddCard && /* @__PURE__ */ React.createElement("div", { "data-cs-add-card": "true", className: "min-w-[160px] w-[160px] h-[120px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-lg flex flex-col items-center justify-center p-3 shrink-0 hover:border-indigo-300 transition-colors group" }, isAdding ? /* @__PURE__ */ React.createElement("div", { className: "text-center text-indigo-700 text-xs font-bold animate-pulse motion-reduce:animate-none" }, t("concept_sort.generating_item")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
         "input",
         {
-          type: "range",
-          min: "0.5",
-          max: "2.5",
-          step: "0.05",
-          value: _imgScale,
-          onChange: (e) => onImageScaleChange(parseFloat(e.target.value) || 1),
-          "aria-label": `${t("concept_sort.image_scale_label") || "Card image size"}, ${_imgScale.toFixed(2)} times`,
-          "aria-valuetext": `${_imgScale.toFixed(2)}\xD7`,
-          className: "w-20 sm:w-28 accent-indigo-600"
+          "data-help-key": "concept_sort_add_item",
+          type: "text",
+          value: newItemText,
+          onChange: (e) => setNewItemText(e.target.value),
+          onKeyDown: (e) => e.key === "Enter" && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && handleAddItem(),
+          placeholder: t("concept_sort.add_item_placeholder"),
+          className: "w-full text-xs text-center p-1 bg-transparent border-b border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 mb-2",
+          "aria-label": t("concept_sort.add_item_placeholder")
         }
-      ), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-mono text-indigo-700 min-w-[2.5em] text-end" }, _imgScale.toFixed(2), "\xD7")), /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          type: "button",
-          "data-help-key": "concept_sort_reset",
-          onClick: reset,
-          className: "px-4 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-100 border border-slate-400 transition-colors",
-          "aria-label": t("concept_sort.reset_board")
-        },
-        t("concept_sort.reset_board")
       ), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
-          "aria-label": t("common.check_answers"),
-          "data-help-key": "concept_sort_check_answers",
-          onClick: checkAnswers,
-          disabled: unplayable || isChecked || items.some((i) => i.currentContainer === "deck"),
-          className: "px-6 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+          "aria-label": t("common.add"),
+          onClick: handleAddItem,
+          disabled: !newItemText.trim(),
+          className: "bg-white text-indigo-600 border border-indigo-200 hover:bg-indigo-50 rounded-full p-1.5 shadow-sm disabled:opacity-50",
+          "data-help-key": "concept_sort_add_btn"
         },
-        t("concept_sort.check_answers")
-      ), isChecked && incorrectPlacedCount > 0 && /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          type: "button",
-          "data-help-key": "concept_sort_retry_incorrect",
-          onClick: retryIncorrect,
-          className: "px-4 py-1.5 rounded-full text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 shadow-md transition-colors",
-          "aria-label": (t("concept_sort.retry_incorrect") || "Fix the {count} incorrect").replace("{count}", String(incorrectPlacedCount))
+        /* @__PURE__ */ React.createElement(Plus, { size: 16 })
+      ))),
+      deckItems.map((item) => /* @__PURE__ */ React.createElement("div", { key: item.id, className: "shrink-0 w-[160px]", style: String(item.content || "").length > 80 ? { width: "min(280px, calc(100vw - 48px))" } : void 0 }, renderCard(item))),
+      deckItems.length === 0 && !isChecked && /* @__PURE__ */ React.createElement("div", { className: "text-slate-600 italic font-bold text-sm mt-4 text-center w-full" }, t("concept_sort.word_bank_empty"))
+    ), showCardRow && !isDeckCollapsed && deckCanScrollLeft && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => {
+          const el = deckScrollRef.current;
+          if (el) el.scrollBy({ left: -300, behavior: useReducedMotion() ? "auto" : "smooth" });
         },
-        (t("concept_sort.retry_incorrect") || "Fix the {count} incorrect").replace("{count}", String(incorrectPlacedCount))
-      ))), /* @__PURE__ */ React.createElement(
-        "div",
-        {
-          id: "concept-sort-deck-cards",
-          ref: deckScrollRef,
-          hidden: isDeckCollapsed,
-          style: { display: isDeckCollapsed ? "none" : void 0, maxHeight: "min(32vh, 300px)", overflowY: "auto", alignItems: "flex-start" },
-          className: "flex gap-3 overflow-x-auto pb-4 pt-2 px-1 custom-scrollbar min-h-[140px] relative"
+        className: "absolute left-2 top-1/2 -translate-y-1/2 bg-white border border-slate-400 rounded-full w-8 h-8 flex items-center justify-center shadow-md hover:bg-slate-50 text-slate-600",
+        "aria-label": t("games.scroll_deck_left_aria") || "Scroll deck left"
+      },
+      "\u2039"
+    ), showCardRow && !isDeckCollapsed && deckCanScrollRight && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => {
+          const el = deckScrollRef.current;
+          if (el) el.scrollBy({ left: 300, behavior: useReducedMotion() ? "auto" : "smooth" });
         },
-        allowAddItems && !studentAiOff && onGenerateItem && !isChecked && /* @__PURE__ */ React.createElement("div", { "data-cs-add-card": "true", className: "min-w-[160px] w-[160px] h-[120px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-lg flex flex-col items-center justify-center p-3 shrink-0 hover:border-indigo-300 transition-colors group" }, isAdding ? /* @__PURE__ */ React.createElement("div", { className: "text-center text-indigo-700 text-xs font-bold animate-pulse motion-reduce:animate-none" }, t("concept_sort.generating_item")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
-          "input",
-          {
-            "data-help-key": "concept_sort_add_item",
-            type: "text",
-            value: newItemText,
-            onChange: (e) => setNewItemText(e.target.value),
-            onKeyDown: (e) => e.key === "Enter" && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && handleAddItem(),
-            placeholder: t("concept_sort.add_item_placeholder"),
-            className: "w-full text-xs text-center p-1 bg-transparent border-b border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 mb-2",
-            "aria-label": t("concept_sort.add_item_placeholder")
-          }
-        ), /* @__PURE__ */ React.createElement(
-          "button",
-          {
-            type: "button",
-            "aria-label": t("common.add"),
-            onClick: handleAddItem,
-            disabled: !newItemText.trim(),
-            className: "bg-white text-indigo-600 border border-indigo-200 hover:bg-indigo-50 rounded-full p-1.5 shadow-sm disabled:opacity-50",
-            "data-help-key": "concept_sort_add_btn"
-          },
-          /* @__PURE__ */ React.createElement(Plus, { size: 16 })
-        ))),
-        deckItems.map((item) => /* @__PURE__ */ React.createElement("div", { key: item.id, className: "shrink-0 w-[160px]", style: String(item.content || "").length > 80 ? { width: "min(280px, calc(100vw - 48px))" } : void 0 }, renderCard(item))),
-        deckItems.length === 0 && !isWon && /* @__PURE__ */ React.createElement("div", { className: "text-slate-600 italic font-bold text-sm mt-4 text-center w-full" }, t("concept_sort.word_bank_empty"))
-      ), !isDeckCollapsed && deckCanScrollLeft && /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          type: "button",
-          onClick: () => {
-            const el = deckScrollRef.current;
-            if (el) el.scrollBy({ left: -300, behavior: useReducedMotion() ? "auto" : "smooth" });
-          },
-          className: "absolute left-2 top-1/2 -translate-y-1/2 bg-white border border-slate-400 rounded-full w-8 h-8 flex items-center justify-center shadow-md hover:bg-slate-50 text-slate-600",
-          "aria-label": t("games.scroll_deck_left_aria") || "Scroll deck left"
-        },
-        "\u2039"
-      ), !isDeckCollapsed && deckCanScrollRight && /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          type: "button",
-          onClick: () => {
-            const el = deckScrollRef.current;
-            if (el) el.scrollBy({ left: 300, behavior: useReducedMotion() ? "auto" : "smooth" });
-          },
-          className: "absolute right-2 top-1/2 -translate-y-1/2 bg-white border border-slate-400 rounded-full w-8 h-8 flex items-center justify-center shadow-md hover:bg-slate-50 text-slate-600",
-          "aria-label": t("games.scroll_deck_right_aria") || "Scroll deck right to see more cards"
-        },
-        "\u203A"
-      ))
-    )
+        className: "absolute right-2 top-1/2 -translate-y-1/2 bg-white border border-slate-400 rounded-full w-8 h-8 flex items-center justify-center shadow-md hover:bg-slate-50 text-slate-600",
+        "aria-label": t("games.scroll_deck_right_aria") || "Scroll deck right to see more cards"
+      },
+      "\u203A"
+    ))
   ));
 });
 const BOTH_TRANSLATIONS = { English: "Both", Spanish: "Ambos", French: "Les deux", Arabic: "\u0643\u0644\u0627\u0647\u0645\u0627", Chinese: "\u4E24\u8005", Japanese: "\u4E21\u65B9", Korean: "\uB458 \uB2E4", Portuguese: "Ambos", German: "Beide", Italian: "Entrambi", Russian: "\u041E\u0431\u0430", Hindi: "\u0926\u094B\u0928\u094B\u0902", Turkish: "Her ikisi", Vietnamese: "C\u1EA3 hai", Thai: "\u0E17\u0E31\u0E49\u0E07\u0E2A\u0E2D\u0E07", Hebrew: "\u05E9\u05E0\u05D9\u05D4\u05DD", Swahili: "Zote mbili", Dutch: "Beide", Polish: "Oba", Ukrainian: "\u041E\u0431\u0438\u0434\u0432\u0430" };
@@ -4950,7 +5395,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
       /* @__PURE__ */ React.createElement(SpeakButton, { text: item.text, size: 11 })
     );
   };
-  return /* @__PURE__ */ React.createElement("div", { ref: gameContainerRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "cause-effect-game-title", "data-organizer-game": "cause-effect", className: `fixed inset-0 z-[200] bg-slate-50 flex flex-col${reducedMotion ? "" : " animate-in motion-reduce:animate-none zoom-in-95"}` }, /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: "bg-gradient-to-r from-orange-700 to-teal-700 p-3 sm:p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "cause-effect-game-title", className: "font-bold text-xl flex items-center gap-2" }, /* @__PURE__ */ React.createElement(ArrowRight, { size: 24, "aria-hidden": "true" }), " ", t("games.ce_sort.title") || "Cause & Effect Sort"), topicTitle && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-white/95 mt-0.5" }, topicTitle)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-end gap-2" }, !isWon && !keyboardSelectedItemId && /* @__PURE__ */ React.createElement(DiagramSortTipButton, { hints: sortHints, onToggle: () => setAnnouncement(sortHints.toggle()), t, tipId: "ce-sort-tip-panel" }), /* @__PURE__ */ React.createElement("div", { "data-org-score": "true", className: "min-h-11 flex items-center bg-slate-950/35 px-4 py-1 rounded-full font-bold text-yellow-100 border border-white/40" }, t("common.score") || "Score", ": ", score), /* @__PURE__ */ React.createElement(GameThemeToggle, null), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { ref: gameContainerRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "cause-effect-game-title", "data-organizer-game": "cause-effect", className: `fixed inset-0 z-[200] bg-slate-50 flex flex-col overflow-x-hidden${reducedMotion ? "" : " animate-in motion-reduce:animate-none zoom-in-95"}` }, /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: "bg-gradient-to-r from-orange-700 to-teal-700 p-3 sm:p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "cause-effect-game-title", className: "font-bold text-xl flex items-center gap-2" }, /* @__PURE__ */ React.createElement(ArrowRight, { size: 24, "aria-hidden": "true" }), " ", t("games.ce_sort.title") || "Cause & Effect Sort"), topicTitle && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-white/95 mt-0.5" }, topicTitle)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-end gap-2" }, !isWon && !keyboardSelectedItemId && /* @__PURE__ */ React.createElement(DiagramSortTipButton, { hints: sortHints, onToggle: () => setAnnouncement(sortHints.toggle()), t, tipId: "ce-sort-tip-panel" }), /* @__PURE__ */ React.createElement("div", { "data-org-score": "true", className: "min-h-11 flex items-center bg-slate-950/35 px-4 py-1 rounded-full font-bold text-yellow-100 border border-white/40" }, t("common.score") || "Score", ": ", score), /* @__PURE__ */ React.createElement(GameThemeToggle, null), /* @__PURE__ */ React.createElement(
     "button",
     {
       ref: causeEffectCloseRef,
@@ -5072,7 +5517,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
     },
     /* @__PURE__ */ React.createElement("div", { "data-org-zone-header": "true", className: "bg-teal-200/80 backdrop-blur-sm border-2 border-teal-300 text-teal-900 font-black uppercase tracking-widest px-6 py-2 rounded-2xl shadow-sm text-center mb-4 transform rotate-1" }, "\u{1F7E6} ", t("games.ce_sort.effects_label") || "Effects"),
     /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 justify-center content-start flex-grow w-full max-w-sm overflow-y-auto custom-scrollbar p-2" }, effectsItems.map((item) => renderCauseEffectItem(item, "effects")), effectsItems.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "text-teal-800 italic text-xs mt-8 text-center w-full" }, t("concept_sort.drop_placeholder") || "Drop effects here"))
-  )), /* @__PURE__ */ React.createElement("div", { "data-org-bank": "true", className: "h-44 bg-white border-t border-slate-200 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-40" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("h4", { className: "text-sm font-bold text-slate-700 uppercase tracking-wider" }, t("concept_sort.unsorted_cards") || "Unsorted Items", " (", bankItems.length, ")"), attempts > 0 && /* @__PURE__ */ React.createElement("span", { "data-org-status-pill": "true", className: "text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full" }, attempts, " ", _alloW2DT("games.ui.incorrect_attempt", "incorrect attempt"), attempts !== 1 ? "s" : "")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("div", { "data-org-bank": "true", className: "h-44 bg-white border-t border-slate-200 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-40 overflow-x-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto w-full min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-between items-center gap-2 mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap min-w-0" }, /* @__PURE__ */ React.createElement("h4", { className: "text-sm font-bold text-slate-700 uppercase tracking-wider break-words [overflow-wrap:anywhere]" }, t("concept_sort.unsorted_cards") || "Unsorted Items", " (", bankItems.length, ")"), attempts > 0 && /* @__PURE__ */ React.createElement("span", { "data-org-status-pill": "true", className: "text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full" }, attempts, " ", _alloW2DT("games.ui.incorrect_attempt", "incorrect attempt"), attempts !== 1 ? "s" : "")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -5332,7 +5777,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
     header: "bg-indigo-200/80 border-indigo-300 text-indigo-900 transform rotate-1",
     chip: "text-indigo-800 border-s-4 border-indigo-400 hover:bg-indigo-50 focus:ring-indigo-500"
   };
-  return /* @__PURE__ */ React.createElement("div", { ref: gameContainerRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "tchart-game-title", "data-organizer-game": "tchart", className: `fixed inset-0 z-[200] bg-slate-50 flex flex-col${reducedMotion ? "" : " animate-in motion-reduce:animate-none zoom-in-95"}` }, /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: "bg-gradient-to-r from-cyan-700 to-indigo-700 p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "tchart-game-title", className: "font-bold text-xl flex items-center gap-2" }, /* @__PURE__ */ React.createElement(ArrowRight, { size: 24, "aria-hidden": "true" }), " ", t("games.tchart_sort.title") || "T-Chart Sort"), topicTitle && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-white/95 mt-0.5" }, topicTitle)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, !isWon && !keyboardSelectedItemId && /* @__PURE__ */ React.createElement(DiagramSortTipButton, { hints: sortHints, onToggle: () => setAnnouncement(sortHints.toggle()), t, tipId: "tchart-sort-tip-panel" }), /* @__PURE__ */ React.createElement("div", { "data-org-score": "true", className: "min-h-11 flex items-center bg-slate-950/35 px-4 py-1 rounded-full font-bold text-yellow-100 border border-white/40" }, t("common.score") || "Score", ": ", score), /* @__PURE__ */ React.createElement(GameThemeToggle, null), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { ref: gameContainerRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "tchart-game-title", "data-organizer-game": "tchart", className: `fixed inset-0 z-[200] bg-slate-50 flex flex-col overflow-x-hidden${reducedMotion ? "" : " animate-in motion-reduce:animate-none zoom-in-95"}` }, /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: "bg-gradient-to-r from-cyan-700 to-indigo-700 p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "tchart-game-title", className: "font-bold text-xl flex items-center gap-2" }, /* @__PURE__ */ React.createElement(ArrowRight, { size: 24, "aria-hidden": "true" }), " ", t("games.tchart_sort.title") || "T-Chart Sort"), topicTitle && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-white/95 mt-0.5" }, topicTitle)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, !isWon && !keyboardSelectedItemId && /* @__PURE__ */ React.createElement(DiagramSortTipButton, { hints: sortHints, onToggle: () => setAnnouncement(sortHints.toggle()), t, tipId: "tchart-sort-tip-panel" }), /* @__PURE__ */ React.createElement("div", { "data-org-score": "true", className: "min-h-11 flex items-center bg-slate-950/35 px-4 py-1 rounded-full font-bold text-yellow-100 border border-white/40" }, t("common.score") || "Score", ": ", score), /* @__PURE__ */ React.createElement(GameThemeToggle, null), /* @__PURE__ */ React.createElement(
     "button",
     {
       ref: tChartCloseRef,
@@ -5420,7 +5865,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
     /* @__PURE__ */ React.createElement(DiagramSortTip, { hints: sortHints, onToggle: () => setAnnouncement(sortHints.toggle(keyboardSelectedItemId)), t }),
     /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-org-dest-btn": "true", onClick: () => handleKeyboardMove("left"), className: "min-h-11 px-4 py-3 bg-cyan-100 hover:bg-cyan-200 text-cyan-900 rounded-xl font-bold text-xs transition-colors border border-cyan-300 focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2" }, leftTitle), /* @__PURE__ */ React.createElement("button", { type: "button", "data-org-dest-btn": "true", onClick: () => handleKeyboardMove("right"), className: "min-h-11 px-4 py-3 bg-indigo-100 hover:bg-indigo-200 text-indigo-900 rounded-xl font-bold text-xs transition-colors border border-indigo-300 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, rightTitle), /* @__PURE__ */ React.createElement("button", { type: "button", "data-org-dest-btn": "true", onClick: () => handleKeyboardMove("bank"), className: "col-span-2 min-h-11 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold text-xs transition-colors border border-slate-400 focus:ring-2 focus:ring-slate-500 focus:ring-offset-2" }, t("concept_map.venn.return_bank") || "Return to bank")),
     /* @__PURE__ */ React.createElement("button", { type: "button", "data-org-inline-btn": "true", onClick: cancelTChartSelection, className: "min-h-11 mt-1 text-xs text-slate-700 hover:text-slate-900 underline text-center focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 rounded" }, t("concept_map.venn.cancel_selection") || "Cancel")
-  )), renderColumn("left", leftTitle, leftItems, leftColors), /* @__PURE__ */ React.createElement("div", { className: "hidden lg:flex flex-col items-center justify-center w-16 z-20 relative" }, /* @__PURE__ */ React.createElement("div", { "data-org-track": "true", className: "w-0.5 h-full bg-slate-200" }), /* @__PURE__ */ React.createElement("div", { "data-org-divider": "true", className: "absolute top-1/2 -translate-y-1/2 bg-white p-2 rounded-full border-2 border-slate-200 shadow-sm" }, /* @__PURE__ */ React.createElement(ArrowRight, { size: 20, className: "text-slate-600", "aria-hidden": "true" }))), renderColumn("right", rightTitle, rightItems, rightColors)), /* @__PURE__ */ React.createElement("div", { "data-org-bank": "true", className: "bg-white border-t border-slate-200 shadow-inner p-4 flex-shrink-0 max-h-[40vh] flex flex-col" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto w-full" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("h4", { className: "text-sm font-bold text-slate-700 uppercase tracking-wider" }, t("concept_sort.unsorted_cards") || "Unsorted Items", " (", bankItems.length, ")"), attempts > 0 && /* @__PURE__ */ React.createElement("span", { "data-org-status-pill": "true", className: "text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full" }, attempts, " ", _alloW2DT("games.ui.incorrect_attempt", "incorrect attempt"), attempts !== 1 ? "s" : "")), /* @__PURE__ */ React.createElement(
+  )), renderColumn("left", leftTitle, leftItems, leftColors), /* @__PURE__ */ React.createElement("div", { className: "hidden lg:flex flex-col items-center justify-center w-16 z-20 relative" }, /* @__PURE__ */ React.createElement("div", { "data-org-track": "true", className: "w-0.5 h-full bg-slate-200" }), /* @__PURE__ */ React.createElement("div", { "data-org-divider": "true", className: "absolute top-1/2 -translate-y-1/2 bg-white p-2 rounded-full border-2 border-slate-200 shadow-sm" }, /* @__PURE__ */ React.createElement(ArrowRight, { size: 20, className: "text-slate-600", "aria-hidden": "true" }))), renderColumn("right", rightTitle, rightItems, rightColors)), /* @__PURE__ */ React.createElement("div", { "data-org-bank": "true", className: "bg-white border-t border-slate-200 shadow-inner p-4 flex-shrink-0 max-h-[40vh] flex flex-col overflow-x-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto w-full min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-between items-center gap-2 mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap min-w-0" }, /* @__PURE__ */ React.createElement("h4", { className: "text-sm font-bold text-slate-700 uppercase tracking-wider break-words [overflow-wrap:anywhere]" }, t("concept_sort.unsorted_cards") || "Unsorted Items", " (", bankItems.length, ")"), attempts > 0 && /* @__PURE__ */ React.createElement("span", { "data-org-status-pill": "true", className: "text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full" }, attempts, " ", _alloW2DT("games.ui.incorrect_attempt", "incorrect attempt"), attempts !== 1 ? "s" : "")), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -5658,7 +6103,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
       /* @__PURE__ */ React.createElement(SpeakButton, { text: item.text, size: 11 })
     );
   };
-  return /* @__PURE__ */ React.createElement("div", { ref: gameContainerRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "multi-bucket-game-title", "data-organizer-game": "multi-bucket", className: `fixed inset-0 z-[200] bg-slate-50 flex flex-col${reducedMotion ? "" : " animate-in motion-reduce:animate-none zoom-in-95"}` }, /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: `bg-gradient-to-r ${headerGradient} p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30` }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "multi-bucket-game-title", className: "font-bold text-xl flex items-center gap-2" }, /* @__PURE__ */ React.createElement(ArrowRight, { size: 24, "aria-hidden": "true" }), " ", titleText), topicTitle && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-white/95 mt-0.5" }, topicTitle)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, !isWon && !keyboardSelectedItemId && /* @__PURE__ */ React.createElement(DiagramSortTipButton, { hints: sortHints, onToggle: () => setAnnouncement(sortHints.toggle()), t, tipId: "multi-bucket-sort-tip-panel" }), /* @__PURE__ */ React.createElement("div", { "data-org-score": "true", className: "min-h-11 flex items-center bg-slate-950/35 px-4 py-1 rounded-full font-bold text-yellow-100 border border-white/40" }, t("common.score") || "Score", ": ", score), /* @__PURE__ */ React.createElement(GameThemeToggle, null), /* @__PURE__ */ React.createElement("button", { ref: multiBucketCloseRef, type: "button", onClick: onClose, className: "min-h-11 flex items-center gap-1 text-xs font-bold bg-slate-950/30 hover:bg-slate-950/45 px-3 py-1.5 rounded-full transition-colors border border-white/40 focus:ring-2 focus:ring-white" }, /* @__PURE__ */ React.createElement(ArrowDown, { className: "rotate-90", size: 14, "aria-hidden": "true" }), " ", t("concept_map.venn.back_to_editor") || "Back"))), !isWon && !keyboardSelectedItemId && /* @__PURE__ */ React.createElement(DiagramSortTipBanner, { hints: sortHints, tipId: "multi-bucket-sort-tip-panel" }), /* @__PURE__ */ React.createElement("div", { "data-org-canvas": "true", className: "flex-grow relative overflow-y-auto" }, /* @__PURE__ */ React.createElement("div", { "data-org-dots": "true", className: "absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none" }), isWon && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "absolute inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { ref: gameContainerRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "multi-bucket-game-title", "data-organizer-game": "multi-bucket", className: `fixed inset-0 z-[200] bg-slate-50 flex flex-col overflow-x-hidden${reducedMotion ? "" : " animate-in motion-reduce:animate-none zoom-in-95"}` }, /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), /* @__PURE__ */ React.createElement("div", { "data-game-header": "true", className: `bg-gradient-to-r ${headerGradient} p-4 text-white flex flex-wrap justify-between items-center gap-3 shadow-md z-30` }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "multi-bucket-game-title", className: "font-bold text-xl flex items-center gap-2" }, /* @__PURE__ */ React.createElement(ArrowRight, { size: 24, "aria-hidden": "true" }), " ", titleText), topicTitle && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-white/95 mt-0.5" }, topicTitle)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-3" }, !isWon && !keyboardSelectedItemId && /* @__PURE__ */ React.createElement(DiagramSortTipButton, { hints: sortHints, onToggle: () => setAnnouncement(sortHints.toggle()), t, tipId: "multi-bucket-sort-tip-panel" }), /* @__PURE__ */ React.createElement("div", { "data-org-score": "true", className: "min-h-11 flex items-center bg-slate-950/35 px-4 py-1 rounded-full font-bold text-yellow-100 border border-white/40" }, t("common.score") || "Score", ": ", score), /* @__PURE__ */ React.createElement(GameThemeToggle, null), /* @__PURE__ */ React.createElement("button", { ref: multiBucketCloseRef, type: "button", onClick: onClose, className: "min-h-11 flex items-center gap-1 text-xs font-bold bg-slate-950/30 hover:bg-slate-950/45 px-3 py-1.5 rounded-full transition-colors border border-white/40 focus:ring-2 focus:ring-white" }, /* @__PURE__ */ React.createElement(ArrowDown, { className: "rotate-90", size: 14, "aria-hidden": "true" }), " ", t("concept_map.venn.back_to_editor") || "Back"))), !isWon && !keyboardSelectedItemId && /* @__PURE__ */ React.createElement(DiagramSortTipBanner, { hints: sortHints, tipId: "multi-bucket-sort-tip-panel" }), /* @__PURE__ */ React.createElement("div", { "data-org-canvas": "true", className: "flex-grow relative overflow-y-auto" }, /* @__PURE__ */ React.createElement("div", { "data-org-dots": "true", className: "absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none" }), isWon && /* @__PURE__ */ React.createElement("div", { role: "presentation", className: "absolute inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" }, /* @__PURE__ */ React.createElement(
     "div",
     {
       ref: multiBucketWinRef,
@@ -5753,7 +6198,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
       /* @__PURE__ */ React.createElement("div", { "data-org-zone-header": "true", className: `flex items-center justify-center gap-2 text-center font-black uppercase tracking-wider text-sm py-1.5 px-2 mb-2 rounded-md bg-${accent}-100 text-${accent}-900 border border-${accent}-200` }, /* @__PURE__ */ React.createElement("span", null, b.title), /* @__PURE__ */ React.createElement(SpeakButton, { text: b.title, size: 12 })),
       /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1.5 justify-center content-start flex-grow p-1" }, placed.map((item) => renderMultiBucketItem(item, `sorted into ${b.title}`)), placed.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "text-slate-700 italic text-xs mt-3 text-center w-full" }, t("concept_sort.drop_placeholder") || "Drop here"))
     );
-  }))), /* @__PURE__ */ React.createElement("div", { "data-org-bank": "true", className: "bg-white border-t border-slate-200 shadow-inner p-4 flex-shrink-0 max-h-[35vh] flex flex-col" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto w-full" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("h4", { className: "text-sm font-bold text-slate-700 uppercase tracking-wider" }, t("concept_sort.unsorted_cards") || "Unsorted Items", " (", bankItems.length, ")"), attempts > 0 && /* @__PURE__ */ React.createElement("span", { "data-org-status-pill": "true", className: "text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full" }, attempts, " ", _alloW2DT("games.ui.incorrect_attempt", "incorrect attempt"), attempts !== 1 ? "s" : "")), /* @__PURE__ */ React.createElement(
+  }))), /* @__PURE__ */ React.createElement("div", { "data-org-bank": "true", className: "bg-white border-t border-slate-200 shadow-inner p-4 flex-shrink-0 max-h-[35vh] flex flex-col overflow-x-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-6xl mx-auto w-full min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-between items-center gap-2 mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap min-w-0" }, /* @__PURE__ */ React.createElement("h4", { className: "text-sm font-bold text-slate-700 uppercase tracking-wider break-words [overflow-wrap:anywhere]" }, t("concept_sort.unsorted_cards") || "Unsorted Items", " (", bankItems.length, ")"), attempts > 0 && /* @__PURE__ */ React.createElement("span", { "data-org-status-pill": "true", className: "text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full" }, attempts, " ", _alloW2DT("games.ui.incorrect_attempt", "incorrect attempt"), attempts !== 1 ? "s" : "")), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -8010,9 +8455,16 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
   const [announcement, setAnnouncement] = useState("");
   const [isPracticeRound, setIsPracticeRound] = useState(false);
   const originalItemsRef = useRef([]);
+  const vocabulary = useVocabularyProgress();
   const hadMistakeRef = useRef(false);
   const scrambleDialogRef = useRef(null);
   const scrambleInputRef = useRef(null);
+  const pendingWordFocus = useRef(false);
+  React.useLayoutEffect(() => {
+    if (!pendingWordFocus.current) return;
+    pendingWordFocus.current = false;
+    if (!isGameOver) scrambleInputRef.current?.focus();
+  }, [gameItems, currentIndex, isGameOver]);
   const scrambleTimerRef = useRef(null);
   const roundLockedRef = useRef(false);
   useEffect(() => () => clearTimeout(scrambleTimerRef.current), []);
@@ -8034,6 +8486,7 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
       [items[i], items[j]] = [items[j], items[i]];
     }
     originalItemsRef.current = items;
+    vocabulary.reset();
     hadMistakeRef.current = false;
     setIsPracticeRound(false);
     setGameItems(items);
@@ -8054,19 +8507,29 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
       scrambleCompleteFiredRef.current = false;
       return;
     }
-    if (scrambleCompleteFiredRef.current || typeof onGameComplete !== "function") return;
+    if (scrambleCompleteFiredRef.current || !gameItems.length || results.length !== gameItems.length) return;
     scrambleCompleteFiredRef.current = true;
-    const correctCount = results.filter((r) => r && r.correct).length;
+    const correctCount = results.filter((r) => r.correct).length;
     const totalItems = gameItems.length;
-    onGameComplete("wordScramble", {
+    const { progress, newPoints } = vocabulary.check(originalItemsRef.current.length, results.map((result) => ({
+      item: gameItems[result.itemIndex],
+      attempted: result.attempted,
+      correct: result.correct,
+      supported: result.needsPractice,
+      points: result.points
+    })));
+    if (newPoints > 0 && onScoreUpdate) onScoreUpdate(newPoints, "Word Scramble Complete");
+    if (onGameComplete) onGameComplete("wordScramble", {
       score,
       correctCount,
       totalItems,
-      isPerfect: totalItems > 0 && correctCount === totalItems
+      isPerfect: correctCount === totalItems,
+      roundProgress: progress
     });
-  }, [isGameOver, results, gameItems.length, score, onGameComplete]);
+  }, [isGameOver, results, gameItems, score, onGameComplete, onScoreUpdate]);
   const practiceItems = results.filter((result) => !result.correct || result.needsPractice).map((result) => gameItems[result.itemIndex]).filter(Boolean);
   const startScrambleRound = (items, practice = false) => {
+    if (!practice) vocabulary.reset();
     setGameItems(items.slice());
     setIsPracticeRound(practice);
     hadMistakeRef.current = false;
@@ -8082,11 +8545,11 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
     setHintLevel(0);
     if (items.length > 0) {
       setScrambled(scrambleWord(items[0].letters));
-      requestAnimationFrame(() => scrambleInputRef.current?.focus());
+      pendingWordFocus.current = true;
     } else setScrambled("");
   };
   const resetScrambleGame = () => startScrambleRound(originalItemsRef.current);
-  const nextRound = (currentScore) => {
+  const nextRound = () => {
     clearTimeout(scrambleTimerRef.current);
     if (currentIndex < gameItems.length - 1) {
       const nextIdx = currentIndex + 1;
@@ -8098,12 +8561,10 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
       setFeedback("idle");
       setHintLevel(0);
       setAnnouncement(t("games.scramble.progress", { current: nextIdx + 1, total: gameItems.length }));
-      requestAnimationFrame(() => scrambleInputRef.current?.focus());
+      pendingWordFocus.current = true;
     } else {
       setIsGameOver(true);
-      setAnnouncement(`${t("games.syntax.complete")}. ${t("games.scramble.score")}: ${currentScore}`);
-      if (onScoreUpdate) onScoreUpdate(currentScore, "Word Scramble Complete");
-      if (playSound) playSound("correct");
+      setAnnouncement("");
     }
   };
   const handleCheck = () => {
@@ -8119,11 +8580,12 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
       setFeedback("correct");
       setAnnouncement(t("games.scramble.correct") || "Correct");
       const needsPractice = hintLevel > 0 || hadMistakeRef.current;
-      setResults((prev) => [...prev, { term: currentItem.display, def: currentItem.def, correct: true, itemIndex: currentIndex, needsPractice, usedHint: hintLevel > 0 }]);
-      const newScore = score + Math.max(0, 10 - hintLevel * 3);
+      const points = Math.max(0, 10 - hintLevel * 3);
+      setResults((prev) => [...prev, { term: currentItem.display, def: currentItem.def, correct: true, itemIndex: currentIndex, needsPractice, usedHint: hintLevel > 0, points }]);
+      const newScore = score + points;
       setScore(newScore);
       scrambleTimerRef.current = setTimeout(() => {
-        nextRound(newScore);
+        nextRound();
       }, 1e3);
     } else {
       if (playSound) playSound("incorrect");
@@ -8139,10 +8601,11 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
     clearTimeout(scrambleTimerRef.current);
     const currentItem = gameItems[currentIndex];
     if (currentItem) {
-      setResults((prev) => [...prev, { term: currentItem.display, def: currentItem.def, correct: false, itemIndex: currentIndex, needsPractice: true }]);
+      const attempted = hadMistakeRef.current;
+      setResults((prev) => [...prev, { term: currentItem.display, def: currentItem.def, correct: false, itemIndex: currentIndex, needsPractice: true, attempted }]);
       setAnnouncement(`${currentItem.display}. ${t("common.skip")}`);
     }
-    nextRound(score);
+    nextRound();
   };
   const useHint = () => {
     if (roundLockedRef.current || isGameOver) return;
@@ -8157,6 +8620,7 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
   };
   const hintCells = gameItems[currentIndex] ? gameGraphemes(gameItems[currentIndex].letters) : [];
   const hintText = hintLevel > 0 && hintCells.length ? hintCells.slice(0, hintLevel).join("") + "_ ".repeat(Math.max(0, hintCells.length - hintLevel)).trim() : null;
+  const practiceOnly = isPracticeRound && vocabulary.isSolved(gameItems[currentIndex]);
   const scrambledTiles = gameGraphemes(scrambled);
   const usedTileIndices = (() => {
     const used = /* @__PURE__ */ new Set();
@@ -8173,7 +8637,7 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
     setGuess((prev) => prev + char);
     scrambleInputRef.current?.focus();
   };
-  return /* @__PURE__ */ React.createElement("div", { ref: scrambleDialogRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "word-scramble-title", className: "fixed inset-0 z-[260] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in-95" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col relative max-h-[95vh] overflow-y-auto p-4 sm:p-8 text-center border-4 border-indigo-500" }, /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), /* @__PURE__ */ React.createElement("div", { "data-gm-end": "4", className: "absolute top-4 end-4 flex items-center gap-2 z-10" }, /* @__PURE__ */ React.createElement(GameThemeToggle, { showReadingSettings: false, variant: "surface" }), /* @__PURE__ */ React.createElement(GameReadingSettingsButton, { className: "text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 focus-visible:ring-indigo-600" }), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { ref: scrambleDialogRef, tabIndex: -1, role: "dialog", "aria-modal": "true", "aria-labelledby": "word-scramble-title", className: "fixed inset-0 z-[260] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in-95" }, /* @__PURE__ */ React.createElement("div", { "data-scramble-sheet": true, className: "bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col relative max-h-[95vh] overflow-y-auto p-4 sm:p-8 text-center border-4 border-indigo-500" }, /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), /* @__PURE__ */ React.createElement("div", { "data-gm-end": "4", className: "absolute top-4 end-4 flex items-center gap-2 z-10" }, /* @__PURE__ */ React.createElement(GameThemeToggle, { showReadingSettings: false, variant: "surface" }), /* @__PURE__ */ React.createElement(GameReadingSettingsButton, { className: "text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 focus-visible:ring-indigo-600" }), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -8182,10 +8646,11 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
       "aria-label": t("common.close")
     },
     /* @__PURE__ */ React.createElement(X, { size: 24, "aria-hidden": "true" })
-  )), /* @__PURE__ */ React.createElement("div", { className: "mb-6 pt-8 sm:pt-0" }, /* @__PURE__ */ React.createElement("div", { className: "w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4 text-indigo-600" }, /* @__PURE__ */ React.createElement(Type, { size: 32, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h2", { id: "word-scramble-title", className: "text-3xl font-black text-indigo-900 mb-2" }, t("games.scramble.title")), /* @__PURE__ */ React.createElement("p", { className: "text-slate-600 font-medium" }, t("games.scramble.subtitle")), isPracticeRound && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm font-bold text-amber-800", "data-game-practice-round": true }, gameMessage(t, "games.review.practice_round", "Practice round"), " \xB7 ", gameItems.length, "/", originalItemsRef.current.length, " ", gameMessage(t, "games.review.words", "words"))), /* @__PURE__ */ React.createElement("div", { className: "flex-grow flex flex-col items-center justify-center min-h-[300px] bg-slate-50 rounded-xl border-2 border-dashed border-slate-200 p-3 sm:p-6 gap-4 sm:gap-6" }, isGameOver ? /* @__PURE__ */ React.createElement("div", { role: "status", className: "text-center motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in" }, !useReducedMotion() && /* @__PURE__ */ React.createElement(ConfettiExplosion, null), /* @__PURE__ */ React.createElement(Trophy, { size: 64, className: "text-yellow-500 mx-auto mb-4", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("h2", { className: "text-3xl font-black text-slate-800 mb-2" }, t("games.syntax.complete")), /* @__PURE__ */ React.createElement("div", { className: "text-lg font-bold text-indigo-600 mb-6 bg-indigo-50 px-4 py-2 rounded-full border border-indigo-100 inline-block" }, t("games.scramble.score"), ": ", score), /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("div", { "data-scramble-heading": true, className: isGameOver ? "sr-only" : "mb-6 pt-8 sm:pt-0" }, /* @__PURE__ */ React.createElement("div", { "data-scramble-decoration": true, className: "w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4 text-indigo-600" }, /* @__PURE__ */ React.createElement(Type, { size: 32, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("h2", { id: "word-scramble-title", className: "text-3xl font-black text-indigo-900 mb-2" }, t("games.scramble.title")), /* @__PURE__ */ React.createElement("p", { className: "text-slate-600 font-medium" }, t("games.scramble.subtitle")), isPracticeRound && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm font-bold text-amber-800", "data-game-practice-round": true }, gameMessage(t, "games.review.practice_round", "Practice round"), " \xB7 ", /* @__PURE__ */ React.createElement("bdi", { dir: "ltr" }, gameItems.length, "/", originalItemsRef.current.length), " ", gameMessage(t, "games.review.words", "words"))), /* @__PURE__ */ React.createElement("div", { "data-scramble-finished": isGameOver || void 0, className: "flex-grow shrink-0 min-w-0 flex flex-col items-center justify-center min-h-[300px] bg-slate-50 rounded-xl border-2 border-dashed border-slate-200 p-3 sm:p-6 gap-4 sm:gap-6" }, isGameOver ? /* @__PURE__ */ React.createElement("div", { className: "w-full min-w-0 text-center motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in" }, results.length > 0 && results.every((r) => r.correct) && !useReducedMotion() && /* @__PURE__ */ React.createElement(ConfettiExplosion, null), /* @__PURE__ */ React.createElement(
     GameReviewScreen,
     {
       score,
+      vocabulary: vocabulary.summary,
       title: t("games.scramble.title"),
       items: results.map((r) => ({ label: r.term, detail: r.def, status: r.correct ? "correct" : "unanswered", note: !r.correct ? gameMessage(t, "games.review.skipped", "Skipped") : r.usedHint ? gameMessage(t, "games.review.hint_used", "Solved with a hint") : r.needsPractice ? gameMessage(t, "games.review.another_try", "Solved after another try") : void 0 })),
       onPlayAgain: resetScrambleGame,
@@ -8196,7 +8661,7 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
       onClose,
       t
     }
-  )) : eligibleTermCount === 0 ? /* @__PURE__ */ React.createElement("div", { role: "status", className: "max-w-md rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-900" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, t("games.scramble.empty_title") || "No terms are available for Word Scramble."), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm" }, t("games.scramble.empty_body") || "Add a glossary term with at least three letters, not counting emoji or punctuation, then try again.")) : gameItems.length > 0 ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "w-full space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between w-full px-4 border-b border-slate-200 pb-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider" }, t("games.scramble.progress", { current: currentIndex + 1, total: gameItems.length })), /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full font-bold text-sm" }, t("flashcards.score_label"), " ", score)), /* @__PURE__ */ React.createElement("progress", { "aria-label": gameMessage(t, "games.scramble.progress_label", "Words completed"), max: gameItems.length, value: results.length, className: "w-full h-2 accent-indigo-600" })), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl border border-slate-400 shadow-sm max-w-lg w-full" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1 justify-center" }, /* @__PURE__ */ React.createElement(Search, { size: 12, "aria-hidden": "true" }), " ", t("games.scramble.hint_label")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-2" }, gameItems[currentIndex].emoji && /* @__PURE__ */ React.createElement("span", { className: "text-2xl shrink-0", "aria-hidden": "true" }, gameItems[currentIndex].emoji), /* @__PURE__ */ React.createElement("p", { className: "text-lg font-medium text-slate-700 leading-relaxed" }, '"', gameItems[currentIndex].def, '"'), /* @__PURE__ */ React.createElement(SpeakButton, { text: gameItems[currentIndex].def }))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-center gap-2", role: "group", "aria-label": gameMessage(t, "games.scramble.tiles_aria", "Scrambled letters \u2014 tap a letter or type below") }, scrambledTiles.map((char, idx) => {
+  )) : eligibleTermCount === 0 ? /* @__PURE__ */ React.createElement("div", { role: "status", className: "max-w-md rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-900" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, t("games.scramble.empty_title") || "No terms are available for Word Scramble."), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm" }, t("games.scramble.empty_body") || "Add a glossary term with at least three letters, not counting emoji or punctuation, then try again.")) : gameItems.length > 0 ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "w-full space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between w-full px-4 border-b border-slate-200 pb-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider" }, t("games.scramble.progress", { current: currentIndex + 1, total: gameItems.length })), /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full font-bold text-sm" }, t("flashcards.score_label"), " ", isPracticeRound ? (vocabulary.summary?.points || 0) + results.reduce((sum, result) => sum + (result.correct && !vocabulary.isSolved(gameItems[result.itemIndex]) ? result.points : 0), 0) : score)), /* @__PURE__ */ React.createElement("progress", { "aria-label": gameMessage(t, "games.scramble.progress_label", "Words completed"), max: gameItems.length, value: results.length, className: "w-full h-2 accent-indigo-600" })), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl border border-slate-400 shadow-sm max-w-lg w-full" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1 justify-center" }, /* @__PURE__ */ React.createElement(Search, { size: 12, "aria-hidden": "true" }), " ", t("games.scramble.hint_label")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-2" }, gameItems[currentIndex].emoji && /* @__PURE__ */ React.createElement("span", { className: "text-2xl shrink-0", "aria-hidden": "true" }, gameItems[currentIndex].emoji), /* @__PURE__ */ React.createElement("p", { className: "text-lg font-medium text-slate-700 leading-relaxed" }, '"', gameItems[currentIndex].def, '"'), /* @__PURE__ */ React.createElement(SpeakButton, { text: gameItems[currentIndex].def }))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-center gap-2", role: "group", "aria-label": gameMessage(t, "games.scramble.tiles_aria", "Scrambled letters \u2014 tap a letter or type below") }, scrambledTiles.map((char, idx) => {
     const isUsed = usedTileIndices.has(idx);
     return /* @__PURE__ */ React.createElement(
       "button",
@@ -8213,7 +8678,7 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
       },
       char
     );
-  })), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, gameMessage(t, "games.scramble.word_points", "Points available for this word"), ": ", /* @__PURE__ */ React.createElement("strong", null, Math.max(0, 10 - hintLevel * 3)), " \xB7 ", gameMessage(t, "games.scramble.hint_cost_note", "Each hint reduces this word by 3 points, down to 0.")), hintText && /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 border-2 border-amber-300 text-amber-800 px-4 py-2 rounded-xl font-mono text-xl tracking-[0.3em] font-bold motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in" }, hintText), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3 w-full max-w-xs motion-safe:animate-in motion-reduce:animate-none motion-safe:slide-in-from-bottom-4 motion-safe:fade-in" }, /* @__PURE__ */ React.createElement("div", { className: "relative flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
+  })), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, practiceOnly ? gameMessage(t, "games.progress.practice_only", "You already solved this word. Try it again without extra points.") : /* @__PURE__ */ React.createElement(React.Fragment, null, gameMessage(t, "games.scramble.word_points", "Points available for this word"), ": ", /* @__PURE__ */ React.createElement("strong", null, Math.max(0, 10 - hintLevel * 3)), " \xB7 ", gameMessage(t, "games.scramble.hint_cost_note", "Each hint reduces this word by 3 points, down to 0."))), hintText && /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 border-2 border-amber-300 text-amber-900 px-4 py-2 rounded-xl font-mono text-xl tracking-[0.3em] font-bold motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in" }, hintText), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3 w-full max-w-xs motion-safe:animate-in motion-reduce:animate-none motion-safe:slide-in-from-bottom-4 motion-safe:fade-in" }, /* @__PURE__ */ React.createElement("div", { className: "relative flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       ref: scrambleInputRef,
@@ -8245,7 +8710,7 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
       className: "min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded-xl border border-slate-300 bg-slate-100 text-slate-600 hover:bg-slate-200 focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2"
     },
     /* @__PURE__ */ React.createElement(X, { size: 18, "aria-hidden": "true" })
-  )), /* @__PURE__ */ React.createElement("p", { role: "status", className: "min-h-6 text-sm font-bold text-slate-700" }, feedback === "correct" ? gameMessage(t, "games.scramble.correct", "Correct!") : feedback === "incorrect" ? gameMessage(t, "games.scramble.incorrect", "Try again. Use the clue or ask for a hint.") : ""), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 w-full" }, /* @__PURE__ */ React.createElement("button", { type: "button", disabled: feedback === "correct" || hintLevel >= Math.max(1, hintCells.length - 1), onClick: useHint, className: "flex-1 py-3 rounded-xl font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors flex items-center justify-center gap-1 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2", "aria-label": t("games.scramble.get_hint_aria") || "Get a hint" }, /* @__PURE__ */ React.createElement(HelpCircle, { size: 14, "aria-hidden": "true" }), " ", t("games.scramble.hint_button") || "Hint"), /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("p", { role: "status", className: "min-h-6 text-sm font-bold text-slate-700" }, feedback === "correct" ? gameMessage(t, "games.scramble.correct", "Correct!") : feedback === "incorrect" ? gameMessage(t, "games.scramble.incorrect", "Try again. Use the clue or ask for a hint.") : ""), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 w-full", "data-scramble-actions": true }, /* @__PURE__ */ React.createElement("button", { type: "button", disabled: feedback === "correct" || hintLevel >= Math.max(1, hintCells.length - 1), onClick: useHint, className: "flex-1 py-3 rounded-xl font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors flex items-center justify-center gap-1 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2", "aria-label": t("games.scramble.get_hint_aria") || "Get a hint" }, /* @__PURE__ */ React.createElement(HelpCircle, { size: 14, "aria-hidden": "true" }), " ", t("games.scramble.hint_button") || "Hint"), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -9091,7 +9556,7 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
       "aria-modal": "true",
       "aria-labelledby": "multi-zone-game-title"
     },
-    /* @__PURE__ */ React.createElement("div", { "data-org-modal": "true", className: "bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[92vh] overflow-y-auto p-5" }, /* @__PURE__ */ React.createElement("div", { "data-org-modal-header": "true", className: "flex flex-wrap justify-between items-start gap-4 mb-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { id: "multi-zone-game-title", className: "text-xl font-black text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Gamepad2, { size: 22, className: "text-indigo-700", "aria-hidden": "true" }), gameLabel), topicTitle ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-0.5" }, _alloW2DT("games.ui.topic", "Topic:"), " ", /* @__PURE__ */ React.createElement("strong", null, topicTitle)) : null, captionText ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic mt-1" }, captionText) : null), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, !isWon && !keyboardSelectedItemId && /* @__PURE__ */ React.createElement(DiagramSortTipButton, { hints: sortHints, onToggle: () => setAnnouncement(sortHints.toggle()), t, tipId: "multi-zone-sort-tip-panel", variant: "surface" }), /* @__PURE__ */ React.createElement("div", { "data-org-score": "true", className: "min-h-11 flex items-center bg-slate-100 px-3 py-1.5 rounded-full text-sm font-bold text-slate-800 border border-slate-300" }, _alloW2DT("games.ui.score", "Score:"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-indigo-700 ms-1" }, score)), /* @__PURE__ */ React.createElement(GameThemeToggle, { variant: "surface" }), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: reset, className: "min-h-11 px-3 py-1.5 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 rounded-md hover:bg-amber-100 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2" }, _alloW2DT("games.memory.reset", "Reset")), /* @__PURE__ */ React.createElement("button", { ref: closeButtonRef, type: "button", onClick: onClose, className: "min-h-11 px-3 py-1.5 text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 rounded-md hover:bg-slate-200 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, _alloW2DT("games.ui.close", "Close")))), /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), !isWon && !keyboardSelectedItemId && /* @__PURE__ */ React.createElement(DiagramSortTipBanner, { hints: sortHints, tipId: "multi-zone-sort-tip-panel" }), /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { "data-org-modal": "true", className: "bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[92vh] overflow-y-auto p-5" }, /* @__PURE__ */ React.createElement("div", { "data-org-modal-header": "true", className: "flex flex-wrap justify-between items-start gap-4 mb-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { id: "multi-zone-game-title", className: "text-xl font-black text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(Gamepad2, { size: 22, className: "text-indigo-700", "aria-hidden": "true" }), gameLabel), topicTitle ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-0.5" }, _alloW2DT("games.ui.topic", "Topic:"), " ", /* @__PURE__ */ React.createElement("strong", null, topicTitle)) : null, captionText ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic mt-1" }, captionText) : null), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, !isWon && !keyboardSelectedItemId && /* @__PURE__ */ React.createElement(DiagramSortTipButton, { hints: sortHints, onToggle: () => setAnnouncement(sortHints.toggle()), t, tipId: "multi-zone-sort-tip-panel", variant: "surface" }), /* @__PURE__ */ React.createElement("div", { "data-org-score": "true", className: "min-h-11 flex items-center bg-slate-100 px-3 py-1.5 rounded-full text-sm font-bold text-slate-800 border border-slate-300" }, _alloW2DT("games.ui.score", "Score:"), " ", /* @__PURE__ */ React.createElement("span", { className: "text-indigo-700 ms-1" }, score)), /* @__PURE__ */ React.createElement(GameThemeToggle, { variant: "surface" }), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: reset, className: "min-h-11 px-3 py-1.5 text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300 rounded-md hover:bg-amber-100 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2" }, _alloW2DT("games.memory.reset", "Reset")), /* @__PURE__ */ React.createElement("button", { ref: closeButtonRef, type: "button", onClick: onClose, className: "min-h-11 px-3 py-1.5 text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 rounded-md hover:bg-slate-200 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" }, _alloW2DT("games.ui.close", "Close")))), /* @__PURE__ */ React.createElement("div", { className: "sr-only", role: "status", "aria-live": "polite" }, announcement), !isWon && !keyboardSelectedItemId && /* @__PURE__ */ React.createElement(DiagramSortTipBanner, { hints: sortHints, tipId: "multi-zone-sort-tip-panel" }), /* @__PURE__ */ React.createElement(
       "div",
       {
         role: "group",

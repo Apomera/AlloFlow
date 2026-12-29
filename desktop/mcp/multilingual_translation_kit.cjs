@@ -835,7 +835,7 @@ function getBlocks(){
   var r=getRoot(),els=r?r.querySelectorAll(EDIT_SEL):[],out=[];
   for(var i=0;i<els.length;i++){
     var el=els[i];
-    if(el.closest('[data-allo-bilingual-review],[data-allo-bi-en-pane],[data-allo-lang-switcher],[data-allo-translation-note]'))continue;
+    if(el.closest('[data-allo-bilingual-review],[data-allo-bi-en-pane],[data-allo-lang-switcher],[data-allo-translation-note],[data-allo-karaoke],[data-allo-audio-bar],[data-allo-voice-choice],.allo-seek-other'))continue;
     if(el.querySelector(UNSAFE_CHILD))continue;
     if(!String(el.textContent||'').trim())continue;
     out.push(el);
@@ -879,6 +879,11 @@ function updateStatus(){
 }
 function setEditing(on){
   editing=!!on;
+  // A passage button inside a list item must not block or count as an edit.
+  document.querySelectorAll('.allo-seek-text-switch').forEach(function(toggle){
+    if(editing&&toggle.getAttribute('aria-pressed')==='true')toggle.click();
+    toggle.disabled=editing;
+  });
   var btn=$('allo-bi-edit-btn');
   if(btn){btn.setAttribute('aria-pressed',editing?'true':'false');btn.textContent=editing?'Disable Words-Only Editing':'Enable Words-Only Editing';}
   document.body.classList.toggle('allo-bi-editing',editing);
@@ -924,7 +929,7 @@ var rBtn=$('allo-bi-reset-btn');if(rBtn)rBtn.addEventListener('click',function()
 });
 var enBtn=$('allo-bi-en-btn'),enPane=$('allo-bi-en-pane'),enBody=$('allo-bi-en-body'),syncBtn=$('allo-bi-sync-btn'),syncNote=$('allo-bi-sync-note');
 var EN_STRIP_SEL='script,style,iframe,object,embed,base,noscript,template,meta[http-equiv="refresh" i],meta[http-equiv="content-security-policy" i],link[href^="http" i],link[href^="//"],[data-allo-lang-switcher],[data-allo-audio-bar],[data-allo-brf-link],[data-allo-epub-link],[data-allo-bilingual-review],[data-allo-bi-en-pane],[data-allo-low-vision-bar],[data-allo-translation-note],[data-allo-plain-note],[data-allo-review-chrome],#allo-reader-bar,#allo-reader-ruler,#allo-reader-style,#allo-reader-script,#allo-ka-style,#allo-ka-script,.allo-ka-bar,.allo-ka-audios,.alloflow-audio-downloads,.alloflow-reading-tools-shell,.alloflow-anno-colors,#alloflow-reader-line,#alloflow-reader-mask,.alloflow-export-save-tools,#allo-lv-bar,.allo-lv-bar,.allo-img-controls,.allo-audio-bar,.allo-alt-bar,.allo-download-bar,.allo-skip-link,a.skip-link,audio,video';
-var CHROME_SKIP='[data-allo-bilingual-review],[data-allo-bi-en-pane],[data-allo-lang-switcher],[data-allo-translation-note],[data-allo-plain-note],[data-allo-low-vision-bar],[data-allo-review-chrome],#allo-reader-bar,#allo-reader-ruler,#allo-lv-bar,.allo-lv-bar';
+var CHROME_SKIP='[data-allo-bilingual-review],[data-allo-bi-en-pane],[data-allo-lang-switcher],[data-allo-translation-note],[data-allo-plain-note],[data-allo-low-vision-bar],[data-allo-review-chrome],#allo-reader-bar,#allo-reader-ruler,#allo-lv-bar,.allo-lv-bar,[data-allo-karaoke],[data-allo-audio-bar],[data-allo-voice-choice],.allo-seek-other';
 function topLevelMatches(root,sel){
   var nodes=root?root.querySelectorAll(sel):[],out=[];
   for(var i=0;i<nodes.length;i++){
@@ -1090,6 +1095,15 @@ if(dlHtml)dlHtml.addEventListener('click',function(){
   var notes=($('allo-bi-notes')&&$('allo-bi-notes').value||'').trim();
   var diffs=collectChanges(),ts=new Date().toISOString();
   var clone=document.documentElement.cloneNode(true);
+  // Runtime controls, flags and temporary audio URLs do not survive reopening.
+  var panels='[data-allo-karaoke],details[data-allo-voice-choice],details.allo-seek-other';
+  var current=document.querySelectorAll(panels),copies=clone.querySelectorAll(panels);
+  for(var i=0;i<current.length;i++){
+    var saved=current[i].__alloInitialReader;
+    if(saved&&copies[i])copies[i].replaceWith(saved.cloneNode(true));
+  }
+  clone.querySelectorAll('button.allo-seek-passage').forEach(function(n){n.remove();});
+  if(diffs.length)clone.querySelectorAll('.allo-karaoke-stale').forEach(function(n){n.removeAttribute('hidden');});
   clone.querySelectorAll('[contenteditable]').forEach(function(n){n.removeAttribute('contenteditable');n.removeAttribute('data-allo-bi-editable');});
   if(clone.querySelector('body')){clone.querySelector('body').classList.remove('allo-bi-editing','allo-bi-split');}
   clone.querySelectorAll('[data-allo-bilingual-review],[data-allo-bi-en-pane],[data-allo-bi-css],[data-allo-bi-js]').forEach(function(n){n.remove();});
@@ -1146,6 +1160,11 @@ if(dlHtml)dlHtml.addEventListener('click',function(){
       tbody.appendChild(tr);
     });
     tbl.appendChild(tbody);det.appendChild(tbl);att.appendChild(det);
+  }
+  if(diffs.length&&clone.querySelector('[data-allo-karaoke],[data-allo-audio-bar]')){
+    var audioNote=document.createElement('p');
+    audioNote.textContent='Check the recordings and captions against the edited wording.';
+    att.appendChild(audioNote);
   }
   var b=clone.querySelector('body');if(b)b.appendChild(att);
   triggerDownload(SLUG+'_'+LANG+'_BILINGUAL_REVIEWED.html','<!DOCTYPE html>\\n'+clone.outerHTML,'text/html;charset=utf-8');

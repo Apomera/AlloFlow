@@ -26,6 +26,8 @@ async function mount(page: Page, seed: Record<string, unknown> = {}, motion: 're
   await harness.mount(page, { migration: { tab: 'flight3d', flightCamera: 'study', flightPaused: true,
     flightSpecies: 'canada_goose', flightWind: 0, flightStudyYaw: 35, flightStudyPitch: 15, flightStudyZoom: 1, ...seed } },
     'document.querySelector(".migration-flight-stage")?.getAttribute("data-flight-ready")==="true"');
+  // The notebook and the challenges sit in one closed fold under the scene.
+  await page.locator('[data-flight-lab]').evaluateAll(folds => folds.forEach(fold => { (fold as HTMLDetailsElement).open = true; }));
   expect(await harness.glScene(page)).toMatchObject({ hasScene: true });
   await page.evaluate(() => {
     const record = (window as any).__glCanvas()?.rec;
@@ -246,7 +248,7 @@ test('Migration pair review distinguishes changed controls, hides stale sources 
   const before = await saved(page);
   await keyboardClick(page, page.getByRole('button', { name: 'Revisit trial 2', exact: true }));
   const tray = await pair(page);
-  const wind = page.getByRole('slider', { name: /Along-route wind in meters per second/ }); await wind.fill('-9'); await frames(page);
+  const wind = page.getByRole('slider', { name: /Wind along the route/ }); await wind.fill('-9'); await frames(page);
   await expect(tray).toHaveAttribute('data-review-active', '');
   await expect(tray).toContainText('Current conditions differ from this saved pair.');
   for (const name of ['Saved baseline', 'Saved trial']) await expect(tray.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'false');

@@ -106,6 +106,44 @@
             "label": "I found the main idea of something I read outside of school",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "mi-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "mi-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "mi-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "mi-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "mi-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "mi-frames",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "mi-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "mi-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "mi-challenge",
+            "instruction": 9
+          }
         ]
       },
       "meta": "4th-5th Grade • 4 goals • transferable skill"
@@ -152,6 +190,68 @@
                   "position": "center",
                   "anchorX": 49,
                   "anchorY": 53
+                }
+              ],
+              "explore": {
+                "imageHash": "img-5cb-2629f0c0",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "the-whole-suitcase",
+                  "label": "The whole suitcase",
+                  "description": "Think of the case as a sentence that holds the most important details together. “Bees” names a topic, but the sentence needs to say something about bees.",
+                  "x": 50,
+                  "y": 27,
+                  "check": {
+                    "resourceRef": "mi-quiz",
+                    "itemKey": "question-6595bbc5b8"
+                  },
+                  "explain": {
+                    "resourceRef": "mi-frames",
+                    "itemKey": "frame-790d7f254c"
+                  },
+                  "reading": {
+                    "resourceRef": "mi-reading",
+                    "cue": "the one big container",
+                    "glossaryRef": "mi-glossary",
+                    "term": "Main idea"
+                  },
+                  "practice": {
+                    "question": "Which could hold the whole paragraph together?",
+                    "first": "Honeybees",
+                    "second": "Honeybees help many food crops grow.",
+                    "correctIndex": 1,
+                    "hint": "Look for a thought that explains why the author mentions fruit, pollen and farmers."
+                  }
+                },
+                {
+                  "id": "one-packed-item",
+                  "label": "One packed item",
+                  "description": "Imagine each small block is a supporting detail. A useful detail belongs with the main idea, like something packed for the right trip.",
+                  "x": 32,
+                  "y": 55,
+                  "check": {
+                    "resourceRef": "mi-quiz",
+                    "itemKey": "question-206d124cf4"
+                  },
+                  "explain": {
+                    "resourceRef": "mi-frames",
+                    "itemKey": "frame-1a9f0cd8ba"
+                  },
+                  "reading": {
+                    "resourceRef": "mi-reading",
+                    "cue": "the supporting details",
+                    "glossaryRef": "mi-glossary",
+                    "term": "Detail"
+                  },
+                  "practice": {
+                    "question": "Which detail fits a point about growing fruit?",
+                    "first": "Bees have three pairs of legs.",
+                    "second": "Bees move pollen between flowers.",
+                    "correctIndex": 1,
+                    "hint": "Ask which fact explains how bees help a plant make seeds."
+                  }
                 }
               ]
             },
@@ -315,7 +415,69 @@
               "decorative": false,
               "imagenPrompt": "Text-free literacy diagram: A schematic bee flies between two flowers along an arrow.",
               "caption": "Bees can carry pollen between flowers, helping pollination. This simplified process diagram is not an anatomy model or a guarantee of fruit production.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-ed3-c4cc3817",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "find-a-topic",
+                  "label": "Find a topic",
+                  "description": "The bee gives you a clue about the subject. Follow the arrow to see what it is doing.",
+                  "x": 50,
+                  "y": 28,
+                  "check": {
+                    "resourceRef": "mi-quiz",
+                    "itemKey": "question-6595bbc5b8"
+                  },
+                  "explain": {
+                    "resourceRef": "mi-frames",
+                    "itemKey": "frame-dee29c8476"
+                  },
+                  "reading": {
+                    "resourceRef": "mi-reading",
+                    "cue": "the one-word subject",
+                    "glossaryRef": "mi-glossary",
+                    "term": "Topic"
+                  },
+                  "practice": {
+                    "question": "What could you use as a short topic for this picture?",
+                    "first": "Honeybees",
+                    "second": "Honeybees help plants make seeds.",
+                    "correctIndex": 0,
+                    "hint": "The topic can be a short name. Save the full thought for the main idea."
+                  }
+                },
+                {
+                  "id": "follow-the-pollen",
+                  "label": "Follow the pollen",
+                  "description": "Pollen can move with the bee to another flower. This helps explain why farmers bring hives to orchards.",
+                  "x": 76,
+                  "y": 39,
+                  "check": {
+                    "resourceRef": "mi-quiz",
+                    "itemKey": "question-3e7851d50c"
+                  },
+                  "explain": {
+                    "resourceRef": "mi-frames",
+                    "itemKey": "frame-d9a22cad22"
+                  },
+                  "reading": {
+                    "resourceRef": "mi-reading",
+                    "cue": "pollen sticks to their bodies",
+                    "glossaryRef": "mi-glossary",
+                    "term": "Support"
+                  },
+                  "practice": {
+                    "question": "Why would a writer include a detail about renting beehives?",
+                    "first": "It proves all bees live in rented hives.",
+                    "second": "It shows how much farmers value pollination.",
+                    "correctIndex": 1,
+                    "hint": "Connect the farmer's action to what the bee does at the next flower."
+                  }
+                }
+              ]
             },
             {
               "id": "mix-lesson-4",
@@ -633,7 +795,42 @@
               "altSource": "vision",
               "altHash": "img-2ar-ead1eedb",
               "decorative": false,
-              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response."
+              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response.",
+              "type": "image",
+              "explore": {
+                "imageHash": "img-2ar-ead1eedb",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "interesting-but-outside",
+                  "label": "Interesting but outside",
+                  "description": "Imagine the red square stands for a fact about bee eyes. It may be true without helping a reader understand crops.",
+                  "x": 78,
+                  "y": 80,
+                  "check": {
+                    "resourceRef": "mi-quiz",
+                    "itemKey": "question-206d124cf4"
+                  },
+                  "explain": {
+                    "resourceRef": "mi-frames",
+                    "itemKey": "frame-609c0f6c9e"
+                  },
+                  "reading": {
+                    "resourceRef": "mi-reading",
+                    "cue": "a paragraph about pollination",
+                    "glossaryRef": "mi-glossary",
+                    "term": "Relevant"
+                  },
+                  "practice": {
+                    "question": "Would a detail about bee eyes always be unimportant?",
+                    "first": "Yes, a detail outside this box never matters.",
+                    "second": "No, it might fit a paragraph about bee vision.",
+                    "correctIndex": 1,
+                    "hint": "Change the main idea and try the same detail again."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -760,7 +957,8 @@
               "A topic is a word or phrase; a main idea is a full sentence about that topic"
             ],
             "correctAnswer": "A topic is a word or phrase; a main idea is a full sentence about that topic",
-            "conceptLabel": "topic vs main idea"
+            "conceptLabel": "topic vs main idea",
+            "studyKey": "question-6595bbc5b8"
           },
           {
             "type": "mcq",
@@ -784,7 +982,8 @@
               "Summarized"
             ],
             "correctAnswer": "Implied",
-            "conceptLabel": "stated vs implied"
+            "conceptLabel": "stated vs implied",
+            "studyKey": "question-d090790e62"
           },
           {
             "type": "mcq",
@@ -796,7 +995,8 @@
               "The paragraph has two topics and cannot be summarized"
             ],
             "correctAnswer": "Your main idea may be too narrow — reconsider it",
-            "conceptLabel": "checking with details"
+            "conceptLabel": "checking with details",
+            "studyKey": "question-206d124cf4"
           },
           {
             "type": "mcq",
@@ -808,7 +1008,8 @@
               "The eruption of Mount St. Helens"
             ],
             "correctAnswer": "Volcanoes can create new land over time",
-            "conceptLabel": "topic vs main idea"
+            "conceptLabel": "topic vs main idea",
+            "studyKey": "question-3e7851d50c"
           },
           {
             "type": "shortAnswer",
@@ -843,22 +1044,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "The topic of this text is ____."
+            "text": "The topic of this text is ____.",
+            "studyKey": "frame-dee29c8476"
           },
           {
-            "text": "The main idea is that ____."
+            "text": "The main idea is that ____.",
+            "studyKey": "frame-790d7f254c"
           },
           {
-            "text": "One detail that supports this is ____."
+            "text": "One detail that supports this is ____.",
+            "studyKey": "frame-1a9f0cd8ba"
           },
           {
-            "text": "Another detail that supports this is ____."
+            "text": "Another detail that supports this is ____.",
+            "studyKey": "frame-d9a22cad22"
           },
           {
-            "text": "The detail about ____ is interesting, but it does not support the main idea because ____."
+            "text": "The detail about ____ is interesting, but it does not support the main idea because ____.",
+            "studyKey": "frame-609c0f6c9e"
           },
           {
-            "text": "I think the main idea is stated / implied because ____."
+            "text": "I think the main idea is stated / implied because ____.",
+            "studyKey": "frame-48872a30f8"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Strong Reader |\n|---|---|---|---|\n| Main idea | Gives a topic word | A sentence, but too narrow or too broad | A sentence that covers the whole text exactly |\n| Evidence | No details cited | One supporting detail | Two or more details quoted or paraphrased accurately |\n| Judgment | Treats all details equally | Notices one off-topic detail | Explains WHY a detail does or does not support the idea |"
@@ -919,7 +1126,69 @@
               "decorative": false,
               "imagenPrompt": "Text-free literacy diagram: Three solid detail blocks lead toward a dashed outline above them.",
               "caption": "An implied main idea is built from important details. The dashed box represents an inference, which must fit the text.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-cbf-2d2156f1",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "fill-the-dotted-box",
+                  "label": "Fill the dotted box",
+                  "description": "A dotted outline can stand for an idea the writer never says directly. Use the arrows to combine clues from below.",
+                  "x": 50,
+                  "y": 23,
+                  "check": {
+                    "resourceRef": "mi-quiz",
+                    "itemKey": "question-d090790e62"
+                  },
+                  "explain": {
+                    "resourceRef": "mi-frames",
+                    "itemKey": "frame-48872a30f8"
+                  },
+                  "reading": {
+                    "resourceRef": "mi-reading",
+                    "cue": "Other times it is implied",
+                    "glossaryRef": "mi-glossary",
+                    "term": "Implied"
+                  },
+                  "practice": {
+                    "question": "What should a reader do if no sentence states the main idea?",
+                    "first": "Build one from the important details.",
+                    "second": "Choose the first sentence without checking.",
+                    "correctIndex": 0,
+                    "hint": "The arrows start with the details. Look for a thought that connects them."
+                  }
+                },
+                {
+                  "id": "check-your-first-draft",
+                  "label": "Check your first draft",
+                  "description": "Each lower block is a test for the sentence you chose. Try saying how each detail supports it.",
+                  "x": 50,
+                  "y": 69,
+                  "check": {
+                    "resourceRef": "mi-quiz",
+                    "itemKey": "question-206d124cf4"
+                  },
+                  "explain": {
+                    "resourceRef": "mi-frames",
+                    "itemKey": "frame-790d7f254c"
+                  },
+                  "reading": {
+                    "resourceRef": "mi-reading",
+                    "cue": "check it against the important details",
+                    "glossaryRef": "mi-glossary",
+                    "term": "Evidence"
+                  },
+                  "practice": {
+                    "question": "An important detail will not fit. What should you try first?",
+                    "first": "Reread and adjust the main idea if needed.",
+                    "second": "Cross out the detail to protect your first idea.",
+                    "correctIndex": 0,
+                    "hint": "Your first sentence is a draft. Ask whether another idea would explain more of the paragraph."
+                  }
+                }
+              ]
             },
             {
               "id": "mix-lesson-8",

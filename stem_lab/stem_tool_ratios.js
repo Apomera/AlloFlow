@@ -1663,6 +1663,228 @@
         };
       }
     },
+    // 6.RP.3b / 7.RP.2 / 8.EE.8: two steady speeds and a head start (race mission).
+    raceSpeed: {
+      make: function(rng) { var r = raceParams(rng); return rng() < 0.5 ? { ctx: r.ctx, who: 'a', n: r.ta, pos: r.va * r.ta, H: 0 } : { ctx: r.ctx, who: 'b', n: r.tb, pos: r.H + r.vb * r.tb, H: r.H }; },
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
+        var words = raceWords(p.ctx, t), run = p.pos - p.H, answer = run / p.n;
+        var v = { name: words[p.who === 'b' ? 'b' : 'a'], unit: words.unit, pos: num(p.pos), n: num(p.n), H: num(p.H), run: num(run), v: num(answer) };
+        if (!p.H) return {
+          prompt: fill(t('stem.ratios.g_rc_speed', '{name} starts at the start line. After {n} seconds, {name} is {pos} {unit} from it. How many {unit} does {name} go each second?'), v),
+          answer: answer, suffix: words.unit,
+          hint: t('stem.ratios.g_rc_speed_hint', 'Speed is the distance for 1 second. Divide the distance by the number of seconds.'),
+          explain: fill(t('stem.ratios.g_rc_speed_explain', '{pos} ÷ {n} = {v}, so {name} goes {v} {unit} each second.'), v),
+          steps: [
+            step(t('stem.ratios.st_rc_speed_q1', 'Which quantity should become 1?'), fill(t('stem.ratios.st_rc_speed_a1', 'The time. {n} seconds becomes 1 second, so divide by {n}.'), v)),
+            step(fill(t('stem.ratios.st_rc_speed_q2', 'How far does {name} go in 1 second?'), v), fill(t('stem.ratios.st_rc_speed_a2', '{pos} ÷ {n} = {v} {unit}.'), v))
+          ],
+          traps: [
+            { value: p.pos * p.n, kind: 'multiplyNotDivide', message: fill(t('stem.ratios.mc_rc_speed_multiplied', 'You multiplied. {pos} {unit} is the distance for all {n} seconds, so 1 second is less: divide.'), v) },
+            { value: p.n / p.pos, kind: 'inverted', message: fill(t('stem.ratios.mc_rc_speed_inverted', 'That is seconds for each 1 of distance. For the distance in 1 second, divide {pos} by {n}.'), v) },
+            { value: p.pos - p.n, kind: 'subtracted', message: fill(t('stem.ratios.mc_rc_speed_subtracted', 'You subtracted. Split {pos} {unit} into {n} equal seconds instead: divide.'), v) }
+          ]
+        };
+        return {
+          prompt: fill(t('stem.ratios.g_rc_head', '{name} starts {H} {unit} past the start line. After {n} seconds, {name} is {pos} {unit} from the start line. How many {unit} does {name} go each second?'), v),
+          answer: answer, suffix: words.unit,
+          hint: t('stem.ratios.g_rc_head_hint', 'The head start was there before the clock started. Take it away first, then divide by the number of seconds.'),
+          explain: fill(t('stem.ratios.g_rc_head_explain', '{pos} − {H} = {run} and {run} ÷ {n} = {v}, so {name} goes {v} {unit} each second.'), v),
+          steps: [
+            step(fill(t('stem.ratios.st_rc_head_q1', 'How far did {name} go after the clock started?'), v), fill(t('stem.ratios.st_rc_head_a1', '{pos} − {H} = {run} {unit}.'), v)),
+            step(fill(t('stem.ratios.st_rc_speed_q2', 'How far does {name} go in 1 second?'), v), fill(t('stem.ratios.st_rc_head_a2', '{run} ÷ {n} = {v} {unit}.'), v))
+          ],
+          traps: [
+            { value: p.pos / p.n, kind: 'headStart', message: fill(t('stem.ratios.mc_rc_head_ignored', 'You divided {pos} by {n}, but {H} of those {unit} were the head start. Count only what {name} covered in the {n} seconds.'), v) },
+            { value: (p.pos + p.H) / p.n, kind: 'headStart', message: fill(t('stem.ratios.mc_rc_head_added', 'You added the head start. {pos} already includes it, so take {H} away before you divide.'), v) },
+            { value: run, kind: 'unitRateSkipped', message: fill(t('stem.ratios.mc_rc_head_total', 'That is how far {name} went in all {n} seconds. Divide by {n} to find 1 second.'), v) },
+            { value: run * p.n, kind: 'multiplyNotDivide', message: fill(t('stem.ratios.mc_rc_head_multiplied', 'You took the head start away, then multiplied. 1 second is less than {n} seconds, so divide by {n}.'), v) }
+          ]
+        };
+      }
+    },
+    raceGap: {
+      make: function(rng) { var r = raceParams(rng); return { ctx: r.ctx, va: r.va, vb: r.vb }; },
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
+        var words = raceWords(p.ctx, t), v = { a: words.a, b: words.b, unit: words.unit, va: num(p.va), vb: num(p.vb), gap: num(p.va - p.vb) };
+        return {
+          prompt: fill(t('stem.ratios.g_rc_gap', 'Both keep their speeds. How many {unit} closer does {a} get to {b} each second?'), v),
+          answer: p.va - p.vb, suffix: words.unit,
+          hint: fill(t('stem.ratios.g_rc_gap_hint', '{a} moves forward each second, but {b} does too. Compare the two speeds.'), v),
+          explain: fill(t('stem.ratios.g_rc_gap_explain', '{va} − {vb} = {gap}, so the gap shrinks by {gap} {unit} each second.'), v),
+          steps: [step(t('stem.ratios.st_rc_gap_q1', 'How far does each one go in 1 second?'), fill(t('stem.ratios.st_rc_gap_a1', '{a} goes {va} {unit} and {b} goes {vb}.'), v)), step(t('stem.ratios.st_rc_gap_q2', 'How much more is that?'), fill(t('stem.ratios.st_rc_gap_a2', '{va} − {vb} = {gap} {unit}.'), v))],
+          traps: [
+            { value: p.va + p.vb, kind: 'wrongDirection', message: fill(t('stem.ratios.mc_rc_gap_added', 'You added the speeds. That works when two racers head toward each other. Here {b} moves the same way as {a}, so subtract.'), v) },
+            { value: p.va, kind: 'movingTarget', message: fill(t('stem.ratios.mc_rc_gap_only_a', 'That is how far {a} goes. {b} moves on too, so the gap shrinks by less than that.'), v) },
+            { value: p.vb, kind: 'otherQuantity', message: fill(t('stem.ratios.mc_rc_gap_only_b', 'That is how far {b} goes each second. Compare it with how far {a} goes.'), v) }
+          ]
+        };
+      }
+    },
+    raceCatch: {
+      make: function(rng) { var r = raceParams(rng); return { ctx: r.ctx, va: r.va, vb: r.vb, H: r.H }; },
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
+        var words = raceWords(p.ctx, t), gap = p.va - p.vb, T = p.H / gap;
+        var v = { a: words.a, b: words.b, unit: words.unit, va: num(p.va), vb: num(p.vb), H: num(p.H), gap: num(gap), T: num(T), d: num(p.va * T) };
+        return {
+          prompt: fill(t('stem.ratios.g_rc_catch', '{b} starts {H} {unit} ahead. If both keep going, after how many seconds does {a} catch up with {b}?'), v),
+          answer: T, suffix: t('stem.ratios.unit_seconds', 'seconds'),
+          hint: fill(t('stem.ratios.g_rc_catch_hint', 'The gap starts at {H} {unit} and shrinks by the same amount each second. How many seconds until it is 0?'), v),
+          explain: fill(t('stem.ratios.g_rc_catch_explain', '{H} ÷ {gap} = {T}. After {T} seconds both are {d} {unit} from the start line: {va} × {T} = {d} and {H} + {vb} × {T} = {d}.'), v),
+          steps: [
+            step(t('stem.ratios.st_rc_catch_q1', 'How much does the gap shrink each second?'), fill(t('stem.ratios.st_rc_catch_a1', '{va} − {vb} = {gap} {unit}.'), v)),
+            step(fill(t('stem.ratios.st_rc_catch_q2', 'How many seconds does it take to close {H} {unit}?'), v), fill(t('stem.ratios.st_rc_catch_a2', '{H} ÷ {gap} = {T} seconds.'), v)),
+            step(t('stem.ratios.st_rc_catch_q3', 'Are they in the same place then?'), fill(t('stem.ratios.st_rc_catch_a3', 'Yes. {va} × {T} = {d} and {H} + {vb} × {T} = {d}.'), v))
+          ],
+          traps: [
+            { value: p.H / p.va, kind: 'movingTarget', message: fill(t('stem.ratios.mc_rc_catch_still', 'That is how long {a} takes to reach the place where {b} started. By then {b} has moved on. Use how fast the gap shrinks.'), v) },
+            { value: p.H / (p.va + p.vb), kind: 'wrongDirection', message: fill(t('stem.ratios.mc_rc_catch_added', 'You divided by both speeds added together. They move the same way, so the gap shrinks by the difference of the speeds.'), v) },
+            { value: p.H / p.vb, kind: 'otherQuantity', message: fill(t('stem.ratios.mc_rc_catch_only_b', 'You divided by the speed of {b} alone. The gap depends on both speeds: how much does it shrink each second?'), v) },
+            { value: p.H * gap, kind: 'multiplyNotDivide', message: fill(t('stem.ratios.mc_rc_catch_multiplied', 'You multiplied. Ask how many times the shrinking fits into {H} {unit}: divide.'), v) },
+            { value: p.H - gap, kind: 'subtracted', message: fill(t('stem.ratios.mc_rc_catch_subtracted', 'That is the gap left after 1 second. Keep going until the gap is 0.'), v) },
+            { value: p.va * T, kind: 'otherQuantity', message: fill(t('stem.ratios.mc_rc_catch_distance', 'That is where they meet, in {unit} from the start line. The question asks for the time in seconds.'), v) }
+          ]
+        };
+      }
+    },
+    raceProp: {
+      make: function(rng) { var r = raceParams(rng); return { ctx: r.ctx, va: r.va, vb: r.vb, H: r.H }; },
+      build: function(p, tFn) {
+        var t = tBox(tFn).t;
+        var words = raceWords(p.ctx, t), v = { a: words.a, b: words.b, unit: words.unit, va: num(p.va), H: num(p.H), r1: num(p.H + p.vb), r2: num((p.H + 2 * p.vb) / 2) };
+        return {
+          prompt: t('stem.ratios.g_rc_prop', 'Whose distance from the start line is proportional to the time?'),
+          answers: ['a'],
+          choiceTraps: {
+            b: { kind: 'headStart', message: fill(t('stem.ratios.mc_rc_prop_b', 'At 0 seconds, {b} is already {H} {unit} from the start line. In a proportional relationship, 0 goes with 0.'), v) },
+            // Not 'both': normalizeChoice reads that as 'same'.
+            ab: { kind: 'constantDifference', message: fill(t('stem.ratios.mc_rc_prop_both', 'Both go the same distance every second, but that alone is not enough. Look at 0 seconds: {b} is already {H} {unit} from the start line.'), v) },
+            neither: { kind: 'other', message: fill(t('stem.ratios.mc_rc_prop_neither', 'Check distance ÷ time for {a} at 1, 2 and 3 seconds. Is it always the same?'), v) }
+          },
+          hint: t('stem.ratios.g_rc_prop_hint', 'Divide distance by time at 1 second and at 2 seconds. Is it the same both times?'),
+          explain: fill(t('stem.ratios.g_rc_prop_explain', 'For {a}, distance ÷ time is always {va}. For {b} it is {r1} after 1 second but {r2} after 2 seconds, because of the head start.'), v),
+          steps: [
+            step(fill(t('stem.ratios.st_rc_prop_q1', 'Is distance ÷ time always the same for {a}?'), v), fill(t('stem.ratios.st_rc_prop_a1', 'Yes, it is always {va}.'), v)),
+            step(fill(t('stem.ratios.st_rc_prop_q2', 'Is distance ÷ time always the same for {b}?'), v), fill(t('stem.ratios.st_rc_prop_a2', 'No. It is {r1} after 1 second and {r2} after 2 seconds.'), v))
+          ]
+        };
+      }
+    },
+    // 6.RP.3 / 7.RP.1: two gears that touch (gears mission). Teeth pass one for one, so
+    // turns and teeth are in opposite ratios.
+    gearTeeth: {
+      make: function(rng) { var g = gearParams(rng); return { ta: g.ta, n: g.n }; },
+      build: function(p, tFn) {
+        var t = tBox(tFn).t, v = { ta: num(p.ta), n: num(p.n), v: num(p.ta * p.n) };
+        return {
+          prompt: fill(t('stem.ratios.g_gr_teeth', 'Gear A has {ta} teeth. It turns {n} times. How many teeth of A pass the place where the gears touch?'), v),
+          answer: p.ta * p.n, suffix: t('stem.ratios.unit_teeth', 'teeth'),
+          hint: fill(t('stem.ratios.g_gr_teeth_hint', 'In 1 turn, every tooth of A passes that place once. How many teeth is that for {n} turns?'), v),
+          explain: fill(t('stem.ratios.g_gr_teeth_explain', '{ta} teeth pass in each turn, and {n} × {ta} = {v}.'), v),
+          steps: [step(t('stem.ratios.st_gr_teeth_q1', 'How many teeth pass in 1 turn of A?'), fill(t('stem.ratios.st_gr_teeth_a1', 'All of them: {ta}.'), v)), step(fill(t('stem.ratios.st_gr_teeth_q2', 'How many pass in {n} turns?'), v), fill(t('stem.ratios.st_gr_teeth_a2', '{n} × {ta} = {v} teeth.'), v))],
+          traps: [
+            { value: p.ta + p.n, kind: 'additive', message: fill(t('stem.ratios.mc_gr_teeth_added', 'You added. Each of the {n} turns brings {ta} teeth past, so multiply.'), v) },
+            { value: p.ta, kind: 'unitRateSkipped', message: fill(t('stem.ratios.mc_gr_teeth_one', 'That is the number of teeth in 1 turn. Gear A turns {n} times.'), v) },
+            { value: p.ta / p.n, kind: 'divideNotMultiply', message: fill(t('stem.ratios.mc_gr_teeth_divided', 'You divided. More turns bring more teeth past, so multiply.'), v) }
+          ]
+        };
+      }
+    },
+    gearTurns: {
+      make: function(rng) { var g = gearParams(rng); return { ta: g.ta, tb: g.tb, n: g.n }; },
+      build: function(p, tFn) {
+        var t = tBox(tFn).t, all = p.ta * p.n, turns = all / p.tb;
+        var v = { ta: num(p.ta), tb: num(p.tb), n: num(p.n), all: num(all), v: num(turns), d: num(Math.abs(p.tb - p.ta)) };
+        return {
+          prompt: fill(t('stem.ratios.g_gr_turns', 'Gear B has {tb} teeth. Each tooth of A pushes one tooth of B along. When A turns {n} times, how many times does B turn?'), v),
+          answer: turns, suffix: t('stem.ratios.unit_turns', 'turns'),
+          hint: t('stem.ratios.g_gr_turns_hint', 'The same number of teeth passes on both gears. How many full turns of B is that?'),
+          explain: fill(t('stem.ratios.g_gr_turns_explain', '{n} turns of A move {all} teeth. B needs {tb} teeth for each turn, and {all} ÷ {tb} = {v}.'), v),
+          steps: [
+            step(fill(t('stem.ratios.st_gr_turns_q1', 'How many teeth pass when A turns {n} times?'), v), fill(t('stem.ratios.st_gr_turns_a1', '{n} × {ta} = {all} teeth.'), v)),
+            step(t('stem.ratios.st_gr_turns_q2', 'How many teeth of B is that?'), t('stem.ratios.st_gr_turns_a2', 'The same number, because the teeth push each other one for one.')),
+            step(t('stem.ratios.st_gr_turns_q3', 'How many turns of B is that?'), fill(t('stem.ratios.st_gr_turns_a3', '{all} ÷ {tb} = {v} turns.'), v))
+          ],
+          traps: [
+            { value: p.n * p.tb / p.ta, kind: 'inverted', message: fill(p.tb > p.ta ? t('stem.ratios.mc_gr_turns_up_big', 'You have the ratio upside down. B has more teeth than A, so it needs longer for each turn and makes fewer turns than A.') : t('stem.ratios.mc_gr_turns_up_small', 'You have the ratio upside down. B has fewer teeth than A, so it finishes each turn sooner and makes more turns than A.'), v) },
+            { value: p.n, kind: 'absoluteAmount', message: fill(t('stem.ratios.mc_gr_turns_same', 'The gears move the same number of teeth, not the same number of turns. One turn of A moves {ta} teeth, but one turn of B takes {tb}.'), v) },
+            { value: p.n - (p.tb - p.ta), kind: 'additive', message: fill(t('stem.ratios.mc_gr_turns_added', 'You used the difference of {d} teeth. Turns do not change by adding or subtracting teeth. Count the teeth that pass, then split them into turns of B.'), v) },
+            { value: all, kind: 'stoppedEarly', message: fill(t('stem.ratios.mc_gr_turns_teeth', 'That is how many teeth pass. How many full turns of B do {all} teeth make?'), v) },
+            { value: p.ta * p.tb * p.n, kind: 'multiplyNotDivide', message: fill(t('stem.ratios.mc_gr_turns_multiplied', 'You multiplied by the teeth of B. The teeth that pass are split into turns of {tb}, so divide.'), v) }
+          ]
+        };
+      }
+    },
+    gearMarks: {
+      make: function(rng) { var g = gearParams(rng); return { ta: g.ta, tb: g.tb }; },
+      build: function(p, tFn) {
+        var t = tBox(tFn).t, g = gcd(p.ta, p.tb), a = p.tb / g, b = p.ta / g, all = p.ta * a;
+        var v = { ta: num(p.ta), tb: num(p.tb), a: num(a), b: num(b), all: num(all), g: num(g) };
+        return {
+          prompt: t('stem.ratios.g_gr_marks', 'The painted dots face each other now. After how many turns of A do they face each other again for the first time?'),
+          answer: a, suffix: t('stem.ratios.unit_turns', 'turns'),
+          hint: t('stem.ratios.g_gr_marks_hint', 'Both gears must have made whole turns. Look for the smallest number of teeth that is a multiple of both gears.'),
+          explain: fill(t('stem.ratios.g_gr_marks_explain', 'The first number that both {ta} and {tb} go into is {all}. That is {a} turns of A and {b} turns of B. The ratio {ta} to {tb} in simplest form is {b} to {a}.'), v),
+          steps: [
+            step(t('stem.ratios.st_gr_marks_q1', 'What must be true when the dots meet?'), t('stem.ratios.st_gr_marks_a1', 'Both gears have made a whole number of turns.')),
+            step(fill(t('stem.ratios.st_gr_marks_q2', 'What is the smallest number that both {ta} and {tb} go into?'), v), fill(t('stem.ratios.st_gr_marks_a2', '{all}. That is {a} × {ta} and {b} × {tb}.'), v)),
+            step(t('stem.ratios.st_gr_marks_q3', 'How many turns of A is that?'), fill(t('stem.ratios.st_gr_marks_a3', '{all} ÷ {ta} = {a} turns.'), v))
+          ],
+          traps: [
+            { value: b, kind: 'otherQuantity', message: fill(t('stem.ratios.mc_gr_marks_b', 'That is how many turns B makes by then. How many turns does A make?'), v) },
+            { value: all, kind: 'stoppedEarly', message: fill(t('stem.ratios.mc_gr_marks_teeth', '{all} is the number of teeth that pass. How many turns of A is that?'), v) },
+            { value: p.tb, kind: 'notSimplified', message: fill(t('stem.ratios.mc_gr_marks_tb', 'After {tb} turns the dots do meet, but not for the first time. {ta} and {tb} have a common factor, so it happens sooner.'), v) },
+            { value: g, kind: 'otherQuantity', message: fill(t('stem.ratios.mc_gr_marks_gcf', '{g} is the biggest number that goes into both {ta} and {tb}. Here you need a number that both of them go into.'), v) },
+            { value: p.ta, kind: 'reversedRatio', message: fill(t('stem.ratios.mc_gr_marks_ta', 'That is the number of teeth on A. Count turns instead: after which turn of A has B made whole turns too?'), v) },
+            { value: 1, kind: 'oneRowCheck', message: fill(t('stem.ratios.mc_gr_marks_one', 'After 1 turn the dot of A is back, but {ta} teeth are not a whole turn of B. Check both gears.'), v) }
+          ]
+        };
+      }
+    },
+    gearIdler: {
+      make: function(rng) { var g = gearParams(rng); return { ta: g.ta, tb: g.tb, tc: g.tc, n: g.n }; },
+      build: function(p, tFn) {
+        var t = tBox(tFn).t, v = { ta: num(p.ta), tb: num(p.tb), tc: num(p.tc), n: num(p.n), all: num(p.ta * p.n), v: num(p.ta * p.n / p.tb) };
+        return {
+          prompt: fill(t('stem.ratios.g_gr_idler', 'Now gear C, with {tc} teeth, is put between A and B. A turns {n} times again. What changes for B?'), v),
+          answers: ['flip'],
+          choiceTraps: {
+            less: { kind: 'otherQuantity', message: fill(t('stem.ratios.mc_gr_idler_less', 'Count the teeth: A still pushes {all} teeth into C. How many teeth does C push into B?'), v) },
+            more: { kind: 'otherQuantity', message: fill(t('stem.ratios.mc_gr_idler_more', 'C turns at its own speed, but it only hands the teeth on. A pushes {all} teeth into C. How many does C push into B?'), v) },
+            nothing: { kind: 'other', message: t('stem.ratios.mc_gr_idler_none', 'The number of turns is the same, but look at the direction. Two gears that touch always turn opposite ways. Go from A to C, then from C to B.') }
+          },
+          hint: t('stem.ratios.g_gr_idler_hint', 'Follow two things from A to C to B: how many teeth pass, and which way each gear turns.'),
+          explain: fill(t('stem.ratios.g_gr_idler_explain', '{all} teeth pass from A to C, and the same {all} pass from C to B, so B still turns {v} times. Each touch flips the direction, and now there are two touches, so B turns the same way as A.'), v),
+          steps: [
+            step(t('stem.ratios.st_gr_idler_q1', 'How many teeth reach B?'), fill(t('stem.ratios.st_gr_idler_a1', '{all}, just as before. C hands on every tooth it gets.'), v)),
+            step(t('stem.ratios.st_gr_idler_q2', 'Which way does each gear turn?'), t('stem.ratios.st_gr_idler_a2', 'A and C turn opposite ways, and so do C and B. So A and B turn the same way.'))
+          ]
+        };
+      }
+    },
+    gearPick: {
+      make: function(rng) { var g = gearParams(rng); return { ta: g.ta, tb: g.tb, x: g.x, y: g.y }; },
+      build: function(p, tFn) {
+        var t = tBox(tFn).t, all = p.ta * p.x, want = all / p.y;
+        var v = { ta: num(p.ta), tb: num(p.tb), x: num(p.x), y: num(p.y), all: num(all), v: num(want) };
+        return {
+          prompt: fill(t('stem.ratios.g_gr_pick', 'You take gear B off and look for a new one. Each time A turns {x} times, the new gear must turn {y} times. How many teeth does the new gear need?'), v),
+          answer: want, suffix: t('stem.ratios.unit_teeth', 'teeth'),
+          hint: fill(t('stem.ratios.g_gr_pick_hint', 'Find how many teeth pass when A turns {x} times. The new gear must use them up in {y} turns.'), v),
+          explain: fill(t('stem.ratios.g_gr_pick_explain', '{x} turns of A move {ta} × {x} = {all} teeth. Shared over {y} turns, that is {all} ÷ {y} = {v} teeth.'), v),
+          steps: [step(fill(t('stem.ratios.st_gr_pick_q1', 'How many teeth pass when A turns {x} times?'), v), fill(t('stem.ratios.st_gr_pick_a1', '{ta} × {x} = {all} teeth.'), v)), step(fill(t('stem.ratios.st_gr_pick_q2', 'Those teeth are {y} turns of the new gear. How many teeth are in 1 turn?'), v), fill(t('stem.ratios.st_gr_pick_a2', '{all} ÷ {y} = {v} teeth.'), v))],
+          traps: [
+            { value: p.ta * p.y / p.x, kind: 'inverted', message: fill(p.y > p.x ? t('stem.ratios.mc_gr_pick_up_fast', 'Upside down: that gear would turn slower than A. To turn more often than A, a gear needs fewer teeth than A.') : t('stem.ratios.mc_gr_pick_up_slow', 'Upside down: that gear would turn faster than A. To turn less often than A, a gear needs more teeth than A.'), v) },
+            { value: all, kind: 'stoppedEarly', message: fill(t('stem.ratios.mc_gr_pick_teeth', 'That is all the teeth that pass. The new gear turns {y} times, so share them over {y} turns.'), v) },
+            { value: p.ta + (p.x - p.y), kind: 'additive', message: t('stem.ratios.mc_gr_pick_added', 'You added or subtracted turns. Teeth and turns are linked by multiplying: count the teeth that pass.') },
+            { value: p.tb, kind: 'absoluteAmount', message: fill(t('stem.ratios.mc_gr_pick_old', 'That is the old gear B. Check it: would {tb} teeth turn {y} times while A turns {x} times?'), v) },
+            { value: p.ta, kind: 'absoluteAmount', message: t('stem.ratios.mc_gr_pick_same', 'A gear with as many teeth as A turns exactly as often as A.') }
+          ]
+        };
+      }
+    },
     // 7.G.1 scale drawings: lengths.
     scaleLength: {
       make: function(rng) {
@@ -2083,6 +2305,8 @@
       constantDifference: t('stem.ratios.mk_constant_difference', 'Took a constant change as proof of proportionality'),
       originMustBeListed: t('stem.ratios.mk_origin_listed', 'Expected the table to list (0, 0)'),
       evidenceFalse: t('stem.ratios.mk_evidence_false', 'Chose evidence that is not true for the case'),
+      headStart: t('stem.ratios.mk_head_start', 'Counted the head start as distance travelled'),
+      movingTarget: t('stem.ratios.mk_moving_target', 'Forgot that the racer in front keeps moving'),
       other: t('stem.ratios.mk_other', 'No named misconception')
     };
     return labels[kind] || labels.other;
@@ -2214,7 +2438,7 @@
   }
 
   // ---- Missions: a fresh, seed-regenerable instance each time ----
-  var MISSION_IDS = ['scale', 'mixture', 'recipe', 'detective'];
+  var MISSION_IDS = ['scale', 'mixture', 'recipe', 'detective', 'race', 'gears'];
   function missionRng(id, seed) { return makeRng(hashString('mission:' + id + ':' + seed)); }
   function buildScaleMission(seed, t) {
     t = tOf(t);
@@ -2287,11 +2511,119 @@
     var cases = order.map(function(type, index) { var c = buildDetectiveCase(makeDetectiveParams(rng, type), t); c.id = 'case' + (index + 1); return c; });
     return { id: 'detective', seed: seed, cases: cases, steps: cases.map(function(c) { return { id: c.id, detective: c }; }) };
   }
+  // ---- The race: a faster racer chases one with a head start ----
+  // Every number is whole: speeds, head start, catch-up time and the leader's finish.
+  function raceParams(rng) {
+    for (var guard = 0; guard < 400; guard++) {
+      var ctx = pickOne(rng, ['run', 'robot', 'bike']), slow = ctx === 'robot' ? randInt(rng, 5, 14) : ctx === 'bike' ? randInt(rng, 4, 9) : randInt(rng, 2, 6);
+      var gap = randInt(rng, 1, 4), fast = slow + gap, T = randInt(rng, 4, 9), H = gap * T;
+      var turn = rng(), F = turn < 0.45 ? T + randInt(rng, 1, 4) : turn < 0.85 ? T - randInt(rng, 1, 3) : T;
+      // The picture runs until the faster one has both caught up and finished.
+      var L = fast * F, end = Math.max(T, F);
+      if (gap > slow || H < 6 || F < 3 || L - H < 2 * slow) continue;
+      var tas = [2, 3, 4, 5, 6].filter(function(n) { return n !== T; });
+      // A head start that divides evenly makes "position ÷ time" look right.
+      var tempting = tas.filter(function(n) { return H % n === 0; });
+      var ta = pickOne(rng, tas), tb = pickOne(rng, tempting.length ? tempting : tas);
+      return { ctx: ctx, va: fast, vb: slow, H: H, T: T, F: F, L: L, end: end, ta: ta, tb: tb, win: F > T ? 'a' : F < T ? 'b' : 'same' };
+    }
+    return { ctx: 'run', va: 7, vb: 5, H: 12, T: 6, F: 8, L: 56, end: 8, ta: 3, tb: 4, win: 'a' };
+  }
+  function raceAt(p, seconds) { return { a: p.va * seconds, b: p.H + p.vb * seconds }; }
+  function raceWords(ctx, t) {
+    var cm = ctx === 'robot';
+    return {
+      a: ctx === 'robot' ? t('stem.ratios.rc_zip', 'Zip') : ctx === 'bike' ? t('stem.ratios.rc_ana', 'Ana') : t('stem.ratios.rc_mia', 'Mia'),
+      b: ctx === 'robot' ? t('stem.ratios.rc_bolt', 'Bolt') : ctx === 'bike' ? t('stem.ratios.rc_sam', 'Sam') : t('stem.ratios.rc_leo', 'Leo'),
+      unit: cm ? t('stem.ratios.unit_centimeters', 'centimeters') : t('stem.ratios.unit_meters', 'meters'),
+      short: cm ? t('stem.ratios.unit_cm', 'cm') : t('stem.ratios.unit_m', 'm'),
+      icon: ctx === 'robot' ? '🤖' : ctx === 'bike' ? '🚴' : '🏃'
+    };
+  }
+  function buildRaceMission(seed, tFn) {
+    var t = tBox(tFn).t;
+    var p = raceParams(missionRng('race', seed)), words = raceWords(p.ctx, t);
+    var v = { a: words.a, b: words.b, unit: words.unit, H: num(p.H), L: num(p.L), T: num(p.T), d: num(p.va * p.T) };
+    var scenes = {
+      run: t('stem.ratios.ms_race_run', '{a} and {b} are running a race. {b} gets a head start of {H} {unit}. They start at the same moment and keep steady speeds. The finish line is {L} {unit} from the start line.'),
+      robot: t('stem.ratios.ms_race_robot', '{a} and {b} are toy robots in a race. {b} gets a head start of {H} {unit}. They start at the same moment and keep steady speeds. The finish line is {L} {unit} from the start line.'),
+      bike: t('stem.ratios.ms_race_bike', '{a} and {b} are in a bike race. {b} gets a head start of {H} {unit}. They start at the same moment and keep steady speeds. The finish line is {L} {unit} from the start line.')
+    };
+    var why = p.win === 'a' ? t('stem.ratios.ms_race_why_a', '{a} catches up after {T} seconds, {d} {unit} from the start line. The finish line is farther, at {L}, so {a} gets there first.')
+      : p.win === 'b' ? t('stem.ratios.ms_race_why_b', '{a} needs {T} seconds and {d} {unit} to catch up. The finish line comes sooner, at {L}, so {b} gets there first.')
+      : t('stem.ratios.ms_race_why_same', '{a} catches up after {T} seconds, {d} {unit} from the start line. That is exactly the finish line, so they get there together.');
+    return {
+      id: 'race', seed: seed, predictStep: 'catch', params: p, words: words, scene: fill(scenes[p.ctx], v),
+      predict: { question: t('stem.ratios.ms_race_predict', 'Before any math: who reaches the finish line first?'), options: [{ id: 'a', label: words.a }, { id: 'b', label: words.b }, { id: 'same', label: t('stem.ratios.ms_race_same_time', 'Both at the same time') }], correct: p.win, why: fill(why, v) },
+      steps: [
+        { id: 'rateA', needsPredict: true, problem: buildKindProblem('raceSpeed', { ctx: p.ctx, who: 'a', n: p.ta, pos: p.va * p.ta, H: 0 }, t, { id: 'race-rate-a' }) },
+        { id: 'rateB', needsPredict: true, problem: buildKindProblem('raceSpeed', { ctx: p.ctx, who: 'b', n: p.tb, pos: p.H + p.vb * p.tb, H: p.H }, t, { id: 'race-rate-b' }) },
+        { id: 'gap', needsPredict: true, needs: ['rateA', 'rateB'], problem: buildKindProblem('raceGap', { ctx: p.ctx, va: p.va, vb: p.vb }, t, { id: 'race-gap' }) },
+        { id: 'catch', needsPredict: true, needs: ['rateA', 'rateB'], problem: buildKindProblem('raceCatch', { ctx: p.ctx, va: p.va, vb: p.vb, H: p.H }, t, { id: 'race-catch' }) },
+        { id: 'prop', needsPredict: true, needs: ['rateA', 'rateB'], problem: buildKindProblem('raceProp', { ctx: p.ctx, va: p.va, vb: p.vb, H: p.H }, t, { id: 'race-prop' }),
+          choices: [{ id: 'a', label: fill(t('stem.ratios.ms_race_only', 'Only {name}'), { name: words.a }) }, { id: 'b', label: fill(t('stem.ratios.ms_race_only', 'Only {name}'), { name: words.b }) }, { id: 'ab', label: t('stem.ratios.ms_race_both', 'Both') }, { id: 'neither', label: t('stem.ratios.ms_race_neither', 'Neither') }] }
+      ]
+    };
+  }
+  // ---- Gears: teeth pass one for one, so teeth and turns are in opposite ratios ----
+  // The teeth are p to q in simplest form (never 1), so B has made no whole turn after 1 turn of A.
+  function gearParams(rng) {
+    for (var guard = 0; guard < 400; guard++) {
+      var p = randInt(rng, 2, 5), q = randInt(rng, 2, 5), g = pickOne(rng, [4, 5, 6, 8, 10]), m = randInt(rng, 2, 4), x = randInt(rng, 2, 5), y = randInt(rng, 2, 5);
+      if (gcd(p, q) !== 1) continue;
+      var ta = p * g, tb = q * g, want = ta * x / y;
+      if (ta < 8 || tb < 8 || ta > 40 || tb > 40 || gcd(x, y) !== 1 || x === y || want % 1 || want < 8 || want > 60 || want === tb) continue;
+      return { ctx: pickOne(rng, ['music', 'mill', 'robot']), ta: ta, tb: tb, p: p, q: q, n: q * m, nb: p * m, x: x, y: y, tc: pickOne(rng, [8, 10, 12].filter(function(c) { return c !== ta && c !== tb; })) };
+    }
+    return { ctx: 'music', ta: 12, tb: 18, p: 2, q: 3, n: 6, nb: 4, x: 2, y: 3, tc: 10 };
+  }
+  function buildGearsMission(seed, tFn) {
+    var t = tBox(tFn).t, p = gearParams(missionRng('gears', seed)), v = { ta: num(p.ta), tb: num(p.tb), n: num(p.n) };
+    var scenes = {
+      music: t('stem.ratios.ms_gears_music', 'A handle turns gear A in a music box, and gear A turns gear B. Gear A has {ta} teeth and gear B has {tb} teeth. Each gear has a painted dot, and right now the two dots face each other.'),
+      mill: t('stem.ratios.ms_gears_mill', 'The wind turns gear A in a windmill, and gear A turns gear B. Gear A has {ta} teeth and gear B has {tb} teeth. Each gear has a painted dot, and right now the two dots face each other.'),
+      robot: t('stem.ratios.ms_gears_robot', 'A motor turns gear A in a robot arm, and gear A turns gear B. Gear A has {ta} teeth and gear B has {tb} teeth. Each gear has a painted dot, and right now the two dots face each other.')
+    };
+    var first = t('stem.ratios.ms_gears_first', 'Find how many teeth pass in step 1 first.'), second = t('stem.ratios.ms_gears_second', 'Find the turns of B in step 2 first.');
+    return {
+      id: 'gears', seed: seed, predictStep: 'turns', params: p, scene: fill(scenes[p.ctx], v),
+      predict: { question: t('stem.ratios.ms_gears_predict', 'Before any math: gear A makes 1 full turn. How far does gear B turn?'),
+        options: [{ id: 'less', label: t('stem.ratios.ms_gears_less', 'Less than 1 turn') }, { id: 'one', label: t('stem.ratios.ms_gears_one', 'Exactly 1 turn') }, { id: 'more', label: t('stem.ratios.ms_gears_more', 'More than 1 turn') }],
+        correct: p.ta < p.tb ? 'less' : 'more',
+        why: fill(p.ta < p.tb ? t('stem.ratios.ms_gears_why_less', 'One turn of A moves {ta} teeth, but B needs {tb} for a full turn, so B turns less than once.') : t('stem.ratios.ms_gears_why_more', 'One turn of A moves {ta} teeth, and B needs only {tb} for a full turn, so B turns more than once.'), v) },
+      steps: [
+        { id: 'teeth', needsPredict: true, problem: buildKindProblem('gearTeeth', { ta: p.ta, n: p.n }, t, { id: 'gears-teeth' }) },
+        { id: 'turns', needsPredict: true, needs: ['teeth'], needsText: first, problem: buildKindProblem('gearTurns', { ta: p.ta, tb: p.tb, n: p.n }, t, { id: 'gears-turns' }) },
+        { id: 'marks', needsPredict: true, needs: ['turns'], needsText: second, problem: buildKindProblem('gearMarks', { ta: p.ta, tb: p.tb }, t, { id: 'gears-marks' }) },
+        { id: 'idler', needsPredict: true, needs: ['turns'], needsText: second, problem: buildKindProblem('gearIdler', { ta: p.ta, tb: p.tb, tc: p.tc, n: p.n }, t, { id: 'gears-idler' }),
+          choices: [{ id: 'less', label: t('stem.ratios.ms_gears_c_less', 'B makes fewer turns') }, { id: 'more', label: t('stem.ratios.ms_gears_c_more', 'B makes more turns') }, { id: 'flip', label: t('stem.ratios.ms_gears_c_flip', 'Only the direction: B turns the other way') }, { id: 'nothing', label: t('stem.ratios.ms_gears_c_none', 'Nothing changes') }] },
+        { id: 'pick', needsPredict: true, problem: buildKindProblem('gearPick', { ta: p.ta, tb: p.tb, x: p.x, y: p.y }, t, { id: 'gears-pick' }) }
+      ]
+    };
+  }
+  // One gear around (0, 0): a tooth points right, or a gap points left when `gap` is set.
+  function gearPath(teeth, size, gap) {
+    var pitch = 2 * Math.PI / teeth, outer = teeth * size / 2 + size * 0.85, inner = teeth * size / 2 - size, d = '';
+    for (var k = 0; k < teeth; k++) {
+      var c = gap ? Math.PI + (k + 0.5) * pitch : k * pitch;
+      [[-0.29, inner], [-0.15, outer], [0.15, outer], [0.29, inner]].forEach(function(at) {
+        var ang = c + at[0] * pitch;
+        d += (d ? 'L' : 'M') + (Math.cos(ang) * at[1]).toFixed(2) + ' ' + (Math.sin(ang) * at[1]).toFixed(2);
+      });
+    }
+    return d + 'Z';
+  }
+  function gearMixed(n, d) {
+    var g = gcd(n, d) || 1, top = n / g, low = d / g, whole = Math.floor(top / low), rest = top - whole * low;
+    return !rest ? num(whole) : (whole ? num(whole) + ' ' : '') + num(rest) + '/' + num(low);
+  }
   function buildMission(id, seed, t) {
     var s = Math.max(1, Math.floor(Math.abs(finiteNumber(seed, 1))) >>> 0);
     if (id === 'mixture') return buildMixtureMission(s, t);
     if (id === 'recipe') return buildRecipeMission(s, t);
     if (id === 'detective') return buildDetectiveMission(s, t);
+    if (id === 'race') return buildRaceMission(s, t);
+    if (id === 'gears') return buildGearsMission(s, t);
     return buildScaleMission(s, t);
   }
 
@@ -2318,10 +2650,10 @@
     g8: ['proportional', 'unitRates', 'percent', 'numberLine', 'ratioTable']
   };
   var BAND_MISSION_ORDER = {
-    g45: ['mixture', 'recipe', 'scale', 'detective'],
-    g6: ['mixture', 'recipe', 'scale', 'detective'],
-    g7: ['detective', 'scale', 'recipe', 'mixture'],
-    g8: ['detective', 'scale', 'recipe', 'mixture']
+    g45: ['mixture', 'recipe', 'scale', 'detective', 'race', 'gears'],
+    g6: ['mixture', 'recipe', 'gears', 'scale', 'race', 'detective'],
+    g7: ['detective', 'gears', 'race', 'scale', 'recipe', 'mixture'],
+    g8: ['detective', 'race', 'gears', 'scale', 'recipe', 'mixture']
   };
   function modeOrderFor(band) { return BAND_MODE_ORDER[band] || BAND_MODE_ORDER.g6; }
   function missionOrderFor(band) { return BAND_MISSION_ORDER[band] || BAND_MISSION_ORDER.g6; }
@@ -2345,12 +2677,14 @@
       { id: 'detective', mission: 'detective' },
       { id: 'percentChange', mode: 'percent', kinds: ['percentChange'] },
       { id: 'scaleDrawings', mission: 'scale' },
-      { id: 'recipes', mission: 'recipe' }
+      { id: 'recipes', mission: 'recipe' },
+      { id: 'gearTurns', mission: 'gears' }
     ],
     g8: [
       { id: 'slopeRate', mode: 'proportional', kinds: ['slope'] },
       { id: 'compareSlopes', mode: 'proportional', kinds: ['compareSlopes'] },
       { id: 'kFromGraph', mode: 'proportional', kinds: ['kFromGraph'] },
+      { id: 'rateRace', mission: 'race' },
       { id: 'detectiveReview', mission: 'detective' }
     ]
   };
@@ -2682,6 +3016,44 @@
       return props.draw(progressState[0], function() { replayState[1](replayId + 1); });
     };
     mixPourCache = { react: React, comp: Comp };
+    return Comp;
+  }
+
+  // The race clock: seconds live here, not in saved progress. Play runs to the
+  // limit in at most 8 real seconds; with reduced motion it goes straight there.
+  var raceClockCache = null;
+  function raceClockComponent(React) {
+    if (raceClockCache && raceClockCache.react === React) return raceClockCache.comp;
+    var Comp = function(props) {
+      var timeState = React.useState(0), playState = React.useState(false);
+      var time = timeState[0], setTime = timeState[1], playing = playState[0], setPlaying = playState[1];
+      var limit = Math.max(0, finiteNumber(props.limit, 0));
+      React.useEffect(function() {
+        if (!playing) return undefined;
+        var raf = root.requestAnimationFrame, caf = root.cancelAnimationFrame, alive = true, from = time, start = null, frame = null;
+        function finish() { if (!alive) return; alive = false; setTime(limit); setPlaying(false); props.onStop(limit); }
+        if (typeof raf !== 'function' || reducedMotionNow()) { finish(); return undefined; }
+        function tick(stamp) {
+          if (!alive) return;
+          if (start == null) start = stamp;
+          var now = from + (stamp - start) / 1000 * (props.rate || Math.max(1, limit / 8));
+          if (now >= limit || reducedMotionNow()) { finish(); return; }
+          setTime(now);
+          frame = raf.call(root, tick);
+        }
+        frame = raf.call(root, tick);
+        return function() { alive = false; if (frame != null && typeof caf === 'function') caf.call(root, frame); };
+      }, [playing]);
+      function goTo(value) { setPlaying(false); setTime(value); props.onStop(value); }
+      return props.draw(time, {
+        playing: playing,
+        play: function() { if (playing) { setPlaying(false); return; } if (time >= limit) setTime(0); setPlaying(true); },
+        // From a time past the limit (a tested answer), a step goes back inside it.
+        step: function(by) { goTo(time > limit ? limit : clamp(by > 0 ? Math.floor(time + 1e-9) + 1 : Math.ceil(time - 1e-9) - 1, 0, limit)); },
+        goTo: goTo
+      });
+    };
+    raceClockCache = { react: React, comp: Comp };
     return Comp;
   }
 
@@ -3425,6 +3797,9 @@
     detectiveEvidenceLabel: detectiveEvidenceLabel,
     missionIds: MISSION_IDS,
     buildMission: buildMission,
+    raceParams: function(seed) { return raceParams(missionRng('race', seed)); },
+    gearParams: function(seed) { return gearParams(missionRng('gears', seed)); },
+    raceAt: raceAt,
     unitConvertHandoff: unitConvertHandoff,
     modeOrderFor: modeOrderFor,
     missionOrderFor: missionOrderFor,
@@ -4188,6 +4563,25 @@
     return RatiosProportionalCanvas;
   }
 
+  function RatioLabPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-ratios-export': 'sheet',
+      className: p.className,
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      style: p.style
+    }, p.label);
+  }
+
   window.StemLab.registerTool('ratioLab', {
     _engine: _ratioPureEngine,
     themeMode: 'native',
@@ -4257,7 +4651,8 @@
       var warning = isContrast ? '#ffff00' : (isDark ? '#fcd34d' : '#a16207');
       var cardShadow = isContrast ? 'none' : (isDark ? '0 4px 18px rgba(2,6,23,0.34)' : '0 2px 12px rgba(67,56,202,0.07)');
       var cardStyle = { background: panel, border: '1px solid ' + border, boxShadow: cardShadow };
-      var inputStyle = { background: isContrast ? '#000000' : (isDark ? '#0b1220' : '#ffffff'), color: text, border: '1px solid ' + border };
+      // nowrap: on phones the hub wraps flex rows, which put the unit word under the answer box.
+      var inputStyle = { background: isContrast ? '#000000' : (isDark ? '#0b1220' : '#ffffff'), color: text, border: '1px solid ' + border, flexWrap: 'nowrap' };
       var activeProfileId = ctx.activeProfileId ? String(ctx.activeProfileId) : 'default';
       var stopTTSFn = typeof ctx.stopTTS === 'function' ? ctx.stopTTS : null;
       var onSafetyFlagFn = typeof ctx.onSafetyFlag === 'function' ? ctx.onSafetyFlag : null;
@@ -5087,8 +5482,10 @@
           : t('stem.ratios.option_b_has_the_lower_cost_per_unit', 'Option B has the lower cost per unit.');
 
         function precise(value) { return formatSignificantNumber(value, 15); }
-        function rateText(index) { return '$' + baseModel.rateEvidence.displays[index]; }
-        function costText(index) { return '$' + model.costEvidence.displays[index]; }
+        // $0.4 reads as $0.40; longer decimals and scientific notation stay as they are.
+        function dollars(shown) { return '$' + (/^\d+\.\d$/.test(String(shown)) ? shown + '0' : shown); }
+        function rateText(index) { return dollars(baseModel.rateEvidence.displays[index]); }
+        function costText(index) { return dollars(model.costEvidence.displays[index]); }
         function pickExample(values) {
           update(Object.assign(resetPrediction(), { amountA: values[0], costA: values[1], amountB: values[2], costB: values[3], amountADraft: null, costADraft: null, amountBDraft: null, costBDraft: null, unitCompareQuantity: 1, unitCompareQuantityDraft: null }));
         }
@@ -5100,9 +5497,9 @@
         }
         function unitSplitSvg(W, index, amount, quantity) {
           var m = unitSplitModel(amount, quantity, Math.max(amountA, amountB)), barW = W - 4, color = index === 0 ? accentStrong : success;
-          var rows = [{ id: 'pack', units: precise(amount), value: '$' + precise(index === 0 ? costA : costB), frac: m.widths.pack, cells: m.cells }, { id: 'one', units: '1', value: rateText(index), frac: m.widths.one, cells: 1 }];
+          var rows = [{ id: 'pack', units: precise(amount), value: dollars(precise(index === 0 ? costA : costB)), frac: m.widths.pack, cells: m.cells }, { id: 'one', units: '1', value: rateText(index), frac: m.widths.one, cells: 1 }];
           if (quantity !== 1) rows.push({ id: 'scaled', units: precise(quantity), value: costText(index), frac: m.widths.scaled, cells: m.qCells });
-          var y = 0, chars = Math.floor(W / 7.2);
+          var y = 2, chars = Math.floor(W / 7.2);
           var drawn = rows.map(function(row) {
             var w = Math.max(3, row.frac * barW);
             var text1 = row.id === 'one' ? fill(t('stem.ratios.split_row_one', '1 unit: {v}'), { v: row.value }) : fill(t('stem.ratios.split_row', '{q} units: {v}'), { q: row.units, v: row.value });
@@ -5139,8 +5536,8 @@
             ),
             revealed && h('div', { className: 'rounded-lg p-3 text-center', 'data-unit-rate-card': index, style: { background: soft, border: '1px solid ' + border, overflowWrap: 'anywhere' } },
               h('div', { className: 'text-xs', style: { color: muted } }, t('stem.ratios.cost_for_1_unit', 'Cost for 1 unit')),
-              h('div', { className: 'text-2xl font-black', style: { color: rate === null ? warning : accent } }, !optionReady ? t('stem.ratios.finish_the_inputs', 'Finish the inputs') : rate === null ? amount > 0 ? t('stem.ratios.rate_outside_model_range', 'Rate outside model range') : t('stem.ratios.needs_a_quantity', 'Needs a quantity') : ready ? rateText(index) : '$' + formatUnitRate(rate)),
-              rate !== null && h('div', { className: 'text-xs', style: { color: muted } }, '$' + precise(cost) + ' ÷ ' + precise(amount))
+              h('div', { className: 'text-2xl font-black', style: { color: rate === null ? warning : accent } }, !optionReady ? t('stem.ratios.finish_the_inputs', 'Finish the inputs') : rate === null ? amount > 0 ? t('stem.ratios.rate_outside_model_range', 'Rate outside model range') : t('stem.ratios.needs_a_quantity', 'Needs a quantity') : ready ? rateText(index) : dollars(formatUnitRate(rate))),
+              rate !== null && h('div', { className: 'text-xs', style: { color: muted } }, dollars(precise(cost)) + ' ÷ ' + precise(amount))
             )
           );
         }
@@ -5194,7 +5591,7 @@
                 return h('div', { key: index, className: 'rounded-lg p-3 space-y-2 text-sm', style: { background: soft, border: '1px solid ' + border, minWidth: 0, overflowWrap: 'anywhere' }, 'data-unit-scaling': index },
                   h('h4', { className: 'font-bold' }, names[index]),
                   unitSplitPicture(index, amount, quantity),
-                  h('p', null, fill(t('stem.ratios.fair_row_package', '{q} units ↔ ${cost}'), { q: precise(amount), cost: precise(cost) })),
+                  h('p', null, fill(t('stem.ratios.fair_row_package', '{q} units ↔ ${cost}'), { q: precise(amount), cost: dollars(precise(cost)).slice(1) })),
                   h('p', { className: 'font-bold', style: { color: accent } }, fill(t('stem.ratios.fair_row_divide', '÷ {q} → both quantities'), { q: precise(amount) })),
                   h('p', null, fill(t('stem.ratios.fair_row_one_unit', '1 unit ↔ {rate}'), { rate: rateText(index) })),
                   quantity !== 1 && h(React.Fragment, null,
@@ -5215,7 +5612,7 @@
                     )
                   );
                 }),
-                h('div', { className: 'flex justify-between gap-2 text-xs', style: { overflowWrap: 'anywhere' } }, h('span', null, '$0'), h('span', null, '$' + precise(model.maximum))),
+                h('div', { className: 'flex justify-between gap-2 text-xs', style: { overflowWrap: 'anywhere' } }, h('span', null, '$0'), h('span', null, dollars(precise(model.maximum)))),
                 h('p', { className: 'text-xs', style: { color: muted } }, model.maximum === 0 ? t('stem.ratios.fair_zero_bars', 'Both costs are zero, so neither bar has a filled length.') : t('stem.ratios.fair_bar_scale', 'Both bars start at zero and use the same dollar scale. Very close prices may look equal; use the numbers to compare.'))
               ),
               h('p', { className: 'text-xs', style: { color: muted } }, t('stem.ratios.fair_rounding', 'Displayed rates and scaled costs may be rounded. Calculations use the unrounded values; the divisions above retain the original quantities.')),
@@ -5951,6 +6348,8 @@
           case 'recipes': return { title: t('stem.ratios.path_recipes', 'Recipe scaling mission'), why: t('stem.ratios.path_recipes_why', 'Scale a recipe by a fraction factor in a ratio table.') };
           case 'slopeRate': return { title: t('stem.ratios.path_slope', 'Slope as a rate'), why: t('stem.ratios.path_slope_why', 'Read the slope of a line through (0, 0) as the unit rate.') };
           case 'compareSlopes': return { title: t('stem.ratios.path_compare_slopes', 'Compare two rates'), why: t('stem.ratios.path_compare_slopes_why', 'Compare relationships given as an equation and a table by their rates.') };
+          case 'gearTurns': return { title: t('stem.ratios.path_gears', 'Gears mission'), why: t('stem.ratios.path_gears_why', 'See why more teeth means fewer turns, and when two gears line up again.') };
+          case 'rateRace': return { title: t('stem.ratios.path_race', 'Head start race mission'), why: t('stem.ratios.path_race_why', 'Compare a line through (0, 0) with one that starts higher, and find where they meet.') };
           case 'kFromGraph': return { title: t('stem.ratios.path_k_graph', 'k from a graph'), why: t('stem.ratios.path_k_graph_why', 'Find the constant of proportionality from a point on the line.') };
           default: return { title: t('stem.ratios.path_detective_review', 'Proportional detective review'), why: t('stem.ratios.path_detective_review_why', 'Check tables, graphs and stories for y = kx, and name the evidence.') };
         }
@@ -6516,6 +6915,8 @@
         if (id === 'mixture') return { title: t('stem.ratios.ms_mixture_title', 'Mixtures: which is stronger?'), short: t('stem.ratios.ms_mixture_short', 'Mixtures'), goal: t('stem.ratios.ms_mixture_goal', 'Decide which mix is stronger by comparing each part to its whole mix, using tape diagrams. (6.RP.3)') };
         if (id === 'recipe') return { title: t('stem.ratios.ms_recipe_title', 'Recipe scaling'), short: t('stem.ratios.ms_recipe_short', 'Recipes'), goal: t('stem.ratios.ms_recipe_goal', 'Scale a real recipe by a fraction factor in a ratio table. (6.RP.3, 7.RP.1)') };
         if (id === 'detective') return { title: t('stem.ratios.ms_detective_title', 'Proportional relationship detective'), short: t('stem.ratios.ms_detective_short', 'Detective'), goal: t('stem.ratios.ms_detective_goal', 'Decide "proportional or not" for tables, graphs and stories, and name the evidence that settles each case. (7.RP.2)') };
+        if (id === 'gears') return { title: t('stem.ratios.ms_gears_title', 'Gears that turn each other'), short: t('stem.ratios.ms_gears_short', 'Gears'), goal: t('stem.ratios.ms_gears_goal', 'Work out how teeth and turns are linked, when two gears line up again, and which gear gives the speed you want. (6.RP.3, 7.RP.1)') };
+        if (id === 'race') return { title: t('stem.ratios.ms_race_title', 'Head start race'), short: t('stem.ratios.ms_race_short', 'Race'), goal: t('stem.ratios.ms_race_goal', 'Find two speeds, work out when the faster racer catches up, and decide whose distance is proportional to time. (6.RP.3, 7.RP.2, 8.EE.8)') };
         return { title: t('stem.ratios.ms_scale_title', 'Scale drawings'), short: t('stem.ratios.ms_scale_short', 'Scale drawings'), goal: t('stem.ratios.ms_scale_goal', 'Find real lengths and areas from a floor plan, then redraw it at a new scale. (7.G.1)') };
       }
       // Hint 1 for every step of a mission: its strategy, never the answer.
@@ -6523,6 +6924,8 @@
         if (id === 'mixture') return t('stem.ratios.ms_hint_mixture', 'Compare each part to its whole mix, not to the other part. Equal shares of the whole taste the same.');
         if (id === 'recipe') return t('stem.ratios.ms_hint_recipe', 'Find the scale factor first: new servings ÷ old servings. Then multiply every amount by that same factor.');
         if (id === 'detective') return t('stem.ratios.ms_hint_detective', 'Check every row or point, not just one. A single exception is enough to say "not proportional".');
+        if (id === 'gears') return t('stem.ratios.ms_hint_gears', 'Count teeth, not turns. When two gears touch, the same number of teeth passes on both.');
+        if (id === 'race') return t('stem.ratios.ms_hint_race', 'Think about 1 second at a time: how far does each one go, and what happens to the gap between them?');
         return t('stem.ratios.ms_hint_scale', 'One unit on the plan stands for a fixed number of real units. Find real lengths first, then use them for anything else.');
       }
       function missionState(id) { return plainObject(missionsState[id]); }
@@ -6573,6 +6976,11 @@
           if (mission.id === 'mixture' && step.id === 'compare' && !((solved.fracA || revealed.fracA) && (solved.fracB || revealed.fracB))) {
             var fractionsFirst = t('stem.ratios.ms_mx_fractions_first', 'Find both fractions in steps 1 and 2 first, then compare them here.');
             setMissionFeedback(mission, step, { correct: false, message: fractionsFirst }); announce(fractionsFirst); return;
+          }
+          // The race's later answers print both speeds.
+          if (step.needs && step.needs.some(function(id) { return !(solved[id] || revealed[id]); })) {
+            var speedsFirst = step.needsText || t('stem.ratios.ms_race_speeds_first', 'Find both speeds in steps 1 and 2 first.');
+            setMissionFeedback(mission, step, { correct: false, message: speedsFirst }); announce(speedsFirst); return;
           }
           if (challengeIsCorrect(step.problem, typed, { strictUnits: strictUnits })) result = { correct: true };
           else {
@@ -6627,7 +7035,9 @@
         // The named diagnosis (or the step's hint) is the help the student sees.
         var wrongAnswerHelpForStep = result.message;
         var wrongText = t('stem.ratios.not_yet', 'Not yet. ') + wrongAnswerHelpForStep + (offerReveal ? ' ' + t('stem.ratios.try_again_or_reveal', 'Try again, or show the worked solution below.') : (count === 1 ? ' ' + t('stem.ratios.try_again', 'Try again.') : ''));
-        var miss = { id: key, mode: 'missions', kind: 'mission:' + mission.id, band: null, seed: null, prompt: String(question || '').slice(0, 300), typed: String(typed).slice(0, 60), misconception: result.kind || 'other', accepted: false, at: Date.now() };
+        // The teacher's list shows the option's words, not its id.
+        var pickedOption = (step.choices || []).filter(function(o) { return o.id === typed; })[0];
+        var miss = { id: key, mode: 'missions', kind: 'mission:' + mission.id, band: null, seed: null, prompt: String(question || '').slice(0, 300), typed: String(pickedOption ? pickedOption.label : typed).slice(0, 60), misconception: result.kind || 'other', accepted: false, at: Date.now() };
         updateMission(mission.id, function(cur) {
           var tr = Object.assign({}, subMap(cur, 'tries')); tr[step.id] = count;
           var fbs = Object.assign({}, subMap(cur, 'fb')); fbs[step.id] = { correct: false, message: wrongText, wrong: String(typed).slice(0, 60) };
@@ -6695,9 +7105,10 @@
             h('span', { id: base + '-label', className: 'block text-xs font-bold mb-1' }, t('stem.ratios.ms_your_answer', 'Your answer')),
             h('span', { className: 'flex items-center rounded-lg', style: inputStyle },
               h('input', { id: base + '-input', type: 'text', inputMode: 'decimal', value: solved ? canonicalChallengeAnswer(problem) : (ans[step.id] == null ? '' : String(ans[step.id])), readOnly: solved, 'aria-readonly': solved, 'aria-labelledby': base + '-prompt ' + base + '-label', 'aria-describedby': fb.message ? base + '-fb' : undefined, 'aria-invalid': fb.message && !fb.correct ? 'true' : undefined, onChange: function(event) { if (!solved) { setAns(step.id, event.target.value); clearBlurScreen(); } }, onBlur: function(event) { if (!solved) recordBlurScreen('mission_' + mission.id + '_' + step.id, event.target.value); }, className: 'ratio-challenge-answer w-full rounded-lg px-3 py-2 bg-transparent', style: { color: text, minHeight: 44, '--ratio-focus-color': accent } }),
-              problem.suffix && h('span', { className: 'pr-3 text-xs font-bold', 'aria-hidden': 'true' }, problem.suffix)));
+              problem.suffix && h('span', { className: 'pr-3 text-xs font-bold', style: { overflowWrap: 'normal', wordBreak: 'normal' }, 'aria-hidden': 'true' }, problem.suffix)));
         }
-        var answerText = c ? fill(t('stem.ratios.dt_solution', '{verdict}. Evidence: {evidence}.'), { verdict: c.proportional ? t('stem.ratios.yes', 'Yes') : t('stem.ratios.no', 'No'), evidence: detectiveEvidenceLabel(c.evidence, t) }) : answerWithUnit(problem);
+        var choiceAnswer = step.choices && step.choices.filter(function(o) { return problem.answers && o.id === problem.answers[0]; })[0];
+        var answerText = c ? fill(t('stem.ratios.dt_solution', '{verdict}. Evidence: {evidence}.'), { verdict: c.proportional ? t('stem.ratios.yes', 'Yes') : t('stem.ratios.no', 'No'), evidence: detectiveEvidenceLabel(c.evidence, t) }) : choiceAnswer ? choiceAnswer.label : answerWithUnit(problem);
         return h('div', { key: step.id, className: 'rounded-lg p-3 space-y-2', 'data-ratio-mission-step': step.id, 'data-solved': solved ? 'true' : 'false', style: { background: soft, border: '1px solid ' + (solved ? success : border) } },
           h('p', { id: base + '-prompt', className: 'text-sm font-semibold' }, fill(t('stem.ratios.ms_step_label', 'Step {n}: {text}'), { n: index + 1, text: c ? c.text : problem.prompt })),
           c && c.rows && h('table', { className: 'text-sm border-collapse', 'data-ratio-detective-table': step.id },
@@ -6985,6 +7396,228 @@
         }
         return h(mixPourComponent(React), { key: 'pour-' + mission.seed, draw: draw });
       }
+      // ---- The race: a track, a graph and a table that share one clock ----
+      // Nothing is drawn before the student has worked it out: the clock opens with both
+      // speeds, the gap with step 3, and the rest of the race with step 4.
+      var raceInkB = isContrast ? '#00ffff' : (isDark ? '#fbbf24' : '#b45309');
+      function raceStep(span, slots) {
+        var raw = span / Math.max(1, slots), base = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+        return [1, 2, 5, 10].map(function(k) { return k * base; }).filter(function(s) { return s >= raw - 1e-9 && s >= 1; })[0] || 10 * base;
+      }
+      function raceTicks(span, slots) { var by = raceStep(span, slots), out = []; for (var x = 0; x <= span + 1e-9; x += by) out.push(x); return out; }
+      function raceReadout(mission, seconds) {
+        var w = mission.words, at = raceAt(mission.params, seconds);
+        return fill(t('stem.ratios.rc_readout', 'After {s} seconds, {a} is {x} {unit} from the start line and {b} is {y} {unit} from it.'), { s: num(roundTo(seconds, 1)), a: w.a, b: w.b, unit: w.unit, x: num(roundTo(at.a, 1)), y: num(roundTo(at.b, 1)) });
+      }
+      // What a wrong catch-up time would look like, for a time worth drawing.
+      function raceTested(mission) {
+        var fb = plainObject(subMap(missionState(mission.id), 'fb')['catch']), step = mission.steps[3];
+        if (fb.correct !== false || typeof fb.wrong !== 'string') return null;
+        var s = parseNumberWithFraction(stripAnswerUnit(step.problem, fb.wrong));
+        if (s == null || !isFinite(s) || s <= 0 || s > 60) return null;
+        var at = raceAt(mission.params, s), w = mission.words, lead = at.a - at.b;
+        var v = { a: w.a, b: w.b, unit: w.unit, n: num(roundTo(Math.abs(lead), 1)) };
+        return { seconds: s, text: raceReadout(mission, s) + ' ' + fill(lead < 0 ? t('stem.ratios.rc_test_behind', '{a} is still {n} {unit} behind.') : t('stem.ratios.rc_test_ahead', '{a} is already {n} {unit} ahead.'), v) };
+      }
+      // Before step 4 the pictures stop at the finish line, so their size gives nothing away.
+      function renderRaceTrack(mission, seconds, width, caught) {
+        var p = mission.params, w = mission.words, W = Math.max(200, width), left = 34, right = 16, span = caught ? p.va * p.end : p.L, far = span * 1.04;
+        function px(d) { return left + clamp(d, 0, far) / far * (W - left - right); }
+        var at = raceAt(p, seconds), lanes = [{ id: 'a', name: w.a, from: 0, d: at.a, ink: accentStrong, y: 18 }, { id: 'b', name: w.b, from: p.H, d: at.b, ink: raceInkB, y: 86 }];
+        var ticks = raceTicks(span, (W - left - right) / 52), finish = px(p.L);
+        return h('svg', { viewBox: '0 0 ' + W + ' 184', width: W, height: 184, role: 'img', 'aria-labelledby': 'ratio-race-track-title ratio-race-track-desc', 'data-ratio-race-track': num(roundTo(seconds, 3)), style: { display: 'block', maxWidth: '100%' } },
+          h('title', { id: 'ratio-race-track-title' }, t('stem.ratios.rc_track_title', 'The race track')),
+          h('desc', { id: 'ratio-race-track-desc' }, raceReadout(mission, seconds) + ' ' + fill(t('stem.ratios.rc_track_desc', 'The finish line is {L} {unit} from the start line.'), { L: num(p.L), unit: w.unit })),
+          h('g', { 'aria-hidden': 'true' },
+            lanes.map(function(lane) {
+              var x = px(lane.d), x0 = px(lane.from), base = lane.y + 46;
+              return h('g', { key: lane.id, 'data-race-lane': lane.id },
+                h('rect', { x: left, y: lane.y, width: W - left - right, height: 46, fill: soft, stroke: border, strokeWidth: 1 }),
+                h('text', { x: left + 2, y: lane.y - 5, fill: text, fontSize: 13, fontWeight: 700 }, lane.name),
+                lane.from > 0 && h('g', null,
+                  h('line', { x1: left, y1: base - 5, x2: x0, y2: base - 5, stroke: muted, strokeWidth: 3, strokeDasharray: '2 5' }),
+                  h('line', { x1: x0, y1: lane.y + 4, x2: x0, y2: base, stroke: lane.ink, strokeWidth: 2, strokeDasharray: '4 3' })),
+                h('line', { x1: x0, y1: base - 5, x2: x, y2: base - 5, stroke: lane.ink, strokeWidth: 6 }),
+                lane.id === 'a' ? h('circle', { cx: x, cy: base - 5, r: 6, fill: lane.ink, stroke: panel, strokeWidth: 1.5 }) : h('rect', { x: x - 5.5, y: base - 10.5, width: 11, height: 11, fill: lane.ink, stroke: panel, strokeWidth: 1.5 }),
+                h('text', { transform: 'translate(' + (x + 4) + ' ' + (base - 14) + ') scale(-1 1)', fontSize: 26 }, w.icon));
+            }),
+            h('line', { x1: left, y1: 12, x2: left, y2: 138, stroke: text, strokeWidth: 2.5 }),
+            [0, 1].map(function(col) {
+              return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map(function(row) {
+                return h('rect', { key: col + '-' + row, x: finish + col * 4, y: 14 + row * 6, width: 4, height: 6, fill: (row + col) % 2 ? panel : text });
+              });
+            }),
+            h('text', { x: finish + 8, y: 10, textAnchor: 'end', fill: text, fontSize: 12, fontWeight: 700 }, t('stem.ratios.rc_finish', 'Finish')),
+            ticks.map(function(d) {
+              return h('g', { key: d }, h('line', { x1: px(d), y1: 138, x2: px(d), y2: 145, stroke: text, strokeWidth: 1.5 }), h('text', { x: px(d), y: 160, textAnchor: 'middle', fill: text, fontSize: 12.5 }, num(d)));
+            }),
+            h('text', { x: W - right, y: 178, textAnchor: 'end', fill: muted, fontSize: 12.5, fontWeight: 700 }, fill(t('stem.ratios.rc_axis_distance', 'Distance from the start line ({unit})'), { unit: w.short }))));
+      }
+      function renderRaceGraph(mission, seconds, width, caught) {
+        var p = mission.params, w = mission.words, W = Math.min(560, Math.max(200, width)), H = 260, left = 42, right = 14, top = 36, bottom = 220;
+        var maxS = caught ? p.end : Math.max(4, p.F), maxD = caught ? p.va * p.end : p.L;
+        function sx(s) { return left + clamp(s, 0, maxS) / maxS * (W - left - right); }
+        function sy(d) { return bottom - clamp(d, 0, maxD) / maxD * (bottom - top); }
+        var lines = [{ id: 'a', name: w.a, from: 0, v: p.va, ink: accentStrong }, { id: 'b', name: w.b, from: p.H, v: p.vb, ink: raceInkB, dash: '8 5' }].map(function(line) {
+          // Before step 4 the lines stop at 3 seconds. A tested time is one point each, so the crossing stays hidden.
+          line.until = Math.min(seconds, caught ? maxS : 3);
+          line.test = !caught && seconds > 3 && seconds <= maxS && line.from + line.v * seconds <= maxD ? seconds : null;
+          line.end = line.from + line.v * line.until;
+          return line;
+        });
+        var meet = caught && seconds >= p.T;
+        return h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-labelledby': 'ratio-race-graph-title ratio-race-graph-desc', 'data-ratio-race-graph': meet ? 'meet' : 'open', style: { display: 'block', maxWidth: '100%' } },
+          h('title', { id: 'ratio-race-graph-title' }, t('stem.ratios.rc_graph_title', 'Distance and time graph')),
+          h('desc', { id: 'ratio-race-graph-desc' }, fill(t('stem.ratios.rc_graph_desc', 'Two straight lines. The line for {a} starts at 0. The line for {b} starts at {H} {unit}. The finish line is at {L} {unit}.'), { a: w.a, b: w.b, H: num(p.H), L: num(p.L), unit: w.unit }) + (meet ? ' ' + fill(t('stem.ratios.rc_graph_meet', 'They meet at {T} seconds and {d} {unit}.'), { T: num(p.T), d: num(p.va * p.T), unit: w.unit }) : '')),
+          h('g', { 'aria-hidden': 'true' },
+            raceTicks(maxS, Math.min(maxS, (W - left - right) / 34)).map(function(s) { return h('g', { key: 'x' + s }, h('line', { x1: sx(s), y1: top, x2: sx(s), y2: bottom, stroke: border, strokeWidth: 1, strokeDasharray: '3 4' }), h('text', { x: sx(s), y: bottom + 16, textAnchor: 'middle', fill: text, fontSize: 12.5 }, num(s))); }),
+            raceTicks(maxD, 5).map(function(d) { return h('g', { key: 'y' + d }, h('line', { x1: left, y1: sy(d), x2: W - right, y2: sy(d), stroke: border, strokeWidth: 1, strokeDasharray: '3 4' }), h('text', { x: left - 6, y: sy(d) + 4, textAnchor: 'end', fill: text, fontSize: 12.5 }, num(d))); }),
+            h('line', { x1: left, y1: top, x2: left, y2: bottom, stroke: text, strokeWidth: 2 }), h('line', { x1: left, y1: bottom, x2: W - right, y2: bottom, stroke: text, strokeWidth: 2 }),
+            h('text', { x: 2, y: 13, fill: muted, fontSize: 12.5, fontWeight: 700 }, fill(t('stem.ratios.rc_axis_distance_short', 'Distance ({unit})'), { unit: w.short })),
+            h('text', { x: W - right, y: H - 6, textAnchor: 'end', fill: muted, fontSize: 12.5, fontWeight: 700 }, t('stem.ratios.rc_axis_time', 'Time (seconds)')),
+            h('line', { x1: left, y1: sy(p.L), x2: W - right, y2: sy(p.L), stroke: text, strokeWidth: 2, strokeDasharray: '2 3', 'data-race-finish': num(p.L) }),
+            h('text', { x: left + 6, y: sy(p.L) - 6, fill: text, fontSize: 12.5, fontWeight: 700 }, t('stem.ratios.rc_finish', 'Finish')),
+            lines.map(function(line) {
+              var dots = []; for (var s = 0; s <= line.until + 1e-9; s++) dots.push(s);
+              if (line.test != null) dots.push(line.test);
+              return h('g', { key: line.id, 'data-race-line': line.id },
+                h('line', { x1: sx(0), y1: sy(line.from), x2: sx(line.until), y2: sy(line.end), stroke: line.ink, strokeWidth: 3, strokeDasharray: line.dash }),
+                dots.map(function(s) {
+                  var cx = sx(s), cy = sy(line.from + line.v * s);
+                  return line.id === 'a' ? h('circle', { key: s, cx: cx, cy: cy, r: 4, fill: line.ink }) : h('rect', { key: s, x: cx - 3.5, y: cy - 3.5, width: 7, height: 7, fill: line.ink });
+                }));
+            }),
+            meet && h('circle', { cx: sx(p.T), cy: sy(p.va * p.T), r: 11, fill: 'none', stroke: text, strokeWidth: 2.5 })));
+      }
+      function renderRaceTable(mission, limit, gapKnown, caught) {
+        var p = mission.params, w = mission.words, rows = [];
+        for (var s = 0; s <= limit; s++) rows.push(s);
+        var caption = t('stem.ratios.rc_table_caption', 'Where they are after each second');
+        var heads = [t('stem.ratios.rc_col_time', 'Seconds'), fill(t('stem.ratios.rc_col_name', '{name} ({unit})'), { name: w.a, unit: w.short }), fill(t('stem.ratios.rc_col_name', '{name} ({unit})'), { name: w.b, unit: w.short })].concat(gapKnown ? [fill(t('stem.ratios.rc_col_gap', 'Gap ({unit})'), { unit: w.short })] : []);
+        return h('div', { className: 'overflow-x-auto', tabIndex: 0, role: 'region', 'aria-label': caption }, h('table', { className: 'text-sm border-collapse', 'data-ratio-race-table': limit },
+          h('caption', { className: 'text-left font-bold mb-2' }, caption),
+          h('thead', null, h('tr', null, heads.map(function(head, i) { return h('th', { key: i, scope: 'col', className: 'border px-3 py-1', style: { borderColor: border, overflowWrap: 'normal', wordBreak: 'normal' } }, head); }))),
+          h('tbody', null, rows.map(function(s) {
+            var at = raceAt(p, s), hit = caught && s === p.T;
+            return h('tr', { key: s, 'data-race-row': s, style: hit ? { fontWeight: 800, outline: '2px solid ' + success, outlineOffset: -2 } : null },
+              h('th', { scope: 'row', className: 'border px-3 py-1', style: { borderColor: border } }, num(s)),
+              [at.a, at.b].concat(gapKnown ? [Math.abs(at.b - at.a)] : []).map(function(value, i) { return h('td', { key: i, className: 'border px-3 py-1 font-mono text-center', style: { borderColor: border } }, num(value) + (hit && i === 2 ? ' ✓' : '')); }));
+          }))));
+      }
+      function renderRace(mission) {
+        var m = missionState(mission.id), solved = subMap(m, 'solved'), revealed = subMap(m, 'revealed');
+        function settled(id) { return !!(solved[id] || revealed[id]); }
+        var p = mission.params, w = mission.words, speeds = settled('rateA') && settled('rateB'), gapKnown = settled('gap') || settled('catch'), caught = speeds && settled('catch');
+        var limit = !speeds ? 0 : caught ? p.end : 3, tested = speeds && !caught ? raceTested(mission) : null;
+        function draw(time, clock) {
+          var seconds = speeds ? time : 0;
+          return h('div', { className: 'space-y-3', 'data-ratio-race': caught ? 'full' : speeds ? 'test' : 'waiting' },
+            h(fitWidthComponent(React), { fallback: 560, render: function(width) { return renderRaceTrack(mission, seconds, width, caught); } }),
+            !speeds && h('p', { className: 'text-sm', 'data-ratio-race-note': true, style: { color: muted } }, t('stem.ratios.rc_waiting', 'The clock starts when you know both speeds. Find them in steps 1 and 2.')),
+            speeds && h('p', { className: 'text-sm font-bold', 'data-ratio-race-readout': true }, raceReadout(mission, seconds)),
+            speeds && h('div', { className: 'flex flex-wrap items-center gap-2' },
+              h('button', { type: 'button', 'data-ratio-race-play': true, onClick: clock.play, className: 'rounded-lg px-4 py-2 text-sm font-bold', style: { background: accentStrong, color: accentText, border: isContrast ? '2px solid #ffffff' : 'none', minHeight: 44 } },
+                clock.playing ? t('stem.ratios.rc_pause', '⏸ Pause') : caught ? t('stem.ratios.rc_play_all', '▶ Run the whole race') : fill(t('stem.ratios.rc_play_test', '▶ Run the first {n} seconds'), { n: 3 })),
+              h('button', { type: 'button', 'data-ratio-race-back': true, disabled: clock.playing || seconds <= 0, onClick: function() { clock.step(-1); }, className: 'rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-70', style: buttonStyle }, t('stem.ratios.rc_back', '− 1 second')),
+              h('button', { type: 'button', 'data-ratio-race-next': true, disabled: clock.playing || seconds === limit, onClick: function() { clock.step(1); }, className: 'rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-70', style: buttonStyle }, t('stem.ratios.rc_next', '+ 1 second')),
+              tested && h('button', { type: 'button', 'data-ratio-race-test': num(tested.seconds), onClick: function() { clock.goTo(tested.seconds); }, className: 'rounded-lg px-3 py-2 text-sm font-bold', style: Object.assign({}, buttonStyle, { border: '2px dashed ' + warning }) }, fill(t('stem.ratios.rc_test_button', 'See your answer: {s} seconds'), { s: num(roundTo(tested.seconds, 2)) }))),
+            tested && h('p', { className: 'text-sm font-semibold', 'data-ratio-race-tested': true, style: { color: warning } }, tested.text),
+            speeds && !caught && h('p', { className: 'text-xs', style: { color: muted } }, t('stem.ratios.rc_test_note', 'The rest of the race opens after step 4.')),
+            speeds && h('div', { className: 'grid grid-cols-1 lg:grid-cols-2 gap-3 items-start' },
+              h('figure', { style: { minWidth: 0, margin: 0 } },
+                h(fitWidthComponent(React), { fallback: 420, render: function(width) { return renderRaceGraph(mission, seconds, width, caught); } }),
+                h('figcaption', { className: 'text-sm', style: { color: text } },
+                  h('span', { style: { color: accentStrong, fontWeight: 700 } }, '● ' + w.a), ' ', h('span', { style: { color: raceInkB, fontWeight: 700 } }, '■ ' + w.b))),
+              renderRaceTable(mission, limit, gapKnown, caught)),
+            solved.prop && h('p', { className: 'text-sm rounded-lg p-3', 'data-ratio-race-equations': true, style: { background: soft, border: '1px solid ' + border } },
+              fill(t('stem.ratios.rc_equations', 'As equations, with x seconds and y {unit}: {a} is y = {va}x and {b} is y = {vb}x + {H}. Only y = {va}x has the form y = kx.'), { a: w.a, b: w.b, unit: w.unit, va: num(p.va), vb: num(p.vb), H: num(p.H) }).replace(/= 1x/g, '= x')));
+        }
+        return h('div', { className: 'space-y-3' },
+          h('p', { className: 'text-sm', 'data-ratio-race-scene': true }, mission.scene),
+          h(raceClockComponent(React), { key: 'race-' + mission.seed, limit: limit, draw: draw, onStop: function(seconds) { announce(raceReadout(mission, seconds)); } }));
+      }
+      // ---- Gears: two (or three) gears that really mesh; the clock counts turns of A ----
+      // Before step 3 the dots show only at 0 turns or at a tested answer, so the picture does not give the answer away.
+      var gearInk = { a: accentStrong, b: raceInkB, c: muted, dot: isContrast ? '#ffff00' : isDark ? '#f472b6' : '#be185d' };
+      function gearReadout(mission, turns) {
+        var p = mission.params;
+        return fill(t('stem.ratios.gr_readout', 'Turns of A: {n}. Teeth that have passed: {k}. Turns of B: {b}.'), { n: num(roundTo(turns, 1)), k: num(roundTo(turns * p.ta, 1)), b: turns % 1 ? num(roundTo(turns * p.ta / p.tb, 2)) : gearMixed(turns * p.ta, p.tb) });
+      }
+      function gearTested(mission) {
+        var fb = plainObject(subMap(missionState(mission.id), 'fb').marks), p = mission.params;
+        if (fb.correct !== false || typeof fb.wrong !== 'string') return null;
+        var n = parseNumberWithFraction(stripAnswerUnit(mission.steps[2].problem, fb.wrong));
+        if (n == null || !isFinite(n) || n <= 0 || n > 60) return null;
+        return { turns: n, text: gearReadout(mission, n) + ' ' + (n % 1 ? t('stem.ratios.gr_test_a', 'The dot of A is not back yet.') : n * p.ta % p.tb ? t('stem.ratios.gr_test_b', 'The dot of A is back, but the dot of B is not.') : t('stem.ratios.gr_test_later', 'Both dots are back. But did they meet sooner than that?')) };
+      }
+      function renderGearsSvg(mission, turns, width, o) {
+        var p = mission.params, list = [{ id: 'a', teeth: p.ta }].concat(o.idler ? [{ id: 'c', teeth: p.tc }] : [], [{ id: 'b', teeth: p.tb }]);
+        var sum = 0, big = 0; list.forEach(function(g) { sum += g.teeth; big = Math.max(big, g.teeth); });
+        var W = clamp(width, 220, 560), size = Math.min((W - 12) / (sum + 2), 230 / (big + 2), 9), H = (big + 2) * size + 34, cy = (big + 2) * size / 2 + 4, x = (W - (sum + 2) * size) / 2 + size, turn = 1, before = null;
+        list.forEach(function(g) {
+          g.r = g.teeth * size / 2; g.x = x + g.r; x += 2 * g.r;
+          g.deg = turn * 360 * turns * p.ta / g.teeth; g.way = turn; turn = -turn;
+          // A tooth must meet a gap. A second gear starts with a gap on its left side; after gear C (an even number of teeth) that is a tooth.
+          g.path = gearPath(g.teeth, size, before && (g.id === 'c' || !o.idler)); before = g;
+        });
+        var names = { a: 'A', b: 'B', c: 'C' };
+        return h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-labelledby': 'ratio-gears-title ratio-gears-desc', 'data-ratio-gears-svg': num(roundTo(turns, 3)), 'data-gears-dots': o.dots ? 'shown' : 'hidden', style: { display: 'block', maxWidth: '100%', margin: '0 auto' } },
+          h('title', { id: 'ratio-gears-title' }, o.idler ? t('stem.ratios.gr_svg_three', 'Gear A turns gear C, and gear C turns gear B') : t('stem.ratios.gr_svg_two', 'Gear A turns gear B')),
+          h('desc', { id: 'ratio-gears-desc' }, fill(t('stem.ratios.gr_svg_desc', 'Gear A has {a} teeth and gear B has {b} teeth.'), { a: num(p.ta), b: num(p.tb) }) + (o.clock ? ' ' + gearReadout(mission, turns) : '')),
+          h('g', { 'aria-hidden': 'true' }, list.map(function(g) {
+            var ink = gearInk[g.id], hub = Math.max(15, Math.min(24, g.r * 0.42)), dot = Math.max(3.5, size * 0.6);
+            return h('g', { key: g.id, 'data-gear': g.id, 'data-gear-turn': num(roundTo(g.deg / 360, 4)), transform: 'translate(' + g.x.toFixed(2) + ' ' + cy.toFixed(2) + ')' },
+              h('g', { transform: 'rotate(' + (g.deg % 360).toFixed(2) + ')' },
+                h('path', { d: g.path, fill: isContrast ? '#000000' : soft, stroke: ink, strokeWidth: 1.8, strokeLinejoin: 'round' }),
+                [0, 1, 2, 3, 4].map(function(k) { var ang = Math.PI / 2 + k * 2 * Math.PI / 5; return h('line', { key: k, x1: Math.cos(ang) * hub, y1: Math.sin(ang) * hub, x2: Math.cos(ang) * (g.r - size * 1.9), y2: Math.sin(ang) * (g.r - size * 1.9), stroke: ink, strokeWidth: k ? 2 : 5, strokeOpacity: k ? 0.45 : 1 }); }),
+                o.dots && g.id !== 'c' && h('circle', { 'data-gear-dot': g.id, cx: (g.id === 'a' ? 1 : -1) * (g.r - size * 1.35 - dot), cy: 0, r: dot, fill: gearInk.dot, stroke: panel, strokeWidth: 1 })),
+              h('circle', { r: hub, fill: panel, stroke: ink, strokeWidth: 2 }),
+              h('text', { y: 5, textAnchor: 'middle', fontSize: 15, fontWeight: 900, fill: text }, names[g.id]),
+              h('text', { y: H - cy - 8, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fill: text }, num(g.teeth) + (o.clock ? (g.way > 0 ? ' ↻' : ' ↺') : '')));
+          })));
+      }
+      function renderGearsTable(mission) {
+        var p = mission.params, rows = [], caption = t('stem.ratios.gr_table', 'Turns and teeth'), heads = [t('stem.ratios.gr_col_a', 'Turns of A'), t('stem.ratios.gr_col_teeth', 'Teeth that pass'), t('stem.ratios.gr_col_b', 'Turns of B')];
+        for (var n = 1; n <= 2 * p.q; n++) rows.push(n);
+        return h('div', { className: 'overflow-x-auto', tabIndex: 0, role: 'region', 'aria-label': caption }, h('table', { className: 'text-sm border-collapse', 'data-ratio-gears-table': rows.length },
+          h('caption', { className: 'text-left font-bold mb-2' }, caption),
+          h('thead', null, h('tr', null, heads.map(function(head, i) { return h('th', { key: i, scope: 'col', className: 'border px-3 py-1', style: { borderColor: border } }, head); }))),
+          h('tbody', null, rows.map(function(n) {
+            var meet = n % p.q === 0;
+            return h('tr', { key: n, 'data-gears-row': n, 'data-gears-meet': meet || undefined, style: meet ? { fontWeight: 800, outline: '2px solid ' + success, outlineOffset: -2 } : null },
+              h('th', { scope: 'row', className: 'border px-3 py-1', style: { borderColor: border } }, num(n)),
+              [num(n * p.ta), gearMixed(n * p.ta, p.tb) + (meet ? ' ✓' : '')].map(function(value, i) { return h('td', { key: i, className: 'border px-3 py-1 font-mono text-center', style: { borderColor: border } }, value); }));
+          }))),
+          h('p', { className: 'text-xs mt-1', style: { color: muted } }, t('stem.ratios.gr_table_note', '✓ Both gears have made whole turns, so the dots meet.')));
+      }
+      function renderGears(mission) {
+        var m = missionState(mission.id), solved = subMap(m, 'solved'), revealed = subMap(m, 'revealed'), p = mission.params;
+        function settled(id) { return !!(solved[id] || revealed[id]); }
+        var open = settled('teeth') && settled('turns'), met = open && settled('marks'), canC = open && settled('idler'), withC = canC && m.withC === true;
+        var limit = !open ? 0 : met ? 2 * p.q : 1, tested = open && !met ? gearTested(mission) : null;
+        function draw(time, clock) {
+          var turns = open ? time : 0, dots = !withC && (met || turns === 0 || (tested && turns === tested.turns)), together = met && !withC && turns > 0 && turns % p.q === 0;
+          return h('div', { className: 'space-y-3', 'data-ratio-gears': met ? 'full' : open ? 'test' : 'waiting' },
+            h(fitWidthComponent(React), { fallback: 460, render: function(width) { return renderGearsSvg(mission, turns, width, { dots: dots, idler: withC, clock: open }); } }),
+            !open && h('p', { className: 'text-sm', style: { color: muted } }, t('stem.ratios.gr_waiting', 'The gears start turning when you know how many teeth pass and how far B turns. Those are steps 1 and 2.')),
+            open && h('p', { className: 'text-sm font-bold', 'data-ratio-gears-readout': true }, gearReadout(mission, turns) + (together ? ' ' + t('stem.ratios.gr_together', 'The dots face each other.') : '')),
+            open && h('div', { className: 'flex flex-wrap items-center gap-2' },
+              h('button', { type: 'button', 'data-ratio-gears-play': true, onClick: clock.play, className: 'rounded-lg px-4 py-2 text-sm font-bold', style: { background: accentStrong, color: accentText, border: isContrast ? '2px solid #ffffff' : 'none', minHeight: 44 } },
+                clock.playing ? t('stem.ratios.rc_pause', '⏸ Pause') : met ? fill(t('stem.ratios.gr_play_all', '▶ Turn A {n} times'), { n: limit }) : t('stem.ratios.gr_play_one', '▶ Turn A once')),
+              h('button', { type: 'button', 'data-ratio-gears-back': true, disabled: clock.playing || turns <= 0, onClick: function() { clock.step(-1); }, className: 'rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-70', style: buttonStyle }, t('stem.ratios.gr_back', '− 1 turn')),
+              h('button', { type: 'button', 'data-ratio-gears-next': true, disabled: clock.playing || turns === limit, onClick: function() { clock.step(1); }, className: 'rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-70', style: buttonStyle }, t('stem.ratios.gr_next', '+ 1 turn')),
+              tested && h('button', { type: 'button', 'data-ratio-gears-test': num(tested.turns), onClick: function() { clock.goTo(tested.turns); }, className: 'rounded-lg px-3 py-2 text-sm font-bold', style: Object.assign({}, buttonStyle, { border: '2px dashed ' + warning }) }, fill(t('stem.ratios.gr_test_button', 'Try {n} on the gears'), { n: num(roundTo(tested.turns, 2)) })),
+              canC && h('button', { type: 'button', 'data-ratio-gears-c': true, 'aria-pressed': withC, disabled: clock.playing, onClick: function() { updateMission(mission.id, function() { return { withC: !withC }; }); }, className: 'rounded-lg px-3 py-2 text-sm font-bold disabled:opacity-70', style: withC ? Object.assign({}, buttonStyle, { border: '3px solid ' + accentStrong }) : buttonStyle }, withC ? t('stem.ratios.gr_c_out', 'Take gear C out') : t('stem.ratios.gr_c_in', 'Put gear C in'))),
+            tested && h('p', { className: 'text-sm font-semibold', 'data-ratio-gears-tested': true, style: { color: warning } }, tested.text),
+            open && !met && h('p', { className: 'text-xs', style: { color: muted } }, t('stem.ratios.gr_dots_note', 'The painted dots are covered while the gears turn. They show again after step 3.')),
+            met && renderGearsTable(mission),
+            solved.pick && met && h('p', { className: 'text-sm rounded-lg p-3', 'data-ratio-gears-rule': true, style: { background: soft, border: '1px solid ' + border } },
+              fill(t('stem.ratios.gr_rule', 'Teeth of A × turns of A = teeth of B × turns of B: {ta} × {n} = {tb} × {nb}. The teeth are {p} to {q}, so the turns are {q} to {p}. More teeth, fewer turns.'), { ta: num(p.ta), tb: num(p.tb), n: num(p.n), nb: num(p.nb), p: num(p.p), q: num(p.q) })));
+        }
+        return h('div', { className: 'space-y-3' },
+          h('p', { className: 'text-sm', 'data-ratio-gears-scene': true }, mission.scene),
+          h(raceClockComponent(React), { key: 'gears-' + mission.seed, limit: limit, rate: 0.5, draw: draw, onStop: function(turns) { announce(gearReadout(mission, turns)); } }));
+      }
       function renderMissionBody(mission) {
         var m = missionState(mission.id), solved = subMap(m, 'solved'), revealed = subMap(m, 'revealed');
         var solvedCountM = mission.steps.filter(function(s) { return solved[s.id]; }).length;
@@ -6997,6 +7630,8 @@
         if (mission.id === 'scale') visual = renderScalePlan(mission);
         else if (mission.id === 'mixture') visual = renderMixTapes(mission, mixSettled);
         else if (mission.id === 'recipe') visual = renderRecipeTable(mission);
+        else if (mission.id === 'race') visual = renderRace(mission);
+        else if (mission.id === 'gears') visual = renderGears(mission);
         return h('div', { className: 'space-y-3', 'data-ratio-mission-body': mission.id },
           h('p', { className: 'text-sm font-semibold', 'data-ratio-mission-progress': mission.id }, fill(t('stem.ratios.ms_progress', '{n} of {total} steps solved'), { n: solvedCountM, total: mission.steps.length })),
           visual,
@@ -7038,7 +7673,7 @@
             h('h2', { id: 'ratio-missions-heading', tabIndex: -1, className: 'font-black' }, t('stem.ratios.ms_heading', 'Missions')),
             h('p', { className: 'text-xs', style: { color: muted } }, fill(t('stem.ratios.ms_done_count', '{n} missions completed'), { n: doneCount }))),
           h('p', { className: 'text-sm', style: { color: muted } }, t('stem.ratios.ms_intro', 'Longer investigations with real contexts. Each one has new numbers every time you start it.')),
-          h('div', { className: 'grid grid-cols-2 lg:grid-cols-4 gap-2', role: 'tablist', 'aria-label': t('stem.ratios.ms_tablist', 'Missions') }, missionOrder.map(function(id, index) {
+          h('div', { className: 'grid gap-2', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))' }, role: 'tablist', 'aria-label': t('stem.ratios.ms_tablist', 'Missions') }, missionOrder.map(function(id, index) {
             var selected = id === missionTab, locked = !!teacher.lockMission && !selected;
             return h('button', { key: id, id: 'ratio-mission-tab-' + id, type: 'button', role: 'tab', 'aria-selected': selected, 'aria-controls': 'ratio-mission-panel', 'aria-disabled': locked ? 'true' : undefined, tabIndex: selected ? 0 : -1,
               onKeyDown: function(event) { moveMission(event, index); }, onClick: function() { chooseMission(id); },
@@ -7804,10 +8439,63 @@
               h('p', { className: 'text-xs sm:text-sm mt-1', style: { color: isContrast ? '#ffffff' : '#e0e7ff' } }, t('stem.ratios.move_between_representations_and_expla', "Move between representations and explain the multiplicative relationship."))
             )
           ),
-          h('div', { className: 'flex flex-wrap gap-2 text-xs', role: 'group', 'aria-label': t('stem.ratios.lab_progress', "Lab progress"), style: { minWidth: 0 } },
+          h('div', { className: 'flex flex-wrap gap-2 text-xs', role: 'group', 'aria-label': t('stem.ratios.lab_progress', "Lab progress"), style: { minWidth: 0, alignItems: 'center' } },
             h('span', { className: "rounded-full px-3 py-1.5 font-bold", style: heroPillStyle }, fill(t('stem.ratios.progress_modes', '{n}/5 modes'), { n: visitedCount(d) })),
             h('span', { className: "rounded-full px-3 py-1.5 font-bold", style: Object.assign({}, heroPillStyle, isContrast ? { color: '#00ff66', borderColor: '#00ff66' } : { color: '#a7f3d0', borderColor: 'rgba(110,231,183,0.45)' }) }, fill(t('stem.ratios.progress_solved', '{n} solved'), { n: solvedCount(d) })),
-            h('span', { className: "rounded-full px-3 py-1.5 font-bold", style: Object.assign({}, heroPillStyle, isContrast ? { color: '#ffff00', borderColor: '#ffff00' } : { color: '#fde68a', borderColor: 'rgba(253,230,138,0.45)' }) }, fill(t('stem.ratios.progress_practice', '{n} practice solved'), { n: practiceSolvedCount }))
+            h('span', { className: "rounded-full px-3 py-1.5 font-bold", style: Object.assign({}, heroPillStyle, isContrast ? { color: '#ffff00', borderColor: '#ffff00' } : { color: '#fde68a', borderColor: 'rgba(253,230,138,0.45)' }) }, fill(t('stem.ratios.progress_practice', '{n} practice solved'), { n: practiceSolvedCount })),
+            h(RatioLabPrintSheetBtn, {
+              React: React,
+              className: 'rounded-full px-3 py-1.5 font-bold',
+              ariaLabel: t('stem.ratios.export_lab_sheet_aria', 'Export printable zero-PII Ratios & Proportions Lab Sheet HTML'),
+              label: '\uD83D\uDDA8\uFE0F ' + t('stem.ratios.export_lab_sheet', 'Lab Sheet (.html)'),
+              style: Object.assign({}, heroPillStyle, { minHeight: 44, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5 }),
+              onExport: function() {
+                var esc = function(s) {
+                  return String(s == null ? '' : s)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                };
+                var aVal = Number(d.a != null ? d.a : (d.tapeA != null ? d.tapeA : 3));
+                var bVal = Number(d.b != null ? d.b : (d.tapeB != null ? d.tapeB : 4));
+                var scaleVal = Number(d.scale != null ? d.scale : 2);
+                var unitRate = (isFinite(aVal) && isFinite(bVal) && bVal !== 0) ? (Math.round((aVal / bVal) * 1000) / 1000) : 0;
+                var metaRows = [
+                  ['Grade Band', String(bandLabel(band))],
+                  ['Active View & Representation', String(labView || 'practice') + ' \u00B7 ' + String(mode || 'tape')],
+                  ['Base Ratio (A : B)', String(aVal) + ' : ' + String(bVal) + ' (unit rate ' + String(unitRate) + ' per 1)'],
+                  ['Scaled Equivalent Ratio (\u00D7' + String(scaleVal) + ')', String(aVal * scaleVal) + ' : ' + String(bVal * scaleVal)],
+                  ['Representations Explored', String(visitedCount(d)) + ' / 5'],
+                  ['Challenges & Practice Solved', String(solvedCount(d)) + ' challenges \u00B7 ' + String(practiceSolvedCount) + ' practice items']
+                ].map(function(r) {
+                  return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                }).join('');
+                var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                  '<meta name="referrer" content="no-referrer"><title>Ratios &amp; Proportions Lab Sheet</title>' +
+                  '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#3730a3;margin:0 0 6px;}h2{color:#312e81;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;width:36%;}.box{border:1.5px solid #4338ca;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+                  '<h1>AlloFlow Ratios, Rates &amp; Proportions — Printable Lab Sheet</h1>' +
+                  '<p>Zero-PII offline printable mathematics worksheet \u00B7 Tape diagrams, double number lines, unit rates, and proportional graphs.</p>' +
+                  '<div class="hdr"><span>Student: ________________________</span><span>Date: ______________</span><span>Class / Period: ____________</span></div>' +
+                  '<table><tbody>' + metaRows + '</tbody></table>' +
+                  '<div class="box"><strong>Student Multiplicative Reasoning Reflection</strong>' +
+                  '<p>1. Show why scaling ' + esc(String(aVal)) + ' : ' + esc(String(bVal)) + ' by multiplying both terms keeps the ratio equivalent, whereas adding the same number does not:<br>________________________________________________________________________<br>________________________________________________________________________</p>' +
+                  '<p>2. How does the unit rate appear on a ratio table, double number line, and proportional coordinate graph (y = kx)?<br>________________________________________________________________________<br>________________________________________________________________________</p></div>' +
+                  '<p class="note">Zero-PII printable worksheet. Offline strict-CSP HTML (no scripts, no external links, no student personal data).</p></body></html>';
+                try {
+                  var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                  var url = URL.createObjectURL(blob);
+                  var a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'alloflow-ratios-lab-sheet.html';
+                  a.rel = 'noopener noreferrer';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                  if (ctx && typeof ctx.announceToSR === 'function') ctx.announceToSR(t('stem.ratios.sr_sheet_exported', 'Exported printable zero-PII Ratios Lab Sheet (.html).'));
+                  if (ctx && typeof ctx.addToast === 'function') ctx.addToast(t('stem.ratios.toast_sheet_exported', 'Ratios Lab Sheet (.html) downloaded'), 'success');
+                } catch (_) {}
+              }
+            })
           )
         ),
 
@@ -7935,7 +8623,7 @@
                     'aria-invalid': feedback && !feedback.correct ? 'true' : undefined,
                     'data-solved-answer': challengeSolved ? 'true' : undefined
                   }),
-                  challenge.suffix && h('span', { className: 'pr-3 text-xs font-bold', 'aria-hidden': 'true' }, challenge.suffix)
+                  challenge.suffix && h('span', { className: 'pr-3 text-xs font-bold', style: { overflowWrap: 'normal', wordBreak: 'normal' }, 'aria-hidden': 'true' }, challenge.suffix)
                 )
               ),
               h('button', { type: 'submit', disabled: challengeSolved, className: "rounded-lg px-5 py-2.5 font-bold disabled:opacity-70", style: { background: accentStrong, color: accentText, border: isContrast ? '2px solid #ffffff' : 'none', minHeight: 44 } }, challengeSolved ? t('stem.ratios.solved_2', "Solved") : t('stem.ratios.check_answer', "Check answer"))

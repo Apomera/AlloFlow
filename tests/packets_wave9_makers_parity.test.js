@@ -191,12 +191,13 @@ describe('Wave 9 P0-1: Word Sounds showLetters toggle, persistence, build, and r
     p.$('f-show-letters').checked = true;
     p.$('f-show-letters').dispatchEvent(new p.w.Event('change', { bubbles: true }));
     expect(p.$('more-1-now').textContent).toBe('Choices: Medium, Letter hints: on');
-    const storedOn = JSON.parse(p.w.localStorage.getItem('alloflow-packets-maker/1'));
-    expect(storedOn.showLetters).toBe(true);
+    const storedRaw = p.w.localStorage.getItem('alloflow-packets-teacher-draft/1/make');
+    const storedOn = JSON.parse(storedRaw);
+    expect(storedOn.lesson.options.showLetters).toBe(true);
 
     // Reloading with saved state restores checkbox checked and auto-opens #more-1.
     const p2 = await openMaker({
-      before: (w) => { w.localStorage.setItem('alloflow-packets-maker/1', JSON.stringify(storedOn)); },
+      before: (w) => { w.localStorage.setItem('alloflow-packets-teacher-draft/1/make', storedRaw); },
     });
     opened.push(p2.w);
     expect(p2.$('f-show-letters').checked).toBe(true);
@@ -489,7 +490,10 @@ describe('Wave 9 P0-4: IT & Privacy disclosure sync across packets-it.html, pack
     expect(body).toContain('huggingface.co');
     expect(body).toContain('Student Voice Practice');
     expect(body).toContain('browser memory only');
-    expect(body).toContain('Standard practice files and checks never use the microphone.');
+    expect(body).toContain('Standard practice files and checks (including scored Comprehension checks) never use the microphone.');
+    expect(body).toContain('Save my recording to download a local copy');
+    expect(body).toContain('Guided Reading keeps voice out of ordinary results and sync.');
+    expect(body).toContain('never grades speech.');
     expect(body).toContain('Device Voice');
     expect(body).toContain('Start camera');
     // 2026-11-28: names both exceptions accurately (a step-1 teacher key in IndexedDB + hand-over to Add up results).

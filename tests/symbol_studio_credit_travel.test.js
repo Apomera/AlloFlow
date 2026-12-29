@@ -187,8 +187,10 @@ describe('printed boards say whose pictures they use', () => {
     await act(async () => root.render(React.createElement(window.AlloModules.SymbolStudio, baseProps({}))));
     await act(async () => host.querySelector('#ss-tab-board').click());
     expect(host.querySelector('[data-board-picture-credits]')).toBe(null);
+    await act(async () => host.querySelector('.ss-command-tools').click());
     await act(async () => host.querySelector('[aria-label="From Symbol Bank"]').click());
-    const item = [...host.querySelectorAll('div')].find(node => node.style.cursor === 'pointer' && node.textContent.trim() === 'more');
+    const item = host.querySelector('.ss-bank-picker button img')?.closest('button');
+    expect(item?.querySelector('span').textContent).toBe('more');
     await act(async () => item.click());
     const credits = host.querySelector('#ss-pb [data-board-picture-credits]');
     expect(credits.textContent).toBe('Picture credits: Mulberry Symbols by Steve Lee, CC BY-SA 4.0, via Global Symbols (https://creativecommons.org/licenses/by-sa/4.0/)');

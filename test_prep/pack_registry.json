@@ -1476,6 +1476,36 @@
       "portfolioCategories": [
         "workforce-vocational"
       ]
+    },
+    {
+      "id": "maine-cna-medical-foundation-pilot",
+      "sourcePath": "test_prep/maine_cna_medical_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "maine-driver-cdl-b-foundation-pilot",
+      "sourcePath": "test_prep/maine_driver_cdl_b_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ]
+    },
+    {
+      "id": "accuplacer-college-transitions-foundation-pilot",
+      "sourcePath": "test_prep/accuplacer_college_transitions_foundation_pilot.json",
+      "pipelineFamily": "ap-native",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ]
     }
   ]
 }

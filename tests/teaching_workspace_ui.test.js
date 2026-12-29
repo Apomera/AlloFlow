@@ -149,6 +149,21 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     expect(find('save-sequence')).toBeTruthy();
     expect(find('close')).toBeTruthy();
     expect(host.querySelector('[data-autofocus]')).toBe(find('tools'));
+    act(() => find('jump-paper').click());
+    expect(document.activeElement).toBe(find('paper-input'));
+    act(() => setInputValue(find('paper-input'), 'Temporary response'));
+    act(() => find('back-prompt').click());
+    expect(document.activeElement).toBe(find('current').querySelector('h3'));
+    expect(find('paper-input').value).toBe('Temporary response');
+    act(() => find('quick-next').click());
+    expect(find('current').textContent).toContain('Define Delta');
+    expect(document.activeElement).toBe(find('current').querySelector('h3'));
+    expect(find('quick-next')).toBeNull();
+    act(() => {
+      find('step-select').value = 'step-observe';
+      find('step-select').dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(find('paper-input').value).toBe('Temporary response');
     act(() => {
       find('step-select').value = 'step-define';
       find('step-select').dispatchEvent(new Event('change', { bubbles: true }));
@@ -168,6 +183,7 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     expect(document.activeElement).toBe(find('tools'));
     expect(find('tools').getAttribute('aria-expanded')).toBe('false');
     expect(find('curation-tray')).toBeNull();
+    expect(find('jump-paper')).toBeNull();
     const resize = mq.addEventListener.mock.calls[0][1];
     act(() => { mq.matches = false; resize(); });
     expect(find('tools')).toBeNull();
@@ -422,6 +438,95 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     expect(host.querySelector('[data-tw-sync-paper-prompt]')).toBeNull();
   });
 
+  it('coalesces typing while a device lock is pending and cancels a queued edit on explicit discard', async () => {
+    const requests = [];
+    const navigator = window.navigator;
+    const original = Object.getOwnPropertyDescriptor(navigator, 'locks');
+    Object.defineProperty(navigator, 'locks', {
+      configurable: true,
+      value: { request: (key, write) => new Promise(resolve => requests.push(() => resolve(write()))) },
+    });
+    const seq = makeSequence();
+    const key = Core.createSequenceLibrary().key;
+    const stored = () => JSON.parse(window.localStorage.getItem(key) || '{}')[seq.id];
+    const control = name => host.querySelector('[data-tw-' + name + ']');
+    try {
+      mount(React.createElement(TeachingWorkspaceView, {
+        React, core: Core, sequence: seq, useDeviceLibrary: true, onClose: () => root.render(null),
+      }));
+      for (const text of ['Riv', 'River', 'River deltas']) {
+        act(() => setInputValue(control('sequence-title-input'), text));
+      }
+      expect(stored()).toBeUndefined();
+      expect(requests).toHaveLength(1);
+      await act(async () => { requests.shift()(); });
+      expect(requests).toHaveLength(1);
+      expect(control('save-sequence').textContent).toContain('Saving');
+      await act(async () => { requests.shift()(); });
+      expect(stored().title).toBe('River deltas');
+      expect(control('save-sequence').textContent).toBe('Saved on device');
+      act(() => setInputValue(control('sequence-title-input'), 'Discard this late edit'));
+      act(() => control('close').click());
+      act(() => control('discard').click());
+      expect(control('sequence-title-input')).toBeNull();
+      await act(async () => { requests.shift()(); });
+      expect(stored().title).toBe('River deltas');
+    } finally {
+      window.localStorage.removeItem(key);
+      if (original) Object.defineProperty(navigator, 'locks', original);
+      else delete navigator.locks;
+    }
+  });
+
+  it('keeps the stale draft recoverable without overwriting a newer tab, even when editing again', async () => {
+    const library = Core.createSequenceLibrary();
+    const seq = makeSequence();
+    const read = () => JSON.parse(window.localStorage.getItem(library.key));
+    const set = item => window.localStorage.setItem(library.key, JSON.stringify({ [seq.id]: item }));
+    const control = name => host.querySelector('[data-tw-' + name + ']');
+    try {
+      set(seq);
+      mount(React.createElement(TeachingWorkspaceView, { React, core: Core, sequence: seq, useDeviceLibrary: true }));
+      expect(control('save-sequence').textContent).toBe('Saved on device');
+      set({ ...seq, title: 'Other tab', revision: seq.revision + 1 });
+      await act(async () => setInputValue(control('sequence-title-input'), 'This tab'));
+      expect(control('conflict').textContent).toContain('another tab');
+      await act(async () => setInputValue(control('sequence-title-input'), 'Second edit'));
+      expect(read()[seq.id].title).toBe('Other tab');
+      await act(async () => control('keep-both').click());
+      expect(Object.values(read()).map(row => row.title)).toEqual(['Other tab', 'Second edit (Copy)']);
+      expect(control('conflict')).toBeNull();
+      expect(control('save-sequence').textContent).toBe('Saved on device');
+    } finally { window.localStorage.removeItem(library.key); }
+  });
+
+  it('guards private work on other steps against close, backdrop and switching, with Stay as the default', () => {
+    const closed = vi.fn(), selected = vi.fn(), closeRequestRef = { current: null };
+    const control = name => host.querySelector('[data-tw-' + name + ']');
+    mount(React.createElement(TeachingWorkspaceView, {
+      React, core: Core, sequence: makeSequence(), onClose: closed, closeRequestRef,
+      savedSequences: [{ ...makeSequence(), id: 'other' }], onSelectSequence: selected,
+    }));
+    act(() => setInputValue(control('paper-input'), 'A private note'));
+    act(() => control('next').click());
+    act(() => closeRequestRef.current());
+    expect(closed).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(control('stay'));
+    act(() => control('stay').click());
+    act(() => {
+      const select = control('sequence-select');
+      select.value = 'other';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(selected).not.toHaveBeenCalled();
+    act(() => control('stay').click());
+    act(() => control('prev').click());
+    expect(control('paper-input').value).toBe('A private note');
+    act(() => control('close').click());
+    act(() => control('discard').click());
+    expect(closed).toHaveBeenCalledTimes(1);
+  });
+
   it('can open the only saved draft from a fresh sequence and separates private responses across matching step IDs', () => {
     const saved = { ...makeSequence(), id: 'other', title: 'Other period' };
     let selected;
@@ -497,6 +602,56 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     expect(get('clear-curation')).toBeNull();
   });
 
+  it('keeps unfinished directions with their step and language until the teacher reviews them', () => {
+    const updates = [], exported = [], closed = vi.fn();
+    mount(React.createElement(TeachingWorkspaceView, {
+      React, core: Core, sequence: makeSequence(), onClose: closed,
+      onUpdateSequence: value => updates.push(value),
+      onExportSequence: (value, json) => exported.push(json),
+    }));
+    const get = id => host.querySelector('[data-tw-' + id + ']');
+    const click = id => act(() => get(id).click());
+    const write = (lang, value) => {
+      const select = get('bilingual-lang-select');
+      act(() => {
+        select.value = lang;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      act(() => setInputValue(get('bilingual-text-input'), value));
+    };
+    const first = 'Décris le delta en deux phrases.', second = 'ما الذي لاحظته؟';
+    click('toggle-preview');
+    write('fr', first);
+    click('next');
+    expect(get('bilingual-text-input').value).toBe('');
+    expect(get('clear-curation')).toBeNull();
+    click('close');
+    expect(closed).not.toHaveBeenCalled();
+    click('stay');
+    write('ar', second);
+    act(() => setInputValue(get('paper-input'), 'Temporary response'));
+    click('clear-curation');
+    click('clear-curation');
+    click('prev');
+    expect(get('bilingual-lang-select').value).toBe('fr');
+    expect(get('bilingual-text-input').value).toBe(first);
+    expect(get('public-preview').textContent).not.toContain(first);
+    click('export-sequence');
+    expect(exported).toHaveLength(1);
+    expect(JSON.stringify(exported)).not.toContain(first);
+    expect(JSON.stringify(exported)).not.toContain(second);
+    expect(updates).toEqual([]);
+    click('add-bilingual');
+    expect(get('public-preview').textContent).toContain(first);
+    expect(JSON.stringify(updates)).not.toContain(second);
+    click('next');
+    expect(get('bilingual-text-input').value).toBe(second);
+    expect(get('bilingual-lang-select').value).toBe('ar');
+    expect(get('public-preview').textContent).not.toContain(second);
+    click('prev');
+    expect(get('bilingual-text-input').value).toBe('');
+  });
+
   it('keeps a one-use private tray across a poll detour and never passes it as a poll argument', () => {
     const pollReturnRef = { current: null };
     const poll = vi.fn();
@@ -515,6 +670,7 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     type('paper-input', 'Private paper answer');
     click('add-paper');
     type('working-draft', 'Working note');
+    type('bilingual-text-input', 'Una dirección sin revisar');
     click('launch-open-response');
     expect(poll.mock.calls[0]).toEqual([{ stepId: 'step-define', publicPrompt: sequence.steps[1].publicPrompt }, ['poll-one']]);
     expect(pollReturnRef.current).toBeTruthy();
@@ -524,6 +680,7 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     const values = () => Array.from(host.querySelectorAll('[data-tw-redact-input]'), el => el.value);
     expect(values()).toEqual(['Edited wording', 'Private paper answer', 'Second poll answer']);
     expect(get('working-draft').value).toBe('Working note');
+    expect(get('bilingual-text-input').value).toBe('Una dirección sin revisar');
     click('toggle-preview');
     expect(get('public-preview').textContent).not.toMatch(/Edited wording|Original poll answer|Working note|Private paper answer/);
     click('launch-open-response');
@@ -534,6 +691,7 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     expect(values()).toEqual([]);
     expect(pollReturnRef.current).toBeNull();
     expect(get('working-draft').value).toBe('');
+    expect(get('bilingual-text-input').value).toBe('');
   });
 
   it('opens an imported backup as a separate copy even if its step and sequence IDs match the current period', async () => {
@@ -588,6 +746,58 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     act(() => host.querySelector('[data-tw-step-btn="step-observe"]').click());
     act(() => host.querySelector('[data-tw-launch-open-response]').click());
     expect(launches[1]).toEqual(['step-observe', []]);
+  });
+
+  it('uses the interface language for controls and arrow keys independently of the spoken lesson', () => {
+    const previousLanguage = document.documentElement.lang;
+    const labels = {
+      step_count: 'الخطوة {index} من {total}',
+      projector_waiting: 'شاشة الانتظار',
+      private_heading: 'ملاحظة خاصة للمعلّم',
+      received: 'الإجابات الخاصة ({count})',
+      publish: 'إرسال إلى شاشة العرض',
+    };
+    const t = key => labels[key.replace(/^teaching_workspace\./, '')] || key;
+    const reads = vi.fn();
+    try {
+      document.documentElement.lang = 'ar';
+      const sequence = makeSequence();
+      mount(React.createElement(TeachingWorkspaceView, { React, core: Core, sequence, t, onReadAloud: reads }));
+      const ws = host.querySelector('[data-teaching-workspace]');
+      expect(host.querySelector('[data-tw-projector-status]').textContent).toBe(labels.projector_waiting);
+      expect(host.querySelector('[data-tw-publish-stage]').textContent).toBe(labels.publish);
+      expect(host.querySelector('[data-tw-private-teacher]').textContent).toContain(labels.private_heading);
+      expect(ws.textContent).toContain('الإجابات الخاصة (0)');
+      expect(ws.textContent).toContain('الخطوة 1 من 2');
+      act(() => ws.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })));
+      expect(ws.textContent).toContain('الخطوة 2 من 2');
+      act(() => host.querySelector('[data-tw-read-aloud]').click());
+      expect(reads).toHaveBeenCalledWith(sequence.steps[1].publicPrompt, 'en');
+      act(() => ws.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })));
+      expect(ws.textContent).toContain('الخطوة 1 من 2');
+      expect(ws.textContent).not.toContain('teaching_workspace.');
+    } finally { document.documentElement.lang = previousLanguage; }
+  });
+
+  it('keeps draft translations out of reviewed speech and changes the lesson language without changing the prompt', () => {
+    const sequence = makeSequence();
+    const step = sequence.steps[1];
+    step.supports.bilingualDirections.push({ lang: 'fr', text: 'Draft only', reviewed: false });
+    const reads = vi.fn(), updated = vi.fn();
+    const control = name => host.querySelector('[data-tw-' + name + ']');
+    mount(React.createElement(TeachingWorkspaceView, {
+      React, core: Core, sequence, initialStepId: step.stepId, onReadAloud: reads, onUpdateSequence: updated,
+    }));
+    expect(Array.from(control('support-lang').options, o => o.value)).toEqual(['', 'es']);
+    act(() => {
+      control('lesson-language').value = 'ar';
+      control('lesson-language').dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    act(() => control('read-aloud').click());
+    expect(reads).toHaveBeenCalledWith(step.publicPrompt, 'ar');
+    expect(updated.mock.calls.at(-1)[0].lessonLanguage).toBe('ar');
+    expect(document.documentElement.lang).not.toBe('ar');
+    expect(control('prompt-input').value).toBe(step.publicPrompt);
   });
 
   it('adds custom steps, edits public prompts inline, reads aloud in the active support language, and ships a neutral-waiting public-stage.html', () => {
@@ -757,6 +967,40 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     act(() => host.querySelector('[data-tw-timer-reset]').click());
     expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
     expect(host.querySelector('[data-tw-timer-display]').textContent).toContain('00:00');
+  });
+
+  it('requires the current projector window to confirm the latest publication and handles blocked or closed windows', () => {
+    const sent = [];
+    const projector = { closed: false, postMessage: vi.fn() };
+    const channel = { channelName: 'demo', publish: p => sent.push(p), resetToWaiting() {}, close() {} };
+    const open = vi.spyOn(window, 'open').mockReturnValueOnce(null).mockReturnValue(projector);
+    const status = () => host.querySelector('[data-tw-projector-status]').dataset.twProjectorStatus;
+    const click = name => act(() => host.querySelector('[data-tw-' + name + ']').click());
+    const signal = (type, publication, source = projector) => act(() => {
+      window.dispatchEvent(new MessageEvent('message', {
+        origin: window.location.origin, source, data: { type: 'alloflow:public-stage-' + type, publication, channel: 'demo' },
+      }));
+    });
+    try {
+      mount(React.createElement(TeachingWorkspaceView, { React, core: Core, sequence: makeSequence(), projectorChannel: channel }));
+      click('publish-stage');
+      expect(status()).toBe('ready');
+      click('open-projector');
+      expect(host.textContent).toContain('Allow pop-ups');
+      click('open-projector');
+      expect(host.textContent).not.toContain('Allow pop-ups');
+      signal('ready');
+      const publication = () => projector.postMessage.mock.calls.at(-1)[0].publication;
+      const first = publication();
+      click('publish-stage');
+      signal('displayed', first);
+      signal('displayed', publication(), window);
+      expect(status()).toBe('ready');
+      signal('displayed', publication());
+      expect(status()).toBe('live');
+      signal('gone');
+      expect(status()).toBe('ready');
+    } finally { open.mockRestore(); }
   });
 
   it('refreshes only the explicitly published screen and stops replay after revocation, pause, clear and step changes', () => {

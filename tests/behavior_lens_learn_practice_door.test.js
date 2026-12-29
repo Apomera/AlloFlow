@@ -90,14 +90,16 @@ describe('BehaviorLens Batch 2: Zero-setup Learn & Practice door (synthetic only
     )));
     await tick(80);
 
-    // Real SensitiveWorkspace setup screen renders the practice door below setup controls
+    const setup = host.querySelector('[data-sw-setup-dialog][role="dialog"][aria-modal="true"]');
+    expect(setup.getAttribute('aria-label')).toContain('BehaviorLens');
+    expect(document.activeElement).toBe(setup.querySelector('h2'));
     expect(host.textContent).toContain('Set up protected records');
     const practiceDoor = host.querySelector('[data-sw-practice-door]');
     expect(practiceDoor).toBeTruthy();
     const openPracticeBtn = findButton(b => b.textContent.includes('Open Learn & Practice'));
     expect(openPracticeBtn).toBeTruthy();
 
-    // First button on the screen is still the primary protected-workspace setup button
+    // Opening the dialog must never activate practice automatically.
     expect(host.querySelector('button')).not.toBe(openPracticeBtn);
 
     // Enter Learn & Practice in one tap with no password or recovery key
@@ -160,6 +162,37 @@ describe('BehaviorLens Batch 2: Zero-setup Learn & Practice door (synthetic only
     await tick();
     expect(host.querySelector('[data-bl-learn-practice="true"]')).toBeTruthy();
     expect(host.querySelectorAll('[data-bl-practice-card]').length).toBeGreaterThanOrEqual(14);
+  });
+
+  it('cycles keyboard focus and uses the existing lock before dismissing setup with Escape', async () => {
+    const onClose = vi.fn();
+    let finish;
+    const lock = vi.fn(() => new Promise(resolve => { finish = resolve; }));
+    const fixture = { init: async () => {}, getStatus: () => ({ phase: 'new' }), subscribe: () => () => {}, lock };
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+    await React.act(async () => root.render(React.createElement(SW.Boundary, {
+      React, service: fixture, feature: 'behavior-lens', setupDialog: true, onClose,
+    })));
+    const setup = host.querySelector('[data-sw-setup-dialog]');
+    const first = setup.querySelector('button');
+    const key = (name, shiftKey = false) => React.act(async () => {
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: name, shiftKey, bubbles: true, cancelable: true }));
+    });
+    await key('Tab');
+    expect(document.activeElement).toBe(first);
+    await key('Tab', true);
+    expect(document.activeElement).not.toBe(first);
+    expect(setup.contains(document.activeElement)).toBe(true);
+    await key('Tab');
+    expect(document.activeElement).toBe(first);
+    await key('Escape');
+    expect(lock).toHaveBeenCalledWith('setup-close');
+    expect(onClose).not.toHaveBeenCalled();
+    expect(first.disabled).toBe(true);
+    await React.act(async () => { finish(); });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('keeps all 4 deployment mirrors byte-identical for both behavior_lens_module.js and sensitive_workspace_module.js', () => {

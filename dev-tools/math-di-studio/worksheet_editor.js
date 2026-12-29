@@ -110,7 +110,7 @@ function fitPrint(plans){
  for(const v of plans)if(v.parts)SheetSections.fit(v,measure,SheetView);
  let check=plans;
  while(check.length){
-  measure.innerHTML=check.map(v=>SheetView.pages(v)+SheetView.pages(v,true)).join('');
+  setSafeDom(measure,check.map(v=>SheetView.pages(v)+SheetView.pages(v,true)).join(''));
   const copies=measure.children;
   check=check.filter((v,j)=>{
    const a=copies[j*2].children,b=copies[j*2+1].children;
@@ -675,7 +675,7 @@ function showDraft(){
   // order and its radio groups separate from the worksheet behind us.
   const page=el('draft-mat'),s=plan.s;
   page.className='ws-copy ws-'+s.size+' ws-'+s.columns+' ws-'+s.space+' ws-'+s.font;
-  page.innerHTML=SheetView.card(c,i,plan,false,true,false,{preview:true});
+  setSafeDom(page,SheetView.card(c,i,plan,false,true,false,{preview:true}));
   for(const input of page.querySelectorAll('input,textarea')){
    input.disabled=true;input.removeAttribute('name');
   }

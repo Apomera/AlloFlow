@@ -847,15 +847,31 @@ function getGlossaryImageAlt(item) {
     '[data-glossary-skip]:focus{scroll-margin-block:8px;min-block-size:44px;max-inline-size:100%;overflow-wrap:anywhere;}',
     // Let search and the full sort value wrap onto separate rows before their
     // text gets clipped. The clear button only needs space during a search.
-    '[data-glossary-teacher] [data-help-key="glossary_search"]{flex-basis:13rem;}',
-    '[data-glossary-teacher] [data-help-key="glossary_search"]>input{padding-inline:38px 46px;}',
-    '[data-glossary-teacher] [data-help-key="glossary_search"]>input:placeholder-shown{padding-inline-end:10px;}',
-    '[data-glossary-teacher] [data-help-key="glossary_search"]>svg{inset-inline-start:12px;}',
+    '[data-glossary-toolbar] [data-help-key="glossary_search"]{flex-basis:13rem;}',
+    '[data-glossary-toolbar] [data-help-key="glossary_search"]>input{padding-inline:38px max(46px,2.75rem);}',
+    '[data-glossary-toolbar] [data-help-key="glossary_search"]>input:placeholder-shown{padding-inline-end:10px;}',
+    '[data-glossary-toolbar] [data-help-key="glossary_search"]>svg{inset-inline-start:12px;}',
     '[data-glossary-teacher] [data-glossary-tier-filter]{min-width:0;max-width:100%;flex-wrap:wrap;overflow-wrap:anywhere;}',
     '[data-glossary-teacher] [data-glossary-tier-filter] select{max-width:100%;}',
-    '[data-glossary-teacher] [data-glossary-search-feedback]>div{min-width:0;max-width:100%;overflow-wrap:anywhere;}',
-    '[data-glossary-teacher] [data-glossary-compact-toolbar]>button,[data-glossary-teacher] [data-glossary-search-feedback] button{max-width:100%;overflow-wrap:anywhere;column-gap:6px;padding-inline:10px;}',
+    '[data-glossary-toolbar] [data-glossary-search-feedback]>div{min-width:0;max-width:100%;overflow-wrap:anywhere;}',
+    '[data-glossary-toolbar] [data-glossary-compact-toolbar]>button,[data-glossary-toolbar] [data-glossary-search-feedback] button{max-width:100%;overflow-wrap:anywhere;column-gap:6px;padding-inline:10px;}',
+    // Size the learner's menu to its translated options, even inside a narrow split pane.
+    // This leaves room for Practice alongside it when the two controls fit.
+    '[data-glossary-toolbar]:not([data-glossary-teacher]) [data-glossary-sort]{flex:1 1 max-content;flex-wrap:wrap;overflow-wrap:anywhere;}',
+    '[data-glossary-toolbar]:not([data-glossary-teacher]) [data-glossary-sort] select{flex:1 0 auto;min-width:min(100%,8.5rem);padding-inline:.5em;}',
+    '[data-glossary-toolbar] [data-help-key="glossary_search"]>input::placeholder{color:currentColor;opacity:.76;}',
+    '[data-glossary-toolbar] [data-help-key="glossary_search"]>input::-webkit-search-cancel-button{display:none;}',
+    '[data-glossary-toolbar]:not([data-glossary-teacher])>section{padding-inline:min(.5rem,8px);}',
+    '[data-glossary-toolbar]:not([data-glossary-teacher]) [data-glossary-compact-toolbar]{container:glossary-filters / inline-size;}',
+    // At high zoom the magnifier competes with the label. Keep the clear button usable.
+    '@container glossary-filters (max-width:11rem){',
+    '[data-glossary-toolbar] [data-help-key="glossary_search"]>svg{display:none;}',
+    '[data-glossary-toolbar] [data-help-key="glossary_search"]>input{padding-inline:8px max(46px,2.75rem);}',
+    '[data-glossary-toolbar] [data-help-key="glossary_search"]>input:placeholder-shown{padding-inline-end:8px;}',
+    '[data-glossary-toolbar]:not([data-glossary-teacher]) [data-glossary-sort] select{padding-inline:6px;}',
+    '}',
     '@media(max-width:639px){',
+    '[data-glossary-toolbar]:not([data-glossary-teacher]) [data-glossary-sort] select,[data-glossary-toolbar]:not([data-glossary-teacher]) [data-help-key="glossary_search"]>input{font-size:max(16px,.875rem);}',
     '[data-glossary-teacher] [data-glossary-sort]{flex-basis:14.5rem;flex-wrap:wrap;overflow-wrap:anywhere;}',
     '[data-glossary-teacher] [data-glossary-sort] select{flex:1 1 auto;min-width:min(100%,11.75rem);padding-inline:.5em;}',
     '}',
@@ -1316,6 +1332,8 @@ function getGlossaryImageAlt(item) {
     '.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-face="front"],.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-face="back"],.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-summary="true"],.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-action-bar="true"],.theme-contrast [data-glossary-flashcard-dialog="true"] :where([data-flashcard-panel="true"],[data-dict-fold="true"]){background-color:#000000 !important;color:#ffff00 !important;border-color:#ffff00 !important;}',
     '.theme-contrast [data-glossary-flashcard-dialog="true"] [data-flashcard-face] :where(h2,h3,p,span,summary,li,q,a){color:#ffff00 !important;}',
     '[data-glossary-flashcard-dialog] [data-flashcard-face] details[data-flashcard-meanings]{border-color:currentColor;overflow-wrap:anywhere;white-space:normal;}',
+    // The sticky deck controls would cover the second example and its feedback.
+    '[data-glossary-flashcard-dialog]:has([data-flashcard-meanings][open]) [data-flashcard-action-bar]{position:static;}',
     '.theme-dark [data-flashcard-meanings]{--meaning-bg:#0f172a;--meaning-fg:#f8fafc;--meaning-focus:#fde047;}',
     '.theme-contrast [data-flashcard-meanings]{--meaning-bg:#000;--meaning-fg:#ff0;--meaning-focus:#ff0;}',
     '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) [data-flashcard-meanings]{--meaning-bg:var(--allo-rt-surface-raised,#fff);--meaning-fg:var(--allo-rt-fg,#432714);--meaning-focus:var(--allo-rt-fg,#432714);}',
@@ -2200,6 +2218,19 @@ function getGlossaryImageAlt(item) {
     const [selected, setSelected] = React.useState(null);
     const promptRef = React.useRef(null);
     const focusPrompt = React.useRef(false);
+  const feedbackRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (selected === null) return;
+    const feedback = feedbackRef.current;
+    const dialog = feedback?.closest('[data-glossary-flashcard-dialog]');
+    const choice = feedback?.parentElement?.querySelector('[data-meaning-choice][aria-pressed="true"]');
+    if (!dialog || !choice) return;
+    // Scroll only the deck. Long explanations must leave the focused choice visible.
+    const frame = dialog.getBoundingClientRect();
+    const needed = feedback.getBoundingClientRect().bottom - frame.bottom + 8;
+    const room = choice.getBoundingClientRect().top - frame.top - 8;
+    if (needed > 0 && room > 0) dialog.scrollTop += Math.min(needed, room);
+  }, [selected]);
     React.useLayoutEffect(() => {
       if (focusPrompt.current) promptRef.current?.focus();
       focusPrompt.current = false;
@@ -2207,7 +2238,14 @@ function getGlossaryImageAlt(item) {
     const order = rows[0].sentence < rows[1].sentence ? [0, 1] : [1, 0];
     const attrs = glossaryLanguageAttrs(language);
     return <details data-flashcard-meanings="true" className="mt-3 w-full min-w-0 rounded-xl border-2 p-2 text-start text-base leading-relaxed break-words"
-      onClick={event => event.stopPropagation()}>
+      onClick={event => event.stopPropagation()}
+      onKeyDown={event => {
+        if (event.key !== 'Escape' || event.defaultPrevented || !event.currentTarget.open || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector('summary')?.focus();
+      }}>
       <summary className="min-h-11 cursor-pointer rounded-lg px-2 py-2 font-bold">{text('flashcards.meanings_compare', 'Compare two meanings (unscored)')}</summary>
       {paired ? <div className="flex min-w-0 flex-col gap-2 p-1">
         <div ref={promptRef} tabIndex={-1} data-meaning-prompt="true" className="rounded-lg px-1">
@@ -2222,7 +2260,7 @@ function getGlossaryImageAlt(item) {
         {order.map(i => <button key={i} type="button" data-meaning-choice="true" aria-pressed={selected === i}
           className="min-h-11 min-w-0 rounded-lg border-2 px-3 py-2 text-start leading-relaxed" {...attrs}
           onClick={() => setSelected(i)}>{bt(rows[i].sentence, language)}</button>)}
-        <div role="status" aria-atomic="true" data-meaning-response="true" className="text-sm">
+        <div ref={feedbackRef} role="status" aria-atomic="true" data-meaning-response="true" className="text-sm">
           {selected !== null && (selected === target ? text('flashcards.meanings_paired', 'That’s how the lesson uses the word. Which words helped you decide?') : <>
             {text('flashcards.meanings_rethink', 'The lesson uses that sentence for the other meaning. Look for a clue and try again.')}
             <p className="mt-1 font-bold" {...attrs}>{bt(rows[selected].definition, language)}</p>
@@ -3220,6 +3258,30 @@ var handleAddGlossaryTermAsTyped = props.handleAddGlossaryTermAsTyped;
         clearTimeout(flashcardFocusTimerRef.current);
       };
     }, [glossaryResourceKey]);
+    // Practice a goal reveals its launcher. A learner chooses when to
+    // start the game. Ordinary visits keep the practice controls collapsed.
+    var lessonGamesRef = React.useRef(null);
+    var lessonGoal = !isTeacherMode && !props.isParentMode && !props.activeSessionCode ? props.lessonGoal : null;
+    React.useEffect(function () {
+      if (!lessonGoal?.game) return;
+      setGlossaryToolsOpen(current => ({ ...current, games:true }));
+    }, [lessonGoal, glossaryResourceKey]);
+    var handledLessonGoal = React.useRef(null);
+    React.useLayoutEffect(function () {
+      if (!lessonGoal?.game || !glossaryToolsOpen.games || handledLessonGoal.current === lessonGoal) return;
+      const group = lessonGamesRef.current;
+      if (!group) return;
+      handledLessonGoal.current = lessonGoal;
+      const controls = {
+        wordScramble:'scramble', memory:'memory_game', matching:'matching', crossword:'crossword',
+        bingo:'play_bingo', definitionDetective:'definition_detective', fillTheGap:'fill_gap',
+      };
+      const key = Object.prototype.hasOwnProperty.call(controls, lessonGoal.game) && controls[lessonGoal.game];
+      const target = key && group.querySelector('[data-help-key="glossary_' + key + '"]:not(:disabled)');
+      const el = target || group;
+      el.focus({ preventScroll:true });
+      el.scrollIntoView?.({ block:'center', inline:'nearest' });
+    }, [lessonGoal, glossaryToolsOpen.games, glossaryResourceKey]);
     React.useEffect(function () {
       setFlashcardDictAudioKey(null);
       setGlossaryAudioPrep({ busy: false, done: 0, total: 0, message: '' });
@@ -3265,8 +3327,10 @@ var handleAddGlossaryTermAsTyped = props.handleAddGlossaryTermAsTyped;
     function containModalFocus(e, container, onEscape) {
       if (!e) return;
       if (e.key === 'Escape') {
-        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('[data-allo-reading-settings]')) return;
+        try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {}
         e.preventDefault();
+        e.stopPropagation();
         if (typeof onEscape === 'function') onEscape(e);
         return;
       }
@@ -3411,7 +3475,7 @@ var handleAddGlossaryTermAsTyped = props.handleAddGlossaryTermAsTyped;
     }
     function handleGlossaryRowKeyDown(event) {
       var key = event.key;
-      if ((key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Home' && key !== 'End') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.defaultPrevented || (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Home' && key !== 'End') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       var row = event.currentTarget, target = event.target;
       if (!target || target.closest('dialog, [role="dialog"]')) return;
       var items = glossaryRowControls(row).filter(function (el) { return glossaryRowItemShown(el, row); });
@@ -3623,7 +3687,7 @@ var handleAddGlossaryTermAsTyped = props.handleAddGlossaryTermAsTyped;
       var hasCustom = glossaryHasCustomPronunciation(item);
       var syllableValue = customSyl ? customSyl.parts.join('·') : '';
       var syllablePlaceholder = autoSyl ? autoSyl.parts.join('·') : glossaryText('glossary.syllables_placeholder', 'e.g. pho·to·syn·the·sis');
-      return <details data-glossary-pronunciation-editor open={hasCustom || undefined} className={'w-full rounded-lg border border-slate-300 bg-slate-50/80 text-start ' + (compact ? 'p-2.5' : 'p-2')}>
+      return <details data-glossary-pronunciation-editor open={hasCustom || undefined} onKeyDown={function (e) { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className={'w-full rounded-lg border border-slate-300 bg-slate-50/80 text-start ' + (compact ? 'p-2.5' : 'p-2')}>
         <summary className="cursor-pointer select-none text-xs font-bold text-slate-700 hover:text-indigo-800">{glossaryText('glossary.pronunciation_and_syllables', 'Pronunciation & syllables')}{hasCustom && <span data-glossary-custom-badge="true" className="ms-1.5 rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-900">{glossaryText('glossary.custom_badge', 'Edited')}</span>}</summary>
         <div className="mt-2 space-y-2">
           <label className="block">
@@ -3639,7 +3703,23 @@ var handleAddGlossaryTermAsTyped = props.handleAddGlossaryTermAsTyped;
               }
             }} className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-800 focus:ring-2 focus:ring-indigo-500" />
           </label>
-          {activeSyl && activeSyl.parts.length > 0 && <div role="group" data-glossary-stress-picker aria-label={glossaryText('glossary.stress_picker_aria', 'Select stressed syllable for {term}', { term: item.term || '' })}>
+          {activeSyl && activeSyl.parts.length > 0 && <div role="group" data-glossary-stress-picker aria-label={glossaryText('glossary.stress_picker_aria', 'Select stressed syllable for {term}', { term: item.term || '' })} onKeyDown={function (e) {
+            if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+            var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(function (b) { return !b.hidden && !b.closest('[hidden], [inert]'); });
+            var cur = btns.indexOf(e.target);
+            if (cur < 0 || btns.length < 2) return;
+            var rtl = false;
+            try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+            var nextIdx = cur;
+            if (e.key === 'Home') nextIdx = 0;
+            else if (e.key === 'End') nextIdx = btns.length - 1;
+            else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+            else nextIdx = (cur - 1 + btns.length) % btns.length;
+            e.preventDefault();
+            e.stopPropagation();
+            btns[nextIdx]?.focus();
+          }}>
             <span className="block text-xs font-bold text-slate-600 mb-1">{glossaryText('glossary.stressed_syllable_label', 'Stressed syllable (click to bold)')}</span>
             <div className="flex flex-wrap gap-1">
               {activeSyl.parts.map(function (part, si) {
@@ -4558,7 +4638,7 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
       if (!e) return;
       if (typeof e.stopPropagation === 'function') e.stopPropagation();
       if (e.key === 'Escape') {
-        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         handleCloseFlashcardEditDrawer(e);
         return;
       }
@@ -4946,6 +5026,17 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
         else st?.removeItem(glossaryStudyStorageKey);
       } catch (_) {}
       syncGlossaryMasteryToResponses({ resetStudy: true });
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(function () {
+          try {
+            var active = document.activeElement;
+            if (!active || active === document.body || !active.isConnected) {
+              var allBtn = document.querySelector('[data-glossary-study-filter="all"]');
+              if (allBtn && typeof allBtn.focus === 'function') allBtn.focus();
+            }
+          } catch (_) {}
+        });
+      }
     }
     var glossaryStudyActive = glossaryInlineStudy && !isEditingGlossary;
     var glossaryStudyGotItCount = filteredGlossaryData.filter(function (item) { return glossaryStudyMarks[getGlossaryEntryKey(item, item._originalIdx)] === 'got-it'; }).length;
@@ -5118,7 +5209,10 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
       function failed(error) { settled({ audioUnavailable: error?.name !== 'AbortError' }); }
       try {
         var result = language ? handleSpeak(text, contentId, 0, false, language) : handleSpeak(text, contentId);
-        Promise.resolve(result).then(settled, failed);
+        Promise.resolve(result).then(function (started) {
+            request.pending = false;
+            return started?.playbackDone || started;
+        }).then(settled, failed);
       } catch (error) { failed(error); }
     }
     function handleUncachedGlossarySpeak(text, contentId, language) {
@@ -5411,7 +5505,7 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
               <div data-glossary-audio-pane="field" className="rounded-lg border border-slate-200 bg-white p-2"><p data-glossary-audio-label="true" className="text-xs font-black uppercase tracking-wide text-slate-600">{flashcardTermLabel}</p><p dir="auto" className="mt-1 break-words text-sm font-bold text-slate-900">{item.term || t('common.untitled')}</p>{renderGlossaryEditAudioTools(item, 'term', item.term, `audio-review-term-${idx}`, glossaryFieldLanguage(generatedContent, item, 'term'))}</div>
               <div data-glossary-audio-pane="field" className="rounded-lg border border-slate-200 bg-white p-2"><p data-glossary-audio-label="true" className="text-xs font-black uppercase tracking-wide text-slate-600">{flashcardDefinitionLabel}</p><p dir="auto" className="mt-1 break-words text-sm text-slate-800">{item.def || t('common.untitled')}</p>{renderGlossaryEditAudioTools(item, 'definition', item.def, `audio-review-definition-${idx}`, glossaryFieldLanguage(generatedContent, item, 'definition'))}</div>
             </div>
-            {glossaryLanguages.length > 0 && <details data-glossary-audio-translations="true" className="mt-2 rounded-lg border border-slate-200 bg-white p-2"><summary className="min-h-11 cursor-pointer py-2 text-xs font-bold text-indigo-800">{glossaryText('glossary.translation_audio', 'Translation audio')}</summary><div className="grid gap-2 pt-2 lg:grid-cols-2">{glossaryLanguages.map(function (lang) {
+            {glossaryLanguages.length > 0 && <details data-glossary-audio-translations="true" onKeyDown={function (e) { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="mt-2 rounded-lg border border-slate-200 bg-white p-2"><summary className="min-h-11 cursor-pointer py-2 text-xs font-bold text-indigo-800">{glossaryText('glossary.translation_audio', 'Translation audio')}</summary><div className="grid gap-2 pt-2 lg:grid-cols-2">{glossaryLanguages.map(function (lang) {
               var translation = glossaryTranslationText(item.translations?.[lang]) || '';
               return <div key={lang} data-glossary-audio-pane="translation" className="rounded-lg border border-indigo-100 bg-indigo-50/40 p-2"><p data-glossary-audio-lang-label="true" className="text-xs font-black uppercase tracking-wide text-indigo-700">{glossaryLanguageLabel(lang)}</p><p dir={isRtlLang(lang) ? 'rtl' : 'ltr'} className="mt-1 break-words text-sm text-slate-800">{translation ? renderGlossaryFormattedTranslation(translation, lang) : t('common.untitled')}</p>{renderGlossaryEditAudioTools(item, 'translation', translation, `audio-review-translation-${idx}-${lang}`, lang)}</div>;
             })}</div></details>}
@@ -5546,7 +5640,7 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
         </div>
           {isTeacherMode && <p id="glossary-tier-help" className="text-xs text-blue-800">{glossaryText('glossary.tier_help', 'Academic vocabulary appears across subjects; subject vocabulary is specific to this topic.')}</p>}
         </div>
-        {glossaryToolsOpen.games && <div role="group" id="glossary-games-tools" className="rounded-lg border border-indigo-200 bg-indigo-50/70 p-3" aria-labelledby="glossary-games-tools-title"><h2 id="glossary-games-tools-title" className="mb-2 text-xs font-black tracking-wider text-indigo-800">{glossaryText('common.start_game', 'Start game')}</h2>
+        {glossaryToolsOpen.games && <div ref={lessonGamesRef} tabIndex={-1} role="group" id="glossary-games-tools" className="rounded-lg border border-indigo-200 bg-indigo-50/70 p-3" aria-labelledby="glossary-games-tools-title"><h2 id="glossary-games-tools-title" className="mb-2 text-xs font-black tracking-wider text-indigo-800">{glossaryText('common.start_game', 'Start game')}</h2>
           <div className="my-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] items-end gap-3" data-glossary-activity-settings="true">
             <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">{activityText('glossary.activities.words', 'Words for games')}<select aria-label={activityText('glossary.activities.words', 'Words for games')} value={activityScope} onChange={e => setActivityScope(e.target.value)} aria-describedby="glossary-activity-pool" className="min-h-11 max-w-full rounded-lg border border-slate-400 bg-white px-3 text-slate-800 focus-visible:ring-2 focus-visible:ring-indigo-600"><option value="all">{activityText('glossary.activities.all', 'All glossary words')}</option><option value="filtered">{activityText('glossary.activities.filtered', 'Current filtered words')}</option></select></label>
             <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">{activityText('glossary.activities.board_size', 'Memory and Matching board size')}<select aria-label={activityText('glossary.activities.board_size', 'Memory and Matching board size')} value={activityBoardSize} onChange={e => setActivityBoardSize(e.target.value)} className="min-h-11 max-w-full rounded-lg border border-slate-400 bg-white px-3 text-slate-800 focus-visible:ring-2 focus-visible:ring-indigo-600"><option value="standard">{activityText('glossary.activities.standard_size', 'Standard')}</option>{[4, 6, 8].map(size => <option key={size} value={String(size)}>{glossaryText('glossary.activities.pair_count', '{count} pairs', { count: size })}</option>)}</select></label>
@@ -5593,7 +5687,11 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
           <p className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-glossary-search-announcement>{glossarySearchAnnouncement}</p>
         </div>
         {renderGlossaryAudioReviewPanel()}
-      </section></div>;
+      </section>
+      {isTeacherMode && !isEditingGlossary && !isAddingTerm && !isInteractiveFlashcards && !glossaryInlineStudy &&
+        !isMemoryGame && !isCrosswordGame && !isMatchingGame && !isBingoGame && !isWordScrambleGame &&
+        gameMode !== 'wordsearch' && props.adjustmentPanel}
+      </div>;
     }
     // Wrapped in a Fragment so the phonics popup can render as a sibling of
     // the main content. The popup state (phonicsData) lives at the host level
@@ -5733,7 +5831,22 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
       title={t('common.dismiss_analysis')}
     ><X size={16} aria-hidden="true" /></button>
   </div>
-</div><p id="glossary-suggestion-status" data-glossary-suggestion-status role="status" aria-live="polite" className={glossarySuggestionMessage ? "px-4 pb-3 text-sm text-amber-900" : "sr-only"}>{glossarySuggestionMessage}</p>{showHealthCheckPanel && glossaryHealthCheck && !glossaryHealthCheck.error && <div id="glossary-health-check-details" role="region" aria-labelledby="glossary-health-check-title" className="px-4 pb-4 space-y-3 border-t border-amber-200/50 animate-in slide-in-from-top-2 motion-reduce:animate-none duration-200"><p className="text-sm text-amber-900 italic pt-2">{glossaryHealthCheck.summary}</p>{glossaryHealthCheck.definitionGradeLevel && <div className="flex flex-wrap items-center gap-3"><span data-hc-label="true" className="text-xs font-bold text-slate-600 uppercase w-28 shrink-0">{t('glossary_health.grade_level')}</span><div className="flex flex-wrap items-center gap-2 flex-grow"><span data-hc-grade={glossaryHealthCheck.gradeAppropriate ? 'ok' : 'warn'} className={`text-sm font-bold px-2.5 py-0.5 rounded-full ${glossaryHealthCheck.gradeAppropriate ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}`}>{glossaryHealthCheck.definitionGradeLevel}</span>{glossaryHealthCheck.gradeAppropriate ? <span className="text-xs font-semibold text-emerald-800">{glossaryText('glossary_health.appropriate', '✓ Appropriate')}</span> : <span className="text-xs font-semibold text-amber-900">{glossaryText('glossary_health.may_need_adjustment', '⚠ May need adjustment')}</span>}</div></div>}{glossaryHealthCheck.tierAudit && <div><span data-hc-label="true" className="text-xs font-bold text-slate-600 uppercase">{t('glossary_health.vocabulary_tiers')}</span><div className="mt-1 flex flex-wrap gap-1.5">{(Array.isArray(glossaryHealthCheck.tierAudit.tier2) ? glossaryHealthCheck.tierAudit.tier2 : []).map((t, i) => <span key={`t2-${i}`} data-hc-tier="2" className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">{glossaryText('glossary_health.tier2_term', 'Tier 2: {term}', { term: t })}</span>)}{(Array.isArray(glossaryHealthCheck.tierAudit.tier3) ? glossaryHealthCheck.tierAudit.tier3 : []).map((t, i) => <span key={`t3-${i}`} data-hc-tier="3" className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-medium">{glossaryText('glossary_health.tier3_term', 'Tier 3: {term}', { term: t })}</span>)}</div>{Array.isArray(glossaryHealthCheck.tierAudit.notes) && glossaryHealthCheck.tierAudit.notes.length > 0 && <div className="mt-1.5 space-y-0.5">{glossaryHealthCheck.tierAudit.notes.map((note, i) => <p key={i} className="text-xs text-slate-600 italic">💡 {typeof note === 'string' ? note : JSON.stringify(note)}</p>)}</div>}{typeof glossaryHealthCheck.tierAudit.notes === 'string' && glossaryHealthCheck.tierAudit.notes.length > 0 && <div className="mt-1.5"><p className="text-xs text-slate-600 italic">💡 {glossaryHealthCheck.tierAudit.notes}</p></div>}</div>}{Array.isArray(glossaryHealthCheck.coverageGaps) && glossaryHealthCheck.coverageGaps.length > 0 && <div><span data-hc-label="true" className="text-xs font-bold text-slate-600 uppercase">{t('glossary_health.suggested_terms')}</span><div className="mt-1 space-y-1">{glossaryHealthCheck.coverageGaps.map((gap, i) => <div key={i} data-hc-card="true" className="flex flex-wrap items-center gap-2 bg-white/60 rounded-md px-2.5 py-1.5 border border-amber-100"><span className="text-sm font-semibold text-slate-800">"{gap.term}"</span><span className="min-w-0 text-xs text-slate-600 flex-grow">{gap.reason}</span>{isTeacherMode && <button type="button" data-hc-btn="add" onClick={() => handleAddGlossarySuggestion(gap)} disabled={glossaryPendingSuggestions.includes(glossarySuggestionKey(gap.term)) || !!glossaryTextDoor?.disabled} aria-busy={glossaryPendingSuggestions.includes(glossarySuggestionKey(gap.term))} aria-label={glossaryPendingSuggestions.includes(glossarySuggestionKey(gap.term)) ? glossaryText('glossary.suggestion_adding_aria', 'Adding {term}', { term: gap.term }) : glossaryText('glossary.suggestion_add_aria', 'Add {term}', { term: gap.term })} aria-describedby="glossary-suggestion-status" className="min-h-11 min-w-11 text-xs font-bold bg-indigo-100 text-indigo-800 hover:bg-indigo-200 px-3 py-2 rounded-full transition-colors inline-flex items-center justify-center gap-1 shrink-0 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" title={glossaryTextDoor?.title || t('common.add_this_term_to_glossary')}>{glossaryPendingSuggestions.includes(glossarySuggestionKey(gap.term)) ? <><RefreshCw size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> {glossaryText('glossary.suggestion_adding', 'Adding…')}</> : <><Plus size={14} aria-hidden="true" /> {glossaryText('common.add', 'Add')}</>}</button>}</div>)}</div></div>}{Array.isArray(glossaryHealthCheck.conceptConnections) && glossaryHealthCheck.conceptConnections.length > 0 && <div><span data-hc-label="true" className="text-xs font-bold text-slate-600 uppercase">{t('glossary_health.concept_web')}</span><div className="mt-1 space-y-1.5">{glossaryHealthCheck.conceptConnections.map((cc, i) => <div key={i} data-hc-card="true" className="bg-white/60 rounded-md px-2.5 py-1.5 border border-amber-100"><div className="flex flex-wrap items-center gap-1.5"><span data-hc-concept="true" className="text-sm font-bold text-indigo-700">🔗 {cc.concept}</span><span className="text-xs text-slate-600">→</span><span className="min-w-0 text-xs text-slate-600">{(cc.connectedTerms || []).join(', ')}</span></div>{cc.note && <p className="text-xs text-slate-600 mt-0.5">{cc.note}</p>}</div>)}</div></div>}</div>}{showHealthCheckPanel && glossaryHealthCheck && glossaryHealthCheck.error && <div id="glossary-health-check-details" role="region" aria-labelledby="glossary-health-check-title" className="px-4 pb-3 text-sm text-amber-900 italic border-t border-amber-200/50 pt-2">{glossaryText('glossary_health.failed', 'Analysis could not be completed. Click "Re-analyze" to try again.')}</div>}{showHealthCheckPanel && isRunningHealthCheck && !glossaryHealthCheck && <div id="glossary-health-check-details" role="status" aria-live="polite" aria-labelledby="glossary-health-check-title" className="px-4 pb-3 text-sm text-amber-900 border-t border-amber-200/50 pt-2 flex items-center gap-2"><RefreshCw size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> {glossaryText('glossary_health.analyzing', 'Analyzing glossary quality...')}</div>}</div>}{!isMemoryGame && isEditingGlossary && glossaryTextDoor?.disabled && typeof window.AlloAiSetupNotice === 'function' && <div data-glossary-ai-setup className="mb-2 print:hidden"><window.AlloAiSetupNotice t={t} /></div>}{!isMemoryGame && <div data-help-key="glossary_terms_table" className="space-y-3 print:space-y-0 print:overflow-hidden print:rounded-lg print:border print:border-slate-400 print:shadow-sm">{glossaryStudyActive && <div data-glossary-study-bar className="print:hidden space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/80 px-3 py-2.5"><div className="flex flex-wrap items-center justify-between gap-2"><div role="group" aria-label={glossaryText('glossary.study_filter_aria', 'Filter self-test words')} className="flex flex-wrap items-center gap-1.5">{[
+</div><p id="glossary-suggestion-status" data-glossary-suggestion-status role="status" aria-live="polite" className={glossarySuggestionMessage ? "px-4 pb-3 text-sm text-amber-900" : "sr-only"}>{glossarySuggestionMessage}</p>{showHealthCheckPanel && glossaryHealthCheck && !glossaryHealthCheck.error && <div id="glossary-health-check-details" role="region" aria-labelledby="glossary-health-check-title" className="px-4 pb-4 space-y-3 border-t border-amber-200/50 animate-in slide-in-from-top-2 motion-reduce:animate-none duration-200"><p className="text-sm text-amber-900 italic pt-2">{glossaryHealthCheck.summary}</p>{glossaryHealthCheck.definitionGradeLevel && <div className="flex flex-wrap items-center gap-3"><span data-hc-label="true" className="text-xs font-bold text-slate-600 uppercase w-28 shrink-0">{t('glossary_health.grade_level')}</span><div className="flex flex-wrap items-center gap-2 flex-grow"><span data-hc-grade={glossaryHealthCheck.gradeAppropriate ? 'ok' : 'warn'} className={`text-sm font-bold px-2.5 py-0.5 rounded-full ${glossaryHealthCheck.gradeAppropriate ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}`}>{glossaryHealthCheck.definitionGradeLevel}</span>{glossaryHealthCheck.gradeAppropriate ? <span className="text-xs font-semibold text-emerald-800">{glossaryText('glossary_health.appropriate', '✓ Appropriate')}</span> : <span className="text-xs font-semibold text-amber-900">{glossaryText('glossary_health.may_need_adjustment', '⚠ May need adjustment')}</span>}</div></div>}{glossaryHealthCheck.tierAudit && <div><span data-hc-label="true" className="text-xs font-bold text-slate-600 uppercase">{t('glossary_health.vocabulary_tiers')}</span><div className="mt-1 flex flex-wrap gap-1.5">{(Array.isArray(glossaryHealthCheck.tierAudit.tier2) ? glossaryHealthCheck.tierAudit.tier2 : []).map((t, i) => <span key={`t2-${i}`} data-hc-tier="2" className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-medium">{glossaryText('glossary_health.tier2_term', 'Tier 2: {term}', { term: t })}</span>)}{(Array.isArray(glossaryHealthCheck.tierAudit.tier3) ? glossaryHealthCheck.tierAudit.tier3 : []).map((t, i) => <span key={`t3-${i}`} data-hc-tier="3" className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-medium">{glossaryText('glossary_health.tier3_term', 'Tier 3: {term}', { term: t })}</span>)}</div>{Array.isArray(glossaryHealthCheck.tierAudit.notes) && glossaryHealthCheck.tierAudit.notes.length > 0 && <div className="mt-1.5 space-y-0.5">{glossaryHealthCheck.tierAudit.notes.map((note, i) => <p key={i} className="text-xs text-slate-600 italic">💡 {typeof note === 'string' ? note : JSON.stringify(note)}</p>)}</div>}{typeof glossaryHealthCheck.tierAudit.notes === 'string' && glossaryHealthCheck.tierAudit.notes.length > 0 && <div className="mt-1.5"><p className="text-xs text-slate-600 italic">💡 {glossaryHealthCheck.tierAudit.notes}</p></div>}</div>}{Array.isArray(glossaryHealthCheck.coverageGaps) && glossaryHealthCheck.coverageGaps.length > 0 && <div><span data-hc-label="true" className="text-xs font-bold text-slate-600 uppercase">{t('glossary_health.suggested_terms')}</span><div className="mt-1 space-y-1">{glossaryHealthCheck.coverageGaps.map((gap, i) => <div key={i} data-hc-card="true" className="flex flex-wrap items-center gap-2 bg-white/60 rounded-md px-2.5 py-1.5 border border-amber-100"><span className="text-sm font-semibold text-slate-800">"{gap.term}"</span><span className="min-w-0 text-xs text-slate-600 flex-grow">{gap.reason}</span>{isTeacherMode && <button type="button" data-hc-btn="add" onClick={() => handleAddGlossarySuggestion(gap)} disabled={glossaryPendingSuggestions.includes(glossarySuggestionKey(gap.term)) || !!glossaryTextDoor?.disabled} aria-busy={glossaryPendingSuggestions.includes(glossarySuggestionKey(gap.term))} aria-label={glossaryPendingSuggestions.includes(glossarySuggestionKey(gap.term)) ? glossaryText('glossary.suggestion_adding_aria', 'Adding {term}', { term: gap.term }) : glossaryText('glossary.suggestion_add_aria', 'Add {term}', { term: gap.term })} aria-describedby="glossary-suggestion-status" className="min-h-11 min-w-11 text-xs font-bold bg-indigo-100 text-indigo-800 hover:bg-indigo-200 px-3 py-2 rounded-full transition-colors inline-flex items-center justify-center gap-1 shrink-0 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" title={glossaryTextDoor?.title || t('common.add_this_term_to_glossary')}>{glossaryPendingSuggestions.includes(glossarySuggestionKey(gap.term)) ? <><RefreshCw size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> {glossaryText('glossary.suggestion_adding', 'Adding…')}</> : <><Plus size={14} aria-hidden="true" /> {glossaryText('common.add', 'Add')}</>}</button>}</div>)}</div></div>}{Array.isArray(glossaryHealthCheck.conceptConnections) && glossaryHealthCheck.conceptConnections.length > 0 && <div><span data-hc-label="true" className="text-xs font-bold text-slate-600 uppercase">{t('glossary_health.concept_web')}</span><div className="mt-1 space-y-1.5">{glossaryHealthCheck.conceptConnections.map((cc, i) => <div key={i} data-hc-card="true" className="bg-white/60 rounded-md px-2.5 py-1.5 border border-amber-100"><div className="flex flex-wrap items-center gap-1.5"><span data-hc-concept="true" className="text-sm font-bold text-indigo-700">🔗 {cc.concept}</span><span className="text-xs text-slate-600">→</span><span className="min-w-0 text-xs text-slate-600">{(cc.connectedTerms || []).join(', ')}</span></div>{cc.note && <p className="text-xs text-slate-600 mt-0.5">{cc.note}</p>}</div>)}</div></div>}</div>}{showHealthCheckPanel && glossaryHealthCheck && glossaryHealthCheck.error && <div id="glossary-health-check-details" role="region" aria-labelledby="glossary-health-check-title" className="px-4 pb-3 text-sm text-amber-900 italic border-t border-amber-200/50 pt-2">{glossaryText('glossary_health.failed', 'Analysis could not be completed. Click "Re-analyze" to try again.')}</div>}{showHealthCheckPanel && isRunningHealthCheck && !glossaryHealthCheck && <div id="glossary-health-check-details" role="status" aria-live="polite" aria-labelledby="glossary-health-check-title" className="px-4 pb-3 text-sm text-amber-900 border-t border-amber-200/50 pt-2 flex items-center gap-2"><RefreshCw size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> {glossaryText('glossary_health.analyzing', 'Analyzing glossary quality...')}</div>}</div>}{!isMemoryGame && isEditingGlossary && glossaryTextDoor?.disabled && typeof window.AlloAiSetupNotice === 'function' && <div data-glossary-ai-setup className="mb-2 print:hidden"><window.AlloAiSetupNotice t={t} /></div>}{!isMemoryGame && <div data-help-key="glossary_terms_table" className="space-y-3 print:space-y-0 print:overflow-hidden print:rounded-lg print:border print:border-slate-400 print:shadow-sm">{glossaryStudyActive && <div data-glossary-study-bar className="print:hidden space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/80 px-3 py-2.5"><div className="flex flex-wrap items-center justify-between gap-2"><div role="group" aria-label={glossaryText('glossary.study_filter_aria', 'Filter self-test words')} onKeyDown={function (e) {
+                    if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                    var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(function (b) { return !b.hidden && !b.closest('[hidden], [inert]'); });
+                    var cur = btns.indexOf(e.target);
+                    if (cur < 0 || btns.length < 2) return;
+                    var rtl = false;
+                    try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                    var nextIdx = cur;
+                    if (e.key === 'Home') nextIdx = 0;
+                    else if (e.key === 'End') nextIdx = btns.length - 1;
+                    else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+                    else nextIdx = (cur - 1 + btns.length) % btns.length;
+                    e.preventDefault();
+                    btns[nextIdx]?.focus();
+                  }} className="flex flex-wrap items-center gap-1.5">{[
                     ['all', glossaryText('common.all', 'All') + ' (' + filteredGlossaryData.length + ')'],
                     ['review', glossaryText('glossary.study_review', 'Review again') + ' (' + glossaryStudyReviewCount + ')'],
                     ['got-it', glossaryText('glossary.study_got_it', 'Got it') + ' (' + glossaryStudyGotItCount + ')'],
@@ -5795,7 +5908,7 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
                             const addRoot = () => {
                               handleGlossaryChange(idx, 'roots', editRoots.concat([{ root: '', lang: '', meaning: '' }]));
                             };
-                            return <details data-glossary-etymology-editor open={hasEtyOrRoots || undefined} className="mt-2 w-full rounded-lg border border-indigo-200 bg-indigo-50/40 p-2 text-start text-xs">
+                            return <details data-glossary-etymology-editor open={hasEtyOrRoots || undefined} onKeyDown={function (e) { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="mt-2 w-full rounded-lg border border-indigo-200 bg-indigo-50/40 p-2 text-start text-xs">
                               <summary className="cursor-pointer select-none font-bold text-indigo-800 hover:text-indigo-950">{t('glossary.etymology_label') || 'Word roots'}</summary>
                               <div className="mt-2 space-y-2">
                                 <div className="flex items-center justify-between gap-2">
@@ -6062,7 +6175,11 @@ const _GL_SAFE_JSON_REVIVER = function (k, v) { return (k === '__proto__' || k =
           var zoomDetailsNode = renderGlossaryDetails(zoomItem, false);
           var zoomRoots = Array.isArray(zoomItem.roots) ? zoomItem.roots.filter(r => r && typeof r.root === 'string' && r.root.trim()) : [];
           return <div data-glossary-image-lightbox="true" className="fixed inset-0 z-[250] flex items-center justify-center bg-slate-900/80 p-4 sm:p-6 backdrop-blur-sm print:hidden" onClick={e => { if (e.target === e.currentTarget) closeGlossaryImageLightbox(); }}><div ref={glossaryImageLightboxRef} role="dialog" aria-modal="true" aria-labelledby="glossary-image-lightbox-title" tabIndex={-1} onKeyDown={e => {
-            if (e.key === 'Escape') { e.preventDefault(); closeGlossaryImageLightbox(); return; }
+            if (e.key === 'Escape') {
+              if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('[data-allo-reading-settings]')) return;
+              try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {}
+              e.preventDefault(); e.stopPropagation(); closeGlossaryImageLightbox(); return;
+            }
             if (hasGalleryNav && !e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
               e.preventDefault();
               var rtl = false;

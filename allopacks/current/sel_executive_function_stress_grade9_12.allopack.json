@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "sef-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "sef-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "sef-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "sef-visual-study",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "sef-visual-stress",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "sef-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "sef-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "sef-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "sef-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "sef-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "sef-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "sef-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,62 @@
                   "anchorX": 75,
                   "anchorY": 73
                 }
+              ],
+              "explore": {
+                "imageHash": "img-oyn-1e6deafe",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "midnight-cram",
+                  "x": 26,
+                  "y": 56,
+                  "label": "Midnight cramming & exhaustion",
+                  "description": "Piling passive rereading into one late-night marathon creates an illusion of mastery and sacrifices sleep.",
+                  "check": {
+                    "resourceRef": "sef-quiz",
+                    "itemKey": "rereading-illusion"
+                  },
+                  "explain": {
+                    "resourceRef": "sef-frames",
+                    "itemKey": "spaced-retrieval"
+                  },
+                  "practice": {
+                    "question": "A page looks familiar. How could you check what you can actually recall?",
+                    "first": "Highlight the familiar words again.",
+                    "second": "Close it and explain the idea.",
+                    "correctIndex": 1,
+                    "hint": "Try producing an answer without seeing the text."
+                  }
+                },
+                {
+                  "id": "spaced-retrieval",
+                  "x": 74,
+                  "y": 48,
+                  "label": "Spaced retrieval across days",
+                  "description": "Short self-quizzing sessions spaced across multiple days build strong connected memories reinforced by sleep.",
+                  "check": {
+                    "resourceRef": "sef-quiz",
+                    "itemKey": "spaced-retrieval"
+                  },
+                  "explain": {
+                    "resourceRef": "sef-frames",
+                    "itemKey": "spaced-retrieval"
+                  },
+                  "practice": {
+                    "question": "Which plan combines spacing with retrieval?",
+                    "first": "Read the same notes several times in one sitting.",
+                    "second": "Answer a few questions from memory on several days.",
+                    "correctIndex": 1,
+                    "hint": "Look for both a gap in time and an act of recall."
+                  },
+                  "reading": {
+                    "resourceRef": "sef-reading",
+                    "cue": "Spaced retrieval builds",
+                    "glossaryRef": "sef-glossary",
+                    "term": "Spaced Retrieval"
+                  }
+                }
               ]
             },
             {
@@ -252,6 +354,112 @@
                   "position": "bottom-right",
                   "anchorX": 86,
                   "anchorY": 62
+                }
+              ],
+              "explore": {
+                "imageHash": "img-bon-3b7108ac",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "giant-boulder",
+                  "x": 14,
+                  "y": 46,
+                  "label": "Overwhelming whole task",
+                  "description": "Staring at a huge unchunked essay triggers anxiety and task paralysis before you even begin.",
+                  "check": {
+                    "resourceRef": "sef-quiz",
+                    "itemKey": "micro-start"
+                  },
+                  "explain": {
+                    "resourceRef": "sef-frames",
+                    "itemKey": "planner-offload"
+                  },
+                  "practice": {
+                    "question": "Which task is easiest to start and finish in one sitting?",
+                    "first": "Finish the entire project perfectly.",
+                    "second": "List three examples for the first paragraph.",
+                    "correctIndex": 1,
+                    "hint": "Can you name a small result you could check off today?"
+                  },
+                  "reading": {
+                    "resourceRef": "sef-reading",
+                    "cue": "Your working memory",
+                    "glossaryRef": "sef-glossary",
+                    "term": "Working Memory"
+                  }
+                },
+                {
+                  "id": "chunk-pebble",
+                  "x": 40,
+                  "y": 56,
+                  "label": "Chunk off one tiny piece",
+                  "description": "Break the boulder into one small concrete step—like writing three rough outline bullets.",
+                  "check": {
+                    "resourceRef": "sef-quiz",
+                    "itemKey": "micro-start"
+                  },
+                  "explain": {
+                    "resourceRef": "sef-frames",
+                    "itemKey": "planner-offload"
+                  },
+                  "practice": {
+                    "question": "What makes the small step more useful than “work on essay”?",
+                    "first": "It names a specific action with a finish point.",
+                    "second": "It asks you to handle every section at once.",
+                    "correctIndex": 0,
+                    "hint": "What would you see on the page when the step is done?"
+                  }
+                },
+                {
+                  "id": "two-min-timer",
+                  "x": 65,
+                  "y": 46,
+                  "label": "2-minute micro-start",
+                  "description": "Set a brief timer and start imperfectly with distractions out of reach to break avoidance.",
+                  "check": {
+                    "resourceRef": "sef-quiz",
+                    "itemKey": "micro-start"
+                  },
+                  "explain": {
+                    "resourceRef": "sef-frames",
+                    "itemKey": "micro-start"
+                  },
+                  "practice": {
+                    "question": "What is the purpose of the short timer here?",
+                    "first": "To make starting feel manageable",
+                    "second": "To demand a complete essay before it rings",
+                    "correctIndex": 0,
+                    "hint": "Consider what a first attempt can reasonably accomplish."
+                  },
+                  "reading": {
+                    "resourceRef": "sef-reading",
+                    "cue": "Shrink the first step",
+                    "glossaryRef": "sef-glossary",
+                    "term": "Chunking"
+                  }
+                },
+                {
+                  "id": "rising-momentum",
+                  "x": 89,
+                  "y": 58,
+                  "label": "Action builds momentum",
+                  "description": "Once the first tiny chunk moves, anxiety drops and steady progress stacks up naturally.",
+                  "check": {
+                    "resourceRef": "sef-quiz",
+                    "itemKey": "micro-start"
+                  },
+                  "explain": {
+                    "resourceRef": "sef-frames",
+                    "itemKey": "planner-offload"
+                  },
+                  "practice": {
+                    "question": "You have the first three ideas. What would build on that progress?",
+                    "first": "Choose one idea and add an example.",
+                    "second": "Start over until the first line is perfect.",
+                    "correctIndex": 0,
+                    "hint": "Look for a small next action that uses your work."
+                  }
                 }
               ]
             }
@@ -368,6 +576,80 @@
                   "anchorX": 68,
                   "anchorY": 82
                 }
+              ],
+              "explore": {
+                "imageHash": "img-ddb-8fe771ba",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "low-zone",
+                  "x": 18,
+                  "y": 58,
+                  "label": "Under-engaged zone",
+                  "description": "With no structure or challenge, energy drifts and starting feels sluggish.",
+                  "check": {
+                    "resourceRef": "sef-quiz",
+                    "itemKey": "micro-start"
+                  },
+                  "explain": {
+                    "resourceRef": "sef-frames",
+                    "itemKey": "micro-start"
+                  },
+                  "practice": {
+                    "question": "Which change gives an unstructured study block a clear start?",
+                    "first": "Keep every possible assignment open.",
+                    "second": "Choose one question to answer first.",
+                    "correctIndex": 1,
+                    "hint": "Pick something with a visible end point."
+                  }
+                },
+                {
+                  "id": "eustress-peak",
+                  "x": 50,
+                  "y": 28,
+                  "label": "Optimal eustress focus",
+                  "description": "Manageable challenge paired with clear chunks and rest puts your brain in its peak learning zone.",
+                  "explain": {
+                    "resourceRef": "sef-frames",
+                    "itemKey": "sleep-overload"
+                  },
+                  "practice": {
+                    "question": "Which example fits the middle of this model?",
+                    "first": "Several urgent tasks with no room to adjust",
+                    "second": "A challenging task with time and support",
+                    "correctIndex": 1,
+                    "hint": "Look for a balance between the demand and available resources."
+                  },
+                  "reading": {
+                    "resourceRef": "sef-reading",
+                    "cue": "brief moderate challenge",
+                    "glossaryRef": "sef-glossary",
+                    "term": "Eustress"
+                  }
+                },
+                {
+                  "id": "overload-reset",
+                  "x": 82,
+                  "y": 56,
+                  "label": "Overload & reset arrow",
+                  "description": "Sleep loss and piled-up deadlines push you into chronic overload—reset with sleep, chunking, and early self-advocacy.",
+                  "check": {
+                    "resourceRef": "sef-quiz",
+                    "itemKey": "self-advocacy"
+                  },
+                  "explain": {
+                    "resourceRef": "sef-frames",
+                    "itemKey": "sleep-overload"
+                  },
+                  "practice": {
+                    "question": "Two deadlines collide and you are stuck. What can make a request for help useful?",
+                    "first": "Describe the conflict and ask what to prioritize.",
+                    "second": "Wait until both deadlines pass without telling anyone.",
+                    "correctIndex": 0,
+                    "hint": "Give the person enough detail to suggest a next step."
+                  }
+                }
               ]
             },
             {
@@ -405,6 +687,112 @@
                   "position": "bottom-right",
                   "anchorX": 85,
                   "anchorY": 58
+                }
+              ],
+              "explore": {
+                "imageHash": "img-d27-9d36696a",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "weekly-planner",
+                  "x": 14,
+                  "y": 46,
+                  "label": "External weekly planner",
+                  "description": "Offloading deadlines and practice schedules onto paper frees limited working memory for deep thinking.",
+                  "check": {
+                    "resourceRef": "sef-quiz",
+                    "itemKey": "planner-offload"
+                  },
+                  "explain": {
+                    "resourceRef": "sef-frames",
+                    "itemKey": "planner-offload"
+                  },
+                  "practice": {
+                    "question": "Why write deadlines in a planner?",
+                    "first": "Writing them makes the work take care of itself.",
+                    "second": "You can check them without remembering every date.",
+                    "correctIndex": 1,
+                    "hint": "What information can the page hold for you?"
+                  }
+                },
+                {
+                  "id": "friction-design",
+                  "x": 39,
+                  "y": 58,
+                  "label": "Friction design (phone away)",
+                  "description": "Zipping your phone out of reach and staging a timer makes starting easier than scrolling.",
+                  "check": {
+                    "resourceRef": "sef-quiz",
+                    "itemKey": "micro-start"
+                  },
+                  "explain": {
+                    "resourceRef": "sef-frames",
+                    "itemKey": "micro-start"
+                  },
+                  "practice": {
+                    "question": "Which setup makes a first step easier to take?",
+                    "first": "Open a new alert beside every paragraph.",
+                    "second": "Put the needed page in reach and silence distractions.",
+                    "correctIndex": 1,
+                    "hint": "Think about what you will notice first when you sit down."
+                  },
+                  "reading": {
+                    "resourceRef": "sef-reading",
+                    "cue": "Shape your space so distractions",
+                    "glossaryRef": "sef-glossary",
+                    "term": "Friction Design"
+                  }
+                },
+                {
+                  "id": "retrieval-cards",
+                  "x": 63,
+                  "y": 44,
+                  "label": "Active retrieval self-checks",
+                  "description": "Testing yourself with flashcards or blank-page recall beats passive highlighting every time.",
+                  "check": {
+                    "resourceRef": "sef-quiz",
+                    "itemKey": "spaced-retrieval"
+                  },
+                  "explain": {
+                    "resourceRef": "sef-frames",
+                    "itemKey": "spaced-retrieval"
+                  },
+                  "practice": {
+                    "question": "When should you turn a practice card over?",
+                    "first": "After trying to recall the answer",
+                    "second": "Before thinking about the question",
+                    "correctIndex": 0,
+                    "hint": "Give yourself a chance to retrieve, then check."
+                  }
+                },
+                {
+                  "id": "sleep-recovery",
+                  "x": 87,
+                  "y": 56,
+                  "label": "Protected sleep & recovery",
+                  "description": "Nightly sleep consolidates what you studied and keeps you out of chronic stress overload.",
+                  "check": {
+                    "resourceRef": "sef-quiz",
+                    "itemKey": "sleep-overload"
+                  },
+                  "explain": {
+                    "resourceRef": "sef-frames",
+                    "itemKey": "sleep-overload"
+                  },
+                  "practice": {
+                    "question": "Which schedule protects time for rest as well as review?",
+                    "first": "Plan brief review periods before the last night.",
+                    "second": "Save every task for one late session.",
+                    "correctIndex": 0,
+                    "hint": "Scan the plan for places to pause and recover."
+                  },
+                  "reading": {
+                    "resourceRef": "sef-reading",
+                    "cue": "Protect your focus by treating sleep",
+                    "glossaryRef": "sef-glossary",
+                    "term": "Recovery"
+                  }
                 }
               ]
             }
@@ -674,7 +1062,15 @@
               "Because working memory erases anything read more than once in a week"
             ],
             "correctAnswer": "Because familiarity creates an illusion of mastery without practicing active recall",
-            "conceptLabel": "illusion of fluency vs retrieval"
+            "conceptLabel": "illusion of fluency vs retrieval",
+            "studyKey": "rereading-illusion",
+            "optionFeedback": [
+              "Highlighters do not damage memory—the trap is that seeing highlighted lines feels familiar without testing whether you can recall them.",
+              "Spot on! Passive rereading builds recognition (\"looks familiar\"), not active retrieval under test conditions.",
+              "Late-night reading actually hurts retention by cutting into sleep consolidation.",
+              "Revisiting material across spaced days strengthens memory when paired with active self-quizzing."
+            ],
+            "transferPrompt": "You just finished reading a history chapter. How can you turn 10 minutes of passive highlighting into active retrieval practice right now?"
           },
           {
             "type": "mcq",
@@ -686,7 +1082,15 @@
               "Copy every chapter heading into a new rainbow-colored binder without outlining"
             ],
             "correctAnswer": "Put the phone away and run a 2-minute micro-start writing three rough outline bullets",
-            "conceptLabel": "overcoming procrastination via micro-start"
+            "conceptLabel": "overcoming procrastination via micro-start",
+            "studyKey": "micro-start",
+            "optionFeedback": [
+              "Waiting for sudden perfectionist motivation usually extends avoidance—action creates momentum, not the other way around.",
+              "Promising a 3:00 AM marathon spikes anxiety and sacrifices sleep needed for clear thinking.",
+              "Exactly! Removing phone friction and running a low-stakes 2-minute micro-start breaks task paralysis.",
+              "Recopying headings feels busy without starting the actual thinking required for the essay."
+            ],
+            "transferPrompt": "You have a big science lab report due next week and feel stuck starting. Write one concrete 2-minute micro-start step you could complete immediately."
           },
           {
             "type": "mcq",
@@ -698,7 +1102,15 @@
               "One 90-minute highlighting marathon immediately after school on Thursday"
             ],
             "correctAnswer": "Three 30-minute self-quizzing sessions spaced across Monday, Wednesday, and Thursday",
-            "conceptLabel": "spaced retrieval vs cramming"
+            "conceptLabel": "spaced retrieval vs cramming",
+            "studyKey": "spaced-retrieval",
+            "optionFeedback": [
+              "Spot on! Spacing three 30-minute self-quizzing sessions lets sleep consolidate memory and forces active recall each time.",
+              "Cramming passively at midnight combines the two weakest habits: no spacing and no sleep consolidation.",
+              "Multitasking with messages splits attention and prevents deep encoding.",
+              "A single highlighting marathon produces familiarity without long-term retrieval strength."
+            ],
+            "transferPrompt": "You have a vocabulary and concept quiz next Friday and 60 total minutes to study. Sketch a 3-day spaced retrieval plan."
           },
           {
             "type": "mcq",
@@ -710,7 +1122,15 @@
               "It eliminates every form of productive academic challenge from high school"
             ],
             "correctAnswer": "It removes mental juggling clutter so active brainpower goes into the task itself",
-            "conceptLabel": "offloading working memory load"
+            "conceptLabel": "offloading working memory load",
+            "studyKey": "planner-offload",
+            "optionFeedback": [
+              "Planners organize WHEN you review—they still require active study sessions.",
+              "Human working memory stays small (about 3–5 chunks); a planner works by freeing up those precious slots.",
+              "Yes! Writing deadlines and tasks outside your head stops mental juggling so brainpower stays on the actual work.",
+              "Productive challenge stays part of learning—offloading removes unnecessary scheduling clutter."
+            ],
+            "transferPrompt": "Why do students often feel calmer immediately after doing a 5-minute \"brain dump\" of upcoming deadlines onto a weekly calendar?"
           },
           {
             "type": "mcq",
@@ -722,7 +1142,15 @@
               "Because chronic sleep loss pushes you into overload and impairs memory consolidation"
             ],
             "correctAnswer": "Because chronic sleep loss pushes you into overload and impairs memory consolidation",
-            "conceptLabel": "sleep consolidation and stress overload"
+            "conceptLabel": "sleep consolidation and stress overload",
+            "studyKey": "sleep-overload",
+            "optionFeedback": [
+              "Moderate challenge (eustress) actually sharpens focus—chronic overload and sleep loss are what cause performance to crash.",
+              "Brains consolidate memories strongly DURING sleep—evening study works great when followed by a full night’s rest!",
+              "Teachers do not penalize study times—your own tired brain loses recall and problem-solving precision after an all-nighter.",
+              "Exactly! Skipping sleep pushes you down the overload side of the stress curve and blocks overnight memory consolidation."
+            ],
+            "transferPrompt": "It is 11:00 PM before a math test and you feel exhausted. Explain using sleep science why going to sleep and doing a 15-minute morning review beats staying up until 2:00 AM."
           },
           {
             "type": "mcq",
@@ -734,7 +1162,15 @@
               "Drop the entire assignment immediately so you never have to ask for clarification"
             ],
             "correctAnswer": "Send a brief polite message Tuesday asking a specific question about Step 3 and office hours",
-            "conceptLabel": "early proactive self-advocacy"
+            "conceptLabel": "early proactive self-advocacy",
+            "studyKey": "self-advocacy",
+            "optionFeedback": [
+              "Waiting until the morning it is due leaves zero runway to fix the confusion or get help.",
+              "Spot on! Reaching out early with a specific question (Step 3) and proposing office hours is textbook proactive self-advocacy.",
+              "Copying a friend’s data tables violates academic integrity and leaves you unprepared for the lab quiz.",
+              "Giving up skips the chance to learn—a 2-minute clarifying question usually unblocks the entire step."
+            ],
+            "transferPrompt": "Compare \"I don’t get the project\" with a specific proactive self-advocacy message. What two details make the second message much easier for a teacher to answer?"
           },
           {
             "type": "shortAnswer",
@@ -769,22 +1205,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "To protect my working memory this week, I chunked ____ into three concrete steps: (1) ____, (2) ____, and (3) ____."
+            "text": "To protect my working memory this week, I chunked ____ into three concrete steps: (1) ____, (2) ____, and (3) ____.",
+            "studyKey": "planner-offload"
           },
           {
-            "text": "Instead of passively rereading ____, I will use spaced retrieval by self-quizzing on ____, ____, and ____."
+            "text": "Instead of passively rereading ____, I will use spaced retrieval by self-quizzing on ____, ____, and ____.",
+            "studyKey": "spaced-retrieval"
           },
           {
-            "text": "My friction-design upgrade for focus is putting ____ out of reach and staging ____ on my desk before starting."
+            "text": "My friction-design upgrade for focus is putting ____ out of reach and staging ____ on my desk before starting.",
+            "studyKey": "micro-start"
           },
           {
-            "text": "When I notice signs of chronic overload (____), I will reset back toward optimal focus by ____."
+            "text": "When I notice signs of chronic overload (____), I will reset back toward optimal focus by ____.",
+            "studyKey": "sleep-overload"
           },
           {
-            "text": "Hi [Teacher], I started ____ and completed ____, but I am stuck on ____. Could I check in during ____ to clarify?"
+            "text": "Hi [Teacher], I started ____ and completed ____, but I am stuck on ____. Could I check in during ____ to clarify?",
+            "studyKey": "self-advocacy"
           },
           {
-            "text": "Because I have ____ and ____ on Thursday, I am planning ahead now so I can submit strong work while still protecting sleep."
+            "text": "Because I have ____ and ____ on Thursday, I am planning ahead now so I can submit strong work while still protecting sleep.",
+            "studyKey": "rereading-illusion"
           }
         ],
         "rubric": "| Criteria | 1 — Reactive Firefighting | 3 — Partial Plan | 5 — Sustainable Brain-Friendly System |\n|---|---|---|---|\n| Chunking & Spacing | Leaves giant vague goals (\"study bio\") for the last night | Splits tasks slightly with uneven timing | Breaks projects into concrete steps spaced across multiple active-recall blocks |\n| Friction & Recovery | Relies purely on willpower while skipping sleep/breaks | Mentions putting phone away or resting | Combines clear distraction friction, 2-minute micro-starts, and protected sleep/recovery |\n| Proactive Advocacy | Waits until a deadline is missed to communicate | Asks vaguely (\"I don’t get it\") | Communicates early with work attempted, exact question, and concrete next step |"

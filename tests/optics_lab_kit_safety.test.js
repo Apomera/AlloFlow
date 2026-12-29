@@ -210,6 +210,6 @@ describe('Optics lab kits — the panel renders the safety note', () => {
     // been swapped for something else, because the guard still matches.
     expect((panel.match(/k\.safety/g) || []).length,
       'the safety note is no longer both guarded and rendered').toBe(2);
-    expect(panel, 'the safety text node was replaced').toMatch(/\}\s*\}, k\.safety\)/);
+    expect(panel, 'the safety text node was replaced').toMatch(/\}\s*\}, _opsSay\(k\.safety\)\)/);
   });
 });

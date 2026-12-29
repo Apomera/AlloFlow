@@ -64,7 +64,12 @@ describe('Wave 166 — Batch A: Feedback FERPA PII, Page Shell, L1 Phonology, Vo
 
   it('prevents Escape menu fallthrough and clamps right-anchored top menus in packets-page.js without violating static invariants', () => {
     const pageSrc = read('packets-page.js');
-    expect(pageSrc).not.toMatch(/fetch|localStorage/);
+    expect(pageSrc).not.toMatch(/fetch/);
+    expect(pageSrc).toContain("var UDL_KEY = 'alloflow-packets-udl/1';");
+    expect(pageSrc.match(/localStorage\.(?:setItem|removeItem)\([^,\n)]+/g) || []).toEqual([
+      'localStorage.setItem(UDL_KEY',
+      'localStorage.removeItem(UDL_KEY',
+    ]);
     expect(pageSrc).not.toContain('AlloFlow Packets');
 
     const dom = new JSDOM('<!doctype html><html><body><details class="top-menu" open><summary>Menu</summary><nav style="position:absolute;left:auto;right:0"><a href="packets.html">Home</a></nav></details></body></html>', {

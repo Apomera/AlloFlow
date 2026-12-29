@@ -6316,6 +6316,45 @@ function buildWorld(T,kit) {
           return h('tr',{key:p.id,'data-bf-observed':p.id},h('th',{scope:'row'},p.name),result(p.nectar),result(p.host));
         })));
     }
+    function exportButterflySheetHtml(){
+      var esc=function(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+      var observedCount=PLANTS.filter(function(p){return evidenceRecorded(s,p);}).length;
+      var metaRows=[
+        ['Active Station',String(pickerLabels[activity]||activity||'explore')],
+        ['Guide Milestones Completed',String(journey.completed)+' / 5'],
+        ['Meadow Patches Observed',String(observedCount)+' / '+String(PLANTS.length)],
+        ['Current Restoration Design',String((s&&s.restoration&&s.restoration.design)||'baseline')],
+        ['Reading Language Mode',simpler?'Simpler words':'Standard field guide']
+      ].map(function(r){return '<tr><th scope="row">'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>';}).join('');
+      var plantRows=PLANTS.map(function(p){
+        return '<tr><td><strong>'+esc(p.name)+'</strong></td><td>'+(p.nectar?'Yes (Adult Nectar)':'No')+'</td><td>'+(p.host?'Yes (Monarch Host Plant)':'No')+'</td><td>'+(evidenceRecorded(s,p)?'Observed':'Not yet observed')+'</td></tr>';
+      }).join('');
+      var html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">'+
+        '<meta name="referrer" content="no-referrer"><title>Butterfly Habitat Lab Sheet</title>'+
+        '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#9a3412;margin:0 0 6px;}h2{color:#b45309;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fff7ed;}.box{border:1.5px solid #ea580c;border-radius:8px;padding:12px;background:#fff7ed;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>'+
+        '<h1>AlloFlow Butterfly Habitat Lab Sheet</h1><p>Zero-PII printable offline pollination &amp; ecology lab sheet \u00B7 Monarch host plants, adult nectar sources, life cycle stages, and meadow restoration.</p>'+
+        '<table><tbody>'+metaRows+'</tbody></table>'+
+        '<h2>Meadow Plant Resource Matrix</h2><table><thead><tr><th>Plant Patch</th><th>Nectar Source</th><th>Monarch Host Leaves</th><th>Field Status</th></tr></thead><tbody>'+plantRows+'</tbody></table>'+
+        '<div class="box"><strong>Student Field Ecology Reflection</strong>'+
+        '<p>1. Why does a healthy monarch meadow require BOTH milkweed host plants and diverse nectar flowers across the season?<br>________________________________________________________________________</p>'+
+        '<p>2. How does mowing timing affect eggs, caterpillars, and blooming pollinator plants in your restoration plan?<br>________________________________________________________________________</p></div>'+
+        '</body></html>';
+      try{
+        var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+        var url=URL.createObjectURL(blob);
+        var a=document.createElement('a');
+        a.href=url;
+        a.download='alloflow-butterfly-lab-sheet.html';
+        a.rel='noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},1200);
+        if(ctx&&typeof ctx.announceToSR==='function')ctx.announceToSR(__alloT('stem.butterfly.sr_sheet_exported','Exported printable zero-PII Butterfly Habitat Lab Sheet (.html).'));
+        if(ctx&&typeof ctx.addToast==='function')ctx.addToast(__alloT('stem.butterfly.toast_sheet_exported','Butterfly Habitat Lab Sheet (.html) downloaded'),'success');
+      }catch(_){}
+    }
     return h('section',{className:'bfl','data-butterfly-root':true,'data-bf-activity':activity,'data-dark':isDark,'data-contrast':isContrast,'data-reduced-motion':String(motionReduced),'data-embedded':ctx.embedded?'true':undefined,'aria-label':__alloT('stem.butterfly.a11y_butterfly_habitat_lab',"Butterfly Habitat Lab")},
       h('style',null,CSS),
       h('header',{className:'bf-masthead'},
@@ -6329,7 +6368,8 @@ function buildWorld(T,kit) {
             h('select',{value:activity,'data-bf-picker':true,'aria-label':__alloT('stem.butterfly.ux_activity','Activity'),onChange:function(e){jumpTo(e.target.value,true);}},
               stations.map(function(item){return h('option',{key:item[0],value:item[0]},pickerLabels[item[0]]||item[1]);}))),
           button(__alloT('stem.butterfly.ux_guide','Guide')+' '+journey.completed+'/5',function(){jumpTo('guide');},{className:'bf-guide-link','aria-pressed':activity==='guide'}),
-          button(h(R.Fragment,null,h('span',{'aria-hidden':true},__alloT('stem.butterfly.top_simpler_icon','Aa')+' '),__alloT('stem.butterfly.top_simpler_words','Simpler words')),toggleSimpler,{'aria-pressed':simpler,'aria-label':__alloT('stem.butterfly.top_simpler_words','Simpler words'),className:'bf-simpler'}))),
+          button(h(R.Fragment,null,h('span',{'aria-hidden':true},__alloT('stem.butterfly.top_simpler_icon','Aa')+' '),__alloT('stem.butterfly.top_simpler_words','Simpler words')),toggleSimpler,{'aria-pressed':simpler,'aria-label':__alloT('stem.butterfly.top_simpler_words','Simpler words'),className:'bf-simpler'}),
+          button('\uD83D\uDDA8\uFE0F '+__alloT('stem.butterfly.export_lab_sheet','Lab Sheet (.html)'),exportButterflySheetHtml,{'data-butterfly-export':'sheet','aria-label':__alloT('stem.butterfly.export_lab_sheet_aria','Export printable zero-PII Butterfly Habitat Lab Sheet HTML'),style:{minHeight:44}}))),
       h('div',{className:'bf-layout',hidden:outside('explore'),ref:function(node){sections.current.explore=node;},tabIndex:-1},h('div',{className:'bf-flight-workspace'},
         h('div',{className:'bf-stage',ref:stage,role:'region',tabIndex:0,'aria-describedby':'bf-scene-caption','aria-label':watchingPollinators?__alloT('stem.butterfly.watch_scene','Watching a meadow butterfly. Space pauses or resumes the whole scene.'):feeding?__alloFill(__alloT('stem.butterfly.hud_stage_aria_feeding','Feeding and pollination close-up. {value1}. Space pauses motion. Read the observation and controls below.'),{value1:feedingStep.title}):watching?__alloFill(__alloT('stem.butterfly.hud_stage_aria_life','Life cycle close-up. {value1} at {value2}. Space pauses stage motion. Read the stage notes and controls below.'),{value1:specimenStage.name,value2:specimen.name}):s.controlMode==='steer'?__alloT('stem.butterfly.a11y_direct_flight_area','Butterfly flight area. W or up to fly forward. A D or left right to turn. S or down to brake. E to rise, Q to lower, G to glide, Space to pause.'):__alloT('stem.butterfly.a11y_butterfly_flight_area_arrow_keys_or_w_a_s_d_to_move_',"Butterfly flight area. Arrow keys or W A S D to move, E to rise, Q to lower, G to glide, Space to pause."),'data-bf-paused':String(s.paused||allMotionPaused),'data-bf-motion-paused':String(allMotionPaused),'data-bf-meadow-clock':sceneMotion.current.clock.toFixed(3),'data-bf-renderer':mapMode?'map':renderer,'data-bf-landed':s.landed||'','data-bf-design':s.restoration.design,'data-bf-pad-visible':String(padVisible)},
           h('div',{className:'bf-viewport'},

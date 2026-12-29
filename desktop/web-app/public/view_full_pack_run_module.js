@@ -145,7 +145,49 @@ function FullPackRunView(props) {
     if (latestStudentShare?.url && typeof openStudentQrPreview === 'function') return openStudentQrPreview(latestStudentShare.url, 'homework link as a student');
     return false;
   };
+  const packContainerRef = React.useRef(null);
+  const pendingRemoveFocusRef = React.useRef(null);
+  const _countSections = fullPackRun ? Object.values(fullPackRun.groups || {}).filter(Boolean).length ? Object.values(fullPackRun.groups || {}).filter(Boolean) : [fullPackRun] : [];
+  const fullPackItemCount = _countSections.reduce((n, sec) => n + (Array.isArray(sec?.preflight?.selected) ? sec.preflight.selected.length : 0) + Object.keys(sec?.resources || {}).length, 0);
+  React.useEffect(() => {
+    const req = pendingRemoveFocusRef.current;
+    if (!req) return;
+    pendingRemoveFocusRef.current = null;
+    const root = packContainerRef.current;
+    if (!root) return;
+    const summaries = Array.from(root.querySelectorAll('details.group\\/plan > summary'));
+    if (summaries.length > 0) {
+      const target = summaries[Math.min(req.index, summaries.length - 1)];
+      if (target && typeof target.focus === 'function') {
+        try {
+          target.focus();
+        } catch (_) {}
+        return;
+      }
+    }
+    try {
+      root.querySelector('[data-testid="full-pack-add-options"] > summary, [data-testid="full-pack-primary-action"]')?.focus();
+    } catch (_) {}
+  }, [fullPackItemCount]);
+  const handlePackKeyDown = event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    const activeEl = document.activeElement;
+    try {
+      if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return;
+    } catch (_) {}
+    const openDetails = activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]') || event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]');
+    if (openDetails && (openDetails === event.currentTarget || event.currentTarget.contains(openDetails))) {
+      event.preventDefault();
+      event.stopPropagation();
+      openDetails.open = false;
+      try {
+        openDetails.querySelector(':scope > summary')?.focus();
+      } catch (_) {}
+    }
+  };
   return /*#__PURE__*/React.createElement(PackContainer, {
+    ref: packContainerRef,
+    onKeyDown: handlePackKeyDown,
     "data-full-pack-run": "true",
     style: {
       display: !guidedMode || guidedActiveSteps?.[guidedStep]?.id === 'package-deliver' || guidedActiveSteps?.[guidedStep]?.id === '_final' && isRunActive ? undefined : 'none'
@@ -305,7 +347,7 @@ function FullPackRunView(props) {
         setShowAIBackendModal(true);
       } catch (_) {}
     },
-    className: "min-h-11 w-full flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-left text-xs font-semibold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+    className: "min-h-11 w-full flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-start text-xs font-semibold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, '✨'), /*#__PURE__*/React.createElement("span", null, t('sidebar.needs_ai_setup') || 'Needs AI setup', ' · ', t('sidebar.needs_ai_setup_cta') || 'Tap to connect an AI, or use AlloFlow inside Gemini Canvas')), /*#__PURE__*/React.createElement("button", {
@@ -887,7 +929,12 @@ function FullPackRunView(props) {
             "data-resource-key": planResourceKey,
             "data-group-id": sectionGroupId || '',
             disabled: rows.length <= 1,
-            onClick: () => handleRemoveFullPackPlanResource(planResourceKey, sectionGroupId),
+            onClick: () => {
+              pendingRemoveFocusRef.current = {
+                index
+              };
+              handleRemoveFullPackPlanResource(planResourceKey, sectionGroupId);
+            },
             className: "inline-flex min-h-11 items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600",
             "aria-label": (t('fullpack.remove_resource_aria') || 'Remove resource from plan') + ': ' + rowTitle,
             title: rows.length <= 1 ? t('fullpack.keep_one_resource') || 'Keep at least one resource in the plan' : t('fullpack.remove_resource') || 'Remove from plan'

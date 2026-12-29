@@ -17,6 +17,95 @@
   var setText = function (id, text) { var n = $(id); if (n) n.textContent = text; };
   var show = function (id, on) { var n = $(id); if (n) n.hidden = !on; };
 
+  function ensureSrStatus() {
+    var node = $('packets-sr-status') || $('comp-sr-status');
+    if (!node && doc && doc.body) {
+      node = doc.createElement('div');
+      node.id = 'packets-sr-status';
+      node.className = 'sr-only';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      doc.body.appendChild(node);
+    } else if (node) {
+      if (!node.classList.contains('sr-only')) node.classList.add('sr-only');
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+
+  function announce(msg) {
+    var text = msg == null ? '' : String(msg);
+    var sr = ensureSrStatus();
+    if (sr) sr.textContent = text;
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return !!(typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+  }
+
+  var COMP_ZONE_CUES = { hilo: '[Hi-Lo]', ms: '[6-8]', hs: '[HS]' };
+  var COMP_GENRE_CUES = { informational: '[Info]', literary: '[Lit]', argumentative: '[Arg]', paired_synthesis: '[Paired]' };
+
+  function applyCvdPalette(on) {
+    var active = !!on;
+    if (doc && doc.documentElement) {
+      if (active) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else doc.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('comp-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+
+  function toggleCvdPalette() {
+    state.cvdPalette = !state.cvdPalette;
+    applyCvdPalette(state.cvdPalette);
+    saveState();
+    announce(state.cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+
+  function mountCvdPaletteToggle() {
+    if ($('comp-cvd-toggle') || !doc) return $('comp-cvd-toggle');
+    var host = $('zone-filters') || ($('reopen') && $('reopen').querySelector('.reopen-row')) || $('step-1');
+    if (!host) return null;
+    var btn = el('button', 'btn btn-small', state && state.cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette');
+    btn.type = 'button';
+    btn.id = 'comp-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', state && state.cvdPalette ? 'true' : 'false');
+    btn.addEventListener('click', toggleCvdPalette);
+    host.appendChild(btn);
+    applyCvdPalette(!!(state && state.cvdPalette));
+    return btn;
+  }
+
   var bank = window.AlloCompPassages;
   var builder = window.AlloPacketComprehension;
   var loader = window.AlloWordSoundsTakeHome;
@@ -40,6 +129,7 @@
     stationMode: false,
     qrPublicKey: '',
     title: '',
+    cvdPalette: false,
   };
 
   var step = 1;
@@ -51,6 +141,64 @@
   var loadedAudioClips = null;
   var lastCustomAnalysis = null;
   var morphBankRequested = false;
+  var drafts = null;
+  var draftAudioSlots = Object.create(null);
+
+  function isFollowupTab() {
+    var ho = window.AlloPacketHandoff;
+    return !!(ho && ho.followup && typeof ho.followup.isEditor === 'function' && ho.followup.isEditor());
+  }
+
+  function setupDrafts() {
+    var helper = window.AlloPacketTeacherDrafts;
+    if (!helper) return;
+    var keys = 'zoneFilter genreFilter passageId customTitle customText customItemsText mode form allowReadAloudInCheck includeOrganizer includeReflect readAloud useAudioShards homeLanguages stationMode title';
+    var example = helper.pick(state, keys);
+    drafts = helper.mount({
+      editor: 'comprehension', local: !isFollowupTab(),
+      tabFields: 'customTitle customText customItemsText', tabLabel: 'the custom passage and questions',
+      capture: function (media) {
+        var data = helper.pick(state, keys);
+        data.clips = [];
+        if (!data.customText.trim() && data.useAudioShards) {
+          var clips = shardClipsByPassage[data.passageId] || {};
+          var slots = draftAudioSlots[data.passageId] || Object.keys(clips);
+          slots.forEach(function (key, i) {
+            data.clips.push({ key: key, ref: media.add('recording', 'Passage recording ' + (i + 1), clips[key]) });
+          });
+        }
+        return data;
+      },
+      validate: function (data, media) {
+        return helper.shape(data, Object.assign({ clips: [] }, example)) && !!bank.getPassage(data.passageId)
+          && /^(practice|probe)$/.test(data.mode) && data.homeLanguages.every(function (s) { return typeof s === 'string'; })
+          && data.clips.every(function (clip) {
+            if (!helper.exact(clip, 'key ref') || !/^s_\d+_\d+$/.test(clip.key)) return false;
+            media.get(clip.ref, 'recording');
+            return true;
+          });
+      },
+      apply: function (data, media, startup) {
+        var clips = Object.create(null);
+        data.clips.forEach(function (clip) {
+          var uri = media.get(clip.ref, 'recording');
+          if (uri) clips[clip.key] = uri;
+        });
+        state = helper.pick(data, keys);
+        state.qrPublicKey = '';
+        draftAudioSlots = Object.create(null);
+        if (data.clips.length) draftAudioSlots[data.passageId] = data.clips.map(function (c) { return c.key; });
+        loadedAudioClips = Object.keys(clips).length ? clips : null;
+        if (loadedAudioClips) shardClipsByPassage[data.passageId] = loadedAudioClips;
+        if (startup) return;
+        built = null;
+        $('f-batch-names').value = $('f-teacher-code').value = '';
+        goStep(1);
+        syncUi();
+        if (state.useAudioShards && !state.customText.trim()) loadAudioShardForCurrentPassage();
+      }
+    });
+  }
 
   function safeParse(raw) {
     try {
@@ -61,6 +209,7 @@
   }
 
   function loadSaved() {
+    if (isFollowupTab()) return;
     try {
       var raw = window.localStorage && window.localStorage.getItem(STORE_KEY);
       if (!raw) return;
@@ -83,11 +232,14 @@
       if (typeof obj.stationMode === 'boolean') state.stationMode = obj.stationMode;
       if (typeof obj.qrPublicKey === 'string') state.qrPublicKey = obj.qrPublicKey.slice(0, 120);
       if (typeof obj.title === 'string') state.title = obj.title.slice(0, 80);
+      if (typeof obj.cvdPalette === 'boolean') state.cvdPalette = obj.cvdPalette;
     } catch (_) {}
   }
 
   function saveState() {
-    try { if (window.localStorage) window.localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+    if (drafts) return drafts.saveLocal();
+    var prefs = Object.assign({}, state, { customTitle: '', customText: '', customItemsText: '' });
+    try { if (window.localStorage) window.localStorage.setItem(STORE_KEY, JSON.stringify(prefs)); } catch (_) {}
   }
 
   var ZONE_LABELS = { elem_23: 'Early Readers (2\u20133)', elem_45: 'Upper Elementary (4\u20135)', hilo: 'Accessible Hi-Lo', ms: 'Middle School (6\u20138)', hs: 'Grade-Level HS' };
@@ -210,6 +362,44 @@
   }
 
   function consumeIncomingHandoff() {
+    var handoff = window.AlloPacketHandoff;
+    if (isFollowupTab() && handoff && handoff.followup && typeof handoff.followup.mount === 'function') {
+      handoff.followup.mount(document, 'comprehension', function (draft) {
+        return applyRecommendedDraft(draft, false);
+      }, function (review, draft, accept) {
+        var zone = normalizeZone(draft.zone, 'all');
+        var genre = (draft.genre && /^(informational|literary|argumentative|paired_synthesis)$/.test(draft.genre)) ? draft.genre : 'all';
+        var candidates = bank ? bank.filterPassages({ zone: zone, genre: genre }) : [];
+        if (!candidates.length && bank) candidates = bank.filterPassages({ zone: 'all', genre: 'all' });
+        var intro = document.createElement('p');
+        intro.className = 'note';
+        intro.textContent = 'Choose an unfamiliar passage that this learner has not seen yet, then confirm before loading this follow-up.';
+        review.appendChild(intro);
+        var label = document.createElement('label');
+        label.textContent = 'Unfamiliar passage ';
+        var select = document.createElement('select');
+        select.setAttribute('data-followup-passage', '1');
+        candidates.forEach(function (p) {
+          var opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = p.title + (p.zone ? ' (' + p.zone + ')' : '');
+          if (draft.passageId && p.id === draft.passageId) opt.selected = true;
+          select.appendChild(opt);
+        });
+        label.appendChild(select);
+        review.appendChild(label);
+        var confirmBtn = document.createElement('button');
+        confirmBtn.type = 'button';
+        confirmBtn.className = 'btn btn-primary';
+        confirmBtn.textContent = 'Confirm unfamiliar passage';
+        confirmBtn.addEventListener('click', function () {
+          var chosen = Object.assign({}, draft, { passageId: select.value || draft.passageId || '' });
+          accept(chosen);
+        });
+        review.appendChild(confirmBtn);
+      });
+      return;
+    }
     var rawHash = String((window.location && window.location.hash) || '').replace(/^#/, '');
     if (rawHash !== 'import-draft' && rawHash.indexOf('import-draft') !== 0) return;
     var handoff = window.AlloPacketHandoff;
@@ -342,10 +532,16 @@
       card.type = 'button';
       card.setAttribute('aria-pressed', p.id === state.passageId && !usingCustom() ? 'true' : 'false');
       var meta = el('div', 'template-meta');
-      meta.appendChild(el('span', 'template-tag', zoneLabel[p.zone] || p.zone));
-      meta.appendChild(el('span', 'template-tag', genreLabel[p.genre] || p.genre));
+      var zTag = el('span', 'template-tag', (COMP_ZONE_CUES[p.zone] ? COMP_ZONE_CUES[p.zone] + ' ' : '') + (zoneLabel[p.zone] || p.zone));
+      zTag.setAttribute('data-comp-zone-cue', String(p.zone || ''));
+      meta.appendChild(zTag);
+      var gTag = el('span', 'template-tag', (COMP_GENRE_CUES[p.genre] ? COMP_GENRE_CUES[p.genre] + ' ' : '') + (genreLabel[p.genre] || p.genre));
+      gTag.setAttribute('data-comp-genre-cue', String(p.genre || ''));
+      meta.appendChild(gTag);
       if (p.organizer && p.organizer.kind) {
-        meta.appendChild(el('span', 'template-tag', orgLabel[p.organizer.kind] || 'Graphic Organizer'));
+        var oTag = el('span', 'template-tag', '[ORG] ' + (orgLabel[p.organizer.kind] || 'Graphic Organizer'));
+        oTag.setAttribute('data-comp-org-cue', String(p.organizer.kind));
+        meta.appendChild(oTag);
       }
       meta.appendChild(el('span', 'template-tag', p.items.length + ' items'));
       card.appendChild(meta);
@@ -361,6 +557,7 @@
         saveState();
         renderPassages();
         syncCustomStatus();
+        announce('Selected passage: ' + p.title + '.');
         if (state.useAudioShards) loadAudioShardForCurrentPassage();
       });
       host.appendChild(card);
@@ -378,7 +575,7 @@
 
   function appendCustomLine(line) {
     var cur = String(state.customItemsText || '').trim();
-    state.customItemsText = (cur ? (cur + '\n' + line) : line).slice(0, 4000);
+    state.customItemsText = cur ? (cur + '\n' + line) : line;
     if ($('f-custom-items')) $('f-custom-items').value = state.customItemsText;
     saveState();
     syncCustomStatus();
@@ -463,7 +660,9 @@
       var li = el('li', 'q-preview-row');
       li.appendChild(el('span', 'q-preview-skill', (idx + 1) + '. ' + (it.skillLabel || it.skill)));
       li.appendChild(el('p', 'q-preview-prompt', it.prompt));
-      li.appendChild(el('p', 'q-preview-cue', 'Look Back target: Paragraph ' + ((it.evidenceParagraph || 0) + 1) + ' \u2014 ' + (it.strategyCue || '')));
+      var cueEl = el('p', 'q-preview-cue', '[EV] Look Back target: Paragraph ' + ((it.evidenceParagraph || 0) + 1) + ' \u2014 ' + (it.strategyCue || ''));
+      cueEl.setAttribute('data-comp-ev-cue', String((it.evidenceParagraph || 0) + 1));
+      li.appendChild(cueEl);
       host.appendChild(li);
     });
     if (!usingCustom() && state.mode !== 'probe' && state.includeOrganizer) {
@@ -478,29 +677,84 @@
     }
   }
 
+  var audioPreviewBound = false;
+  function syncAudioPreviewUi(clips, missingPassageTitle) {
+    var row = $('audio-shard-preview-row');
+    var btn = $('btn-try-audio-shard');
+    var player = $('audio-shard-player');
+    if (btn && !audioPreviewBound) {
+      audioPreviewBound = true;
+      btn.addEventListener('click', function () {
+        var active = loadedAudioClips;
+        var keys = active ? Object.keys(active) : [];
+        if (!keys.length) {
+          setText('audio-shards-status', 'No included recording is loaded for this passage. Use built-in device read-aloud, read aloud together, or print the passage.');
+          return;
+        }
+        var sampleUri = active[keys[0]];
+        if (!player || !sampleUri) return;
+        player.hidden = false;
+        player.src = sampleUri;
+        try {
+          var playRes = player.play();
+          if (playRes && typeof playRes.catch === 'function') {
+            playRes.catch(function () {
+              setText('audio-shards-status', 'Could not play the sample recording automatically. Use the audio controls below, built-in device read-aloud, or read aloud together.');
+            });
+          } else {
+            setText('audio-shards-status', 'Playing sample clip 1 of ' + keys.length + '.');
+          }
+        } catch (_) {
+          setText('audio-shards-status', 'This device could not play the sample recording. Use built-in device read-aloud, read aloud together, or Print packet.');
+        }
+      });
+    }
+    var hasClips = !!(clips && Object.keys(clips).length);
+    if (row) row.hidden = !hasClips;
+    if (player && !hasClips) {
+      try { player.pause(); } catch (_) {}
+      player.hidden = true;
+    }
+    if (!hasClips && missingPassageTitle) {
+      var hasDeviceVoice = false;
+      try {
+        hasDeviceVoice = !!(window.speechSynthesis && typeof window.speechSynthesis.getVoices === 'function' && window.speechSynthesis.getVoices().length > 0);
+      } catch (_) {}
+      var alt = hasDeviceVoice
+        ? 'Built-in device read-aloud is available as a fallback, or you can read aloud together / print the passage.'
+        : 'No pre-recorded audio or device speech voice was detected. Read the passage aloud together or use Print packet.';
+      setText('audio-shards-status', 'Read-aloud recording for "' + missingPassageTitle + '" is not included on this device. ' + alt);
+    }
+  }
+
   function loadAudioShardForCurrentPassage() {
     if (!state.useAudioShards) {
       loadedAudioClips = null;
+      syncAudioPreviewUi(null, '');
       setText('audio-shards-status', 'Using built-in device read-aloud.');
       return Promise.resolve(null);
     }
-    if (usingCustom()) {
+    if (state.customText.trim()) {
       loadedAudioClips = null;
+      syncAudioPreviewUi(null, '');
       setText('audio-shards-status', 'Using built-in device read-aloud for custom passages.');
       return Promise.resolve(null);
     }
     var pid = state.passageId;
+    var pObj = bank && typeof bank.getPassage === 'function' ? bank.getPassage(pid) : null;
+    var pTitle = (pObj && pObj.title) ? String(pObj.title) : (pid || 'this passage');
     if (shardClipsByPassage[pid]) {
       loadedAudioClips = shardClipsByPassage[pid];
       var cachedCount = Object.keys(loadedAudioClips).length;
       var cachedVoice = shardVoiceByPassage[pid] ? (' \u00b7 ' + shardVoiceByPassage[pid]) : '';
       setText('audio-shards-status', 'Pre-recorded audio shard ready (' + cachedCount + ' sentence clips' + cachedVoice + ').');
+      syncAudioPreviewUi(loadedAudioClips, '');
       if (step === 3) buildPacket();
       return Promise.resolve(loadedAudioClips);
     }
     if (typeof window.fetch !== 'function') {
       loadedAudioClips = null;
-      setText('audio-shards-status', 'Using built-in device read-aloud.');
+      syncAudioPreviewUi(null, pTitle);
       return Promise.resolve(null);
     }
     setText('audio-shards-status', 'Checking for optional pre-recorded audio shards...');
@@ -522,7 +776,7 @@
       var entry = Object.prototype.hasOwnProperty.call(idxObj.passages, pid) ? idxObj.passages[pid] : null;
       if (!entry || typeof entry.file !== 'string' || !/^[a-z0-9_-]+\.json$/i.test(entry.file)) {
         loadedAudioClips = null;
-        setText('audio-shards-status', 'Using built-in device read-aloud.');
+        syncAudioPreviewUi(null, pTitle);
         return null;
       }
       return window.fetch('packets_comp_audio_shards/' + entry.file).then(function (r2) {
@@ -532,22 +786,23 @@
         var clips = shard && shard.clips && typeof shard.clips === 'object' ? shard.clips : null;
         if (!clips || !Object.keys(clips).length) {
           loadedAudioClips = null;
-          setText('audio-shards-status', 'Using built-in device read-aloud.');
+          syncAudioPreviewUi(null, pTitle);
           return null;
         }
         shardClipsByPassage[pid] = clips;
         if (shard && shard.voice) shardVoiceByPassage[pid] = String(shard.voice);
-        if (state.passageId === pid && state.useAudioShards) {
+        if (state.passageId === pid && state.useAudioShards && !state.customText.trim()) {
           loadedAudioClips = clips;
           var voiceMeta = shard && shard.voice ? (' \u00b7 ' + shard.voice) : '';
           setText('audio-shards-status', 'Pre-recorded audio shard ready (' + Object.keys(clips).length + ' sentence clips' + voiceMeta + ').');
+          syncAudioPreviewUi(clips, '');
           if (step === 3) buildPacket();
         }
         return clips;
       });
     }).catch(function () {
       loadedAudioClips = null;
-      setText('audio-shards-status', 'Using built-in device read-aloud.');
+      syncAudioPreviewUi(null, pTitle);
       return null;
     });
   }
@@ -614,7 +869,7 @@
       includeOrganizer: state.mode !== 'probe' && state.includeOrganizer,
       includeReflect: state.mode !== 'probe' && state.includeReflect,
       readAloud: state.readAloud,
-      sentenceAudio: state.useAudioShards && loadedAudioClips ? loadedAudioClips : undefined,
+      sentenceAudio: state.useAudioShards && !state.customText.trim() ? shardClipsByPassage[state.passageId] : undefined,
       homeLanguages: state.homeLanguages.length ? state.homeLanguages.slice() : undefined,
       stationMode: state.stationMode,
       qrPublicKey: state.qrPublicKey.trim() || undefined,
@@ -646,6 +901,7 @@
       var bytes = new Blob([res.html], { type: 'text/html' }).size;
       var clipCount = (state.useAudioShards && loadedAudioClips) ? Object.keys(loadedAudioClips).length : 0;
       setText('summary-facts', res.itemCount + ' items \u00b7 ' + (state.mode === 'probe' ? 'Check mode' : 'Practice mode (Look Back on)') + (clipCount ? (' \u00b7 ' + clipCount + ' recorded clips') : '') + ' \u00b7 ' + fileSize(bytes));
+      announce('Built ' + res.fileName + ' (' + res.itemCount + ' items, ' + fileSize(bytes) + ').');
       show('summary', true);
       show('save', true);
       show('try', true);
@@ -718,14 +974,17 @@
       buildPacket();
     }
     var h = $('step-' + n + '-title');
-    if (h && typeof h.focus === 'function') h.focus();
+    if (h) {
+      if (typeof h.focus === 'function') h.focus();
+      scrollIntoViewRespectingMotion(h, { behavior: 'smooth', block: 'nearest' });
+    }
   }
 
   function syncUi() {
-    Array.prototype.forEach.call(doc.querySelectorAll('#zone-filters button'), function (b) {
+    Array.prototype.forEach.call(doc.querySelectorAll('#zone-filters button[data-zone]'), function (b) {
       b.setAttribute('aria-pressed', (b.getAttribute('data-zone') || 'all') === state.zoneFilter ? 'true' : 'false');
     });
-    Array.prototype.forEach.call(doc.querySelectorAll('#genre-filters button'), function (b) {
+    Array.prototype.forEach.call(doc.querySelectorAll('#genre-filters button[data-genre]'), function (b) {
       b.setAttribute('aria-pressed', (b.getAttribute('data-genre') || 'all') === state.genreFilter ? 'true' : 'false');
     });
     renderPassages();
@@ -750,24 +1009,28 @@
   }
 
   function bindEvents() {
-    Array.prototype.forEach.call(doc.querySelectorAll('#zone-filters button'), function (btn) {
+    Array.prototype.forEach.call(doc.querySelectorAll('#zone-filters button[data-zone]'), function (btn) {
       btn.addEventListener('click', function () {
         state.zoneFilter = btn.getAttribute('data-zone') || 'all';
-        Array.prototype.forEach.call(doc.querySelectorAll('#zone-filters button'), function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        saveState();
+        Array.prototype.forEach.call(doc.querySelectorAll('#zone-filters button[data-zone]'), function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
         renderPassages();
+        announce('Filtered reading level: ' + (btn.textContent || state.zoneFilter) + '.');
       });
     });
-    Array.prototype.forEach.call(doc.querySelectorAll('#genre-filters button'), function (btn) {
+    Array.prototype.forEach.call(doc.querySelectorAll('#genre-filters button[data-genre]'), function (btn) {
       btn.addEventListener('click', function () {
         state.genreFilter = btn.getAttribute('data-genre') || 'all';
-        Array.prototype.forEach.call(doc.querySelectorAll('#genre-filters button'), function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        saveState();
+        Array.prototype.forEach.call(doc.querySelectorAll('#genre-filters button[data-genre]'), function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
         renderPassages();
+        announce('Filtered genre: ' + (btn.textContent || state.genreFilter) + '.');
       });
     });
 
     if ($('f-custom-title')) $('f-custom-title').addEventListener('input', function () { state.customTitle = $('f-custom-title').value.slice(0, 80); saveState(); });
     if ($('f-custom-text')) $('f-custom-text').addEventListener('input', function () { state.customText = $('f-custom-text').value.slice(0, 6000); saveState(); syncCustomStatus(); renderPassages(); });
-    if ($('f-custom-items')) $('f-custom-items').addEventListener('input', function () { state.customItemsText = $('f-custom-items').value.slice(0, 4000); saveState(); syncCustomStatus(); renderPassages(); });
+    if ($('f-custom-items')) $('f-custom-items').addEventListener('input', function () { state.customItemsText = $('f-custom-items').value; saveState(); syncCustomStatus(); renderPassages(); });
 
     if ($('btn-draft-3')) $('btn-draft-3').addEventListener('click', function () {
       if (!lastCustomAnalysis || !lastCustomAnalysis.starterTemplates.length) return;
@@ -1004,6 +1267,7 @@
         state.mode = r.value;
         show('check-extra', state.mode === 'probe');
         saveState();
+        announce(state.mode === 'probe' ? 'Switched to Check mode.' : 'Switched to Practice mode.');
       });
     });
 
@@ -1019,9 +1283,11 @@
     });
     if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () { state.stationMode = $('f-station-mode').checked; saveState(); syncSupportsSummary(); });
     if ($('f-qr-key')) $('f-qr-key').addEventListener('input', function () { state.qrPublicKey = $('f-qr-key').value.slice(0, 120); saveState(); syncSupportsSummary(); });
+    if ($('f-title')) $('f-title').addEventListener('input', function () { state.title = $('f-title').value.slice(0, 80); saveState(); });
     if ($('f-title')) $('f-title').addEventListener('change', function () { state.title = $('f-title').value.slice(0, 80); saveState(); if (step === 3) buildPacket(); });
 
-    Array.prototype.forEach.call(doc.querySelectorAll('.step-tab'), function (tab) {
+    var stepTabs = doc.querySelectorAll('.step-tab');
+    Array.prototype.forEach.call(stepTabs, function (tab, idx) {
       tab.addEventListener('click', function () {
         var target = Number(tab.getAttribute('data-go')) || 1;
         if (target > 1 && state.customText.trim() && !usingCustom()) {
@@ -1031,6 +1297,56 @@
         setText('step-1-problem', '');
         goStep(target);
       });
+      tab.addEventListener('keydown', function (ev) {
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
+          ev.preventDefault();
+          var nextIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? stepTabs.length - 1 : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + stepTabs.length) % stepTabs.length;
+          if (stepTabs[nextIdx] && typeof stepTabs[nextIdx].focus === 'function') stepTabs[nextIdx].focus();
+        }
+      });
+    });
+
+    ['zone-filters', 'genre-filters'].forEach(function (barId) {
+      var bar = $(barId);
+      if (!bar) return;
+      bar.addEventListener('keydown', function (ev) {
+        var btns = bar.querySelectorAll('button');
+        if (!btns.length) return;
+        var cur = Array.prototype.indexOf.call(btns, doc.activeElement);
+        if (cur < 0) return;
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
+          ev.preventDefault();
+          var targetIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? btns.length - 1 : (cur + (ev.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+          if (btns[targetIdx] && typeof btns[targetIdx].focus === 'function') btns[targetIdx].focus();
+        }
+      });
+    });
+
+    doc.addEventListener('keydown', function (ev) {
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      if (ev.key === 'Escape') {
+        var note = $('reopen-note');
+        if (note && !note.hidden) {
+          ev.preventDefault();
+          show('reopen-note', false);
+          if ($('reopen-choose') && typeof $('reopen-choose').focus === 'function') $('reopen-choose').focus();
+          announce('Closed file notice.');
+          return;
+        }
+        var customFold = $('custom-passage-fold');
+        if (customFold && customFold.open && doc.activeElement && customFold.contains(doc.activeElement)) {
+          ev.preventDefault();
+          customFold.open = false;
+          var sum = customFold.querySelector('summary');
+          if (sum && typeof sum.focus === 'function') sum.focus();
+          announce('Collapsed custom passage section.');
+        }
+        return;
+      }
+      if ((ev.key === 'c' || ev.key === 'C') && !isEditableTarget(ev.target)) {
+        ev.preventDefault();
+        toggleCvdPalette();
+      }
     });
 
     if ($('next-1')) $('next-1').addEventListener('click', function () {
@@ -1052,6 +1368,7 @@
       show('after-save', true);
       var after = $('after-save');
       if (after && typeof after.focus === 'function') after.focus();
+      announce('Saved ' + built.fileName + '.');
     });
 
     if ($('try')) $('try').addEventListener('click', function (ev) {
@@ -1286,7 +1603,10 @@
     if ($('reopen-close')) $('reopen-close').addEventListener('click', function () { show('reopen-note', false); });
     if ($('forget')) $('forget').addEventListener('click', function () {
       try { if (window.localStorage) window.localStorage.removeItem(STORE_KEY); } catch (_) {}
+      state.cvdPalette = false;
+      applyCvdPalette(false);
       setText('forget-said', 'Saved choices cleared.');
+      announce('Saved choices cleared.');
     });
 
     if (String((window.location && window.location.hash) || '') === '#open-file'
@@ -1300,9 +1620,13 @@
   }
 
   if (bank && builder && loader) {
-    loadSaved();
+    setupDrafts();
+    if (!drafts || !drafts.loadLocal()) loadSaved();
     var hashBanner = applyHash();
+    ensureSrStatus();
+    mountCvdPaletteToggle();
     syncUi();
+    applyCvdPalette(!!state.cvdPalette);
     if (hashBanner) {
       if (typeof hashBanner === 'string') showHandoffBanner(hashBanner);
       else showHandoffBanner(hashBanner.text, hashBanner);

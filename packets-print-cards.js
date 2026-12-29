@@ -119,7 +119,7 @@
   // ---------------------------------------------------------------------------
   var WS_KEY_NOTICE = 'For the teacher \u2014 keep apart from the student copy';
   var WS_READ_ALOUD_NOTICE = 'Teacher Read-Aloud Script \u2014 keep apart from the student copy';
-  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
   var WS_READ_ALOUD_ACTIVITIES = {
     counting: 1, isolation: 1, segmentation: 1, syllable_counting: 1,
     blending: 1, syllable_blending: 1, orthography: 1, spelling_bee: 1, mapping: 1
@@ -2706,8 +2706,25 @@
     'body.ws-density-primary .ws-line{height:54px;margin-top:10px}',
     'body.ws-density-primary .ws-trace-svg{max-height:118px}',
     'body.ws-density-primary .ws-trace-letter{font-size:84px}',
-    '@media print{body{margin:0;max-width:none;padding:0}.ws-noprint{display:none}.ws-key,.ws-read-aloud{break-before:page;page-break-before:always;margin-top:0;border-top:none}}'
+    '@media print{body{margin:0;max-width:none;padding:0}.ws-noprint{display:none}.ws-key,.ws-read-aloud{break-before:page;page-break-before:always;margin-top:0;border-top:none}}',
+    ':focus-visible{outline:3px solid #000000;outline-offset:2px}',
+    '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}',
+    '@media (forced-colors:active){body,.ws-header,.ws-section,.ws-box,.ws-tile,.ws-choice,.ws-bubble,.ws-bilingual-box,.ws-family-note,.ws-self-reflect,.ws-glossary,.ws-examples,.ws-key-banner,.ws-form-badge{background:Canvas;color:CanvasText;border-color:CanvasText}}'
   ].join('');
+  var WS_CVD_STANDALONE_CSS = [
+    ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7}',
+    ':root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px}',
+    ':root[data-cvd-palette="okabe-ito"] .ws-header,:root[data-cvd-palette="okabe-ito"] .di-head{border-bottom:3px solid #0072B2}',
+    ':root[data-cvd-palette="okabe-ito"] .ws-section,:root[data-cvd-palette="okabe-ito"] .fc-card,:root[data-cvd-palette="okabe-ito"] .di-sec,:root[data-cvd-palette="okabe-ito"] .di-box{border-color:#0072B2}',
+    ':root[data-cvd-palette="okabe-ito"] .ws-bilingual-box,:root[data-cvd-palette="okabe-ito"] .ws-examples,:root[data-cvd-palette="okabe-ito"] .di-say{border-left:4px solid #D55E00}',
+    ':root[data-cvd-palette="okabe-ito"] .ws-form-badge,:root[data-cvd-palette="okabe-ito"] .ws-key-banner,:root[data-cvd-palette="okabe-ito"] .ws-self-reflect{border-color:#009E73}'
+  ].join('');
+  function wsCvdAttr(opts) {
+    return !!(opts && opts.cvdPalette) ? ' data-cvd-palette="okabe-ito"' : '';
+  }
+  function wsCvdCss(opts) {
+    return !!(opts && opts.cvdPalette) ? WS_CVD_STANDALONE_CSS : '';
+  }
 
   function wsWorkedExamplesForSections(sections) {
     var out = [];
@@ -3081,14 +3098,14 @@
 
     return [
       '<!doctype html>',
-      '<html lang="en">',
+      '<html lang="en"' + wsCvdAttr(options) + '>',
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
       '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">',
       '<meta name="referrer" content="no-referrer">',
       '<title>' + wsEsc(model.title) + ' \u2014 Activity Worksheet</title>',
-      '<style>' + WS_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + '</style>',
+      '<style>' + WS_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + wsCvdCss(options) + '</style>',
       '</head>',
       '<body class="ws-density-' + wsEsc(model.density || 'standard') + '" data-font-family="' + wsEsc(model.fontFamily) + '" data-page-size="' + wsEsc(model.pageSize) + '" data-form="' + wsEsc(model.form) + '"' + (model.easier ? ' data-easier="true"' : '') + '>',
       '<p class="ws-noprint">Print from your browser menu (Ctrl+P or Cmd+P). Keep the scale at 100%.</p>',
@@ -3168,14 +3185,14 @@
       : '';
     return [
       '<!doctype html>',
-      '<html lang="en">',
+      '<html lang="en"' + wsCvdAttr(options) + '>',
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
       '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">',
       '<meta name="referrer" content="no-referrer">',
       '<title>' + wsEsc(model.title) + ' \u2014 Teacher Key &amp; Read-Aloud Script</title>',
-      '<style>' + WS_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + '.ws-key-standalone{margin-top:0;padding-top:0;border-top:none;break-before:auto;page-break-before:auto}</style>',
+      '<style>' + WS_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + wsCvdCss(options) + '.ws-key-standalone{margin-top:0;padding-top:0;border-top:none;break-before:auto;page-break-before:auto}</style>',
       '</head>',
       '<body class="ws-density-' + wsEsc(model.density || 'standard') + '" data-font-family="' + wsEsc(model.fontFamily) + '" data-page-size="' + wsEsc(model.pageSize) + '" data-form="' + wsEsc(model.form) + '">',
       '<p class="ws-noprint">Teacher copy only. Print from your browser menu (Ctrl+P or Cmd+P).</p>',
@@ -4477,10 +4494,13 @@
       '.sc-checks{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:9.5pt}',
       '.sc-focus-lbl{margin:0 0 4px;font-size:10pt;font-weight:700}',
       '.sc-note-val{margin:2px 0 6px;font-size:10pt}',
-      '.sc-line{height:22px;border-bottom:1px solid #000;margin-bottom:4px}'
-    ].join('');
+      '.sc-line{height:22px;border-bottom:1px solid #000;margin-bottom:4px}',
+      ':focus-visible{outline:3px solid #000000;outline-offset:2px}',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}',
+      '@media (forced-colors:active){body,.sc-summary{background:Canvas;color:CanvasText;border-color:CanvasText}}'
+    ].join('') + wsCvdCss(options);
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+    return '<!doctype html>\n<html lang="en"' + wsCvdAttr(options) + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + wsEsc(title) + ' \u2014 Teacher Record &amp; Scoring Sheet</title>\n'
@@ -5107,14 +5127,14 @@
 
     return [
       '<!doctype html>',
-      '<html lang="en">',
+      '<html lang="en"' + wsCvdAttr(options) + '>',
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
       '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">',
       '<meta name="referrer" content="no-referrer">',
       '<title>' + wsEsc(model.title) + ' \u2014 Vocabulary Practice Worksheet</title>',
-      '<style>' + VOCAB_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + '</style>',
+      '<style>' + VOCAB_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + wsCvdCss(options) + '</style>',
       '</head>',
       '<body class="ws-density-' + wsEsc(model.density || 'standard') + '" data-font-family="' + wsEsc(model.fontFamily) + '" data-page-size="' + wsEsc(model.pageSize) + '" data-form="' + wsEsc(model.form) + '"' + (model.easier ? ' data-easier="true"' : '') + '>',
       '<p class="ws-noprint">Print from your browser menu (Ctrl+P or Cmd+P). Keep the scale at 100%.</p>',
@@ -5190,14 +5210,14 @@
     }
     return [
       '<!doctype html>',
-      '<html lang="en">',
+      '<html lang="en"' + wsCvdAttr(options) + '>',
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
       '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">',
       '<meta name="referrer" content="no-referrer">',
       '<title>' + wsEsc(model.title) + ' \u2014 Teacher Answer Key</title>',
-      '<style>' + VOCAB_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + '.ws-key-standalone{margin-top:0;padding-top:0;border-top:none;break-before:auto;page-break-before:auto}</style>',
+      '<style>' + VOCAB_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + wsCvdCss(options) + '.ws-key-standalone{margin-top:0;padding-top:0;border-top:none;break-before:auto;page-break-before:auto}</style>',
       '</head>',
       '<body class="ws-density-' + wsEsc(model.density || 'standard') + '" data-font-family="' + wsEsc(model.fontFamily) + '" data-page-size="' + wsEsc(model.pageSize) + '" data-form="' + wsEsc(model.form) + '">',
       '<p class="ws-noprint">Teacher copy only. Print from your browser menu (Ctrl+P or Cmd+P).</p>',
@@ -5368,14 +5388,14 @@
 
     return [
       '<!doctype html>',
-      '<html lang="en">',
+      '<html lang="en"' + wsCvdAttr(rawOptions) + '>',
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
       '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">',
       '<meta name="referrer" content="no-referrer">',
       '<title>' + wsEsc(model.title) + ' \u2014 Frayer Models</title>',
-      '<style>' + FRAYER_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + '</style>',
+      '<style>' + FRAYER_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + wsCvdCss(rawOptions) + '</style>',
       '</head>',
       '<body data-frayer="true" data-font-family="' + wsEsc(model.fontFamily) + '" data-page-size="' + wsEsc(model.pageSize) + '">',
       '<p class="ws-noprint">Print from your browser menu (Ctrl+P or Cmd+P). Keep the scale at 100%.</p>',
@@ -5405,7 +5425,10 @@
     '.fc-write-line{width:100%;height:12mm;border-bottom:0.45mm solid #808080}',
     '.fc-empty{background:#ffffff}',
     '@media screen{.fc-page{margin-bottom:18px;border:1px solid #808080}}',
-    '@media print{body{margin:0;max-width:none;padding:0}.ws-noprint{display:none}.fc-page{margin:0;border:none}}'
+    '@media print{body{margin:0;max-width:none;padding:0}.ws-noprint{display:none}.fc-page{margin:0;border:none}}',
+    ':focus-visible{outline:3px solid #000000;outline-offset:2px}',
+    '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}',
+    '@media (forced-colors:active){body,.fc-card,.fc-page{background:Canvas;color:CanvasText;border-color:CanvasText}}'
   ].join('');
 
   function buildVocabDuplexFlashcardsHtml(rawState, rawOptions) {
@@ -5520,14 +5543,14 @@
 
     return [
       '<!doctype html>',
-      '<html lang="en">',
+      '<html lang="en"' + wsCvdAttr(rawOptions) + '>',
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
       '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">',
       '<meta name="referrer" content="no-referrer">',
       '<title>' + wsEsc(model.title) + ' \u2014 2-Sided Study Flashcards</title>',
-      '<style>' + DUPLEX_FLASHCARD_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + '</style>',
+      '<style>' + DUPLEX_FLASHCARD_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + wsCvdCss(rawOptions) + '</style>',
       '</head>',
       '<body data-duplex-flashcards="true" data-font-family="' + wsEsc(model.fontFamily) + '" data-page-size="' + wsEsc(model.pageSize) + '">',
       '<p class="ws-noprint">Print double-sided (flip on long edge) at 100% scale, then cut along the dashed lines. Odd pages = word fronts; even pages = horizontally mirrored definitions.</p>',
@@ -6025,14 +6048,14 @@
 
     return [
       '<!doctype html>',
-      '<html lang="' + wsEsc(model.lang) + '"' + (model.isRtl ? ' dir="rtl"' : '') + '>',
+      '<html lang="' + wsEsc(model.lang) + '"' + (model.isRtl ? ' dir="rtl"' : '') + wsCvdAttr(rawOptions) + '>',
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
       '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">',
       '<meta name="referrer" content="no-referrer">',
       '<title>' + wsEsc(model.title) + ' \u2014 Read-Along Worksheet</title>',
-      '<style>' + RA_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + '</style>',
+      '<style>' + RA_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + wsCvdCss(rawOptions) + '</style>',
       '</head>',
       '<body class="ws-density-' + wsEsc(model.density || 'standard') + '" data-font-family="' + wsEsc(model.fontFamily || 'arial') + '" data-page-size="' + wsEsc(model.pageSize || 'letter') + '">',
       '<p class="ws-noprint">Print from your browser menu (Ctrl+P or Cmd+P). Keep the scale at 100%.</p>',
@@ -6093,14 +6116,14 @@
     }
     return [
       '<!doctype html>',
-      '<html lang="' + wsEsc(model.lang) + '"' + (model.isRtl ? ' dir="rtl"' : '') + '>',
+      '<html lang="' + wsEsc(model.lang) + '"' + (model.isRtl ? ' dir="rtl"' : '') + wsCvdAttr(rawOptions) + '>',
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
       '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">',
       '<meta name="referrer" content="no-referrer">',
       '<title>' + wsEsc(model.title) + ' \u2014 Teacher Answer Key</title>',
-      '<style>' + RA_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + '.ws-key-standalone{margin-top:0;padding-top:0;border-top:none;break-before:auto;page-break-before:auto}</style>',
+      '<style>' + RA_STANDALONE_CSS + wsPageAndFontCss(model.fontFamily, model.pageSize) + wsCvdCss(rawOptions) + '.ws-key-standalone{margin-top:0;padding-top:0;border-top:none;break-before:auto;page-break-before:auto}</style>',
       '</head>',
       '<body class="ws-density-' + wsEsc(model.density || 'standard') + '" data-font-family="' + wsEsc(model.fontFamily || 'arial') + '" data-page-size="' + wsEsc(model.pageSize || 'letter') + '">',
       '<p class="ws-noprint">Teacher copy only. Print from your browser menu (Ctrl+P or Cmd+P).</p>',
@@ -7292,11 +7315,14 @@ function createWordSoundsTeachingFocus() {
     if (!model.isCheckMode && !model.empty && model.sections && model.sections.length) {
       bodyParts.push('<div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div>');
     }
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">'
+    return '<!doctype html><html lang="en"' + wsCvdAttr(o) + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'
       + '<title>' + wsEsc(model.title + ' - ' + model.packetTitle) + '</title><style>'
       + '@page{size:' + pageSize + ';margin:12mm}body{font:10.5pt/1.38 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#111;background:#fff;max-width:740px;margin:0 auto;padding:16px}'
       + '@media print{body{padding:0;max-width:none}}'
+      + ':focus-visible{outline:3px solid #000000;outline-offset:2px}'
+      + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}'
+      + '@media (forced-colors:active){body,.di-box,.di-sec,.di-paper-log,.box{background:Canvas;color:CanvasText;border-color:CanvasText}}'
       + '.di-head{border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:10px;break-inside:avoid;page-break-inside:avoid}.di-head h1{margin:0 0 2px;font-size:16pt}.di-sub,.di-obj,.di-note,.di-tag,.di-long,.di-howto{margin:3px 0}.di-note{font-size:9.5pt;font-weight:700}.di-long{font-weight:700;border:1px solid #111;padding:4px 7px}.di-howto{font-size:9.5pt}'
       + '.di-box,.di-sec{border:1px solid #444;border-radius:8px;padding:7px 10px;margin:0 0 9px}.di-box{break-inside:avoid;page-break-inside:avoid}.di-follow-line{margin:3px 0}'
       + '.di-keep,.di-group{break-inside:avoid;page-break-inside:avoid}.di-break{break-before:page;page-break-before:always}'
@@ -7308,6 +7334,7 @@ function createWordSoundsTeachingFocus() {
       + '.di-foot{font-size:9pt;margin-top:8px;border-top:1px solid #999;padding-top:6px;break-inside:avoid;page-break-inside:avoid}'
       + '.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:8px 0;font-size:9.5pt;break-inside:avoid;page-break-inside:avoid}'
       + '.box{border:1px solid #444;padding:6px 8px;margin-top:6px;break-inside:avoid;page-break-inside:avoid}'
+      + wsCvdCss(o)
       + '</style></head><body><header class="di-head">' + headParts.join('') + '</header>' + bodyParts.join('') + '</body></html>';
   }
 
@@ -9204,6 +9231,116 @@ function createWordSoundsTeachingFocus() {
 
   function create(doc, win) {
     var view = null, nodes = {}, state = null, cardsOwn = null, pictures = Object.create(null), run = 0, opener = null, busy = false, note = '', syllableNote = '', docEscBound = false;
+    var pcCvdBar = null;
+    function ensurePcSrStatus() {
+      var node = doc.getElementById ? doc.getElementById('pc-sr-status') : null;
+      if (!node && doc && doc.body) {
+        node = doc.createElement('div');
+        node.id = 'pc-sr-status';
+        node.className = 'sr-only';
+        node.setAttribute('role', 'status');
+        node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+        doc.body.appendChild(node);
+      }
+      return node;
+    }
+    function announcePc(msg) {
+      var node = ensurePcSrStatus();
+      if (node) node.textContent = String(msg == null ? '' : msg);
+    }
+    function prefersReducedMotion() {
+      try {
+        return !!(win && typeof win.matchMedia === 'function'
+          && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (_) {
+        return false;
+      }
+    }
+    function scrollIntoViewRespectingMotion(node, opts) {
+      if (!node || typeof node.scrollIntoView !== 'function') return;
+      var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+      var block = (opts && opts.block) || 'center';
+      try { node.scrollIntoView({ behavior: behavior, block: block }); }
+      catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+    }
+    function isEditableTarget(target) {
+      if (!target) return false;
+      var tag = target.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+    }
+    function wireRovingButtons(container, selector) {
+      if (!container || container.getAttribute('data-roving-wired') === '1') return;
+      container.setAttribute('data-roving-wired', '1');
+      container.addEventListener('keydown', function (ev) {
+        if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+        var k = ev.key;
+        if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+        var items = Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (n) { return !n.hidden && !n.disabled; });
+        if (items.length < 2) return;
+        var idx = items.indexOf(doc.activeElement);
+        if (idx < 0) return;
+        ev.preventDefault();
+        var next = idx;
+        if (k === 'ArrowRight') next = (idx + 1) % items.length;
+        else if (k === 'ArrowLeft') next = (idx - 1 + items.length) % items.length;
+        else if (k === 'Home') next = 0;
+        else if (k === 'End') next = items.length - 1;
+        if (items[next] && typeof items[next].focus === 'function') items[next].focus();
+      });
+    }
+    function isPcCvdOn() {
+      return !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+    }
+    function applyPcCvdPalette(on) {
+      var active = !!on;
+      if (doc && doc.documentElement) {
+        if (active) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      Array.prototype.forEach.call(doc.querySelectorAll('[data-cvd-toggle="1"]'), function (btn) {
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+      });
+    }
+    function togglePcCvdPalette() {
+      var next = !isPcCvdOn();
+      applyPcCvdPalette(next);
+      announcePc(next ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    }
+    function ensurePcCvdBar() {
+      if (pcCvdBar && doc.body && doc.body.contains(pcCvdBar)) return pcCvdBar;
+      if (!doc || !doc.body) return null;
+      var bar = doc.createElement('div');
+      bar.id = 'pc-cvd-bar';
+      bar.className = 'pc pc-cvd-bar no-print';
+      bar.hidden = true;
+      var active = isPcCvdOn();
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.id = 'pc-cvd-toggle';
+      btn.className = 'btn btn-small';
+      btn.setAttribute('data-cvd-toggle', '1');
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+      btn.addEventListener('click', togglePcCvdPalette);
+      bar.appendChild(btn);
+      doc.body.appendChild(bar);
+      pcCvdBar = bar;
+      return pcCvdBar;
+    }
+    function syncPcCvdBarVisibility() {
+      if (!pcCvdBar) return;
+      var anyOpen = !!(
+        (view && !view.hidden) ||
+        (wsView && !wsView.hidden) ||
+        (vocabView && !vocabView.hidden) ||
+        (raView && !raView.hidden) ||
+        (audioView && !audioView.hidden) ||
+        (diView && !diView.hidden)
+      );
+      pcCvdBar.hidden = !anyOpen;
+    }
     var picFileInput = null, picUploadTarget = null;
     var options = { size: DEFAULT_SIZE, shows: 'both', lines: true, syllables: false, pages: 'both' };
     var loadingSyllables = false;
@@ -9377,6 +9514,13 @@ function createWordSoundsTeachingFocus() {
         else if (vocabOpen) closeVocabWorksheet();
         else if (wsOpen) closeWorksheet();
         else close();
+        syncPcCvdBarVisibility();
+        announcePc('Closed print view.');
+        return;
+      }
+      if (!event.defaultPrevented && (event.key === 'c' || event.key === 'C') && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing && event.keyCode !== 229 && !isEditableTarget(event.target)) {
+        event.preventDefault();
+        togglePcCvdPalette();
         return;
       }
       if (audioOpen && !event.defaultPrevented) {
@@ -9570,6 +9714,7 @@ function createWordSoundsTeachingFocus() {
           if (!input.checked) return;
           options[name] = name === 'size' ? sizeOf(input.value) : input.value;
           syncOptionClasses();
+          announcePc(legend + ': ' + row[1] + '.');
           if (name === 'shows' && options.shows === 'word' && note === TEXT.gotNone) note = '';
           if (name === 'shows' && options.shows !== 'word' && state && !state.pictures && (state.symbols || state.own || state.matcher)) {
             state.pictures = true;
@@ -9601,11 +9746,18 @@ function createWordSoundsTeachingFocus() {
       bar.appendChild(nodes.heading);
       nodes.said = el('p', 'pc-said');
       nodes.said.setAttribute('role', 'status');
+      nodes.said.setAttribute('aria-live', 'polite');
+      nodes.said.setAttribute('aria-atomic', 'true');
       bar.appendChild(nodes.said);
       var actions = el('p', 'pc-actions');
       nodes.print = el('button', 'btn btn-primary', TEXT.print);
       nodes.print.type = 'button';
-      nodes.print.addEventListener('click', function () { if (!busy && state && state.words.length) win.print(); });
+      nodes.print.addEventListener('click', function () {
+        if (!busy && state && state.words.length) {
+          announcePc('Printing ' + count(state.words.length, 'word') + '.');
+          win.print();
+        }
+      });
       nodes.docx = el('button', 'btn', 'Download Word cards (.docx)');
       nodes.docx.type = 'button';
       nodes.docx.id = 'pc-cards-docx';
@@ -9616,6 +9768,7 @@ function createWordSoundsTeachingFocus() {
       actions.appendChild(nodes.print);
       actions.appendChild(nodes.docx);
       actions.appendChild(nodes.back);
+      wireRovingButtons(actions, 'button');
       bar.appendChild(actions);
       nodes.tip = el('p', 'pc-hint', TEXT.tip);
       bar.appendChild(nodes.tip);
@@ -9908,6 +10061,9 @@ function createWordSoundsTeachingFocus() {
     function cardOf(word) {
       var shows = cardsShow(), picture = shows !== 'word' ? pictures[word] : null;
       var card = el('li', 'pc-card ' + lengthClass(word));
+      var cardCue = picture ? (picture.set === 'own' ? 'own-picture' : 'symbol-picture') : 'word-only';
+      card.setAttribute('data-cvd-cue', cardCue);
+      card.setAttribute('data-pc-card-cue', cardCue);
       if (picture) {
         var img = el('img', 'pc-pic');
         img.src = picture.uri;
@@ -9933,6 +10089,7 @@ function createWordSoundsTeachingFocus() {
       var shown = cardsShow() === 'word' ? Object.create(null) : pictures;
       pages.forEach(function (page, i) {
         var sheet = el('section', 'pc-sheet pc-cards pc-per-' + options.size + (options.lines ? ' pc-lines' : ' pc-nolines'));
+        sheet.setAttribute('data-cvd-cue', options.lines ? 'cut-lines' : 'no-lines');
         var label = fill(TEXT.cardsPage, { n: i + 1, of: pages.length });
         sheet.setAttribute('aria-label', label);
         var grid = el('ul', 'pc-grid pc-cols-' + size.cols + ' pc-rows-' + size.rows);
@@ -9948,6 +10105,7 @@ function createWordSoundsTeachingFocus() {
     }
     function listPage(words) {
       var sheet = el('section', 'pc-sheet pc-list');
+      sheet.setAttribute('data-cvd-cue', 'word-list');
       sheet.setAttribute('aria-label', TEXT.listHeading);
       sheet.appendChild(el('h2', 'pc-list-title', state.title || TEXT.title));
       sheet.appendChild(el('p', 'pc-list-sub', TEXT.listHeading + ': ' + count(words.length, 'word') + '.'));
@@ -10035,6 +10193,8 @@ function createWordSoundsTeachingFocus() {
     }
 
     function open(given) {
+      ensurePcSrStatus();
+      ensurePcCvdBar();
       if (!view) build();
       if (wsView && !wsView.hidden) { wsRun++; wsView.hidden = true; }
       if (vocabView && !vocabView.hidden) { vocabRun++; vocabView.hidden = true; }
@@ -10068,6 +10228,7 @@ function createWordSoundsTeachingFocus() {
         docEscBound = true;
       }
       doc.body.classList.add('pc-on');
+      syncPcCvdBarVisibility();
       draw();
       if (typeof win.scrollTo === 'function') { try { win.scrollTo(0, 0); } catch (_) {} }
       nodes.heading.focus();
@@ -10086,6 +10247,7 @@ function createWordSoundsTeachingFocus() {
         docEscBound = false;
       }
       doc.body.classList.remove('pc-on');
+      syncPcCvdBarVisibility();
       while (nodes.sheets.firstChild) nodes.sheets.removeChild(nodes.sheets.firstChild);
       if (opener && typeof opener.focus === 'function' && doc.contains(opener)) opener.focus();
     }
@@ -10350,28 +10512,64 @@ function createWordSoundsTeachingFocus() {
       doc.documentElement.setAttribute('data-pc-page-size', ps);
     }
     function openTeacherKeyPrintWindow(html, statusEl) {
+      var markup = String(html || '');
       var w = null;
-      try { w = win && typeof win.open === 'function' ? win.open('', '_blank') : null; } catch (_) { w = null; }
-      if (!w) {
-        if (statusEl) statusEl.textContent = 'Allow pop-ups for this page to open the separate Teacher Key printout.';
-        return false;
+      var blobUrl = '';
+      if (win && typeof win.Blob === 'function' && win.URL && typeof win.URL.createObjectURL === 'function' && typeof win.open === 'function') {
+        try {
+          blobUrl = win.URL.createObjectURL(new win.Blob([markup], { type: 'text/html;charset=utf-8' }));
+          w = win.open(blobUrl, '_blank');
+        } catch (_) {
+          w = null;
+        }
       }
-      try { w.opener = null; } catch (_) {}
-      try {
-        w.document.open();
-        w.document.write(html);
-        w.document.close();
-      } catch (_) {
-        if (statusEl) statusEl.textContent = 'Could not open the separate Teacher Key window.';
-        return false;
+      if (w) {
+        try { w.opener = null; } catch (_) {}
+        if (statusEl) statusEl.textContent = 'Opened separate Teacher Key / Read-Aloud printout window.';
+        if (typeof win.setTimeout === 'function') {
+          win.setTimeout(function () {
+            try { if (typeof w.focus === 'function') w.focus(); if (typeof w.print === 'function') w.print(); } catch (_) {}
+          }, 250);
+          if (blobUrl && win.URL && typeof win.URL.revokeObjectURL === 'function') {
+            win.setTimeout(function () { try { win.URL.revokeObjectURL(blobUrl); } catch (_) {} }, 60000);
+          }
+        }
+        return true;
       }
-      if (statusEl) statusEl.textContent = 'Opened separate Teacher Key / Read-Aloud printout window.';
-      if (typeof win.setTimeout === 'function') {
-        win.setTimeout(function () {
-          try { if (typeof w.focus === 'function') w.focus(); if (typeof w.print === 'function') w.print(); } catch (_) {}
-        }, 250);
+      if (blobUrl && win && win.URL && typeof win.URL.revokeObjectURL === 'function') {
+        try { win.URL.revokeObjectURL(blobUrl); } catch (_) {}
       }
-      return true;
+      if (doc && doc.body && typeof doc.createElement === 'function') {
+        try {
+          var existing = doc.getElementById && doc.getElementById('pc-teacher-key-print-frame');
+          if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+          var frame = doc.createElement('iframe');
+          frame.id = 'pc-teacher-key-print-frame';
+          frame.setAttribute('aria-hidden', 'true');
+          frame.setAttribute('tabindex', '-1');
+          frame.className = 'sr-only';
+          var cleanup = function () {
+            try { if (frame.parentNode) frame.parentNode.removeChild(frame); } catch (_) {}
+          };
+          frame.onload = function () {
+            try {
+              var fw = frame.contentWindow;
+              if (fw) {
+                if (typeof fw.addEventListener === 'function') fw.addEventListener('afterprint', cleanup, { once: true });
+                if (typeof fw.focus === 'function') fw.focus();
+                if (typeof fw.print === 'function') fw.print();
+              }
+            } catch (_) {}
+            if (win && typeof win.setTimeout === 'function') win.setTimeout(cleanup, 60000);
+          };
+          frame.srcdoc = markup;
+          doc.body.appendChild(frame);
+          if (statusEl) statusEl.textContent = 'Opened separate Teacher Key / Read-Aloud printout frame.';
+          return true;
+        } catch (_) {}
+      }
+      if (statusEl) statusEl.textContent = 'Allow pop-ups for this page to open the separate Teacher Key printout.';
+      return false;
     }
     function appendBilingualHeaderDom(sheet, model) {
       var pack = model && model.bilingual;
@@ -15587,7 +15785,7 @@ function createWordSoundsTeachingFocus() {
             lastJumpIdx = nextIdx;
             var target = rowControls[nextIdx];
             if (target) {
-              if (typeof target.li.scrollIntoView === 'function') { try { target.li.scrollIntoView({ block: 'center' }); } catch (_) {} }
+              scrollIntoViewRespectingMotion(target.li, { block: 'center' });
               if (target.missBtn && typeof target.missBtn.focus === 'function') target.missBtn.focus();
             }
           });
@@ -15831,7 +16029,8 @@ function createWordSoundsTeachingFocus() {
             if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           };
-          var day = new Date().toISOString().slice(0, 10);
+          var nowD = new Date();
+          var day = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
           var titleStr = (diModel && diModel.packetTitle) || 'Teacher script';
           var csvRows = [['date', 'script', 'item', 'status'].map(csvCell).join(',')];
           rowControls.forEach(function (rc) {
@@ -15857,7 +16056,7 @@ function createWordSoundsTeachingFocus() {
             } finally {
               if (a.parentNode) a.parentNode.removeChild(a);
               if (typeof root.setTimeout === 'function') {
-                root.setTimeout(function () { try { UrlApi.revokeObjectURL(u); } catch (_) {} }, okDl ? 5000 : 0);
+                root.setTimeout(function () { try { UrlApi.revokeObjectURL(u); } catch (_) {} }, okDl ? 15000 : 0);
               } else {
                 try { UrlApi.revokeObjectURL(u); } catch (_) {}
               }

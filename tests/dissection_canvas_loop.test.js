@@ -109,7 +109,7 @@ describe('dissection canvas animation loop', () => {
       expect(source).toContain('fillReadableSpecimenText(line, labelTextX');
       expect(source).toContain("var screenLayerLabel = screenLayerDef.icon + ' ' + screenLayerDef.name + ' Layer';");
       expect(source).toContain('ctx.fillText(screenLayerLabel, 25, layerPillY + 18 * screenGuideScale);');
-      expect(source).toContain("canvasCoarsePointer ? 'select to expand' : 'hover to expand'");
+      expect(source).toContain("canvasCoarsePointer ? 'tap for the name' : 'hover for the name'");
       expect(source).toContain('var fullLabel = !d.quizMode &&');
       expect(source).toContain('if (!d.quizMode && screenCompactCount > 0) {');
       expect(source).toContain('} else if (!d.quizMode && layout.showCallout) {');
@@ -213,7 +213,7 @@ describe('dissection canvas animation loop', () => {
       expect(source).toContain("var screenPhysiologyHudReserve = !d.quizMode && (d.livingFunctionEnabled || (activeCanvasTraceKey && activeLayer === 'organs')) ? 76 : 0;");
       expect(finalScreenSource).toContain('H - guidedScreenHeight - 14 - screenPhysiologyHudReserve');
       expect(finalGuidanceSource).not.toContain('screenPromptText');
-      expect(source).toMatch(/if \(!d\.quizMode\) \{\s*ctx\.font='6px Inter, system-ui';ctx\.fillStyle='rgba\(254,226,226,0\.58\)';fillReadableSpecimenText\('thorax'/);
+      expect(source).toMatch(/if \(!d\.quizMode\) \{\s*ctx\.globalAlpha = 1; ctx\.font='700 9px Inter, system-ui';ctx\.fillStyle='rgba\(255,241,236,0\.86\)';[^{}\n]*fillReadableSpecimenText\('thorax'/);
       expect(source).toMatch(/if \(!d\.quizMode\) \{\s*ctx\.font = '6px Inter, system-ui'; ctx\.fillStyle = 'rgba\(254,240,138,0\.58\)';\s*fillReadableSpecimenText\('Area centralis'/);
       expect(source).toMatch(/if \(!d\.quizMode\) \{\s*ctx\.font = '7px Inter, system-ui'; ctx\.fillStyle = '#fbbf24';\s*drawClampedSpecimenCaption\(ctx, canvas, 'Refracted light'/);
       expect(source).toContain("if (spec.bodyShape !== 'heart' || !d.livingFunctionEnabled || d.quizMode || (activeCanvasTraceKey && activeLayer === 'organs')) return;");

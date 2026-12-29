@@ -1,0 +1,3228 @@
+{
+  "version": "1.0.0",
+  "defaultLang": "en",
+  "order": [
+    "en",
+    "fr",
+    "pt",
+    "es",
+    "ar",
+    "so",
+    "sw",
+    "ht",
+    "vi",
+    "zh",
+    "ln",
+    "rw"
+  ],
+  "intakeAddress": "14 Locust St, Portland, ME 04101",
+  "honestTranslationNote": "Community translations cover all 12 official Portland Public Schools vital-document languages to support adult learners; native-speaker review and phrasing suggestions from PAE staff, tutors, and community members are always welcome.",
+  "i18n": {
+    "en": {
+      "code": "en",
+      "nativeName": "English",
+      "dir": "ltr",
+      "strings": {
+        "sectionTitle": "Guided Daily Learning Paths",
+        "sectionSubtitle": "Pick one path and follow 4 short steps a day.",
+        "tagline": "15 min/day · Works offline on your phone",
+        "startLesson": "Start Lesson",
+        "continueLesson": "Continue Lesson",
+        "stepOf4": "Step {step} of 4",
+        "back": "Back",
+        "nextStep": "Next Step",
+        "completeLesson": "Complete Lesson",
+        "lessonComplete": "Lesson Complete!",
+        "browseAllTabs": "Browse All 8 Studio Tabs",
+        "printProgressSlip": "Print My Progress & TVM Slip",
+        "openFullActivity": "Open Full Activity",
+        "dayLabel": "Day {n}",
+        "statusCompleted": "Completed",
+        "statusCurrent": "Current",
+        "statusUpNext": "Up Next",
+        "listenEnglish": "Listen (English)",
+        "listenNative": "Listen ({lang})",
+        "minutesShort": "~{min} min",
+        "tvmUnitLabel": "TVM Unit",
+        "intakeSignOff": "Bring this slip to 14 Locust St, Portland, ME for PAE intake & TVM credit.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "Newcomer & Waitlist Starter",
+            "summary": "Audio-first alphabet, survival sight words, Portland safety signs, and 12-language everyday phrases.",
+            "levelBadge": "Pre-Lit / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "Work & Portland Life",
+            "summary": "Portland workplace role-plays, authentic CASAS documents, Northstar digital skills, and NMRC interviews.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "Citizenship & Maine Driving",
+            "summary": "All 100 USCIS civics prompts (with 65/20 markers), reading/writing dictation, N-400, and Maine BMV road signs.",
+            "levelBadge": "USCIS + BMV"
+          }
+        }
+      }
+    },
+    "fr": {
+      "code": "fr",
+      "nativeName": "Français",
+      "dir": "ltr",
+      "strings": {
+        "sectionTitle": "Parcours guidés quotidiens",
+        "sectionSubtitle": "Choisissez un parcours et suivez 4 courtes étapes par jour.",
+        "tagline": "15 min/jour · Fonctionne hors ligne sur votre téléphone",
+        "startLesson": "Commencer la leçon",
+        "continueLesson": "Continuer la leçon",
+        "stepOf4": "Étape {step} sur 4",
+        "back": "Retour",
+        "nextStep": "Étape suivante",
+        "completeLesson": "Terminer la leçon",
+        "lessonComplete": "Leçon terminée !",
+        "browseAllTabs": "Parcourir les 8 onglets du studio",
+        "printProgressSlip": "Imprimer ma fiche de progrès et TVM",
+        "openFullActivity": "Ouvrir l’activité complète",
+        "dayLabel": "Jour {n}",
+        "statusCompleted": "Terminé",
+        "statusCurrent": "En cours",
+        "statusUpNext": "À suivre",
+        "listenEnglish": "Écouter (anglais)",
+        "listenNative": "Écouter ({lang})",
+        "minutesShort": "~{min} min",
+        "tvmUnitLabel": "Unité TVM",
+        "intakeSignOff": "Apportez cette fiche au 14 Locust St, Portland, ME pour l’accueil PAE et vos crédits TVM.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "Débutant et liste d’attente",
+            "summary": "Alphabet audio, mots essentiels, panneaux de sécurité à Portland et phrases quotidiennes en 12 langues.",
+            "levelBadge": "Pré-alpha / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "Travail et vie à Portland",
+            "summary": "Jeux de rôle professionnels, documents CASAS réels, compétences numériques Northstar et entretiens NMRC.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "Citoyenneté et conduite dans le Maine",
+            "summary": "Les 100 questions civiques USCIS (repères 65/20), lecture/dictée, N-400 et panneaux routiers du Maine BMV.",
+            "levelBadge": "USCIS + BMV"
+          }
+        }
+      }
+    },
+    "pt": {
+      "code": "pt",
+      "nativeName": "Português",
+      "dir": "ltr",
+      "strings": {
+        "sectionTitle": "Percursos Guiados Diários",
+        "sectionSubtitle": "Escolha um percurso e siga 4 passos curtos por dia.",
+        "tagline": "15 min/dia · Funciona sem internet no telemóvel",
+        "startLesson": "Iniciar Lição",
+        "continueLesson": "Continuar Lição",
+        "stepOf4": "Passo {step} de 4",
+        "back": "Voltar",
+        "nextStep": "Próximo Passo",
+        "completeLesson": "Concluir Lição",
+        "lessonComplete": "Lição Concluída!",
+        "browseAllTabs": "Ver Todos os 8 Separadores do Estúdio",
+        "printProgressSlip": "Imprimir o Meu Progresso e Ficha TVM",
+        "openFullActivity": "Abrir Atividade Completa",
+        "dayLabel": "Dia {n}",
+        "statusCompleted": "Concluído",
+        "statusCurrent": "Atual",
+        "statusUpNext": "Seguinte",
+        "listenEnglish": "Ouvir (Inglês)",
+        "listenNative": "Ouvir ({lang})",
+        "minutesShort": "~{min} min",
+        "tvmUnitLabel": "Unidade TVM",
+        "intakeSignOff": "Traga esta folha para 14 Locust St, Portland, ME para registo PAE e crédito TVM.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "Iniciante e Lista de Espera",
+            "summary": "Alfabeto em áudio, palavras essenciais, sinais de segurança em Portland e frases do dia a dia em 12 línguas.",
+            "levelBadge": "Pré-Lit / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "Trabalho e Vida em Portland",
+            "summary": "Simulações de trabalho em Portland, documentos CASAS reais, competências digitais Northstar e entrevistas NMRC.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "Cidadania e Condução no Maine",
+            "summary": "Todas as 100 perguntas de civismo USCIS (marcadores 65/20), leitura/ditado, N-400 e sinais de trânsito BMV do Maine.",
+            "levelBadge": "USCIS + BMV"
+          }
+        }
+      }
+    },
+    "es": {
+      "code": "es",
+      "nativeName": "Español",
+      "dir": "ltr",
+      "strings": {
+        "sectionTitle": "Rutas Guiadas Diarias de Estudio",
+        "sectionSubtitle": "Elija una ruta y siga 4 pasos cortos al día.",
+        "tagline": "15 min/día · Funciona sin internet en su teléfono",
+        "startLesson": "Comenzar Lección",
+        "continueLesson": "Continuar Lección",
+        "stepOf4": "Paso {step} de 4",
+        "back": "Atrás",
+        "nextStep": "Siguiente Paso",
+        "completeLesson": "Completar Lección",
+        "lessonComplete": "¡Lección Completada!",
+        "browseAllTabs": "Explorar las 8 Pestañas del Estudio",
+        "printProgressSlip": "Imprimir Mi Progreso y Comprobante TVM",
+        "openFullActivity": "Abrir Actividad Completa",
+        "dayLabel": "Día {n}",
+        "statusCompleted": "Completado",
+        "statusCurrent": "Actual",
+        "statusUpNext": "Siguiente",
+        "listenEnglish": "Escuchar (Inglés)",
+        "listenNative": "Escuchar ({lang})",
+        "minutesShort": "~{min} min",
+        "tvmUnitLabel": "Unidad TVM",
+        "intakeSignOff": "Traiga este comprobante a 14 Locust St, Portland, ME para registro de PAE y crédito TVM.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "Inicio para Recién Llegados y Lista de Espera",
+            "summary": "Alfabeto con audio, palabras esenciales, señales de seguridad de Portland y frases diarias en 12 idiomas.",
+            "levelBadge": "Pre-Lit / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "Trabajo y Vida en Portland",
+            "summary": "Diálogos laborales de Portland, documentos auténticos CASAS, habilidades digitales Northstar y entrevistas NMRC.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "Ciudadanía y Manejo en Maine",
+            "summary": "Las 100 preguntas cívicas de USCIS (marcas 65/20), lectura y dictado, N-400 y señales viales del BMV de Maine.",
+            "levelBadge": "USCIS + BMV"
+          }
+        }
+      }
+    },
+    "ar": {
+      "code": "ar",
+      "nativeName": "العربية",
+      "dir": "rtl",
+      "strings": {
+        "sectionTitle": "مسارات التعلّم اليومية الموجّهة",
+        "sectionSubtitle": "اختر مساراً واحداً واتبع 4 خطوات قصيرة كل يوم.",
+        "tagline": "15 دقيقة يومياً · يعمل دون إنترنت على هاتفك",
+        "startLesson": "ابدأ الدرس",
+        "continueLesson": "تابع الدرس",
+        "stepOf4": "الخطوة {step} من 4",
+        "back": "السابق",
+        "nextStep": "الخطوة التالية",
+        "completeLesson": "إكمال الدرس",
+        "lessonComplete": "اكتمل الدرس!",
+        "browseAllTabs": "تصفّح جميع تبويبات المختبر الثمانية",
+        "printProgressSlip": "طباعة ملخص تقدّمي وإيصال TVM",
+        "openFullActivity": "افتح النشاط الكامل",
+        "dayLabel": "اليوم {n}",
+        "statusCompleted": "مكتمل",
+        "statusCurrent": "الحالي",
+        "statusUpNext": "التالي",
+        "listenEnglish": "استمع (بالإنجليزية)",
+        "listenNative": "استمع ({lang})",
+        "minutesShort": "~{min} د",
+        "tvmUnitLabel": "وحدة TVM",
+        "intakeSignOff": "أحضر هذه الورقة إلى 14 Locust St, Portland, ME للتسجيل في PAE واحتساب ساعات TVM.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "مسار المبتدئين وقائمة الانتظار",
+            "summary": "الحروف الصوتية، كلمات البقاء اليومية، لافتات السلامة في بورتلاند وعبارات يومية بـ 12 لغة.",
+            "levelBadge": "ما قبل القراءة / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "العمل والحياة في بورتلاند",
+            "summary": "محادثات العمل في بورتلاند، مستندات CASAS الواقعية، المهارات الرقمية Northstar ومقابلات NMRC.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "الجنسية الأمريكية والقيادة في ولاية مين",
+            "summary": "جميع أسئلة التربية المدنية الـ 100 لـ USCIS (مع علامات 65/20)، القراءة والإملاء، N-400 وإشارات مرور مين.",
+            "levelBadge": "USCIS + BMV"
+          }
+        }
+      }
+    },
+    "so": {
+      "code": "so",
+      "nativeName": "Soomaali",
+      "dir": "ltr",
+      "strings": {
+        "sectionTitle": "Waddooyinka Waxbarashada Maalinlaha ee La Hago",
+        "sectionSubtitle": "Dooro hal waddo oo raac 4 tallaabo oo gaaban maalintii.",
+        "tagline": "15 daqiiqo/maalin · Waxay internet la’aan ku shaqeysaa telefoonkaaga",
+        "startLesson": "Bilow Casharka",
+        "continueLesson": "Sii Wad Casharka",
+        "stepOf4": "Tallaabada {step} ee 4",
+        "back": "Dib u noqo",
+        "nextStep": "Tallaabada Xigta",
+        "completeLesson": "Dhammee Casharka",
+        "lessonComplete": "Casharka Waad Dhammaysay!",
+        "browseAllTabs": "Eeg Dhammaan 8-da Qaybood ee Istuudiyaha",
+        "printProgressSlip": "Daabac Horumarkayga iyo Warqadda TVM",
+        "openFullActivity": "Fur Hawsha Oo Dhan",
+        "dayLabel": "Maalinta {n}",
+        "statusCompleted": "La dhammeeyay",
+        "statusCurrent": "Hadda",
+        "statusUpNext": "Xiga",
+        "listenEnglish": "Dhegeyso (Ingiriisi)",
+        "listenNative": "Dhegeyso ({lang})",
+        "minutesShort": "~{min} daq",
+        "tvmUnitLabel": "Cutubka TVM",
+        "intakeSignOff": "Warqaddan gee 14 Locust St, Portland, ME si loogu diiwaangeliyo saacadaha PAE iyo TVM.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "Bilowga Cusub iyo Liiska Sugitaanka",
+            "summary": "Alifbeetada codka leh, erayada muhiimka ah, calaamadaha badbaadada Portland iyo weedho 12 luqadood ah.",
+            "levelBadge": "Bilow / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "Shaqada iyo Nolosha Portland",
+            "summary": "Wadahadallada goobta shaqada, dukumentiyada dhabta ah ee CASAS, xirfadaha kombiyuutarka Northstar iyo wareysiyada NMRC.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "Muwaadinimada iyo Wadista Baabuurka Maine",
+            "summary": "Dhammaan 100-ka su’aalood ee USCIS (calaamadaha 65/20), akhriska iyo qorista, N-400 iyo calaamadaha waddooyinka BMV Maine.",
+            "levelBadge": "USCIS + BMV"
+          }
+        }
+      }
+    },
+    "sw": {
+      "code": "sw",
+      "nativeName": "Kiswahili",
+      "dir": "ltr",
+      "strings": {
+        "sectionTitle": "Njia Zilizoongozwa za Kujifunza Kila Siku",
+        "sectionSubtitle": "Chagua njia moja na ufuate hatua 4 fupi kila siku.",
+        "tagline": "Dakika 15/siku · Inafanya kazi bila intaneti kwenye simu yako",
+        "startLesson": "Anza Somo",
+        "continueLesson": "Endelea na Somo",
+        "stepOf4": "Hatua {step} kati ya 4",
+        "back": "Nyuma",
+        "nextStep": "Hatua Inayofuata",
+        "completeLesson": "Kamilisha Somo",
+        "lessonComplete": "Somo Limekamilika!",
+        "browseAllTabs": "Vinjari Vichupo Vyote 8 vya Studio",
+        "printProgressSlip": "Chapisha Maendeleo Yangu na Karatasi ya TVM",
+        "openFullActivity": "Fungua Zoezi Kamili",
+        "dayLabel": "Siku ya {n}",
+        "statusCompleted": "Imekamilika",
+        "statusCurrent": "Ya sasa",
+        "statusUpNext": "Inayofuata",
+        "listenEnglish": "Sikiliza (Kiingereza)",
+        "listenNative": "Sikiliza ({lang})",
+        "minutesShort": "~dak {min}",
+        "tvmUnitLabel": "Sehemu ya TVM",
+        "intakeSignOff": "Leta karatasi hii 14 Locust St, Portland, ME kwa usajili wa PAE na alama za TVM.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "Mwanzo kwa Wageni na Orodha ya Kusubiri",
+            "summary": "Alfabeti ya sauti, maneno muhimu ya kila siku, alama za usalama za Portland na misemo ya lugha 12.",
+            "levelBadge": "Awali / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "Kazi na Maisha huko Portland",
+            "summary": "Mazungumzo ya kazini Portland, nyaraka halisi za CASAS, ujuzi wa kidijitali wa Northstar na mahojiano ya NMRC.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "Uraia na Kuendesha Gari Maine",
+            "summary": "Maswali yote 100 ya uraia wa USCIS (alama za 65/20), kusoma na kuandika, N-400 na alama za barabarani za BMV Maine.",
+            "levelBadge": "USCIS + BMV"
+          }
+        }
+      }
+    },
+    "ht": {
+      "code": "ht",
+      "nativeName": "Kreyòl Ayisyen",
+      "dir": "ltr",
+      "strings": {
+        "sectionTitle": "Chemen Aprantisaj Gide Chak Jou",
+        "sectionSubtitle": "Chwazi yon chemen epi swiv 4 ti etap chak jou.",
+        "tagline": "15 minit/jou · Mache san entènèt sou telefòn ou",
+        "startLesson": "Kòmanse Leson",
+        "continueLesson": "Kontinye Leson",
+        "stepOf4": "Etap {step} sou 4",
+        "back": "Retounen",
+        "nextStep": "Pwochen Etap",
+        "completeLesson": "Fini Leson",
+        "lessonComplete": "Leson Fini!",
+        "browseAllTabs": "Gade Tout 8 Onglè Estidyo a",
+        "printProgressSlip": "Enprime Pwogrè Mwen ak Fèy TVM",
+        "openFullActivity": "Ouvri Aktivite Konplè a",
+        "dayLabel": "Jou {n}",
+        "statusCompleted": "Fini",
+        "statusCurrent": "Kounye a",
+        "statusUpNext": "Pwochen",
+        "listenEnglish": "Koute (Anglè)",
+        "listenNative": "Koute ({lang})",
+        "minutesShort": "~{min} min",
+        "tvmUnitLabel": "Inite TVM",
+        "intakeSignOff": "Pote fèy sa a nan 14 Locust St, Portland, ME pou enskripsyon PAE ak kredi TVM.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "Kòmansman pou Nouvo Vini ak Lis Datant",
+            "summary": "Alfabè ak odyo, mo esansyèl, panno sekirite Portland ak fraz chak jou nan 12 lang.",
+            "levelBadge": "Pre-Lit / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "Travay ak Lavi nan Portland",
+            "summary": "Dyalòg travay Portland, dokiman reyèl CASAS, konpetans dijital Northstar ak entèvyou travay NMRC.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "Sitwayènte ak Kondwi nan Maine",
+            "summary": "Tout 100 kesyon sivik USCIS (mak 65/20), lekti ak dikte, N-400 ak panno sikilasyon BMV Maine.",
+            "levelBadge": "USCIS + BMV"
+          }
+        }
+      }
+    },
+    "vi": {
+      "code": "vi",
+      "nativeName": "Tiếng Việt",
+      "dir": "ltr",
+      "strings": {
+        "sectionTitle": "Lộ Trình Học Hằng Ngày Có Hướng Dẫn",
+        "sectionSubtitle": "Chọn một lộ trình và làm theo 4 bước ngắn mỗi ngày.",
+        "tagline": "15 phút/ngày · Dùng ngoại tuyến trên điện thoại",
+        "startLesson": "Bắt Đầu Bài Học",
+        "continueLesson": "Tiếp Tục Bài Học",
+        "stepOf4": "Bước {step} / 4",
+        "back": "Quay Lại",
+        "nextStep": "Bước Tiếp Theo",
+        "completeLesson": "Hoàn Thành Bài Học",
+        "lessonComplete": "Đã Hoàn Thành Bài Học!",
+        "browseAllTabs": "Xem Tất Cả 8 Thẻ Thực Hành",
+        "printProgressSlip": "In Tiến Độ & Phiếu TVM Của Tôi",
+        "openFullActivity": "Mở Hoạt Động Đầy Đủ",
+        "dayLabel": "Ngày {n}",
+        "statusCompleted": "Hoàn thành",
+        "statusCurrent": "Hiện tại",
+        "statusUpNext": "Tiếp theo",
+        "listenEnglish": "Nghe (Tiếng Anh)",
+        "listenNative": "Nghe ({lang})",
+        "minutesShort": "~{min} phút",
+        "tvmUnitLabel": "Đơn vị TVM",
+        "intakeSignOff": "Mang phiếu này đến 14 Locust St, Portland, ME để ghi danh PAE và tính giờ TVM.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "Khởi Đầu Cho Người Mới & Danh Sách Chờ",
+            "summary": "Bảng chữ cái có âm thanh, từ thiết yếu, biển báo an toàn ở Portland và câu giao tiếp 12 ngôn ngữ.",
+            "levelBadge": "Cơ bản / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "Công Việc & Đời Sống Tại Portland",
+            "summary": "Hội thoại nơi làm việc ở Portland, tài liệu thực tế CASAS, kỹ năng số Northstar và phỏng vấn NMRC.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "Quốc Tịch & Lái Xe Tại Maine",
+            "summary": "Đủ 100 câu công dân USCIS (dấu 65/20), luyện đọc/chính tả, N-400 và biển báo giao thông BMV Maine.",
+            "levelBadge": "USCIS + BMV"
+          }
+        }
+      }
+    },
+    "zh": {
+      "code": "zh",
+      "nativeName": "简体中文",
+      "dir": "ltr",
+      "strings": {
+        "sectionTitle": "每日引导学习路径",
+        "sectionSubtitle": "选择一条路径，每天完成 4 个简短步骤。",
+        "tagline": "每天 15 分钟 · 手机离线可用",
+        "startLesson": "开始本课",
+        "continueLesson": "继续本课",
+        "stepOf4": "第 {step} 步，共 4 步",
+        "back": "上一步",
+        "nextStep": "下一步",
+        "completeLesson": "完成本课",
+        "lessonComplete": "本课已完成！",
+        "browseAllTabs": "浏览全部 8 个学习标签页",
+        "printProgressSlip": "打印我的进度与 TVM 凭证",
+        "openFullActivity": "打开完整练习",
+        "dayLabel": "第 {n} 天",
+        "statusCompleted": "已完成",
+        "statusCurrent": "当前",
+        "statusUpNext": "下一课",
+        "listenEnglish": "收听（英语）",
+        "listenNative": "收听（{lang}）",
+        "minutesShort": "约 {min} 分钟",
+        "tvmUnitLabel": "TVM 单元",
+        "intakeSignOff": "请携带此表前往 14 Locust St, Portland, ME 办理 PAE 登记与 TVM 学时认证。",
+        "paths": {
+          "newcomer-starter": {
+            "title": "新移民与候补入门路径",
+            "summary": "语音字母表、日常高频词、波特兰安全标识和 12 种语言日常实用短语。",
+            "levelBadge": "零基础 / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "职场与波特兰生活",
+            "summary": "波特兰职场情景对话、CASAS 真实日常文档、Northstar 数字技能与 NMRC 求职面试。",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "入籍公民与缅因州驾考",
+            "summary": "全部 100 道 USCIS 公民题（含 65/20 标记）、读写听写、N-400 模拟与缅因州 BMV 交通标志。",
+            "levelBadge": "USCIS + BMV"
+          }
+        }
+      }
+    },
+    "ln": {
+      "code": "ln",
+      "nativeName": "Lingála",
+      "dir": "ltr",
+      "strings": {
+        "sectionTitle": "Banzela ya Boyekoli Mokolo na Mokolo",
+        "sectionSubtitle": "Pona nzela moko mpe landa bitambe 4 ya mokuse mokolo na mokolo.",
+        "tagline": "Miniti 15/mokolo · Esalaka kozanga internet na telefone na yo",
+        "startLesson": "Banda Liteya",
+        "continueLesson": "Koba na Liteya",
+        "stepOf4": "Etambe {step} na 4",
+        "back": "Zonga sima",
+        "nextStep": "Etambe ya Sima",
+        "completeLesson": "Silisa Liteya",
+        "lessonComplete": "Liteya Esili!",
+        "browseAllTabs": "Tala Biteni Nyonso 8 ya Studio",
+        "printProgressSlip": "Bimisa Lokasa ya Bokoli mpe TVM",
+        "openFullActivity": "Fungola Ngalasisi Mobimba",
+        "dayLabel": "Mokolo {n}",
+        "statusCompleted": "Esili",
+        "statusCurrent": "Sikoyo",
+        "statusUpNext": "Elandi",
+        "listenEnglish": "Yoka (Anglais)",
+        "listenNative": "Yoka ({lang})",
+        "minutesShort": "~min {min}",
+        "tvmUnitLabel": "Eteni ya TVM",
+        "intakeSignOff": "Mema lokasa oyo na 14 Locust St, Portland, ME mpo na kokomisa PAE mpe ngonga ya TVM.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "Ebandeli ya Bapaya mpe Molongo ya Kozela",
+            "summary": "Alfabɛ na mongongo, maloba ya ntina, bilembo ya bobateli ya Portland mpe maloba ya mikolo nyonso na minoko 12.",
+            "levelBadge": "Ebandeli / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "Mosala mpe Bomoi na Portland",
+            "summary": "Masolo ya mosala na Portland, mikanda ya solo ya CASAS, mayele ya ordinatɛrɛ Northstar mpe mituna ya mosala NMRC.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "Bomwana-Mboka mpe Kotambwisa Motuka na Maine",
+            "summary": "Mituna nyonso 100 ya USCIS (bilembo 65/20), kotanga mpe kokoma, N-400 mpe bilembo ya nzela ya Maine BMV.",
+            "levelBadge": "USCIS + BMV"
+          }
+        }
+      }
+    },
+    "rw": {
+      "code": "rw",
+      "nativeName": "Ikinyarwanda",
+      "dir": "ltr",
+      "strings": {
+        "sectionTitle": "Inzira Ziyobowe zo Kwiga Buri Munsi",
+        "sectionSubtitle": "Hitamo inzira imwe maze ukurikire intambwe 4 ngufi buri munsi.",
+        "tagline": "Iminota 15/umunsi · Ikora nta interineti kuri telefoni yawe",
+        "startLesson": "Tangira Isomo",
+        "continueLesson": "Komeza Isomo",
+        "stepOf4": "Intambwe ya {step} kuri 4",
+        "back": "Subira inyuma",
+        "nextStep": "Intambwe Ikurikira",
+        "completeLesson": "Soza Isomo",
+        "lessonComplete": "Isomo Rirangiye!",
+        "browseAllTabs": "Reba Ibice Byose 8 bya Studio",
+        "printProgressSlip": "Sohora Impapuro y’Iterambere na TVM",
+        "openFullActivity": "Fungura Umwitozo Wose",
+        "dayLabel": "Umunsi wa {n}",
+        "statusCompleted": "Byarangiye",
+        "statusCurrent": "Ubu",
+        "statusUpNext": "Ibikurikira",
+        "listenEnglish": "Umva (Icyongereza)",
+        "listenNative": "Umva ({lang})",
+        "minutesShort": "~imin {min}",
+        "tvmUnitLabel": "Igice cya TVM",
+        "intakeSignOff": "Zana iyi mpapuro kuri 14 Locust St, Portland, ME kwiyandikisha muri PAE no kubarirwa amasaha ya TVM.",
+        "paths": {
+          "newcomer-starter": {
+            "title": "Intangiriro y’Abashya n’Urutonde rwo Gutegereza",
+            "summary": "Inyuguti zifite amajwi, amagambo y’ingenzi, ibyapa by’umutekano i Portland n’interuro za buri munsi mu ndimi 12.",
+            "levelBadge": "Intangiriro / EFL 1–2"
+          },
+          "work-portland-life": {
+            "title": "Akazi n’Ubuzima i Portland",
+            "summary": "Ibiganiro byo ku kazi i Portland, inyandiko nyakuri za CASAS, ubumenyi bwa mudasobwa Northstar n’ibizamini by’akazi NMRC.",
+            "levelBadge": "EFL 3–4"
+          },
+          "citizenship-driving": {
+            "title": "Ubwenegihugu no Gutwara Imodoka muri Maine",
+            "summary": "Ibibazo byose 100 bya USCIS (ibirango 65/20), gusoma no kwandika, N-400 n’ibyapa by’umuhanda bya Maine BMV.",
+            "levelBadge": "USCIS + BMV"
+          }
+        }
+      }
+    }
+  },
+  "paths": [
+    {
+      "id": "newcomer-starter",
+      "title": "Newcomer & Waitlist Starter",
+      "levelLabel": "Pre-Lit / EFL 1–2",
+      "summary": "Audio-first alphabet, survival sight words, Portland safety signs, and 12-language everyday phrases.",
+      "estimatedMinutesPerLesson": 15,
+      "recommendedPlaylistId": "waitlist-esol-beg",
+      "defaultTab": "tab-esol",
+      "lessons": [
+        {
+          "id": "ns-day-01",
+          "day": 1,
+          "title": "Day 1: Welcome to PAE & Safety Exits",
+          "focus": "Letters A–B, personal form words, EXIT signs, and Learning Lab waitlist phrases.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-prelit-phonics",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "prelit_learn",
+              "title": "Letters, Sight Words & Signs",
+              "prompt": "Tap Listen in English and your language for each word and sign.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "alphabetIds": [
+                "prelit-alpha-a",
+                "prelit-alpha-b"
+              ],
+              "sightWordIds": [
+                "prelit-sight-01",
+                "prelit-sight-02",
+                "prelit-sight-03"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-01",
+                "prelit-sign-02"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "phrasebook",
+              "title": "12-Language Portland Phrases",
+              "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "phrasebook-lab",
+              "phraseIds": [
+                "pb-lab-01",
+                "pb-lab-02",
+                "pb-pol-01",
+                "pb-pol-02"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "practice_drill",
+              "title": "Audio Match & Voice Shadowing",
+              "prompt": "Listen carefully and tap the matching answer, then repeat the phrase out loud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "drillIds": [
+                "prelit-drill-01"
+              ],
+              "shadowingIds": [
+                "sh-11"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "quick_check",
+              "title": "Quick Review & Complete",
+              "prompt": "Say each key word, sign, and phrase one more time before completing today’s lesson.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "sightWordIds": [
+                "prelit-sight-01",
+                "prelit-sight-02"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-01"
+              ],
+              "phraseIds": [
+                "pb-lab-01"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ns-day-02",
+          "day": 2,
+          "title": "Day 2: Forms, Dates & Building Doors",
+          "focus": "Letters C–D, form dates & signatures, OPEN/CLOSED signs, and polite classroom requests.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-prelit-phonics",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "prelit_learn",
+              "title": "Letters, Sight Words & Signs",
+              "prompt": "Tap Listen in English and your language for each word and sign.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "alphabetIds": [
+                "prelit-alpha-c",
+                "prelit-alpha-d"
+              ],
+              "sightWordIds": [
+                "prelit-sight-04",
+                "prelit-sight-05",
+                "prelit-sight-06"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-10",
+                "prelit-sign-11"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "phrasebook",
+              "title": "12-Language Portland Phrases",
+              "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "phrasebook-lab",
+              "phraseIds": [
+                "pb-lab-03",
+                "pb-lab-05",
+                "pb-pol-03",
+                "pb-pol-12"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "practice_drill",
+              "title": "Audio Match & Voice Shadowing",
+              "prompt": "Listen carefully and tap the matching answer, then repeat the phrase out loud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "drillIds": [
+                "prelit-drill-05"
+              ],
+              "shadowingIds": [
+                "sh-10"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "quick_check",
+              "title": "Quick Review & Complete",
+              "prompt": "Say each key word, sign, and phrase one more time before completing today’s lesson.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "sightWordIds": [
+                "prelit-sight-04",
+                "prelit-sight-05"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-10"
+              ],
+              "phraseIds": [
+                "pb-pol-12"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ns-day-03",
+          "day": 3,
+          "title": "Day 3: Push, Pull & Finding Rooms",
+          "focus": "Letters E–F, door words, PUSH/PULL signs, and asking for lab help.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-prelit-phonics",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "prelit_learn",
+              "title": "Letters, Sight Words & Signs",
+              "prompt": "Tap Listen in English and your language for each word and sign.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "alphabetIds": [
+                "prelit-alpha-e",
+                "prelit-alpha-f"
+              ],
+              "sightWordIds": [
+                "prelit-sight-07",
+                "prelit-sight-08",
+                "prelit-sight-09"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-12",
+                "prelit-sign-13"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "phrasebook",
+              "title": "12-Language Portland Phrases",
+              "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "phrasebook-lab",
+              "phraseIds": [
+                "pb-lab-06",
+                "pb-lab-07",
+                "pb-pol-10",
+                "pb-pol-11"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "practice_drill",
+              "title": "Audio Match & Voice Shadowing",
+              "prompt": "Listen carefully and tap the matching answer, then repeat the phrase out loud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "drillIds": [
+                "prelit-drill-09"
+              ],
+              "shadowingIds": [
+                "sh-12"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "quick_check",
+              "title": "Quick Review & Complete",
+              "prompt": "Say each key word, sign, and phrase one more time before completing today’s lesson.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "sightWordIds": [
+                "prelit-sight-08",
+                "prelit-sight-09"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-12",
+                "prelit-sign-13"
+              ],
+              "phraseIds": [
+                "pb-pol-10"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ns-day-04",
+          "day": 4,
+          "title": "Day 4: Walking Safely in Portland",
+          "focus": "Letters G–H, exit/enter/stop words, STOP and WALK signs, and asking for directions.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-prelit-phonics",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "prelit_learn",
+              "title": "Letters, Sight Words & Signs",
+              "prompt": "Tap Listen in English and your language for each word and sign.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "alphabetIds": [
+                "prelit-alpha-g",
+                "prelit-alpha-h"
+              ],
+              "sightWordIds": [
+                "prelit-sight-10",
+                "prelit-sight-11",
+                "prelit-sight-12"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-03",
+                "prelit-sign-07"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "phrasebook",
+              "title": "12-Language Portland Phrases",
+              "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "phrasebook-lab",
+              "phraseIds": [
+                "pb-city-01",
+                "pb-city-08",
+                "pb-pol-07",
+                "pb-pol-08"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "practice_drill",
+              "title": "Audio Match & Voice Shadowing",
+              "prompt": "Listen carefully and tap the matching answer, then repeat the phrase out loud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "drillIds": [
+                "prelit-drill-02"
+              ],
+              "shadowingIds": [
+                "sh-08"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "quick_check",
+              "title": "Quick Review & Complete",
+              "prompt": "Say each key word, sign, and phrase one more time before completing today’s lesson.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "sightWordIds": [
+                "prelit-sight-10",
+                "prelit-sight-12"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-03",
+                "prelit-sign-07"
+              ],
+              "phraseIds": [
+                "pb-pol-07"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ns-day-05",
+          "day": 5,
+          "title": "Day 5: Crosswalks & METRO Bus Stops",
+          "focus": "Letters I–J, walk/help/bus words, DON’T WALK and METRO BUS STOP signs, and bus phrases.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-esol-l1-l2",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "prelit_learn",
+              "title": "Letters, Sight Words & Signs",
+              "prompt": "Tap Listen in English and your language for each word and sign.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "alphabetIds": [
+                "prelit-alpha-i",
+                "prelit-alpha-j"
+              ],
+              "sightWordIds": [
+                "prelit-sight-13",
+                "prelit-sight-14",
+                "prelit-sight-18"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-06",
+                "prelit-sign-08"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "phrasebook",
+              "title": "12-Language Portland Phrases",
+              "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "phrasebook-lab",
+              "phraseIds": [
+                "pb-city-04",
+                "pb-city-05",
+                "pb-city-09",
+                "pb-city-10"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "practice_drill",
+              "title": "Audio Match & Voice Shadowing",
+              "prompt": "Listen carefully and tap the matching answer, then repeat the phrase out loud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "drillIds": [
+                "prelit-drill-07"
+              ],
+              "shadowingIds": [
+                "sh-07"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "quick_check",
+              "title": "Quick Review & Complete",
+              "prompt": "Say each key word, sign, and phrase one more time before completing today’s lesson.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "sightWordIds": [
+                "prelit-sight-13",
+                "prelit-sight-18"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-06",
+                "prelit-sign-08"
+              ],
+              "phraseIds": [
+                "pb-city-04"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ns-day-06",
+          "day": 6,
+          "title": "Day 6: Safety Warnings & Restrooms",
+          "focus": "Letters K–L, work/pay/rent words, WET FLOOR and CROSSWALK signs, and apartment phrases.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-esol-l1-l2",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "prelit_learn",
+              "title": "Letters, Sight Words & Signs",
+              "prompt": "Tap Listen in English and your language for each word and sign.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "alphabetIds": [
+                "prelit-alpha-k",
+                "prelit-alpha-l"
+              ],
+              "sightWordIds": [
+                "prelit-sight-15",
+                "prelit-sight-16",
+                "prelit-sight-17"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-04",
+                "prelit-sign-09"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "phrasebook",
+              "title": "12-Language Portland Phrases",
+              "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "phrasebook-lab",
+              "phraseIds": [
+                "pb-city-02",
+                "pb-city-03",
+                "pb-city-07",
+                "pb-city-11"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "practice_drill",
+              "title": "Audio Match & Voice Shadowing",
+              "prompt": "Listen carefully and tap the matching answer, then repeat the phrase out loud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "drillIds": [
+                "prelit-drill-03"
+              ],
+              "shadowingIds": [
+                "sh-09"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "quick_check",
+              "title": "Quick Review & Complete",
+              "prompt": "Say each key word, sign, and phrase one more time before completing today’s lesson.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "sightWordIds": [
+                "prelit-sight-15",
+                "prelit-sight-17"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-04"
+              ],
+              "phraseIds": [
+                "pb-city-03"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ns-day-07",
+          "day": 7,
+          "title": "Day 7: Clinic Visits & Asking for an Interpreter",
+          "focus": "Letters M–N, clinic & doctor words, HOSPITAL sign, and medical appointment phrases.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-esol-l1-l2",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "prelit_learn",
+              "title": "Letters, Sight Words & Signs",
+              "prompt": "Tap Listen in English and your language for each word and sign.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "alphabetIds": [
+                "prelit-alpha-m",
+                "prelit-alpha-n"
+              ],
+              "sightWordIds": [
+                "prelit-sight-19",
+                "prelit-sight-20"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-15"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "phrasebook",
+              "title": "12-Language Portland Phrases",
+              "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "phrasebook-lab",
+              "phraseIds": [
+                "pb-hlth-01",
+                "pb-hlth-02",
+                "pb-hlth-04",
+                "pb-hlth-07"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "practice_drill",
+              "title": "Audio Match & Voice Shadowing",
+              "prompt": "Listen carefully and tap the matching answer, then repeat the phrase out loud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "drillIds": [
+                "prelit-drill-06"
+              ],
+              "shadowingIds": [
+                "sh-04"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "quick_check",
+              "title": "Quick Review & Complete",
+              "prompt": "Say each key word, sign, and phrase one more time before completing today’s lesson.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "sightWordIds": [
+                "prelit-sight-19",
+                "prelit-sight-20"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-15"
+              ],
+              "phraseIds": [
+                "pb-hlth-01"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ns-day-08",
+          "day": 8,
+          "title": "Day 8: Pharmacy, Medicine & Emergencies",
+          "focus": "Letters O–P, school & office words, PHARMACY and EMERGENCY signs, and medicine phrases.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-esol-l1-l2",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "prelit_learn",
+              "title": "Letters, Sight Words & Signs",
+              "prompt": "Tap Listen in English and your language for each word and sign.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "alphabetIds": [
+                "prelit-alpha-o",
+                "prelit-alpha-p"
+              ],
+              "sightWordIds": [
+                "prelit-sight-21",
+                "prelit-sight-22"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-16",
+                "prelit-sign-17"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "phrasebook",
+              "title": "12-Language Portland Phrases",
+              "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "phrasebook-lab",
+              "phraseIds": [
+                "pb-hlth-03",
+                "pb-hlth-05",
+                "pb-hlth-06",
+                "pb-hlth-08"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "practice_drill",
+              "title": "Audio Match & Voice Shadowing",
+              "prompt": "Listen carefully and tap the matching answer, then repeat the phrase out loud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "drillIds": [
+                "prelit-drill-04"
+              ],
+              "shadowingIds": [
+                "sh-05"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "quick_check",
+              "title": "Quick Review & Complete",
+              "prompt": "Say each key word, sign, and phrase one more time before completing today’s lesson.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "sightWordIds": [
+                "prelit-sight-21",
+                "prelit-sight-22"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-17"
+              ],
+              "phraseIds": [
+                "pb-hlth-05"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ns-day-09",
+          "day": 9,
+          "title": "Day 9: Time of Day & Health Hygiene",
+          "focus": "Letters Q–R, today & tomorrow words, WASH HANDS sign, and clinic scheduling role-play.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-esol-workforce",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "prelit_learn",
+              "title": "Letters, Sight Words & Signs",
+              "prompt": "Tap Listen in English and your language for each word and sign.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "alphabetIds": [
+                "prelit-alpha-q",
+                "prelit-alpha-r"
+              ],
+              "sightWordIds": [
+                "prelit-sight-23",
+                "prelit-sight-24"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-18"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "phrasebook",
+              "title": "12-Language Portland Phrases",
+              "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "phrasebook-lab",
+              "phraseIds": [
+                "pb-hlth-09",
+                "pb-hlth-10",
+                "pb-hlth-11",
+                "pb-hlth-12"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "practice_drill",
+              "title": "Listening Drill & Mini Role-Play",
+              "prompt": "Listen carefully and tap the matching answer, then repeat the phrase out loud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "drillIds": [
+                "prelit-drill-08"
+              ],
+              "shadowingIds": [
+                "sh-06"
+              ],
+              "roleplayId": "rp-clinic"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "quick_check",
+              "title": "Quick Review & Complete",
+              "prompt": "Say each key word, sign, and phrase one more time before completing today’s lesson.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "sightWordIds": [
+                "prelit-sight-23",
+                "prelit-sight-24"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-18"
+              ],
+              "phraseIds": [
+                "pb-hlth-11"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ns-day-10",
+          "day": 10,
+          "title": "Day 10: Morning & Afternoon Schedules",
+          "focus": "Letters S–T–U, morning & afternoon words, RESTROOMS sign, and school/class phrases.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-esol-workforce",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "prelit_learn",
+              "title": "Letters, Sight Words & Signs",
+              "prompt": "Tap Listen in English and your language for each word and sign.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "alphabetIds": [
+                "prelit-alpha-s",
+                "prelit-alpha-t",
+                "prelit-alpha-u"
+              ],
+              "sightWordIds": [
+                "prelit-sight-25",
+                "prelit-sight-26"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-14"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "phrasebook",
+              "title": "12-Language Portland Phrases",
+              "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "phrasebook-lab",
+              "phraseIds": [
+                "pb-lab-04",
+                "pb-lab-08",
+                "pb-lab-09",
+                "pb-lab-12"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "practice_drill",
+              "title": "Listening Drill & Mini Role-Play",
+              "prompt": "Listen carefully and tap the matching answer, then repeat the phrase out loud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "drillIds": [
+                "prelit-drill-10"
+              ],
+              "shadowingIds": [
+                "sh-02"
+              ],
+              "roleplayId": "rp-school"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "quick_check",
+              "title": "Quick Review & Complete",
+              "prompt": "Say each key word, sign, and phrase one more time before completing today’s lesson.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "sightWordIds": [
+                "prelit-sight-25",
+                "prelit-sight-26"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-14"
+              ],
+              "phraseIds": [
+                "pb-lab-09"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ns-day-11",
+          "day": 11,
+          "title": "Day 11: Yes, No & Workplace Safety",
+          "focus": "Letters V–W–X, yes & no words, NO SMOKING sign, and first job shift phrases.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-esol-roleplays",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "prelit_learn",
+              "title": "Letters, Sight Words & Signs",
+              "prompt": "Tap Listen in English and your language for each word and sign.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "alphabetIds": [
+                "prelit-alpha-v",
+                "prelit-alpha-w",
+                "prelit-alpha-x"
+              ],
+              "sightWordIds": [
+                "prelit-sight-27",
+                "prelit-sight-28"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-05"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "phrasebook",
+              "title": "12-Language Portland Phrases",
+              "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "phrasebook-lab",
+              "phraseIds": [
+                "pb-work-01",
+                "pb-work-03",
+                "pb-work-04",
+                "pb-work-06"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "practice_drill",
+              "title": "Listening Drill & Mini Role-Play",
+              "prompt": "Listen carefully and tap the matching answer, then repeat the phrase out loud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "drillIds": [
+                "prelit-drill-11"
+              ],
+              "shadowingIds": [
+                "sh-01"
+              ],
+              "roleplayId": "rp-shift"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "quick_check",
+              "title": "Quick Review & Complete",
+              "prompt": "Say each key word, sign, and phrase one more time before completing today’s lesson.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "sightWordIds": [
+                "prelit-sight-27",
+                "prelit-sight-28"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-05"
+              ],
+              "phraseIds": [
+                "pb-work-01"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ns-day-12",
+          "day": 12,
+          "title": "Day 12: Polite English & Celebration Review",
+          "focus": "Letters Y–Z, please & thank you, full sign review, and housing/work confidence.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-esol-roleplays",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "prelit_learn",
+              "title": "Letters, Sight Words & Signs",
+              "prompt": "Tap Listen in English and your language for each word and sign.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "alphabetIds": [
+                "prelit-alpha-y",
+                "prelit-alpha-z"
+              ],
+              "sightWordIds": [
+                "prelit-sight-29",
+                "prelit-sight-30"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-01",
+                "prelit-sign-18"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "phrasebook",
+              "title": "12-Language Portland Phrases",
+              "prompt": "Listen to each everyday phrase in English and your home language, then repeat.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "phrasebook-lab",
+              "phraseIds": [
+                "pb-pol-04",
+                "pb-pol-06",
+                "pb-pol-09",
+                "pb-lab-10"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "practice_drill",
+              "title": "Listening Drill & Mini Role-Play",
+              "prompt": "Listen carefully and tap the matching answer, then repeat the phrase out loud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "drillIds": [
+                "prelit-drill-12"
+              ],
+              "shadowingIds": [
+                "sh-03"
+              ],
+              "roleplayId": "rp-landlord"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "quick_check",
+              "title": "Quick Review & Complete",
+              "prompt": "Say each key word, sign, and phrase one more time before completing today’s lesson.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-esol",
+              "targetSection": "esol-lab",
+              "sightWordIds": [
+                "prelit-sight-29",
+                "prelit-sight-30"
+              ],
+              "survivalSignIds": [
+                "prelit-sign-18"
+              ],
+              "phraseIds": [
+                "pb-lab-10"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "work-portland-life",
+      "title": "Work & Portland Life",
+      "levelLabel": "EFL 3–4",
+      "summary": "Portland workplace role-plays, authentic CASAS documents, Northstar digital skills, and NMRC interviews.",
+      "estimatedMinutesPerLesson": 15,
+      "recommendedPlaylistId": "interm-esol-workplace",
+      "defaultTab": "tab-casas",
+      "lessons": [
+        {
+          "id": "wp-day-01",
+          "day": 1,
+          "title": "Day 1: Community Resources & Chromebook Basics",
+          "focus": "Clinic visit dialogue, Food Pantry/WIC card (CASAS), Chromebook skills, and Healthcare interview intro.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-casas-docs-l2-l3",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "roleplay",
+              "title": "Portland Role-Play & Speaking",
+              "prompt": "Practice this real-life Portland conversation and shadow the key sentence aloud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "roleplayId": "rp-clinic",
+              "shadowingIds": [
+                "sh-04"
+              ],
+              "phraseIds": [
+                "pb-hlth-01",
+                "pb-hlth-02"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "casas_doc",
+              "title": "Authentic CASAS Document",
+              "prompt": "Read the Portland everyday document, listen to the announcement, and check your comprehension.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-casas",
+              "targetSection": "casas-docs-lab",
+              "casasDocId": "casas-doc-09"
+            },
+            {
+              "stepNumber": 3,
+              "kind": "diglit_practice",
+              "title": "Northstar Digital Skill & Sandbox",
+              "prompt": "Review the Northstar digital checklist and practice safely inside the interactive sandbox.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-diglit",
+              "targetSection": "diglit-sandboxes-lab",
+              "northstarModuleId": "dl-chromebook",
+              "sandboxKind": "files"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "nmrc_check",
+              "title": "NMRC Job Interview & Phrase Check",
+              "prompt": "Rehearse two STAR interview questions and review key workplace phrases before finishing.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "nmrc-interview-lab",
+              "nmrcQuestionIds": [
+                "nmrc-hc-01",
+                "nmrc-hc-02"
+              ],
+              "phraseIds": [
+                "pb-lab-03",
+                "pb-lab-05"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wp-day-02",
+          "day": 2,
+          "title": "Day 2: Pharmacy Labels & Safe Email",
+          "focus": "Clinic/pharmacy role-play, prescription bottle label (CASAS), Email basics, and patient care interviews.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-casas-docs-l2-l3",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "roleplay",
+              "title": "Portland Role-Play & Speaking",
+              "prompt": "Practice this real-life Portland conversation and shadow the key sentence aloud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "roleplayId": "rp-clinic",
+              "shadowingIds": [
+                "sh-05"
+              ],
+              "phraseIds": [
+                "pb-hlth-03",
+                "pb-hlth-08"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "casas_doc",
+              "title": "Authentic CASAS Document",
+              "prompt": "Read the Portland everyday document, listen to the announcement, and check your comprehension.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-casas",
+              "targetSection": "casas-docs-lab",
+              "casasDocId": "casas-doc-02"
+            },
+            {
+              "stepNumber": 3,
+              "kind": "diglit_practice",
+              "title": "Northstar Digital Skill & Sandbox",
+              "prompt": "Review the Northstar digital checklist and practice safely inside the interactive sandbox.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-diglit",
+              "targetSection": "diglit-sandboxes-lab",
+              "northstarModuleId": "dl-email",
+              "sandboxKind": "email"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "nmrc_check",
+              "title": "NMRC Job Interview & Phrase Check",
+              "prompt": "Rehearse two STAR interview questions and review key workplace phrases before finishing.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "nmrc-interview-lab",
+              "nmrcQuestionIds": [
+                "nmrc-hc-03",
+                "nmrc-hc-04"
+              ],
+              "phraseIds": [
+                "pb-hlth-06",
+                "pb-hlth-07"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wp-day-03",
+          "day": 3,
+          "title": "Day 3: Telehealth Portals & Clinic Appointments",
+          "focus": "Health symptoms shadowing, clinic telehealth notice (CASAS), MyChart telehealth, and clinical safety interviews.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-casas-docs-l2-l3",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "roleplay",
+              "title": "Portland Role-Play & Speaking",
+              "prompt": "Practice this real-life Portland conversation and shadow the key sentence aloud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "roleplayId": "rp-school",
+              "shadowingIds": [
+                "sh-06"
+              ],
+              "phraseIds": [
+                "pb-hlth-09",
+                "pb-hlth-11"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "casas_doc",
+              "title": "Authentic CASAS Document",
+              "prompt": "Read the Portland everyday document, listen to the announcement, and check your comprehension.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-casas",
+              "targetSection": "casas-docs-lab",
+              "casasDocId": "casas-doc-05"
+            },
+            {
+              "stepNumber": 3,
+              "kind": "diglit_practice",
+              "title": "Northstar Digital Skill & Sandbox",
+              "prompt": "Review the Northstar digital checklist and practice safely inside the interactive sandbox.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-diglit",
+              "targetSection": "diglit-sandboxes-lab",
+              "northstarModuleId": "dl-telehealth",
+              "sandboxKind": "portal"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "nmrc_check",
+              "title": "NMRC Job Interview & Phrase Check",
+              "prompt": "Rehearse two STAR interview questions and review key workplace phrases before finishing.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "nmrc-interview-lab",
+              "nmrcQuestionIds": [
+                "nmrc-hc-05",
+                "nmrc-hc-06"
+              ],
+              "phraseIds": [
+                "pb-hlth-12",
+                "pb-pol-05"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wp-day-04",
+          "day": 4,
+          "title": "Day 4: METRO Bus Routes & Scam Protection",
+          "focus": "Phone numbers & transit clarity, METRO Route 1 schedule (CASAS), scam email spotting, and customer service interviews.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-esol-roleplays",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "roleplay",
+              "title": "Portland Role-Play & Speaking",
+              "prompt": "Practice this real-life Portland conversation and shadow the key sentence aloud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "roleplayId": "rp-shift",
+              "shadowingIds": [
+                "sh-07"
+              ],
+              "phraseIds": [
+                "pb-city-01",
+                "pb-city-04"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "casas_doc",
+              "title": "Authentic CASAS Document",
+              "prompt": "Read the Portland everyday document, listen to the announcement, and check your comprehension.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-casas",
+              "targetSection": "casas-docs-lab",
+              "casasDocId": "casas-doc-03"
+            },
+            {
+              "stepNumber": 3,
+              "kind": "diglit_practice",
+              "title": "Northstar Digital Skill & Sandbox",
+              "prompt": "Review the Northstar digital checklist and practice safely inside the interactive sandbox.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-diglit",
+              "targetSection": "diglit-sandboxes-lab",
+              "northstarModuleId": "dl-scam-safety",
+              "sandboxKind": "email"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "nmrc_check",
+              "title": "NMRC Job Interview & Phrase Check",
+              "prompt": "Rehearse two STAR interview questions and review key workplace phrases before finishing.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "nmrc-interview-lab",
+              "nmrcQuestionIds": [
+                "nmrc-hr-01",
+                "nmrc-hr-02"
+              ],
+              "phraseIds": [
+                "pb-city-05",
+                "pb-city-09"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wp-day-05",
+          "day": 5,
+          "title": "Day 5: PPS Family Notices & School Portals",
+          "focus": "Parent-teacher conference role-play, PPS early-release notice (CASAS), K-12 distance support, and hospitality interviews.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-esol-roleplays",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "roleplay",
+              "title": "Portland Role-Play & Speaking",
+              "prompt": "Practice this real-life Portland conversation and shadow the key sentence aloud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "roleplayId": "rp-school",
+              "shadowingIds": [
+                "sh-10"
+              ],
+              "phraseIds": [
+                "pb-hlth-10",
+                "pb-lab-12"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "casas_doc",
+              "title": "Authentic CASAS Document",
+              "prompt": "Read the Portland everyday document, listen to the announcement, and check your comprehension.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-casas",
+              "targetSection": "casas-docs-lab",
+              "casasDocId": "casas-doc-08"
+            },
+            {
+              "stepNumber": 3,
+              "kind": "diglit_practice",
+              "title": "Northstar Digital Skill & Sandbox",
+              "prompt": "Review the Northstar digital checklist and practice safely inside the interactive sandbox.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-diglit",
+              "targetSection": "diglit-sandboxes-lab",
+              "northstarModuleId": "dl-k12-distance",
+              "sandboxKind": "files"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "nmrc_check",
+              "title": "NMRC Job Interview & Phrase Check",
+              "prompt": "Rehearse two STAR interview questions and review key workplace phrases before finishing.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "nmrc-interview-lab",
+              "nmrcQuestionIds": [
+                "nmrc-hr-03",
+                "nmrc-hr-04"
+              ],
+              "phraseIds": [
+                "pb-pol-04",
+                "pb-pol-12"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wp-day-06",
+          "day": 6,
+          "title": "Day 6: Work Shifts, Call-Outs & Online Job Portals",
+          "focus": "Calling out sick role-play, shift schedule policy (CASAS), online job applications, and retail accuracy interviews.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-diglit-sandboxes",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "roleplay",
+              "title": "Portland Role-Play & Speaking",
+              "prompt": "Practice this real-life Portland conversation and shadow the key sentence aloud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "roleplayId": "rp-shift",
+              "shadowingIds": [
+                "sh-01"
+              ],
+              "phraseIds": [
+                "pb-work-01",
+                "pb-work-04"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "casas_doc",
+              "title": "Authentic CASAS Document",
+              "prompt": "Read the Portland everyday document, listen to the announcement, and check your comprehension.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-casas",
+              "targetSection": "casas-docs-lab",
+              "casasDocId": "casas-doc-06"
+            },
+            {
+              "stepNumber": 3,
+              "kind": "diglit_practice",
+              "title": "Northstar Digital Skill & Sandbox",
+              "prompt": "Review the Northstar digital checklist and practice safely inside the interactive sandbox.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-diglit",
+              "targetSection": "diglit-sandboxes-lab",
+              "northstarModuleId": "dl-job-apps",
+              "sandboxKind": "portal"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "nmrc_check",
+              "title": "NMRC Job Interview & Phrase Check",
+              "prompt": "Rehearse two STAR interview questions and review key workplace phrases before finishing.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "nmrc-interview-lab",
+              "nmrcQuestionIds": [
+                "nmrc-hr-05",
+                "nmrc-hr-06"
+              ],
+              "phraseIds": [
+                "pb-work-08",
+                "pb-work-12"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wp-day-07",
+          "day": 7,
+          "title": "Day 7: Reading a Maine Pay Stub & Spreadsheets",
+          "focus": "Credit union & direct deposit role-play, Maine pay stub deductions (CASAS), Docs & Sheets, and trades safety interviews.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-northstar-life",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "roleplay",
+              "title": "Portland Role-Play & Speaking",
+              "prompt": "Practice this real-life Portland conversation and shadow the key sentence aloud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "roleplayId": "rp-bank",
+              "shadowingIds": [
+                "sh-02"
+              ],
+              "phraseIds": [
+                "pb-work-05",
+                "pb-work-09"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "casas_doc",
+              "title": "Authentic CASAS Document",
+              "prompt": "Read the Portland everyday document, listen to the announcement, and check your comprehension.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-casas",
+              "targetSection": "casas-docs-lab",
+              "casasDocId": "casas-doc-01"
+            },
+            {
+              "stepNumber": 3,
+              "kind": "diglit_practice",
+              "title": "Northstar Digital Skill & Sandbox",
+              "prompt": "Review the Northstar digital checklist and practice safely inside the interactive sandbox.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-diglit",
+              "targetSection": "diglit-sandboxes-lab",
+              "northstarModuleId": "dl-docs-sheets",
+              "sandboxKind": "files"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "nmrc_check",
+              "title": "NMRC Job Interview & Phrase Check",
+              "prompt": "Rehearse two STAR interview questions and review key workplace phrases before finishing.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "nmrc-interview-lab",
+              "nmrcQuestionIds": [
+                "nmrc-tm-01",
+                "nmrc-tm-02"
+              ],
+              "phraseIds": [
+                "pb-work-03",
+                "pb-pol-09"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wp-day-08",
+          "day": 8,
+          "title": "Day 8: Job Postings, Resumes & Word Processing",
+          "focus": "Portland job fair pitch role-play, job qualifications posting (CASAS), Word/Google Docs, and following technical orders.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-northstar-life",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "roleplay",
+              "title": "Portland Role-Play & Speaking",
+              "prompt": "Practice this real-life Portland conversation and shadow the key sentence aloud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "roleplayId": "rp-jobfair",
+              "shadowingIds": [
+                "sh-03"
+              ],
+              "phraseIds": [
+                "pb-work-02",
+                "pb-work-07"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "casas_doc",
+              "title": "Authentic CASAS Document",
+              "prompt": "Read the Portland everyday document, listen to the announcement, and check your comprehension.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-casas",
+              "targetSection": "casas-docs-lab",
+              "casasDocId": "casas-doc-11"
+            },
+            {
+              "stepNumber": 3,
+              "kind": "diglit_practice",
+              "title": "Northstar Digital Skill & Sandbox",
+              "prompt": "Review the Northstar digital checklist and practice safely inside the interactive sandbox.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-diglit",
+              "targetSection": "diglit-sandboxes-lab",
+              "northstarModuleId": "dl-word-docs",
+              "sandboxKind": "portal"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "nmrc_check",
+              "title": "NMRC Job Interview & Phrase Check",
+              "prompt": "Rehearse two STAR interview questions and review key workplace phrases before finishing.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "nmrc-interview-lab",
+              "nmrcQuestionIds": [
+                "nmrc-tm-03",
+                "nmrc-tm-04"
+              ],
+              "phraseIds": [
+                "pb-work-11",
+                "pb-lab-11"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wp-day-09",
+          "day": 9,
+          "title": "Day 9: Apartment Leases & Tenant Rights in Maine",
+          "focus": "Landlord heat & repair role-play, security deposit lease notice (CASAS), information literacy, and physical trades interviews.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-casas-docs-l4-l6",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "roleplay",
+              "title": "Portland Role-Play & Speaking",
+              "prompt": "Practice this real-life Portland conversation and shadow the key sentence aloud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "roleplayId": "rp-landlord",
+              "shadowingIds": [
+                "sh-08"
+              ],
+              "phraseIds": [
+                "pb-city-02",
+                "pb-city-06"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "casas_doc",
+              "title": "Authentic CASAS Document",
+              "prompt": "Read the Portland everyday document, listen to the announcement, and check your comprehension.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-casas",
+              "targetSection": "casas-docs-lab",
+              "casasDocId": "casas-doc-04"
+            },
+            {
+              "stepNumber": 3,
+              "kind": "diglit_practice",
+              "title": "Northstar Digital Skill & Sandbox",
+              "prompt": "Review the Northstar digital checklist and practice safely inside the interactive sandbox.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-diglit",
+              "targetSection": "diglit-sandboxes-lab",
+              "northstarModuleId": "dl-info-literacy",
+              "sandboxKind": "email"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "nmrc_check",
+              "title": "NMRC Job Interview & Phrase Check",
+              "prompt": "Rehearse two STAR interview questions and review key workplace phrases before finishing.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "nmrc-interview-lab",
+              "nmrcQuestionIds": [
+                "nmrc-tm-05",
+                "nmrc-tm-06"
+              ],
+              "phraseIds": [
+                "pb-city-07",
+                "pb-city-12"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wp-day-10",
+          "day": 10,
+          "title": "Day 10: Utility Bills, Winter Heating & Privacy",
+          "focus": "Landlord follow-up & confirmation numbers, electric utility bill (CASAS), social media & privacy, and career-transition interviews.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-casas-docs-l4-l6",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "roleplay",
+              "title": "Portland Role-Play & Speaking",
+              "prompt": "Practice this real-life Portland conversation and shadow the key sentence aloud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "roleplayId": "rp-landlord",
+              "shadowingIds": [
+                "sh-09"
+              ],
+              "phraseIds": [
+                "pb-city-03",
+                "pb-city-11"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "casas_doc",
+              "title": "Authentic CASAS Document",
+              "prompt": "Read the Portland everyday document, listen to the announcement, and check your comprehension.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-casas",
+              "targetSection": "casas-docs-lab",
+              "casasDocId": "casas-doc-07"
+            },
+            {
+              "stepNumber": 3,
+              "kind": "diglit_practice",
+              "title": "Northstar Digital Skill & Sandbox",
+              "prompt": "Review the Northstar digital checklist and practice safely inside the interactive sandbox.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-diglit",
+              "targetSection": "diglit-sandboxes-lab",
+              "northstarModuleId": "dl-social-privacy",
+              "sandboxKind": "portal"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "nmrc_check",
+              "title": "NMRC Job Interview & Phrase Check",
+              "prompt": "Rehearse two STAR interview questions and review key workplace phrases before finishing.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "nmrc-interview-lab",
+              "nmrcQuestionIds": [
+                "nmrc-op-01",
+                "nmrc-op-02"
+              ],
+              "phraseIds": [
+                "pb-pol-06",
+                "pb-pol-11"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wp-day-11",
+          "day": 11,
+          "title": "Day 11: Banking Statements & Professional Email",
+          "focus": "Credit union banking role-play, checking statement & overdraft notice (CASAS), Excel/Sheets, and workplace communication interviews.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-nmrc-interview",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "roleplay",
+              "title": "Portland Role-Play & Speaking",
+              "prompt": "Practice this real-life Portland conversation and shadow the key sentence aloud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "roleplayId": "rp-bank",
+              "shadowingIds": [
+                "sh-11"
+              ],
+              "phraseIds": [
+                "pb-work-05",
+                "pb-pol-05"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "casas_doc",
+              "title": "Authentic CASAS Document",
+              "prompt": "Read the Portland everyday document, listen to the announcement, and check your comprehension.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-casas",
+              "targetSection": "casas-docs-lab",
+              "casasDocId": "casas-doc-10"
+            },
+            {
+              "stepNumber": 3,
+              "kind": "diglit_practice",
+              "title": "Northstar Digital Skill & Sandbox",
+              "prompt": "Review the Northstar digital checklist and practice safely inside the interactive sandbox.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-diglit",
+              "targetSection": "diglit-sandboxes-lab",
+              "northstarModuleId": "dl-excel-sheets",
+              "sandboxKind": "email"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "nmrc_check",
+              "title": "NMRC Job Interview & Phrase Check",
+              "prompt": "Rehearse two STAR interview questions and review key workplace phrases before finishing.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "nmrc-interview-lab",
+              "nmrcQuestionIds": [
+                "nmrc-op-03",
+                "nmrc-op-04"
+              ],
+              "phraseIds": [
+                "pb-lab-04",
+                "pb-lab-10"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wp-day-12",
+          "day": 12,
+          "title": "Day 12: OSHA Workplace Safety & Interview Finale",
+          "focus": "Job fair elevator pitch, OSHA chemical safety label (CASAS), Windows file management, and career goals interviews.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-nmrc-interview",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "roleplay",
+              "title": "Portland Role-Play & Speaking",
+              "prompt": "Practice this real-life Portland conversation and shadow the key sentence aloud.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-esol",
+              "targetSection": "roleplay-lab",
+              "roleplayId": "rp-jobfair",
+              "shadowingIds": [
+                "sh-12"
+              ],
+              "phraseIds": [
+                "pb-work-06",
+                "pb-work-10"
+              ]
+            },
+            {
+              "stepNumber": 2,
+              "kind": "casas_doc",
+              "title": "Authentic CASAS Document",
+              "prompt": "Read the Portland everyday document, listen to the announcement, and check your comprehension.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-casas",
+              "targetSection": "casas-docs-lab",
+              "casasDocId": "casas-doc-12"
+            },
+            {
+              "stepNumber": 3,
+              "kind": "diglit_practice",
+              "title": "Northstar Digital Skill & Sandbox",
+              "prompt": "Review the Northstar digital checklist and practice safely inside the interactive sandbox.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-diglit",
+              "targetSection": "diglit-sandboxes-lab",
+              "northstarModuleId": "dl-windows",
+              "sandboxKind": "files"
+            },
+            {
+              "stepNumber": 4,
+              "kind": "nmrc_check",
+              "title": "NMRC Job Interview & Phrase Check",
+              "prompt": "Rehearse two STAR interview questions and review key workplace phrases before finishing.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "nmrc-interview-lab",
+              "nmrcQuestionIds": [
+                "nmrc-op-05",
+                "nmrc-op-06"
+              ],
+              "phraseIds": [
+                "pb-work-11",
+                "pb-pol-08"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "citizenship-driving",
+      "title": "Citizenship & Maine Driving",
+      "levelLabel": "USCIS + BMV",
+      "summary": "All 100 USCIS civics prompts (with 65/20 markers), reading/writing dictation, N-400, and Maine BMV road signs.",
+      "estimatedMinutesPerLesson": 15,
+      "recommendedPlaylistId": "uscis-citizenship-6wk",
+      "defaultTab": "tab-uscis",
+      "lessons": [
+        {
+          "id": "cd-day-01",
+          "day": 1,
+          "title": "Day 1: U.S. Constitution, Washington & Stop/Yield Signs",
+          "focus": "Civics #1–8 (democracy & Constitution), USCIS Reading/Writing 1–2, N-400 personal info, and STOP/YIELD signs.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-uscis-civics",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "civics_batch",
+              "title": "USCIS Civics Batch (8 Questions)",
+              "prompt": "Listen to each oral civics question and practice saying one accepted answer aloud.",
+              "estimatedMinutes": 5,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "civicsIds": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8
+              ],
+              "has6520Count": 3
+            },
+            {
+              "stepNumber": 2,
+              "kind": "uscis_reading_writing",
+              "title": "USCIS Reading & Writing Dictation",
+              "prompt": "Read 2 official-style sentences aloud and type or write 2 spoken dictation sentences.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "uscisReadingIds": [
+                "read-01",
+                "read-02"
+              ],
+              "uscisWritingIds": [
+                "write-01",
+                "write-02"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "n400_interview",
+              "title": "N-400 Interview Vocabulary",
+              "prompt": "Practice officer phrasing and plain-English meanings for the naturalization interview.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "n400Ids": [
+                "n400-01",
+                "n400-02"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "road_signs_check",
+              "title": "Maine BMV Road Signs Check",
+              "prompt": "Review the Maine traffic rule for each road sign and complete a quick check.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "road-signs-lab",
+              "roadSignIds": [
+                "sign-stop",
+                "sign-yield"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cd-day-02",
+          "day": 2,
+          "title": "Day 2: Rule of Law, Founding Leaders & Entry Signs",
+          "focus": "Civics #9–16 (economic system & branches), USCIS Reading/Writing 3–4, N-400 employment/travel, and wrong-way signs.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-uscis-civics",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "civics_batch",
+              "title": "USCIS Civics Batch (8 Questions)",
+              "prompt": "Listen to each oral civics question and practice saying one accepted answer aloud.",
+              "estimatedMinutes": 5,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "civicsIds": [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16
+              ],
+              "has6520Count": 2
+            },
+            {
+              "stepNumber": 2,
+              "kind": "uscis_reading_writing",
+              "title": "USCIS Reading & Writing Dictation",
+              "prompt": "Read 2 official-style sentences aloud and type or write 2 spoken dictation sentences.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "uscisReadingIds": [
+                "read-03",
+                "read-04"
+              ],
+              "uscisWritingIds": [
+                "write-03",
+                "write-04"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "n400_interview",
+              "title": "N-400 Interview Vocabulary",
+              "prompt": "Practice officer phrasing and plain-English meanings for the naturalization interview.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "n400Ids": [
+                "n400-03",
+                "n400-04"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "road_signs_check",
+              "title": "Maine BMV Road Signs Check",
+              "prompt": "Review the Maine traffic rule for each road sign and complete a quick check.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "road-signs-lab",
+              "roadSignIds": [
+                "sign-do-not-enter",
+                "sign-wrong-way"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cd-day-03",
+          "day": 3,
+          "title": "Day 3: Congress, White House & One-Way Turns",
+          "focus": "Civics #17–25 (Legislative branch), USCIS Reading/Writing 5–6, N-400 marital status, and directional signs.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-uscis-civics",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "civics_batch",
+              "title": "USCIS Civics Batch (9 Questions)",
+              "prompt": "Listen to each oral civics question and practice saying one accepted answer aloud.",
+              "estimatedMinutes": 5,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "civicsIds": [
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25
+              ],
+              "has6520Count": 2
+            },
+            {
+              "stepNumber": 2,
+              "kind": "uscis_reading_writing",
+              "title": "USCIS Reading & Writing Dictation",
+              "prompt": "Read 2 official-style sentences aloud and type or write 2 spoken dictation sentences.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "uscisReadingIds": [
+                "read-05",
+                "read-06"
+              ],
+              "uscisWritingIds": [
+                "write-05",
+                "write-06"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "n400_interview",
+              "title": "N-400 Interview Vocabulary",
+              "prompt": "Practice officer phrasing and plain-English meanings for the naturalization interview.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "n400Ids": [
+                "n400-05"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "road_signs_check",
+              "title": "Maine BMV Road Signs Check",
+              "prompt": "Review the Maine traffic rule for each road sign and complete a quick check.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "road-signs-lab",
+              "roadSignIds": [
+                "sign-one-way",
+                "sign-no-left"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cd-day-04",
+          "day": 4,
+          "title": "Day 4: The Presidency, Capital & School Zones",
+          "focus": "Civics #28–41 (Executive branch), USCIS Reading/Writing 7–8, N-400 citizenship claim vocab, and school/pedestrian signs.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-uscis-civics",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "civics_batch",
+              "title": "USCIS Civics Batch (9 Questions)",
+              "prompt": "Listen to each oral civics question and practice saying one accepted answer aloud.",
+              "estimatedMinutes": 5,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "civicsIds": [
+                28,
+                31,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41
+              ],
+              "has6520Count": 2
+            },
+            {
+              "stepNumber": 2,
+              "kind": "uscis_reading_writing",
+              "title": "USCIS Reading & Writing Dictation",
+              "prompt": "Read 2 official-style sentences aloud and type or write 2 spoken dictation sentences.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "uscisReadingIds": [
+                "read-07",
+                "read-08"
+              ],
+              "uscisWritingIds": [
+                "write-07",
+                "write-08"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "n400_interview",
+              "title": "N-400 Interview Vocabulary",
+              "prompt": "Practice officer phrasing and plain-English meanings for the naturalization interview.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "n400Ids": [
+                "n400-06",
+                "n400-07"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "road_signs_check",
+              "title": "Maine BMV Road Signs Check",
+              "prompt": "Review the Maine traffic rule for each road sign and complete a quick check.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "road-signs-lab",
+              "roadSignIds": [
+                "sign-school",
+                "sign-pedestrian"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cd-day-05",
+          "day": 5,
+          "title": "Day 5: Courts, States & Maine Wildlife Warnings",
+          "focus": "Civics #42–59 (Judicial branch & federalism), USCIS Reading/Writing 9–10, N-400 Selective Service, and railroad/moose signs.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-uscis-civics",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "civics_batch",
+              "title": "USCIS Civics Batch (9 Questions)",
+              "prompt": "Listen to each oral civics question and practice saying one accepted answer aloud.",
+              "estimatedMinutes": 5,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "civicsIds": [
+                42,
+                48,
+                49,
+                51,
+                52,
+                53,
+                57,
+                58,
+                59
+              ],
+              "has6520Count": 1
+            },
+            {
+              "stepNumber": 2,
+              "kind": "uscis_reading_writing",
+              "title": "USCIS Reading & Writing Dictation",
+              "prompt": "Read 2 official-style sentences aloud and type or write 2 spoken dictation sentences.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "uscisReadingIds": [
+                "read-09",
+                "read-10"
+              ],
+              "uscisWritingIds": [
+                "write-09",
+                "write-10"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "n400_interview",
+              "title": "N-400 Interview Vocabulary",
+              "prompt": "Practice officer phrasing and plain-English meanings for the naturalization interview.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "n400Ids": [
+                "n400-08"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "road_signs_check",
+              "title": "Maine BMV Road Signs Check",
+              "prompt": "Review the Maine traffic rule for each road sign and complete a quick check.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "road-signs-lab",
+              "roadSignIds": [
+                "sign-railroad",
+                "sign-moose"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cd-day-06",
+          "day": 6,
+          "title": "Day 6: Voting Rights, 50 States & Wet Roads",
+          "focus": "Civics #60–67 (voting & rights), USCIS Reading/Writing 11–12, N-400 Part 12 vocab, and wet/merge signs.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-uscis-english-n400",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "civics_batch",
+              "title": "USCIS Civics Batch (8 Questions)",
+              "prompt": "Listen to each oral civics question and practice saying one accepted answer aloud.",
+              "estimatedMinutes": 5,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "civicsIds": [
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67
+              ],
+              "has6520Count": 2
+            },
+            {
+              "stepNumber": 2,
+              "kind": "uscis_reading_writing",
+              "title": "USCIS Reading & Writing Dictation",
+              "prompt": "Read 2 official-style sentences aloud and type or write 2 spoken dictation sentences.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "uscisReadingIds": [
+                "read-11",
+                "read-12"
+              ],
+              "uscisWritingIds": [
+                "write-11",
+                "write-12"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "n400_interview",
+              "title": "N-400 Interview Vocabulary",
+              "prompt": "Practice officer phrasing and plain-English meanings for the naturalization interview.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "n400Ids": [
+                "n400-09",
+                "n400-10"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "road_signs_check",
+              "title": "Maine BMV Road Signs Check",
+              "prompt": "Review the Maine traffic rule for each road sign and complete a quick check.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "road-signs-lab",
+              "roadSignIds": [
+                "sign-slippery",
+                "sign-merge"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cd-day-07",
+          "day": 7,
+          "title": "Day 7: Civic Duties, Freedom & Divided Highways",
+          "focus": "Civics #68–75 (responsibilities & colonies), USCIS Reading/Writing 13–14, N-400 weapon/parole terms, and highway signs.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-uscis-english-n400",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "civics_batch",
+              "title": "USCIS Civics Batch (8 Questions)",
+              "prompt": "Listen to each oral civics question and practice saying one accepted answer aloud.",
+              "estimatedMinutes": 5,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "civicsIds": [
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75
+              ],
+              "has6520Count": 1
+            },
+            {
+              "stepNumber": 2,
+              "kind": "uscis_reading_writing",
+              "title": "USCIS Reading & Writing Dictation",
+              "prompt": "Read 2 official-style sentences aloud and type or write 2 spoken dictation sentences.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "uscisReadingIds": [
+                "read-13",
+                "read-14"
+              ],
+              "uscisWritingIds": [
+                "write-13",
+                "write-14"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "n400_interview",
+              "title": "N-400 Interview Vocabulary",
+              "prompt": "Practice officer phrasing and plain-English meanings for the naturalization interview.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "n400Ids": [
+                "n400-11",
+                "n400-12"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "road_signs_check",
+              "title": "Maine BMV Road Signs Check",
+              "prompt": "Review the Maine traffic rule for each road sign and complete a quick check.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "road-signs-lab",
+              "roadSignIds": [
+                "sign-divided"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cd-day-08",
+          "day": 8,
+          "title": "Day 8: Independence, Voting & Speed Limits",
+          "focus": "Civics #76–84 (1776 & Founding Fathers), USCIS Reading/Writing 15–16, N-400 citation terms, and Maine speed limit signs.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-uscis-english-n400",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "civics_batch",
+              "title": "USCIS Civics Batch (8 Questions)",
+              "prompt": "Listen to each oral civics question and practice saying one accepted answer aloud.",
+              "estimatedMinutes": 5,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "civicsIds": [
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                84
+              ],
+              "has6520Count": 1
+            },
+            {
+              "stepNumber": 2,
+              "kind": "uscis_reading_writing",
+              "title": "USCIS Reading & Writing Dictation",
+              "prompt": "Read 2 official-style sentences aloud and type or write 2 spoken dictation sentences.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "uscisReadingIds": [
+                "read-15",
+                "read-16"
+              ],
+              "uscisWritingIds": [
+                "write-15",
+                "write-16"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "n400_interview",
+              "title": "N-400 Interview Vocabulary",
+              "prompt": "Practice officer phrasing and plain-English meanings for the naturalization interview.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "n400Ids": [
+                "n400-13"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "road_signs_check",
+              "title": "Maine BMV Road Signs Check",
+              "prompt": "Review the Maine traffic rule for each road sign and complete a quick check.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "road-signs-lab",
+              "roadSignIds": [
+                "sign-speed-35"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cd-day-09",
+          "day": 9,
+          "title": "Day 9: The 1800s, Civil War & Work Zones",
+          "focus": "Civics #86–95 (Lincoln & Emancipation), USCIS Reading/Writing 17–18, N-400 border terms, and orange work zone signs.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-uscis-english-n400",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "civics_batch",
+              "title": "USCIS Civics Batch (9 Questions)",
+              "prompt": "Listen to each oral civics question and practice saying one accepted answer aloud.",
+              "estimatedMinutes": 5,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "civicsIds": [
+                86,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95
+              ],
+              "has6520Count": 2
+            },
+            {
+              "stepNumber": 2,
+              "kind": "uscis_reading_writing",
+              "title": "USCIS Reading & Writing Dictation",
+              "prompt": "Read 2 official-style sentences aloud and type or write 2 spoken dictation sentences.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "uscisReadingIds": [
+                "read-17",
+                "read-18"
+              ],
+              "uscisWritingIds": [
+                "write-17",
+                "write-18"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "n400_interview",
+              "title": "N-400 Interview Vocabulary",
+              "prompt": "Practice officer phrasing and plain-English meanings for the naturalization interview.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "n400Ids": [
+                "n400-14"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "road_signs_check",
+              "title": "Maine BMV Road Signs Check",
+              "prompt": "Review the Maine traffic rule for each road sign and complete a quick check.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "road-signs-lab",
+              "roadSignIds": [
+                "sign-work-zone"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cd-day-10",
+          "day": 10,
+          "title": "Day 10: Modern History, Taxes & No-Passing Zones",
+          "focus": "Civics #97–108 (World Wars & Cold War), USCIS Reading/Writing 19–20, Oath of Allegiance, and no-passing signs.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-maine-cdl",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "civics_batch",
+              "title": "USCIS Civics Batch (8 Questions)",
+              "prompt": "Listen to each oral civics question and practice saying one accepted answer aloud.",
+              "estimatedMinutes": 5,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "civicsIds": [
+                97,
+                99,
+                100,
+                102,
+                104,
+                105,
+                106,
+                108
+              ],
+              "has6520Count": 0
+            },
+            {
+              "stepNumber": 2,
+              "kind": "uscis_reading_writing",
+              "title": "USCIS Reading & Writing Dictation",
+              "prompt": "Read 2 official-style sentences aloud and type or write 2 spoken dictation sentences.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "uscisReadingIds": [
+                "read-19",
+                "read-20"
+              ],
+              "uscisWritingIds": [
+                "write-19",
+                "write-20"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "n400_interview",
+              "title": "N-400 Interview Vocabulary",
+              "prompt": "Practice officer phrasing and plain-English meanings for the naturalization interview.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "n400Ids": [
+                "n400-15",
+                "n400-16"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "road_signs_check",
+              "title": "Maine BMV Road Signs Check",
+              "prompt": "Review the Maine traffic rule for each road sign and complete a quick check.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "road-signs-lab",
+              "roadSignIds": [
+                "sign-no-passing"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cd-day-11",
+          "day": 11,
+          "title": "Day 11: Civil Rights, U.S. Geography & Sharp Curves",
+          "focus": "Civics #112–120 (MLK Jr. & borders), USCIS Reading/Writing 21–22, N-400 noncombatant service, and sharp curve signs.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-maine-cdl",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "civics_batch",
+              "title": "USCIS Civics Batch (8 Questions)",
+              "prompt": "Listen to each oral civics question and practice saying one accepted answer aloud.",
+              "estimatedMinutes": 5,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "civicsIds": [
+                112,
+                113,
+                115,
+                116,
+                117,
+                118,
+                119,
+                120
+              ],
+              "has6520Count": 3
+            },
+            {
+              "stepNumber": 2,
+              "kind": "uscis_reading_writing",
+              "title": "USCIS Reading & Writing Dictation",
+              "prompt": "Read 2 official-style sentences aloud and type or write 2 spoken dictation sentences.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "uscisReadingIds": [
+                "read-21",
+                "read-22"
+              ],
+              "uscisWritingIds": [
+                "write-21",
+                "write-22"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "n400_interview",
+              "title": "N-400 Interview Vocabulary",
+              "prompt": "Practice officer phrasing and plain-English meanings for the naturalization interview.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "n400Ids": [
+                "n400-17"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "road_signs_check",
+              "title": "Maine BMV Road Signs Check",
+              "prompt": "Review the Maine traffic rule for each road sign and complete a quick check.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "road-signs-lab",
+              "roadSignIds": [
+                "sign-curve-right"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cd-day-12",
+          "day": 12,
+          "title": "Day 12: Symbols, National Holidays & Roundabouts",
+          "focus": "Civics #121–128 (flag, anthem & holidays), USCIS Reading/Writing 23–24, national importance oath, and Maine roundabouts.",
+          "estimatedMinutes": 15,
+          "tvmUnitId": "tvm-maine-cdl",
+          "steps": [
+            {
+              "stepNumber": 1,
+              "kind": "civics_batch",
+              "title": "USCIS Civics Batch (8 Questions)",
+              "prompt": "Listen to each oral civics question and practice saying one accepted answer aloud.",
+              "estimatedMinutes": 5,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "civicsIds": [
+                121,
+                122,
+                123,
+                124,
+                125,
+                126,
+                127,
+                128
+              ],
+              "has6520Count": 1
+            },
+            {
+              "stepNumber": 2,
+              "kind": "uscis_reading_writing",
+              "title": "USCIS Reading & Writing Dictation",
+              "prompt": "Read 2 official-style sentences aloud and type or write 2 spoken dictation sentences.",
+              "estimatedMinutes": 4,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "uscisReadingIds": [
+                "read-23",
+                "read-24"
+              ],
+              "uscisWritingIds": [
+                "write-23",
+                "write-24"
+              ]
+            },
+            {
+              "stepNumber": 3,
+              "kind": "n400_interview",
+              "title": "N-400 Interview Vocabulary",
+              "prompt": "Practice officer phrasing and plain-English meanings for the naturalization interview.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-uscis",
+              "targetSection": "uscis-suite",
+              "n400Ids": [
+                "n400-18"
+              ]
+            },
+            {
+              "stepNumber": 4,
+              "kind": "road_signs_check",
+              "title": "Maine BMV Road Signs Check",
+              "prompt": "Review the Maine traffic rule for each road sign and complete a quick check.",
+              "estimatedMinutes": 3,
+              "targetTab": "tab-career",
+              "targetSection": "road-signs-lab",
+              "roadSignIds": [
+                "sign-roundabout"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

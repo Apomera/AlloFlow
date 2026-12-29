@@ -5748,8 +5748,19 @@ function EducatorEvaluationPanel(props) {
     });
     if (!shellRoot.contains(document.activeElement)) (focusable()[0] || dialog).focus();
     const keydown = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.defaultPrevented || event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || !dialog.isConnected || !isTopTrap() || dialog.closest('[inert],[aria-hidden="true"]')) return;
       if (event.key === 'Escape') {
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
+        const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          const sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+          return;
+        }
         event.preventDefault(); event.stopPropagation(); requestCloseRef.current(); return;
       }
       if (event.key !== 'Tab') return;
@@ -7296,7 +7307,7 @@ function EducatorEvaluationPanel(props) {
     ? reflection
     : { status: 'idle', text: '', teacherId: selectedTeacher ? selectedTeacher.id : '', requestId: 0 };
   const blockRemoteMutation = (event) => { if (!isRemote || !remotePanelUnavailable) return; event.preventDefault(); event.stopPropagation(); };
-  const tabKey = (event, index) => { if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return; event.preventDefault(); let next = index; if (event.key === 'ArrowRight') next = (index + 1) % tabs.length; if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length; if (event.key === 'Home') next = 0; if (event.key === 'End') next = tabs.length - 1; setTab(tabs[next][0]); requestAnimationFrame(() => { const el = document.getElementById('ae-tab-' + tabs[next][0]); if (el) el.focus(); }); };
+  const tabKey = (event, index) => { if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return; event.preventDefault(); let rtl = false; try { rtl = getComputedStyle(event.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; } let next = index; if ((event.key === 'ArrowRight' && !rtl) || (event.key === 'ArrowLeft' && rtl)) next = (index + 1) % tabs.length; if ((event.key === 'ArrowLeft' && !rtl) || (event.key === 'ArrowRight' && rtl)) next = (index - 1 + tabs.length) % tabs.length; if (event.key === 'Home') next = 0; if (event.key === 'End') next = tabs.length - 1; setTab(tabs[next][0]); requestAnimationFrame(() => { const el = document.getElementById('ae-tab-' + tabs[next][0]); if (el) el.focus(); }); };
 
   const retryLocalRecovery = () => {
     const result = aeReadLocalWorkspace();

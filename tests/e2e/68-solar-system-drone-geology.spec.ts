@@ -25,12 +25,12 @@ for(const mode of [
   await page.setViewportSize(mode.phone?{width:360,height:820}:{width:1180,height:900});
   await page.emulateMedia({reducedMotion:'reduce'});
   const harness=mode.phone?phone:wide;
-  await harness.mount(page,{solarSystem:{tutorialDismissed:true,selectedPlanet:'stem.solar_sys.'+mode.planet,viewTab:'drone',paused:true}},'document.querySelector("[data-drone-camera-bar]")');
+  await harness.mount(page,{solarSystem:{tutorialDismissed:true,selectedPlanet:(mode.planet[0].toUpperCase()+mode.planet.slice(1)),viewTab:'drone',paused:true}},'document.querySelector("[data-drone-camera-bar]")');
   const canvas=page.locator('[data-drone-canvas]');await canvas.scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>!document.getElementById('descent-status'),null,{timeout:60000});
   await expect(canvas).toHaveAttribute('data-drone-geology',mode.profile);
   const count=Number(await canvas.getAttribute('data-drone-fragment-count'));
-  expect(count).toBe(mode.low?320:720);
+  expect(count).toBe(mode.low?320:1500);
   await expect(page.locator('[data-drone-geology-caption]')).toContainText('appearance alone does not identify a mineral');
   const details=await page.evaluate(()=>{
     const w=window as any,T=w.THREE,scene=w.__geologyScene;

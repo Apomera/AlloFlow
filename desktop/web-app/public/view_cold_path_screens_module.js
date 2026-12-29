@@ -78,6 +78,21 @@ function _useColdPathDialogLock(dialogRef, onEscape) {
       if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       if (event.key === 'Escape') {
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const activeEl = document.activeElement;
+        try {
+          if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return;
+        } catch (_) {}
+        const openDetails = activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]') || event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]');
+        if (openDetails && dialog.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+          openDetails.open = false;
+          try {
+            openDetails.querySelector(':scope > summary')?.focus();
+          } catch (_) {}
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         if (typeof onEscapeRef.current === 'function') onEscapeRef.current();
@@ -1058,7 +1073,20 @@ function SessionStartOptionsView(props) {
     "aria-label": _alloS2T('session.start_dialog_aria', 'Teach live'),
     "aria-describedby": "session-start-options-desc",
     className: "allo-docsuite bg-white rounded-2xl shadow-2xl p-4 sm:p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto relative",
-    onClick: e => e.stopPropagation()
+    onClick: e => e.stopPropagation(),
+    onKeyDown: event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const openDetails = document.activeElement && typeof document.activeElement.closest === 'function' && document.activeElement.closest('details[open]') || event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]');
+      if (openDetails && event.currentTarget.contains(openDetails)) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.nativeEvent && typeof event.nativeEvent.stopImmediatePropagation === 'function') event.nativeEvent.stopImmediatePropagation();
+        openDetails.open = false;
+        try {
+          openDetails.querySelector(':scope > summary')?.focus();
+        } catch (_) {}
+      }
+    }
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setShowSessionStartOptions(false),
@@ -1155,7 +1183,7 @@ function SessionStartOptionsView(props) {
     className: "rounded-xl border border-slate-300 px-3 text-slate-800"
   }, /*#__PURE__*/React.createElement("summary", {
     "data-help-key": "session_start_connection_guide",
-    className: "cursor-pointer py-3 text-sm font-bold focus-visible:ring-2 focus-visible:ring-indigo-600"
+    className: "min-h-11 inline-flex items-center cursor-pointer py-2 text-sm font-bold rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, tx('session.guide.title', 'Compare connections and fix joining problems')), /*#__PURE__*/React.createElement("dl", {
     className: "space-y-3 pb-3 text-xs leading-relaxed"
   }, [[tx('session.guide.test_title', 'QR or link opens, but no one joins'), tx('session.guide.test', 'In Live Class Share, run Test my connection and try one student device on student Wi-Fi. Switching from QR to link alone will not fix a blocked network. Start a mailbox session and share its new invitation.')], [tx('session.guide.relays_title', 'Direct connection and district relays'), tx('session.guide.relays', 'The handshake relay introduces devices. A district TURN relay can carry encrypted traffic if direct connections fail. Ask IT for TURN settings. Changing the handshake URL alone does not provide TURN.')], [tx('session.guide.google_title', 'Class Mailbox on school Wi-Fi'), tx('session.guide.google', 'The teacher sets up Apps Script once. If Google blocks deployment, contact IT. Allow a few seconds for updates. Lite keeps live state temporarily and needs the original browser to resume. Full saves submissions in Drive until removed.')], [tx('session.guide.cloud_title', 'Firebase and Gemini Canvas'), tx('session.guide.cloud', 'Standard uses the configured service for shared class data. Firebase needs an approved project with access rules. Canvas uses its managed service and a class code inside Canvas. Neither requires setting up Class Mailbox.')], [tx('session.guide.desktop_title', 'Desktop LAN, Local Preview and District Server'), tx('session.guide.desktop', 'In Desktop Command Center, choose LAN for a class on a reachable local network. A shared Wi-Fi name alone does not guarantee access. Local Preview is for rehearsing alone. District Server is a future option.')], [tx('session.guide.offline_title', 'No live connection needed'), tx('session.guide.offline', 'For independent work, use a lesson file or print packet below. Students work at their own pace without a live roster or automatic return of work.')]].map(([title, body]) => /*#__PURE__*/React.createElement("div", {
@@ -1166,7 +1194,7 @@ function SessionStartOptionsView(props) {
     "data-session-start-other-ways": "true",
     className: "rounded-xl border border-slate-200 bg-slate-50/70 p-3"
   }, /*#__PURE__*/React.createElement("summary", {
-    className: "cursor-pointer select-none text-xs font-black text-slate-800 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 rounded"
+    className: "min-h-11 inline-flex items-center cursor-pointer select-none text-xs font-black text-slate-800 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 rounded"
   }, _alloS2T('session.other_ways_summary', 'Other ways to teach live or share')), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 space-y-3"
   }, /*#__PURE__*/React.createElement("button", {
@@ -1331,6 +1359,15 @@ function TranslateModalView(props) {
     value: safeLangInput,
     disabled: busy,
     onChange: e => setTargetTranslationLang(e.target.value),
+    onKeyDown: e => {
+      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'Escape' && safeLangInput && !busy) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.nativeEvent && typeof e.nativeEvent.stopImmediatePropagation === 'function') e.nativeEvent.stopImmediatePropagation();
+        setTargetTranslationLang('');
+      }
+    },
     className: "flex-1 min-w-0 min-h-11 text-sm border-2 border-indigo-600 rounded-xl p-2 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-1 transition-all motion-reduce:transition-none",
     placeholder: t('translate.placeholder') || 'e.g. Spanish, Arabic, Vietnamese',
     "data-autofocus": "true"
@@ -1339,7 +1376,12 @@ function TranslateModalView(props) {
     "data-translate-clear-lang": "true",
     "data-help-key": "translate_clear_language",
     disabled: busy,
-    onClick: () => setTargetTranslationLang(''),
+    onClick: () => {
+      setTargetTranslationLang('');
+      try {
+        translateModalRef.current?.querySelector('#header-translate-target-language')?.focus();
+      } catch (_) {}
+    },
     className: "min-h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, t('common.clear') || 'Clear'))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
     htmlFor: "header-translate-companion",

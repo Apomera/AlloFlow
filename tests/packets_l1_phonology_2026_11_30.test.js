@@ -16,9 +16,9 @@ const open = [];
 afterEach(() => { while (open.length) { try { open.pop().close(); } catch (_) {} } });
 
 describe('packets_l1_phonology.js: deterministic contrastive phonology core', () => {
-  it('covers all 10 documented languages with valid WordSoundsPhonemes labels and cited sources', () => {
+  it('covers all 22 documented non-English home languages with valid WordSoundsPhonemes labels and cited sources', () => {
     const langs = L1.listLanguages();
-    expect(langs.map((l) => l.code)).toEqual(['es', 'ar', 'so', 'vi', 'ht', 'pt', 'fr', 'sw', 'zh', 'fa']);
+    expect(langs.map((l) => l.code)).toEqual(['es', 'ar', 'so', 'vi', 'ht', 'pt', 'fr', 'sw', 'zh', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl']);
     const validLabels = new Set(Phonemes.labels);
     for (const lang of L1.LANGUAGES) {
       expect(lang.sources.length).toBeGreaterThanOrEqual(2);

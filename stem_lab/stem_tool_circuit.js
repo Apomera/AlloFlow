@@ -2529,10 +2529,11 @@ window.StemLab = window.StemLab || {
     // limits change later rather than dropping a component from the drawing.
     return {height:height,nodes:nodes,centers:parts.map(function(_,i){return {x:90+(i%7)*120,y:150+Math.floor(i/7)*120};})};
   }
+  var _circuitCvdActive = false;
   function circuitNetworkPotentialColor(value,scale){
-    if(value==null)return '#929eaf';var t=Math.min(1,Math.abs(value)/Math.max(1e-12,scale)),base=[114,150,171],target=value<0?[215,166,255]:[121,239,193];return 'rgb('+base.map(function(v,i){return Math.round(v+(target[i]-v)*t);}).join(',')+')';
+    if(value==null)return '#929eaf';var t=Math.min(1,Math.abs(value)/Math.max(1e-12,scale)),base=[114,150,171],target=_circuitCvdActive?(value<0?[0,114,178]:[213,94,0]):(value<0?[215,166,255]:[121,239,193]);return 'rgb('+base.map(function(v,i){return Math.round(v+(target[i]-v)*t);}).join(',')+')';
   }
-  function circuitNetworkResistorBands(value){var colors=['#202429','#95552d','#d94739','#f38b38','#f5d469','#75ae6f','#75b9e3','#b19adf','#c6ccd0','#f4f1df'],exponent=Math.floor(Math.log10(value))-1,digits=Math.round(value/Math.pow(10,exponent));if(digits===100){digits=10;exponent++;}return [colors[Math.floor(digits/10)],colors[digits%10],exponent===-1?'#d5b574':exponent===-2?'#c6ccd0':colors[exponent],'#d5b574'];}
+  function circuitNetworkResistorBands(value){var colors=_circuitCvdActive?['#0f172a','#7c3f18','#D55E00','#E69F00','#F0E442','#009E73','#0072B2','#CC79A7','#56B4E9','#f8fafc']:['#202429','#95552d','#d94739','#f38b38','#f5d469','#75ae6f','#75b9e3','#b19adf','#c6ccd0','#f4f1df'],exponent=Math.floor(Math.log10(value))-1,digits=Math.round(value/Math.pow(10,exponent));if(digits===100){digits=10;exponent++;}return [colors[Math.floor(digits/10)],colors[digits%10],exponent===-1?'#E69F00':exponent===-2?'#56B4E9':colors[exponent],'#E69F00'];}
   function circuitNetworkDiodeStatus(row){var m=row.component&&row.component.diode,v=row.voltage;if(m&&m.seriesResistance)v=Number.isFinite(v)&&Number.isFinite(row.current)?v-m.seriesResistance*row.current:null;if(!Number.isFinite(v))return 'Unknown bias';if(m&&m.model==='zener'){if(v< -m.breakdownVoltage-1e-9)return 'Reverse breakdown';if(Math.abs(v+m.breakdownVoltage)<=1e-9)return 'At breakdown knee';}return v>1e-9?'Forward biased':v< -1e-9?'Reverse biased':'Zero bias';}
   window.StemLab.circuitNetworkDiodeStatus=circuitNetworkDiodeStatus;
   // Route in display coordinates so wires clear both raised packages and their
@@ -9568,6 +9569,8 @@ function CircuitActiveLessonLab(props) {
   function CircuitSessionHost(props) {
     var ctx = props.ctx;
     var React = ctx.React;
+    var cvdState = React.useState(false);
+    _circuitCvdActive = !!cvdState[0];
     var profileId = cfOwner(ctx);
     React.useLayoutEffect(function(){
       if(!ctx.toolData?._circuitFreeQuest||typeof ctx.setToolData!=='function')return;
@@ -9593,7 +9596,7 @@ function CircuitActiveLessonLab(props) {
         try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (e2) {}
       };
     }, []);
-    return props.renderBody(crisisTrackerRef, xpCreditedRef);
+    return props.renderBody(crisisTrackerRef, xpCreditedRef, cvdState);
   }
 
   // The two long rails and the two banks of five-hole strips are independent.
@@ -28012,8 +28015,10 @@ function CircuitActiveLessonLab(props) {
         };
       }
       var _selfTool = this;
-      var _renderCircuitBody = function(crisisTrackerRef, xpCreditedRef) {
+      var _renderCircuitBody = function(crisisTrackerRef, xpCreditedRef, cvdState) {
           var React = ctx.React;
+          var circuitCvdSafe = !!(cvdState && cvdState[0]);
+          var setCircuitCvdSafe = (cvdState && typeof cvdState[1] === 'function') ? cvdState[1] : function() {};
           var creditRefXP = function(category, xpKey, points, reason, alreadyInState) {
             if (alreadyInState || !_isSafeKey(xpKey)) return false;
             var tracker = xpCreditedRef && xpCreditedRef.current;
@@ -30980,9 +30985,55 @@ function CircuitActiveLessonLab(props) {
         expSection && h('div', { id: 'circuit-reference-section', className: 'mt-2' }, renderActiveSection())
       );
 
-      return h('div',{className:workspaceTab==='free'?'cf-studio':undefined},
+      var circuitCvdBar = h('div', {
+        style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 8 }
+      },
+        h('button', {
+          type: 'button',
+          'data-cvd-toggle': '1',
+          'aria-pressed': circuitCvdSafe ? 'true' : 'false',
+          onClick: function() {
+            var nextCvd = !circuitCvdSafe;
+            setCircuitCvdSafe(nextCvd);
+            if (typeof ctx.announceToSR === 'function') {
+              ctx.announceToSR(nextCvd
+                ? __alloT('stem.circuit.cvd_on_sr', 'Okabe-Ito colorblind-safe resistor band and polarity cues enabled.')
+                : __alloT('stem.circuit.cvd_off_sr', 'Standard circuit color palette restored.'));
+            }
+          },
+          className: 'min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors',
+          style: circuitCvdSafe
+            ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9' }
+            : { background: '#0f172a', color: '#e2e8f0', borderColor: '#475569' }
+        }, (circuitCvdSafe ? '\u2713 ' : '') + __alloT('stem.circuit.cvd_palette_btn', 'Colorblind Palette')),
+        circuitCvdSafe && h('div', {
+          'data-circuit-cvd-legend': '1',
+          role: 'note',
+          'aria-label': __alloT('stem.circuit.cvd_legend_aria', 'Okabe-Ito resistor color band digits and polarity symbol key'),
+          style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 5, padding: '4px 8px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+        },
+          [
+            { k: 'pos', txt: '+ Positive / Anode (\u25B2 V+)', bg: '#D55E00', fg: '#ffffff' },
+            { k: 'neg', txt: '\u2212 Negative / Cathode (\u25A0 GND)', bg: '#0072B2', fg: '#ffffff' },
+            { k: 'b0', txt: '0 Blk', bg: '#0f172a', fg: '#ffffff' },
+            { k: 'b2', txt: '2 Red (\u00D7100)', bg: '#D55E00', fg: '#ffffff' },
+            { k: 'b3', txt: '3 Org (\u00D71k)', bg: '#E69F00', fg: '#0f172a' },
+            { k: 'b4', txt: '4 Yel (\u00D710k)', bg: '#F0E442', fg: '#0f172a' },
+            { k: 'b5', txt: '5 Grn (\u00D7100k)', bg: '#009E73', fg: '#ffffff' },
+            { k: 'b6', txt: '6 Blu (\u00D71M)', bg: '#0072B2', fg: '#ffffff' },
+            { k: 'b7', txt: '7 Vio', bg: '#CC79A7', fg: '#0f172a' }
+          ].map(function(item) {
+            return h('span', {
+              key: item.k,
+              style: { display: 'inline-flex', alignItems: 'center', padding: '2px 7px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+            }, item.txt);
+          })
+        )
+      );
+
+      return h('div',{className:workspaceTab==='free'?'cf-studio':undefined,'data-circuit-tool':'1','data-cvd-palette':circuitCvdSafe?'okabe-ito':'standard'},
         h(CircuitSafetyGate, { ctx: ctx, crisisTrackerRef: crisisTrackerRef }),
-        h('style',null,CF_TABS),renderWorkspaceSwitch(),
+        h('style',null,CF_TABS),renderWorkspaceSwitch(),circuitCvdBar,
         ['free','build','reference'].filter(id=>workspaceTab!==id).map(id=>h('div',{key:id,id:'circuit-'+id+'-panel',role:'tabpanel','aria-labelledby':'circuit-workspace-tab-'+id,hidden:true})),
         workspaceTab === 'free' ? h('div',{id:'circuit-free-panel',role:'tabpanel','aria-labelledby':'circuit-workspace-tab-free',tabIndex:0},h(CircuitFreeBench,{ctx:ctx,key:'free:'+cfOwner(ctx),credit:creditRefXP})) :
         workspaceTab === 'reference' ? __circuitExpansions : h('div', { id: 'circuit-build-panel', role: 'tabpanel', 'aria-labelledby': 'circuit-workspace-tab-build', tabIndex: 0 }, __circuitMainView)

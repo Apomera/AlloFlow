@@ -598,8 +598,10 @@ function ActivityResponseField(props) {
     }
   };
   var DictationBtn = typeof window !== 'undefined' && (window.AlloModules?.DictationButton || window.AlloDictationButton);
+  var fieldRef = React.useRef(null);
   return <div className="mt-1 mb-2">
     <textarea
+      ref={fieldRef}
       data-activity-response={props.responseKey}
       value={value}
       onFocus={function () { if (typeof props.onFocusKey === 'function') props.onFocusKey(props.responseKey); }}
@@ -620,8 +622,27 @@ function ActivityResponseField(props) {
           t={props.t}
           label={activityT(props.t, 'common.dictate', 'Dictate')}
           onTranscript={function (spoken) {
-            var prev = String(value || '').trimEnd();
-            handleValue((prev ? prev + ' ' : '') + spoken);
+            var clean = String(spoken || '').trim();
+            if (!clean) return;
+            var prev = String(value || '');
+            var el = fieldRef.current;
+            var pos = (el && Number.isInteger(el.selectionEnd)) ? Math.max(0, Math.min(prev.length, el.selectionEnd)) : prev.length;
+            var before = prev.slice(0, pos);
+            var after = prev.slice(pos);
+            var lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
+            var trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : '';
+            var nextVal = before + lead + clean + trail + after;
+            handleValue(nextVal);
+            if (el && el.isConnected && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+              var caretPos = before.length + lead.length + clean.length;
+              window.requestAnimationFrame(function () {
+                if (!el.isConnected) return;
+                try {
+                  el.focus();
+                  if (typeof el.setSelectionRange === 'function') el.setSelectionRange(caretPos, caretPos);
+                } catch (_) {}
+              });
+            }
           }}
         />
       </div>
@@ -682,7 +703,7 @@ function ActivityArtifactSummary(props) {
         <span className="text-xs font-black uppercase tracking-wider text-slate-600 me-1">{t('brainstorm.resource_status') || 'Resources'}</span>
         {pills}
         {generationMeta && generationMeta.attempts > 1 ? (
-          <span className="text-xs font-bold rounded-full border px-2 py-0.5 border-amber-200 bg-amber-50 text-amber-800" title={t('brainstorm.recovered_tip') || 'The activity response was repaired automatically after an incomplete first response.'}>
+          <span className="text-xs font-bold rounded-full border px-2 py-0.5 border-amber-200 bg-amber-50 text-amber-900" title={t('brainstorm.recovered_tip') || 'The activity response was repaired automatically after an incomplete first response.'}>
             {(t('brainstorm.recovered_attempts') || 'Recovered after {n} attempts').replace('{n}', String(generationMeta.attempts))}
           </span>
         ) : null}
@@ -928,7 +949,7 @@ function JigsawBody(props) {
         var chunkSlot = 'jigsaw-' + (props.cardKey != null ? props.cardKey : 0) + '-chunk-' + cIdx;
         var isChunkSpeaking = props.speakingSlot === chunkSlot;
         return (
-          <details key={cIdx} className="mb-2 rounded-lg border border-emerald-200 bg-white group">
+          <details key={cIdx} data-jigsaw-chunk-details={cIdx} onKeyDown={function (e) { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing)) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="mb-2 rounded-lg border border-emerald-200 bg-white group">
             <summary className="cursor-pointer list-none min-h-11 px-3 py-2 text-sm font-bold text-emerald-900 flex items-center justify-between hover:bg-emerald-50 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
               <span>{bt(activityDisplayText(chunk.label || ((t('brainstorm.expert_group') || 'Expert group') + ' ' + (cIdx + 1))))}</span>
               <span className="text-emerald-800 group-open:rotate-180 transition-transform motion-reduce:transition-none" aria-hidden="true">&#9662;</span>
@@ -999,7 +1020,7 @@ function JigsawBody(props) {
             {checks.map(function (c, aIdx) { return <li key={aIdx}>{bt(activityDisplayText(c && c.q))}{answering ? <ActivityResponseField t={t} answers={props.answers} onAnswer={props.onAnswer} responseKey={activityResponseKey(item, 'check', c && c.q)} question={activityDisplayText(c && c.q)} /> : null}</li>; })}
           </ol>
           {isTeacherMode ? (
-            <details className="mt-2">
+            <details data-jigsaw-answer-key="true" onKeyDown={function (e) { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing)) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="mt-2">
               <summary className="cursor-pointer list-none inline-flex min-h-11 items-center gap-2 text-xs font-bold text-violet-700 hover:bg-violet-50 px-3 py-1.5 rounded-full border border-violet-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <ListChecks size={14} aria-hidden="true"/> {t('brainstorm.answer_key') || 'Answer key (teacher only)'}
               </summary>

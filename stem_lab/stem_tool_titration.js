@@ -6078,6 +6078,7 @@ window.StemLab.registerTool('titrationLab', {
     var scanGradientId = 'scanGrad-' + titrationInstanceKey;
     var flaskGradientId = 'flaskLiquid-' + titrationInstanceKey;
     var experimentReadyState = React.useState(false), experimentReady = experimentReadyState[0], setExperimentReady = experimentReadyState[1];
+    var titrCvdState = React.useState(false), titrCvdSafe = titrCvdState[0], setTitrCvdSafe = titrCvdState[1];
     var aiRequestRef = React.useRef(0);
     var _mountedRef = React.useRef(true);
     var _mapTipTimer = React.useRef(null);
@@ -6931,9 +6932,27 @@ function _lerpColor(c1, c2, frac) {
   return 'rgba(' + Math.round(a.r + (b.r - a.r) * frac) + ',' + Math.round(a.g + (b.g - a.g) * frac) + ',' + Math.round(a.b + (b.b - a.b) * frac) + ',' + (a.a + (b.a - a.a) * frac).toFixed(3) + ')';
 }
 
+function titrCvdPhBand(pH) {
+  var value = titrFinite(pH, 7, 0, 14);
+  if (value < 4.5) return { symbol: '\u25B2', label: 'Acidic', range: 'pH 0\u20134.4', bg: '#D55E00', fg: '#ffffff', pattern: 'diagonal' };
+  if (value < 6.5) return { symbol: '\u25C6', label: 'Weak Acid', range: 'pH 4.5\u20136.4', bg: '#E69F00', fg: '#0f172a', pattern: 'dots' };
+  if (value <= 7.5) return { symbol: '\u25A0', label: 'Neutral', range: 'pH 6.5\u20137.5', bg: '#009E73', fg: '#ffffff', pattern: 'solid' };
+  if (value <= 9.5) return { symbol: '\u25CF', label: 'Transition', range: 'pH 7.6\u20139.5', bg: '#56B4E9', fg: '#0f172a', pattern: 'crosshatch' };
+  return { symbol: '\u2605', label: 'Basic', range: 'pH 9.6\u201314', bg: '#0072B2', fg: '#ffffff', pattern: 'stripes' };
+}
+
 function indicatorColorFor(indicatorDefinition, pH, universal) {
   var ind = indicatorDefinition || indicators[0];
   var value = titrFinite(pH, 7, 0, 14);
+  if (titrCvdSafe) {
+    if (universal) return titrCvdPhBand(value).bg;
+    if (value <= ind.low) return '#E69F00';
+    if (value >= ind.high) return '#0072B2';
+    var midCvd = (ind.low + ind.high) / 2;
+    if (value <= midCvd && midCvd > ind.low) return _lerpColor('#E69F00', '#CC79A7', (value - ind.low) / (midCvd - ind.low));
+    if (ind.high > midCvd) return _lerpColor('#CC79A7', '#0072B2', (value - midCvd) / (ind.high - midCvd));
+    return '#CC79A7';
+  }
   if (universal) {
     var hue = value <= 7 ? (value * 120 / 7) : (120 + (value - 7) * 160 / 7);
     return 'hsl(' + Math.round(hue) + ', 75%, 50%)';
@@ -6966,6 +6985,10 @@ function getFlaskColor(pH) {
 // and the first drop of unreacted MnO4- turns it faint pink — that pink IS the endpoint —
 // deepening to purple as you overshoot. pH indicators play no part in any of this.
 function getRedoxFlaskColor(f) {
+  if (titrCvdSafe) {
+    if (f <= 1) return _lerpColor('rgba(86,180,233,0.28)', 'rgba(230,159,0,0.48)', Math.max(0, f));
+    return _lerpColor('rgba(230,159,0,0.48)', 'rgba(204,121,167,0.85)', Math.sqrt(Math.min(1, (f - 1) / 1.5)));
+  }
   if (f <= 1) return _lerpColor('rgba(214,240,226,0.20)', 'rgba(250,236,170,0.38)', Math.max(0, f));
   return _lerpColor('rgba(250,236,170,0.38)', 'rgba(147,51,234,0.80)', Math.sqrt(Math.min(1, (f - 1) / 1.5)));
 }
@@ -7411,8 +7434,45 @@ if (!safetyChecked) {
     );
   }
 
+  var toggleTitrCvd = function () {
+    var nextCvd = !titrCvdSafe;
+    setTitrCvdSafe(nextCvd);
+    if (typeof announceToSR === 'function') {
+      announceToSR(nextCvd
+        ? 'Okabe-Ito colorblind-safe pH indicator palette with numeric and shape cues enabled.'
+        : 'Standard pH indicator palette restored.');
+    }
+  };
+  var renderTitrCvdLegend = function () {
+    if (!titrCvdSafe) return null;
+    var activeBand = titrCvdPhBand(currentPH);
+    var bands = [
+      { k: 'acid', txt: '\u25B2 Acidic (pH < 4.5)', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'weak-acid', txt: '\u25C6 Weak Acid (4.5\u20136.4)', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'neutral', txt: '\u25A0 Neutral (6.5\u20137.5)', bg: '#009E73', fg: '#ffffff' },
+      { k: 'trans', txt: '\u25CF Transition (7.6\u20139.5)', bg: '#56B4E9', fg: '#0f172a' },
+      { k: 'basic', txt: '\u2605 Basic (pH > 9.5)', bg: '#0072B2', fg: '#ffffff' }
+    ];
+    return React.createElement("div", {
+      "data-titration-cvd-legend": "1",
+      role: "note",
+      "aria-label": "Okabe-Ito colorblind-safe pH indicator key with numeric and pattern cues",
+      className: "flex flex-wrap items-center gap-1.5 mt-2 px-3 py-2 rounded-xl border border-sky-400/50 bg-slate-950/80 text-xs"
+    },
+      React.createElement("span", { className: "font-black text-sky-200 mr-1" },
+        "Okabe-Ito pH Key (Current: " + activeBand.symbol + " pH " + titrFinite(currentPH, 7, 0, 14).toFixed(2) + " " + activeBand.label + "):"),
+      bands.map(function (item) {
+        return React.createElement("span", {
+          key: item.k,
+          style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.45)' }
+        }, item.txt);
+      })
+    );
+  };
+
   return React.createElement("div", {
     "data-titration-instance": "safety",
+    "data-cvd-palette": titrCvdSafe ? "okabe-ito" : "standard",
     className: "space-y-2 w-full mx-auto",
     // The drill countdown is a window-level setInterval started and stopped DURING
     // render. That is fine while the gate keeps rendering, and a leak the moment it
@@ -7458,9 +7518,20 @@ if (!safetyChecked) {
         ),
         React.createElement("span", { className: "titr-subject-badge" }, "Chemistry · Analytical Safety"),
         React.createElement("span", { className: "titr-telemetry-pill" }, "Station: ", React.createElement("strong", null, safetyStation + "/4")),
+        React.createElement("button", {
+          type: "button",
+          "data-cvd-toggle": "1",
+          "aria-pressed": titrCvdSafe ? "true" : "false",
+          onClick: toggleTitrCvd,
+          className: "min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300",
+          style: titrCvdSafe
+            ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9' }
+            : { background: 'rgba(15,23,42,0.75)', color: '#e2e8f0', borderColor: 'rgba(148,163,184,0.5)' }
+        }, (titrCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette'),
         React.createElement("h2", { className: "text-xl font-black tracking-tight", style: { color: stationDefs[safetyStation-1].color } }, __alloT('stem.titration.lab_safety_briefing', "Lab Safety Briefing")),
         React.createElement("p", { className: "text-[0.6875rem] mt-1", style: { color: 'rgba(226,232,240,0.82)' } },
-          "Complete all 4 safety stations before entering the Virtual " + preset.acidName.split(' ')[0] + " Lab")
+          "Complete all 4 safety stations before entering the Virtual " + preset.acidName.split(' ')[0] + " Lab"),
+        renderTitrCvdLegend()
       ),
 
       // ── Progress Stepper ──
@@ -8010,6 +8081,7 @@ function renderTitrationTopic() {
 
 return React.createElement("div", {
   id: "titration-lab-root", "data-titration-instance": "lab",
+  "data-cvd-palette": titrCvdSafe ? "okabe-ito" : "standard",
   className: "space-y-4 max-w-5xl mx-auto",
   style: { animation:'safetyFadeUp 0.4s ease' },
   role: "region",
@@ -8065,6 +8137,24 @@ return React.createElement("div", {
       className: "min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 " +
         (titrationReduceMotion ? "bg-cyan-900/50 text-cyan-100 border-cyan-500" : "bg-slate-900/40 text-slate-200 border-slate-600 hover:bg-slate-800")
     }, titrationReduceMotion ? "Motion reduced" : "Reduce motion"),
+    React.createElement("button", {
+      type: "button",
+      "data-cvd-toggle": "1",
+      "aria-pressed": titrCvdSafe ? "true" : "false",
+      onClick: function () {
+        var nextCvd = !titrCvdSafe;
+        setTitrCvdSafe(nextCvd);
+        if (typeof announceToSR === 'function') {
+          announceToSR(nextCvd
+            ? 'Okabe-Ito colorblind-safe pH indicator palette with numeric and shape cues enabled.'
+            : 'Standard pH indicator palette restored.');
+        }
+      },
+      className: "min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300",
+      style: titrCvdSafe
+        ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9' }
+        : { background: 'rgba(15,23,42,0.5)', color: '#e2e8f0', borderColor: '#64748b' }
+    }, (titrCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette'),
     React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.safety_info', "Safety Info"), "aria-expanded": showSafetyRef, "aria-controls": "titration-safety-reference",
       onClick: function () { upd('showSafetyRef', !showSafetyRef); },
       className: "min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 " +
@@ -8196,18 +8286,28 @@ return React.createElement("div", {
           React.createElement("defs", null,
             React.createElement("linearGradient", { id: gradId, x1: "0%", y1: "0%", x2: "100%", y2: "0%" },
               isPotentiometric
-                ? [
+                ? (titrCvdSafe ? [
+                    React.createElement("stop", { key: "a", offset: "0%", stopColor: "#56B4E9" }),
+                    React.createElement("stop", { key: "b", offset: "55%", stopColor: "#E69F00" }),
+                    React.createElement("stop", { key: "c", offset: "100%", stopColor: "#CC79A7" })
+                  ] : [
                     React.createElement("stop", { key: "a", offset: "0%", stopColor: "#22c55e" }),
                     React.createElement("stop", { key: "b", offset: "55%", stopColor: "#38bdf8" }),
                     React.createElement("stop", { key: "c", offset: "100%", stopColor: "#c026d3" })
-                  ]
-                : [
+                  ])
+                : (titrCvdSafe ? [
+                    React.createElement("stop", { key: "a", offset: "0%", stopColor: "#D55E00" }),
+                    React.createElement("stop", { key: "b", offset: "32%", stopColor: "#E69F00" }),
+                    React.createElement("stop", { key: "c", offset: "50%", stopColor: "#009E73" }),
+                    React.createElement("stop", { key: "d", offset: "72%", stopColor: "#56B4E9" }),
+                    React.createElement("stop", { key: "e", offset: "100%", stopColor: "#0072B2" })
+                  ] : [
                     React.createElement("stop", { key: "a", offset: "0%", stopColor: "#ef4444" }),
                     React.createElement("stop", { key: "b", offset: "32%", stopColor: "#f59e0b" }),
                     React.createElement("stop", { key: "c", offset: "50%", stopColor: "#22c55e" }),
                     React.createElement("stop", { key: "d", offset: "72%", stopColor: "#3b82f6" }),
                     React.createElement("stop", { key: "e", offset: "100%", stopColor: "#8b5cf6" })
-                  ]
+                  ])
             )
           ),
           React.createElement("rect", { x: 1, y: 1, width: 214, height: 56, rx: 10, fill: "rgba(2,12,24,0.72)", stroke: "rgba(56,189,248,0.35)", strokeWidth: 1.2 }),
@@ -8226,7 +8326,32 @@ return React.createElement("div", {
         );
       })()
 
-    )
+    ),
+    titrCvdSafe && (function () {
+      var activeBand = titrCvdPhBand(currentPH);
+      var bands = [
+        { k: 'acid', txt: '\u25B2 Acidic (pH < 4.5)', bg: '#D55E00', fg: '#ffffff' },
+        { k: 'weak-acid', txt: '\u25C6 Weak Acid (4.5\u20136.4)', bg: '#E69F00', fg: '#0f172a' },
+        { k: 'neutral', txt: '\u25A0 Neutral (6.5\u20137.5)', bg: '#009E73', fg: '#ffffff' },
+        { k: 'trans', txt: '\u25CF Transition (7.6\u20139.5)', bg: '#56B4E9', fg: '#0f172a' },
+        { k: 'basic', txt: '\u2605 Basic (pH > 9.5)', bg: '#0072B2', fg: '#ffffff' }
+      ];
+      return React.createElement("div", {
+        "data-titration-cvd-legend": "1",
+        role: "note",
+        "aria-label": "Okabe-Ito colorblind-safe pH indicator key with numeric and pattern cues",
+        className: "flex flex-wrap items-center gap-1.5 mt-3 pt-2.5 border-t border-sky-400/35 text-xs"
+      },
+        React.createElement("span", { className: "font-black text-sky-200 mr-1" },
+          "Okabe-Ito pH Key (" + (isPotentiometric ? ('E = ' + yAxis.readout(currentY) + ' V') : (activeBand.symbol + ' pH ' + titrFinite(currentPH, 7, 0, 14).toFixed(2) + ' ' + activeBand.label)) + "):"),
+        bands.map(function (item) {
+          return React.createElement("span", {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.45)' }
+          }, item.txt);
+        })
+      );
+    })()
 
   ),
 

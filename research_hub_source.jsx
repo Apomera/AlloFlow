@@ -115,6 +115,13 @@ function _alloE2T(key, fallback, params) {
       '[data-help-key="research_hub"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) button[data-research-method-pack] * { color: var(--allo-rt-fg, #0f172a) !important; }',
       '[data-help-key="research_hub"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) button[data-research-method-pack] span:is([style*="rgba(255,255,255"], [style*="rgba(255, 255, 255"]) { background: var(--allo-rt-bg, #ffffff) !important; }',
       '[data-help-key="research_hub"] [role="dialog"][data-reading-theme]:is([data-reading-theme="dark"], [data-reading-theme="highContrast"]) [data-research-save-status] { background: var(--allo-rt-bg, #0f172a) !important; border: 1px solid currentColor !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-help-key="research_hub"] [role="dialog"][data-reading-theme="highContrast"]:not(#rh-hc), :is(.theme-contrast, [data-reading-theme="highContrast"]) [aria-labelledby="research-allosheet-title"][data-reading-theme="highContrast"]:not(#rh-hc), :is(.theme-contrast, [data-reading-theme="highContrast"]) [aria-labelledby="research-hub-reset-title"][data-reading-theme="highContrast"]:not(#rh-hc) { background: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-help-key="research_hub"] [role="dialog"][data-reading-theme="highContrast"]:not(#rh-hc) :is(section, details, summary, article, fieldset, label, [role="note"], [role="status"], [role="alert"], [role="listitem"], [data-research-command], [data-research-method-pack], [data-research-lane-match], [data-research-question-coach], [data-research-question-coach] div, [data-inquiry-portfolio], [data-research-evidence-graph], [data-research-storage-health], [data-integration-health-summary], [data-research-exit-hint], [data-research-recovery-warning], [data-research-capture-review], [data-research-citations-preview], [data-research-ethics-check], [data-import-preview], [data-help-key="research_hub_dev_level"], .rh-card, .rh-subcard, .rh-callout, input, textarea, select) { background: #000000 !important; background-image: none !important; color: #ffff00 !important; border-color: #ffff00 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-help-key="research_hub"] [role="dialog"][data-reading-theme="highContrast"]:not(#rh-hc) :is(p, span, div, h2, h3, h4, strong, label, li, legend):not(button):not(button *), :is(.theme-contrast, [data-reading-theme="highContrast"]) [aria-labelledby="research-allosheet-title"][data-reading-theme="highContrast"]:not(#rh-hc) :is(h2, p, span, strong, label, legend) { color: #ffff00 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-help-key="research_hub"] [role="dialog"][data-reading-theme="highContrast"]:not(#rh-hc) button, :is(.theme-contrast, [data-reading-theme="highContrast"]) [aria-labelledby="research-allosheet-title"][data-reading-theme="highContrast"]:not(#rh-hc) button { background: #000000 !important; background-image: none !important; color: #00ff00 !important; border: 2px solid #00ff00 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-help-key="research_hub"] [role="dialog"][data-reading-theme="highContrast"]:not(#rh-hc) button *, :is(.theme-contrast, [data-reading-theme="highContrast"]) [aria-labelledby="research-allosheet-title"][data-reading-theme="highContrast"]:not(#rh-hc) button * { background: transparent !important; background-image: none !important; color: #00ff00 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-help-key="research_hub"] [role="dialog"][data-reading-theme="highContrast"]:not(#rh-hc) button:hover:not(:disabled), :is(.theme-contrast, [data-reading-theme="highContrast"]) [aria-labelledby="research-allosheet-title"][data-reading-theme="highContrast"]:not(#rh-hc) button:hover:not(:disabled) { background: #00ff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-help-key="research_hub"] [role="dialog"][data-reading-theme="highContrast"]:not(#rh-hc) button:hover:not(:disabled) *, :is(.theme-contrast, [data-reading-theme="highContrast"]) [aria-labelledby="research-allosheet-title"][data-reading-theme="highContrast"]:not(#rh-hc) button:hover:not(:disabled) * { color: #000000 !important; }',
       // A light reading theme inside the dark or high-contrast app: the dialog is light, so
       // the app-theme rules above must not keep painting its cards dark. The unused id in
       // :not() only adds the weight needed to win.
@@ -3512,7 +3519,20 @@ function _alloE2T(key, fallback, params) {
           var top = stack[stack.length - 1];
           if ((top && (top.root || top)) !== root) return;
         }
-        if (event.key === 'Escape') { if (event.ctrlKey || event.metaKey || event.altKey) return; event.preventDefault(); event.stopPropagation(); if (typeof onCloseRef.current === 'function') onCloseRef.current(); return; }
+        if (event.key === 'Escape') {
+          if (event.ctrlKey || event.metaKey || event.altKey) return;
+          try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
+          var openDet = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+          if (openDet && root && root.contains(openDet)) {
+            event.preventDefault();
+            event.stopPropagation();
+            openDet.open = false;
+            var sum = openDet.querySelector(':scope > summary');
+            if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+            return;
+          }
+          event.preventDefault(); event.stopPropagation(); if (typeof onCloseRef.current === 'function') onCloseRef.current(); return;
+        }
         if (event.key !== 'Tab' || !root) return;
         var items = getFocusable();
         if (!items.length) { event.preventDefault(); root.focus(); return; }
@@ -3757,6 +3777,22 @@ function _alloE2T(key, fallback, params) {
         if (top && (top.root || top) !== dialog) return;
         if (event.key === 'Escape') {
           if (event.ctrlKey || event.metaKey || event.altKey) return;
+          try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
+          if (speakingRef.current) {
+            event.preventDefault();
+            event.stopPropagation();
+            stopResearchSpeech();
+            return;
+          }
+          var openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+          if (openDetails && dialog.contains(openDetails)) {
+            event.preventDefault();
+            event.stopPropagation();
+            openDetails.open = false;
+            var sumEl = openDetails.querySelector(':scope > summary');
+            if (sumEl && typeof sumEl.focus === 'function') sumEl.focus({ preventScroll: true });
+            return;
+          }
           if (typeof closeHandlerRef.current === 'function') { event.preventDefault(); event.stopPropagation(); stopResearchSpeech(); closeHandlerRef.current(); }
           return;
         }

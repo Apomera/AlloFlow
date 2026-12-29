@@ -290,12 +290,15 @@ describe('Wave 17 DI Flow Enhancements (2026-12-13)', () => {
     for (const s of [...vd1.querySelectorAll('script[src]')]) {
       const src = s.getAttribute('src');
       if (!src) continue;
+      if (src === 'packets-vocab.js') {
+        vw1.eval(read('packets-print-cards.js'));
+        if (vw1.AlloPacketPrintCards) {
+          const orig = vw1.AlloPacketPrintCards.openVocabDiScript;
+          vw1.AlloPacketPrintCards.openVocabDiScript = (st) => { openedVocab1 = st; return orig(st); };
+        }
+      }
       if (src === 'packets_vocab_bank_en.js') vw1.eval(read('tests/fixtures/packets_vocab_bank_fixture.js'));
       else vw1.eval(read(src));
-      if (src === 'packets-print-cards.js' && vw1.AlloPacketPrintCards) {
-        const orig = vw1.AlloPacketPrintCards.openVocabDiScript;
-        vw1.AlloPacketPrintCards.openVocabDiScript = (st) => { openedVocab1 = st; return orig(st); };
-      }
     }
     await waitUntil(() => openedVocab1, 5000);
     expect(openedVocab1).toBeTruthy();
@@ -316,12 +319,15 @@ describe('Wave 17 DI Flow Enhancements (2026-12-13)', () => {
     for (const s of [...vd2.querySelectorAll('script[src]')]) {
       const src = s.getAttribute('src');
       if (!src) continue;
+      if (src === 'packets-vocab.js') {
+        vw2.eval(read('packets-print-cards.js'));
+        if (vw2.AlloPacketPrintCards) {
+          const orig = vw2.AlloPacketPrintCards.openVocabDiScript;
+          vw2.AlloPacketPrintCards.openVocabDiScript = (st) => { openedVocab2 = st; return orig(st); };
+        }
+      }
       if (src === 'packets_vocab_bank_en.js') vw2.eval(read('tests/fixtures/packets_vocab_bank_fixture.js'));
       else vw2.eval(read(src));
-      if (src === 'packets-print-cards.js' && vw2.AlloPacketPrintCards) {
-        const orig = vw2.AlloPacketPrintCards.openVocabDiScript;
-        vw2.AlloPacketPrintCards.openVocabDiScript = (st) => { openedVocab2 = st; return orig(st); };
-      }
     }
     await wait(120);
     expect(openedVocab2).toBeNull();

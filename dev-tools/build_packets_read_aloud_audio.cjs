@@ -48,7 +48,7 @@ const PEAK_MAX = 0.891; // -1 dBFS
 const TRIM = { lead: 40, tail: 60 };
 const GAP_NOTE = 'the player leaves 320 ms between pieces and 120 ms after "Choice n of total"';
 
-const { JSDOM } = require(path.join(ROOT, 'node_modules/jsdom'));
+const { JSDOM } = require('jsdom');
 require(path.join(ROOT, 'word_sounds_take_home_loader.js'));
 const loader = globalThis.AlloWordSoundsTakeHome;
 const clipKey = loader.readAloudClipKey;
@@ -412,7 +412,7 @@ function pageHelpers() {
 }
 
 async function record(todo, target) {
-  const { chromium } = require(path.join(ROOT, 'node_modules/playwright'));
+  const { chromium } = require('playwright');
   const { server, base } = await serve();
   const browser = await chromium.launch({ headless: true });
   try {

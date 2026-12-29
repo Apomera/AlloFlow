@@ -70,6 +70,52 @@
             "kind": "manual",
             "resourceRef": "kss-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "kss-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "kss-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "kss-visual-neighborhood",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "kss-visual-civics",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "kss-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "kss-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "kss-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "kss-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "kss-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "kss-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "kss-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -255,6 +301,96 @@
                   "anchorX": 95,
                   "anchorY": 55
                 }
+              ],
+              "explore": {
+                "imageHash": "img-xqv-078b712a",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "a-hose",
+                  "label": "A hose",
+                  "description": "Look at the firefighter. Water can move through the hose.",
+                  "x": 15,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "kss-quiz",
+                    "itemKey": "question-3569846ff2"
+                  },
+                  "explain": {
+                    "resourceRef": "kss-frames",
+                    "itemKey": "frame-d63d3a251e"
+                  },
+                  "reading": {
+                    "resourceRef": "kss-reading",
+                    "cue": "Firefighters put out fires",
+                    "glossaryRef": "kss-glossary",
+                    "term": "Firefighter"
+                  },
+                  "practice": {
+                    "question": "What can the hose carry to a fire?",
+                    "first": "Books",
+                    "second": "Water",
+                    "correctIndex": 1,
+                    "hint": "Trace the long hose. Think about what flows through it."
+                  }
+                },
+                {
+                  "id": "books-to-share",
+                  "label": "Books to share",
+                  "description": "The librarian holds a stack of books. You can ask for a story.",
+                  "x": 62,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "kss-quiz",
+                    "itemKey": "question-c5f610eb00"
+                  },
+                  "explain": {
+                    "resourceRef": "kss-frames",
+                    "itemKey": "frame-249f967931"
+                  },
+                  "reading": {
+                    "resourceRef": "kss-reading",
+                    "cue": "Librarians organize books",
+                    "glossaryRef": "kss-glossary",
+                    "term": "Librarian"
+                  },
+                  "practice": {
+                    "question": "Who can help you find a book about dogs?",
+                    "first": "A librarian",
+                    "second": "A bus driver",
+                    "correctIndex": 0,
+                    "hint": "Point to the helper holding stories."
+                  }
+                },
+                {
+                  "id": "a-ride",
+                  "label": "A ride",
+                  "description": "The driver helps children get to school.",
+                  "x": 86,
+                  "y": 54,
+                  "check": {
+                    "resourceRef": "kss-quiz",
+                    "itemKey": "question-3569846ff2"
+                  },
+                  "explain": {
+                    "resourceRef": "kss-frames",
+                    "itemKey": "frame-249f967931"
+                  },
+                  "reading": {
+                    "resourceRef": "kss-reading",
+                    "cue": "Bus drivers carry students",
+                    "glossaryRef": "kss-glossary",
+                    "term": "Community Helper"
+                  },
+                  "practice": {
+                    "question": "What does the driver use for the ride?",
+                    "first": "A hose",
+                    "second": "A bus",
+                    "correctIndex": 1,
+                    "hint": "Find the big yellow thing with wheels."
+                  }
+                }
               ]
             }
           ]
@@ -372,6 +508,96 @@
                   "anchorX": 50,
                   "anchorY": 74
                 }
+              ],
+              "explore": {
+                "imageHash": "img-n43-fdbed7d3",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "an-apple",
+                  "label": "An apple",
+                  "description": "An apple is a good. You can hold it.",
+                  "x": 17,
+                  "y": 42,
+                  "check": {
+                    "resourceRef": "kss-quiz",
+                    "itemKey": "question-1d38d7ab81"
+                  },
+                  "explain": {
+                    "resourceRef": "kss-frames",
+                    "itemKey": "frame-1691c2b011"
+                  },
+                  "reading": {
+                    "resourceRef": "kss-reading",
+                    "cue": "Goods are real things",
+                    "glossaryRef": "kss-glossary",
+                    "term": "Goods"
+                  },
+                  "practice": {
+                    "question": "Which one can go into a lunch bag?",
+                    "first": "A fresh apple",
+                    "second": "A bus ride",
+                    "correctIndex": 0,
+                    "hint": "Think about what your hand can pick up."
+                  }
+                },
+                {
+                  "id": "mail-for-you",
+                  "label": "Mail for you",
+                  "description": "Look at the letter. The worker brings it to someone.",
+                  "x": 85,
+                  "y": 37,
+                  "check": {
+                    "resourceRef": "kss-quiz",
+                    "itemKey": "question-bee77c335b"
+                  },
+                  "explain": {
+                    "resourceRef": "kss-frames",
+                    "itemKey": "frame-240e6c27ff"
+                  },
+                  "reading": {
+                    "resourceRef": "kss-reading",
+                    "cue": "deliver letters and packages",
+                    "glossaryRef": "kss-glossary",
+                    "term": "Postal Worker"
+                  },
+                  "practice": {
+                    "question": "What is the service here?",
+                    "first": "The paper letter",
+                    "second": "Bringing the letter",
+                    "correctIndex": 1,
+                    "hint": "A service is something someone does. What did the worker do?"
+                  }
+                },
+                {
+                  "id": "a-haircut",
+                  "label": "A haircut",
+                  "description": "The helper cuts hair. A haircut is a service.",
+                  "x": 74,
+                  "y": 62,
+                  "check": {
+                    "resourceRef": "kss-quiz",
+                    "itemKey": "question-6e4dd08489"
+                  },
+                  "explain": {
+                    "resourceRef": "kss-frames",
+                    "itemKey": "frame-240e6c27ff"
+                  },
+                  "reading": {
+                    "resourceRef": "kss-reading",
+                    "cue": "Services are helpful actions",
+                    "glossaryRef": "kss-glossary",
+                    "term": "Services"
+                  },
+                  "practice": {
+                    "question": "Which is another service?",
+                    "first": "A pair of shoes",
+                    "second": "A nurse checking on you",
+                    "correctIndex": 1,
+                    "hint": "Look for an action a helper does for you."
+                  }
+                }
               ]
             },
             {
@@ -403,6 +629,68 @@
                   "position": "top-right",
                   "anchorX": 82,
                   "anchorY": 68
+                }
+              ],
+              "explore": {
+                "imageHash": "img-11g7-cfebd3ee",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "help-with-books",
+                  "label": "Help with books",
+                  "description": "A child puts a book away. Now a friend can find it.",
+                  "x": 49,
+                  "y": 66,
+                  "check": {
+                    "resourceRef": "kss-quiz",
+                    "itemKey": "question-7fdb80d7b5"
+                  },
+                  "explain": {
+                    "resourceRef": "kss-frames",
+                    "itemKey": "frame-c889986f08"
+                  },
+                  "reading": {
+                    "resourceRef": "kss-reading",
+                    "cue": "shelving classroom books gently",
+                    "glossaryRef": "kss-glossary",
+                    "term": "Community"
+                  },
+                  "practice": {
+                    "question": "What could you do after story time?",
+                    "first": "Put the book on the shelf.",
+                    "second": "Hide the book under a bag.",
+                    "correctIndex": 0,
+                    "hint": "Think about where the next reader will look first."
+                  }
+                },
+                {
+                  "id": "hold-the-door",
+                  "label": "Hold the door",
+                  "description": "One child holds the door for another.",
+                  "x": 81,
+                  "y": 68,
+                  "check": {
+                    "resourceRef": "kss-quiz",
+                    "itemKey": "question-7fdb80d7b5"
+                  },
+                  "explain": {
+                    "resourceRef": "kss-frames",
+                    "itemKey": "frame-c889986f08"
+                  },
+                  "reading": {
+                    "resourceRef": "kss-reading",
+                    "cue": "wait until you grow up",
+                    "glossaryRef": "kss-glossary",
+                    "term": "Community Helper"
+                  },
+                  "practice": {
+                    "question": "Who can help at school?",
+                    "first": "Kids and grown-ups",
+                    "second": "Only grown-ups",
+                    "correctIndex": 0,
+                    "hint": "Find the child by the door. What job is the child doing?"
+                  }
                 }
               ]
             }
@@ -656,7 +944,8 @@
               "A bus driver stopping at each corner"
             ],
             "correctAnswer": "A librarian working at the public library",
-            "conceptLabel": "matching helper roles"
+            "conceptLabel": "matching helper roles",
+            "studyKey": "question-c5f610eb00"
           },
           {
             "type": "mcq",
@@ -668,7 +957,8 @@
               "A fresh red apple and a cozy scarf"
             ],
             "correctAnswer": "A fresh red apple and a cozy scarf",
-            "conceptLabel": "identifying goods"
+            "conceptLabel": "identifying goods",
+            "studyKey": "question-1d38d7ab81"
           },
           {
             "type": "mcq",
@@ -680,7 +970,8 @@
               "A good, because clinics have comfy waiting chairs"
             ],
             "correctAnswer": "A service, because it is a caring action done for someone",
-            "conceptLabel": "identifying services"
+            "conceptLabel": "identifying services",
+            "studyKey": "question-6e4dd08489"
           },
           {
             "type": "mcq",
@@ -692,7 +983,8 @@
               "Because every worker does the exact same daily task"
             ],
             "correctAnswer": "Because families need safety, health, food, mail, and learning",
-            "conceptLabel": "interdependence in a community"
+            "conceptLabel": "interdependence in a community",
+            "studyKey": "question-3569846ff2"
           },
           {
             "type": "mcq",
@@ -704,7 +996,8 @@
               "Keep all shared classroom crayons hidden away"
             ],
             "correctAnswer": "Pick up park litter, shelve books, and welcome friends",
-            "conceptLabel": "children as community helpers"
+            "conceptLabel": "children as community helpers",
+            "studyKey": "question-7fdb80d7b5"
           },
           {
             "type": "mcq",
@@ -716,7 +1009,8 @@
               "A sturdy shoulder mailbag for delivering letters safely"
             ],
             "correctAnswer": "A sturdy shoulder mailbag for delivering letters safely",
-            "conceptLabel": "helper tools"
+            "conceptLabel": "helper tools",
+            "studyKey": "question-bee77c335b"
           },
           {
             "type": "shortAnswer",
@@ -751,19 +1045,24 @@
         "mode": "list",
         "items": [
           {
-            "text": "A ____ is a community helper who helps neighbors by ____."
+            "text": "A ____ is a community helper who helps neighbors by ____.",
+            "studyKey": "frame-249f967931"
           },
           {
-            "text": "One special tool a ____ uses is a ____."
+            "text": "One special tool a ____ uses is a ____.",
+            "studyKey": "frame-d63d3a251e"
           },
           {
-            "text": "A ____ is a GOOD because I can hold and use it."
+            "text": "A ____ is a GOOD because I can hold and use it.",
+            "studyKey": "frame-1691c2b011"
           },
           {
-            "text": "____ is a SERVICE because someone does a helpful action for others."
+            "text": "____ is a SERVICE because someone does a helpful action for others.",
+            "studyKey": "frame-240e6c27ff"
           },
           {
-            "text": "I am a community helper when I ____."
+            "text": "I am a community helper when I ____.",
+            "studyKey": "frame-c889986f08"
           },
           {
             "text": "Thank you to our neighborhood ____ for ____!"

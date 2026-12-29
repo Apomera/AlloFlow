@@ -15,6 +15,38 @@
   var MAX_PROBLEMS = 16;
   var MAX_RECHECKS = 2;
   var SVG_NS = 'http://www.w3.org/2000/svg';
+  var OKABE_ITO = {
+    blue: '#0072B2',
+    orange: '#E69F00',
+    vermillion: '#D55E00',
+    green: '#009E73',
+    sky: '#56B4E9',
+    purple: '#CC79A7'
+  };
+
+  function isCvdActive(doc, opts) {
+    if (opts && typeof opts.cvdPalette === 'boolean') return opts.cvdPalette;
+    return !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  }
+
+  function prefersReducedMotion(win) {
+    try {
+      return !!(win && typeof win.matchMedia === 'function' && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(win, node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion(win) ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
 
   var SCHEMA_INFO = {
     total: { label: 'Total (Part + Part = Whole)', cue: 'Two or more parts combine to make one total whole.' },
@@ -311,9 +343,10 @@
     return '? (' + f + ')';
   }
 
-  // Pure-DOM SVG tape diagram & double number line generator (zero innerHTML), clickable segments to toggle Known/Unknown highlight
+  // Pure-DOM SVG tape diagram & double number line generator (zero innerHTML), clickable segments to toggle Known/Unknown highlight + Okabe-Ito CVD palette
   function buildTapeDiagramSvg(doc, entry, solved, opts) {
     var o = opts && typeof opts === 'object' ? opts : {};
+    var cvd = isCvdActive(doc, o);
     var highlighted = (o.highlightedSegments && typeof o.highlightedSegments === 'object') ? o.highlightedSegments : {};
     var segCounter = 0;
     var schema = normalizeSchema(entry && entry.schema);
@@ -326,6 +359,30 @@
     svg.setAttribute('aria-label', info.label + ' visual model');
     svg.setAttribute('data-unknown-slot', slot);
     if (schema === 'ratio') svg.setAttribute('data-wp-dnl', '1');
+    if (cvd) svg.setAttribute('data-cvd-palette', 'okabe-ito');
+
+    function addSvg(tag, attrs, parent) {
+      var el = doc.createElementNS(SVG_NS, tag);
+      Object.keys(attrs || {}).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+      (parent || svg).appendChild(el);
+      return el;
+    }
+
+    if (cvd) {
+      var defs = addSvg('defs', {});
+      var patA = addSvg('pattern', { id: 'wp-cvd-part-a', width: 10, height: 10, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+      addSvg('rect', { width: 10, height: 10, fill: '#E6F4FA' }, patA);
+      addSvg('line', { x1: 0, y1: 0, x2: 0, y2: 10, stroke: OKABE_ITO.sky, 'stroke-width': 2.2, opacity: 0.45 }, patA);
+
+      var patB = addSvg('pattern', { id: 'wp-cvd-part-b', width: 10, height: 10, patternUnits: 'userSpaceOnUse' }, defs);
+      addSvg('rect', { width: 10, height: 10, fill: '#F9EAF3' }, patB);
+      addSvg('circle', { cx: 3, cy: 3, r: 1.3, fill: OKABE_ITO.purple, opacity: 0.45 }, patB);
+      addSvg('circle', { cx: 8, cy: 8, r: 1.3, fill: OKABE_ITO.purple, opacity: 0.45 }, patB);
+
+      var patUnk = addSvg('pattern', { id: 'wp-cvd-unknown', width: 10, height: 10, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(-45)' }, defs);
+      addSvg('rect', { width: 10, height: 10, fill: '#FFF4D6' }, patUnk);
+      addSvg('line', { x1: 0, y1: 0, x2: 0, y2: 10, stroke: OKABE_ITO.orange, 'stroke-width': 2.2, opacity: 0.45 }, patUnk);
+    }
 
     function rect(x, y, w, h, fill, stroke, dash) {
       var idx = segCounter++;
@@ -336,7 +393,7 @@
       r.setAttribute('rx', '8');
       r.setAttribute('fill', isHi ? '#fef08a' : fill);
       r.setAttribute('stroke', isHi ? '#b45309' : stroke);
-      r.setAttribute('stroke-width', isHi ? '3.5' : '2.2');
+      r.setAttribute('stroke-width', isHi ? '3.5' : (cvd ? '2.8' : '2.2'));
       if (dash) r.setAttribute('stroke-dasharray', dash);
       r.setAttribute('data-wp-segment', String(idx));
       r.setAttribute('role', 'button');
@@ -357,9 +414,22 @@
       t.textContent = String(str || '').slice(0, 38);
       svg.appendChild(t);
     }
+    var fillA = cvd ? 'url(#wp-cvd-part-a)' : '#e8f3ef';
+    var strokeA = cvd ? OKABE_ITO.blue : '#124e45';
+    var inkA = cvd ? '#003B5C' : '#163531';
+    var fillB = cvd ? 'url(#wp-cvd-part-b)' : '#ffffff';
+    var strokeB = cvd ? OKABE_ITO.purple : '#124e45';
+    var dashB = cvd ? '7 2.5' : '';
+    var inkB = cvd ? '#4A1736' : '#163531';
+    var fillUnk = cvd ? (solved ? '#D6F5EB' : 'url(#wp-cvd-unknown)') : (solved ? '#d1fae5' : '#fef3c7');
+    var strokeUnk = cvd ? (solved ? OKABE_ITO.green : OKABE_ITO.vermillion) : (solved ? '#047857' : '#b45309');
+    var dashUnk = solved ? (cvd ? '10 2' : '') : '6 4';
+    var inkUnk = cvd ? (solved ? '#004D38' : '#7A2E00') : (solved ? '#065f46' : '#78350f');
+
     function boxStyle(isUnk, altKnown) {
-      if (isUnk) return { fill: solved ? '#d1fae5' : '#fef3c7', stroke: solved ? '#047857' : '#b45309', dash: solved ? '' : '6 4', ink: solved ? '#065f46' : '#78350f' };
-      return { fill: altKnown ? '#ffffff' : '#e8f3ef', stroke: '#124e45', dash: '', ink: '#163531' };
+      if (isUnk) return { fill: fillUnk, stroke: strokeUnk, dash: dashUnk, ink: inkUnk };
+      if (altKnown) return { fill: fillB, stroke: strokeB, dash: dashB, ink: inkB };
+      return { fill: fillA, stroke: strokeA, dash: '', ink: inkA };
     }
 
     var ansLabel = solved && entry.answer ? entry.answer : ('? (' + entry.unknown + ')');
@@ -395,8 +465,8 @@
       txt(300, 73, tChg, 16, 700, stChg.ink);
       rect(404, 44, 172, 58, stEnd.fill, stEnd.stroke, stEnd.dash);
       txt(490, 73, tEnd, 16, 800, stEnd.ink);
-      txt(205, 73, '→', 22, 800, '#124e45');
-      txt(395, 73, '→', 22, 800, '#124e45');
+      txt(205, 73, '→', 22, 800, strokeA);
+      txt(395, 73, '→', 22, 800, strokeA);
     } else if (schema === 'groups') {
       var topIsWholeUnk = slot === 'whole';
       var topGrpSt = boxStyle(topIsWholeUnk, false);
@@ -410,7 +480,7 @@
         txt(96, 101, entry.b, 14, 700, qBoxSt.ink);
         rect(170, 74, 132, 54, qBoxSt.fill, qBoxSt.stroke, '');
         txt(236, 101, entry.b, 14, 700, qBoxSt.ink);
-        txt(334, 101, '…', 24, 800, '#124e45');
+        txt(334, 101, '…', 24, 800, strokeA);
         rect(368, 74, 202, 54, qUnkSt.fill, qUnkSt.stroke, qUnkSt.dash);
         txt(469, 101, cleanUnknownLabel(entry.a, 'How many groups?', solved, entry.answer), 15, 800, qUnkSt.ink);
       } else {
@@ -499,15 +569,23 @@
     return svg;
   }
 
-  // Static SVG string for zero-script printable HTML worksheet (all text strictly escaped, handles all 6 schemas + unknownSlot)
-  function buildPrintableSvgString(entry) {
+  // Static SVG string for zero-script printable HTML worksheet (all text strictly escaped, handles all 6 schemas + unknownSlot + CVD palette)
+  function buildPrintableSvgString(entry, useCvd) {
     var schema = normalizeSchema(entry && entry.schema);
     var slot = resolveUnknownSlot(entry);
+    var stA = useCvd ? OKABE_ITO.blue : '#124e45';
+    var bgA = useCvd ? '#E6F4FA' : '#eef6f3';
+    var stB = useCvd ? OKABE_ITO.purple : '#124e45';
+    var bgB = useCvd ? '#F9EAF3' : '#fff';
+    var dashB = useCvd ? ' stroke-dasharray="7 2.5"' : '';
+    var stU = useCvd ? OKABE_ITO.vermillion : '#b45309';
+    var bgU = useCvd ? '#FFF4D6' : '#fffbeb';
+    var sw = useCvd ? '2.4' : '2';
     function r(x, y, w, h, unk, alt) {
-      var fill = unk ? '#fffbeb' : (alt ? '#fff' : '#eef6f3');
-      var stroke = unk ? '#b45309' : '#124e45';
-      var dash = unk ? ' stroke-dasharray="6 4"' : '';
-      return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2"' + dash + '/>';
+      var fill = unk ? bgU : (alt ? bgB : bgA);
+      var stroke = unk ? stU : (alt ? stB : stA);
+      var dash = unk ? ' stroke-dasharray="6 4"' : (alt ? dashB : '');
+      return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"' + dash + '/>';
     }
     function t(x, y, s, sz) {
       return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + (sz || 15) + '" font-weight="700">' + escHtml(String(s || '').slice(0, 38)) + '</text>';
@@ -739,25 +817,38 @@
     var list = Array.isArray(entries) ? entries : [];
     var title = cleanStr(o.title || 'Math Word-Problem Bar-Model Worksheet', 120);
     var learners = parseLearnerCodes(o.learners).join(', ');
+    var useCvd = !!o.cvdPalette;
     var blocks = list.map(function (e, idx) {
       var label = (SCHEMA_INFO[e.schema] || SCHEMA_INFO.total).label;
       return '<div class="prob"><p class="story"><strong>' + (idx + 1) + '. [' + escHtml(label) + ']</strong> ' + escHtml(e.story) + '</p>' +
-        buildPrintableSvgString(e) +
+        buildPrintableSvgString(e, useCvd) +
         '<p class="work"><strong>Equation:</strong> _________________________ &nbsp;&nbsp; <strong>Answer + Unit:</strong> _________________________</p></div>';
     }).join('\n');
     var keyRows = list.map(function (e, idx) {
       return '<tr><td class="num">' + (idx + 1) + '</td><td>' + escHtml(e.schema) + '</td><td><strong>' + escHtml(e.equation) + '</strong></td><td>' + escHtml(e.answer) + '</td></tr>';
     }).join('\n');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    var cvdCss = useCvd
+      ? ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7}' +
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px}' +
+        ':root[data-cvd-palette="okabe-ito"] .prob{border:2px solid #0072B2}' +
+        ':root[data-cvd-palette="okabe-ito"] th{background:#E6F4FA;border-color:#0072B2;color:#003B5C}' +
+        ':root[data-cvd-palette="okabe-ito"] .cut{border-top:2px dashed #009E73}'
+      : '';
+
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:20px auto;max-width:780px;line-height:1.45}' +
+      '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;margin:20px auto;max-width:780px;line-height:1.45}' +
       'h1{font-size:1.3rem;margin:0 0 4px}h2{font-size:1.05rem;margin:16px 0 6px}.meta{font-size:.88rem;color:#333;margin:0 0 12px}' +
       '.prob{border:1px solid #333;border-radius:8px;padding:10px 12px;margin-bottom:12px;break-inside:avoid}.story{margin:0 0 8px}.work{margin:8px 0 0;font-size:.94rem}' +
       '.cut{border-top:2px dashed #666;margin:18px 0 10px;padding-top:10px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:7px 9px;text-align:left}th{background:#eef3f1}.num{width:2.2rem;text-align:center;font-weight:700}' +
-      '@media print{body{margin:10px}.cut{page-break-before:always;border-top:none}}</style>\n' +
+      ':focus-visible{outline:3px solid #124e45;outline-offset:2px}' +
+      cvdCss +
+      '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,table,th,td,article,section,div{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
+      '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div{border-color:#000;background:#fff;color:#000}.cut{page-break-before:always;border-top:none}}</style>\n' +
       '</head>\n<body>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name:</strong> ______________________ &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Read &rarr; Map Bar Model &rarr; Write Equation &rarr; Label Answer.</p>\n' +
@@ -780,6 +871,76 @@
     var firmUpCtrl = null;
     var coverNumbers = false;
     var strikeExtra = false;
+    var session = null;
+    var activeTitle = 'Word-Problem Schemas';
+    var waitTimer = null;
+    var lastSummary = null;
+    var pendingGroupMarks = Object.create(null);
+    var cvdPalette = isCvdActive(doc);
+
+    function ensureSrStatus() {
+      var node = $('wp-sr-status');
+      if (!node && doc && doc.body) {
+        node = doc.createElement('div');
+        node.id = 'wp-sr-status';
+        node.className = 'sr-only';
+        node.setAttribute('role', 'status');
+        node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+        doc.body.appendChild(node);
+      }
+      return node;
+    }
+
+    function announce(msg) {
+      var text = msg == null ? '' : String(msg);
+      var sr = ensureSrStatus();
+      if (sr) sr.textContent = text;
+    }
+
+    function applyCvdPalette(on) {
+      cvdPalette = !!on;
+      if (doc && doc.documentElement) {
+        if (cvdPalette) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('wp-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+        btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      }
+    }
+
+    function mountCvdToggle() {
+      if ($('wp-cvd-toggle')) return $('wp-cvd-toggle');
+      var host = ($('wp-board-toggle') && $('wp-board-toggle').parentNode) || $('wp-setup');
+      if (!host) return null;
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn';
+      btn.id = 'wp-cvd-toggle';
+      btn.setAttribute('data-cvd-toggle', '1');
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      btn.addEventListener('click', function () {
+        applyCvdPalette(!cvdPalette);
+        if (session && !session.isDone()) renderLive();
+        announce(cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+      });
+      host.appendChild(btn);
+      applyCvdPalette(cvdPalette);
+      return btn;
+    }
+
+    ensureSrStatus();
+    mountCvdToggle();
+    try {
+      var saved = win.localStorage && win.localStorage.getItem(STORE_KEY);
+      if (saved) {
+        firmUpStore = normalizeFirmUpStore(safeParseJson(saved));
+        if ($('wp-remember-firmup')) $('wp-remember-firmup').checked = true;
+      }
+    } catch (_) {}
 
     var presetSel = $('wp-preset');
     PRESETS.forEach(function (p) {
@@ -848,8 +1009,10 @@
     presetSel.addEventListener('change', function () {
       var found = allPresets().find(function (p) { return p.id === presetSel.value; });
       if (!found) return;
+      activeTitle = found.title;
       $('wp-problems').value = formatProblemLines(found.entries);
       updateHint();
+      announce('Loaded preset: ' + found.title + '.');
     });
     $('wp-problems').addEventListener('input', function () {
       presetSel.value = '__custom__';
@@ -872,6 +1035,7 @@
         $('wp-problems').value = res.lines.join('\n');
         $('wp-problems').dispatchEvent(new win.Event('input', { bubbles: true }));
         if ($('wp-gen-status')) $('wp-gen-status').textContent = 'Built: ' + res.summary;
+        announce('Built custom word problems: ' + res.summary);
       };
       $('wp-gen-build').addEventListener('click', function () { wpGenSeed = 20261218; runWpGen(false); });
       $('wp-gen-next').addEventListener('click', function () { runWpGen(true); });
@@ -941,12 +1105,6 @@
         }, function () { $('wp-setup-status').textContent = 'Could not read that file.'; });
       });
     }
-
-    var session = null;
-    var activeTitle = 'Word-Problem Schemas';
-    var waitTimer = null;
-    var lastSummary = null;
-    var pendingGroupMarks = Object.create(null);
 
     function resetGroupMarks() {
       pendingGroupMarks = Object.create(null);
@@ -1197,8 +1355,10 @@
 
       $('wp-live').hidden = true;
       $('wp-done').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('wp-done'), { block: 'start' });
       var total = lastSummary.outcomes.length;
       $('wp-done-lead').textContent = 'Taught ' + total + (total === 1 ? ' word problem' : ' word problems') + ' (' + activeTitle + '). Save the CSV for Add up results or download the printable bar-model worksheet.';
+      announce('Word-problem schema lesson complete. Taught ' + total + (total === 1 ? ' problem.' : ' problems.'));
       var stats = $('wp-stats');
       stats.replaceChildren();
       [
@@ -1262,6 +1422,8 @@
       $('wp-done').hidden = true;
       $('wp-live').hidden = false;
       renderLive();
+      scrollIntoViewRespectingMotion(win, $('wp-live'), { block: 'start' });
+      announce('Started live word-problem schema lesson: ' + activeTitle + '.');
     });
 
     function downloadVisualPractice(list, statusEl) {
@@ -1364,10 +1526,11 @@
     function downloadSheet(list, statusEl) {
       var entries = list && list.length ? list : parseProblemLines($('wp-problems').value);
       if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
-      var html = buildSchemaWorksheetHtml(entries, { title: activeTitle, learners: $('wp-learner').value });
+      var html = buildSchemaWorksheetHtml(entries, { title: activeTitle, learners: $('wp-learner').value, cvdPalette: cvdPalette });
       var name = 'Packets-bar-model-worksheet-' + todayIso() + '.html';
       downloadBlob(doc, win, name, html, 'text/html;charset=utf-8');
       if (statusEl) statusEl.textContent = 'Downloaded ' + name + ' (print-ready SVG bar-model worksheet).';
+      announce('Downloaded printable bar-model worksheet ' + name + '.');
     }
     $('wp-print-sheet').addEventListener('click', function () { downloadSheet(null, $('wp-setup-status')); });
     $('wp-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('wp-done-status')); });
@@ -1463,28 +1626,73 @@
       openOfflineQuiz(missed || (lastSummary && lastSummary.taughtEntries), $('wp-done-status'), missed ? ' Firm-Up Exit Ticket' : ' Exit Ticket');
     });
 
-    $('wp-next-phase').addEventListener('click', function () { if (session) { coverNumbers = false; session.advancePhase(); resetGroupMarks(); renderLive(); } });
-    $('wp-reveal').addEventListener('click', function () { if (session) { session.reveal(); renderLive(); } });
-    $('wp-got-it').addEventListener('click', function () { if (session) { coverNumbers = false; strikeExtra = false; session.mark(true); resetGroupMarks(); renderLive(); } });
-    $('wp-not-yet').addEventListener('click', function () { if (session) { coverNumbers = false; strikeExtra = false; session.mark(false); resetGroupMarks(); renderLive(); } });
+    $('wp-next-phase').addEventListener('click', function () {
+      if (!session) return;
+      coverNumbers = false;
+      var nextPh = session.advancePhase();
+      resetGroupMarks();
+      renderLive();
+      announce('Moved to ' + (nextPh === 'model' ? 'Step 2: Map the bar model together.' : (nextPh === 'solve' ? 'Step 3: Write equation and solve.' : 'next step.')));
+    });
+    $('wp-reveal').addEventListener('click', function () {
+      if (!session) return;
+      session.reveal();
+      var cur = session.current();
+      renderLive();
+      announce(cur && cur.entry ? ('Revealed equation and answer: ' + cur.entry.equation + ', ' + cur.entry.answer + '.') : 'Revealed equation and answer.');
+    });
+    $('wp-got-it').addEventListener('click', function () {
+      if (!session) return;
+      coverNumbers = false;
+      strikeExtra = false;
+      session.mark(true);
+      resetGroupMarks();
+      renderLive();
+      announce('Marked Got it.');
+    });
+    $('wp-not-yet').addEventListener('click', function () {
+      if (!session) return;
+      coverNumbers = false;
+      strikeExtra = false;
+      session.mark(false);
+      resetGroupMarks();
+      renderLive();
+      announce('Marked Not yet. Review schema bar model.');
+    });
     $('wp-save-group-turn').addEventListener('click', function () {
       if (!session) return;
-      coverNumbers = false; strikeExtra = false;
-      session.markGroup(pendingGroupMarks); resetGroupMarks(); renderLive();
+      coverNumbers = false;
+      strikeExtra = false;
+      session.markGroup(pendingGroupMarks);
+      resetGroupMarks();
+      renderLive();
+      announce('Recorded small-group marks.');
     });
-    $('wp-fix-continue').addEventListener('click', function () { if (session) { coverNumbers = false; strikeExtra = false; session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    $('wp-fix-continue').addEventListener('click', function () {
+      if (!session) return;
+      coverNumbers = false;
+      strikeExtra = false;
+      session.advancePhase();
+      resetGroupMarks();
+      renderLive();
+      announce('Continuing to next word problem.');
+    });
     if ($('wp-undo')) {
       $('wp-undo').addEventListener('click', function () {
-        if (session && session.undo()) { resetGroupMarks(); renderLive(); }
+        if (session && session.undo()) { resetGroupMarks(); renderLive(); announce('Undid last mark.'); }
       });
     }
     $('wp-finish-early').addEventListener('click', function () { if (session) finishSession(); });
     $('wp-cancel').addEventListener('click', function () {
       stopWaitTimer(); doc.body.classList.remove('wp-board-mode');
       $('wp-live').hidden = true; $('wp-setup').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('wp-setup'), { block: 'start' });
+      announce('Returned to word-problem setup.');
     });
     $('wp-teach-again').addEventListener('click', function () {
       $('wp-done').hidden = true; $('wp-setup').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('wp-setup'), { block: 'start' });
+      announce('Ready to choose another word-problem deck.');
     });
     if ($('wp-reteach-missed')) {
       $('wp-reteach-missed').addEventListener('click', function () {
@@ -1503,18 +1711,22 @@
         $('wp-setup').hidden = true;
         $('wp-live').hidden = false;
         renderLive();
+        scrollIntoViewRespectingMotion(win, $('wp-live'), { block: 'start' });
+        announce('Started re-teach session for ' + missedEntries.length + ' missed problem(s).');
       });
     }
     CORE.mountShortcutToggle(doc, $('wp-board-toggle') && $('wp-board-toggle').parentNode, { toggleId: 'wp-board-toggle' });
     $('wp-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('wp-board-mode');
       $('wp-board-toggle').setAttribute('aria-pressed', String(on));
+      announce(on ? 'Board mode turned on.' : 'Board mode turned off.');
     });
     if ($('wp-text-size')) {
       $('wp-text-size').addEventListener('click', function () {
         var on = doc.body.classList.toggle('wp-text-lg');
         $('wp-text-size').setAttribute('aria-pressed', String(on));
         $('wp-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
+        announce(on ? 'Larger text turned on.' : 'Normal text restored.');
       });
     }
 
@@ -1525,7 +1737,8 @@
       getSession: function () { return session; },
       getPendingMarks: function () { return pendingGroupMarks; },
       renderLive: renderLive,
-      onAfterUndo: function () { resetGroupMarks(); renderLive(); },
+      announce: announce,
+      onAfterUndo: function () { resetGroupMarks(); renderLive(); announce('Undid last mark.'); },
       onAdvance: function (ph) { coverNumbers = false; if (ph === 'fix') strikeExtra = false; session.advancePhase(); resetGroupMarks(); renderLive(); },
       onMarked: function () { coverNumbers = false; strikeExtra = false; resetGroupMarks(); renderLive(); },
       onKey: function (k, ph, ev) {
@@ -1545,6 +1758,7 @@
       var name = 'Packets-word-problem-schemas-' + todayIso() + '.csv';
       downloadBlob(doc, win, name, currentCsv(), 'text/csv;charset=utf-8');
       $('wp-done-status').textContent = 'Saved ' + name + ' (readable by Add up results).';
+      announce('Saved word-problem results CSV ' + name + '.');
     });
     $('wp-open-results').addEventListener('click', function () {
       if (!lastSummary) return;

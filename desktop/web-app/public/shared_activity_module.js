@@ -2666,9 +2666,19 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
   }, statusText || tr("shared_activity.ui.submit_before_viewing_the_class_cloud", "Submit before viewing the class cloud.")), /*#__PURE__*/React.createElement("span", {
     className: "text-slate-600"
   }, term.length, "/60")), !summary?.closed && /*#__PURE__*/React.createElement("details", {
+    "data-sa-wc-starters": "true",
+    onKeyDown: e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.open = false;
+      e.currentTarget.querySelector(':scope > summary')?.focus({
+        preventScroll: true
+      });
+    },
     className: "mt-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700"
   }, /*#__PURE__*/React.createElement("summary", {
-    className: "cursor-pointer font-bold text-sky-900"
+    className: "min-h-11 content-center cursor-pointer font-bold text-sky-900"
   }, tr("shared_activity.ui.word_cloud_starters_heading", "Need a starter idea?")), /*#__PURE__*/React.createElement("ul", {
     className: "mt-1 list-disc space-y-0.5 ps-4 text-xs text-slate-700"
   }, /*#__PURE__*/React.createElement("li", null, tr("shared_activity.ui.word_cloud_starter_key", "Name one key concept or vocabulary term that stood out.")), /*#__PURE__*/React.createElement("li", null, tr("shared_activity.ui.word_cloud_starter_connection", "Share a cause-and-effect pair or a connection to something you know.")), /*#__PURE__*/React.createElement("li", null, tr("shared_activity.ui.word_cloud_starter_wonder", "Capture one lingering question or curiosity in 2–4 words.")))))), !isPoll && !isSignup && !isSurvey && /*#__PURE__*/React.createElement("div", {
@@ -2765,9 +2775,19 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
   }, tr("shared_activity.ui.approved", "Approved"), " ", approvedCount), /*#__PURE__*/React.createElement("span", {
     className: "rounded-full bg-slate-100 px-2 py-1 text-slate-700"
   }, tr("shared_activity.ui.hidden", "Hidden"), " ", hiddenCount)), wordCloudDigest && /*#__PURE__*/React.createElement("details", {
+    "data-sa-wc-digest": "true",
+    onKeyDown: e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.open = false;
+      e.currentTarget.querySelector(':scope > summary')?.focus({
+        preventScroll: true
+      });
+    },
     className: "mt-2 rounded-lg border border-sky-200 bg-sky-50/60 px-2.5 py-2 text-xs text-slate-800"
   }, /*#__PURE__*/React.createElement("summary", {
-    className: "cursor-pointer font-black text-sky-950"
+    className: "min-h-11 content-center cursor-pointer font-black text-sky-950"
   }, tr("shared_activity.ui.word_cloud_synthesis_heading", "Class synthesis digest ({v1} unique ideas)", {
     v1: wordCloudDigest.uniqueCount
   })), /*#__PURE__*/React.createElement("p", {
@@ -2863,7 +2883,16 @@ function ReceivedReadingDelivery({
   return /*#__PURE__*/React.createElement("details", {
     "data-shared-activity": "true",
     "data-received-reading-delivery": true,
-    className: "no-print mx-3 my-2 rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-800",
+    onKeyDown: e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.open = false;
+      e.currentTarget.querySelector(':scope > summary')?.focus({
+        preventScroll: true
+      });
+    },
+    className: "no-print mx-3 my-2 rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-800 text-start",
     style: {
       overflowWrap: 'anywhere'
     }

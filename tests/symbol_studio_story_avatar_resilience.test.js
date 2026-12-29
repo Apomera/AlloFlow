@@ -42,6 +42,8 @@ describe('Social Stories request ownership and recovery', () => {
     await mount({ onCallGemini, addToast }); await generateStory();
     expect(host.textContent).toContain('The original story is ready.');
     await settle(() => control('Generate social story').click());
+    const replace = [...document.querySelectorAll('[role="alertdialog"] button, [role="dialog"] button')].find(b=>b.textContent==='Replace draft');
+    expect(replace).toBeTruthy(); await settle(()=>replace.click());
     expect(host.textContent).toContain('The original story is ready.');
     await settle(() => replacement.resolve(JSON.stringify([null, { text: ' ' }, { text: {} }])));
     expect(host.textContent).toContain('The original story is ready.');
@@ -90,6 +92,8 @@ describe('Social Stories request ownership and recovery', () => {
     await generateStory(); await settle(() => control('Read this page aloud').click());
     expect(created).toHaveLength(1);
     await settle(() => control('Generate social story').click());
+    const replace = [...document.querySelectorAll('[role="alertdialog"] button, [role="dialog"] button')].find(b=>b.textContent==='Replace draft');
+    expect(replace).toBeTruthy(); await settle(()=>replace.click());
     expect(host.textContent).toContain('Replacement page zero.');
     expect(created[0].pause).toHaveBeenCalled();
     expect(control('Read this page aloud')).toBeTruthy();
@@ -102,6 +106,8 @@ describe('Social Stories request ownership and recovery', () => {
     const onCallImagen = vi.fn().mockImplementationOnce(() => oldRegeneration.promise).mockResolvedValue(newImage);
     await settle(() => root.render(React.createElement(SymbolStudio, baseProps({ initialTab: 'stories', onCallGemini: () => replacement.promise, onCallImagen, onCallGeminiImageEdit: null }))));
     await settle(() => control('Generate social story').click());
+    const replace = [...document.querySelectorAll('[role="alertdialog"] button, [role="dialog"] button')].find(b=>b.textContent==='Replace draft');
+    expect(replace).toBeTruthy(); await settle(()=>replace.click());
     await settle(() => control('Regenerate illustration for this page').click());
     expect(onCallImagen).toHaveBeenCalledTimes(1);
     await settle(() => replacement.resolve(JSON.stringify([{ text: 'New page.', imagePrompt: 'new scene' }])));
@@ -131,7 +137,7 @@ describe('Avatar request ownership and latest profile metadata', () => {
     const pending = deferred(); await mount({ onCallImagen: () => pending.promise });
     await settle(() => control('Profile: Learner A').click());
     await settle(() => control('Generate student avatar').click());
-    change('Display name - local only', 'Renamed learner');
+    change('Display name', 'Renamed learner');
     await settle(() => pending.resolve(newImage));
     expect(profiles()[0]).toMatchObject({ name: 'Renamed learner', image: newImage });
     expect(profiles()).toHaveLength(2);

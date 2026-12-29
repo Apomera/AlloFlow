@@ -1291,9 +1291,17 @@ function tr(tFn, key, fallback, params) {
     var handleTabKeyDown = function(e, idx) {
       if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229) return;
       if (e.ctrlKey || e.altKey || e.metaKey) return;
+      var rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+      } catch (_) {
+        rtl = false;
+      }
       var nextIdx = -1;
-      if (e.key === "ArrowRight" || e.key === "ArrowDown") nextIdx = (idx + 1) % STAGES.length;
-      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") nextIdx = (idx - 1 + STAGES.length) % STAGES.length;
+      if (e.key === "ArrowRight") nextIdx = rtl ? (idx - 1 + STAGES.length) % STAGES.length : (idx + 1) % STAGES.length;
+      else if (e.key === "ArrowDown") nextIdx = (idx + 1) % STAGES.length;
+      else if (e.key === "ArrowLeft") nextIdx = rtl ? (idx + 1) % STAGES.length : (idx - 1 + STAGES.length) % STAGES.length;
+      else if (e.key === "ArrowUp") nextIdx = (idx - 1 + STAGES.length) % STAGES.length;
       else if (e.key === "Home") nextIdx = 0;
       else if (e.key === "End") nextIdx = STAGES.length - 1;
       if (nextIdx >= 0) {
@@ -1408,6 +1416,11 @@ function tr(tFn, key, fallback, params) {
         "aria-describedby": "sci-loopback-help",
         onKeyDown: function(e) {
           if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+          if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) return;
+          try {
+            if (e.target && typeof e.target.matches === "function" && e.target.matches("select:open")) return;
+          } catch (_) {
+          }
           if (e.key === "Escape") {
             e.preventDefault();
             e.stopPropagation();
@@ -1456,38 +1469,55 @@ function tr(tFn, key, fallback, params) {
           "scientific.loopback_modal_help",
           "Loops are evidence of thinking change \u2014 not setbacks. Your downstream work stays; you can return to where you were."
         )),
-        /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: "8px" } }, LOOPBACK_CHIPS.map(function(c) {
-          var selected = chipId === c.id;
-          return /* @__PURE__ */ React.createElement(
-            "button",
-            {
-              key: c.id,
-              type: "button",
-              onClick: function() {
-                setChipId(c.id);
-              },
-              "aria-pressed": selected,
-              className: selected ? "rls-badge-ai" : "rls-card",
-              style: {
-                minHeight: "44px",
-                padding: "10px 12px",
-                borderRadius: "10px",
-                border: selected ? "2px solid #7c3aed" : "1px solid #94a3b8",
-                background: selected ? "#f5f3ff" : "#ffffff",
-                textAlign: "left",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: "10px",
-                fontSize: "13px",
-                color: "#1e293b"
-              }
+        /* @__PURE__ */ React.createElement(
+          "div",
+          {
+            "data-sci-loopback-chips": "true",
+            onKeyDown: function(e) {
+              if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+              if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+              var btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])"));
+              var cur = btns.indexOf(e.target);
+              if (cur < 0 || btns.length < 2) return;
+              var next = e.key === "Home" ? 0 : e.key === "End" ? btns.length - 1 : e.key === "ArrowDown" ? (cur + 1) % btns.length : (cur - 1 + btns.length) % btns.length;
+              e.preventDefault();
+              btns[next] && btns[next].focus();
             },
-            /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { fontSize: "18px" } }, c.icon),
-            /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }, c.label),
-            selected && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { fontWeight: 800, color: "#5b21b6" } }, "\u2713")
-          );
-        })),
+            style: { display: "flex", flexDirection: "column", gap: "8px" }
+          },
+          LOOPBACK_CHIPS.map(function(c) {
+            var selected = chipId === c.id;
+            return /* @__PURE__ */ React.createElement(
+              "button",
+              {
+                key: c.id,
+                type: "button",
+                onClick: function() {
+                  setChipId(c.id);
+                },
+                "aria-pressed": selected,
+                className: selected ? "rls-badge-ai" : "rls-card",
+                style: {
+                  minHeight: "44px",
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  border: selected ? "2px solid #7c3aed" : "1px solid #94a3b8",
+                  background: selected ? "#f5f3ff" : "#ffffff",
+                  textAlign: "start",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  fontSize: "13px",
+                  color: "#1e293b"
+                }
+              },
+              /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { fontSize: "18px" } }, c.icon),
+              /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }, c.label),
+              selected && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { fontWeight: 800, color: "#5b21b6" } }, "\u2713")
+            );
+          })
+        ),
         chipId === "other" && /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px" } }, /* @__PURE__ */ React.createElement(
           "textarea",
           {
@@ -3682,7 +3712,21 @@ function tr(tFn, key, fallback, params) {
       primitives,
       activeStage
     });
-    return /* @__PURE__ */ React.createElement("div", { "data-research-lane": "scientific", style: { display: "flex", flexDirection: "column", gap: "14px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { "data-research-lane": "scientific", onKeyDown: function(e) {
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      try {
+        if (e.target && typeof e.target.matches === "function" && e.target.matches("select:open")) return;
+      } catch (_) {
+      }
+      var openDetails = e.target && typeof e.target.closest === "function" ? e.target.closest("details[open]") : null;
+      if (openDetails && e.currentTarget.contains(openDetails)) {
+        e.preventDefault();
+        e.stopPropagation();
+        openDetails.open = false;
+        var summary = openDetails.querySelector(":scope > summary");
+        if (summary && typeof summary.focus === "function") summary.focus({ preventScroll: true });
+      }
+    }, style: { display: "flex", flexDirection: "column", gap: "14px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",

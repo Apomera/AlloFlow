@@ -1400,9 +1400,19 @@ function ClassMailboxSetupView(props) {
     // panel used to render them identically.
     const _obs = ev.objectives.filter(o => o.done && o.confirmed).length;
     const _self = ev.objectives.filter(o => o.done && !o.confirmed).length;
-    return /*#__PURE__*/React.createElement("p", {
-      key: ev.uid + '|' + ev.directionsId,
-      className: "break-words text-xs text-slate-600",
+    const board = ev.boardEvidence;
+    const evidenceKey = ev.uid + '|' + ev.directionsId;
+    const methods = {
+      written: tx('directions.written', 'Written explanation'),
+      spoken: tx('directions.spoken', 'Spoken explanation'),
+      visual: tx('directions.visual', 'Drawing or model'),
+      paper: tx('directions.paper', 'On paper')
+    };
+    return /*#__PURE__*/React.createElement("div", {
+      key: evidenceKey,
+      className: "break-words text-xs text-slate-600"
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "break-words",
       title: ev.objectives.map(o => (o.done ? '✓ ' : '· ') + o.label + (o.done ? o.confirmed ? tx('mailbox.recorded_device', ' (recorded on device)') : tx('mailbox.self_checked', ' (self-checked)') : '')).join('\n')
     }, /*#__PURE__*/React.createElement("span", {
       className: 'font-bold ' + (ev.doneCount >= ev.total && ev.total > 0 ? 'text-emerald-700' : 'text-slate-700')
@@ -1410,7 +1420,34 @@ function ClassMailboxSetupView(props) {
       className: "text-slate-600"
     }, ' (', _obs > 0 && /*#__PURE__*/React.createElement("span", {
       className: "text-emerald-700"
-    }, _obs + ' ' + (t('takehome.evidence_recorded') || 'recorded')), _obs > 0 && _self > 0 ? ', ' : '', _self > 0 && /*#__PURE__*/React.createElement("span", null, _self + ' ' + (t('takehome.evidence_self') || 'self-checked')), ')'), ev.xpEarned > 0 ? ' · +' + ev.xpEarned + tx('mailbox.xp_suffix', ' XP') : '', ' · ' + ev.title);
+    }, _obs + ' ' + (t('takehome.evidence_recorded') || 'recorded')), _obs > 0 && _self > 0 ? ', ' : '', _self > 0 && /*#__PURE__*/React.createElement("span", null, _self + ' ' + (t('takehome.evidence_self') || 'self-checked')), ')'), ev.xpEarned > 0 ? ' · +' + ev.xpEarned + tx('mailbox.xp_suffix', ' XP') : '', ' · ' + ev.title), board && /*#__PURE__*/React.createElement("details", {
+      "data-board-teacher-check": true,
+      className: "my-1 rounded-lg border border-slate-200 bg-white px-2 text-slate-800"
+    }, /*#__PURE__*/React.createElement("summary", {
+      className: "min-h-11 cursor-pointer py-3 font-bold"
+    }, tx('mailbox.choice_review', 'Activity and explanation'), " \xB7 ", board.response ? ev.teacherReviewed ? tx('directions.reviewed', 'Reviewed') : tx('directions.to_review', 'Ready for review') : tx('directions.waiting', 'Explanation pending')), /*#__PURE__*/React.createElement("p", null, tx('directions.needed', 'Activities needed'), " \xB7 ", board.required), board.unavailable && /*#__PURE__*/React.createElement("p", {
+      className: "font-bold text-rose-800"
+    }, tx('directions.fix_pack', 'Check the pack for missing activity links.')), !!board.observed.length && /*#__PURE__*/React.createElement("p", null, tx('directions.opened_device', 'Opened on device'), " \xB7 ", board.observed.join(', ')), !!board.paper.length && /*#__PURE__*/React.createElement("p", null, tx('directions.paper_check', 'Paper self-check'), " \xB7 ", board.paper.join(', ')), !!board.reported.length && /*#__PURE__*/React.createElement("p", null, tx('directions.file_check', 'Reported in a file'), " \xB7 ", board.reported.join(', ')), board.response && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("p", {
+      className: "mt-1 font-bold"
+    }, tx('directions.self_checked', 'Learner self-check'), " \xB7 ", methods[board.response.mode]), board.response.answer && /*#__PURE__*/React.createElement("blockquote", {
+      className: "my-1 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-2",
+      dir: "auto"
+    }, board.response.answer), typeof props.setMbHwEvidence === 'function' && /*#__PURE__*/React.createElement("label", {
+      className: "flex min-h-11 items-center gap-2"
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "checkbox",
+      checked: ev.teacherReviewed === true,
+      onChange: event => {
+        const teacherReviewed = event.target.checked;
+        props.setMbHwEvidence(prev => prev[evidenceKey] === ev ? {
+          ...prev,
+          [evidenceKey]: {
+            ...ev,
+            teacherReviewed
+          }
+        } : prev);
+      }
+    }), tx('directions.teacher_review', 'I reviewed this check-in with the learner.')))));
   })))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-help-key": "class_mailbox_end_session",

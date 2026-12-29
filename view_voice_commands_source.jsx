@@ -4,6 +4,21 @@
   window.AlloModules = window.AlloModules || {};
   if (window.AlloModules.VoiceCommandsView) return;
   const React = window.React;
+  function _ensureVoiceCommandsA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-voice-commands-a11y-css')) return;
+    try {
+      const st = document.createElement('style');
+      st.id = 'allo-voice-commands-a11y-css';
+      const SC = '[data-voice-help-modal="true"], [data-voice-review-strip="true"], [data-voice-global-dock="true"]';
+      st.textContent =
+        `:is(${SC}) :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #93c5fd !important; outline-offset: 2px !important; }\n` +
+        `@media (prefers-reduced-motion: reduce) { :is(${SC}), :is(${SC}) * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }\n` +
+        `@media (forced-colors: active) { :is(${SC}), [data-voice-help-modal="true"] [role="dialog"] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } :is(${SC}) button { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } :is(${SC}) button[aria-pressed="true"] { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; } :is(${SC}) :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }`;
+      document.head.appendChild(st);
+    } catch (_) {}
+  }
+  _ensureVoiceCommandsA11yCss();
   const screens = {
     'confirm': { chips: ['Read dialog', 'Confirm', 'Cancel'],
       hint: 'Confirmation dialog active. Say read dialog, confirm, or cancel.' },
@@ -129,33 +144,115 @@
     lastVoiceNarration, hasSelectedMode, t, stopAudio, stopVoice
   }) {
     const closeHelpBtnRef = React.useRef(null);
-    const prevFocusRef = React.useRef(null);
+    const helpDialogRef = React.useRef(null);
+    const helpPointerInsideRef = React.useRef(false);
+    const closeHelpRef = React.useRef(setShowVoiceHelpModal);
+    closeHelpRef.current = setShowVoiceHelpModal;
     React.useEffect(() => { _ensureVoiceCommandsA11yCss(); }, []);
+
     React.useEffect(() => {
-      if (!showVoiceHelpModal) return undefined;
-      prevFocusRef.current = typeof document !== 'undefined' ? document.activeElement : null;
-      const focusTimer = typeof window !== 'undefined' ? window.setTimeout(() => {
-        try { if (closeHelpBtnRef.current && closeHelpBtnRef.current.isConnected) closeHelpBtnRef.current.focus(); } catch (_) {}
-      }, 0) : null;
-      const onHelpKeyDown = (event) => {
-        if (!event || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      if (!showVoiceHelpModal || typeof document === 'undefined') return undefined;
+      const dialog = helpDialogRef.current;
+      if (!dialog) return undefined;
+      const previousFocus = document.activeElement;
+      const backdrop = dialog.parentElement;
+      const isolated = [];
+      const seen = new Set();
+      let branch = backdrop || dialog;
+      while (branch && branch.parentElement) {
+        const parent = branch.parentElement;
+        Array.from(parent.children || []).forEach((node) => {
+          const liveSel = '[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-voice-review-strip], [data-voice-global-dock]';
+          if (!node || node === branch || seen.has(node) || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(node.tagName) || (typeof node.matches === 'function' && node.matches(liveSel)) || (typeof node.querySelector === 'function' && !!node.querySelector(liveSel))) return;
+          seen.add(node);
+          isolated.push({
+            node,
+            hadInert: node.hasAttribute('inert'),
+            ariaHidden: node.getAttribute('aria-hidden'),
+          });
+          try { node.inert = true; } catch (_) {}
+          node.setAttribute('inert', '');
+          node.setAttribute('aria-hidden', 'true');
+        });
+        if (parent === document.body) break;
+        branch = parent;
+      }
+      const alloScrollLock = window.__alloScrollLockState || (window.__alloScrollLockState = { count: 0, prev: '' });
+      const alloScrollLocked = !!document.body;
+      if (alloScrollLocked && ++alloScrollLock.count === 1) { alloScrollLock.prev = document.body.style.overflow; document.body.style.overflow = 'hidden'; }
+      const trapStack = window.__alloFocusTrapStack || (window.__alloFocusTrapStack = []);
+      const trap = { root: dialog };
+      trapStack.push(trap);
+      const isTopTrap = () => trapStack[trapStack.length - 1] === trap;
+      const getFocusable = () => Array.from(dialog.querySelectorAll(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])'
+      )).filter((el) => !el.closest('[hidden], [inert], [aria-hidden="true"]'));
+      const closeBtn = closeHelpBtnRef.current || dialog.querySelector('[data-voice-help-close="true"]');
+      try { (closeBtn || getFocusable()[0] || dialog).focus(); } catch (_) {}
+      const onKeyDown = (event) => {
+        if (!dialog.isConnected || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || !isTopTrap() || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
         if (event.key === 'Escape') {
+          if (typeof document !== 'undefined' && document.querySelector('[data-allo-reading-settings]')) return;
+          try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
           event.preventDefault();
           event.stopPropagation();
-          if (typeof setShowVoiceHelpModal === 'function') setShowVoiceHelpModal(false);
+          if (typeof closeHelpRef.current === 'function') closeHelpRef.current(false);
+          return;
+        }
+        if (event.key !== 'Tab') return;
+        const focusable = getFocusable();
+        if (!focusable.length) { event.preventDefault(); dialog.focus(); return; }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!dialog.contains(document.activeElement) || document.activeElement === dialog) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        } else if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
         }
       };
-      if (typeof document !== 'undefined') document.addEventListener('keydown', onHelpKeyDown);
+      document.addEventListener('keydown', onKeyDown);
       return () => {
-        if (focusTimer !== null && typeof window !== 'undefined') window.clearTimeout(focusTimer);
-        if (typeof document !== 'undefined') document.removeEventListener('keydown', onHelpKeyDown);
-        const prev = prevFocusRef.current;
-        if (prev && prev.isConnected && typeof prev.focus === 'function') {
-          try { prev.focus(); } catch (_) {}
+        document.removeEventListener('keydown', onKeyDown);
+        if (alloScrollLocked) { alloScrollLock.count = Math.max(0, alloScrollLock.count - 1); if (alloScrollLock.count === 0 && document.body) document.body.style.overflow = alloScrollLock.prev; }
+        isolated.forEach(({ node, hadInert, ariaHidden }) => {
+          if (!node || !node.isConnected) return;
+          if (!hadInert) { node.removeAttribute('inert'); try { node.inert = false; } catch (_) {} }
+          if (ariaHidden == null) node.removeAttribute('aria-hidden');
+          else if (ariaHidden !== 'true') node.setAttribute('aria-hidden', ariaHidden);
+        });
+        let wasTopTrap = true;
+        for (let i = trapStack.length - 1; i >= 0 && trapStack[i] !== trap; i--) {
+          const other = trapStack[i] && trapStack[i].root;
+          if (!other || !(other === dialog || (typeof other.contains === 'function' && (other.contains(dialog) || dialog.contains(other))))) { wasTopTrap = false; break; }
+        }
+        const trapIndex = trapStack.indexOf(trap);
+        if (trapIndex !== -1) trapStack.splice(trapIndex, 1);
+        if (wasTopTrap && previousFocus && previousFocus !== document.body && previousFocus !== document.documentElement && previousFocus.isConnected && typeof previousFocus.focus === 'function') {
+          try { previousFocus.focus(); } catch (_) {}
         }
       };
-    }, [showVoiceHelpModal, setShowVoiceHelpModal]);
+    }, [showVoiceHelpModal]);
+
+    const handleVoiceRovingKeyDown = (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const isRtl = typeof document !== 'undefined' && ((document.documentElement && document.documentElement.dir === 'rtl') || (event.currentTarget && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl'));
+      const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+      const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+      if (event.key !== nextKey && event.key !== prevKey && event.key !== 'Home' && event.key !== 'End') return;
+      const items = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+      const idx = items.indexOf(document.activeElement);
+      if (items.length < 2 || idx === -1) return;
+      event.preventDefault();
+      if (event.key === 'Home') items[0].focus();
+      else if (event.key === 'End') items[items.length - 1].focus();
+      else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+    };
     const tr = (key, fallback, params) => {
       const label = typeof t === 'function' ? t(key) : undefined;
       const text = typeof label === 'string' && label.trim() && label !== key ? label : fallback;
@@ -201,13 +298,24 @@
             <div
               data-voice-help-modal="true"
               data-help-key="voice_commands_modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="allo-voice-help-title"
+              role="presentation"
               className="no-print fixed inset-0 z-[2147483058] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
-              onMouseDown={(ev) => { if (ev.target === ev.currentTarget) setShowVoiceHelpModal(false); }}
+              onMouseDown={(ev) => { helpPointerInsideRef.current = ev.target !== ev.currentTarget; }}
+              onClick={(ev) => {
+                if (helpPointerInsideRef.current) { helpPointerInsideRef.current = false; return; }
+                if (ev.target === ev.currentTarget) setShowVoiceHelpModal(false);
+              }}
             >
-              <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border-2 border-indigo-400/70 bg-slate-900 p-5 text-slate-50 shadow-2xl">
+              <div
+                ref={helpDialogRef}
+                tabIndex={-1}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="allo-voice-help-title"
+                onMouseDown={() => { helpPointerInsideRef.current = true; }}
+                onClick={(ev) => ev.stopPropagation()}
+                className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border-2 border-indigo-400/70 bg-slate-900 p-5 text-start text-slate-50 shadow-2xl"
+              >
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-3">
                   <div>
                     <h2 id="allo-voice-help-title" className="text-lg font-black text-white">{tr('voice.help_title', "Voice Commands Quick Reference")}</h2>
@@ -227,7 +335,7 @@
                   {_vhActions.length > 0 && (
                     <div>
                       <h3 className="mb-2 text-xs font-black uppercase tracking-wider text-emerald-300">{tr('voice.help_here', "On this screen")}</h3>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div data-voice-help-group="screen" onKeyDown={handleVoiceRovingKeyDown} className="flex flex-wrap gap-1.5">
                         {_vhActions.map((act) => (
                           <button
                             key={act}
@@ -252,7 +360,7 @@
                   </div>
                   <div>
                     <h3 className="mb-2 text-xs font-black uppercase tracking-wider text-indigo-300">{tr('voice.help_reading', "Reading, voice and scrolling")}</h3>
-                    <div className="flex flex-wrap gap-1.5">
+                      <div data-voice-help-group="reading" onKeyDown={handleVoiceRovingKeyDown} className="flex flex-wrap gap-1.5">
                       {readingPhrases.map((item) => (
                         <button
                           key={item}
@@ -268,7 +376,7 @@
                   </div>
                   <div>
                     <h3 className="mb-2 text-xs font-black uppercase tracking-wider text-indigo-300">{tr('voice.help_settings', "Accessibility and study tools")}</h3>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div data-voice-help-group="study" onKeyDown={handleVoiceRovingKeyDown} className="flex flex-wrap gap-1.5">
                       {studyPhrases.map((item) => (
                         <button
                           key={item}
@@ -314,7 +422,7 @@
                   {_rvInterim ? hear(_rvInterim) : (String(lastVoiceNarration || '').trim() || _rvFallback)}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div data-voice-review-chips="true" onKeyDown={handleVoiceRovingKeyDown} className="flex flex-wrap items-center gap-1.5">
               {_rvSpeaking && stopAudio}
                 {_rvChips.map((chip) => (
                   <button
@@ -372,7 +480,7 @@
                   {_gdInterim ? hear(_gdInterim) : (String(lastVoiceNarration || '').trim() || _gdFallback)}
                 </span>
               </div>
-              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              <div data-voice-dock-actions="true" onKeyDown={handleVoiceRovingKeyDown} className="flex min-w-0 flex-wrap items-center gap-1.5">
               {_gdSpeaking && stopAudio}
                 <button
                   type="button"

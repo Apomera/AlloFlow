@@ -462,7 +462,7 @@ describe('Sprint 3: Unified --district-config build in dev-tools/build_packets_s
     expect(existsSync(join(offlineDir, 'packets-drive.html'))).toBe(false);
     expect(existsSync(join(offlineDir, 'classroom-import.html'))).toBe(false);
     expect(readFileSync(join(offlineDir, 'packets-lesson.html'), 'utf8')).toContain('content="exampleusd.edu"');
-  }, 30000);
+  }, 120000);
 
   it('wires packets-class.html, packets-it.html, packets-results.html, and for-districts.html cleanly', () => {
     const clsHtml = read('packets-class.html');

@@ -95,7 +95,7 @@ function comparison(print=false){
   row(button('Open next steps','t-tab',true,'5'),button('Reteach a step','t-tab',false,'6'))+'</section>';
 }
 function progressView(){return comparison()}
-function printProgress(){el('paper').innerHTML=comparison(true);window.print()}
+function printProgress(){setSafeDom(el('paper'),comparison(true));window.print()}
 registerActions({
  'pg-series':(_,arg)=>{const [set,page,fresh]=String(arg||'').split('|');chooseSeries(set,page!==undefined&&page!==''?Number(page):tab,fresh==='1')},
  'pg-print':()=>printProgress()

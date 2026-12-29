@@ -13,7 +13,9 @@ const ctx = { ...require('../psychometric_math_probes.json'), ...require('../psy
   TextEncoder, TextDecoder, crypto: webcrypto, btoa, atob, console, setTimeout, clearTimeout };
 vm.createContext(ctx);
 const html = read('packets-rti.html');
-for (const [, file] of html.matchAll(/<script src="([^"]+)"/g)) {
+const eagerScripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
+const lazyRtiScripts = ['word_sounds_wordlist_en.js', 'word_sounds_take_home_loader.js', 'packet_maze_builder.js', 'packets_qr_crypto.js'];
+for (const file of [...new Set([...lazyRtiScripts, ...eagerScripts])]) {
   if (/^(?:packets-page|packets-rti|psychometric_.*)\.js$/.test(file)) continue;
   vm.runInContext(read(file), ctx, { filename: file });
 }

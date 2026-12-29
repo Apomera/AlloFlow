@@ -103,10 +103,13 @@ describe.each(paths)('Taxonomy navigation accessibility: %s', path => {
   });
 
   it('shows the requested details even when the tree branch was collapsed', async () => {
-    const view = mountTool(path, { activeView: 'groups', collapsed: { Fungi: true } });
+    const view = mountTool(path, { activeView: 'groups', collapsed: { Fungi: true, Animalia: true } });
     await activate(view.all('.oid-chip').find(button => button.querySelector('span').textContent === 'Agaricus'));
     assertDetailsFocused(view, 'Agaricus');
-    expect(view.state().collapsed.Fungi).toBe(true);
+    // Its place in the tree is opened too, and only that place.
+    expect(view.state().collapsed.Fungi).toBeUndefined();
+    expect(view.state().collapsed.Animalia).toBe(true);
+    expect(view.one('#oid-node-Agaricus').getAttribute('aria-selected')).toBe('true');
   });
 
   it('keeps focus on a tree row during ordinary selection and arrow-key exploration', async () => {
@@ -145,7 +148,7 @@ describe.each(paths)('Taxonomy navigation accessibility: %s', path => {
 
   it('moves the horizontal tabs with Left/Right and Home/End while keeping one tab stop', async () => {
     const view = mountTool(path);
-    for (const [key, id] of [['ArrowRight', 'groups'], ['End', 'photo'], ['ArrowRight', 'tree'], ['ArrowLeft', 'photo'], ['Home', 'tree']]) {
+    for (const [key, id] of [['ArrowRight', 'relatives'], ['End', 'photo'], ['ArrowRight', 'tree'], ['ArrowLeft', 'photo'], ['Home', 'tree']]) {
       const event = await press(view.one('[role="tab"][aria-selected="true"]'), key);
       expect(event.defaultPrevented).toBe(true);
       const selected = view.one('#oid-tab-' + id);

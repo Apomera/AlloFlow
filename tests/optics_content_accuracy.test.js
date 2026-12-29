@@ -1459,16 +1459,20 @@ describe('Optics visual lab — every mini-sim draws the physics it names', () =
 
   it('reference cards: photon energies follow E = hf, and no particle is listed as light', () => {
     const E = (hz) => 4.1357e-15 * hz;
-    expect(SRC).toContain('"Visible (~5 × 10¹⁴ Hz)"');
+    expect(ENGLISH).toContain('"Visible (~5 × 10¹⁴ Hz)"');
     expect(E(5e14)).toBeGreaterThan(1.7);
     expect(E(5e14)).toBeLessThan(3.3);
-    expect(SRC).not.toContain('"UV-C (10¹⁶ Hz)"');
+    expect(ENGLISH).not.toContain('"UV-C (10¹⁶ Hz)"');
     expect(E(1e16)).toBeGreaterThan(10);
-    expect(SRC).not.toMatch(/"Cosmic rays"/);
-    expect(SRC).not.toContain("['1907', 'Einstein");
-    expect(SRC).not.toContain('299,792,458 m/s (exact)');
+    expect(ENGLISH).not.toMatch(/"Cosmic rays"/);
+    expect(ENGLISH).not.toContain("['1907', 'Einstein");
+    expect(ENGLISH).not.toContain('299,792,458 m/s (exact)');
   });
 });
+
+// The same source with every translatable text put back in as plain English, so a claim is
+// found whether or not it stands inside a translation call.
+const ENGLISH = SRC.replace(/__alloT\('stem\.optics\.\w+', '((?:[^'\\]|\\.)*)'\)/g, (_, text) => '"' + text.replace(/\\'/g, "'") + '"');
 
 describe('Optics visual-lab reference cards — numbers that follow from the physics', () => {
   // ~70 fact cards were audited in Sept 2026. The ones below state a number a
@@ -1476,13 +1480,13 @@ describe('Optics visual-lab reference cards — numbers that follow from the phy
   // wrong wording coming back.
   const WIEN_UM_K = 2897.8;
   const card = (title) => {
-    const m = SRC.match(new RegExp('"' + title.replace(/[()+.?]/g, (c) => '[' + c + ']') + '"[)],[^"]*"([^"]+)"'));
+    const m = ENGLISH.match(new RegExp('"' + title.replace(/[()+.?]/g, (c) => '[' + c + ']') + '"[)],[^"]*"([^"]+)"'));
     expect(m, `card "${title}" not found`).toBeTruthy();
     return m[1];
   };
 
   it('Balmer lines are in nm and match the Rydberg formula (air wavelengths)', () => {
-    const text = SRC.match(/"([0-9.]+) [(]Hα red[)], ([0-9.]+) [(]Hβ cyan[)], ([0-9.]+) [(]Hγ violet[)] nm/);
+    const text = ENGLISH.match(/"([0-9.]+) [(]Hα red[)], ([0-9.]+) [(]Hβ cyan[)], ([0-9.]+) [(]Hγ violet[)] nm/);
     expect(text, 'Balmer card').toBeTruthy();
     const R = 1.0967758e7;
     [3, 4, 5].forEach((n, i) => {
@@ -1516,7 +1520,7 @@ describe('Optics visual-lab reference cards — numbers that follow from the phy
     expect(card('GPS time')).toMatch(/^TAI − 19 seconds/);
     expect(card('Frame rates')).toContain('48 fps (The Hobbit');
     expect(card('Gravitational redshift')).toContain('Pound and Rebka');
-    expect(SRC).toContain('"Horizontally oriented flat hexagonal plate crystals. ~22° from a low sun."');
+    expect(ENGLISH).toContain('"Horizontally oriented flat hexagonal plate crystals. ~22° from a low sun."');
     expect(card('Acadia NP')).not.toMatch(/Dark Sky Park since/);
     for (const wrong of ['Object angle / image angle', 'Used in Hubble, JWST', 'Pingree Park', 'Nobel 1999.', 'Confirmed at White Sands',
       '120 fps (Hobbit)', 'TAI + 19', 'quadruples temperature', 'Mie scattering (droplet ~λ)', 'Wien displacement → orange peak',
@@ -1525,7 +1529,7 @@ describe('Optics visual-lab reference cards — numbers that follow from the phy
       'Replaced cash registers', 'Also tans skin', '99% of starlight', 'Up to 16 color receptors', '4000°C achievable',
       'Used optics methods to show electron spin', 'Vacuum has color', '90% efficient at ideal phosphor mix',
       'sound from speakers is incoherent', 'Same as lens, with sign flipped', 'Renaissance artists projected']) {
-      expect(SRC, wrong).not.toContain(wrong);
+      expect(ENGLISH, wrong).not.toContain(wrong);
     }
   });
 });

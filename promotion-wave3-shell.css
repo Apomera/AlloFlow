@@ -175,6 +175,13 @@
     border-width: 2px;
     transition: none;
 }
+.footer-link-group a:focus-visible,
+.mobile-nav .mobile-nav-group a:focus-visible,
+.mobile-nav .mobile-nav-group a.mobile-nav-cta:focus-visible {
+    outline: 3px solid var(--site-link, var(--indigo, #4338ca));
+    outline-offset: 2px;
+}
+
 @media (prefers-contrast: more) {
     .tool-noscript-note, .mobile-nav .mobile-nav-group a.mobile-nav-cta { border-width: 2px; }
 }

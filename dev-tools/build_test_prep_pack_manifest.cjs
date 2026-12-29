@@ -143,6 +143,12 @@ const casasNrsEflBuildPath = path.join(root, 'dev-tools', 'build_casas_nrs_efl_f
 const casasNrsEflQaScriptPath = path.join(root, 'dev-tools', 'qa_casas_nrs_efl_foundation.cjs');
 const uscisCitizenshipBuildPath = path.join(root, 'dev-tools', 'build_uscis_citizenship_foundation.cjs');
 const uscisCitizenshipQaScriptPath = path.join(root, 'dev-tools', 'qa_uscis_citizenship_foundation.cjs');
+const maineCnaMedicalBuildPath = path.join(root, 'dev-tools', 'build_maine_cna_medical_foundation.cjs');
+const maineCnaMedicalQaScriptPath = path.join(root, 'dev-tools', 'qa_maine_cna_medical_foundation.cjs');
+const maineDriverCdlBBuildPath = path.join(root, 'dev-tools', 'build_maine_driver_cdl_b_foundation.cjs');
+const maineDriverCdlBQaScriptPath = path.join(root, 'dev-tools', 'qa_maine_driver_cdl_b_foundation.cjs');
+const accuplacerCollegeTransitionsBuildPath = path.join(root, 'dev-tools', 'build_accuplacer_college_transitions_foundation.cjs');
+const accuplacerCollegeTransitionsQaScriptPath = path.join(root, 'dev-tools', 'qa_accuplacer_college_transitions_foundation.cjs');
 const asvabBuildPath = path.join(root, 'dev-tools', 'build_asvab_foundation.cjs');
 const asvabQaScriptPath = path.join(root, 'dev-tools', 'qa_asvab_foundation.cjs');
 const clepFoundationsBuildPath = path.join(root, 'dev-tools', 'build_clep_foundations_foundation.cjs');
@@ -515,6 +521,19 @@ function descriptorFromPack(entry, pack, sourceBuffer, sourcePath) {
   };
 }
 
+function getSparseExcludedTestPrepPaths() {
+  try {
+    const out = execFileSync('git', ['ls-files', '-v', 'test_prep'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    const excluded = new Set();
+    for (const line of out.split(/\r?\n/)) {
+      if (line.startsWith('S ')) excluded.add(line.slice(2).trim().replace(/\\/g, '/'));
+    }
+    return excluded;
+  } catch (_) {
+    return new Set();
+  }
+}
+
 function buildManifest(options) {
   const input = options && typeof options === 'object' ? options : {};
   const registry = readJson(registryPath, 'pack registry');
@@ -525,6 +544,17 @@ function buildManifest(options) {
   if (categoryIds.length !== allowedCategories.size || new Set(categoryIds).size !== categoryIds.length ||
       categoryIds.some((id) => !allowedCategories.has(id))) {
     fail('Registry categories must define each supported portfolio category exactly once.');
+  }
+
+  const sparseExcluded = manifestOnly ? getSparseExcludedTestPrepPaths() : new Set();
+  const existingById = new Map();
+  if (sparseExcluded.size && fs.existsSync(manifestPath)) {
+    try {
+      const prior = readJson(manifestPath, 'existing pack manifest');
+      if (Array.isArray(prior.entries)) {
+        for (const item of prior.entries) if (item && item.id) existingById.set(item.id, item);
+      }
+    } catch (_) {}
   }
 
   const seenIds = new Set();
@@ -554,7 +584,14 @@ function buildManifest(options) {
     } else {
       const sourcePath = safeRepoPath(entry.sourcePath, id + ' sourcePath');
       const absoluteSourcePath = path.join(root, ...sourcePath.split('/'));
-      if (!fs.existsSync(absoluteSourcePath)) fail(id + ' source file does not exist: ' + sourcePath + '.');
+      if (!fs.existsSync(absoluteSourcePath)) {
+        const priorEntry = sparseExcluded.has(sourcePath) ? existingById.get(id) : null;
+        if (priorEntry && priorEntry.loadMode === loadMode && priorEntry.visibility === visibility &&
+            JSON.stringify(priorEntry.portfolioCategories) === JSON.stringify(portfolioCategories)) {
+          return priorEntry;
+        }
+        fail(id + ' source file does not exist: ' + sourcePath + '.');
+      }
       const sourceBuffer = fs.readFileSync(absoluteSourcePath);
       const pack = readJson(absoluteSourcePath, id + ' pack');
       descriptor = descriptorFromPack(entry, pack, sourceBuffer, sourcePath);
@@ -752,6 +789,9 @@ if (manifestOnly) {
   execFileSync(process.execPath, [hisetCompleteBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [casasNrsEflBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [uscisCitizenshipBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [maineCnaMedicalBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [maineDriverCdlBBuildPath], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [accuplacerCollegeTransitionsBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [asvabBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [clepFoundationsBuildPath], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [awsSaaC03BuildPath], { cwd: root, stdio: 'inherit' });
@@ -1084,6 +1124,18 @@ if (manifestOnly) {
   if (manifest.entries.some((entry) => entry.id === 'uscis-citizenship-foundation-pilot')) {
     if (!fs.existsSync(uscisCitizenshipQaScriptPath)) fail('USCIS Citizenship QA generator is missing.');
     execFileSync(process.execPath, [uscisCitizenshipQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'maine-cna-medical-foundation-pilot')) {
+    if (!fs.existsSync(maineCnaMedicalQaScriptPath)) fail('Maine CNA Medical QA generator is missing.');
+    execFileSync(process.execPath, [maineCnaMedicalQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'maine-driver-cdl-b-foundation-pilot')) {
+    if (!fs.existsSync(maineDriverCdlBQaScriptPath)) fail('Maine Driver & CDL Class B QA generator is missing.');
+    execFileSync(process.execPath, [maineDriverCdlBQaScriptPath], { cwd: root, stdio: 'inherit' });
+  }
+  if (manifest.entries.some((entry) => entry.id === 'accuplacer-college-transitions-foundation-pilot')) {
+    if (!fs.existsSync(accuplacerCollegeTransitionsQaScriptPath)) fail('ACCUPLACER College Transitions QA generator is missing.');
+    execFileSync(process.execPath, [accuplacerCollegeTransitionsQaScriptPath], { cwd: root, stdio: 'inherit' });
   }
   if (manifest.entries.some((entry) => entry.id === 'asvab-foundation-pilot')) {
     if (!fs.existsSync(asvabQaScriptPath)) fail('ASVAB QA generator is missing.');

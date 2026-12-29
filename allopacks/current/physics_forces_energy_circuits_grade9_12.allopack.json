@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "phy-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "phy-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "phy-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "phy-visual-motion",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "phy-visual-circuits",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "phy-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "phy-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "phy-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "phy-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "phy-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "phy-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "phy-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,68 @@
                   "anchorX": 60,
                   "anchorY": 52
                 }
+              ],
+              "explore": {
+                "imageHash": "img-75f-8f1681f9",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "light-cart",
+                  "x": 28,
+                  "y": 52,
+                  "label": "Light cart: high acceleration",
+                  "description": "With the same green push force, a smaller mass produces a much larger acceleration (a = F_net / m).",
+                  "check": {
+                    "resourceRef": "phy-quiz",
+                    "itemKey": "newtons-second"
+                  },
+                  "explain": {
+                    "resourceRef": "phy-frames",
+                    "itemKey": "newtons-second"
+                  },
+                  "practice": {
+                    "question": "Two carts feel the same net force. Which accelerates more?",
+                    "first": "The cart with less mass",
+                    "second": "The cart with more mass",
+                    "correctIndex": 0,
+                    "hint": "Consider the denominator in a = F/m."
+                  },
+                  "reading": {
+                    "resourceRef": "phy-reading",
+                    "cue": "the light cart speeds up",
+                    "glossaryRef": "phy-glossary",
+                    "term": "Inertia"
+                  }
+                },
+                {
+                  "id": "loaded-cart",
+                  "x": 76,
+                  "y": 52,
+                  "label": "Heavy cart: smaller acceleration",
+                  "description": "Stacking four heavy blocks increases inertia (mass), so the identical push yields a smaller acceleration.",
+                  "check": {
+                    "resourceRef": "phy-quiz",
+                    "itemKey": "newtons-second"
+                  },
+                  "explain": {
+                    "resourceRef": "phy-frames",
+                    "itemKey": "newtons-second"
+                  },
+                  "practice": {
+                    "question": "If a cart’s mass doubles at constant net force, what happens to acceleration?",
+                    "first": "It halves.",
+                    "second": "It doubles.",
+                    "correctIndex": 0,
+                    "hint": "Compare F/m with F/(2m)."
+                  },
+                  "reading": {
+                    "resourceRef": "phy-reading",
+                    "cue": "shrinks with mass",
+                    "glossaryRef": "phy-glossary",
+                    "term": "Net Force"
+                  }
+                }
               ]
             },
             {
@@ -246,6 +354,96 @@
                   "position": "top-right",
                   "anchorX": 77,
                   "anchorY": 44
+                }
+              ],
+              "explore": {
+                "imageHash": "img-aj3-c00be7ba",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "first-crest",
+                  "x": 23,
+                  "y": 28,
+                  "label": "Starting peak: max PE",
+                  "description": "At the tallest crest, nearly all mechanical energy is stored as gravitational potential energy (PE = mgh).",
+                  "check": {
+                    "resourceRef": "phy-quiz",
+                    "itemKey": "coaster-friction"
+                  },
+                  "explain": {
+                    "resourceRef": "phy-frames",
+                    "itemKey": "kinetic-quadruple"
+                  },
+                  "practice": {
+                    "question": "Where is gravitational potential energy greatest on the pictured track?",
+                    "first": "At the highest crest",
+                    "second": "At the bottom of the valley",
+                    "correctIndex": 0,
+                    "hint": "For a fixed mass, compare heights above the same reference level."
+                  },
+                  "reading": {
+                    "resourceRef": "phy-reading",
+                    "cue": "At the top crest",
+                    "glossaryRef": "phy-glossary",
+                    "term": "Potential Energy"
+                  }
+                },
+                {
+                  "id": "valley-trough",
+                  "x": 50,
+                  "y": 74,
+                  "label": "Lowest valley: max KE",
+                  "description": "At the bottom, stored PE has transformed into peak kinetic energy (KE = ½mv²), where speed is fastest.",
+                  "check": {
+                    "resourceRef": "phy-quiz",
+                    "itemKey": "kinetic-quadruple"
+                  },
+                  "explain": {
+                    "resourceRef": "phy-frames",
+                    "itemKey": "kinetic-quadruple"
+                  },
+                  "practice": {
+                    "question": "As the car descends, which quantity increases as its speed rises?",
+                    "first": "Gravitational potential energy",
+                    "second": "Kinetic energy",
+                    "correctIndex": 1,
+                    "hint": "Match the energy form to motion."
+                  },
+                  "reading": {
+                    "resourceRef": "phy-reading",
+                    "cue": "Plunging into the valley",
+                    "glossaryRef": "phy-glossary",
+                    "term": "Kinetic Energy"
+                  }
+                },
+                {
+                  "id": "second-hill",
+                  "x": 77,
+                  "y": 48,
+                  "label": "Lower second hill",
+                  "description": "Every subsequent hill must be lower because friction converts part of the starting energy into thermal energy.",
+                  "check": {
+                    "resourceRef": "phy-quiz",
+                    "itemKey": "coaster-friction"
+                  },
+                  "explain": {
+                    "resourceRef": "phy-frames",
+                    "itemKey": "coaster-friction"
+                  },
+                  "practice": {
+                    "question": "What accounts for a lower reachable crest after a drop with friction?",
+                    "first": "Some mechanical energy became thermal energy.",
+                    "second": "Some total energy ceased to exist.",
+                    "correctIndex": 0,
+                    "hint": "Consider the track and surroundings as well as the car."
+                  },
+                  "reading": {
+                    "resourceRef": "phy-reading",
+                    "cue": "later hills get lower",
+                    "glossaryRef": "phy-glossary",
+                    "term": "Conservation"
+                  }
                 }
               ]
             }
@@ -354,6 +552,80 @@
                   "anchorX": 77,
                   "anchorY": 48
                 }
+              ],
+              "explore": {
+                "imageHash": "img-cxf-077493ba",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "battery-voltage",
+                  "x": 23,
+                  "y": 51,
+                  "label": "Battery voltage (V)",
+                  "description": "Voltage provides the electrical push that drives blue charge carriers around the closed circuit.",
+                  "check": {
+                    "resourceRef": "phy-quiz",
+                    "itemKey": "ohms-law"
+                  },
+                  "explain": {
+                    "resourceRef": "phy-frames",
+                    "itemKey": "ohms-law"
+                  },
+                  "practice": {
+                    "question": "With resistance fixed, doubling the voltage does what to current?",
+                    "first": "Doubles it",
+                    "second": "Halves it",
+                    "correctIndex": 0,
+                    "hint": "Use I = V/R and keep the denominator fixed."
+                  },
+                  "reading": {
+                    "resourceRef": "phy-reading",
+                    "cue": "source pushing",
+                    "glossaryRef": "phy-glossary",
+                    "term": "Voltage"
+                  }
+                },
+                {
+                  "id": "resistor-coil",
+                  "x": 50,
+                  "y": 24,
+                  "label": "Resistance coil (R)",
+                  "description": "Higher resistance opposes charge flow, reducing current I = V / R for the same battery voltage.",
+                  "check": {
+                    "resourceRef": "phy-quiz",
+                    "itemKey": "ohms-law"
+                  },
+                  "explain": {
+                    "resourceRef": "phy-frames",
+                    "itemKey": "ohms-law"
+                  },
+                  "practice": {
+                    "question": "At the same voltage, which resistor carries less current?",
+                    "first": "4 Ω",
+                    "second": "8 Ω",
+                    "correctIndex": 1,
+                    "hint": "Compare the two denominators in Ohm’s law."
+                  }
+                },
+                {
+                  "id": "glowing-lamp",
+                  "x": 77,
+                  "y": 51,
+                  "label": "Circuit current & lamp (I)",
+                  "description": "Current flows continuously through the closed loop, transferring energy to light up the lamp.",
+                  "explain": {
+                    "resourceRef": "phy-frames",
+                    "itemKey": "ohms-law"
+                  },
+                  "practice": {
+                    "question": "What is transferred to a lamp as charge flows through a closed loop?",
+                    "first": "A permanent supply of trapped charge",
+                    "second": "Electrical energy",
+                    "correctIndex": 1,
+                    "hint": "Distinguish circulating charge from energy released as light and heat."
+                  }
+                }
               ]
             },
             {
@@ -385,6 +657,66 @@
                   "position": "bottom-right",
                   "anchorX": 81,
                   "anchorY": 56
+                }
+              ],
+              "explore": {
+                "imageHash": "img-alb-fd57933a",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "series-break",
+                  "x": 26,
+                  "y": 56,
+                  "label": "Series loop: one break stops all",
+                  "description": "In a single series path, one broken bulb opens the entire loop so every other bulb goes dark.",
+                  "check": {
+                    "resourceRef": "phy-quiz",
+                    "itemKey": "parallel-bulbs"
+                  },
+                  "explain": {
+                    "resourceRef": "phy-frames",
+                    "itemKey": "parallel-bulbs"
+                  },
+                  "practice": {
+                    "question": "One bulb opens the only conducting path. What happens to current through the other bulb?",
+                    "first": "It keeps flowing through the gap.",
+                    "second": "It stops.",
+                    "correctIndex": 1,
+                    "hint": "Trace a complete loop back to the battery."
+                  },
+                  "reading": {
+                    "resourceRef": "phy-reading",
+                    "cue": "the loop opens"
+                  }
+                },
+                {
+                  "id": "parallel-branch",
+                  "x": 79,
+                  "y": 54,
+                  "label": "Parallel branch stays lit",
+                  "description": "In parallel wiring, each bulb has its own independent branch across full battery voltage, so one failure does not darken the rest.",
+                  "check": {
+                    "resourceRef": "phy-quiz",
+                    "itemKey": "parallel-bulbs"
+                  },
+                  "explain": {
+                    "resourceRef": "phy-frames",
+                    "itemKey": "parallel-bulbs"
+                  },
+                  "practice": {
+                    "question": "Why can the second parallel lamp stay lit after the first is removed?",
+                    "first": "The current jumps the gap in the first branch.",
+                    "second": "Its own branch still forms a closed path.",
+                    "correctIndex": 1,
+                    "hint": "Trace the second path without crossing the first bulb."
+                  },
+                  "reading": {
+                    "resourceRef": "phy-reading",
+                    "cue": "the other branches stay bright",
+                    "glossaryRef": "phy-glossary",
+                    "term": "Parallel Circuit"
+                  }
                 }
               ]
             }
@@ -646,7 +978,15 @@
               "0.20 m/s²"
             ],
             "correctAnswer": "5.0 m/s²",
-            "conceptLabel": "newton second law f=ma"
+            "conceptLabel": "newton second law f=ma",
+            "studyKey": "newtons-second",
+            "optionFeedback": [
+              "Check the formula order: multiplying 20 × 4 gives 80, but acceleration is F_net DIVIDED by mass.",
+              "Spot on! a = F_net / m = 20 N ÷ 4.0 kg = 5.0 m/s².",
+              "Force and mass do not subtract—divide net force by mass to find acceleration.",
+              "You divided mass by force (4 ÷ 20 = 0.20) instead of force by mass (20 ÷ 4 = 5.0)."
+            ],
+            "transferPrompt": "If you keep the same 20 N push but stack weights onto the cart until its mass doubles to 8.0 kg, what happens to its acceleration?"
           },
           {
             "type": "mcq",
@@ -658,7 +998,15 @@
               "No forces of any kind are touching the car while it moves smoothly"
             ],
             "correctAnswer": "Forward engine push is balanced by drag and friction, so net force is 0 N",
-            "conceptLabel": "inertia and constant velocity"
+            "conceptLabel": "inertia and constant velocity",
+            "studyKey": "balanced-cruise",
+            "optionFeedback": [
+              "Exactly! Constant velocity means zero acceleration, so forward drive force balances air drag and friction (F_net = 0 N).",
+              "A growing forward net force would make the car keep speeding up—not cruise at a steady 25 m/s.",
+              "If backward friction were twice as strong as forward push, the car would rapidly slow down.",
+              "Multiple real forces act on the cruising car—gravity, road support, engine drive, and drag—they simply sum to zero."
+            ],
+            "transferPrompt": "An elevator rises smoothly between floors at a steady 2.0 m/s. How does the upward cable tension compare to the downward pull of gravity?"
           },
           {
             "type": "mcq",
@@ -670,7 +1018,15 @@
               "It increases by a factor of 4 (quadruples)"
             ],
             "correctAnswer": "It increases by a factor of 4 (quadruples)",
-            "conceptLabel": "kinetic energy speed squared scaling"
+            "conceptLabel": "kinetic energy speed squared scaling",
+            "studyKey": "kinetic-quadruple",
+            "optionFeedback": [
+              "Kinetic energy depends on BOTH mass and speed squared—doubling speed dramatically raises KE.",
+              "Look closely at the exponent in KE = ½mv²: speed is squared, so doubling v multiplies KE by 2², not 2.",
+              "2³ = 8 would require speed cubed; KE uses v², so 2² = 4.",
+              "Yes! Because v is squared in KE = ½mv², doubling speed (2v) gives (2)² = 4 times the kinetic energy."
+            ],
+            "transferPrompt": "If a skateboarder triples her speed from 2 m/s to 6 m/s down a ramp, by what factor does her kinetic energy increase?"
           },
           {
             "type": "mcq",
@@ -682,7 +1038,15 @@
               "Because mass increases automatically every time the coaster climbs a hill"
             ],
             "correctAnswer": "Because friction turns part of the starting energy into thermal energy, leaving less for height",
-            "conceptLabel": "conservation of energy with friction"
+            "conceptLabel": "conservation of energy with friction",
+            "studyKey": "coaster-friction",
+            "optionFeedback": [
+              "Gravity pulls downward continuously throughout the entire ride—it never turns off on hills.",
+              "Spot on! Track friction and air drag convert part of mechanical energy into thermal energy, leaving less energy for height.",
+              "Energy is conserved—kinetic energy transforms back into gravitational PE as the car climbs, minus friction heat.",
+              "The coaster’s mass stays constant—what drops is usable mechanical energy as friction warms the wheels and rails."
+            ],
+            "transferPrompt": "When you bounce a basketball on a gym floor, each bounce peaks slightly lower than the last. Where did the \"missing\" mechanical energy go?"
           },
           {
             "type": "mcq",
@@ -694,7 +1058,15 @@
               "0.33 A (4.0 Ω divided by 12 V)"
             ],
             "correctAnswer": "3.0 A (12 V divided by 4.0 Ω)",
-            "conceptLabel": "ohm law calculation"
+            "conceptLabel": "ohm law calculation",
+            "studyKey": "ohms-law",
+            "optionFeedback": [
+              "Yes! Solving V = IR for current gives I = V / R = 12 V ÷ 4.0 Ω = 3.0 A.",
+              "Multiplying 12 × 4 gives V·R instead of dividing V by R.",
+              "Voltage and resistance are linked by a ratio (V = IR), never subtraction.",
+              "Flip the fraction: current is V / R (12 ÷ 4 = 3.0 A), not R / V."
+            ],
+            "transferPrompt": "If you swap the 4.0 Ω lamp for an 8.0 Ω lamp on the same 12 V battery, what happens to the current flowing through the loop?"
           },
           {
             "type": "mcq",
@@ -706,7 +1078,15 @@
               "The battery immediately reverses voltage and stops supplying any charge"
             ],
             "correctAnswer": "Bulb 2 stays brightly lit because its independent branch still receives 9 V",
-            "conceptLabel": "parallel vs series circuit behavior"
+            "conceptLabel": "parallel vs series circuit behavior",
+            "studyKey": "parallel-bulbs",
+            "optionFeedback": [
+              "That describes a SERIES circuit where one break stops the single loop—in parallel, each bulb has its own branch.",
+              "Each parallel branch connects directly across the full 9 V battery, so Bulb 2 keeps its full voltage and brightness.",
+              "Exactly! Because Bulb 2 has its own closed loop across the 9 V battery, unscrewing Bulb 1 leaves Bulb 2 brightly lit.",
+              "Opening one branch simply stops current in that branch; the battery keeps supplying 9 V to closed branches."
+            ],
+            "transferPrompt": "Why would wiring your home’s refrigerator and bedroom lamp in SERIES be a major everyday headache?"
           },
           {
             "type": "shortAnswer",
@@ -741,22 +1121,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "Using Newton’s second law (a = F_net / m), a net force of ____ N on a ____ kg object produces an acceleration of ____ m/s²."
+            "text": "Using Newton’s second law (a = F_net / m), a net force of ____ N on a ____ kg object produces an acceleration of ____ m/s².",
+            "studyKey": "newtons-second"
           },
           {
-            "text": "Because the object moves at constant velocity, Newton’s first law tells us the forces are balanced (F_net = 0 N), meaning ____ equals ____."
+            "text": "Because the object moves at constant velocity, Newton’s first law tells us the forces are balanced (F_net = 0 N), meaning ____ equals ____.",
+            "studyKey": "balanced-cruise"
           },
           {
-            "text": "At the crest (h = ____ m), energy is stored as PE = mgh = ____ J; in the valley, that energy transforms into KE = ½mv²."
+            "text": "At the crest (h = ____ m), energy is stored as PE = mgh = ____ J; in the valley, that energy transforms into KE = ½mv².",
+            "studyKey": "kinetic-quadruple"
           },
           {
-            "text": "Even though mechanical energy drops by ____ J due to friction, total energy is conserved because the missing mechanical energy becomes ____."
+            "text": "Even though mechanical energy drops by ____ J due to friction, total energy is conserved because the missing mechanical energy becomes ____.",
+            "studyKey": "coaster-friction"
           },
           {
-            "text": "Applying Ohm’s Law (I = V / R) to a ____ V source and ____ Ω load yields ____ A of current."
+            "text": "Applying Ohm’s Law (I = V / R) to a ____ V source and ____ Ω load yields ____ A of current.",
+            "studyKey": "ohms-law"
           },
           {
-            "text": "Wiring these lamps in parallel instead of series ensures ____ because each branch connects directly across the ____ V supply."
+            "text": "Wiring these lamps in parallel instead of series ensures ____ because each branch connects directly across the ____ V supply.",
+            "studyKey": "parallel-bulbs"
           }
         ],
         "rubric": "| Criteria | 1 — Intuition Only | 3 — Formula Without Reasoning | 5 — Verified Physics Model |\n|---|---|---|---|\n| Forces & Newton’s Laws | Confuses steady velocity with nonzero net force | Solves F_net = ma without units or direction | Correctly models balanced vs. unbalanced forces and solves F_net = ma with units |\n| Energy Conservation | Claims friction \"destroys\" energy | Computes PE or KE with minor unit slip | Tracks PE ↔ KE ↔ thermal energy quantitatively while verifying conservation |\n| Circuits & Ohm’s Law | Confuses series and parallel behavior | Applies V = IR without explaining circuit topology | Solves V = IR accurately and justifies parallel wiring for voltage & reliability |"

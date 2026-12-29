@@ -113,6 +113,8 @@ describe('Cleaning stations', () => {
   });
 });
 
+// Bites only: the sand a parrotfish drops while it swims is checked in reef_3d_hiding.test.js.
+const bites = (t) => puffs(t).filter((p) => !p.sand);
 describe('Parrotfish grazing', () => {
   it('each bite raises a puff of sediment at the mouth that rises, drifts and settles', () => {
     const t = runtime();
@@ -121,7 +123,7 @@ describe('Parrotfish grazing', () => {
     for (let i = 0; i < 600; i++) {
       t.step(50);
       fish.forEach((f) => { if (f.rotation.z < -0.45) headDown.add(f.userData.exploreUid); });
-      for (const p of puffs(t)) {
+      for (const p of bites(t)) {
         const age = (i + 1) * 0.05 - p.t, rows = track.get(p.key) || [];
         rows.push({ age, y: p.y - p.by, alpha: p.alpha, drift: Math.hypot(p.x - p.bx, p.z - p.bz), r: p.r });
         track.set(p.key, rows);
@@ -159,7 +161,7 @@ describe('Parrotfish grazing', () => {
       t.run(0.5);
       for (const f of fish) expect(f.position.y, 'clear of the reef').toBeGreaterThan(floorBelow(t, f.position.x, f.position.z) + 0.05);
       if (group.userData.motion && group.userData.motion.graze > 0.9) grazing++;
-      groupBites += puffs(t).filter((p) => p.size > 0.085).length;
+      groupBites += bites(t).filter((p) => p.size > 0.085).length;
     }
     expect(grazing, 'the group feeds at its patches').toBeGreaterThan(20);
     expect(groupBites, 'and its bites raise puffs').toBeGreaterThan(5);
@@ -186,7 +188,7 @@ describe('Bite marks on open rock', () => {
   it('lands the bites on bare rock, not under a colony planted later (real dive sites, high tier)', () => {
     for (const id of ['healthy', 'restoration']) {
       const t = runtime({ site: siteOf(id), quality: 'high' }), seen = new Map();
-      for (let s = 0; s < 120; s++) { t.run(1, 100); puffs(t).forEach((p) => seen.set(p.key, p)); }
+      for (let s = 0; s < 120; s++) { t.run(1, 100); bites(t).forEach((p) => seen.set(p.key, p)); }
       const single = [...seen.values()].filter((p) => p.size < 0.085), group = [...seen.values()].filter((p) => p.size >= 0.085);
       expect(single.length, id + ' single parrotfish bites').toBeGreaterThan(10);
       expect(single.filter((p) => decorTop(t, p.bx, p.by, p.bz) > p.by + 0.06).length, id + ' single bites under a colony').toBe(0);

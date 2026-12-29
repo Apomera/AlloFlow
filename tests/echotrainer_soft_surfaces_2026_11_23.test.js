@@ -67,8 +67,9 @@ describe('soft surfaces come only from the sourced absorption table', () => {
     expect(all[0] / all[1]).toBeGreaterThan(0.17);
   });
   it('a crowd is named as people in the quiz feedback and the distance prompt', () => {
-    expect(SRC).toContain("flesh: t('stem.echotrainer.matname_people', 'a group of people')");
-    expect(SRC).toContain("d.distChallenge.targetMat === 'flesh' ? t('stem.echotrainer.material_crowd', 'crowd')");
+    expect(SRC).toContain("flesh: __alloT('stem.echotrainer.matname_people', 'a group of people')");
+    // matWord is the one place a material becomes a word; the prompt uses it.
+    expect(SRC).toContain("return m === 'flesh' ? __alloT('stem.echotrainer.material_crowd', 'crowd')"); expect(SRC).toContain('{ material: matWord(d.distChallenge.targetMat) }');
   });
 });
 

@@ -295,24 +295,9 @@
     {
       "file": "note_taking_templates_module.js",
       "rule": "typeof-ai-gate",
-      "snippet": "}), /* @__PURE__ */ React.createElement(\"div\", { className: \"ml-auto flex items-center gap-2\" }, typeof callGemini === \"function\" && /* @__PURE__ */ React.createElement(",
-      "class": "fine",
-      "reason": "Prop fn from the NoteTakingHostView host mount, which passes null under studentAiFeaturesHidden (S3 bare /app/ student card is a host gap, not this file). [2026-11-04 line 1526]"
-    },
-    {
-      "file": "note_taking_templates_module.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "disabled: insightsLoading || noteEntries.length < 2 || typeof callGemini !== \"function\",",
-      "class": "fine",
-      "reason": "Prop fn from the NoteTakingHostView host mount, which passes null under studentAiFeaturesHidden (S3 bare /app/ student card is a host gap, not this file). [2026-11-04 line 1531]"
-    },
-    {
-      "file": "note_taking_templates_module.js",
-      "rule": "typeof-ai-gate",
       "snippet": "if (typeof callGemini !== \"function\") {",
-      "max": 2,
       "class": "fine",
-      "reason": "Prop fn from the NoteTakingHostView host mount, which passes null under studentAiFeaturesHidden (S3 bare /app/ student card is a host gap, not this file). [2026-11-04 line 405, 1404]"
+      "reason": "Feedback request checks the prop already gated by _ntAiUsable and allowRuntimeAi."
     },
     {
       "file": "poet_tree_module.js",
