@@ -1,6 +1,6 @@
 {
-  "version": "1.46",
-  "canvas_url": "https://share.gemini.google/XWlsGw8qx7up",
-  "released": "2026-12-26T14:54:58.486Z",
-  "notes": "Multi-agent integration: District Hub & Mailbox Lite, Guided Math/Reading Pathways, Story Trail Cottage Phase 8-18, MCPB v0.19 & XLSX parity, STEM i18n, and XSS/contrast/quiz hardening"
+  "version": "1.47",
+  "canvas_url": "https://share.gemini.google/C4YuchpnPn5h",
+  "released": "2026-12-29T16:18:34.756Z",
+  "notes": "Consolidated multi-agent release: Packets Waves 1-9 (22-language RTL, UDL bar, audio shards, HS Math RTI), STEM Packets & 154-tool WCAG/i18n hardening, MCPB Phase 4, and export security parity"
 }
