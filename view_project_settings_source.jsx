@@ -807,14 +807,13 @@ function ProjectSettingsView(props) {
     }
   ];
 
-  const [backdropDownRef] = React.useState(() => ({ current: false }));
   return (
     <div
       role="presentation"
       data-project-settings="true"
       className="no-print print:hidden fixed inset-0 z-[300] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm animate-in fade-in duration-200 motion-reduce:animate-none sm:p-6"
-      onMouseDown={(event) => { backdropDownRef.current = (event.target === event.currentTarget); }}
-      onClick={(event) => { const ok = backdropDownRef.current; backdropDownRef.current = false; if (ok && event.target === event.currentTarget) handleSetIsProjectSettingsOpenToFalse(); }}
+      onMouseDown={(event) => { event.currentTarget.dataset.backdropDown = event.target === event.currentTarget ? '1' : ''; }}
+      onClick={(event) => { const ok = event.currentTarget.dataset.backdropDown === '1'; event.currentTarget.dataset.backdropDown = ''; if (ok && event.target === event.currentTarget) handleSetIsProjectSettingsOpenToFalse(); }}
     >
       <ProjectSettingsDialogFocusManager dialogId="project-settings-dialog" onClose={handleSetIsProjectSettingsOpenToFalse} />
       <section

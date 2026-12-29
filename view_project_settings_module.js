@@ -882,19 +882,16 @@ function ProjectSettingsView(props) {
     title: tx('project_settings.preset_open', 'Open exploration'),
     description: tx('project_settings.preset_open_desc', 'More student control and customization.')
   }];
-  const [backdropDownRef] = React.useState(() => ({
-    current: false
-  }));
   return /*#__PURE__*/React.createElement("div", {
     role: "presentation",
     "data-project-settings": "true",
     className: "no-print print:hidden fixed inset-0 z-[300] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm animate-in fade-in duration-200 motion-reduce:animate-none sm:p-6",
     onMouseDown: event => {
-      backdropDownRef.current = event.target === event.currentTarget;
+      event.currentTarget.dataset.backdropDown = event.target === event.currentTarget ? '1' : '';
     },
     onClick: event => {
-      const ok = backdropDownRef.current;
-      backdropDownRef.current = false;
+      const ok = event.currentTarget.dataset.backdropDown === '1';
+      event.currentTarget.dataset.backdropDown = '';
       if (ok && event.target === event.currentTarget) handleSetIsProjectSettingsOpenToFalse();
     }
   }, /*#__PURE__*/React.createElement(ProjectSettingsDialogFocusManager, {

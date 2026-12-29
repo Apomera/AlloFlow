@@ -11829,7 +11829,7 @@ const _alloGetCanvasDeviceStorage = async () => {
     window.__alloDeviceStoragePromise = window.alloDeviceStorage
       ? Promise.resolve(window.alloDeviceStorage)
       : _alloLoadScriptGlobal(
-          'https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=69e09b1f334a',
+          'https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=14aafb285433',
           () => window.alloDeviceStorage,
           { label: 'Device storage module', timeoutMs: ALLO_STORAGE_SCRIPT_TIMEOUT_MS }
         );
@@ -18694,12 +18694,12 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     // string, sent the same way as a bug report (pre-filled Google Form). Rides
     // help-mode — when help-mode is on and a help string is opened, the help-click
     // handler calls window.AlloModules.TranslationFeedback.offerFor(...) (guarded).
-    loadModule('TranslationFeedback', 'https://alloflow-cdn.pages.dev/translation_feedback_module.js?v=cbb4ae12f0c5');
+    loadModule('TranslationFeedback', 'https://alloflow-cdn.pages.dev/translation_feedback_module.js?v=462616b6');
     // Item Correction: lets anyone using a Test Prep pack flag a specific question and suggest a
     // fix, sent the same way as a translation/bug report (worker → item_corrections/pending/, with
     // a pre-filled Google Form fallback). The Test Prep Hub renders a per-item "Suggest a
     // correction" button that calls window.AlloModules.ItemCorrection.openFor(...) (guarded).
-    loadModule('ItemCorrection', 'https://alloflow-cdn.pages.dev/item_correction_module.js?v=e1b8a3603058');
+    loadModule('ItemCorrection', 'https://alloflow-cdn.pages.dev/item_correction_module.js?v=6261fe64294d');
     // ── Canvas web-search transport ──
     // Gemini Canvas cannot use Google's google_search grounding tool (it 401s)
     // and has no backend of its own, so grounded features — Find standards,
@@ -18846,31 +18846,31 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     // Dynamic Assessment Studio (Phase A+B) — clinical tool, lazy-loaded.
     // School-psych workflow: pretest → AI-mediated or clinician-led mediation
     // → posttest with graduated prompt hierarchies + modifiability scoring.
-    window.__alloLazyDynamicAssessment = () => { loadModule('DynamicAssessment', 'https://alloflow-cdn.pages.dev/dynamic_assessment_module.js?v=661aa9ad2de7'); };
+    window.__alloLazyDynamicAssessment = () => { loadModule('DynamicAssessment', 'https://alloflow-cdn.pages.dev/dynamic_assessment_module.js?v=1c2dd91fae09'); };
     // Seating Chart (Ring 0+1, July 21 2026) — teacher-only roster tool,
     // lazy-loaded from the Roster panel's Seating Chart button.
     window.__alloLazySeatingChart = () => { loadModule('SeatingChart', 'https://alloflow-cdn.pages.dev/seating_chart_module.js?v=7bb630afb57e66974aec1419222617d64b1579f4'); };
     // UDL Walkthrough (Aug 3 2026) — admin/coach classroom-visit tool,
     // lazy-loaded from the Educator Hub card.
-    window.__alloLazyUdlWalkthrough = () => { loadModule('UdlWalkthrough', 'https://alloflow-cdn.pages.dev/udl_walkthrough_module.js?v=8e074241'); };
-    window.__alloLazyWalkthroughCopilot = () => { loadModule('WalkthroughCopilot', 'https://alloflow-cdn.pages.dev/walkthrough_copilot_cdn_module.js?v=86bc7c8d'); };
-    window.__alloLazyCommunicationsStudio = () => { loadModule('CommunicationsStudio', 'https://alloflow-cdn.pages.dev/communications_studio_module.js?v=02eeef0c'); };
+    window.__alloLazyUdlWalkthrough = () => { loadModule('UdlWalkthrough', 'https://alloflow-cdn.pages.dev/udl_walkthrough_module.js?v=e3eea888'); };
+    window.__alloLazyWalkthroughCopilot = () => { loadModule('WalkthroughCopilot', 'https://alloflow-cdn.pages.dev/walkthrough_copilot_cdn_module.js?v=0143fc89'); };
+    window.__alloLazyCommunicationsStudio = () => { loadModule('CommunicationsStudio', 'https://alloflow-cdn.pages.dev/communications_studio_module.js?v=27a0fcde'); };
     // Disproportionality Analyzer (Aug 3 2026) — admin equity metrics,
     // lazy-loaded from the Educator Hub card.
-    window.__alloLazyDisproAnalyzer = () => { loadModule('DisproAnalyzer', 'https://alloflow-cdn.pages.dev/dispro_analyzer_module.js?v=19686ae6'); };
+    window.__alloLazyDisproAnalyzer = () => { loadModule('DisproAnalyzer', 'https://alloflow-cdn.pages.dev/dispro_analyzer_module.js?v=7c982828'); };
     // Leadership Hub (Aug 3 2026) — container shell for the admin suite;
     // Meeting Documentation is its third tool (needs callGemini).
-    window.__alloLazyAdminHub = () => { loadModule('AdminHub', 'https://alloflow-cdn.pages.dev/admin_hub_module.js?v=e020f35c'); };
+    window.__alloLazyAdminHub = () => { loadModule('AdminHub', 'https://alloflow-cdn.pages.dev/admin_hub_module.js?v=9b9ae920'); };
     // Educator Growth & Evaluation (Aug 13 2026) — Act 13 workflow prototype.
     window.__alloLazyEducatorEvaluation = () => { loadModule('EducatorEvaluation', 'https://alloflow-cdn.pages.dev/educator_evaluation_module.js?v=7bb630afb57e66974aec1419222617d64b1579f4'); };
     window.__alloLazySchoolRewards = () => { loadModule('SchoolRewards', 'https://alloflow-cdn.pages.dev/school_rewards_module.js?v=7bb630afb57e66974aec1419222617d64b1579f4'); };
     // Math Studio (Aug 17 2026) — the former STEM Lab Create tab, math-owned.
     window.__alloLazyMathCreate = () => { loadModule('MathCreate', 'https://alloflow-cdn.pages.dev/math_create_module.js?v=7bb630afb57e66974aec1419222617d64b1579f4'); };
-    window.__alloLazyMeetingDocs = () => { loadModule('MeetingDocs', 'https://alloflow-cdn.pages.dev/meeting_docs_module.js?v=5b2158e2'); };
+    window.__alloLazyMeetingDocs = () => { loadModule('MeetingDocs', 'https://alloflow-cdn.pages.dev/meeting_docs_module.js?v=4c63716c'); };
     window.__alloLazySpedTimelines = () => { loadModule('SpedTimelines', 'https://alloflow-cdn.pages.dev/sped_timelines_module.js?v=20261207_w83'); };
     window.__alloLazyDiagnosisEligibility = () => { loadModule('DiagnosisEligibility', 'https://alloflow-cdn.pages.dev/stem_lab/stem_tool_eligibility.js?v=7bb630afb57e66974aec1419222617d64b1579f4'); };
     window.__alloLazyMaineSldPractice = () => { loadModule('MaineSldPractice', 'https://alloflow-cdn.pages.dev/maine_sld_practice_module.js?v=0797df7b'); };
-    window.__alloLazyFamilyAnnouncements = () => { loadModule('FamilyAnnouncements', 'https://alloflow-cdn.pages.dev/family_announcements_module.js?v=66453532'); };
+    window.__alloLazyFamilyAnnouncements = () => { loadModule('FamilyAnnouncements', 'https://alloflow-cdn.pages.dev/family_announcements_module.js?v=59d73554'); };
     window.__alloLazyMtssTriage = () => { loadModule('MtssTriage', 'https://alloflow-cdn.pages.dev/mtss_triage_module.js?v=20261207_w83'); };
     // Voice infrastructure (Phase 3v) — shared dictation + audio surface.
     // Loaded after AlloHaven so it's available for arcade modes and for
@@ -19099,7 +19099,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloLazyDirectionsResult = () => { loadModule('DirectionsResult', 'https://alloflow-cdn.pages.dev/view_directions_result_module.js?v=7bb630afb57e66974aec1419222617d64b1579f4'); };
     window.__alloLazySessionModal = () => { loadModule('SessionModal', 'https://alloflow-cdn.pages.dev/view_session_modal_module.js?v=7bb630afb57e66974aec1419222617d64b1579f4'); try { window.__alloLazyEndSessionPreview(); } catch (_) {} };
     window.__alloLazyTeachingWorkspaceCore = () => { loadModule('TeachingWorkspaceCore', 'https://alloflow-cdn.pages.dev/teaching_workspace_core_module.js?v=00daab36'); };
-    window.__alloLazyTeachingWorkspaceView = () => { try { window.__alloLazyTeachingWorkspaceCore(); } catch (_) {} loadModule('TeachingWorkspaceView', 'https://alloflow-cdn.pages.dev/view_teaching_workspace_module.js?v=845a366d'); };
+    window.__alloLazyTeachingWorkspaceView = () => { try { window.__alloLazyTeachingWorkspaceCore(); } catch (_) {} loadModule('TeachingWorkspaceView', 'https://alloflow-cdn.pages.dev/view_teaching_workspace_module.js?v=eed56c11'); };
 
     window.__alloLazySocraticChat = () => { loadModule('SocraticChat', 'https://alloflow-cdn.pages.dev/view_socratic_chat_module.js?v=756586f1'); };
     window.__alloLazyGlobalLevelUpModal = () => { loadModule('GlobalLevelUpModal', 'https://alloflow-cdn.pages.dev/view_global_level_up_module.js?v=7bb630afb57e66974aec1419222617d64b1579f4'); };
@@ -19252,7 +19252,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     loadModule('StandardsContext', 'https://alloflow-cdn.pages.dev/standards_context_module.js?v=7bb630afb57e66974aec1419222617d64b1579f4');
     loadModule('InstructionalContext', 'https://alloflow-cdn.pages.dev/instructional_context_module.js?v=7bb630afb57e66974aec1419222617d64b1579f4');
     // FERPA boundary: Report Writer + Dynamic Assessment share one scrubber.
-    loadModule('IdentifierRedaction', 'https://alloflow-cdn.pages.dev/identifier_redaction_module.js?v=ab9aedfa8c3e');
+    loadModule('IdentifierRedaction', 'https://alloflow-cdn.pages.dev/identifier_redaction_module.js?v=421cb25f679f');
     loadModule('GenerationMatrix', 'https://alloflow-cdn.pages.dev/generation_matrix_module.js?v=7bb630afb57e66974aec1419222617d64b1579f4');
     loadModule('ResourceContentFingerprint', 'https://alloflow-cdn.pages.dev/resource_content_fingerprint_module.js');
     loadModule('StandardsProvider', 'https://alloflow-cdn.pages.dev/standards_provider_module.js?v=7bb630afb57e66974aec1419222617d64b1579f4');
