@@ -1187,6 +1187,7 @@ function CsOpenStudio(props) {
   const [inserted, setInserted] = React.useState([]);
   const outputRef = React.useRef(null);
   const [driveLink, setDriveLink] = React.useState('');
+  const [driveLinkKey, setDriveLinkKey] = React.useState('');
   const [groupFilter, setGroupFilter] = React.useState('');
   const [lastGenerated, setLastGenerated] = React.useState('');
   const [progress, setProgress] = React.useState('');
@@ -1415,7 +1416,7 @@ function CsOpenStudio(props) {
     }
   }, [props.isOpen, stopCsSpeech]);
 
-  const activeWork = { fields, draft, rows, translation, inserted, batchReport, driveLink, lastGenerated, undoSimplify, versions,
+  const activeWork = { fields, draft, rows, translation, inserted, batchReport, driveLink, driveLinkKey, lastGenerated, undoSimplify, versions,
     reviewedSource, language, tone, groupFilter, attentionOnly, lastFill: lastFillRef.current };
   const workKey = (id, w) => JSON.stringify([id, w.fields, w.draft || '', w.language, w.translation && [w.translation.text, !!w.translation.omit, w.translation.source], (w.rows || []).map(r => r.tr && [r.tr.text, !!r.tr.omit, r.tr.source])]);
   const sentKey = JSON.stringify([expectedKey, draft, disclosure, translationUsable && translation.text, language, rows.map(r => csRowTranslation(r, language) ? r.tr.text : null)]);
@@ -1464,7 +1465,7 @@ function CsOpenStudio(props) {
     setTone(next.tone || (CS_TONES.includes(prefs.tone) ? prefs.tone : CS_TONES[0]));
     setGroupFilter(next.groupFilter || ''); setBatchQuery(next.batchQuery || '');
     lastFillRef.current = next.lastFill || '';
-    setDraft(next.draft || ''); setRows(next.rows || []); setTranslation(next.translation || null); setBatchReport(next.batchReport || null); setDriveLink(next.driveLink || ''); setLastGenerated(next.lastGenerated || ''); setUndoSimplify(next.undoSimplify || null); setVersions(next.versions || []);
+    setDraft(next.draft || ''); setRows(next.rows || []); setTranslation(next.translation || null); setBatchReport(next.batchReport || null); setDriveLink(next.driveLink || ''); setDriveLinkKey(next.driveLinkKey || ''); setLastGenerated(next.lastGenerated || ''); setUndoSimplify(next.undoSimplify || null); setVersions(next.versions || []);
     setEditingRow(null);
     setAttentionOnly(!!next.attentionOnly);
     setPending(null);
@@ -1572,7 +1573,7 @@ function CsOpenStudio(props) {
   const ownDraft = text => {
     rememberDraft();
     setDraft(text); setLastGenerated(''); setReviewedSource('');
-    setTranslation(null); setDriveLink(''); setUndoSimplify(null);
+    setTranslation(null); setDriveLink(''); setDriveLinkKey(''); setUndoSimplify(null);
     outputRef.current?.focus();
     announce(tr('comms.own_ready', 'Selected wording is ready to edit. No AI was used.'));
   };
@@ -1580,7 +1581,7 @@ function CsOpenStudio(props) {
     const controller = startWork('draft');
     try {
       if (templateId === 'report-card') {
-        setTranslation(null); setDriveLink('');
+        setTranslation(null); setDriveLink(''); setDriveLinkKey('');
         const grid = csParseGrid(fields.grid).map((r, index) => ({ ...r, index }));
         await draftBatch(controller, grid, [], grid.length);
         return;
@@ -1591,7 +1592,7 @@ function CsOpenStudio(props) {
       if (!inputsStillMatch()) return;
       if (draft !== text || translation) rememberDraft();
       setReviewedSource('');
-      setDraft(text); setLastGenerated(text); setTranslation(null); setDriveLink(''); setBatchReport(null); setRows([]); setUndoSimplify(null);
+      setDraft(text); setLastGenerated(text); setTranslation(null); setDriveLink(''); setDriveLinkKey(''); setBatchReport(null); setRows([]); setUndoSimplify(null);
     } catch (error) {
       if (mountedRef.current && !wasStopped(controller, error)) toast(error && error.message ? error.message : tr('comms.draft_failed', 'Drafting failed.'), 'error');
     } finally { endWork(controller); }
@@ -1888,13 +1889,14 @@ function CsOpenStudio(props) {
       toast(tr('comms.connect_mailbox', 'Connect your Class Mailbox (Student QR → Live class without accounts) to send documents to your Drive.'), 'info');
       return;
     }
-    const controller = startWork('drive'); setDriveLink('');
+    const controller = startWork('drive'); setDriveLink(''); setDriveLinkKey('');
     try {
       const name = `${template.label} ${csLocalDate()}.html`;
       const out = outgoingTranslation();
       const reply = await dd.deliverCall(config, { a: 'deliver', name, mime: 'text/html', text: csDraftToHtml(template.label, draft, out ? out.text : '', { language: out ? out.language : '', disclosure }), convert: 'doc' });
       if (!mountedRef.current || controller.signal.aborted) return;
-      setDriveLink({ key: sentKey, url: csSafeDriveUrl(reply && reply.url) });
+      setDriveLink(csSafeDriveUrl(reply && reply.url));
+      setDriveLinkKey(sentKey);
       markExported();
       toast(tr('comms.sent_to_drive', 'Sent to your Drive as a Google Doc.'), 'success');
     } catch (error) {
@@ -2505,7 +2507,7 @@ function CsOpenStudio(props) {
                     <button type="button" onClick={() => downloadCopiesHtml()} disabled={!!busy} className="min-h-11 inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold hover:bg-slate-50 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none" data-comms-download-html="true">{tr('comms.download_html', 'Download HTML')}</button>
                     {batchMode && <button type="button" onClick={copyTable} className={'min-h-11 inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none ' + (copiedAction === 'table' ? 'border-emerald-400 bg-emerald-50 text-emerald-800' : 'border-slate-300 bg-white hover:bg-slate-50')} data-comms-copy-table="true">{tr('comms.copy_table', 'Copy as a table (for a spreadsheet)')}{copiedAction === 'table' ? <span data-comms-copied-badge="table"> · ✓ {tr('comms.copied_short', 'Copied')}</span> : null}</button>}
                     <button type="button" onClick={sendToDrive} disabled={!!busy} className="min-h-11 inline-flex items-center rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none" data-comms-drive="true" data-help-key="comms_send_drive">{busy === 'drive' ? tr('comms.sending', 'Sending…') : tr('comms.send_drive', 'Send to my Drive as a Google Doc')}</button>
-                    {driveLink?.url && driveLink.key === sentKey && <a href={driveLink.url} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center self-center text-xs font-semibold text-emerald-800 underline">{tr('comms.open_doc', 'Open the Google Doc ↗')}</a>}
+                    {driveLink && (!driveLinkKey || driveLinkKey === sentKey) && <a href={driveLink} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center self-center text-xs font-semibold text-emerald-800 underline">{tr('comms.open_doc', 'Open the Google Doc ↗')}</a>}
                   </div>
                 )}
               </div>

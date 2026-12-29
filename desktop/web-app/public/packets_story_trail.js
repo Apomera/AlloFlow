@@ -6698,7 +6698,8 @@ function storyTrailModule(root) {
       var bandLabel = cleanStr(data.bandLabel || (meta && meta.bandLabel) || (data.isCustom ? 'Teacher passage' : 'Read together'), 40);
       var sceneKey = data.picture || (meta && meta.picture) || 'pond';
       var sceneLabel = cleanStr((meta && meta.sceneLabel) || SCENE_LABELS[sceneKey] || 'Illustrated scene', 60);
-      var sentences = passageSentencesOf(task);
+      var useSimplePassage = !!(o.simpleWording && task.id && SIMPLE_READ_SENTENCES[task.id]);
+      var sentences = useSimplePassage ? SIMPLE_READ_SENTENCES[task.id].slice() : passageSentencesOf(task);
       var questions = Array.isArray(data.questions) ? data.questions : [];
       var retellPrompt = cleanStr(data.retell || 'Retell this passage in your own words. Share one detail you pictured.', 240);
       var svgMarkup = getSceneMarkup(task, sentences.length, sceneKey);

@@ -731,8 +731,7 @@ async function narrate(o) {
     try { const fd = fs.openSync(mp3Temp, 'wx', 0o600); try { for (const f of mp3s) writeAllSync(fd, readRegularBounded(f, MAX_CLIP_AUDIO_BYTES)); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } fs.renameSync(mp3Temp, mp3Out); } catch (err) { try { fs.unlinkSync(mp3Temp); } catch (_) {} throw err; }
     const htmlOut = o.claimPath(title + '-' + mode + '-readalong.html');
     const langKey = String(plan.lang || '').split('-')[0];
-    const allLabels = Planner.ALL_LABELS || Planner.LABELS;
-    const safeLabels = Object.prototype.hasOwnProperty.call(allLabels, langKey) ? allLabels[langKey] : undefined;
+    const safeLabels = Object.prototype.hasOwnProperty.call(Planner.LABELS,langKey) ? Planner.LABELS[langKey] : (Planner.ALL_LABELS && Object.prototype.hasOwnProperty.call(Planner.ALL_LABELS, langKey) ? Planner.ALL_LABELS[langKey] : undefined);
     const htmlRes = NodeExporters.assembleReadAlongHtmlNode({ html: plan.html, audio: encodeURIComponent(path.basename(mp3Out)), mode, labels: safeLabels, assetsRoot: o.assetsRoot });
     if (!htmlRes || !htmlRes.supported) throw Error('Node fast-path read-along HTML assembly unavailable');
     atomic(htmlOut, require('./remediation_udl_reader_bar.cjs').timedReadAlong(htmlRes.html,plan,coverage,mode,safeLabels));
@@ -986,8 +985,7 @@ async function narrate(o) {
     const htmlOut=o.claimPath(title+'-'+mode+'-readalong.html');
     await page.route('**/*',r=>(/^(?:about|blob|data):/i.test(r.request().url())?r.continue():r.abort()));
     const langKey=String(plan.lang||'').split('-')[0];
-    const allLabels=Planner.ALL_LABELS||Planner.LABELS;
-    const safeLabels=Object.prototype.hasOwnProperty.call(allLabels,langKey)?allLabels[langKey]:undefined;
+    const safeLabels=Object.prototype.hasOwnProperty.call(Planner.LABELS,langKey)?Planner.LABELS[langKey]:(Planner.ALL_LABELS&&Object.prototype.hasOwnProperty.call(Planner.ALL_LABELS,langKey)?Planner.ALL_LABELS[langKey]:undefined);
     const player=await page.evaluate(({html,audio,mode,labels})=>{
       const doc=new DOMParser().parseFromString(html,'text/html');
       (window.AlloNarrationText||window.AlloModules.DocumentNarrationExports).prepareFields(doc,false);

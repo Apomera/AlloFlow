@@ -822,7 +822,7 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
       });
       const classicSummary = doc.querySelector('section[aria-label="Wordwright\'s Cottage Story Trail"]').textContent;
       expect(classicSummary).toContain('Classic multiple-choice');
-      expect(classicSummary).toContain('Listening: All 9 animated passages');
+      expect(classicSummary).toContain('Listening: All 30 animated passages');
       expect(classicSummary).toContain('Board view');
 
       const classicDlBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.includes('Download 1-file Student Story Trail'));

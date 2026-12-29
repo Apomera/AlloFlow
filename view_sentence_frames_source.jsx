@@ -1437,7 +1437,7 @@ function SentenceFramesView(props) {
                             </button>
                         </>}
                         {studentWorkStatus === 'error' && (
-                            <div role="alert" className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-red-700">
+                            <div role="status" aria-live="polite" aria-atomic="true" className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-red-700">
                                 <span>{label('scaffolds.save_failed', 'Your answers could not be saved on this device.')}</span>
                                 {typeof onRetrySave === 'function' && <button type="button" data-scaffolds-retry-btn="true" onClick={() => { retryFocusedRef.current = true; onRetrySave(); }} className="min-h-11 rounded border border-red-300 px-2 py-1 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600">{label('common.retry', 'Try again')}</button>}
                             </div>

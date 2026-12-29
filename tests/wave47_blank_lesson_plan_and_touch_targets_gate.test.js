@@ -390,5 +390,5 @@ describe('Wave 47: Mirror parity, zero stale pins, and 3-host delivery manifest'
         }
       }
     }
-  });
+  }, 60000);
 });

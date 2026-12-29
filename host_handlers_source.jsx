@@ -10220,6 +10220,17 @@ const _scopePackCandidates = (items, explicitIds = null) => {
       }
       return list;
   };
+const _resolveDirectionsDraftItems = (candidates, draft) => {
+      const order = draft?.resourceOrder;
+      const customOrder = !draft?.choiceBoard?.enabled && Array.isArray(order) && order.length > 0;
+      const packItems = customOrder ? order.map(entry => {
+          const matches = candidates.filter(row => String(row.id) === entry?.resourceRef);
+          return matches.length === 1 ? matches[0] : null;
+      }).filter(Boolean) : candidates;
+      const invalid = customOrder && (packItems.length !== order.length || order.length > 250 ||
+          new Set(order.map(entry => entry?.resourceRef)).size !== order.length);
+      return { packItems, customOrder, invalid };
+  };
 const shareFullPackToMailbox = async (resourceIds = null) => {
       if (!__d.mbLive || !__d.mbConfig?.url) return;
       const candidates = _scopePackCandidates(__d._alloStudentSafeResources(__d.history), resourceIds);
@@ -10322,9 +10333,8 @@ const addDirectionsToPack = (intent) => {
           }
       } else {
           const unitId = __d.activeUnitId;
-          const item = { id: __d.generateUUID(), type: 'directions', title, timestamp: new Date().toISOString(), data: _dirData,
-              ...(resourceOrder.length && unitId && unitId !== 'all' && unitId !== 'uncategorized' ? { unitId } : {}),
-              ...(d.derivedFrom ? { meta: { derivedFrom: d.derivedFrom } } : {}) };
+          const item = { id: __d.generateUUID(), type: 'directions', title, timestamp: new Date().toISOString(), data: _dirData, ...(d.derivedFrom ? { meta: { derivedFrom: d.derivedFrom } } : {}) };
+          if (resourceOrder.length && unitId && unitId !== 'all' && unitId !== 'uncategorized') item.unitId = unitId;
           __d.setHistory(prev => [...(Array.isArray(prev) ? prev : []), item]);
       }
       if (__d.guidedMode) {
@@ -10337,69 +10347,55 @@ const addDirectionsToPack = (intent) => {
       __d.addToast(edit ? (__d.t('directions.order_updated') || 'Guide updated.') :
           (__d.t('takehome.directions_added') || 'Directions added to the class pack — they sync to students automatically.'), 'success');
    };
+// Context widening (Aaron 2026-07-19): each STUDENT-SAFE resource contributes a short
+// plain-text excerpt (tags stripped, ~250 chars, ~6k total budget) so drafts can say
+// what the activities actually contain — teacher-only items still contribute NOTHING.
 const deriveDirectionsDraft = async (ids = null) => {
-      if (__d.directionsDeriving) return;
-      __d.setDirectionsDeriving(true);
-      try {
-          const plan = _scopePackCandidates(__d.history, ids).slice().reverse().find(h => h && h.type === 'lesson-plan');
-          const planText = plan ? String(typeof plan.data === 'string' ? plan.data : JSON.stringify(plan.data || '')).slice(0, 8000) : '';
-          const candidates = _scopePackCandidates(__d._alloStudentSafeResources(__d.history).filter(h => h.type !== 'directions'), ids);
-          const order = __d.mbDirectionsDraft?.resourceOrder;
-          const customOrder = !__d.mbDirectionsDraft?.choiceBoard?.enabled && Array.isArray(order) && order.length > 0;
-          const packItems = customOrder ? order.map(entry => {
-              const matches = candidates.filter(row => String(row.id) === entry?.resourceRef);
-              return matches.length === 1 ? matches[0] : null;
-          }).filter(Boolean) : candidates;
-          if (customOrder && (packItems.length !== order.length || order.length > 250 ||
-              new Set(order.map(entry => entry?.resourceRef)).size !== order.length)) {
-              __d.addToast(__d.t('directions.order_missing') || 'Remove unavailable or repeated steps, or use collection order before saving.', 'info');
-              return;
-          }
-          // Context widening (Aaron 2026-07-19): each STUDENT-SAFE resource contributes a short
-          // plain-text excerpt (tags stripped, ~250 chars, ~6k total budget) so drafts can say
-          // what the activities actually contain — teacher-only items still contribute NOTHING.
-          const _excerptOf = (it) => {
-              try {
-                  let txt = typeof it.data === 'string' ? it.data : (it.data ? JSON.stringify(it.data) : '');
-                  txt = String(txt).replace(/<[^>]+>/g, ' ').replace(/[{}"\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
-                  return txt.slice(0, 250);
-              } catch (_) { return ''; }
-          };
-          let _excerptBudget = 6000;
-          const manifest = packItems.map(it => {
-              const _ex = _excerptBudget > 0 ? _excerptOf(it).slice(0, _excerptBudget) : '';
-              _excerptBudget -= _ex.length;
-              return '- ' + String(it.title || it.type).slice(0, 120) + ' (' + it.type + ')' + (_ex ? ' — ' + _ex : '');
-          }).join('\n');
-          if (!planText && !manifest) {
-              __d.addToast(__d.t('takehome.derive_nothing') || 'Nothing to draft from yet — generate a lesson plan or add resources first.', 'info');
-              return;
-          }
-          const prompt = 'You write short, warm, student-facing assignment directions for a K-12 class.\n' +
-              'Write directions for students working through the resources below' + (planText ? ", guided by the teacher's lesson plan" : '') + '.\n' +
-              'RULES: Speak directly to the student ("you"). Short imperative steps in the order the resources should be used. Reference ONLY the student resources listed. 120 words max. Plain markdown: one intro paragraph, a numbered list with each step on its own line, and one encouraging closer. Put a blank line between the intro, the list, and the closer. Never run the numbered steps together in one paragraph. No headings.\n' +
-              'PRIVACY: Never mention accommodations, IEPs, disabilities, reading levels, groupings, or why any student might get different work.\n' +
-              (customOrder ? 'Follow the exact order of the listed student resources. Do not add extra steps.\n' : '') +
-              (manifest ? '\nSTUDENT RESOURCES:\n' + manifest + '\n' : '') +
-              (planText ? '\nTEACHER LESSON PLAN (context only — never quote it or surface teacher-only details):\n"""\n' + planText + '\n"""\n' : '') +
-              '\nReturn ONLY the directions markdown.';
-          const out = await __d.callGemini(prompt);
-          const body = String(out || '').trim();
-          if (!body) throw new Error('The draft came back empty.');
-          __d.setMbDirectionsDraft(prev => ({
-              ...(prev || {}),
-              body,
-              title: (prev && prev.title) || (__d.t('directions.title') || 'Lesson Directions'),
-              derivedFrom: plan ? plan.id : 'pack-manifest',
-          }));
-          __d.addToast(__d.t('takehome.derive_done') || 'Draft ready — review and edit before adding. You know your students; the AI does not.', 'success');
-      } catch (e) {
-          __d.warnLog('Directions draft failed', e);
-          __d.addToast((__d.t('takehome.derive_failed') || 'Drafting failed — write the directions manually, or try again: ') + (e?.message || e), 'error');
-      } finally {
-          __d.setDirectionsDeriving(false);
-      }
-  };
+  if (__d.directionsDeriving) return;
+  __d.setDirectionsDeriving(true);
+  try {
+    const plan = _scopePackCandidates(__d.history, ids).slice().reverse().find(h => h && h.type === 'lesson-plan');
+    const planText = plan ? String(typeof plan.data === 'string' ? plan.data : JSON.stringify(plan.data || '')).slice(0, 8000) : '';
+    const candidates = _scopePackCandidates(__d._alloStudentSafeResources(__d.history).filter(h => h.type !== 'directions'), ids);
+    const _ord = _resolveDirectionsDraftItems(candidates, __d.mbDirectionsDraft);
+    if (_ord.invalid) { __d.addToast(__d.t('directions.order_missing') || 'Remove unavailable or repeated steps, or use collection order before saving.', 'info'); return; }
+    const { packItems, customOrder } = _ord;
+    const _excerptOf = (it) => { try { let txt = typeof it.data === 'string' ? it.data : (it.data ? JSON.stringify(it.data) : ''); return String(txt).replace(/<[^>]+>/g, ' ').replace(/[{}"\[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 250); } catch (_) { return ''; } };
+    let _excerptBudget = 6000;
+    const manifest = packItems.map(it => {
+      const _ex = _excerptBudget > 0 ? _excerptOf(it).slice(0, _excerptBudget) : '';
+      _excerptBudget -= _ex.length;
+      return '- ' + String(it.title || it.type).slice(0, 120) + ' (' + it.type + ')' + (_ex ? ' — ' + _ex : '');
+    }).join('\n');
+    if (!planText && !manifest) {
+      __d.addToast(__d.t('takehome.derive_nothing') || 'Nothing to draft from yet — generate a lesson plan or add resources first.', 'info');
+      return;
+    }
+    const prompt = 'You write short, warm, student-facing assignment directions for a K-12 class.\n' +
+      'Write directions for students working through the resources below' + (planText ? ", guided by the teacher's lesson plan" : '') + '.\n' +
+      'RULES: Speak directly to the student ("you"). Short imperative steps in the order the resources should be used. Reference ONLY the student resources listed. 120 words max. Plain markdown: one intro paragraph, a numbered list with each step on its own line, and one encouraging closer. Put a blank line between the intro, the list, and the closer. Never run the numbered steps together in one paragraph. No headings.\n' +
+      'PRIVACY: Never mention accommodations, IEPs, disabilities, reading levels, groupings, or why any student might get different work.\n' +
+      (customOrder ? 'Follow the exact order of the listed student resources. Do not add extra steps.\n' : '') +
+      (manifest ? '\nSTUDENT RESOURCES:\n' + manifest + '\n' : '') +
+      (planText ? '\nTEACHER LESSON PLAN (context only — never quote it or surface teacher-only details):\n"""\n' + planText + '\n"""\n' : '') +
+      '\nReturn ONLY the directions markdown.';
+    const out = await __d.callGemini(prompt);
+    const body = String(out || '').trim();
+    if (!body) throw new Error('The draft came back empty.');
+    __d.setMbDirectionsDraft(prev => ({
+      ...(prev || {}),
+      body,
+      title: (prev && prev.title) || (__d.t('directions.title') || 'Lesson Directions'),
+      derivedFrom: plan ? plan.id : 'pack-manifest',
+    }));
+    __d.addToast(__d.t('takehome.derive_done') || 'Draft ready — review and edit before adding. You know your students; the AI does not.', 'success');
+  } catch (e) {
+    __d.warnLog('Directions draft failed', e);
+    __d.addToast((__d.t('takehome.derive_failed') || 'Drafting failed — write the directions manually, or try again: ') + (e?.message || e), 'error');
+  } finally {
+    __d.setDirectionsDeriving(false);
+  }
+};
 const sendPackHome = async (resourceIds = null) => {
       if (!__d.mbLive || !__d.mbConfig?.url) return;
       const candidates = _scopePackCandidates(__d._alloStudentSafeResources(__d.history), resourceIds);

@@ -11317,11 +11317,13 @@ function packUpRace(){
   }
   if(camMode === 'orbit' && !lens.open) fitCoasterView('overview', false);
 }
+function clabMin(arr, start){ let m = Infinity; for(let i = start || 0; i < arr.length; i++) if(arr[i] < m) m = arr[i]; return m; }
+function clabMax(arr, start){ let m = -Infinity; for(let i = start || 0; i < arr.length; i++) if(arr[i] > m) m = arr[i]; return m; }
 function finishQuestion(){
   const q = lab.q, r = lab.results;
   stopRun();
   if(!r) return;
-  const begin = world.g * (analysis.A.h - Math.min(...track.y)) + analysis.A.v ** 2 / 2;
+  const begin = world.g * (analysis.A.h - clabMin(track.y)) + analysis.A.v ** 2 / 2;
   r.lost = r.main.rub / begin;
   const card = rootEl.querySelector(`[data-lab-q="${q.id}"]`), box = card.querySelector('.clab-q-result'), truth = q.truth(r), guess = lab.guess[q.id];
   const matched = guess === truth, g = gText, done = x => x.status === 'complete' ? fmt(x.t, 1) + ' s' : 'got stuck';
@@ -11365,7 +11367,7 @@ let lastRunMotors = null;   // was the last reported ride launched?
 function renderRealCoasters(){
   const box = __clabGet('clab-realBox'), motors = design.propulsion.mode === 'launch';
   const tele = lastTele && lastTele.status === 'complete' && lastTele.designKey === JSON.stringify(design.points) && lastRunMotors === motors ? lastTele : null;
-  const mine = tele && analysis && analysis.B ? { name: 'Your coaster', drop: Math.max(...track.y) - Math.min(...track.y.slice(track.crestIdx)), speed: tele.maxV * 3.6, mine: true, launched: motors } : null;
+  const mine = tele && analysis && analysis.B ? { name: 'Your coaster', drop: clabMax(track.y) - clabMin(track.y, track.crestIdx), speed: tele.maxV * 3.6, mine: true, launched: motors } : null;
   const X = d => 34 + d / 210 * 254, Y = v => 162 - v / 270 * 142;
   let curve = '';
   for(let d = 0; d <= 210; d += 3) curve += (d ? 'L' : 'M') + X(d).toFixed(1) + ' ' + Y(gravityLimit(d)).toFixed(1);

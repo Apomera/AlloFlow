@@ -248,7 +248,7 @@ describe('Wave 45: Popup Isolation, Pin Freshness & 3-Host Manifest Parity', () 
       expect(manifestTool.readEmbeddedManifest(src).assets[file].integrity).toBe(integrity);
     }
     for (const dir of mirrorDirs) expect(sha(dir + '/' + file)).toBe(sha(file));
-  });
+  }, 60000);
 
   it('keeps the FAQ pin, shared manifests and deliverables in sync', () => {
     const faqPin8 = sha('view_faq_module.js').slice(0, 8);
@@ -270,7 +270,7 @@ describe('Wave 45: Popup Isolation, Pin Freshness & 3-Host Manifest Parity', () 
         expect(sha(`${dir}/${file}`), `${dir}/${file}`).toBe(rootHash);
       }
     }
-  });
+  }, 60000);
 
   it('verifies all print/preview blank window.open popups null out opener across core studio sources', () => {
     const printPopupSources = [

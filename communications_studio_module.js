@@ -1099,6 +1099,7 @@ function CsOpenStudio(props) {
   const [inserted, setInserted] = React.useState([]);
   const outputRef = React.useRef(null);
   const [driveLink, setDriveLink] = React.useState("");
+  const [driveLinkKey, setDriveLinkKey] = React.useState("");
   const [groupFilter, setGroupFilter] = React.useState("");
   const [lastGenerated, setLastGenerated] = React.useState("");
   const [progress, setProgress] = React.useState("");
@@ -1355,6 +1356,7 @@ function CsOpenStudio(props) {
     inserted,
     batchReport,
     driveLink,
+    driveLinkKey,
     lastGenerated,
     undoSimplify,
     versions,
@@ -1426,6 +1428,7 @@ function CsOpenStudio(props) {
     setTranslation(next.translation || null);
     setBatchReport(next.batchReport || null);
     setDriveLink(next.driveLink || "");
+    setDriveLinkKey(next.driveLinkKey || "");
     setLastGenerated(next.lastGenerated || "");
     setUndoSimplify(next.undoSimplify || null);
     setVersions(next.versions || []);
@@ -1548,6 +1551,7 @@ function CsOpenStudio(props) {
     setReviewedSource("");
     setTranslation(null);
     setDriveLink("");
+    setDriveLinkKey("");
     setUndoSimplify(null);
     outputRef.current?.focus();
     announce(tr("comms.own_ready", "Selected wording is ready to edit. No AI was used."));
@@ -1558,6 +1562,7 @@ function CsOpenStudio(props) {
       if (templateId === "report-card") {
         setTranslation(null);
         setDriveLink("");
+        setDriveLinkKey("");
         const grid = csParseGrid(fields.grid).map((r, index) => ({ ...r, index }));
         await draftBatch(controller, grid, [], grid.length);
         return;
@@ -1572,6 +1577,7 @@ function CsOpenStudio(props) {
       setLastGenerated(text);
       setTranslation(null);
       setDriveLink("");
+      setDriveLinkKey("");
       setBatchReport(null);
       setRows([]);
       setUndoSimplify(null);
@@ -1952,12 +1958,14 @@ ${_csFenceUntrusted("TRANSLATION_TEXT", csScrubPII(of))}`, false, controller.sig
     }
     const controller = startWork("drive");
     setDriveLink("");
+    setDriveLinkKey("");
     try {
       const name = `${template.label} ${csLocalDate()}.html`;
       const out = outgoingTranslation();
       const reply = await dd.deliverCall(config, { a: "deliver", name, mime: "text/html", text: csDraftToHtml(template.label, draft, out ? out.text : "", { language: out ? out.language : "", disclosure }), convert: "doc" });
       if (!mountedRef.current || controller.signal.aborted) return;
-      setDriveLink({ key: sentKey, url: csSafeDriveUrl(reply && reply.url) });
+      setDriveLink(csSafeDriveUrl(reply && reply.url));
+      setDriveLinkKey(sentKey);
       markExported();
       toast(tr("comms.sent_to_drive", "Sent to your Drive as a Google Doc."), "success");
     } catch (error) {
@@ -2384,7 +2392,7 @@ ${_csFenceUntrusted("TRANSLATION_TEXT", csScrubPII(of))}`, false, controller.sig
   } }), tr("comms.include_translation", "Include this translation in copies, print and Drive")), translationStale && /* @__PURE__ */ React.createElement("div", { className: "rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-900", "data-comms-translation-stale": "true" }, tr("comms.check_translation_again", "The draft or its evidence needs another review. This translation stays out of copies, print and Drive until you check both versions."), translation.source !== draft && /* @__PURE__ */ React.createElement("details", { "data-comms-old-source": "true", className: "mt-1" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer py-3 font-bold" }, tr("comms.previous_source", "See the text that was translated")), /* @__PURE__ */ React.createElement("p", { className: "whitespace-pre-wrap break-words", dir: "auto" }, translation.source)), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: !!busy || !draft.trim(), onClick: () => {
     setReviewedSource(reviewKey);
     setTranslation((prev) => ({ ...prev, source: draft }));
-  }, className: "ms-2 min-h-11 inline-flex items-center rounded border border-amber-400 bg-white px-2 py-0.5 font-bold text-amber-900 hover:bg-amber-100" }, tr("comms.still_matches", "It still matches"))), draft && !batchMode && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(CsMessageCheck, { source: draft, target: translation?.text, back: backCheck, codenames: rosterCodenames, current: codenameRow?.codename, tr }), /* @__PURE__ */ React.createElement(CsFamilyCopy, { key: expectedKey, text: draft, translation: outgoingTranslation(), disclosure, label: contextLabel(templateId, codenameRow), tr })), batchMode && /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-slate-800", "data-comms-all-notice": "true" }, tr("comms.all_notice", "These actions include all drafted comments, even when filtered. For one family, use the preview under their comment.")), draft && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-comms-copy-all": "true", "data-help-key": "comms_copy_all", onClick: copyAll, className: "min-h-11 inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none " + (copiedAction === "all" ? "border-emerald-400 bg-emerald-50 text-emerald-800" : "border-slate-300 bg-white hover:bg-slate-50") }, tr("comms.copy", "Copy all"), copiedAction === "all" ? /* @__PURE__ */ React.createElement("span", { "data-comms-copied-badge": "all" }, " · ✓ ", tr("comms.copied_short", "Copied")) : null), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => printCopies(), disabled: !!busy, className: "min-h-11 inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold hover:bg-slate-50 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none", "data-comms-print": "true", "data-help-key": "comms_print" }, batchMode ? tr("comms.print_pages", "Print, one page per student") : tr("comms.print", "Print")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => downloadCopiesHtml(), disabled: !!busy, className: "min-h-11 inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold hover:bg-slate-50 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none", "data-comms-download-html": "true" }, tr("comms.download_html", "Download HTML")), batchMode && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: copyTable, className: "min-h-11 inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none " + (copiedAction === "table" ? "border-emerald-400 bg-emerald-50 text-emerald-800" : "border-slate-300 bg-white hover:bg-slate-50"), "data-comms-copy-table": "true" }, tr("comms.copy_table", "Copy as a table (for a spreadsheet)"), copiedAction === "table" ? /* @__PURE__ */ React.createElement("span", { "data-comms-copied-badge": "table" }, " · ✓ ", tr("comms.copied_short", "Copied")) : null), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: sendToDrive, disabled: !!busy, className: "min-h-11 inline-flex items-center rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none", "data-comms-drive": "true", "data-help-key": "comms_send_drive" }, busy === "drive" ? tr("comms.sending", "Sending…") : tr("comms.send_drive", "Send to my Drive as a Google Doc")), driveLink?.url && driveLink.key === sentKey && /* @__PURE__ */ React.createElement("a", { href: driveLink.url, target: "_blank", rel: "noopener noreferrer", className: "min-h-11 inline-flex items-center self-center text-xs font-semibold text-emerald-800 underline" }, tr("comms.open_doc", "Open the Google Doc ↗")))))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, bt(tr("comms.footer", "Drafts use only the notes you enter and are not saved. Nothing is emailed from AlloFlow: copy it into your district mail, print it, or send it to your own Drive. Merge real names outside AlloFlow."))))));
+  }, className: "ms-2 min-h-11 inline-flex items-center rounded border border-amber-400 bg-white px-2 py-0.5 font-bold text-amber-900 hover:bg-amber-100" }, tr("comms.still_matches", "It still matches"))), draft && !batchMode && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(CsMessageCheck, { source: draft, target: translation?.text, back: backCheck, codenames: rosterCodenames, current: codenameRow?.codename, tr }), /* @__PURE__ */ React.createElement(CsFamilyCopy, { key: expectedKey, text: draft, translation: outgoingTranslation(), disclosure, label: contextLabel(templateId, codenameRow), tr })), batchMode && /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-slate-800", "data-comms-all-notice": "true" }, tr("comms.all_notice", "These actions include all drafted comments, even when filtered. For one family, use the preview under their comment.")), draft && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-comms-copy-all": "true", "data-help-key": "comms_copy_all", onClick: copyAll, className: "min-h-11 inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none " + (copiedAction === "all" ? "border-emerald-400 bg-emerald-50 text-emerald-800" : "border-slate-300 bg-white hover:bg-slate-50") }, tr("comms.copy", "Copy all"), copiedAction === "all" ? /* @__PURE__ */ React.createElement("span", { "data-comms-copied-badge": "all" }, " · ✓ ", tr("comms.copied_short", "Copied")) : null), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => printCopies(), disabled: !!busy, className: "min-h-11 inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold hover:bg-slate-50 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none", "data-comms-print": "true", "data-help-key": "comms_print" }, batchMode ? tr("comms.print_pages", "Print, one page per student") : tr("comms.print", "Print")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => downloadCopiesHtml(), disabled: !!busy, className: "min-h-11 inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold hover:bg-slate-50 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none", "data-comms-download-html": "true" }, tr("comms.download_html", "Download HTML")), batchMode && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: copyTable, className: "min-h-11 inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none " + (copiedAction === "table" ? "border-emerald-400 bg-emerald-50 text-emerald-800" : "border-slate-300 bg-white hover:bg-slate-50"), "data-comms-copy-table": "true" }, tr("comms.copy_table", "Copy as a table (for a spreadsheet)"), copiedAction === "table" ? /* @__PURE__ */ React.createElement("span", { "data-comms-copied-badge": "table" }, " · ✓ ", tr("comms.copied_short", "Copied")) : null), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: sendToDrive, disabled: !!busy, className: "min-h-11 inline-flex items-center rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none", "data-comms-drive": "true", "data-help-key": "comms_send_drive" }, busy === "drive" ? tr("comms.sending", "Sending…") : tr("comms.send_drive", "Send to my Drive as a Google Doc")), driveLink && (!driveLinkKey || driveLinkKey === sentKey) && /* @__PURE__ */ React.createElement("a", { href: driveLink, target: "_blank", rel: "noopener noreferrer", className: "min-h-11 inline-flex items-center self-center text-xs font-semibold text-emerald-800 underline" }, tr("comms.open_doc", "Open the Google Doc ↗")))))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, bt(tr("comms.footer", "Drafts use only the notes you enter and are not saved. Nothing is emailed from AlloFlow: copy it into your district mail, print it, or send it to your own Drive. Merge real names outside AlloFlow."))))));
 }
 
   window.AlloModules = window.AlloModules || {};

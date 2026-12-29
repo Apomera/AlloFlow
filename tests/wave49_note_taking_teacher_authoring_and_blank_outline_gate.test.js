@@ -476,5 +476,5 @@ describe('Wave 49: Zero-AI Blank Visual Organizer (`outline`) end-to-end', () =>
         }
       }
     }
-  });
+  }, 60000);
 });

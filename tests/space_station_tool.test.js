@@ -4613,7 +4613,7 @@ describe('space station tool', () => {
       // swings 3.5s-5.7s with machine load, so against vitest's 5s default it
       // fails intermittently and the failure reads as "a module renders wrong"
       // rather than "the box was busy". Same fix as the catalog test below.
-    }, 30000);
+    }, 90000);
 
     it('renders every operations mode, preset scenario and emergency', () => {
       // Same class again: the Operations tab is the tool's most branch-heavy

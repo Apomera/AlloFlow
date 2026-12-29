@@ -38520,7 +38520,11 @@
       "cluster_available_aria": "{label}, cluster {num}, {gene} {metric} {value}",
       "cluster_missing_aria": "{label}, cluster {num}, {gene} not represented in snapshot",
       "cluster_real_cells_suffix": ", {count} real cells",
-      "route_milestones_valuetext": "{n} of 5 milestones complete"
+      "route_milestones_valuetext": "{n} of 5 milestones complete",
+      "sr_sheet_exported": "Exported printable zero-PII Cell Atlas Lab Sheet (.html).",
+      "toast_sheet_exported": "Cell Atlas Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Cell Atlas Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "fisherlab": {
       "sr_slow_below_one_knot_before_hauling_the_trap": "Slow below one knot before hauling the trap.",
@@ -38997,7 +39001,10 @@
       "vis_bars_filament": "Filament, on one scale",
       "vis_bars_time": "Print time, on one scale",
       "copy_handoff_summary": "📋 Copy handoff summary",
-      "listen_status": "🔊 Listen"
+      "listen_status": "🔊 Listen",
+      "print_sheet_btn": "🖨️ Lab Sheet",
+      "print_sheet_aria": "Download printable Print Lab engineering sheet (.html)",
+      "print_sheet_sr": "Downloaded printable Print Lab engineering sheet."
     },
     "tutorial": {
       "region": "Tour",
@@ -40741,7 +40748,15 @@
       "study_leg_x": "x-blocks",
       "study_leg_unit": "Unit weights",
       "study_leg_neg": "Negative weights",
-      "study_leg_beam": "Balanced beam"
+      "study_leg_beam": "Balanced beam",
+      "intro_g68_standalone": "Solve and check linear equations step by step, with a visual balance scale and algebra tiles.",
+      "intro_g912_standalone": "Exact local linear solving with checked algebraic steps, a visual balance scale, and interactive equation building.",
+      "export_worked_steps_aria": "Export Algebra CAS Worked Steps as printable HTML",
+      "worked_steps_exported_sr": "Downloaded printable Algebra CAS Worked Steps (.html).",
+      "worked_steps_exported_toast": "Worked Steps (.html) downloaded",
+      "export_worked_steps": "Export Worked Steps (.html)",
+      "solve_hint_standalone": "Linear equations in x — including fractions and parentheses — are solved and verified locally on this device, with every algebraic rule named and a worked example you can fade into your own work.",
+      "practice_hint_standalone": "Exact local linear, multi-step, and fraction practice at three levels, checked directly by the math engine with full worked solutions."
     },
     "allobotsage": {
       "sr_preset_save_cancelled": "Preset save cancelled.",
@@ -48867,7 +48882,11 @@
       "a11y_prediction_matched": "Prediction matched",
       "a11y_prediction_not_matched": "Prediction did not match",
       "a11y_select_mesh_size": "Select mesh size: {size}",
-      "a11y_select_answer": "Select answer: {option}"
+      "a11y_select_answer": "Select answer: {option}",
+      "export_sheet_aria": "Export Aquarium & Ocean Lab Sheet as printable HTML",
+      "sheet_exported_sr": "Downloaded printable Aquarium & Ocean Lab Sheet (.html).",
+      "sheet_exported_toast": "Aquarium Lab Sheet (.html) downloaded",
+      "export_sheet_btn": "Export Lab Sheet (.html)"
     },
     "arccity": {
       "vertex_h_k": "vertex (h, k)",
@@ -49919,7 +49938,11 @@
       "choose_rotation": "Choose rotation",
       "choose_color": "Choose color",
       "start_template": "Browse templates",
-      "shortcut_span_pick": "Shift+Click Line • Ctrl+Shift+Click Rect • Alt+Click Pick"
+      "shortcut_span_pick": "Shift+Click Line • Ctrl+Shift+Click Rect • Alt+Click Pick",
+      "sr_sheet_exported": "Exported printable zero-PII Architecture Studio Lab Sheet (.html).",
+      "toast_sheet_exported": "Architecture Studio Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Architecture Studio Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "area": {
       "volume": "Volume..."
@@ -62298,7 +62321,11 @@
       "cg_sub": "A honeybee's brain is smaller than a sesame seed, yet it can count, plan and learn",
       "cg_string": "Bumblebees learn it faster by watching a trained bee.",
       "pr_basket": "carried home in her pollen baskets",
-      "bz_note": "You hear it as a low A♯, just below middle C"
+      "bz_note": "You hear it as a low A♯, just below middle C",
+      "sr_sheet_exported": "Exported printable zero-PII Beehive Colony Lab Sheet (.html).",
+      "toast_sheet_exported": "Beehive Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Beehive Colony Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "behaviorlab": {
       "first_food": "First Food",
@@ -62912,7 +62939,11 @@
       "abc_box_c": "C · CONSEQUENCE",
       "abc_feedback_loop": "Changes future probability of B",
       "cum_record_heading": "Cumulative Response Record",
-      "cum_slope_legend": "Steeper slope = higher response rate"
+      "cum_slope_legend": "Steeper slope = higher response rate",
+      "sr_sheet_exported": "Exported printable zero-PII Behavior Lab Sheet (.html).",
+      "toast_sheet_exported": "Behavior Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Behavior Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "bikelab": {
       "reaction_scene_hazard_aria": "The road seen over the handlebars. A ball is rolling into the road from the {side}.",
@@ -67484,7 +67515,9 @@
       "station_browse": "Browse Reference Library",
       "flight_record": "Hawk flight observations",
       "flight_reflect": "Use both readings to support or revise your prediction. What would you measure on a second flight?",
-      "flight_visit_log": "The latest completed study for each question stays in these notes during your visit. Download a copy before leaving."
+      "flight_visit_log": "The latest completed study for each question stays in these notes during your visit. Download a copy before leaving.",
+      "stop_call": "Stop call",
+      "play_call": "Hear call"
     },
     "brainatlas": {
       "d3_model_area": "3D brain model",
@@ -74628,7 +74661,10 @@
       "study_slope_3d": "3D slope",
       "leg_pos_area": "f(x) ≥ 0 (+)",
       "leg_neg_area": "f(x) < 0 (−)",
-      "leg_tangent": "Tangent at x₀"
+      "leg_tangent": "Tangent at x₀",
+      "sr_sheet_exported": "Exported printable zero-PII Calculus Explorer Lab Sheet HTML.",
+      "export_lab_sheet_aria": "Export printable zero-PII Calculus Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet"
     },
     "cell": {
       "a11y_pause_simulation": "Pause simulation",
@@ -74914,7 +74950,15 @@
       "a11y_open_target_reason": "Open {name}: {reason}",
       "a11y_title_table": "{title} table",
       "a11y_layout_group": "Layout",
-      "a11y_filter_by": "Filter by {label}"
+      "a11y_filter_by": "Filter by {label}",
+      "cvd_on_sr": "Okabe-Ito colorblind-safe organelle palette with shape cues enabled.",
+      "cvd_off_sr": "Standard organelle palette restored.",
+      "cvd_palette_btn": "Colorblind Palette",
+      "notebook_exported_sr": "Downloaded printable Cell Lab Notebook (.html).",
+      "notebook_exported_toast": "Cell Lab Notebook (.html) downloaded",
+      "export_notebook_html_aria": "Export Cell Lab Notebook as printable HTML",
+      "export_notebook_html": "Export Lab Notebook (.html)",
+      "cvd_legend_aria": "Okabe-Ito colorblind-safe organelle key with non-color shape cues"
     },
     "cephalopodlab": {
       "2016": ", 2016.",
@@ -80311,7 +80355,11 @@
       "heart_lesson": "The same engine, two bodies: jetting is an emergency tool for one animal and everyday travel for the other. When you read a fact about “cephalopods”, ask which one was measured.",
       "quiz_try_experiment": "Try the experiment →",
       "ground_dive": "See it on a dive →",
-      "skin_can_iridophore_range": "red through blue, silver, gold"
+      "skin_can_iridophore_range": "red through blue, silver, gold",
+      "sr_sheet_exported": "Exported printable zero-PII Cephalopod Lab Sheet (.html).",
+      "toast_sheet_exported": "Cephalopod Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Cephalopod Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "chem_balance": {
       "ud83cudfb2_random": "🎲 Random: ",
@@ -81050,7 +81098,10 @@
       "study_leg_left": "Reactants pan",
       "study_leg_right": "Products pan",
       "study_leg_bal": "Balanced fulcrum",
-      "study_leg_unbal": "Unbalanced tilt"
+      "study_leg_unbal": "Unbalanced tilt",
+      "sr_sheet_exported": "Exported printable zero-PII Chemistry Lab Sheet HTML.",
+      "export_lab_sheet_aria": "Export printable zero-PII Chemistry Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet"
     },
     "circuit": {
       "storage_cap_cutaway_aria": "Capacitor plate cutaway of {label}. {hidden}{field} A is node {a}; B is node {b}. Geometry is illustrative; exact readings follow below.",
@@ -82384,7 +82435,11 @@
       "a11y_adjust_resistance": "Adjust resistance",
       "a11y_val_ohms": "{val} ohms",
       "a11y_val_percent": "{val} percent",
-      "a11y_parts_shelf": "Parts"
+      "a11y_parts_shelf": "Parts",
+      "cvd_on_sr": "Okabe-Ito colorblind-safe resistor band and polarity cues enabled.",
+      "cvd_off_sr": "Standard circuit color palette restored.",
+      "cvd_palette_btn": "Colorblind Palette",
+      "cvd_legend_aria": "Okabe-Ito resistor color band digits and polarity symbol key"
     },
     "climateExplorer": {
       "first_calculation": "First Calculation",
@@ -83010,7 +83065,15 @@
       "study_views": "Keeling curve views",
       "study_leg_co2": "Mauna Loa CO₂ (ppm)",
       "study_leg_temp": "Temp anomaly (°C)",
-      "study_leg_ref": "400 ppm / 0 °C refs"
+      "study_leg_ref": "400 ppm / 0 °C refs",
+      "sheet_exported_sr": "Downloaded printable Climate Explorer Lab Sheet (.html).",
+      "sheet_exported_toast": "Climate Lab Sheet (.html) downloaded",
+      "cvd_palette_btn": "Colorblind Palette",
+      "cvd_legend_aria": "Okabe-Ito warming bands and emissions series key with pattern cues",
+      "cvd_on_sr": "Okabe-Ito colorblind-safe warming bands and emissions pattern cues enabled.",
+      "cvd_off_sr": "Standard climate color palette restored.",
+      "export_sheet_aria": "Export Climate Explorer Lab Sheet as printable HTML",
+      "export_sheet_btn": "Export Lab Sheet (.html)"
     },
     "coding": {
       "turtle": "Turtle",
@@ -89112,7 +89175,11 @@
       "study_2d": "2D schematic",
       "study_views": "Molecular structure views",
       "study_3d": "3D molecule",
-      "study_compare": "Compare"
+      "study_compare": "Compare",
+      "export_lab_sheet_aria": "Export printable zero-PII Material Decomposer Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)",
+      "sr_sheet_exported": "Exported printable zero-PII Material Decomposer Lab Sheet (.html).",
+      "toast_sheet_exported": "Material Decomposer Lab Sheet (.html) downloaded"
     },
     "dinolab": {
       "dig_previously_identified": "Previously identified in this activity: ",
@@ -95019,7 +95086,11 @@
       "sea_limits": "The three sea floors are made up. Everyone starts with the same ones, so you can compare maps with your class.",
       "sea_title": "Map the sea floor",
       "sea_xp_calc": "Depth worked out: 5 XP.",
-      "sea_xp": "Found it: 10 XP."
+      "sea_xp": "Found it: 10 XP.",
+      "sr_sheet_exported": "Exported printable zero-PII EchoTrainer Lab Sheet (.html).",
+      "toast_sheet_exported": "EchoTrainer Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII EchoTrainer Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "economicslab": {
       "six_figures": "Six Figures",
@@ -97170,7 +97241,11 @@
       "a11y_percent_intensity_vt": "{pct} percent intensity",
       "a11y_output_step_vt": "Output step {step}, modeled time {time}",
       "a11y_percent_variability_vt": "{pct} percent variability",
-      "a11y_degrees_vt": "{deg} degrees"
+      "a11y_degrees_vt": "{deg} degrees",
+      "cvd_on_sr": "Okabe-Ito colorblind-safe multi-species population palette with line-dash and marker cues enabled.",
+      "cvd_off_sr": "Standard ecosystem population palette restored.",
+      "cvd_palette_btn": "Colorblind Palette",
+      "cvd_legend_aria": "Okabe-Ito multi-species population key with line-dash and marker cues"
     },
     "epidemic": {
       "sr_advanced_the_epidemic_chart_by_one_day_automatic": "Advanced the epidemic chart by one day. Automatic playback is off while reduced motion is enabled.",
@@ -97640,7 +97715,10 @@
       "study_views": "SIR epidemic curve views",
       "study_3d": "3D SIR landscape",
       "study_compare": "Compare",
-      "a11y_clinical_map_trajectories": "Clinical map trajectories through day {day}, including a dashed no-additional-response infectious baseline"
+      "a11y_clinical_map_trajectories": "Clinical map trajectories through day {day}, including a dashed no-additional-response infectious baseline",
+      "sr_sheet_exported": "Exported printable zero-PII Epidemic Modeling Lab Sheet HTML.",
+      "export_lab_sheet_aria": "Export printable zero-PII Epidemic Modeling Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet"
     },
     "evolab": {
       "island_habitat_meadow": "Sunlit meadow",
@@ -100683,7 +100761,11 @@
       "key_clim_hot": "Built for heat",
       "key_clim_cool": "Built for cool",
       "key_clim_stressed": "Yellow outline and \"!\": more than 0.20 from the temperature",
-      "key_clim_color": "A creature that matches the sky color is in its comfort zone."
+      "key_clim_color": "A creature that matches the sky color is in its comfort zone.",
+      "cvd_on_sr": "Okabe-Ito colorblind-safe allele and trait curve palette with marker cues enabled.",
+      "cvd_off_sr": "Standard EvoLab curve palette restored.",
+      "cvd_palette_btn": "Colorblind Palette",
+      "cvd_legend_aria": "Okabe-Ito allele and trait curve key with line-dash and shape marker cues"
     },
     "fireecology": {
       "sr_ai_land_reading_complete": "AI Land Reading complete.",
@@ -101253,7 +101335,11 @@
       "a11y_badges_earned_aria": "{earned} of {total} badges earned.",
       "a11y_badge_detail_aria": "{status} {label}. {desc}",
       "a11y_badge_earned_prefix": "Earned.",
-      "a11y_badge_unearned_prefix": "Not yet earned."
+      "a11y_badge_unearned_prefix": "Not yet earned.",
+      "export_lab_sheet_aria": "Export printable zero-PII Fire Ecology Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)",
+      "sr_sheet_exported": "Exported printable zero-PII Fire Ecology Lab Sheet (.html).",
+      "toast_sheet_exported": "Fire Ecology Lab Sheet (.html) downloaded"
     },
     "firstresponse": {
       "depth_explorer_profile_title": "One compression, from start to release",
@@ -102740,7 +102826,10 @@
       "a11y_resume_comp": "Resume compressions now",
       "a11y_press_comp_aria": "Press and release compression {num} of 30",
       "a11y_record_comp_aria": "Record compression {num} of 30",
-      "a11y_give_breath_aria": "Give simulated breath {num} of 2"
+      "a11y_give_breath_aria": "Give simulated breath {num} of 2",
+      "print_sheet_btn": "🖨️ Printable Lab Sheet",
+      "print_sheet_aria": "Download printable First Response Lab sheet (.html)",
+      "print_sheet_sr": "Downloaded printable First Response Lab sheet."
     },
     "flightsim": {
       "webgl_lost_detail": "This device ran low on graphics memory, so the 3D view stopped. Your flight is saved, and flying and the instruments work the same.",
@@ -104275,7 +104364,11 @@
       "force_drag": "← DRAG",
       "open_flight_calculator": "Open flight calculator",
       "calculator_btn": "Calculator",
-      "listen_journal": "🔊 Listen"
+      "listen_journal": "🔊 Listen",
+      "sr_sheet_exported": "Exported printable zero-PII SkySchool Flight Simulator Lab Sheet (.html).",
+      "toast_sheet_exported": "Flight Simulator Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII SkySchool Flight Simulator Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "fluency": {
       "fluency_drill_started": "Fluency drill started! ",
@@ -106694,7 +106787,11 @@
       "study_views": "Function graph views",
       "study_3d_ribbon": "3D ribbon",
       "study_3d_revolve": "Revolve 3D",
-      "study_compare": "Compare"
+      "study_compare": "Compare",
+      "sr_sheet_exported": "Exported printable zero-PII Function Grapher Lab Sheet (.html).",
+      "toast_sheet_exported": "Function Grapher Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Function Grapher Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "galaxy": {
       "bh_distance_title": "Distance over playback",
@@ -109664,7 +109761,11 @@
       "pf_engine_win": "The safest way to win takes {m} moves.",
       "pf_engine_no": "It cannot be won yet.",
       "pf_tab": "Path Finder",
-      "pf_link": "How does a computer find the way?"
+      "pf_link": "How does a computer find the way?",
+      "sr_sheet_exported": "Exported printable zero-PII Game Design Studio Lab Sheet (.html).",
+      "toast_sheet_exported": "Game Design Studio Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Game Design Studio Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "geo": {
       "a11y_back": "Back",
@@ -116040,7 +116141,11 @@
       "study_views": "Graphing views",
       "study_leg_curve": "Plotted curves",
       "study_leg_area": "Area to y = 0",
-      "study_leg_trace": "Trace point"
+      "study_leg_trace": "Trace point",
+      "export_study_sheet_aria": "Export Graphing Calculator Study Sheet as printable HTML",
+      "study_sheet_exported_sr": "Downloaded printable Graphing Calculator Study Sheet (.html).",
+      "study_sheet_exported_toast": "Study Sheet (.html) downloaded",
+      "export_study_sheet": "Export Study Sheet (.html)"
     },
     "inequality": {
       "presets_summary": "Quick Examples",
@@ -116537,7 +116642,10 @@
       "path_represent": "Represent",
       "path_represent_detail": "Graph boundary and solution region.",
       "path_justify": "Justify",
-      "path_justify_detail": "Explain inclusion and direction."
+      "path_justify_detail": "Explain inclusion and direction.",
+      "sr_sheet_exported": "Exported printable zero-PII Inequality Grapher Lab Sheet HTML.",
+      "export_lab_sheet_aria": "Export printable zero-PII Inequality Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet"
     },
     "kitchenlab": {
       "ai_coach_error": "The AI coach could not answer just now. Please try again in a moment.",
@@ -119806,7 +119914,11 @@
       "study_leg_diag": "Calibrated line",
       "study_leg_danger": "Confident but wrong",
       "study_leg_right": "Right / partly",
-      "study_leg_wrong": "Wrong answer"
+      "study_leg_wrong": "Wrong answer",
+      "download_rubric_title": "Download a zero-PII printable Citation Verification Rubric (.html)",
+      "download_rubric_btn": "Verification Rubric (.html)",
+      "citation_sandbox_title": "Claim & Citation Verification Sandbox",
+      "citation_sandbox_desc": "Compare each AI-drafted claim against the primary-source check below and classify the verification verdict."
     },
     "logiclab": {
       "detective_weather_explain": "Clouds → Rain → Cancel, and there were no dark clouds. The clues never say that rain needs dark clouds, and the picnic could be cancelled for another reason, so both answers fit the clues.",
@@ -128261,7 +128373,11 @@
       "a11y_molar_ph_vt": "{molarity} molar, pH {ph}",
       "a11y_shell_subshells_electrons": "n equals {n}, {subs} subshells, {cap} electrons",
       "a11y_kelvin_celsius_vt": "{k} kelvin, {c} degrees Celsius",
-      "a11y_val_unit_celsius": "{val} {unit}, {c} degrees Celsius"
+      "a11y_val_unit_celsius": "{val} {unit}, {c} degrees Celsius",
+      "export_sheet_aria": "Export Molecule Lab Sheet as printable HTML",
+      "sheet_exported_sr": "Downloaded printable Molecule & Bonding Lab Sheet (.html).",
+      "sheet_exported_toast": "Molecule Lab Sheet (.html) downloaded",
+      "export_sheet_btn": "Export Lab Sheet (.html)"
     },
     "money": {
       "study_2d": "2D chart",
@@ -129608,7 +129724,11 @@
       "ways_cap_all": "Every way to make {v}",
       "path_ways": "Find every way to make an amount",
       "ways_band": "Every way",
-      "ways_band_hint": "Find all the sets of coins that make one amount. A list in order shows that none is missing."
+      "ways_band_hint": "Find all the sets of coins that make one amount. A list in order shows that none is missing.",
+      "export_lab_sheet_aria": "Export printable zero-PII Money Math Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)",
+      "sr_sheet_exported": "Exported printable zero-PII Money Math Lab Sheet (.html).",
+      "toast_sheet_exported": "Money Math Lab Sheet (.html) downloaded"
     },
     "moonmission": {
       "a11y_seconds": "{val} seconds",
@@ -151648,7 +151768,11 @@
       "energy_study_leg_ke": "KE (motion)",
       "energy_study_leg_pe": "PE (height)",
       "energy_study_leg_drag": "Drag work (air)",
-      "energy_study_leg_e0": "Initial energy E₀"
+      "energy_study_leg_e0": "Initial energy E₀",
+      "export_sheet_aria": "Export Physics Projectile Lab Sheet as printable HTML",
+      "sheet_exported_sr": "Downloaded printable Physics Projectile Lab Sheet (.html).",
+      "sheet_exported_toast": "Physics Lab Sheet (.html) downloaded",
+      "export_sheet_btn": "Export Lab Sheet (.html)"
     },
     "planet_quiz": {
       "u2705_correct": "✅ Correct! ",
@@ -159956,7 +160080,11 @@
       "a11y_vs_result_aria": "{r} vs {c}: {m}",
       "a11y_vs_plain_aria": "{r} vs {c}",
       "a11y_vs_not_run": "{r} vs {c}: not run yet",
-      "a11y_try_instead_aria": "Try {label} instead"
+      "a11y_try_instead_aria": "Try {label} instead",
+      "cvd_on_sr": "Colorblind-safe Okabe-Ito sprite and HUD palette enabled with shape cues for hazards, goals, and collectibles.",
+      "cvd_off_sr": "Standard sprite and HUD palette restored.",
+      "cvd_btn": "Colorblind Sprite & HUD",
+      "cvd_legend_aria": "Colorblind-safe Okabe-Ito sprite and HUD shape cues"
     },
     "printingpress": {
       "a11y_open": "Open {value1}",
@@ -172581,7 +172709,11 @@
       "w42_pop_gens_vt": "{n} generations",
       "w42_pop_sel_vt": "selection s equals {s}",
       "w42_pop_mut_vt": "mutation rate {m}",
-      "w42_fd_slider_vt": "{lbl}: {val}"
+      "w42_fd_slider_vt": "{lbl}: {val}",
+      "export_lab_sheet_aria": "Export printable zero-PII Punnett Square Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)",
+      "sr_sheet_exported": "Exported printable zero-PII Punnett Square Lab Sheet (.html).",
+      "toast_sheet_exported": "Punnett Lab Sheet (.html) downloaded"
     },
     "raptorhunt": {
       "flight_shortcuts_aria": "Flight shortcuts",
@@ -194225,7 +194357,11 @@
       "study_leg_alpha": "α (Type I false alarm)",
       "study_leg_beta": "β (Type II miss)",
       "study_leg_power": "Power (1 − β)",
-      "study_leg_crit": "±crit cutoff walls"
+      "study_leg_crit": "±crit cutoff walls",
+      "export_lab_sheet_aria": "Export printable zero-PII Statistics Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)",
+      "sr_sheet_exported": "Exported printable zero-PII Statistics Lab Sheet (.html).",
+      "toast_sheet_exported": "Statistics Lab Sheet (.html) downloaded"
     },
     "stewardship": {
       "sr_opening_scenario": "Opening scenario",
@@ -198437,7 +198573,40 @@
       "a11y_acc_efficacy_many": "Accommodation efficacy chart, {count} accommodations compared",
       "a11y_prog_of_target": "{current} of {target}",
       "a11y_resume_battle_mode": "Resume Battle Mode",
-      "a11y_pause_battle_mode": "Pause Battle Mode"
+      "a11y_pause_battle_mode": "Pause Battle Mode",
+      "qs_arcade": "🚀 Arcade (Optional)",
+      "qs_card1_prefix": "▶ 1. Continue Lesson",
+      "qs_card1_sub": "Guided step-by-step keys & finger colors",
+      "qs_card2_title": "⏱ 2. 1-Minute Timed Test",
+      "qs_card2_sub": "Quick WPM & accuracy check with certificate",
+      "qs_card3_title": "📚 3. Offline Stories & Spanish",
+      "qs_card3_sub": "Real-world passages (EN / ES / FR / DE)",
+      "curated_passages_title": "Curated Passages",
+      "curated_passages_desc": "Hand-written, grade-banded passages that work without AI — Maine, Self-Advocacy, Calming, Growth Mindset, Everyday Life & Español.",
+      "focus_reason_pinned": "Targeted single-key fluency warmup built around:",
+      "start_drill": "▶ Start drill",
+      "resume_btn": "▶ Resume",
+      "pause_btn": "⏸ Pause",
+      "restart_btn": "↻ Restart",
+      "close_display_btn": "✕ Close display",
+      "display_sound_btn": "⚙ Display & sound",
+      "capslock_warn": "⚠ Caps Lock is ON — press Search + Alt on a Chromebook (or Caps Lock) to turn it off.",
+      "dismiss_btn": "Dismiss",
+      "lesson_stage_1": "1. Meet Keys",
+      "lesson_stage_2": "2. Guided Reach",
+      "lesson_stage_3": "3. Real Words",
+      "spacebar_key": "Spacebar",
+      "next_key_label": "Next key:",
+      "metric_wpm": "WPM",
+      "metric_accuracy": "Accuracy",
+      "metric_time": "Time",
+      "metric_errors": "Errors",
+      "print_certificate": "🏅 Print certificate",
+      "rail_runner": "🚀 Rail Runner",
+      "sky_lanterns": "🎈 Sky Lanterns",
+      "turbo_relay": "⚡ Turbo Relay",
+      "rail_runner_best": "🚀 Rail Runner best",
+      "a11y_rail_runner_stage": "Rail Runner typing arcade play area"
     },
     "unitconvert": {
       "tiny_band_close_cousins_mm_cm": "<2 orders of magnitude — close cousins (mm→cm).",
@@ -205504,7 +205673,11 @@
       "a11y_camera_view": "{label} camera view",
       "a11y_band_mission_choices": "{band} classroom mission choices",
       "a11y_mission_supports": "{label} mission supports",
-      "a11y_band_conference_lookfors": "{band} teacher conference look-fors"
+      "a11y_band_conference_lookfors": "{band} teacher conference look-fors",
+      "export_lab_sheet_aria": "Export printable zero-PII Weather Systems Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)",
+      "sr_sheet_exported": "Exported printable zero-PII Weather Systems Lab Sheet (.html).",
+      "toast_sheet_exported": "Weather Systems Lab Sheet (.html) downloaded"
     },
     "weldlab": {
       "webgl_lost_body": "This device ran low on graphics memory, so the 3D view stopped. Your work is saved. The top-down view above still works.",
@@ -214915,7 +215088,10 @@
       "ux_instruments": "Read the diagram and controls",
       "ux_guide": "Studio guide",
       "ux_collapsed": "The form collapsed. Undo the last move and try less pressure.",
-      "ux_restore": "Undo the collapse"
+      "ux_restore": "Undo the collapse",
+      "print_sheet_btn": "🖨️ Lab Sheet",
+      "print_sheet_aria": "Download printable Wheel and Fire Pottery Lab sheet (.html)",
+      "print_sheet_sr": "Downloaded printable Wheel and Fire Pottery Lab sheet."
     },
     "worldbuilder": {
       "sr_character_portrait_generated_successfully": "Character portrait generated successfully.",
@@ -215109,7 +215285,11 @@
       "landscape_view": "3D landscape",
       "stress_chart": "Stress chart",
       "how_to_read_the_model": "How to read the model",
-      "landscape_key": "The terrain follows the biome. Population changes the size of the settlement. Technology shapes the buildings, and conflict and government stability influence the outposts. These are story cues. Use the stress chart and readings for the model values."
+      "landscape_key": "The terrain follows the biome. Population changes the size of the settlement. Technology shapes the buildings, and conflict and government stability influence the outposts. These are story cues. Use the stress chart and readings for the model values.",
+      "export_atlas_aria": "Export World Atlas and Lore Sheet as printable HTML",
+      "atlas_exported_sr": "Downloaded printable World Atlas and Lore Sheet (.html).",
+      "atlas_exported_toast": "World Atlas & Lore Sheet (.html) downloaded",
+      "export_atlas_btn": "Export World Atlas (.html)"
     },
     "alphaFold": {
       "confidence_very_high": "Very high",
@@ -215343,7 +215523,16 @@
       "study_leg_vlow": "Very low (< 50)",
       "study_leg_pae_lo": "Low error (< 5 Å)",
       "study_leg_pae_mid": "Uncertain (5–20 Å)",
-      "study_leg_pae_hi": "High error (20+ Å)"
+      "study_leg_pae_hi": "High error (20+ Å)",
+      "tab_variant": "Missense ΔpLDDT Lab",
+      "cvd_on_sr": "Okabe-Ito colorblind-safe palette enabled.",
+      "cvd_off_sr": "Standard AlphaFold palette restored.",
+      "cvd_btn": "Colorblind palette",
+      "export_lab_sheet_aria": "Export printable zero-PII AlphaFold Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)",
+      "sr_sheet_exported": "Exported printable zero-PII AlphaFold Lab Sheet (.html).",
+      "toast_sheet_exported": "AlphaFold Lab Sheet (.html) downloaded",
+      "variant_lab_label": "Wild-Type vs. Missense ΔpLDDT"
     },
     "magnetism": {
       "a11y_quest_to_do_opens_station": "To do: {label}. Opens the {tab} station.",
@@ -215961,7 +216150,10 @@
       "study_views": "Inquiry stage views",
       "study_leg_pred": "1 · Predict first",
       "study_leg_exp": "2 · Explore sim",
-      "study_leg_ex": "3 · Explain & check"
+      "study_leg_ex": "3 · Explain & check",
+      "print_sheet_btn": "Lab Sheet",
+      "print_sheet_aria": "Download printable Sim Shelf POE lab sheet (.html)",
+      "print_sheet_sr": "Downloaded printable Sim Shelf lab sheet."
     },
     "zoomGallery": {
       "win_title": "🔍 Zoom Gallery",
@@ -216297,7 +216489,9 @@
       "study_views": "Schematic views",
       "study_leg_wire": "Power & copper traces",
       "study_leg_active": "Component / probe",
-      "study_leg_meter": "Meter / scope"
+      "study_leg_meter": "Meter / scope",
+      "export_sr": "Downloaded Circuit Shelf lab sheet (.txt).",
+      "download_guide": "Download Lab Sheet (.txt)"
     },
     "moleculeShelf": {
       "popup_blocked": "The Molecule Shelf window was blocked. Allow pop-ups for this page, then try again.",
@@ -216366,7 +216560,9 @@
       "starter_all_family": "PDB Gallery",
       "starter_all_label": "Browse All 13",
       "svg_obs_steps": "1. ROTATE 3D  →  2. NOTICE  →  3. WONDER",
-      "svg_verified_pdb_prefix": "13 Verified PDB IDs · "
+      "svg_verified_pdb_prefix": "13 Verified PDB IDs · ",
+      "export_sr": "Downloaded Molecule Shelf observation guide (.txt).",
+      "download_guide": "Download Lab Guide (.txt)"
     },
     "timeline": {
       "popup_blocked": "The Timeline window was blocked. Allow pop-ups for this page, then try again.",
@@ -216487,7 +216683,13 @@
       "study_views": "Timeline views",
       "study_leg_rail": "Time axis",
       "study_leg_evt": "Events",
-      "study_leg_span": "Selected span"
+      "study_leg_span": "Selected span",
+      "export_sr": "Downloaded offline timeline chronology (.txt).",
+      "export_aria": "Download offline chronology notes as text",
+      "export_btn": "⬇ Export .txt",
+      "print_sheet_btn": "🖨️ Lab Sheet",
+      "print_sheet_aria": "Download printable Timeline Studio chronology lab sheet (.html)",
+      "print_sheet_sr": "Downloaded printable Timeline Studio lab sheet."
     },
     "freeforms": {
       "sr_undone": "Undone",
@@ -224537,7 +224739,11 @@
       "study_views": "Statutory layer views",
       "study_leg_fed": "Federal floor (eCFR)",
       "study_leg_state": "State layer (adds above)",
-      "study_leg_floor": "Baseline: never less"
+      "study_leg_floor": "Baseline: never less",
+      "sr_sheet_exported": "Exported printable zero-PII Education Law Navigator Lab Sheet (.html).",
+      "toast_sheet_exported": "Law Navigator Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Education Law Navigator Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "machinelab": {
       "a_bit_easier": "A bit easier",
@@ -226523,7 +226729,11 @@
       "fig_scale_force": "All arrows use one force scale.",
       "fig_scale_both": "All arrows use one force scale. All lengths use one distance scale.",
       "fig_aria": "Forces drawn to scale. ",
-      "fig_title": "Forces drawn to scale"
+      "fig_title": "Forces drawn to scale",
+      "sr_sheet_exported": "Exported printable zero-PII Machine Lab Sheet (.html).",
+      "toast_sheet_exported": "Machine Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Machine Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "organismid": {
       "morphology_plate_aria": "{name} morphology plate: {caption}",
@@ -227155,7 +227365,11 @@
       "time_m_guess": "Guess the dates",
       "time_m_fossils": "Place the fossils",
       "time_intro": "The sixteen animals of Clade Lab again, now with fossil-calibrated dates. Each fork is a real split dated from peer-reviewed fossil and molecular studies.",
-      "time_modes": "Choose a time activity"
+      "time_modes": "Choose a time activity",
+      "sr_sheet_exported": "Exported printable zero-PII Taxonomy Explorer Lab Sheet (.html).",
+      "toast_sheet_exported": "Taxonomy Explorer Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Taxonomy Explorer Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "paperTrail": {
       "asking": "What they are actually asking",
@@ -229111,7 +229325,11 @@
       "bank_some_food_k2": "Save food for seeds and grow 10 years",
       "bank_some_carbon": "Bank reproduction carbon and run 10 years",
       "bank_note_k2": "Sets some food aside for new trees, then lets ten years pass.",
-      "bank_note": "Moves a fifth of the budget into reproduction, then advances ten years. You can change it in Grow."
+      "bank_note": "Moves a fifth of the budget into reproduction, then advances ten years. You can change it in Grow.",
+      "export_lab_sheet_aria": "Export printable zero-PII Tree Life Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)",
+      "sr_sheet_exported": "Exported printable zero-PII Tree Life Lab Sheet (.html).",
+      "toast_sheet_exported": "Tree Life Lab Sheet (.html) downloaded"
     },
     "sourcebook": {
       "museum_labels_image_license_check_source": "The museum labels this image {license} (we read its license data; check the source before publishing). Review the source record for cultural context and appropriateness before use.",
@@ -232257,7 +232475,11 @@
       "evidence_ladder_scale_aria": "Four-rung epistemic confidence scale from Established to Unknown showing claims currently placed",
       "signal_pathway_diagram_aria": "Schematic diagram of six proposed consciousness processing turning points highlighting {name}",
       "temporal_ignition_chart_aria": "Time-series chart of stage activity across {count} steps showing the 50 percent ignition threshold",
-      "masking_timeline_aria": "Visual timeline of the masking trial showing target flash, {delay} ms delay, backward mask, attention condition, and measurement probe"
+      "masking_timeline_aria": "Visual timeline of the masking trial showing target flash, {delay} ms delay, backward mask, attention condition, and measurement probe",
+      "sr_sheet_exported": "Exported printable zero-PII Consciousness Theory Lab Sheet (.html).",
+      "toast_sheet_exported": "Consciousness Lab Sheet (.html) downloaded",
+      "export_lab_sheet_aria": "Export printable zero-PII Consciousness Theory Lab Sheet HTML",
+      "export_lab_sheet": "Lab Sheet (.html)"
     },
     "particlelab3d": {
       "sr_the_flat_view_uses_a_fixed_front_camera_press_2_t": "The flat view uses a fixed front camera. Press 2 to return to the orbit view.",
@@ -233202,7 +233424,10 @@
       "mol_solid_hint": "Particles vibrate near fixed positions. To see a solid melt, open Molecular.",
       "mol_apart": "apart",
       "mol_average": "average",
-      "mol_tab": "Molecular"
+      "mol_tab": "Molecular",
+      "print_sheet_btn": "🖨️ Printable Lab Sheet",
+      "print_sheet_aria": "Download printable Particle Lab 3D lab sheet (.html)",
+      "print_sheet_sr": "Downloaded printable Particle Lab 3D lab sheet."
     },
     "geometryworld_builder": {
       "a11y_inspect_piece": "Inspect piece {value1}",
@@ -234432,7 +234657,11 @@
       "ux_camera": "Camera, pollinators, light and sound",
       "ux_journal": "Examine each patch to add its nectar and milkweed to your notes.",
       "ux_return": "Back to meadow",
-      "ux_choose": "Choose an activity"
+      "ux_choose": "Choose an activity",
+      "sr_sheet_exported": "Exported printable zero-PII Butterfly Habitat Lab Sheet (.html).",
+      "toast_sheet_exported": "Butterfly Habitat Lab Sheet (.html) downloaded",
+      "export_lab_sheet": "Lab Sheet (.html)",
+      "export_lab_sheet_aria": "Export printable zero-PII Butterfly Habitat Lab Sheet HTML"
     },
     "graph_access": {
       "and": "and",
@@ -264575,7 +264804,7 @@
       "identical": "The new preview was identical. Your previous preview is still here.",
       "quiz_name": "Quiz",
       "glossary_name": "Glossary",
-      "frames_name": "Writing Scaffolds",
+      "frames_name": "Writing Supports",
       "adjusted": "Adjusted",
       "quiz_hint": "Change the wording while keeping the answers and learning goal. Adjust the thinking skills separately.",
       "glossary_hint": "Keep the original terms and pictures. Adjust how each term is explained.",

@@ -498,13 +498,10 @@ function ResourceClarityFooter({
       title: title(previous)
     }) : text('resource_nav.previous', 'Previous resource')
   }, /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true",
-    "data-resource-nav-arrow": true
-  }, "\u2039"), /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true",
-    dir: "auto",
-    "data-resource-nav-title": true
-  }, previous ? title(previous) : text('resource_nav.previous', 'Previous resource'))), /*#__PURE__*/React.createElement("div", {
+    "aria-hidden": "true"
+  }, "\u2039 "), previous ? /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, title(previous)) : text('resource_nav.previous', 'Previous resource')), /*#__PURE__*/React.createElement("div", {
     className: hideNavButtons && !sync ? 'flex flex-wrap items-center justify-center gap-x-3 text-center min-w-0' : 'order-1 col-span-2 sm:order-2 sm:col-span-1 flex flex-wrap sm:flex-col items-center justify-center gap-x-2 text-center min-w-0'
   }, backTo && /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -643,14 +640,11 @@ function ResourceClarityFooter({
     "aria-label": next ? text('resource_nav.next_named', 'Next resource: {title}', {
       title: title(next)
     }) : text('resource_nav.next', 'Next resource')
-  }, /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true",
-    dir: "auto",
-    "data-resource-nav-title": true
-  }, next ? title(next) : text('resource_nav.next', 'Next resource')), /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true",
-    "data-resource-nav-arrow": true
-  }, "\u203A")), !sync && /*#__PURE__*/React.createElement("button", {
+  }, next ? /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, title(next)) : text('resource_nav.next', 'Next resource'), /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, " \u203A")), !sync && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-resource-nav-hide": true,
     onClick: e => setNavHidden(e, true),

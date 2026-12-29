@@ -1248,17 +1248,21 @@ window.StemLab = window.StemLab || {
   function coordPointsToCsv(points, analysis) {
     var pts = Array.isArray(points) ? points : [];
     var info = analysis || analyzePlottedGeometry(pts);
-    var lines = [['Point #', 'x', 'y', 'Location'].map(_cgCsvCell).join(',')];
+    var rows = [['Point #', 'x', 'y', 'Location']];
     pts.forEach(function (p, i) {
       var loc = p.x === 0 && p.y === 0 ? 'Origin'
         : p.x === 0 ? 'Y-axis'
         : p.y === 0 ? 'X-axis'
         : (p.x > 0 && p.y > 0 ? 'Quadrant I' : p.x < 0 && p.y > 0 ? 'Quadrant II' : p.x < 0 && p.y < 0 ? 'Quadrant III' : 'Quadrant IV');
-      lines.push([i + 1, p.x, p.y, loc].map(_cgCsvCell).join(','));
+      rows.push([i + 1, p.x, p.y, loc]);
     });
-    if (info.centroid) lines.push(['Summary', 'Centroid', '(' + info.centroid.x + ', ' + info.centroid.y + ')', 'Path length: ' + info.totalPathLength].map(_cgCsvCell).join(','));
-    if (info.polygon) lines.push(['Summary', 'Polygon', 'Area: ' + info.polygon.area, 'Perimeter: ' + info.polygon.perimeter].map(_cgCsvCell).join(','));
-    if (info.regression) lines.push(['Summary', 'Line of Best Fit', info.regression.equation, 'R^2: ' + info.regression.r2].map(_cgCsvCell).join(','));
+    if (info.centroid) rows.push(['Summary', 'Centroid', '(' + info.centroid.x + ', ' + info.centroid.y + ')', 'Path length: ' + info.totalPathLength]);
+    if (info.polygon) rows.push(['Summary', 'Polygon', 'Area: ' + info.polygon.area, 'Perimeter: ' + info.polygon.perimeter]);
+    if (info.regression) rows.push(['Summary', 'Line of Best Fit', info.regression.equation, 'R^2: ' + info.regression.r2]);
+    var GA = graphAccess || (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess));
+    if (GA && typeof GA.csvText === 'function') return GA.csvText(rows);
+    var lines = [];
+    for (var ri = 0; ri < rows.length; ri++) lines.push(rows[ri].map(_cgCsvCell).join(','));
     return lines.join('\r\n');
   }
 

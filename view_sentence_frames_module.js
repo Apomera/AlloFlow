@@ -1750,7 +1750,9 @@ function SentenceFramesView(props) {
     className: "rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-900 hover:bg-indigo-100",
     onClick: () => setDraftToolsOpen(open => !open)
   }, label('scaffolds.my_draft', 'My draft'))), studentWorkStatus === 'error' && /*#__PURE__*/React.createElement("div", {
-    role: "alert",
+    role: "status",
+    "aria-live": "polite",
+    "aria-atomic": "true",
     className: "flex flex-wrap items-center gap-1.5 text-sm font-semibold text-red-700"
   }, /*#__PURE__*/React.createElement("span", null, label('scaffolds.save_failed', 'Your answers could not be saved on this device.')), typeof onRetrySave === 'function' && /*#__PURE__*/React.createElement("button", {
     type: "button",

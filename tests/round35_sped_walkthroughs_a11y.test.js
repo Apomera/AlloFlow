@@ -186,9 +186,9 @@ describe('Round 35: UDL Walkthrough, SpEd Timelines, Maine SLD Case Lab, and Wal
     expect(document.activeElement).toBe(hBtns[1]);
 
     const listenBtn = container.querySelector('[data-wcop-listen="true"]');
-    expect(listenBtn.getAttribute('aria-pressed')).toBe('false');
+    expect(listenBtn.getAttribute('data-wcop-speaking')).toBeNull();
     act(() => listenBtn.click());
-    expect(listenBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(listenBtn.getAttribute('data-wcop-speaking')).toBe('true');
 
     pressKey(listenBtn, 'Escape');
     expect(stopSpy).toHaveBeenCalled();

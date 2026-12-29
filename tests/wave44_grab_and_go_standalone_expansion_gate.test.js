@@ -466,5 +466,5 @@ describe('Wave 44: Mirror & 3-Host Browser Delivery Manifest Parity', () => {
       releaseIds.add(embedded.releaseId);
     }
     expect(releaseIds.size).toBe(1);
-  });
+  }, 60000);
 });

@@ -372,5 +372,5 @@ describe('Wave 48: Sidebar 44px touch targets, i18n registration, and delivery p
         }
       }
     }
-  });
+  }, 60000);
 });

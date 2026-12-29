@@ -2863,7 +2863,7 @@ function WalkthroughCopilotPanel(props) {
         }
         event.preventDefault();
         event.stopPropagation();
-        if (dialog.querySelector('[data-wcop-listen="true"][aria-pressed="true"]')) {
+        if (dialog.querySelector('[data-wcop-listen="true"][data-wcop-speaking="true"]')) {
           if (typeof stopWcopSpeechRef.current === "function") stopWcopSpeechRef.current();
           return;
         }
@@ -3930,8 +3930,8 @@ function WalkthroughCopilotPanel(props) {
           React.createElement("button", {
             type: "button",
             "data-wcop-listen": "true",
+            "data-wcop-speaking": isSpeaking ? "true" : void 0,
             "data-help-key": "wcop_listen",
-            "aria-pressed": isSpeaking,
             className: "min-h-11 px-3 py-2 rounded-lg border text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 " + (isSpeaking ? "border-teal-700 bg-teal-700 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"),
             onClick: toggleWcopSpeech
           }, isSpeaking ? t("common.stop", "Stop") : t("common.listen", "Listen")),

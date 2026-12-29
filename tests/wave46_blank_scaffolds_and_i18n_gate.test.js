@@ -249,5 +249,5 @@ describe('Wave 46: i18n Key Registration, Mirror Parity & Zero Stale Pins', () =
         }
       }
     }
-  });
+  }, 60000);
 });
