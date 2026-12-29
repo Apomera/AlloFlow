@@ -4801,6 +4801,210 @@
       "nativeQaUrl": "./test_prep/nbrc_rrt_respiratory_foundation_pilot_qa.json",
       "learningLibrarySha256": "fc902ece206b3a718c0e8967240f0af87d313d03b185a33bf1732cba3c5a550c",
       "nativeQaSha256": "0766fcb0faa19d29ea2621ace52f8289c48f6003455236ea7cc9a5ba1075ee35"
+    },
+    {
+      "id": "hiset-complete-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "Maine HiSET Complete (5-Subtest High School Equivalency) Foundation Pilot",
+      "shortTitle": "Maine HiSET Complete",
+      "description": "100 original text-accessible multiple-choice items across all five HiSET subtests (Reading, Writing, Mathematics, Science, and Social Studies) aligned to Maine High School Equivalency standards (minimum 8 of 20 per subtest, 45 of 100 combined battery total, and 2 of 6 on the Writing essay).",
+      "disclaimer": "This is an independent, unofficial study resource that is not affiliated with, endorsed by, or sponsored by PSI Services LLC, Educational Testing Service (ETS), or the HiSET program. It contains zero copyrighted operational HiSET test items, and practice results never predict official 1-20 scaled HiSET subtest scores or essay scores.",
+      "credentialOwner": "PSI Services / ETS HiSET (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.1-internal-preview",
+      "blueprintLabel": "HiSET Five-Subtest High School Equivalency Public Assessment Domains (Maine HSE)",
+      "blueprintEffective": "Public framework domains reviewed 2026-12-27.",
+      "officialBlueprintUrl": "https://hiset.org/test-takers-prepare/",
+      "itemCount": 100,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/hiset_complete_foundation_pilot.json",
+      "sha256": "12a492aefc69b270adc89452323c21cc5c051a9cf78394bd6182841c06fecd91",
+      "learningLibraryUrl": "./test_prep/hiset_complete_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/hiset_complete_foundation_pilot_qa.json",
+      "learningLibrarySha256": "cf82c650fbc2eee7f96def799a324685c412a63711fe134f7ae983390002d1b3",
+      "nativeQaSha256": "40200f143c40a8dcb1a6e811c8cc009263c3fe62d4d7096e6b06b98c092c77e2"
+    },
+    {
+      "id": "casas-nrs-efl-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "CASAS ESOL & ABE Prep (STEPS / GOALS 2 — NRS EFL 1–6) Foundation Pilot",
+      "shortTitle": "CASAS ESOL & ABE (EFL 1–6)",
+      "description": "100 original text-accessible items aligned to CASAS STEPS Reading and Listening and GOALS 2 Math competencies across NRS Educational Functioning Levels 1–6 for Adult ESOL and ABE learners.",
+      "disclaimer": "Independent, unofficial adult-education study practice. Not affiliated with, endorsed by, or sponsored by CASAS (Comprehensive Adult Student Assessment Systems) or the U.S. Department of Education Office of Career, Technical, and Adult Education (OCTAE). Contains zero copyrighted operational CASAS test items and is strictly instructional practice; official WIOA and NRS placement or post-testing remains with certified CASAS administration.",
+      "credentialOwner": "CASAS / WIOA NRS EFL 1–6 (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.1-internal-preview",
+      "blueprintLabel": "CASAS STEPS & GOALS 2 Public Competencies Mapped to NRS EFL 1–6",
+      "blueprintEffective": "Public framework domains reviewed 2026-12-27.",
+      "officialBlueprintUrl": "https://www.casas.org/product-overviews/curriculum-management-instruction/casas-competencies",
+      "itemCount": 100,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/casas_nrs_efl_foundation_pilot.json",
+      "sha256": "b8947fe1120cab7f8aab843d57334aad52c255527dde7aa08ab069025e76fc6b",
+      "learningLibraryUrl": "./test_prep/casas_nrs_efl_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/casas_nrs_efl_foundation_pilot_qa.json",
+      "learningLibrarySha256": "35b105907375184b483b121acbace4f7a5791b9df709769cc89bba63cebaa2cb",
+      "nativeQaSha256": "dd3a28bdc26f558e5680d9de0cf14b1caff8f4f23477334ea52fbe3433c8b863"
+    },
+    {
+      "id": "uscis-citizenship-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "U.S. Citizenship & Naturalization Prep (USCIS Civics + N-400 Reading/Writing) Foundation Pilot",
+      "shortTitle": "USCIS Citizenship Prep",
+      "description": "An independently authored, 100% text-accessible 100-item U.S. Citizenship and Naturalization foundation pilot grounded in public-domain USCIS Civics concepts, 65/20 exemption highlights, official N-400 English reading and writing vocabulary, and naturalization interview readiness, paired with a 5-chapter learning library and 3 unscored interview and dictation workshops.",
+      "disclaimer": "Independent, unofficial educational study aid for U.S. naturalization preparation only. Not affiliated with, endorsed by, or approved by U.S. Citizenship and Immigration Services (USCIS) or the U.S. Department of Homeland Security (DHS). This practice bank does not provide legal immigration advice or determine eligibility; always verify current elected officeholders, filing requirements, and applicable USCIS civics test versions directly on uscis.gov before your naturalization interview.",
+      "credentialOwner": "USCIS Naturalization Study Aid (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.2-internal-preview",
+      "blueprintLabel": "Public-Domain USCIS Naturalization Civics, English Reading/Writing & Interview Domains",
+      "blueprintEffective": "Public framework domains reviewed 2026-12-27.",
+      "officialBlueprintUrl": "https://www.uscis.gov/citizenship/find-study-materials-and-resources",
+      "itemCount": 100,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/uscis_citizenship_foundation_pilot.json",
+      "sha256": "5df80e733ae1c250f8bef008f6b36ce75cffd296ddb99ad9a42c133b75a70848",
+      "learningLibraryUrl": "./test_prep/uscis_citizenship_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/uscis_citizenship_foundation_pilot_qa.json",
+      "learningLibrarySha256": "c16744e637e683841bfb45407513d63cd4298a776fad008793c63a68cf7e4b3e",
+      "nativeQaSha256": "c426df21b71c2dac41b1f49647bf7bb21ff80302473c5d7e9b10026fed252999"
+    },
+    {
+      "id": "maine-cna-medical-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "Maine CNA Exam & Medical Terminology Foundation Pilot",
+      "shortTitle": "Maine CNA & Med Term",
+      "description": "100 original text-accessible multiple-choice items across five core Certified Nursing Assistant and clinical terminology domains: Maine CNA Role & Resident Rights, Infection Prevention & Emergency Safety, Vital Signs & Personal Care, Psychosocial & Restorative Care, and Medical Terminology & Documentation.",
+      "disclaimer": "This is an independent, unofficial adult-education study aid that is not affiliated with, endorsed by, or sponsored by the Maine Department of Health and Human Services (DHHS), Maine Registry of Certified Nursing Assistants, Prometric, or Pearson VUE. It contains zero copyrighted operational exam questions and does not provide clinical certification or medical advice.",
+      "credentialOwner": "Maine DHHS CNA Registry Competencies (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "Maine DHHS CNA Training Curriculum & Federal OBRA Nursing Assistant Public Competency Domains",
+      "blueprintEffective": "Public framework domains reviewed 2026-12-28.",
+      "officialBlueprintUrl": "https://www.maine.gov/dhhs/dlc/cna-registry",
+      "itemCount": 100,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/maine_cna_medical_foundation_pilot.json",
+      "sha256": "b6c738c4000322efbb0fe98fa98ff0b42245c61b52d62259398df815fdb1b217",
+      "learningLibraryUrl": "./test_prep/maine_cna_medical_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/maine_cna_medical_foundation_pilot_qa.json",
+      "learningLibrarySha256": "6c8317195b9f86045add96953b59239d129179e0ac08f176b1c27bfce0b86735",
+      "nativeQaSha256": "df2d947f5add0326d76b8121f76a73c28e939196bea45f8bb898070d50ba10b7"
+    },
+    {
+      "id": "maine-driver-cdl-b-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "workforce-vocational"
+      ],
+      "title": "Maine Driver License & CDL Class B Permit Prep Foundation Pilot",
+      "shortTitle": "Maine Driver & CDL-B",
+      "description": "100 original text-accessible multiple-choice items across five Maine BMV and FMCSA CDL Class B permit domains: Maine Road Rules & Winter Safety, Defensive Driving & Impairment Laws, CDL Class B Pre-Trip & Vehicle Control, Air Brakes Inspection & Operation, and Passenger/School Bus, Cargo & Hours of Service.",
+      "disclaimer": "This is an independent, unofficial study resource that is not affiliated with, endorsed by, or sponsored by the Maine Bureau of Motor Vehicles (BMV), the Maine Secretary of State, or the Federal Motor Carrier Safety Administration (FMCSA). It contains zero copyrighted operational permit exam items and does not replace official Maine BMV manuals or commercial driver training.",
+      "credentialOwner": "Maine BMV & FMCSA CDL Class B Public Rules (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "Maine BMV Motorist Handbook & FMCSA CDL Class B (General Knowledge, Air Brakes, Passenger/Cargo) Public Domains",
+      "blueprintEffective": "Public framework domains reviewed 2026-12-28.",
+      "officialBlueprintUrl": "https://www.maine.gov/sos/bmv/licenses/motorist-handbook.html",
+      "itemCount": 100,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/maine_driver_cdl_b_foundation_pilot.json",
+      "sha256": "8b528132d778b399178798db49a6d42c171aa2429f8eae898605fbc914a4de48",
+      "learningLibraryUrl": "./test_prep/maine_driver_cdl_b_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/maine_driver_cdl_b_foundation_pilot_qa.json",
+      "learningLibrarySha256": "ddd205252caf2995dfde78e293dee4e74a0c5638cc69d0440cb67adc20c5df66",
+      "nativeQaSha256": "9afa880835224c22030358c04b99780b1d21be16f4d55fb8037f11589e46c351"
+    },
+    {
+      "id": "accuplacer-college-transitions-foundation-pilot",
+      "loadMode": "lazy",
+      "visibility": "public",
+      "portfolioCategories": [
+        "k12-college-readiness"
+      ],
+      "title": "ACCUPLACER College Transitions (Reading, Writing & Math) Foundation Pilot",
+      "shortTitle": "ACCUPLACER College Prep",
+      "description": "100 original text-accessible multiple-choice items across all five Next-Generation ACCUPLACER college-placement domains: Reading Comprehension, Writing & Language Conventions, Arithmetic Foundations, Quantitative Reasoning, Algebra & Statistics (QAS), and Advanced Algebra & Functions (AAF).",
+      "disclaimer": "This is an independent, unofficial college-readiness study resource that is not affiliated with, endorsed by, or sponsored by the College Board or the ACCUPLACER program. It contains zero copyrighted operational ACCUPLACER exam items, and practice results never predict official 200-300 scaled ACCUPLACER placement scores or college course placement.",
+      "credentialOwner": "College Board Next-Generation ACCUPLACER Domains (Independent Unofficial Practice)",
+      "status": "preview",
+      "version": "1.0.0-internal-preview",
+      "blueprintLabel": "Next-Generation ACCUPLACER Public Assessment Domains (Reading, Writing, Arithmetic, QAS & AAF)",
+      "blueprintEffective": "Public framework domains reviewed 2026-12-28.",
+      "officialBlueprintUrl": "https://accuplacer.collegeboard.org/students/prepare-for-accuplacer/practice",
+      "itemCount": 100,
+      "domainCount": 5,
+      "itemSchemaVersion": 2,
+      "responseTypes": [
+        "single-choice"
+      ],
+      "examModes": [
+        "linear-timed-computer-based"
+      ],
+      "packUrl": "./test_prep/accuplacer_college_transitions_foundation_pilot.json",
+      "sha256": "0cee88a3c1cce0214d925840375c1d0786c016048e3ac36bfda539ff2101a7fa",
+      "learningLibraryUrl": "./test_prep/accuplacer_college_transitions_foundation_pilot_learning_library.json",
+      "learningLibraryQaUrl": "",
+      "nativeQaUrl": "./test_prep/accuplacer_college_transitions_foundation_pilot_qa.json",
+      "learningLibrarySha256": "72f20d5085806e618ef9547dedd3a1a68842e241fe398553c782738618db3543",
+      "nativeQaSha256": "4ba52f60510845f446e4c033ce72628ef920b4cfa06b26ce01b8457d784757a7"
     }
   ]
 }

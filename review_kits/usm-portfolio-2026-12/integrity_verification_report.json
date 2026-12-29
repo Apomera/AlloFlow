@@ -40,5 +40,20 @@
     "checked": 716,
     "matched": 716,
     "failed": 0
+  },
+  "incrementalReview": {
+    "checkedOn": "2026-12-26",
+    "scope": "Primary HTML and PDF checksums compared with the files, manifest, ledger and saved PDF results. The LTSS summary records separate checks for each of its six formats. Earlier media totals above remain historical. A hash identifies a specific file.",
+    "primaryHtml": 358,
+    "primaryPdf": 358,
+    "ledgerRows": 358,
+    "pdfResults": 358,
+    "missingOrMismatched": 0,
+    "recordsSha256": {
+      "usm_portfolio_manifest.json": "9c1827e2ef95b56ca611658b12c5e331cf999d6fefeee9d789cfae6010ec2e86",
+      "usm_portfolio_audit_ledger.csv": "a0292e5fa925ca4bb2ef7ee9230bbe5318de3a4dd206a39c73306835c9ddd8fe",
+      "SHA256SUMS.txt": "801f7fcae60901ad53addf0f6e5ee973f32d2c562eb74613778f26231041dea3",
+      "verapdf_batch_certificate.json": "add3b15a538a6894fb36117cfa33621ed17d59f1678643d1888c660ba688e31b"
+    }
   }
 }

@@ -1,0 +1,239 @@
+{
+  "basis": "Read against the labeled bars, legend colors and slices of the pinned original reports. Values are independently transcribed, never learned from the drafts.",
+  "rowFormat": "Source page and figure (F) or table (T), then the row header and values in named column order. Where categories repeat, the individual service identifies the row.",
+  "caregiver": {
+    "sourceSha256": "09d4d768897d106e9f01625ce5df3174aacb88e093a8eae31a1c108bffe346b0",
+    "sourceNote": "Maine DHHS Spring 2025 LTSS four-year report, page 21, Table 7. Only two programs and the people served and total expenditures columns are reproduced. Contacts and class length are from AgeMaine, checked December 26, 2026. Reconfirm them with the owner after changes and before release.",
+    "requiredText": ["207-396-6500", "1-800-427-7411", "info@agemaine.org", "Savvy Caregiver", "two hours each week for six weeks", "12 hours altogether", "December 26, 2026", "federal fiscal year 2023", "Selected rows and columns", "No partner approval"],
+    "links": ["tel:+12073966500", "tel:+18004277411", "mailto:info@agemaine.org", "https://www.agemaine.org/events/", "https://legislature.maine.gov/doc/11733#page=21"],
+    "publisherPages": ["https://www.agemaine.org/about/contact-us/", "https://www.agemaine.org/get-help/caregiver-services/"],
+    "tables": [
+      {
+        "caption": "Two Maine programs in Table 7, federal fiscal year 2023",
+        "columns": ["Program", "People served", "Total spent"],
+        "rows": [
+          ["p21 T7, OADS 75", "Family Caregiver Support Program", "2,382", "$602,110"],
+          ["p21 T7, OADS 68", "Respite Care Services for Adults with Alzheimer’s Disease or Related Dementia", "252", "$682,209"]
+        ]
+      }
+    ]
+  },
+  "housing": {
+    "caption": "Two state-funded programs in Table 9, state fiscal year 2023",
+    "columns": ["Measure", "Independent Housing with Services Program", "Affordable Assisted Living Program"],
+    "rows": [
+      ["pp24–25 T9", "Policy or contract", "OADS Policy Manual Section 62", "DHHS contract"],
+      ["pp24–25 T9", "Average people served per month", "92", "169"],
+      ["pp24–25 T9", "Total spending for the year", "$569,240", "$2,949,691"],
+      ["pp24–25 T9", "Average monthly cost per person", "$516", "$1,454"]
+    ]
+  },
+  "priorErrorFormat": "Page and figure, row, wrong percentage in the withdrawn draft. The corrected value is in the final data column for each affected row in reports. Figure 3 corrections are telehealth only.",
+  "priorErrors": {
+    "2023": [
+      ["p2 F5", "Medicaid ACO", "14%"],
+      ["p2 F5", "Commercial Insurance ACO", "26%"],
+      ["p2 F5", "Patient-Centered Medical Home (PCMH)", "28%"]
+    ],
+    "2024": [
+      ["p2 F5", "Medicare Advantage ACO", "27%"],
+      ["p2 F5", "Medicaid ACO", "15%"],
+      ["p2 F5", "Patient-Centered Medical Home (PCMH)", "28%"]
+    ],
+    "2025": [
+      ["p2 F3", "Outpatient Substance Use Services", "2%"],
+      ["p2 F3", "Obstetrics / Gynecology", "7%"],
+      ["p3 F5", "Medicare Advantage ACO", "28%"],
+      ["p3 F5", "Medicaid ACO", "14%"],
+      ["p3 F5", "Patient-Centered Medical Home (PCMH)", "29%"]
+    ]
+  },
+  "reports": [
+    {
+      "id": "cutler_mrhrc_30",
+      "sourceSha256": "c0c432345a4c3127a011249a941420c1b636dd7bc75d7ed485668b9a32ab1589",
+      "year": 2023,
+      "plotCount": 21,
+      "requiredText": ["U27RH01080", "No endorsement by FORHP, HRSA or HHS is intended or implied.", "lahrx074@umn.edu"],
+      "tables": [
+        {
+          "caption": "Table 1. CAH Volume Measures (CY 2022) and System Affiliation (Figure 1, 2023, n = 1,221)",
+          "columns": ["Metric / Affiliation Category", "Value"],
+          "rows": [
+            ["p1 T1", "Median Average Daily Census (2022)", "4.0"],
+            ["p1 T1", "Median Emergency Department Volume (2022)", "5,200"],
+            ["p1 F1", "Independent CAHs", "54% (656 CAHs)"],
+            ["p1 F1", "Owned by System", "30% (367 CAHs)"],
+            ["p1 F1", "Contract Managed (Not Owned)", "16% (198 CAHs)"]
+          ]
+        },
+        {
+          "caption": "Table 2. CAH Service Lines by Category (Figures 2–4, n = 1,221)",
+          "columns": ["Service Line", "Category", "CAHs Providing Service (%)"],
+          "rows": [
+            ["p2 F2", "Labor and Delivery", "Hospital Inpatient", "31%"],
+            ["p2 F2", "Inpatient Hospice", "Hospital Inpatient", "43%"],
+            ["p2 F2", "Inpatient Surgery", "Hospital Inpatient", "59%"],
+            ["p2 F2", "Swing Beds", "Hospital Inpatient", "96%"],
+            ["p2 F3", "Outpatient Substance Use Services", "Behavioral Health & Specialty", "20%"],
+            ["p2 F3", "Oncology / Cancer Care", "Behavioral Health & Specialty", "35%"],
+            ["p2 F3", "Psychiatric / Outpatient Counseling", "Behavioral Health & Specialty", "40%"],
+            ["p2 F3", "Obstetrics / Gynecology", "Behavioral Health & Specialty", "45%"],
+            ["p2 F4", "Skilled Nursing Facility", "Outpatient & Other", "31%"],
+            ["p2 F4", "Ambulance Services", "Outpatient & Other", "33%"],
+            ["p2 F4", "Cardiac Rehabilitation", "Outpatient & Other", "59%"],
+            ["p2 F4", "Rural Health Clinic (RHC)", "Outpatient & Other", "74%"],
+            ["p2 F4", "Outpatient Surgery", "Outpatient & Other", "78%"],
+            ["p2 F4", "Radiology", "Outpatient & Other", "99%"]
+          ]
+        },
+        {
+          "caption": "Table 3. CAH Participation in Quality Payment Models (Figure 5, select all that applied, n = 1,221)",
+          "columns": ["Payment / Demonstration Model", "CAHs Participating (%)"],
+          "rows": [
+            ["p2 F5", "Medicare ACO", "47%"],
+            ["p2 F5", "Medicaid ACO", "26%"],
+            ["p2 F5", "Commercial Insurance ACO", "28%"],
+            ["p2 F5", "Patient-Centered Medical Home (PCMH)", "14%"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cutler_mrhrc_29",
+      "sourceSha256": "445370bd7bc634a109c247852e81b758c2a3c7f00fbbbac1c922e11c3cd0bf31",
+      "year": 2024,
+      "plotCount": 22,
+      "requiredText": ["U27RH01080", "No endorsement by FORHP, HRSA or HHS is intended or implied.", "lahrx074@umn.edu"],
+      "tables": [
+        {
+          "caption": "Table 1. CAH Volume Measures (Calendar Year 2023)",
+          "columns": ["Volume Measure", "Respondent Group", "Median Value (2023)"],
+          "rows": [
+            ["p1 T1", "Median Average Daily Census", "All respondents (n = 1,296)", "3.0"],
+            ["p1 T1", "Median Emergency Department Volume", "All respondents (n = 1,296)", "5,416"],
+            ["p1 T1", "Median Swing Bed Admissions", "CAHs with swing beds (n = 1,236)", "61"],
+            ["p1 T1", "Median Swing Bed Average Length of Stay (Days)", "CAHs with swing beds (n = 1,236)", "11"]
+          ]
+        },
+        {
+          "caption": "Table 2. CAH System Affiliation Distribution (Figure 1, n = 1,296)",
+          "columns": ["Affiliation Category", "CAHs (n)", "Percentage"],
+          "rows": [
+            ["p1 F1", "Independent", "688", "53%"],
+            ["p1 F1", "Owned by System", "409", "32%"],
+            ["p1 F1", "Contract Managed (Not Owned)", "199", "15%"]
+          ]
+        },
+        {
+          "caption": "Table 3. CAH Service Lines by Category (Figures 2–4, n = 1,296)",
+          "columns": ["Service Line", "Category", "CAHs Providing Service (%)"],
+          "rows": [
+            ["p2 F2", "Labor and Delivery", "Hospital Inpatient", "28%"],
+            ["p2 F2", "Inpatient Hospice", "Hospital Inpatient", "42%"],
+            ["p2 F2", "Inpatient Surgery", "Hospital Inpatient", "58%"],
+            ["p2 F2", "Swing Beds", "Hospital Inpatient", "95%"],
+            ["p2 F3", "Outpatient Substance Use Services", "Behavioral Health & Specialty", "20%"],
+            ["p2 F3", "Oncology / Cancer Care", "Behavioral Health & Specialty", "34%"],
+            ["p2 F3", "Psychiatric / Outpatient Counseling", "Behavioral Health & Specialty", "43%"],
+            ["p2 F3", "Obstetrics / Gynecology", "Behavioral Health & Specialty", "44%"],
+            ["p2 F4", "Skilled Nursing Facility", "Outpatient & Other", "33%"],
+            ["p2 F4", "Ambulance Services", "Outpatient & Other", "32%"],
+            ["p2 F4", "Cardiac Rehabilitation", "Outpatient & Other", "58%"],
+            ["p2 F4", "Rural Health Clinic (RHC)", "Outpatient & Other", "72%"],
+            ["p2 F4", "Outpatient Surgery", "Outpatient & Other", "76%"],
+            ["p2 F4", "Radiology", "Outpatient & Other", "99%"]
+          ]
+        },
+        {
+          "caption": "Table 4. CAH Participation in Quality Payment Models (Figure 5, select all that applied, n = 1,296)",
+          "columns": ["Payment / Demonstration Model", "CAHs Participating (%)"],
+          "rows": [
+            ["p2 F5", "Medicare ACO", "45%"],
+            ["p2 F5", "Medicare Advantage ACO", "28%"],
+            ["p2 F5", "Medicaid ACO", "27%"],
+            ["p2 F5", "Commercial Insurance ACO", "29%"],
+            ["p2 F5", "Patient-Centered Medical Home (PCMH)", "15%"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cutler_mrhrc_19",
+      "sourceSha256": "2db8c127240d877f069662f36d040a38095574f1a9a8d15c44c3cf084623a26a",
+      "year": 2025,
+      "plotCount": 32,
+      "requiredText": ["U27RH01080", "No endorsement by FORHP, HRSA or HHS is intended or implied.", "pickx016@umn.edu", "CAHs could select all modes that applied", "select all that apply", "top two quality improvement"],
+      "tables": [
+        {
+          "caption": "Table 1. CAH Volume Measures (Calendar Year 2024)",
+          "columns": ["Volume Metric", "Respondent Group", "Median Value (2024)"],
+          "rows": [
+            ["p1 T1", "Median Average Daily Census", "All respondents (n = 1,271)", "2.9"],
+            ["p1 T1", "Median Emergency Department Volume", "All respondents (n = 1,271)", "5,467"],
+            ["p1 T1", "Median Swing Bed Admissions", "CAHs with swing beds (n = 1,224)", "60"],
+            ["p1 T1", "Median Swing Bed Average Length of Stay (Days)", "CAHs with swing beds (n = 1,224)", "11"]
+          ]
+        },
+        {
+          "caption": "Table 2. CAH System Affiliation Distribution (Figure 1, n = 1,271)",
+          "columns": ["Affiliation Category", "Number of CAHs", "Percentage of Respondents"],
+          "rows": [
+            ["p1 F1", "Independent", "683", "54%"],
+            ["p1 F1", "Owned by System", "404", "32%"],
+            ["p1 F1", "Contract Managed (Not Owned)", "184", "14%"]
+          ]
+        },
+        {
+          "caption": "Table 3. Hospital Inpatient and Outpatient Service Lines Offered by CAHs (Figures 2 and 4, n = 1,271)",
+          "columns": ["Service Line", "Domain", "CAHs Providing Service (%)"],
+          "rows": [
+            ["p2 F2", "Labor and Delivery", "Hospital Inpatient", "27%"],
+            ["p2 F2", "Inpatient Hospice", "Hospital Inpatient", "40%"],
+            ["p2 F2", "Inpatient Surgery", "Hospital Inpatient", "58%"],
+            ["p2 F2", "Swing Beds", "Hospital Inpatient", "96%"],
+            ["p2 F4", "Skilled Nursing Facility", "Outpatient / Other", "32%"],
+            ["p2 F4", "Ambulance Services", "Outpatient / Other", "29%"],
+            ["p2 F4", "Cardiac Rehabilitation", "Outpatient / Other", "59%"],
+            ["p2 F4", "Rural Health Clinic (RHC)", "Outpatient / Other", "72%"],
+            ["p2 F4", "Outpatient Surgery", "Outpatient / Other", "76%"],
+            ["p2 F4", "Radiology", "Outpatient / Other", "99%"]
+          ]
+        },
+        {
+          "caption": "Table 4. Behavioral Health and Specialty Care Services by Delivery Mode (Figure 3, n = 1,271)",
+          "columns": ["Service Line", "In Person (%)", "Telehealth (%)"],
+          "rows": [
+            ["p2 F3", "Outpatient Substance Use Services", "19%", "7%"],
+            ["p2 F3", "Oncology / Cancer Care", "31%", "8%"],
+            ["p2 F3", "Psychiatric / Outpatient Counseling", "40%", "21%"],
+            ["p2 F3", "Obstetrics / Gynecology", "43%", "2%"]
+          ]
+        },
+        {
+          "caption": "Table 5. Quality Payment Model Participation in CAHs (Figure 5, n = 1,271)",
+          "columns": ["Payment / Demonstration Model", "CAHs Participating (%)"],
+          "rows": [
+            ["p3 F5", "Medicare ACO", "46%"],
+            ["p3 F5", "Medicare Advantage ACO", "29%"],
+            ["p3 F5", "Medicaid ACO", "28%"],
+            ["p3 F5", "Commercial Insurance ACO", "31%"],
+            ["p3 F5", "Patient-Centered Medical Home (PCMH)", "14%"]
+          ]
+        },
+        {
+          "caption": "Table 6. Top Two Quality Improvement Topic Priorities Selected by CAHs (Figure 6, n = 1,271)",
+          "columns": ["Quality Improvement Topic", "CAHs Selecting as Top Two Priority (%)"],
+          "rows": [
+            ["p3 F6", "Behavioral Health", "5%"],
+            ["p3 F6", "Inpatient Care", "62%"],
+            ["p3 F6", "Maternal Health", "6%"],
+            ["p3 F6", "Outpatient Care / Emergency Department", "33%"],
+            ["p3 F6", "Patient Safety", "80%"],
+            ["p3 F6", "Primary Care Screening / Preventive Care", "14%"]
+          ]
+        }
+      ]
+    }
+  ]
+}

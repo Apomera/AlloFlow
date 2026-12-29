@@ -1,0 +1,188 @@
+{
+  "checkedOn": "2026-12-26",
+  "scope": "Portland guide and two-page print version. Contact channels, class duration, schedule, FFY 2023 program rows and specified disclosures. Excludes the full 51-page conversion, service availability and eligibility. See pilotBrief for the separate proposal.",
+  "sourceSha256": "09d4d768897d106e9f01625ce5df3174aacb88e093a8eae31a1c108bffe346b0",
+  "htmlSha256": "ac57d38ee645f92a7d270a25cbdee2de970c894e41b00839334a7c0f5cbbf6ba",
+  "pdfSha256": "8b8e25d0edbe384ae6d5b60521b052b900068ebc8093d05594b3139212a97f04",
+  "veraPDF": {
+    "version": "1.30.2",
+    "profile": "PDF/UA-2",
+    "passedChecks": 15814,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "printSourceQa": {
+    "stage1": {
+      "failCount": 0,
+      "warnCount": 0
+    },
+    "stage2": {
+      "failCount": 0,
+      "warnCount": 0
+    }
+  },
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "readerTesting": "Pending",
+  "contentOwnerApproval": "Pending",
+  "reviewBeforeUse": "Confirm all service facts with the owner. Compare the original page, web and print with assistive technology. Verify every affected format after changes.",
+  "axeCore": {
+    "version": "4.12.1",
+    "checks": "WCAG 2.0 and 2.1 A/AA and WCAG 2.2 AA tags, initial page",
+    "widths": {
+      "320": {
+        "violations": 0,
+        "passes": 28,
+        "overflow": 0
+      },
+      "1280": {
+        "violations": 0,
+        "passes": 28,
+        "overflow": 0
+      }
+    }
+  },
+  "pilotBrief": {
+    "scope": "First page of the proposed pilot only. The full protocol, budget, update exercise and handoff sheet are in caregiver-pilot.html.",
+    "htmlSha256": "31c1d57669c02148245a1f7df643668953c4307b88619b292f29bcfe20903579",
+    "pdfSha256": "1a11ae1cb5b8d7aefb596d394a9b4a8ef35ca29700fe90adb2b68bfe8e003b27",
+    "veraPDF": {
+      "version": "1.30.2",
+      "profile": "PDF/UA-2",
+      "passedChecks": 8481,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    },
+    "printSourceQa": {
+      "stage1": {
+        "failCount": 0,
+        "warnCount": 0
+      },
+      "stage2": {
+        "failCount": 0,
+        "warnCount": 0
+      }
+    },
+    "humanReviewRequired": true,
+    "axeCore": {
+      "version": "4.12.1",
+      "checks": "WCAG 2.0 and 2.1 A/AA and WCAG 2.2 AA tags, initial page",
+      "widths": {
+        "320": {
+          "violations": 0,
+          "passes": 28,
+          "overflow": 0
+        },
+        "1280": {
+          "violations": 0,
+          "passes": 28,
+          "overflow": 0
+        }
+      }
+    }
+  },
+  "layoutAt320px": {
+    "method": "Chromium text range check for whole dollar amounts. Screen layout only, with Large text on the guide.",
+    "pages": {
+      "caregiver.html": {
+        "overflowPx": 0,
+        "amountsChecked": 2,
+        "wrappedAmounts": 0,
+        "largeText": true
+      },
+      "caregiver-pilot.html": {
+        "overflowPx": 0,
+        "amountsChecked": 8,
+        "wrappedAmounts": 0,
+        "largeText": false
+      },
+      "chart-review.html": {
+        "overflowPx": 0,
+        "amountsChecked": 4,
+        "wrappedAmounts": 0,
+        "largeText": false
+      }
+    }
+  },
+  "browserReview": {
+    "environment": "Chromium, locally served pages and file URLs, 1280 and 320 CSS pixels",
+    "checked": "Keyboard sequence, no-script reading, large text, forced colors emulation, practice reset, table simulation, update hold and reset, collection search and sorting. No messages sent.",
+    "pending": "Independent screen reader sessions, reader outcomes, content owner approval."
+  },
+  "fieldGuide": {
+    "scope": "Six fictional scoring cases for facilitators. Three printable pages and an editable offline text template. No participant results. The first-attempt sequences, prompts and discussion thresholds are checked against the pilot.",
+    "htmlSha256": "bb3f5a787749a61de57d57da8750419511b9c93fd72df18d7ea93b765f0398ea",
+    "pdfSha256": "98a18300e8a5ccdfe09feeac3efd8542f628c917964f64be70de20c32e6ec305",
+    "textSha256": "fd2ee7f45b871dd8eaa50a68dd84c8c4e9f5a1fb8c7d199727db34b0c868c536",
+    "veraPDF": {
+      "version": "1.30.2",
+      "profile": "PDF/UA-2",
+      "passedChecks": 25564,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    },
+    "printSourceQa": {
+      "stage1": {
+        "failCount": 0,
+        "warnCount": 0
+      },
+      "stage2": {
+        "failCount": 0,
+        "warnCount": 0
+      }
+    },
+    "humanReviewRequired": true,
+    "axeCore": {
+      "version": "4.12.1",
+      "states": [
+        "initial",
+        "after response"
+      ],
+      "widths": {
+        "320": [
+          {
+            "violations": 0,
+            "passes": 28,
+            "overflow": 0
+          },
+          {
+            "violations": 0,
+            "passes": 28,
+            "overflow": 0
+          }
+        ],
+        "1280": [
+          {
+            "violations": 0,
+            "passes": 28,
+            "overflow": 0
+          },
+          {
+            "violations": 0,
+            "passes": 28,
+            "overflow": 0
+          }
+        ]
+      }
+    },
+    "browserReview": {
+      "320": {
+        "keyboardCases": 6,
+        "restart": true,
+        "reload": true,
+        "overflowPx": 0,
+        "scriptFree": true
+      },
+      "1280": {
+        "keyboardCases": 6,
+        "restart": true,
+        "reload": true,
+        "overflowPx": 0,
+        "scriptFree": true
+      }
+    }
+  }
+}

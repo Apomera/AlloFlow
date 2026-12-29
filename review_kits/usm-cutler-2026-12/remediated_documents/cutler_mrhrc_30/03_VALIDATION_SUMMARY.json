@@ -7,7 +7,7 @@
   "pages": 2,
   "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/national_cah_quality_assessment_report_2023.pdf",
   "sourceLabel": "Flex Monitoring Team: 2023 National CAH Quality Inventory & Assessment National Report (PDF, 2 Pages)",
-  "generatedAt": "2026-12-19T05:06:15.947Z",
+  "generatedAt": "2026-12-26T01:20:45.030Z",
   "baseline": {
     "bytes": 388140,
     "compliant": false,
@@ -17,26 +17,28 @@
     "passedChecks": 3662
   },
   "remediated": {
-    "htmlBytes": 10106,
-    "pdfBytes": 113917,
+    "htmlBytes": 10740,
+    "pdfBytes": 106529,
     "mathMlAfCount": 0,
     "verapdf": {
       "compliant": true,
-      "failedRules": 0,
-      "failedChecks": 0,
       "passedRules": 1727,
-      "passedChecks": 18408,
+      "failedRules": 0,
+      "passedChecks": 18781,
+      "failedChecks": 0,
       "ruleSummaries": []
     },
     "axe": {
       "violations": 0,
       "passes": 21,
       "incomplete": 0,
+      "overflowPx": 0,
       "violationIds": []
     },
     "axe320": {
       "violations": 0,
-      "passes": 22,
+      "passes": 21,
+      "incomplete": 0,
       "overflowPx": 0,
       "violationIds": []
     },
@@ -50,5 +52,16 @@
       "warnCount": 0,
       "findings": []
     }
+  },
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "sourceFidelity": {
+    "scope": "Condensed reading edition. Chart percentages, volume metrics, row and column headers, captions and specified qualifiers checked against transcribed source facts.",
+    "plotCount": 21,
+    "htmlMatched": true,
+    "pdfMatched": true,
+    "sourceSha256": "c0c432345a4c3127a011249a941420c1b636dd7bc75d7ed485668b9a32ab1589",
+    "htmlSha256": "5f838378d3d249090ef1d47c4d39272689129d81bde2acfcbeed7377b953c697",
+    "pdfSha256": "1408afae4bd2acec03674eb4ce2b7da34518455668557afea9d8868c01d11e50"
   }
 }

@@ -1,0 +1,131 @@
+{
+  "title": "Can you still add a fourth facility?",
+  "checkedOn": "2026-12-26",
+  "scope": "Independent practice exercise for repeated fields on the May 2025 Maine MDS corporate registration sheet. It cannot request access, submit data, create a signature or replace the original instructions.",
+  "sourceUrl": "https://usm.maine.edu/cutler/wp-content/uploads/sites/478/2025/06/SMS_RCA_ALS_Corporate-user-registration.pdf",
+  "sourceId": "cutler_web_06",
+  "sha256": {
+    "source": "6405f99c96afa9b4616c00511a5967231e075064154e99b7e244b7e684dc3bc7",
+    "priorHtml": "360a1b6a55b364d465707a9f005015ae4a4501e12ec4a364952fade440971f09",
+    "priorPdf": "33d71ee5805ddd67a5620bb1b66c3ff3ee90387a21eecec3446dd14ed0ea737b",
+    "html": "1b42c5bff731e84d8eebb0a1b2980c5c1c92c16396acea9082a9f7704d311032",
+    "pdf": "355cb39705dd136f4d4109f91268d4e18ef2b5cce16f5e0572f6922e25aa36ea"
+  },
+  "grid": {
+    "rows": 5,
+    "fields": [
+      "Facility Name",
+      "Facility Provider Number of NPI",
+      "Administrator Name",
+      "Administrator Signature",
+      "Administrator Email"
+    ],
+    "edges": 71,
+    "blankCells": 25,
+    "shared": [
+      "Corporation Name",
+      "Corporate User Name and email"
+    ],
+    "method": "Count each horizontal and vertical border segment in the original grid, locate each heading and confirm blank cells and the per-facility signature requirement."
+  },
+  "heldDraft": {
+    "htmlExampleRows": 3,
+    "pdfExampleRows": 3,
+    "disposition": "Earlier reading copies remain on hold. They have only three examples and change the second heading to Facility Provider Number or NPI."
+  },
+  "ownerQuestions": [
+    "What identifier does Facility Provider Number of NPI require?",
+    "How should an owner’s signature be recorded in the Administrator Signature column?"
+  ],
+  "practice": "Two preset sites and two example signer roles. The saved file is a fictional text sample. The page accepts only exact practice content. No form submission or registration.",
+  "browserCheck": {
+    "engine": "Chromium, offline",
+    "widths": [
+      320,
+      1280
+    ],
+    "keyboard": [
+      "Check empty row",
+      "Missing code",
+      "Mismatched code",
+      "Missing signer",
+      "Correct entry",
+      "Save",
+      "Reset",
+      "Reopen",
+      "Reject changed example"
+    ],
+    "axeCore": {
+      "320": {
+        "before": {
+          "violations": 0,
+          "passes": 31,
+          "incomplete": [],
+          "overflow": 0,
+          "details": []
+        },
+        "missing": {
+          "violations": 0,
+          "passes": 31,
+          "incomplete": [],
+          "overflow": 0,
+          "details": []
+        },
+        "open": {
+          "violations": 0,
+          "passes": 33,
+          "incomplete": [],
+          "overflow": 0,
+          "details": []
+        }
+      },
+      "1280": {
+        "before": {
+          "violations": 0,
+          "passes": 31,
+          "incomplete": [],
+          "overflow": 0,
+          "details": []
+        },
+        "missing": {
+          "violations": 0,
+          "passes": 31,
+          "incomplete": [],
+          "overflow": 0,
+          "details": []
+        },
+        "open": {
+          "violations": 0,
+          "passes": 33,
+          "incomplete": [],
+          "overflow": 0,
+          "details": []
+        }
+      }
+    },
+    "rowHeaders": 5,
+    "columnHeadersIncludingRowNumber": 6,
+    "dataCells": 25,
+    "staticBlankCells": 25,
+    "printBlankCells": 25,
+    "persistentBrowserStorage": false
+  },
+  "veraPDF": {
+    "version": "1.30.2",
+    "profile": "PDF/UA-2",
+    "passedRules": 1727,
+    "failedRules": 0,
+    "passedChecks": 11284,
+    "failedChecks": 0
+  },
+  "printSourceQa": {
+    "pageCount": 1,
+    "stage1Failed": 0,
+    "stage2SpeechDryRunFailed": 0,
+    "warnings": 0
+  },
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "contentOwnerApproval": false,
+  "releaseStatus": "Independent draft. No confirmation from a form owner or readers."
+}

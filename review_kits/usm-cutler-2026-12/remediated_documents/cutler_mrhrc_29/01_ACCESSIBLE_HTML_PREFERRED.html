@@ -121,7 +121,12 @@
     a.skip-link { display: none; }
     .table-wrap { overflow: visible; }
     tr, .callout { break-inside: avoid; }
-    h2, h3 { break-after: avoid; }
+    h2, h3, caption { break-after: avoid; }
+    .offline-copy { display: none; }
+    .meta-grid { grid-template-columns: 1fr 1fr; }
+    .table-wrap { break-inside: avoid; }
+    h2 { margin-top: 1rem; }
+    footer.doc-footer { margin-top: 1rem; }
   }
 </style>
 </head>
@@ -185,29 +190,29 @@
           <h2 id="services">CAH Service Line Data (Figures 2 to 4)</h2>
           <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 3: CAH Service Lines Offered (2024)">
             <table>
-              <caption>Table 3. Hospital Inpatient, Behavioral Health / Specialty, and Outpatient Service Lines (n = 1,296)</caption>
+              <caption>Table 3. CAH Service Lines by Category (Figures 2–4, n = 1,296)</caption>
               <thead>
                 <tr>
-                  <th scope="col">Category</th>
                   <th scope="col">Service Line</th>
+                  <th scope="col">Category</th>
                   <th scope="col">CAHs Providing Service (%)</th>
                 </tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Hospital Inpatient</th><td>Swing Beds</td><td>95%</td></tr>
-                <tr><th scope="row">Hospital Inpatient</th><td>Inpatient Surgery</td><td>58%</td></tr>
-                <tr><th scope="row">Hospital Inpatient</th><td>Inpatient Hospice</td><td>42%</td></tr>
-                <tr><th scope="row">Hospital Inpatient</th><td>Labor and Delivery</td><td>28%</td></tr>
-                <tr><th scope="row">Behavioral Health &amp; Specialty</th><td>Obstetrics / Gynecology</td><td>44%</td></tr>
-                <tr><th scope="row">Behavioral Health &amp; Specialty</th><td>Psychiatric / Outpatient Counseling</td><td>43%</td></tr>
-                <tr><th scope="row">Behavioral Health &amp; Specialty</th><td>Oncology / Cancer Care</td><td>34%</td></tr>
-                <tr><th scope="row">Behavioral Health &amp; Specialty</th><td>Outpatient Substance Use Services</td><td>20%</td></tr>
-                <tr><th scope="row">Outpatient &amp; Other</th><td>Radiology</td><td>99%</td></tr>
-                <tr><th scope="row">Outpatient &amp; Other</th><td>Outpatient Surgery</td><td>76%</td></tr>
-                <tr><th scope="row">Outpatient &amp; Other</th><td>Rural Health Clinic (RHC)</td><td>72%</td></tr>
-                <tr><th scope="row">Outpatient &amp; Other</th><td>Cardiac Rehabilitation</td><td>58%</td></tr>
-                <tr><th scope="row">Outpatient &amp; Other</th><td>Skilled Nursing Facility</td><td>33%</td></tr>
-                <tr><th scope="row">Outpatient &amp; Other</th><td>Ambulance Services</td><td>32%</td></tr>
+                <tr><th scope="row">Swing Beds</th><td>Hospital Inpatient</td><td>95%</td></tr>
+                <tr><th scope="row">Inpatient Surgery</th><td>Hospital Inpatient</td><td>58%</td></tr>
+                <tr><th scope="row">Inpatient Hospice</th><td>Hospital Inpatient</td><td>42%</td></tr>
+                <tr><th scope="row">Labor and Delivery</th><td>Hospital Inpatient</td><td>28%</td></tr>
+                <tr><th scope="row">Obstetrics / Gynecology</th><td>Behavioral Health &amp; Specialty</td><td>44%</td></tr>
+                <tr><th scope="row">Psychiatric / Outpatient Counseling</th><td>Behavioral Health &amp; Specialty</td><td>43%</td></tr>
+                <tr><th scope="row">Oncology / Cancer Care</th><td>Behavioral Health &amp; Specialty</td><td>34%</td></tr>
+                <tr><th scope="row">Outpatient Substance Use Services</th><td>Behavioral Health &amp; Specialty</td><td>20%</td></tr>
+                <tr><th scope="row">Radiology</th><td>Outpatient &amp; Other</td><td>99%</td></tr>
+                <tr><th scope="row">Outpatient Surgery</th><td>Outpatient &amp; Other</td><td>76%</td></tr>
+                <tr><th scope="row">Rural Health Clinic (RHC)</th><td>Outpatient &amp; Other</td><td>72%</td></tr>
+                <tr><th scope="row">Cardiac Rehabilitation</th><td>Outpatient &amp; Other</td><td>58%</td></tr>
+                <tr><th scope="row">Skilled Nursing Facility</th><td>Outpatient &amp; Other</td><td>33%</td></tr>
+                <tr><th scope="row">Ambulance Services</th><td>Outpatient &amp; Other</td><td>32%</td></tr>
               </tbody>
             </table>
           </div>
@@ -217,7 +222,7 @@
           <h2 id="payment">Quality Payment Model Participation (Figure 5)</h2>
           <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 4: Quality Payment Model Participation (2024)">
             <table>
-              <caption>Table 4. CAH Participation in Quality Payment Models (Select All That Applied, n = 1,296)</caption>
+              <caption>Table 4. CAH Participation in Quality Payment Models (Figure 5, select all that applied, n = 1,296)</caption>
               <thead>
                 <tr>
                   <th scope="col">Payment / Demonstration Model</th>
@@ -226,19 +231,20 @@
               </thead>
               <tbody>
                 <tr><th scope="row">Medicare ACO</th><td>45%</td></tr>
+                <tr><th scope="row">Medicare Advantage ACO</th><td>28%</td></tr>
+                <tr><th scope="row">Medicaid ACO</th><td>27%</td></tr>
                 <tr><th scope="row">Commercial Insurance ACO</th><td>29%</td></tr>
-                <tr><th scope="row">Patient-Centered Medical Home (PCMH)</th><td>28%</td></tr>
-                <tr><th scope="row">Medicare Advantage ACO</th><td>27%</td></tr>
-                <tr><th scope="row">Medicaid ACO</th><td>15%</td></tr>
+                <tr><th scope="row">Patient-Centered Medical Home (PCMH)</th><td>15%</td></tr>
               </tbody>
             </table>
           </div>
           <p>For more information, contact Megan Lahr at <a href="mailto:lahrx074@umn.edu">lahrx074@umn.edu</a> or visit the <a href="https://www.flexmonitoring.org/">Flex Monitoring Team Website</a>.</p>
+          <p>The findings and views are those of the authors. No endorsement by FORHP, HRSA or HHS is intended or implied.</p>
         </section>
       
   </main>
   <footer class="doc-footer">
-    <p>Accessible HTML edition remediated from the Flex Monitoring Team 2024 National CAH Quality Inventory &amp; Assessment National Report (2 pages). Original PDF preserved as <code>00_ORIGINAL_SOURCE.pdf</code>.</p>
+    <p>Condensed reading edition with data tables from the Flex Monitoring Team 2024 National CAH Quality Inventory &amp; Assessment National Report (2 pages). <a href="https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/2024_Assessment_National_Report.pdf">Publisher’s report (PDF)</a><span class="offline-copy"> · <a href="00_ORIGINAL_SOURCE.pdf">Local original (PDF)</a></span>. This independent draft awaits human review.</p>
   </footer>
 </body>
 </html>

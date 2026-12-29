@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'none'; base-uri 'none'; connect-src 'none'; form-action 'none'">
+<title>Checking chart values against their labels | AlloFlow</title>
+<meta name="description" content="Compare corrected hospital data with original figures, then check two historical Maine tables.">
+<style>*{box-sizing:border-box}
+:root{color-scheme:light;--paper:#fff;--fog:#f3f6f5;--ink:#152f3c;--soft:#3c5962;--teal:#005f56;--sea:#dff2ec;--deep:#103947;--ochre:#864712;--sand:#fff3db;--line:#bacdc9;--serif:Georgia,"Times New Roman",serif;--sans:"Segoe UI",Arial,sans-serif}
+body{margin:0;font-family:var(--sans);font-size:1.08rem;line-height:1.6;background:var(--fog);color:var(--ink);overflow-wrap:anywhere}
+a{color:#005c71;text-underline-offset:.18em;text-decoration-thickness:.075em}
+a:hover{color:#843400;text-decoration-thickness:.13em}
+a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #8a3900;outline-offset:4px;box-shadow:0 0 0 4px white}
+.skip{position:absolute;top:-8rem;left:.75rem;padding:.6rem .9rem;background:white;color:var(--ink);z-index:10}
+.skip:focus{top:.8rem}
+::selection{background:#ffd382;color:#122d37}
+h1,h2,h3,h4,p,ol,ul,blockquote,dl,dd,figure{margin:0}
+h1,h2{font-family:var(--serif);font-weight:500;line-height:1.13;text-wrap:balance;letter-spacing:-.025em}
+h1{font-size:clamp(2.1rem,5.2vw,3.7rem);max-width:26ch}
+h2{font-size:clamp(1.75rem,3.2vw,2.35rem);margin-bottom:1rem}
+h3{font-size:1.24rem;line-height:1.32;margin:1.35rem 0 .48rem}
+h4{font-size:1.05rem;margin:1rem 0 .3rem}
+p+p,p+ul,p+ol,ul+p,ol+p{margin-top:.78rem}
+p,li{max-width:78ch}
+ul,ol{padding-left:1.35rem}
+li+li{margin-top:.4rem}
+li::marker{color:var(--teal);font-weight:700}
+.small,small{font-size:.93rem;color:var(--soft);line-height:1.5}
+.super{letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;line-height:1.5;font-weight:700;color:var(--teal);margin-bottom:.7rem}
+header .super,.mast a{color:#bfefe1}
+.mast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.2rem;margin-bottom:1.7rem;color:#e3efef;font-size:.95rem}
+.brand{display:inline-flex;gap:.68rem;align-items:center;font-weight:700;font-size:1.16rem;letter-spacing:-.01em}
+.brand::before{display:inline-block;content:"";width:.68rem;height:.68rem;background:#fbc37c;transform:rotate(45deg)}
+.lead{font-size:clamp(1.12rem,2.3vw,1.32rem);line-height:1.48;max-width:62ch;margin-top:1.2rem}
+.container{width:min(100%,65rem);margin:0 auto;background:var(--paper)}
+header,main>section,footer,nav{padding:clamp(1.35rem,5vw,3.4rem)}
+header{background:var(--deep);color:white;border-top:.4rem solid #e9af61}
+header a{color:#cdfff4}
+header a:hover{color:#ffe0a6}
+header .lead{color:#e1eeef}
+nav{display:flex;flex-wrap:wrap;align-items:center;column-gap:1.4rem;row-gap:.32rem;padding-block:.8rem;background:var(--sea)}
+nav a{font-weight:650;color:#004c48;display:inline-block;padding-block:.28rem;font-size:1rem}
+main>section+section{border-top:1px solid var(--line)}
+section{scroll-margin:1rem}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:.94rem;padding-block:1.3rem}
+aside,.aside,blockquote{margin-top:1.25rem;border-left:4px solid var(--teal);background:var(--sea);padding:1rem 1.25rem}
+aside>:first-child,blockquote>:first-child,.panel>:first-child{margin-top:0}
+.warn{background:var(--sand);border-color:#a4510c}
+.warn .super,.warn strong:first-child,.hold{color:#783b0c}
+.rule{border-top:1px solid var(--line);padding-top:1.25rem;margin-top:1.5rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem}
+.panel{border-top:3px solid var(--teal);padding-top:.8rem}
+.panel h3,.panel h4{margin-top:0}
+table{border-collapse:collapse;width:100%;margin:.9rem 0 1rem;line-height:1.47;font-size:1rem}
+th,td{text-align:left;vertical-align:top;padding:.76rem .72rem;border-bottom:1px solid var(--line)}
+th{font-weight:650}
+thead th{font-size:.95rem;background:#174353;color:white;border:none}
+tbody tr:nth-child(even){background:#f3f7f6}
+tfoot th,tfoot td{background:var(--sea);font-weight:700}
+td.num,th.num{font-variant-numeric:tabular-nums;text-align:right}
+caption{text-align:left;font-weight:650;color:var(--teal);padding:.1rem 0 .67rem}
+cite{font-style:normal}
+details{border:1px solid var(--line);margin-top:1rem;padding:0 1rem;background:white}
+summary{cursor:pointer;font-weight:650;color:#005d54;padding-block:.85rem}
+details[open]{padding-bottom:1rem}
+summary::marker{color:var(--teal)}
+summary:hover{text-decoration:underline;text-underline-offset:.23rem}
+details[open] summary{border-bottom:1px solid var(--line);margin-bottom:1rem}
+code{font-family:Consolas,monospace;font-size:.9em}
+@media(max-width:43rem){.grid{grid-template-columns:1fr;gap:1.25rem}.mast{margin-bottom:1.3rem}th,td{padding:.55rem .4rem}body{font-size:1rem}header,main>section,footer,nav{padding-inline:1.12rem}table,thead th{font-size:.935rem}.super{letter-spacing:.08em}.panel{padding-top:.75rem}details,aside,.aside,blockquote{padding-inline:.84rem}}
+@media(forced-colors:active){a,summary,button{forced-color-adjust:auto}aside,.panel,header,footer,nav,th,td{border:1px solid CanvasText}}
+@page{size:letter;margin:.62in}
+@media print{
+:root{--paper:white;--fog:white}body{background:white;color:#102d39;font-size:10.8pt;line-height:1.39;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.container{width:100%;max-width:none;margin:0}.skip,nav,.noprint{display:none!important}
+header,footer,main>section{padding:13pt 0}header{color:#143945;background:white;border-top:4pt solid var(--teal);border-bottom:1pt solid var(--teal)}
+header .lead,header .mast,header .super,header a{color:#163f4d}
+.brand::before{background:#146459}
+h1{font-size:27pt;max-width:34ch}h2{font-size:19pt;margin-bottom:7pt}h3{font-size:13pt;margin-top:12pt}h4{font-size:11pt}
+.lead{font-size:12pt;margin-top:8pt}.mast{margin-bottom:12pt}.super{font-size:8.7pt;margin-bottom:5pt}
+.small,small,footer{font-size:9.5pt}
+h1,h2,h3,h4,caption,.super,summary{break-after:avoid}
+p,li{orphans:2;widows:2}tr,aside,blockquote,.panel{break-inside:avoid}
+th,td{font-size:9.7pt;padding:5pt}thead th{font-size:9.6pt}
+details{padding:0 8pt}summary{padding:5pt 0}
+table,.grid{margin-block:8pt}aside,blockquote,.aside{padding:9pt 12pt;margin-top:9pt}
+a{color:#004f61}
+}
+
+.container{max-width:57rem}main>section{padding-block:2.1rem}header{padding-bottom:2rem}
+.links{display:flex;gap:.25rem 1.3rem;flex-wrap:wrap;margin-top:1rem}.links a{font-weight:650;display:inline-block;padding-block:.4rem}
+.changes th:first-child{width:53%}.changes tbody td:last-child{color:#015b52;font-weight:700;font-variant-numeric:tabular-nums}
+.housing{table-layout:fixed}h2{font-size:clamp(1.7rem,3vw,2.15rem)}
+@media(max-width:40rem){.changes th:first-child{width:43%}th,td{padding:.62rem .24rem}table{font-size:.94rem}}
+@media print{section{break-inside:avoid}.links{display:none}header{padding-block:8pt}main>section{padding-block:9pt}#maine,#method{line-height:1.32}#method li+li{margin-top:4pt}#method .rule{padding-top:7pt;margin-top:9pt}footer{padding-block:5pt;break-before:avoid}h2{font-size:17pt}.super{letter-spacing:normal}}
+
+@media screen and (forced-colors:active){
+  body,header,footer,nav,thead th,.feedback,.letter,.historical,tbody tr:nth-child(even){color:CanvasText!important;background:Canvas!important}
+  header *,footer *{color:CanvasText!important}
+  a,header a,.mast a,nav a,a.btn,footer a{color:LinkText!important;background:Canvas!important}
+  button,#size,button.light{color:ButtonText!important;background:ButtonFace!important;border:2px solid ButtonText!important}
+  button[aria-pressed=true],label:has(input:checked){outline:2px solid Highlight;outline-offset:1px}
+  table th,table td{border:1px solid CanvasText}
+  :focus-visible{outline:3px solid Highlight!important;outline-offset:3px}
+}
+@media screen and (max-width:39rem){
+  .housing{table-layout:auto}
+  .housing thead th:first-child{width:29%}
+  .housing tbody tr:not(:first-child) td{white-space:nowrap}
+  #maine{padding-inline:.8rem}
+}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="container">
+<header>
+<div class="mast"><span class="brand">AlloFlow</span><span>Source review &nbsp; / &nbsp; December 26, 2026</span></div>
+<p class="super">Flex Monitoring Team &nbsp; / &nbsp; 2023–2025 reports</p>
+<h1>Which service does 7% belong to?</h1>
+<p class="lead">In 2025, 7% of responding Critical Access Hospitals offered outpatient substance use services by telehealth. For obstetrics and gynecology it was 2%. Our earlier drafts switched those labels. Both numbers appeared in the files, so a simple count missed the error.</p>
+</header>
+<nav aria-label="Review sections"><a href="index.html">All examples</a><a href="#year-2025">2025</a><a href="#year-2024">2024</a><a href="#year-2023">2023</a><a href="#maine">Maine tables</a><a href="#method">How we checked</a></nav>
+<main id="main" tabindex="-1">
+<section id="year-2025">
+<p class="super">National report &nbsp; / &nbsp; 2025</p>
+<h2>Five corrections across two charts</h2>
+<p><a href="remediated_documents/cutler_mrhrc_19/00_ORIGINAL_SOURCE.pdf#page=2">Figure 3 on page 2</a> separates in-person care from telehealth. The last column in our service table is telehealth. <a href="remediated_documents/cutler_mrhrc_19/00_ORIGINAL_SOURCE.pdf#page=3">Figure 5 on page 3</a> lists payment models. Hospitals could select more than one.</p>
+<table class="changes">
+<caption>2025 changes in both reading formats, 1,271 responding hospitals</caption>
+<thead><tr><th scope="col">Chart label</th><th scope="col" class="num">Old draft</th><th scope="col" class="num">Source and repair</th></tr></thead>
+<tbody>
+<tr><th scope="row">Outpatient Substance Use Services (telehealth)</th><td class="num">2%</td><td class="num">7%</td></tr>
+<tr><th scope="row">Obstetrics / Gynecology (telehealth)</th><td class="num">7%</td><td class="num">2%</td></tr>
+<tr><th scope="row">Medicare Advantage ACO</th><td class="num">28%</td><td class="num">29%</td></tr>
+<tr><th scope="row">Medicaid ACO</th><td class="num">14%</td><td class="num">28%</td></tr>
+<tr><th scope="row">Patient-Centered Medical Home (PCMH)</th><td class="num">29%</td><td class="num">14%</td></tr>
+</tbody></table>
+<p><strong>32 plotted percentages checked</strong> in the condensed HTML and tagged PDF, including unchanged values. The review also checks table headings and volume measures.</p>
+<div class="links"><a href="remediated_documents/cutler_mrhrc_19/01_ACCESSIBLE_HTML_PREFERRED.html">2025 reading edition</a><a href="remediated_documents/cutler_mrhrc_19/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">2025 tagged PDF</a><a href="remediated_documents/cutler_mrhrc_19/03_VALIDATION_SUMMARY.html">2025 check report</a></div>
+</section>
+<section id="year-2024">
+<p class="super">National report &nbsp; / &nbsp; 2024</p>
+<h2>Three corrections to payment models</h2>
+<p><a href="remediated_documents/cutler_mrhrc_29/00_ORIGINAL_SOURCE.pdf#page=2">Figure 5 on page 2</a> lists payment models. Hospitals could select more than one.</p>
+<table class="changes">
+<caption>2024 changes in both reading formats, 1,296 responding hospitals</caption>
+<thead><tr><th scope="col">Chart label</th><th scope="col" class="num">Old draft</th><th scope="col" class="num">Source and repair</th></tr></thead>
+<tbody>
+<tr><th scope="row">Medicare Advantage ACO</th><td class="num">27%</td><td class="num">28%</td></tr>
+<tr><th scope="row">Medicaid ACO</th><td class="num">15%</td><td class="num">27%</td></tr>
+<tr><th scope="row">Patient-Centered Medical Home (PCMH)</th><td class="num">28%</td><td class="num">15%</td></tr>
+</tbody></table>
+<p><strong>22 plotted percentages checked</strong> in the condensed HTML and tagged PDF, including unchanged values. The review also checks table headings and volume measures.</p>
+<div class="links"><a href="remediated_documents/cutler_mrhrc_29/01_ACCESSIBLE_HTML_PREFERRED.html">2024 reading edition</a><a href="remediated_documents/cutler_mrhrc_29/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">2024 tagged PDF</a><a href="remediated_documents/cutler_mrhrc_29/03_VALIDATION_SUMMARY.html">2024 check report</a></div>
+</section>
+<section id="year-2023">
+<p class="super">National report &nbsp; / &nbsp; 2023</p>
+<h2>Three corrections to payment models</h2>
+<p><a href="remediated_documents/cutler_mrhrc_30/00_ORIGINAL_SOURCE.pdf#page=2">Figure 5 on page 2</a> lists payment models. Hospitals could select more than one.</p>
+<table class="changes">
+<caption>2023 changes in both reading formats, 1,221 responding hospitals</caption>
+<thead><tr><th scope="col">Chart label</th><th scope="col" class="num">Old draft</th><th scope="col" class="num">Source and repair</th></tr></thead>
+<tbody>
+<tr><th scope="row">Medicaid ACO</th><td class="num">14%</td><td class="num">26%</td></tr>
+<tr><th scope="row">Commercial Insurance ACO</th><td class="num">26%</td><td class="num">28%</td></tr>
+<tr><th scope="row">Patient-Centered Medical Home (PCMH)</th><td class="num">28%</td><td class="num">14%</td></tr>
+</tbody></table>
+<p><strong>21 plotted percentages checked</strong> in the condensed HTML and tagged PDF, including unchanged values. The review also checks table headings and volume measures.</p>
+<div class="links"><a href="remediated_documents/cutler_mrhrc_30/01_ACCESSIBLE_HTML_PREFERRED.html">2023 reading edition</a><a href="remediated_documents/cutler_mrhrc_30/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">2023 tagged PDF</a><a href="remediated_documents/cutler_mrhrc_30/03_VALIDATION_SUMMARY.html">2023 check report</a></div>
+</section>
+<section id="maine">
+<p class="super">Maine &nbsp; / &nbsp; Historical data</p>
+<h2>Follow two examples back to the Maine report</h2>
+<p>In the <a href="caregiver.html#table">caregiver guide</a>, two rows from Table 7 pair each program with people served and dollars spent in <strong>federal</strong> fiscal year 2023. Compare them with <a href="remediated_documents/cutler_disability_doc1/00_ORIGINAL_SOURCE.pdf#page=21">page 21 of the Maine report (PDF)</a>.</p>
+<p>Table 9 spans <a href="remediated_documents/cutler_disability_doc1/00_ORIGINAL_SOURCE.pdf#page=24">page 24</a> and <a href="remediated_documents/cutler_disability_doc1/00_ORIGINAL_SOURCE.pdf#page=25">page 25</a>. It uses <strong>state</strong> fiscal year 2023. Here the people served are monthly averages. The report lists covered services separately.</p>
+<table class="housing">
+<caption>Two state-funded programs in Table 9, state fiscal year 2023</caption>
+<thead><tr><th scope="col">Measure</th><th scope="col">Independent Housing with Services Program</th><th scope="col">Affordable Assisted Living Program</th></tr></thead>
+<tbody>
+<tr><th scope="row">Policy or contract</th><td>OADS Policy Manual Section 62</td><td>DHHS contract</td></tr>
+<tr><th scope="row">Average people served per month</th><td>92</td><td>169</td></tr>
+<tr><th scope="row">Total spending for the year</th><td>$569,240</td><td>$2,949,691</td></tr>
+<tr><th scope="row">Average monthly cost per person</th><td>$516</td><td>$1,454</td></tr>
+</tbody></table>
+<p class="small">OADS is Maine’s Office of Aging and Disability Services. DHHS is the Department of Health and Human Services. These selected columns explain the report. They cannot establish current benefits or eligibility.</p>
+<h3>What changed in the 51-page report?</h3>
+<p>The earlier conversion ran the Table 7 columns together and lost Section 62 from Table 9. The <a href="remediated_documents/cutler_disability_doc1/01_ACCESSIBLE_HTML_PREFERRED.html">rebuilt reading edition</a> pairs each program’s figures with a table of covered services. Compare the <a href="remediated_documents/cutler_disability_doc1/01_ACCESSIBLE_HTML_PREFERRED.html#table-7">five community programs</a> and the <a href="remediated_documents/cutler_disability_doc1/01_ACCESSIBLE_HTML_PREFERRED.html#table-9-services">housing policies</a>.</p>
+<p>For each program, check who paid, how many people were served and whether the amount covers a year or a month. The two Adult Day Services rows in <a href="remediated_documents/cutler_disability_doc1/01_ACCESSIBLE_HTML_PREFERRED.html#table-8">Table 8</a> show why the funding source matters.</p>
+<aside class="warn"><strong>Two source questions remain.</strong> Page 21 prints “0/4/01/2022” for the SHIP start date and “Disease of Related Dementia” in one name. The reading edition keeps both. The short caregiver guide uses “or.” Confirm these with the content owner. All versions await human review.</aside>
+<div class="links"><a href="remediated_documents/cutler_disability_doc1/03_VALIDATION_SUMMARY.html">Review the six formats</a><a href="remediated_documents/cutler_disability_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">Tagged report (PDF)</a><a href="ltss_source_facts.json">Maine reference cells (JSON)</a></div>
+</section>
+<section id="method">
+<h2>How we checked the repairs</h2>
+<ol>
+<li>Read the original graphics, legends and page numbers. Save the expected labels, series, units and values separately from the converted files. Record a file fingerprint for each source.</li>
+<li>Compare each expected row and column with the HTML cells and again with the cells in the tagged PDF. Check the reporting year, denominators and qualifications. The revised hospital drafts match all 75 plotted percentages after 11 corrections.</li>
+<li>Keep content checks separate from software tests. Ask an independent reviewer to compare the original, navigate the drafts with assistive technology and retest any correction before release.</li>
+</ol>
+<p class="small rule">ACO means accountable care organization. The original publishers supplied the reports. AlloFlow prepared these independent drafts and is responsible for the conversion errors. Results apply only to the listed cases. Human acceptance is pending.</p>
+<div class="links"><a href="source_facts.json">Source facts (JSON)</a><a href="caregiver-checks.json">Guide checks (JSON)</a><a href="caregiver.html#review">Try a switched count</a><a href="caregiver-pilot.html">Proposed pilot</a></div>
+</section></main><footer>AlloFlow &nbsp; / &nbsp; Independent working examples &nbsp; / &nbsp; No endorsement implied</footer></div>
+</body></html>

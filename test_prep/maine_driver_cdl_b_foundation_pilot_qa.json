@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "packId": "maine-driver-cdl-b-foundation-pilot",
+  "libraryId": "maine-driver-cdl-b-foundation-pilot-learning-library",
+  "version": "1.0.0-internal-preview",
+  "status": "pass",
+  "generatedAt": "2026-12-28",
+  "metrics": {
+    "itemCount": 100,
+    "domainCounts": {
+      "cdl-maine-rules": 20,
+      "cdl-safe-driving": 20,
+      "cdl-inspection-control": 20,
+      "cdl-air-brakes": 20,
+      "cdl-passenger-cargo": 20
+    },
+    "answerDistribution": [
+      25,
+      25,
+      25,
+      25
+    ],
+    "verifiedRoutinesPassed": 12,
+    "verifiedRoutinesTotal": 12,
+    "chapterCount": 5,
+    "sectionCount": 20,
+    "knowledgeCheckCount": 20,
+    "flashcardCount": 20,
+    "workshopCount": 3,
+    "nearDuplicatePromptPairs": 0,
+    "crossPackOverlaps": 0,
+    "scannedPeerPacks": [
+      "hiset_complete_foundation_pilot.json",
+      "casas_nrs_efl_foundation_pilot.json",
+      "uscis_citizenship_foundation_pilot.json",
+      "maine_cna_medical_foundation_pilot.json",
+      "accuplacer_college_transitions_foundation_pilot.json"
+    ],
+    "blueprintCoreStatus": "pass"
+  },
+  "blueprintCoverage": {
+    "schemaVersion": 1,
+    "packId": "maine-driver-cdl-b-foundation-pilot",
+    "packVersion": "1.0.0-internal-preview",
+    "blueprintLabel": "Maine BMV Motorist Handbook & FMCSA CDL Class B (General Knowledge, Air Brakes, Passenger/Cargo) Public Domains",
+    "itemCount": 100,
+    "units": {
+      "declaredCount": 5,
+      "representedCount": 5,
+      "missing": [],
+      "itemsPerUnit": {
+        "cdl-maine-rules": 20,
+        "cdl-safe-driving": 20,
+        "cdl-inspection-control": 20,
+        "cdl-air-brakes": 20,
+        "cdl-passenger-cargo": 20
+      }
+    },
+    "topics": {
+      "universeDeclared": true,
+      "declaredCount": 20,
+      "representedCount": 20,
+      "coveragePercent": 100,
+      "missing": [],
+      "offBlueprint": [],
+      "observedCount": 20,
+      "minItemsPerDeclaredTopic": 5,
+      "medianItemsPerDeclaredTopic": 5,
+      "itemsPerTopic": {
+        "CDL1.1": 5,
+        "CDL1.2": 5,
+        "CDL1.3": 5,
+        "CDL1.4": 5,
+        "CDL2.1": 5,
+        "CDL2.2": 5,
+        "CDL2.3": 5,
+        "CDL2.4": 5,
+        "CDL3.1": 5,
+        "CDL3.2": 5,
+        "CDL3.3": 5,
+        "CDL3.4": 5,
+        "CDL4.1": 5,
+        "CDL4.2": 5,
+        "CDL4.3": 5,
+        "CDL4.4": 5,
+        "CDL5.1": 5,
+        "CDL5.2": 5,
+        "CDL5.3": 5,
+        "CDL5.4": 5
+      }
+    },
+    "answerBalance": {
+      "keyedItemCount": 100,
+      "counts": {
+        "0": 25,
+        "1": 25,
+        "2": 25,
+        "3": 25
+      },
+      "dominantSharePercent": 25
+    },
+    "testWiseness": {
+      "keyedItemCount": 100,
+      "keyCycleSharePercent": 19.2,
+      "keyLongestSharePercent": 51,
+      "keyLongerByQuarterSharePercent": 1,
+      "distractorRationaleCount": 300,
+      "distinctDistractorRationaleCount": 300,
+      "repeatedDistractorRationaleSharePercent": 0.3,
+      "largestSharedChoiceSet": 1,
+      "advisories": [],
+      "note": "Advisory only. The Hub presents choices in a per-session order, which removes the position cue for learners; length and rationale cues are authoring backlog."
+    },
+    "library": {
+      "chapters": 5,
+      "sections": 20,
+      "knowledgeChecks": 20,
+      "flashcards": 20,
+      "memoryAids": 5,
+      "diagrams": 5,
+      "diagramPlacements": 5,
+      "glossaryTerms": 25,
+      "constructedResponseWorkshops": 3,
+      "topicDiagnosticRoutes": 20,
+      "remediationPlaybooks": 5,
+      "studySessionPlans": 10,
+      "spacedReviewPlans": 2,
+      "sourceCatalog": 4
+    },
+    "emptyLibraryLayers": [],
+    "lessonDepth": {
+      "chapterCount": 5,
+      "sectionCount": 20,
+      "sectionsPerChapter": 4
+    },
+    "crossReferences": {
+      "checked": 870,
+      "unresolvedCount": 0,
+      "unresolved": {},
+      "examples": []
+    },
+    "gaps": [],
+    "assessment": "structurally-complete",
+    "boundary": "Structural blueprint coverage only. Not content validity, fairness, accessibility conformance, rights clearance, psychometric quality, score meaning, or release eligibility."
+  },
+  "findings": []
+}
