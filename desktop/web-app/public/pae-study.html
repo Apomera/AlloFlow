@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'; media-src 'self' blob:; img-src data:; style-src 'sha256-cd+Yp7+0ymAP8QlDCW2Gpz4nHDSZVmMRnocvPKC6+ao='; script-src 'sha256-apKN9+9AzCxklayMdtb6Q1grc/Lyk5ZXs8mdvTmgWJo='">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; object-src 'none'; connect-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'; media-src 'self' blob:; img-src data:; style-src 'sha256-cd+Yp7+0ymAP8QlDCW2Gpz4nHDSZVmMRnocvPKC6+ao='; script-src 'sha256-apKN9+9AzCxklayMdtb6Q1grc/Lyk5ZXs8mdvTmgWJo='">
   <meta name="description" content="Portland Adult Education Learning Lab Wave B offline suite: 8-Tab Goal Studio, 12 PPS languages, Pre-Literate Phonics Ramp (86 studio clips), 14 Northstar Digital Literacy modules + Practice Certificates, 15-item Adaptive Diagnostic Pre/Post EFL Gain Engine, Timed HiSET Simulated Exam + Essay Workshop, ESOL Role-Plays &amp; Voice Shadowing, 12-Language Phrasebook, CASAS Portland documents, 4-part USCIS naturalization suite, 3 DigLit Sandboxes, 18 SVG Road Signs, 18 Clinical Math drills, 26 Maine DOE WIOA TVM units, and Instructor Quick-Assign QR Playlists.">
   <title>My study dashboard · Adult education · AlloFlow</title>
   <style>:root {
@@ -4426,7 +4426,7 @@ body.pae-audio-bar-active {
       '<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; style-src \'unsafe-inline\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; style-src \'unsafe-inline\'">\n' +
       '<title>' + escHtml(info.title) + ' · PAE</title>\n' +
       openStyle + css + closeStyle + '\n' +
       '</head>\n' +
@@ -7087,7 +7087,7 @@ body.pae-audio-bar-active {
       '<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; style-src \'unsafe-inline\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; style-src \'unsafe-inline\'">\n' +
       '<title>' + escHtml(s.printProgressSlip) + ' · PAE</title>\n' +
       openStyle + css + closeStyle + '\n' +
       '</head>\n' +
@@ -8487,7 +8487,7 @@ body.pae-audio-bar-active {
   }
   function csvCell(value) {
     let text = String(value == null ? '' : value).replace(/\r\n|\r|\n/g, ' ');
-    if (/^[\s]*[=+\-@\t\r]/.test(text)) text = "'" + text;
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(text)) text = "'" + text;
     return '"' + text.replace(/"/g, '""') + '"';
   }
   function el(name, text, className) {
@@ -8676,7 +8676,7 @@ body.pae-audio-bar-active {
     const html = '<!doctype html>\n<html lang="en">\n<head>\n' +
       '<meta charset="utf-8">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; style-src \'unsafe-inline\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; script-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'; style-src \'unsafe-inline\'">\n' +
       '<title>' + escHtml(docTitle) + '</title>\n' +
       openStyle + baseCss + extraCss + closeStyle + '\n' +
       '</head>\n<body>\n' + bodyHtml + '\n</body>\n</html>\n';

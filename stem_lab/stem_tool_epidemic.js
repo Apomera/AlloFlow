@@ -2159,7 +2159,7 @@ window.StemLab = window.StemLab || {
 
   function _epiCsvCell(v) {
     var s = String(v == null ? '' : v);
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 
@@ -6448,7 +6448,7 @@ window.StemLab = window.StemLab || {
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
-          URL.revokeObjectURL(url);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
           announceToSR(__alloT('stem.epidemic.sr_sheet_exported', 'Exported printable zero-PII Epidemic Modeling Lab Sheet HTML.'));
         } catch (_) {}
       };

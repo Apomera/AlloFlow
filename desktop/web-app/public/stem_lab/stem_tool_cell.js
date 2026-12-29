@@ -36483,7 +36483,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                       React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🦠 " + obsCount + "/11 " + __alloT('stem.cell.organisms_observed_unit', 'organisms observed')),
                       React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🔎 " + discCount + " " + __alloT('stem.cell.discoveries_unit', 'discoveries')),
                       React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🧪 19 " + __alloT('stem.cell.lab_modes_unit', 'lab modes')),
-                      React.createElement("button", {
+                      React.createElement("span", { role: "listitem" }, React.createElement("button", {
                         type: "button",
                         "data-cvd-toggle": "1",
                         "aria-pressed": cellCvdSafe ? "true" : "false",
@@ -36494,8 +36494,8 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                         },
                         className: "cell-preset-btn",
                         style: cellCvdSafe ? { background: "#0072B2", color: "#ffffff", borderColor: "#56B4E9" } : undefined
-                      }, (cellCvdSafe ? '\u2713 ' : '') + __alloT('stem.cell.cvd_palette_btn', 'Colorblind Palette')),
-                      React.createElement("button", {
+                      }, (cellCvdSafe ? '\u2713 ' : '') + __alloT('stem.cell.cvd_palette_btn', 'Colorblind Palette'))),
+                      React.createElement("span", { role: "listitem" }, React.createElement("button", {
                         type: "button",
                         "data-cell-export": "notebook",
                         onClick: function() {
@@ -36543,7 +36543,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                         },
                         className: "cell-preset-btn",
                         "aria-label": __alloT('stem.cell.export_notebook_html_aria', 'Export Cell Lab Notebook as printable HTML')
-                      }, '\u2B07 ' + __alloT('stem.cell.export_notebook_html', 'Export Lab Notebook (.html)'))
+                      }, '\u2B07 ' + __alloT('stem.cell.export_notebook_html', 'Export Lab Notebook (.html)')))
                     ),
                     cellCvdSafe && React.createElement("div", {
                       "data-cell-cvd-legend": "1",

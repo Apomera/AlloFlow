@@ -202,7 +202,7 @@
 
   function escapeCsvCell(raw) {
     var s = String(raw == null ? '' : raw).replace(/\r?\n/g, ' ');
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
     return '"' + s.replace(/"/g, '""') + '"';
   }
 

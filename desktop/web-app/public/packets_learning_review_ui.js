@@ -300,7 +300,7 @@
 
     function csvCell(val) {
       var s = String(val == null ? '' : val).replace(/\r\n|\r|\n/g, ' ');
-      if (/^[=+\-@\t]/.test(s)) s = "'" + s;
+      if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
       return '"' + s.replace(/"/g, '""') + '"';
     }
 

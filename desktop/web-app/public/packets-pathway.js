@@ -370,7 +370,7 @@
 
   function csvEscapeCell(v) {
     var s = String(v == null ? '' : v);
-    if (/^[=+@\t\r]|^-(?!\d+(?:\.\d+)?$)/.test(s)) s = "'" + s;
+    if (/^[\s\u00A0\uFEFF]*(?:[=+@|\t\r]|-(?!\d+(?:\.\d+)?$))/.test(s)) s = "'" + s;
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 
@@ -7978,7 +7978,7 @@
           it.attempts, it.itemId, it.target, it.scored === false ? 0 : 1, it.helpMode, it.helpLevel, (it.stepsSeen || []).join('>'),
           it.missedSound, it.teachKind, it.taughtFrom].map(function (v) {
           var s = String(v == null ? '' : v);
-          if (/^[=+@\t\r]|^-(?!\d+(?:\.\d+)?$)/.test(s)) s = "'" + s;
+          if (/^[\s\u00A0\uFEFF]*(?:[=+@|\t\r]|-(?!\d+(?:\.\d+)?$))/.test(s)) s = "'" + s;
           return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
         }).join(','));
       });

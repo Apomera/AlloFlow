@@ -195,7 +195,7 @@ describe('wave 3: remaining teacher surfaces', () => {
     const view = src('view_analysis_source.jsx');
     expect(view).toContain('disabled={isProcessing || openSelectedCount === 0 || analysisAiOff}');
     expect(view).toContain('disabled={isProcessing || openSelectedGrammarCount === 0 || (analysisAiOff && !window.ai?.languageModel)}');
-    expect(view).toContain('disabled={!sourceRefineInstruction.trim() || isProcessing || analysisAiOff}');
+    expect(view).toMatch(/disabled=\{!(?:String\(sourceRefineInstruction \|\| ''\)|sourceRefineInstruction)\.trim\(\) \|\| isProcessing \|\| analysisAiOff\}/);
   });
   it('connected escape room: Generate, repair and playability check are off for everyone without AI', () => {
     const room = src('connected_escape_room_source.jsx');

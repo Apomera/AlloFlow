@@ -1276,7 +1276,7 @@ window.StemLab = window.StemLab || {
       '<!doctype html>',
       '<html lang="en"><head><meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width,initial-scale=1">',
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; connect-src \'none\';">',
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; connect-src \'none\';">',
       '<title>' + gsEscHtml(title) + ' — Playable Game</title>',
       '<style>body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;display:flex;flex-direction:column;align-items:center;padding:16px;gap:12px}h1{margin:0;font-size:1.35rem}#hud{display:flex;flex-wrap:wrap;gap:10px;font-size:.9rem;font-weight:700}#board{display:grid;gap:2px;background:#1e293b;padding:6px;border-radius:12px;border:2px solid #334155}.cell{width:28px;height:28px;display:grid;place-items:center;border-radius:4px;font-size:16px;background:#0b1220;user-select:none}.pad{display:grid;grid-template-columns:repeat(3,48px);gap:6px}button{min-height:44px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-weight:800;cursor:pointer}button:focus-visible{outline:3px solid #facc15;outline-offset:2px}</style>',
       '</head><body>',

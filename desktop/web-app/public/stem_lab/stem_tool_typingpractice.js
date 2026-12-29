@@ -28807,7 +28807,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var totalLessons = (typeof TYPING_PRACTICE_LESSONS !== 'undefined' && Array.isArray(TYPING_PRACTICE_LESSONS) && TYPING_PRACTICE_LESSONS.length) ? TYPING_PRACTICE_LESSONS.length : 24;
     var dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
     return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">' +
       '<title>Keyboarding Achievement Certificate — ' + esc(learner) + '</title>' +
       '<style>' +
       '@page{size:landscape;margin:12mm}' +

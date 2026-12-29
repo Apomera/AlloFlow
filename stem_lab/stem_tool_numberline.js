@@ -2434,7 +2434,7 @@ window.StemLab = window.StemLab || {
 
     function _nlCsvCell(val) {
       var s = String(val == null ? '' : val);
-      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (/^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(s)) s = "'" + s;
       return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     }
 

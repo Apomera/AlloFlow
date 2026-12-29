@@ -14407,7 +14407,7 @@
         '\nvar args=' + payload + ';mountQuickActivity(document.getElementById("board"),args[0],args[1],args[2],{});';
       var html = '<!DOCTYPE html><html lang="' + escHtml(model.language) + '" dir="' + model.direction + '"><head>' +
         '<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">' +
-        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">' +
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; img-src data:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">' +
         '<title>' + escHtml(model.title) + ' · AlloFlow</title><style>body{margin:0;font-family:system-ui,sans-serif}#board{height:100vh;height:100dvh}' +
         ':focus-visible{outline:3px solid #facc15;outline-offset:2px}@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}' +
         '.picture-credits{padding:0 14px}#ss-pq{display:none}@media print{#board{display:none}#ss-pq{display:block}}' + QUICK_PAPER_CSS +

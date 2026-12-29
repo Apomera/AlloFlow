@@ -579,7 +579,7 @@
 
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>IEP / 504 Assistive Technology Trial Report — ' + escHtml(data.learner) + '</title>\n' +
       '<style>' +
       'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:860px;margin:20px auto;padding:24px;color:#0f172a;background:#fff;line-height:1.55}' +
@@ -801,7 +801,7 @@
 
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
       '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:940px;margin:18px auto;padding:22px;color:#0f172a;background:#fff;line-height:1.48;font-size:.9rem}' +
       'h1{margin:0 0 6px;font-size:1.45rem;color:#1e3a8a}.meta{margin:0 0 14px;color:#475569;font-size:.86rem}' +

@@ -371,7 +371,7 @@
     var c = COPY[lang];
     return '<!doctype html>\n<html lang="' + escHtml(lang) + '" dir="' + escHtml(c.dir) + '">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>' + escHtml(c.title) + '</title>\n' +
       '<style>' + LETTER_STYLE + '</style>\n</head>\n<body>\n' +
       renderLetterBodyFragment(opts) + '\n' +
@@ -389,7 +389,7 @@
     }).join('\n');
     return '<!doctype html>\n<html lang="' + escHtml(firstLang) + '">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; img-src data:; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>AlloFlow Family Privacy &amp; QR Letters (' + list.length + ')</title>\n' +
       '<style>' + LETTER_STYLE + '</style>\n</head>\n<body>\n' +
       fragments + '\n' +

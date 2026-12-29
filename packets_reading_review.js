@@ -284,7 +284,7 @@
     var docTitle = escape(set.title) + ' · Reviewer ' + role;
     return [
       '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">',
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">',
       '<title>' + docTitle + '</title><style>',
       'body{margin:auto;padding:1rem;max-width:46rem;background:#f0f7f6;color:#172d3b;font:1.08rem/1.55 system-ui;overflow-wrap:anywhere}h1{font-size:1.65rem;line-height:1.2}',
       'fieldset{background:white;border:1px solid #71978f;border-radius:10px;margin:2rem 0;min-width:0;padding:1rem}legend{font-weight:700;padding:.4em;background:#fff;max-width:95%}',

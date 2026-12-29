@@ -156,7 +156,7 @@
       'Model a reset with a fictional character. Invite students to listen or pass.',
       'Show where to find progress. Check that a shared device opens the right profile.'];
     return '<!doctype html><html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
       '<title>Chromebook+ · Principal onboarding</title><style>:root{color-scheme:light}@page{size:letter;margin:14mm}body{font:1rem/1.42 system-ui,sans-serif;color:#183342;background:#fff;max-width:46rem;margin:2rem auto;padding:0 1rem;overflow-wrap:anywhere}h1{font-size:1.65em;margin:.1em 0}h2{font-size:1.14em;color:#115e59;margin:1em 0 .3em}p{margin:.45em 0}ol{padding-left:1.45em}li{padding:.35em 0}strong{color:#134e4a}header{border-bottom:3px solid #0f766e}aside{border-left:4px solid #0f766e;padding:.35em 1em;background:#effaf8}' +
       printableA11yCss(cvdOn) +
       '@media print{body{font-size:11pt;margin:0;padding:0;color:#000;background:#fff}h2,strong{color:#000}header,aside{border-color:#000;background:transparent}li{break-inside:avoid}}</style></head><body>' +

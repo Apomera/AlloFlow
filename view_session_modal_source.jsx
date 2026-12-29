@@ -526,7 +526,7 @@ const saveRosterSessionSummary = (rosterKey, summary, note = '', retentionLimit 
 
 const _smCsvCell = (value) => {
   const raw = String(value == null ? '' : value).replace(/\r?\n/g, ' ').trim();
-  const guarded = /^[=+\-@\t\r]/.test(raw) ? ("'" + raw) : raw;
+  const guarded = /^[\s\u00A0\uFEFF]*[=+\-@|\t\r]/.test(raw) ? ("'" + raw) : raw;
   return '"' + guarded.replace(/"/g, '""') + '"';
 };
 

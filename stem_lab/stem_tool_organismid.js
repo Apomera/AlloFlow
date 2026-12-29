@@ -5149,14 +5149,14 @@
             h('span', { className: 'oid-hero-pill', role: 'listitem' }, seenCount + '/' + ALL_NODES.length + ' ' + __alloT('stem.organismid.stat_taxa', 'taxa explored')),
             h('span', { className: 'oid-hero-pill', role: 'listitem' }, EDGES.length + ' ' + __alloT('stem.organismid.stat_pairs', 'lookalike pairs')),
             h('span', { className: 'oid-hero-pill', role: 'listitem' }, journalCount + ' ' + __alloT('stem.organismid.stat_notes', 'field notes')),
-            h('button', {
+            h('span', { role: 'listitem' }, h('button', {
               type: 'button',
               'data-organismid-export': 'sheet',
               onClick: exportOrganismSheetHtml,
               'aria-label': __alloT('stem.organismid.export_lab_sheet_aria', 'Export printable zero-PII Taxonomy Explorer Lab Sheet HTML'),
               className: 'oid-hero-pill',
               style: { minHeight: 44, padding: '6px 12px', fontWeight: 800, cursor: 'pointer', background: contrast ? '#000000' : 'rgba(15,23,42,0.45)', color: contrast ? '#ffff00' : '#ffffff', border: contrast ? '2px solid #facc15' : '1px solid rgba(255,255,255,0.45)', borderRadius: 999 }
-            }, '\uD83D\uDDA8\uFE0F ' + __alloT('stem.organismid.export_lab_sheet', 'Lab Sheet (.html)'))
+            }, '\uD83D\uDDA8\uFE0F ' + __alloT('stem.organismid.export_lab_sheet', 'Lab Sheet (.html)')))
           ))
       ),
 

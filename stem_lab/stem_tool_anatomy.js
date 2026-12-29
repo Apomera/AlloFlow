@@ -16832,37 +16832,24 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
           var scrollTarget = destination === 'study' ? target.closest('[data-anatomy-structure-detail]') || target : target;
           if (typeof scrollTarget.scrollIntoView === 'function') scrollTarget.scrollIntoView({ block: 'start', behavior: 'auto' });
         }
+        function _anatomySyncInset(el) {
+          if (!el || typeof window === 'undefined' || typeof document === 'undefined') return;
+          var link = document.querySelector('[role=complementary] > a[href="/app/"]');
+          var note = link && link.parentElement;
+          if (!note) {
+            el.removeAttribute('data-anatomy-inset');
+            el.style.paddingBottom = '';
+            return;
+          }
+          var hPx = Math.max(64, Math.ceil(note.getBoundingClientRect().height) + 24);
+          el.style.paddingBottom = hPx + 'px';
+          el.setAttribute('data-anatomy-inset', 'true');
+        }
         // UI RENDER
         // ══════════════════════════════════════
 
-        var anatomyRootRef = React.useRef(null);
-        React.useEffect(function () {
-          var el = anatomyRootRef.current;
-          if (!el || typeof window === 'undefined') return;
-          function syncAnatInset() {
-            var link = document.querySelector('[role=complementary] > a[href="/app/"]');
-            var note = link && link.parentElement;
-            if (!note) {
-              el.removeAttribute('data-anatomy-inset');
-              el.style.paddingBottom = '';
-              return;
-            }
-            var hPx = Math.max(64, Math.ceil(note.getBoundingClientRect().height) + 24);
-            el.style.paddingBottom = hPx + 'px';
-            el.setAttribute('data-anatomy-inset', 'true');
-          }
-          syncAnatInset();
-          var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(syncAnatInset) : null;
-          if (mo) mo.observe(document.body, { childList: true, subtree: true });
-          window.addEventListener('resize', syncAnatInset);
-          return function () {
-            if (mo) mo.disconnect();
-            window.removeEventListener('resize', syncAnatInset);
-          };
-        }, []);
-
         return h('div', {
-          ref: anatomyRootRef,
+          ref: _anatomySyncInset,
           className: 'anatomy-tool-shell max-w-6xl mx-auto animate-in fade-in duration-200 outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-1',
           'data-anatomy-tool': 'true',
           'data-cvd-palette': anatCvdSafe ? 'okabe-ito' : 'standard',

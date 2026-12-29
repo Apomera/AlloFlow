@@ -75,6 +75,7 @@ const SKIP_DIRS = new Set([
   'guide',
   'reading_library',
   'runtime_assets',
+  'review_kits', // SHA256SUMS-sealed external audit showcase kits
 ]);
 
 const SKIP_FILE_PATTERNS = [

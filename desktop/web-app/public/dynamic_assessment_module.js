@@ -3684,7 +3684,7 @@
     var prompt = task.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     return '<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">' +
       '<meta name="referrer" content="no-referrer"><title>Practice</title><style>' +
       '*{box-sizing:border-box}body{margin:0;color:#142d43;background:#fff;font-family:system-ui,sans-serif}' +
       'main{max-width:46rem;margin:0 auto;padding:clamp(1.1rem,5vw,3rem);overflow-wrap:anywhere}' +

@@ -310,7 +310,7 @@
     ];
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>15-Minute District ChromeVox &amp; AT Manual QA Checklist — ' + escHtml(district) + '</title>\n' +
       '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:16px auto;padding:20px;color:#0f172a;background:#fff;line-height:1.45;font-size:.88rem}h1{margin:0 0 4px;font-size:1.35rem;color:#1e3a8a}.sub{margin:0 0 12px;color:#475569}.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.meta-box{border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;background:#f8fafc;font-size:.8rem}table{width:100%;border-collapse:collapse;font-size:.82rem;margin:8px 0 14px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f1f5f9}.chk{white-space:nowrap;font-family:ui-monospace,monospace}.sigs{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:24px}.sig{border-top:1.5px solid #475569;padding-top:5px;font-size:.82rem;color:#334155}@media print{body{margin:0;padding:10px}}</style>\n' +
       '</head>\n<body>\n' +
@@ -337,7 +337,7 @@
       : '';
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>SDPC NDPA v2.2 Exhibit B &amp; AGPL-3.0 Counsel Brief — ' + escHtml(district) + '</title>\n' +
       '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:16px auto;padding:20px;color:#0f172a;background:#fff;line-height:1.45;font-size:.86rem}h1{margin:0 0 4px;font-size:1.35rem;color:#1e3a8a}h2{margin:16px 0 6px;font-size:1.02rem;border-bottom:1.5px solid #cbd5e1;padding-bottom:3px}.sub{margin:0 0 12px;color:#475569}.box{padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;margin:10px 0}table{width:100%;border-collapse:collapse;font-size:.8rem;margin:8px 0 12px}th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f1f5f9}.sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}.sig{border-top:1.5px solid #475569;padding-top:5px;font-size:.8rem;color:#334155}@media print{body{margin:0;padding:10px}h2{break-after:avoid}}</style>\n' +
       '</head>\n<body>\n' +
@@ -381,7 +381,7 @@
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>Switch in 1 Week: Vendor Migration Playbook — ' + escHtml(district) + '</title>\n' +
       '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:16px auto;padding:20px;color:#0f172a;background:#fff;line-height:1.45;font-size:.86rem}h1{margin:0 0 4px;font-size:1.38rem;color:#1e3a8a}.sub{margin:0 0 12px;color:#475569}.sec{border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin:12px 0;break-inside:avoid}.sec h2{margin:0 0 4px;font-size:1.05rem;color:#1e3a8a}.tag{margin:0 0 8px;font-weight:700;color:#166534;font-size:.84rem}ol{margin:6px 0 10px;padding-left:20px}li{margin:4px 0}table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:8px}th,td{border:1px solid #cbd5e1;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f1f5f9}@media print{body{margin:0;padding:10px}}</style>\n' +
       '</head>\n<body>\n' +
@@ -406,7 +406,7 @@
     var today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; object-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'">\n' +
       '<title>School Board 5-Slide Executive Deck — ' + escHtml(district) + '</title>\n' +
       '<style>' +
       '@page{size:landscape;margin:0.4in}' +

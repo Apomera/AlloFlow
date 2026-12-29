@@ -6638,7 +6638,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
             if (typeof announceToSR === 'function') announceToSR(__alloT('stem.calculus.sr_sheet_exported', 'Exported printable zero-PII Calculus Explorer Lab Sheet HTML.'));
             else say(__alloT('stem.calculus.sr_sheet_exported', 'Exported printable zero-PII Calculus Explorer Lab Sheet HTML.'));
           } catch (_) {}
