@@ -79,7 +79,7 @@
       "title": "Become a Plant Detective",
       "timestamp": "2026-07-20T01:00:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nPhotosynthesis supports most familiar food webs and replenishes atmospheric oxygen. Investigate how matter and energy contribute to plant growth.\n\n1. Read **The Sugar Factory in Every Leaf**. Distinguish two material inputs from light energy, then identify the products.\n2. Open the **Glossary** and win the **Word Scramble** — these words show up in everything else. Then win the **Memory** game.\n3. Walk through **Follow One Carbon Atom** to see the order things happen.\n4. Study the **Inputs and Outputs Map**, then try the sort: does each card go IN or OUT?\n5. Take the quiz. Explain the evidence behind each answer.\n6. Write your explanation with the **Sentence Frames**.\n7. Lock the ideas in with **Remember the Sugar Factory** — study the example aid, then make one your own.\n8. Finish with **Investigation: Which Light Grows a Plant?** — use what you learned on a real problem, and mark every guess as a guess.\n9. Read the **Four Things People Get Wrong** chart before the quiz — every one of those four is a common wrong answer.\n\nCheck the difference between matter and energy, and between observations and conclusions. 🌱☀️\n\nPicture panels: Inputs and living leaves; Inside the leaf; Energy and respiration; Building living matter. Text-free illustrations use editable captions and image-specific descriptions. Diagrams simplify scale, anatomy and processes; colors and tokens are explained in captions. Follow the lesson text for scientific context. Educator review is pending.",
+        "body": "**Due:** (your teacher will tell you)\n\nPhotosynthesis supports most familiar food webs and replenishes atmospheric oxygen. Investigate how matter and energy contribute to plant growth.\n\n1. Read **The Sugar Factory in Every Leaf**. Look for two materials a plant takes in and the energy it uses.\n2. Explore **Inputs and living leaves**. Choose Air, Water or Light. Trace where it goes in the diagram.\n3. Open **Photosynthesis Vocabulary**. Win the Word Scramble and Memory games.\n4. Walk through **Follow One Carbon Atom** and trace the order of events.\n5. Study the **Inputs and Outputs Map**. Which materials enter a leaf? What leaves it?\n6. Try **In, Out, or Neither?**. Sort the cards and explain one choice.\n7. Read **Four Things People Get Wrong** before the quiz. Which idea would you correct?\n8. Take the **Plant Detective Check**. Use the evidence for your answers. Revisit a picture if you need it.\n9. Write your explanation in **Explain It Like a Scientist**.\n10. Study **Remember the Sugar Factory**. Use the example to make your own memory aid.\n11. Finish with **Investigation: Which Light Grows a Plant?**. Mark each guess as a guess.\n\nCheck the difference between matter and energy, and between observations and conclusions. 🌱☀️\n\nPicture panels: Inputs and living leaves; Inside the leaf; Energy and respiration; Building living matter. Text-free illustrations use editable captions and image-specific descriptions. Diagrams simplify scale, anatomy and processes; colors and tokens are explained in captions. Follow the lesson text for scientific context. Educator review is pending.",
         "objectives": [
           {
             "id": "ph-goal-scramble",
@@ -107,7 +107,42 @@
             "kind": "manual"
           }
         ],
-        "softGate": true
+        "softGate": true,
+        "resourceOrder": [
+          {
+            "resourceRef": "ph-reading"
+          },
+          {
+            "resourceRef": "phx-visual-1"
+          },
+          {
+            "resourceRef": "ph-glossary"
+          },
+          {
+            "resourceRef": "ph-timeline"
+          },
+          {
+            "resourceRef": "ph-outline"
+          },
+          {
+            "resourceRef": "ph-sort"
+          },
+          {
+            "resourceRef": "ph-anchor"
+          },
+          {
+            "resourceRef": "ph-quiz"
+          },
+          {
+            "resourceRef": "ph-frames"
+          },
+          {
+            "resourceRef": "ph-memory"
+          },
+          {
+            "resourceRef": "ph-challenge"
+          }
+        ]
       },
       "meta": "7th Grade • 4 goals • gentle finish-first nudge"
     },
@@ -141,7 +176,93 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Carbon-dioxide and water symbols point toward a leaf; sunlight enters above, while oxygen and sugar symbols point outward.",
               "caption": "Material inputs: carbon dioxide (red-dark-red) and water (red with two blue spheres). Sunlight supplies energy, not atoms. Products include sugars (gold symbol) and oxygen (red pair). This is a process overview, not a balanced molecular equation.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-i87-bba49eec",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "air",
+                  "x": 18,
+                  "y": 45,
+                  "label": "Air",
+                  "description": "The dark center is a carbon atom. Follow the arrow from carbon dioxide into the leaf. The plant uses this carbon to make sugars and, later, wood.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "wood-carbon"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "wood-carbon"
+                  },
+                  "practice": {
+                    "question": "Which part of the incoming molecule can end up in wood?",
+                    "first": "The incoming light ray",
+                    "second": "The carbon atom",
+                    "correctIndex": 1,
+                    "hint": "Follow matter from the air toward the leaf."
+                  },
+                  "reading": {
+                    "resourceRef": "ph-reading",
+                    "cue": "Carbon in plant sugars and wood"
+                  }
+                },
+                {
+                  "id": "water",
+                  "x": 18,
+                  "y": 69,
+                  "label": "Water",
+                  "description": "The bent molecule is water. Roots take it up, and veins carry it to the leaves. Its atoms become part of the products of photosynthesis.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "inputs"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "inputs"
+                  },
+                  "practice": {
+                    "question": "Which route brings water to a leaf?",
+                    "first": "Roots through transport tissue",
+                    "second": "Light rays through a pore",
+                    "correctIndex": 0,
+                    "hint": "Start beneath the soil and follow the branching tubes."
+                  },
+                  "reading": {
+                    "resourceRef": "ph-reading",
+                    "cue": "Water supplies matter too"
+                  }
+                },
+                {
+                  "id": "light",
+                  "x": 50,
+                  "y": 16,
+                  "label": "Light",
+                  "description": "The yellow arrow carries energy from the sun. Light powers the reactions that make sugars. It supplies no atoms.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "darkness"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "inputs"
+                  },
+                  "practice": {
+                    "question": "What does the yellow arrow supply to the reactions?",
+                    "first": "Carbon atoms",
+                    "second": "Energy",
+                    "correctIndex": 1,
+                    "hint": "Distinguish what powers the process from what supplies matter."
+                  },
+                  "reading": {
+                    "resourceRef": "ph-reading",
+                    "cue": "Sunlight supplies energy",
+                    "glossaryRef": "ph-glossary",
+                    "term": "Energy"
+                  }
+                }
+              ]
             },
             {
               "id": "phx-lesson-2",
@@ -154,7 +275,71 @@
               "decorative": false,
               "imagenPrompt": "Square educational illustration for a grade-school AlloPack. Botanical colored-pencil and watercolor studies. One healthy green broad bean leaf on a short petiole, clear central vein and branching smaller veins, seen from above. Restrained watercolor washes and colored-pencil detail. No water droplets, no face, no inset. Generous clear margins, subject centered, uncluttered warm ivory background unless a landscape needs sky/water. Focus on actual lesson content. No people, no text, no numbers, no symbols, no arrows, no labels, no watermark. Avoid photographic realism, glossy 3D and cartoon faces.",
               "caption": "A leaf gathers light and exchanges gases. Veins transport water and other materials. Internal chloroplasts and pores need magnified models.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-rcj-729781e2",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "blade",
+                  "x": 32,
+                  "y": 35,
+                  "label": "Blade",
+                  "description": "The broad, flat surface catches sunlight. Many cells inside the blade contain chloroplasts.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "darkness"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "inputs"
+                  },
+                  "practice": {
+                    "question": "What does the wide blade help the leaf do?",
+                    "first": "Take up minerals directly from soil",
+                    "second": "Intercept light across a broad area",
+                    "correctIndex": 1,
+                    "hint": "Look at the surface facing incoming rays."
+                  }
+                },
+                {
+                  "id": "vein",
+                  "x": 51,
+                  "y": 54,
+                  "label": "Vein",
+                  "description": "Trace the branching veins toward the central vein. Some tubes carry water into the leaf. Others carry sugars to growing parts.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "inputs"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "inputs"
+                  },
+                  "practice": {
+                    "question": "What can move into a leaf through its veins?",
+                    "first": "Sunlight from the sky",
+                    "second": "Water from the roots",
+                    "correctIndex": 1,
+                    "hint": "Trace the connected lines toward the stem."
+                  }
+                },
+                {
+                  "id": "stalk",
+                  "x": 54,
+                  "y": 89,
+                  "label": "Stalk",
+                  "description": "This short stalk connects the leaf to the stem. Water and sugars move through it.",
+                  "practice": {
+                    "question": "What connects the leaf blade to the stem?",
+                    "first": "A short stalk",
+                    "second": "A stomatal pore",
+                    "correctIndex": 0,
+                    "hint": "Follow the central vein past the edge of the blade."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -290,7 +475,63 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: A green oval organelle contains three stacks of flattened discs joined by thin connections.",
               "caption": "A chloroplast overview: chlorophyll is embedded in internal thylakoid membranes, shown as stacked discs. Light-driven reactions occur there; carbon fixation occurs in the surrounding stroma. Structures are enlarged and simplified.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-p2b-02d0296d",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "discs",
+                  "x": 30,
+                  "y": 48,
+                  "label": "Discs",
+                  "description": "The stacks are made of membranes called thylakoids. Chlorophyll in them absorbs light energy.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "darkness"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "inputs"
+                  },
+                  "practice": {
+                    "question": "Which feature contains chlorophyll that absorbs light?",
+                    "first": "The stacked membranes",
+                    "second": "The outside of the root",
+                    "correctIndex": 0,
+                    "hint": "Look inside the chloroplast for repeated discs."
+                  },
+                  "reading": {
+                    "resourceRef": "ph-reading",
+                    "cue": "These structures contain chlorophyll",
+                    "glossaryRef": "ph-glossary",
+                    "term": "Chlorophyll"
+                  }
+                },
+                {
+                  "id": "stroma",
+                  "x": 59,
+                  "y": 60,
+                  "label": "Stroma",
+                  "description": "The fluid around the stacks is the stroma. Here the plant uses carbon from carbon dioxide to build molecules that can become sugars.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "wood-carbon"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "wood-carbon"
+                  },
+                  "practice": {
+                    "question": "Which material contributes carbon to sugars formed through reactions in the stroma?",
+                    "first": "Water",
+                    "second": "Carbon dioxide",
+                    "correctIndex": 1,
+                    "hint": "Compare which input molecules contain a carbon atom."
+                  }
+                }
+              ]
             },
             {
               "id": "phx-lesson-4",
@@ -303,7 +544,59 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Two curved green guard cells surround a dark narrow pore in a pale leaf surface.",
               "caption": "One stoma: two guard cells regulate a pore for gas exchange. Carbon dioxide, oxygen and water vapor can pass through. Opening balances carbon uptake with water loss and varies with conditions and plant type.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-awf-825af692",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "pore",
+                  "x": 50,
+                  "y": 49,
+                  "label": "Pore",
+                  "description": "The dark opening is a stoma. Carbon dioxide can move through it into the leaf. Water vapor can move out.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "wood-carbon"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "wood-carbon"
+                  },
+                  "practice": {
+                    "question": "Which gas can move into the leaf through this opening to supply carbon?",
+                    "first": "Oxygen",
+                    "second": "Carbon dioxide",
+                    "correctIndex": 1,
+                    "hint": "Trace the arrow crossing the leaf surface toward the cells."
+                  },
+                  "reading": {
+                    "resourceRef": "ph-reading",
+                    "cue": "Stomata are tiny pores",
+                    "glossaryRef": "ph-glossary",
+                    "term": "Stomata"
+                  }
+                },
+                {
+                  "id": "guard",
+                  "x": 68,
+                  "y": 63,
+                  "label": "Guard cell",
+                  "description": "The curved cells change shape to adjust the opening. What might the leaf lose when it lets in more carbon dioxide?",
+                  "practice": {
+                    "question": "What trade-off can occur when guard cells close the pore?",
+                    "first": "Less water loss and less carbon dioxide entry",
+                    "second": "Less water loss and more carbon dioxide entry",
+                    "correctIndex": 0,
+                    "hint": "Both gases and water vapor use the same opening."
+                  },
+                  "reading": {
+                    "resourceRef": "ph-reading",
+                    "cue": "Guard cells control their openings"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -408,7 +701,83 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Red, blue and green arrows enter a leaf; green arrows also leave toward the upper right and through the lower side.",
               "caption": "Leaves absorb much red and blue light and also some green. Reflected and transmitted green contribute to their appearance; green light is not useless. Arrows are qualitative, not measured absorption percentages.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-fhr-51c38586",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "incoming",
+                  "x": 25,
+                  "y": 52,
+                  "label": "Incoming",
+                  "description": "The arrows on the left represent incoming light. A leaf absorbs much of the red and blue light and some of the green.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "green-light"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "green-light"
+                  },
+                  "practice": {
+                    "question": "Where does an incident light ray point?",
+                    "first": "Back toward the observer",
+                    "second": "Toward the surface",
+                    "correctIndex": 1,
+                    "hint": "Start before the ray meets the leaf."
+                  }
+                },
+                {
+                  "id": "reflected",
+                  "x": 73,
+                  "y": 42,
+                  "label": "Reflected",
+                  "description": "The upper green arrow points away from the surface. Reflected green light can reach your eyes.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "green-light"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "green-light"
+                  },
+                  "practice": {
+                    "question": "Which path helps someone looking down see a green leaf?",
+                    "first": "Light returning from the upper surface",
+                    "second": "Light traveling through to the underside",
+                    "correctIndex": 0,
+                    "hint": "Follow the green ray that travels back toward the viewer."
+                  },
+                  "reading": {
+                    "resourceRef": "ph-reading",
+                    "cue": "Some green light bounces off"
+                  }
+                },
+                {
+                  "id": "through",
+                  "x": 66,
+                  "y": 79,
+                  "label": "Through",
+                  "description": "The lower green arrow represents light that passes through the leaf. This is called transmission.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "green-light"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "green-light"
+                  },
+                  "practice": {
+                    "question": "Which term describes light emerging from the other side?",
+                    "first": "Transmitted",
+                    "second": "Reflected",
+                    "correctIndex": 0,
+                    "hint": "Notice which side of the leaf the ray leaves."
+                  }
+                }
+              ]
             },
             {
               "id": "phx-lesson-6",
@@ -421,7 +790,89 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Matching leaves beneath a Sun and crescent Moon have oxygen and sugar symbols with downward process arrows.",
               "caption": "Living plant cells carry out respiration day and night. Oxygen and sugar are inputs to aerobic respiration, which transfers energy and produces carbon dioxide and water. The arrows represent the process, not a measured gas-exchange rate.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-f9r-266daadf",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "day",
+                  "x": 25,
+                  "y": 20,
+                  "label": "Day",
+                  "description": "In daylight the plant can use light to make sugars. It also uses sugars and oxygen for cellular respiration.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "respiration"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "respiration"
+                  },
+                  "practice": {
+                    "question": "Which processes can occur together in a sunlit leaf?",
+                    "first": "Photosynthesis and cellular respiration",
+                    "second": "Photosynthesis alone",
+                    "correctIndex": 0,
+                    "hint": "Even during food making, cells need usable energy."
+                  }
+                },
+                {
+                  "id": "night",
+                  "x": 76,
+                  "y": 21,
+                  "label": "Night",
+                  "description": "In darkness photosynthesis stops. Living cells can still release usable energy through respiration using stored fuel.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "darkness"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "respiration"
+                  },
+                  "practice": {
+                    "question": "What can still release usable energy inside the plant at night?",
+                    "first": "Light absorption in total darkness",
+                    "second": "Cellular respiration",
+                    "correctIndex": 1,
+                    "hint": "The plant can draw on sugars made earlier."
+                  },
+                  "reading": {
+                    "resourceRef": "ph-reading",
+                    "cue": "In darkness, stored material"
+                  }
+                },
+                {
+                  "id": "fuel",
+                  "x": 80,
+                  "y": 69,
+                  "label": "Fuel",
+                  "description": "The gold symbol represents sugar. Plant cells use some for respiration and some to build new material.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "respiration"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "products"
+                  },
+                  "practice": {
+                    "question": "How can the plant use some of the sugars it makes?",
+                    "first": "As fuel for respiration",
+                    "second": "As a replacement for incoming light",
+                    "correctIndex": 0,
+                    "hint": "Follow the gold symbol into living cells."
+                  },
+                  "reading": {
+                    "resourceRef": "ph-reading",
+                    "cue": "One form of respiration uses oxygen",
+                    "glossaryRef": "ph-glossary",
+                    "term": "Respiration"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -862,7 +1313,8 @@
               "Water is H₂O. Which atoms does that formula show? Look for an input that also contains C.",
               "Light supplies energy. Trace a carbon atom on the diagram. Which arrow brings matter into the leaf?"
             ],
-            "transferPrompt": "Lettuce grows new leaves in water with dissolved minerals and no soil. Where did the carbon in the new leaves come from? Explain how it got there."
+            "transferPrompt": "Lettuce grows new leaves in water with dissolved minerals and no soil. Where did the carbon in the new leaves come from? Explain how it got there.",
+            "studyKey": "wood-carbon"
           },
           {
             "type": "mcq",
@@ -881,7 +1333,8 @@
               "Sugar can be stored in roots, too. Which part of a leaf captures light and affects its color?",
               "Look at a leaf with green and white patches. Both receive minerals from the same roots. What else could change the color?"
             ],
-            "transferPrompt": "A thin leaf looks green when you hold it in front of a lamp. Trace the light from the lamp to your eye."
+            "transferPrompt": "A thin leaf looks green when you hold it in front of a lamp. Trace the light from the lamp to your eye.",
+            "studyKey": "green-light"
           },
           {
             "type": "mcq",
@@ -900,7 +1353,8 @@
               "Living plant cells release usable energy from sugars in daylight and darkness. Sugar made earlier can fuel growth at night.",
               "Growing new cells takes energy. How could a healthy seedling get that energy from stored food?"
             ],
-            "transferPrompt": "A seed sprouts underground in darkness. How can its cells get usable energy before any leaves reach the light?"
+            "transferPrompt": "A seed sprouts underground in darkness. How can its cells get usable energy before any leaves reach the light?",
+            "studyKey": "respiration"
           },
           {
             "type": "mcq",
@@ -919,7 +1373,8 @@
               "Follow the arrows from the air and roots. Is oxygen on the incoming side or the outgoing side of photosynthesis?",
               "Carbon dioxide and water supply atoms. Light supplies the energy the plant uses to rearrange them into sugars and oxygen."
             ],
-            "transferPrompt": "Draw and label three arrows into a pond plant making sugar. Which arrows carry matter and which carries energy?"
+            "transferPrompt": "Draw and label three arrows into a pond plant making sugar. Which arrows carry matter and which carries energy?",
+            "studyKey": "inputs"
           },
           {
             "type": "mcq",
@@ -938,7 +1393,8 @@
               "A plant can keep using water in the dark. Check the diagram for the energy input that the closet blocks.",
               "Minerals help a plant grow. Which input normally reaches chlorophyll from above the soil?"
             ],
-            "transferPrompt": "Two watered seedlings have the same soil. One receives light and the other stays in complete darkness. Which can keep making new sugar by photosynthesis? Explain."
+            "transferPrompt": "Two watered seedlings have the same soil. One receives light and the other stays in complete darkness. Which can keep making new sugar by photosynthesis? Explain.",
+            "studyKey": "darkness"
           },
           {
             "type": "shortAnswer",
@@ -973,22 +1429,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "The two material inputs are ____ and ____; the energy input is ____."
+            "text": "The two material inputs are ____ and ____; the energy input is ____.",
+            "studyKey": "inputs"
           },
           {
-            "text": "The two products of photosynthesis are ____ and ____."
+            "text": "The two products of photosynthesis are ____ and ____.",
+            "studyKey": "products"
           },
           {
-            "text": "Green light can be ____, ____ or ____ by a leaf."
+            "text": "Green light can be ____, ____ or ____ by a leaf.",
+            "studyKey": "green-light"
           },
           {
-            "text": "Carbon in wood comes from ____, while water contributes ____; sunlight supplies ____."
+            "text": "Carbon in wood comes from ____, while water contributes ____; sunlight supplies ____.",
+            "studyKey": "wood-carbon"
           },
           {
-            "text": "Plants perform respiration ____, which means photosynthesis is not the opposite of breathing but rather ____."
+            "text": "Plants perform respiration ____, which means photosynthesis is not the opposite of breathing but rather ____.",
+            "studyKey": "respiration"
           },
           {
-            "text": "A wolf depends on photosynthesis because ____."
+            "text": "A wolf depends on photosynthesis because ____.",
+            "studyKey": "food-web"
           },
           {
             "text": "One thing I still wonder about photosynthesis is ____."
@@ -1052,7 +1514,79 @@
               "decorative": false,
               "imagenPrompt": "Square educational illustration for a grade-school AlloPack. Botanical colored-pencil and watercolor studies. A mature oak tree with a broad leafy crown, woody trunk and visible upper roots, isolated botanical watercolor and colored pencil on warm ivory. No people or buildings; tree structure and growth are the subject. Generous clear margins, subject centered, uncluttered warm ivory background unless a landscape needs sky/water. Focus on actual lesson content. No people, no text, no numbers, no symbols, no arrows, no labels, no watermark. Avoid photographic realism, glossy 3D and cartoon faces.",
               "caption": "Carbon in woody plant material comes from atmospheric carbon dioxide. Water also contributes matter, and fresh mass includes water. This image is not a measurement of growth or proof that all mass comes from air.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-2stj-15910629",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "leaves",
+                  "x": 68,
+                  "y": 27,
+                  "label": "Leaves",
+                  "description": "Leaves take carbon dioxide from the air. The plant uses its carbon to make sugars.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "wood-carbon"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "wood-carbon"
+                  },
+                  "practice": {
+                    "question": "How can carbon move from air into new plant tissue?",
+                    "first": "A leaf turns light into carbon atoms.",
+                    "second": "A leaf uses carbon dioxide to make sugars.",
+                    "correctIndex": 1,
+                    "hint": "Separate the source of atoms from the supply of energy."
+                  }
+                },
+                {
+                  "id": "trunk",
+                  "x": 50,
+                  "y": 62,
+                  "label": "Wood",
+                  "description": "Sugars provide building material for wood. Trace the carbon in this trunk back to a leaf.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "wood-carbon"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "wood-carbon"
+                  },
+                  "practice": {
+                    "question": "Which path traces carbon in new wood back to a source?",
+                    "first": "Wood to roots to dissolved water",
+                    "second": "Wood to sugars to carbon dioxide",
+                    "correctIndex": 1,
+                    "hint": "Find the carbon-containing material used to build the wood."
+                  }
+                },
+                {
+                  "id": "roots",
+                  "x": 27,
+                  "y": 86,
+                  "label": "Roots",
+                  "description": "Roots bring in water and dissolved minerals. Both are essential, but minerals do not supply most of the carbon in wood.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "inputs"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "inputs"
+                  },
+                  "practice": {
+                    "question": "What do roots supply that green leaves use in photosynthesis?",
+                    "first": "Water",
+                    "second": "The light energy for sugar production",
+                    "correctIndex": 0,
+                    "hint": "Follow the input that can travel up from the soil."
+                  }
+                }
+              ]
             },
             {
               "id": "phx-lesson-8",
@@ -1065,7 +1599,77 @@
               "decorative": false,
               "imagenPrompt": "Square educational illustration for a grade-school AlloPack. Botanical colored-pencil and watercolor studies. An artistic microscope-inspired view of varied green freshwater algae: small oval cells and short filaments in pale blue water. Clearly an illustration of microscopic photosynthetic organisms, no fish or seaweed forest. Generous clear margins, subject centered, uncluttered warm ivory background unless a landscape needs sky/water. Focus on actual lesson content. No people, no text, no numbers, no symbols, no arrows, no labels, no watermark. Avoid photographic realism, glossy 3D and cartoon faces.",
               "caption": "Microscope-inspired art shows varied green algae. Many algae and some bacteria photosynthesize too; not every food web begins with a leaf. Forms are illustrative, not a species identification chart.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1hgr-8f95972f",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "single",
+                  "x": 34,
+                  "y": 16,
+                  "label": "One cell",
+                  "description": "Even a single algal cell can use light to make sugars. It can take up carbon dioxide dissolved in the water.",
+                  "check": {
+                    "resourceRef": "ph-quiz",
+                    "itemKey": "inputs"
+                  },
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "inputs"
+                  },
+                  "practice": {
+                    "question": "Can the single algal cell shown make sugars without a leaf?",
+                    "first": "No, it must grow a tree trunk first.",
+                    "second": "Yes, it has its own light-capturing structures.",
+                    "correctIndex": 1,
+                    "hint": "Look for green structures inside the cell."
+                  }
+                },
+                {
+                  "id": "chain",
+                  "x": 27,
+                  "y": 62,
+                  "label": "Chain",
+                  "description": "Some algae grow in chains. When an animal eats algae, matter and stored energy move into the food web.",
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "food-web"
+                  },
+                  "practice": {
+                    "question": "What moves from algae to an animal that eats them?",
+                    "first": "Matter and stored chemical energy",
+                    "second": "A beam of unchanged sunlight",
+                    "correctIndex": 0,
+                    "hint": "Think about what is in the food the animal consumes."
+                  },
+                  "reading": {
+                    "resourceRef": "ph-reading",
+                    "cue": "Many algae and some bacteria",
+                    "glossaryRef": "ph-glossary",
+                    "term": "Photosynthesis"
+                  }
+                },
+                {
+                  "id": "colony",
+                  "x": 69,
+                  "y": 65,
+                  "label": "Colony",
+                  "description": "This cluster represents a colony of cells. Photosynthesis supports food webs in water as well as on land.",
+                  "explain": {
+                    "resourceRef": "ph-frames",
+                    "itemKey": "food-web"
+                  },
+                  "practice": {
+                    "question": "Why can this colony support an aquatic food web?",
+                    "first": "It captures light energy and stores energy in food.",
+                    "second": "It feeds every consumer directly.",
+                    "correctIndex": 0,
+                    "hint": "Follow energy starting with the producers."
+                  }
+                }
+              ]
             }
           ]
         }
